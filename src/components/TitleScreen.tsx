@@ -9,7 +9,7 @@ const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon
   { value: 'easy', label: '쉬움', desc: '탄환이 느림', icon: Leaf },
   { value: 'normal', label: '보통', desc: '기본 난이도', icon: Swords },
   { value: 'hard', label: '어려움', desc: '탄환이 빠름', icon: Flame },
-  { value: 'impossible', label: '불가능', desc: '준비 중', icon: Flame },
+  { value: 'impossible', label: '불가능', desc: '교차 탄환', icon: Flame },
   { value: 'infinite', label: '무한', desc: '준비 중', icon: Clock },
 ];
 
@@ -17,7 +17,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
-  const isImplementedDifficulty = difficulty === 'easy' || difficulty === 'normal' || difficulty === 'hard';
+  const isImplementedDifficulty = difficulty !== 'infinite';
 
   useEffect(() => {
     fetchRecords()
@@ -68,7 +68,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
           </div>
         </div>
         {!isImplementedDifficulty && (
-          <p className="text-xs text-amber-200/60">이 난이도는 버튼만 추가되었으며 아직 플레이할 수 없습니다.</p>
+          <p className="text-xs text-amber-200/60">무한 난이도는 아직 준비 중입니다.</p>
         )}
 
         <button
