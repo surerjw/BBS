@@ -105,11 +105,14 @@ export function spawnAttack(
           r: 9,
           kind: 'sand',
           hue: '#a78bfa',
-          bounces: 1,
+          // Keep the original bounce behavior on other difficulties.
+          // In impossible mode, the grain reverses once after a fixed time
+          // and then leaves the arena upward instead of bouncing back down.
+          bounces: difficulty === 'impossible' ? undefined : 1,
           // very gentle drift toward the player, never a homing missile
           homing: stage >= 2 ? 0.003 + stage * 0.001 : 0,
-          // In impossible mode, each grain reverses at a slightly different moment.
-          reverseAfter: difficulty === 'impossible' ? 72 + i * 14 : undefined,
+          // 135 frames = about 2.25 seconds of downward travel.
+          reverseAfter: difficulty === 'impossible' ? 135 : undefined,
         });
       }
       break;
