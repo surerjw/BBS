@@ -68,23 +68,49 @@ export function spawnAttack(
       break;
     }
     case 'radial': {
-      // bullets fired in all directions from the boss
-      const rings = 2;
-      const count = 7 + stage;
-      for (let ring = 0; ring < rings; ring++) {
-        const offset = ring * (TAU / (count * 2)) + tick * 0.03;
-        for (let i = 0; i < count; i++) {
-          const a = (i / count) * TAU + offset;
-          const speed = (ring === 0 ? 1.7 : 1.25) * sp;
-          bullets.push({
-            x: bossX,
-            y: bossY,
-            vx: Math.cos(a) * speed,
-            vy: Math.sin(a) * speed,
-            r: 7,
-            kind: 'gear',
-            hue: '#67e8f9',
-          });
+      // Radial attack: preserve the classic cyan burst on normal difficulties.
+      // Impossible difficulty adds a rotating three-ring spiral:
+      // the red middle ring rotates opposite to the cyan inner/outer rings.
+      const count = difficulty === 'impossible' ? 9 + stage : 7 + stage;
+      if (difficulty === 'impossible') {
+        const ringSpeeds = [1.55, 1.2, 0.92];
+        const rotations = [0.035, -0.03, 0.02];
+        const colors = ['#67e8f9', '#f87171', '#67e8f9'];
+        for (let ring = 0; ring < 3; ring++) {
+          const offset = ring * (TAU / (count * 3)) + tick * rotations[ring];
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * TAU + offset;
+            const speed = ringSpeeds[ring] * sp;
+            bullets.push({
+              x: bossX,
+              y: bossY,
+              vx: Math.cos(a) * speed,
+              vy: Math.sin(a) * speed,
+              r: ring === 1 ? 8 : 7,
+              kind: 'gear',
+              hue: colors[ring],
+              // Radial bullets are never homing; they follow their launch vector.
+              homing: 0,
+            });
+          }
+        }
+      } else {
+        const rings = 2;
+        for (let ring = 0; ring < rings; ring++) {
+          const offset = ring * (TAU / (count * 2)) + tick * 0.03;
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * TAU + offset;
+            const speed = (ring === 0 ? 1.7 : 1.25) * sp;
+            bullets.push({
+              x: bossX,
+              y: bossY,
+              vx: Math.cos(a) * speed,
+              vy: Math.sin(a) * speed,
+              r: 7,
+              kind: 'gear',
+              hue: '#67e8f9',
+            });
+          }
         }
       }
       break;
