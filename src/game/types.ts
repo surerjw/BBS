@@ -75,10 +75,10 @@ export interface BossState {
   attackedThisTurn: boolean;
 }
 
-export type Difficulty = 'easy' | 'normal' | 'hard';
+export type Difficulty = 'easy' | 'normal' | 'hard' | 'impossible';
 
 export function difficultySpeed(d: Difficulty): number {
-  return d === 'easy' ? 0.8 : d === 'hard' ? 1.2 : 1;
+  return d === 'easy' ? 0.8 : d === 'hard' ? 1.2 : d === 'impossible' ? 1.25 : 1;
 }
 
 export function hpToStage(hp: number): 1 | 2 | 3 {
