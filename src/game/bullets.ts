@@ -90,9 +90,9 @@ export function spawnAttack(
       break;
     }
     case 'hourglass': {
-      // first half of the attack: bullets rain down from the top
-      // second half: the top stops and bullets rise from the bottom
-      const fromTop = progress < 0.5;
+      // On impossible difficulty, every grain starts at the top.
+      // Other difficulties keep the original top/bottom phase behavior.
+      const fromTop = difficulty === 'impossible' ? true : progress < 0.5;
       const n = 2 + Math.floor(stage / 2) + (stage >= 3 ? 1 : 0);
       for (let i = 0; i < n; i++) {
         const x = rand(40, ARENA.w - 40);
@@ -109,10 +109,10 @@ export function spawnAttack(
           // In impossible mode, the grain reverses once after a fixed time
           // and then leaves the arena upward instead of bouncing back down.
           bounces: difficulty === 'impossible' ? undefined : 1,
-          // very gentle drift toward the player, never a homing missile
-          homing: stage >= 2 ? 0.003 + stage * 0.001 : 0,
-          // 135 frames = about 2.25 seconds of downward travel.
-          reverseAfter: difficulty === 'impossible' ? 135 : undefined,
+          // No homing: grains follow a straight path.
+          homing: 0,
+          // Reverse after 240 frames (4 seconds), independent of attack progress.
+          reverseAfter: difficulty === 'impossible' ? 240 : undefined,
         });
       }
       break;
