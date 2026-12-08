@@ -21,7 +21,7 @@ export function spawnAttack(
 
   switch (kind) {
     case 'hands': {
-      // clock-hand bullets stream in from both sides
+      // Clock-hand bullets stream in from both sides.
       const n = 3 + stage;
       for (let i = 0; i < n; i++) {
         const fromLeft = i % 2 === 0;
@@ -36,6 +36,34 @@ export function spawnAttack(
           kind: 'hand',
           hue: '#fbbf24',
         });
+      }
+
+      // Impossible difficulty adds a readable crossing pair.
+      // The slope alternates on each wave, changing the safe route.
+      if (difficulty === 'impossible') {
+        const slope = Math.floor(tick / 80) % 2 === 0 ? 1 : -1;
+        const diagonalSpeed = 2.05 * sp;
+        const diagonalDrift = 1.15 * sp;
+        bullets.push(
+          {
+            x: -20,
+            y: slope > 0 ? 125 : ARENA.h - 125,
+            vx: diagonalSpeed,
+            vy: slope * diagonalDrift,
+            r: 8,
+            kind: 'hand',
+            hue: '#fbbf24',
+          },
+          {
+            x: ARENA.w + 20,
+            y: slope > 0 ? ARENA.h - 125 : 125,
+            vx: -diagonalSpeed,
+            vy: -slope * diagonalDrift,
+            r: 8,
+            kind: 'hand',
+            hue: '#fbbf24',
+          },
+        );
       }
       break;
     }
@@ -105,10 +133,10 @@ export function spawnAttack(
       // a little of everything once the boss is nearly beaten
       const sub: AttackKind[] = ['hands', 'radial', 'hourglass'];
       const pick = sub[tick % sub.length];
-      const res = spawnAttack(pick, tick, bossX, bossY, playerX, playerY, stage, progress);
+      const res = spawnAttack(pick, tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
       bullets.push(...res.bullets);
       if (stage >= 3) {
-        const blade = spawnAttack('blades', tick, bossX, bossY, playerX, playerY, stage, progress);
+        const blade = spawnAttack('blades', tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
         blades.push(...blade.blades);
       }
       // one aimed shot toward the player
