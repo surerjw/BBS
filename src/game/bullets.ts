@@ -108,6 +108,8 @@ export function spawnAttack(
           bounces: 1,
           // very gentle drift toward the player, never a homing missile
           homing: stage >= 2 ? 0.003 + stage * 0.001 : 0,
+          // In impossible mode, each grain reverses at a slightly different moment.
+          reverseAfter: difficulty === 'impossible' ? 72 + i * 14 : undefined,
         });
       }
       break;
@@ -159,6 +161,15 @@ export function spawnAttack(
 
 export function stepBullets(bullets: Bullet[], playerX: number, playerY: number): void {
   for (const b of bullets) {
+    if (typeof b.reverseAfter === 'number' && !b.reversed) {
+      b.reverseAge = (b.reverseAge ?? 0) + 1;
+      if (b.reverseAge >= b.reverseAfter) {
+        b.vy *= -1;
+        b.reversed = true;
+        // Stop homing after the reversal so it doesn't cancel the pattern.
+        b.homing = 0;
+      }
+    }
     if (b.homing) {
       // hourglass bullets curve toward the player at a limited turn rate
       const speed = Math.hypot(b.vx, b.vy);
