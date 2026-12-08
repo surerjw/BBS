@@ -13,6 +13,10 @@ export interface Bullet {
   bounces?: number;
   // homing turn rate for aimed sand bullets
   homing?: number;
+  // impossible hourglass bullets reverse vertical direction once after this many frames
+  reverseAfter?: number;
+  reverseAge?: number;
+  reversed?: boolean;
 }
 
 export interface WarningLine {
