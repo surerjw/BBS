@@ -1,0 +1,27 @@
+import { supabase } from './supabaseClient';
+
+export interface TowerRecord {
+  result: 'victory' | 'defeat';
+  maze_seconds: number;
+  hp_left: number;
+  created_at: string;
+}
+
+export async function saveRecord(record: {
+  result: 'victory' | 'defeat';
+  maze_seconds: number;
+  hp_left: number;
+}): Promise<void> {
+  const { error } = await supabase.from('clock_tower_records').insert(record);
+  if (error) throw error;
+}
+
+export async function fetchRecords(limit = 8): Promise<TowerRecord[]> {
+  const { data, error } = await supabase
+    .from('clock_tower_records')
+    .select('result, maze_seconds, hp_left, created_at')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as TowerRecord[];
+}

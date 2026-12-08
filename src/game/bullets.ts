@@ -1,0 +1,224 @@
+import type { Bullet, WarningLine, Particle, FloatText, AttackKind, Difficulty } from './types';
+import { ARENA, stageSpeed, difficultySpeed } from './types';
+
+const TAU = Math.PI * 2;
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+export function spawnAttack(
+  kind: AttackKind,
+  tick: number,
+  bossX: number,
+  bossY: number,
+  playerX: number,
+  playerY: number,
+  stage: number,
+  progress = 0.5,
+  difficulty: Difficulty = 'normal',
+): { bullets: Bullet[]; blades: WarningLine[] } {
+  const sp = stageSpeed(stage) * difficultySpeed(difficulty);
+  const bullets: Bullet[] = [];
+  const blades: WarningLine[] = [];
+
+  switch (kind) {
+    case 'hands': {
+      // clock-hand bullets stream in from both sides
+      const n = 3 + stage;
+      for (let i = 0; i < n; i++) {
+        const fromLeft = i % 2 === 0;
+        const y = rand(40, ARENA.h - 40);
+        const speed = rand(1.9, 2.6) * sp;
+        bullets.push({
+          x: fromLeft ? -20 : ARENA.w + 20,
+          y,
+          vx: fromLeft ? speed : -speed,
+          vy: Math.sin(tick * 0.05 + i) * 1.2 * sp,
+          r: 8,
+          kind: 'hand',
+          hue: '#fbbf24',
+        });
+      }
+      break;
+    }
+    case 'radial': {
+      // bullets fired in all directions from the boss
+      const rings = 2;
+      const count = 7 + stage;
+      for (let ring = 0; ring < rings; ring++) {
+        const offset = ring * (TAU / (count * 2)) + tick * 0.03;
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * TAU + offset;
+          const speed = (ring === 0 ? 1.7 : 1.25) * sp;
+          bullets.push({
+            x: bossX,
+            y: bossY,
+            vx: Math.cos(a) * speed,
+            vy: Math.sin(a) * speed,
+            r: 7,
+            kind: 'gear',
+            hue: '#67e8f9',
+          });
+        }
+      }
+      break;
+    }
+    case 'hourglass': {
+      // first half of the attack: bullets rain down from the top
+      // second half: the top stops and bullets rise from the bottom
+      const fromTop = progress < 0.5;
+      const n = 2 + Math.floor(stage / 2) + (stage >= 3 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const x = rand(40, ARENA.w - 40);
+        const speed = 1.8 * sp;
+        bullets.push({
+          x,
+          y: fromTop ? -20 : ARENA.h + 20,
+          vx: rand(-1, 1) * sp * 0.6,
+          vy: fromTop ? speed : -speed,
+          r: 9,
+          kind: 'sand',
+          hue: '#a78bfa',
+          bounces: 1,
+          // very gentle drift toward the player, never a homing missile
+          homing: stage >= 2 ? 0.003 + stage * 0.001 : 0,
+        });
+      }
+      break;
+    }
+    case 'blades': {
+      // warning lines then a heavy sweep
+      const n = Math.min(1 + stage, 3);
+      for (let i = 0; i < n; i++) {
+        const orientation: 'h' | 'v' = Math.random() < 0.5 ? 'h' : 'v';
+        const pos =
+          orientation === 'h' ? rand(80, ARENA.h - 80) : rand(80, ARENA.w - 80);
+        blades.push({
+          orientation,
+          pos,
+          width: 26,
+          timer: Math.max(60 - stage * 8, 30),
+          fired: false,
+        });
+      }
+      break;
+    }
+    case 'mixed': {
+      // a little of everything once the boss is nearly beaten
+      const sub: AttackKind[] = ['hands', 'radial', 'hourglass'];
+      const pick = sub[tick % sub.length];
+      const res = spawnAttack(pick, tick, bossX, bossY, playerX, playerY, stage, progress);
+      bullets.push(...res.bullets);
+      if (stage >= 3) {
+        const blade = spawnAttack('blades', tick, bossX, bossY, playerX, playerY, stage, progress);
+        blades.push(...blade.blades);
+      }
+      // one aimed shot toward the player
+      const a = Math.atan2(playerY - bossY, playerX - bossX);
+      bullets.push({
+        x: bossX,
+        y: bossY,
+        vx: Math.cos(a) * 2.8 * sp,
+        vy: Math.sin(a) * 2.8 * sp,
+        r: 10,
+        kind: 'heavy',
+        hue: '#f87171',
+      });
+      break;
+    }
+  }
+
+  return { bullets, blades };
+}
+
+export function stepBullets(bullets: Bullet[], playerX: number, playerY: number): void {
+  for (const b of bullets) {
+    if (b.homing) {
+      // hourglass bullets curve toward the player at a limited turn rate
+      const speed = Math.hypot(b.vx, b.vy);
+      const cur = Math.atan2(b.vy, b.vx);
+      const target = Math.atan2(playerY - b.y, playerX - b.x);
+      let diff = target - cur;
+      while (diff > Math.PI) diff -= TAU;
+      while (diff < -Math.PI) diff += TAU;
+      const turn = Math.max(Math.min(diff, b.homing), -b.homing);
+      b.vx = Math.cos(cur + turn) * speed;
+      b.vy = Math.sin(cur + turn) * speed;
+    }
+    if (typeof b.bounces === 'number') {
+      // only flip when moving further offscreen, so bullets can enter the arena
+      if ((b.x < b.r && b.vx < 0) || (b.x > ARENA.w - b.r && b.vx > 0)) {
+        b.vx *= -1;
+        b.bounces -= 1;
+      }
+      if ((b.y < b.r && b.vy < 0) || (b.y > ARENA.h - b.r && b.vy > 0)) {
+        b.vy *= -1;
+        b.bounces -= 1;
+      }
+    }
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.life !== undefined) b.life -= 1;
+  }
+}
+
+export function offscreen(b: Bullet): boolean {
+  if (typeof b.bounces === 'number' && b.bounces > 0) return false;
+  return (
+    b.x < -60 || b.x > ARENA.w + 60 || b.y < -60 || b.y > ARENA.h + 60
+  );
+}
+
+export function hitsPlayer(b: Bullet, px: number, py: number, pr: number): boolean {
+  const dx = b.x - px;
+  const dy = b.y - py;
+  return dx * dx + dy * dy < (b.r + pr) * (b.r + pr);
+}
+
+export function stepBlades(blades: WarningLine[], onStrike: (l: WarningLine) => void): void {
+  for (const l of blades) {
+    l.timer -= 1;
+    if (l.timer <= 0 && !l.fired) {
+      l.fired = true;
+      onStrike(l);
+    }
+  }
+}
+
+export function spawnBurst(
+  x: number,
+  y: number,
+  color: string,
+  count: number,
+  out: Particle[],
+): void {
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, TAU);
+    const s = rand(1, 4);
+    out.push({
+      x,
+      y,
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s,
+      life: rand(20, 40),
+      maxLife: 40,
+      color,
+      size: rand(2, 5),
+    });
+  }
+}
+
+export function stepParticles(particles: Particle[]): void {
+  for (const p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.96;
+    p.vy *= 0.96;
+    p.life -= 1;
+  }
+}
+
+export function stepFloats(floats: FloatText[]): void {
+  for (const f of floats) {
+    f.y -= 0.6;
+    f.life -= 1;
+  }
+}
