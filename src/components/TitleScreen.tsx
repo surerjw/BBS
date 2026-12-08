@@ -3,16 +3,21 @@ import { Clock, Swords, History, Leaf, Flame } from 'lucide-react';
 import type { Difficulty } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
 
-const DIFFICULTIES: { value: Difficulty; label: string; desc: string; icon: typeof Leaf }[] = [
+type DifficultyOption = Difficulty | 'impossible' | 'infinite';
+
+const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
   { value: 'easy', label: '쉬움', desc: '탄환이 느림', icon: Leaf },
   { value: 'normal', label: '보통', desc: '기본 난이도', icon: Swords },
   { value: 'hard', label: '어려움', desc: '탄환이 빠름', icon: Flame },
+  { value: 'impossible', label: '불가능', desc: '준비 중', icon: Flame },
+  { value: 'infinite', label: '무한', desc: '준비 중', icon: Clock },
 ];
 
 export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => void }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
+  const isImplementedDifficulty = difficulty === 'easy' || difficulty === 'normal' || difficulty === 'hard';
 
   useEffect(() => {
     fetchRecords()
@@ -44,7 +49,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
 
         <div className="w-full">
           <p className="text-xs text-amber-200/60 mb-2">난이도 선택</p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
             {DIFFICULTIES.map(({ value, label, desc, icon: Icon }) => (
               <button
                 key={value}
@@ -62,13 +67,19 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
             ))}
           </div>
         </div>
+        {!isImplementedDifficulty && (
+          <p className="text-xs text-amber-200/60">이 난이도는 버튼만 추가되었으며 아직 플레이할 수 없습니다.</p>
+        )}
 
         <button
-          onClick={() => onStart(difficulty)}
-          className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all"
+          onClick={() => {
+            if (isImplementedDifficulty) onStart(difficulty);
+          }}
+          disabled={!isImplementedDifficulty}
+          className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
         >
           <Swords className="w-5 h-5" />
-          보스전 도전
+          {isImplementedDifficulty ? '보스전 도전' : '난이도 준비 중'}
         </button>
 
         <div className="w-full text-left">
