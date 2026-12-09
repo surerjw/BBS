@@ -289,7 +289,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         s.boss.patternTick += 1;
 
         // spawn waves periodically
-        const interval = Math.max(84 - stage * 12, 44);
+        const interval = Math.max(96 - stage * 8, 64);
         if (s.boss.patternTick % interval === 1) {
           const progress = 1 - s.boss.attackTimer / ATTACK_DURATION;
           const { bullets, blades } = spawnAttack(
