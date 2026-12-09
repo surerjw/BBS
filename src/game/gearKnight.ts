@@ -103,7 +103,8 @@ export function startGearAttack(
       // Staggered starts prevent sudden overlapping spawns on the player.
       const lanes = [ARENA.h * 0.32, ARENA.h * 0.68, ARENA.h * 0.5];
       const outerR = difficulty === 'easy' ? 88 : difficulty === 'normal' ? 96 : 104;
-      const speed = difficulty === 'easy' ? 3.2 : difficulty === 'normal' ? 3.7 : 4.1;
+      // Slower sweep gives the player time to read the moving safe gaps.
+      const speed = difficulty === 'easy' ? 2.0 : difficulty === 'normal' ? 2.3 : 2.6;
       state.rotors.push({
         cx: -outerR - 28 - i * 145,
         cy: lanes[i % lanes.length],
@@ -111,7 +112,7 @@ export function startGearAttack(
         outerR,
         teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         angle: rand(0, TAU),
-        spinSpeed: (difficulty === 'easy' ? 0.004 : difficulty === 'normal' ? 0.006 : 0.008) * (i % 2 === 0 ? 1 : -1),
+        spinSpeed: (difficulty === 'easy' ? 0.0025 : difficulty === 'normal' ? 0.0035 : 0.0045) * (i % 2 === 0 ? 1 : -1),
         gapDeg: difficulty === 'easy' ? 78 : difficulty === 'normal' ? 72 : 66,
         armWidth: difficulty === 'easy' ? 16 : difficulty === 'normal' ? 18 : 20,
         danger: true,
