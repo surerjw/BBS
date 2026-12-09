@@ -230,27 +230,47 @@ export function spawnAttack(
       break;
     }
     case 'mixed': {
-      // a little of everything once the boss is nearly beaten
-      const sub: AttackKind[] = ['hands', 'radial', 'hourglass'];
-      const pick = sub[tick % sub.length];
-      const res = spawnAttack(pick, tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
-      bullets.push(...res.bullets);
-      if (stage >= 3 && Math.floor(tick / 64) % 2 === 0) {
-        // Keep mixed attacks from stacking a laser volley on every bullet wave.
-        const blade = spawnAttack('blades', tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
-        blades.push(...blade.blades);
+      if (difficulty === 'impossible') {
+        // Impossible is built around simultaneous pattern combinations.
+        // Two patterns appear in stages 1-2; stage 3-4 combine three
+        // independent attack types. Warning blades are a readable overlay.
+        const combo: AttackKind[] = stage <= 1
+          ? ['hands', 'radial']
+          : stage === 2
+            ? ['hands', 'hourglass']
+            : stage === 3
+              ? ['radial', 'hourglass', 'blades']
+              : ['hands', 'hourglass', 'blades'];
+
+        for (const component of combo) {
+          const result = spawnAttack(
+            component, tick, bossX, bossY, playerX, playerY,
+            stage, progress, difficulty,
+          );
+          bullets.push(...result.bullets);
+          blades.push(...result.blades);
+        }
+      } else {
+        // Keep the existing mixed attack behavior for other difficulties.
+        const sub: AttackKind[] = ['hands', 'radial', 'hourglass'];
+        const pick = sub[tick % sub.length];
+        const res = spawnAttack(pick, tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
+        bullets.push(...res.bullets);
+        if (stage >= 3 && Math.floor(tick / 64) % 2 === 0) {
+          const blade = spawnAttack('blades', tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
+          blades.push(...blade.blades);
+        }
+        const a = Math.atan2(playerY - bossY, playerX - bossX);
+        bullets.push({
+          x: bossX,
+          y: bossY,
+          vx: Math.cos(a) * 2.8 * sp,
+          vy: Math.sin(a) * 2.8 * sp,
+          r: 10,
+          kind: 'heavy',
+          hue: '#f87171',
+        });
       }
-      // one aimed shot toward the player
-      const a = Math.atan2(playerY - bossY, playerX - bossX);
-      bullets.push({
-        x: bossX,
-        y: bossY,
-        vx: Math.cos(a) * 2.8 * sp,
-        vy: Math.sin(a) * 2.8 * sp,
-        r: 10,
-        kind: 'heavy',
-        hue: '#f87171',
-      });
       break;
     }
   }
