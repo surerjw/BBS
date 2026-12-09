@@ -57,6 +57,7 @@ export interface ChainGear {
   spinSpeed: number;
   // bullets fired outward when this gear engages
   engaged: boolean;
+  shotsFired: boolean;
   engageAt: number; // frame countdown before this gear engages
   shots: number;
   active: boolean;
@@ -146,7 +147,7 @@ export function startGearAttack(
     // Gears travel across the arena in staggered lanes, engaging in sequence.
     const chainSpeed = difficulty === 'easy' ? 3.5 : difficulty === 'normal' ? 4.4 : 5.5;
     for (let i = 0; i < count; i++) {
-      const a = startAngle + (i / count) * TAU;
+      const a = rand(0, TAU);
       state.chainGears.push({
         x: -30 + i * 95,
         y: 70 + (i % 3) * 165,
@@ -155,6 +156,7 @@ export function startGearAttack(
         angle: a,
         spinSpeed: 0.05,
         engaged: false,
+        shotsFired: false,
         engageAt: 18 + i * 18,
         shots: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         active: true,
@@ -246,37 +248,28 @@ export function stepGearKnight(
   }
   state.slashes = state.slashes.filter((sl) => sl.fired && sl.residue > 0 || !sl.fired);
 
-  // chain gears: spin while waiting, engage on schedule
+  // chain gears: each one activates, fires once, then crosses the arena
   for (const g of state.chainGears) {
     if (!g.active) continue;
     g.angle += g.spinSpeed;
     if (!g.engaged) {
       g.engageAt -= 1;
-      if (g.engageAt <= 0) {
-        g.engaged = true;
-      }
+      if (g.engageAt <= 0) g.engaged = true;
     }
-    if (g.engaged) {
-      g.x += g.vx;
-      if (g.x > ARENA.w + g.r + 30) g.active = false;
-      // fire a readable ring of shots from this gear
-        for (let i = 0; i < g.shots; i++) {
-          const a = (i / g.shots) * TAU + g.angle;
-          state.thrown.push({
-            x: g.x,
-            y: g.y,
-            vx: Math.cos(a) * 1.8,
-            vy: Math.sin(a) * 1.8,
-            r: 9,
-            spin: 0,
-            spinSpeed: 0.2,
-            outFrames: 9999, // these fly straight out, no return
-            age: 0,
-            returning: false,
-            hitCooldown: 0,
-          });
-        }
-      }
+    if (!g.engaged) continue;
+    g.x += g.vx;
+    if (g.x > ARENA.w + g.r + 30) g.active = false;
+    if (g.shotsFired) continue;
+    g.shotsFired = true;
+    // Fire one ring of shots when this moving gear engages.
+    for (let i = 0; i < g.shots; i++) {
+      const a = (i / g.shots) * TAU + g.angle;
+      state.thrown.push({
+        x: g.x, y: g.y,
+        vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8,
+        r: 9, spin: 0, spinSpeed: 0.2,
+        outFrames: 9999, age: 0, returning: false, hitCooldown: 0,
+      });
     }
   }
 }
