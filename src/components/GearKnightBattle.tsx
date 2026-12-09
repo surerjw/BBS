@@ -66,7 +66,7 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
   // 어려움 4단계만 회전기어를 반드시 포함하고 다른 패턴과 겹칠 수 있다.
   if (stage === 4 && difficulty === 'hard') {
     return shuffle([
-      ...shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2),
+      ...shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 1),
       'rotor',
     ]);
   }
