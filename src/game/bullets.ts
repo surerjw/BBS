@@ -22,7 +22,7 @@ export function spawnAttack(
   switch (kind) {
     case 'hands': {
       // Clock-hand bullets stream in from both sides.
-      const n = 3 + stage;
+      const n = (difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4) + stage;
       for (let i = 0; i < n; i++) {
         const fromLeft = i % 2 === 0;
         const y = rand(40, ARENA.h - 40);
@@ -40,7 +40,8 @@ export function spawnAttack(
 
       // Impossible difficulty adds a readable crossing pair.
       // The slope alternates on each wave, changing the safe route.
-      if (difficulty === 'impossible') {
+      const addCrossing = difficulty === 'impossible' || (difficulty === 'hard' && stage >= 3) || (difficulty === 'normal' && stage >= 4);
+      if (addCrossing) {
         const slope = Math.floor(tick / 80) % 2 === 0 ? 1 : -1;
         const diagonalSpeed = 2.05 * sp;
         const diagonalDrift = 1.15 * sp;
@@ -71,12 +72,13 @@ export function spawnAttack(
       // Radial attack: preserve the classic cyan burst on normal difficulties.
       // Impossible difficulty adds a rotating three-ring spiral:
       // the red middle ring rotates opposite to the cyan inner/outer rings.
-      const count = difficulty === 'impossible' ? 9 + stage : 7 + stage;
-      if (difficulty === 'impossible') {
-        const ringSpeeds = [1.55, 1.2, 0.92];
-        const rotations = [0.035, -0.03, 0.02];
-        const colors = ['#67e8f9', '#f87171', '#67e8f9'];
-        for (let ring = 0; ring < 3; ring++) {
+      const count = difficulty === 'impossible' ? 9 + stage : (difficulty === 'easy' ? 5 + stage : difficulty === 'normal' ? 7 + stage : 9 + stage);
+      if (difficulty === 'impossible' || (difficulty === 'hard' && stage >= 3)) {
+        const ringCount = stage >= 4 ? 4 : 3;
+        const ringSpeeds = [1.55, 1.2, 0.92, 1.32];
+        const rotations = [0.035, -0.03, 0.02, -0.045];
+        const colors = ['#67e8f9', '#f87171', '#67e8f9', '#fbbf24'];
+        for (let ring = 0; ring < ringCount; ring++) {
           const offset = ring * (TAU / (count * 3)) + tick * rotations[ring];
           for (let i = 0; i < count; i++) {
             const a = (i / count) * TAU + offset;
@@ -95,7 +97,7 @@ export function spawnAttack(
           }
         }
       } else {
-        const rings = 2;
+        const rings = difficulty === 'easy' ? (stage >= 3 ? 2 : 1) : difficulty === 'normal' ? (stage >= 4 ? 3 : stage >= 2 ? 2 : 1) : (stage >= 3 ? 3 : stage >= 2 ? 2 : 1);
         for (let ring = 0; ring < rings; ring++) {
           const offset = ring * (TAU / (count * 2)) + tick * 0.03;
           for (let i = 0; i < count; i++) {
@@ -116,29 +118,30 @@ export function spawnAttack(
       break;
     }
     case 'hourglass': {
-      // On impossible difficulty, every grain starts at the top.
-      // Other difficulties keep the original top/bottom phase behavior.
+      // Impossible hourglass waves start at the top and bounce between
+      // the arena's upper/lower edges so the return path remains visible.
       const fromTop = difficulty === 'impossible' ? true : progress < 0.5;
-      const n = 2 + Math.floor(stage / 2) + (stage >= 3 ? 1 : 0);
+      const n = difficulty === 'impossible'
+        ? (stage >= 4 ? 16 : stage >= 3 ? 14 : 5 + stage)
+        : difficulty === 'easy' ? 1 + stage
+        : difficulty === 'normal' ? 2 + stage
+        : 3 + stage;
       for (let i = 0; i < n; i++) {
-        const x = rand(40, ARENA.w - 40);
-        const speed = 1.8 * sp;
+        const x = difficulty === 'impossible' ? rand(70, ARENA.w - 70) : rand(40, ARENA.w - 40);
+        const speed = (difficulty === 'impossible' ? 2.0 : 1.8) * sp;
         bullets.push({
           x,
           y: fromTop ? -20 : ARENA.h + 20,
-          vx: rand(-1, 1) * sp * 0.6,
+          vx: difficulty === 'impossible' ? rand(-0.15, 0.15) * sp : rand(-1, 1) * sp * 0.6,
           vy: fromTop ? speed : -speed,
           r: 9,
           kind: 'sand',
           hue: '#a78bfa',
-          // Keep the original bounce behavior on other difficulties.
-          // In impossible mode, the grain reverses once after a fixed time
-          // and then leaves the arena upward instead of bouncing back down.
-          bounces: difficulty === 'impossible' ? undefined : 1,
-          // No homing: grains follow a straight path.
+          // In impossible stage 3+, grains make a full down-up-down journey.
+          // Earlier impossible stages reverse once at the arena boundary.
+          bounces: difficulty === 'impossible' ? (stage >= 3 ? 2 : 1) : 1,
           homing: 0,
-          // Reverse after 240 frames (4 seconds), independent of attack progress.
-          reverseAfter: difficulty === 'impossible' ? 240 : undefined,
+          reverseAfter: undefined,
         });
       }
       break;
@@ -148,12 +151,13 @@ export function spawnAttack(
         // Stage 3 keeps the regular horizontal/vertical laser barrage running.
         // Diagonal lasers are inserted between the regular waves instead of
         // replacing them with a single long sequence.
-        const wave = Math.floor((tick - 1) / 48);
+        const wavePeriod = stage >= 4 ? 36 : 48;
+        const wave = Math.floor((tick - 1) / wavePeriod);
         const regularLines: Array<{ orientation: 'h' | 'v'; pos: number }> = [
           { orientation: 'h', pos: rand(70, ARENA.h - 70) },
           { orientation: 'v', pos: rand(70, ARENA.w - 70) },
         ];
-        if (wave % 2 === 1) {
+        if (stage >= 4 || wave % 2 === 1) {
           regularLines.push({
             orientation: Math.random() < 0.5 ? 'h' : 'v',
             pos: rand(70, ARENA.h - 70),
@@ -170,7 +174,7 @@ export function spawnAttack(
         });
 
         // Every third wave, add a diagonal strike among the normal lasers.
-        if (wave % 3 === 1) {
+        if (stage >= 4 ? wave % 2 === 1 : wave % 3 === 1) {
           blades.push({
             orientation: Math.random() < 0.5 ? 'd1' : 'd2',
             pos: 0,
@@ -200,7 +204,7 @@ export function spawnAttack(
         }
       } else {
         // Preserve the original randomized warning-line attack on other difficulties.
-        const n = Math.min(1 + stage, 3);
+        const n = difficulty === 'easy' ? Math.min(stage, 2) : Math.min(1 + stage, 3);
         for (let i = 0; i < n; i++) {
           const orientation: 'h' | 'v' = Math.random() < 0.5 ? 'h' : 'v';
           const pos =
@@ -210,6 +214,16 @@ export function spawnAttack(
             pos,
             width: 26,
             timer: Math.max(60 - stage * 8, 30),
+            fired: false,
+          });
+        }
+        const addDiagonal = (difficulty === 'hard' && stage >= 3) || (difficulty === 'normal' && stage >= 4);
+        if (addDiagonal) {
+          blades.push({
+            orientation: Math.random() < 0.5 ? 'd1' : 'd2',
+            pos: 0,
+            width: 26,
+            timer: Math.max(66 - stage * 8, 34),
             fired: false,
           });
         }
