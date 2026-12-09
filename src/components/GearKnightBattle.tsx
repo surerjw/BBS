@@ -392,7 +392,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
-              startBossTurnRef.current('throw');
+              startBossTurnRef.current(['throw']);
             } else if (s.overlay === 'playerTurn') {
               attackBoss();
             }
@@ -429,7 +429,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
             <button
               onClick={() => {
                 startedAtRef.current = Date.now();
-                startBossTurnRef.current('throw');
+                startBossTurnRef.current(['throw']);
               }}
               className="px-8 py-3 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
             >
