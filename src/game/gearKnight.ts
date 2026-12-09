@@ -433,7 +433,7 @@ export function drawGearStructures(
       ctx.fillStyle = '#fff7ed';
       ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`검격 ${Math.max(0, Math.ceil(sl.windup / 60))}`, ARENA.w / 2, sl.orientation === 'h' ? sl.pos - sl.width / 2 - 7 : 22);
+      ctx.fillText('검격 예고', ARENA.w / 2, sl.orientation === 'h' ? sl.pos - sl.width / 2 - 7 : 22);
       ctx.restore();
     } else {
       const intensity = Math.min(sl.residue / 40, 1);
