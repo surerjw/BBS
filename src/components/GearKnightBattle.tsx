@@ -80,6 +80,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     overlay: string;
     gk: ReturnType<typeof createGearKnightState>;
     throwCooldown: number;
+    throwWavesRemaining: number;
     currentKind: GearAttackKind;
     attackSequence: GearAttackKind[];
     attackIndex: number;
@@ -99,6 +100,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     overlay: 'intro',
     gk: createGearKnightState(),
     throwCooldown: 0,
+    throwWavesRemaining: 0,
     currentKind: 'throw',
     attackSequence: ['throw'],
     attackIndex: 0,
@@ -127,7 +129,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     s.attackIndex = 0;
     s.segmentTick = 0;
     s.currentKind = sequence[0] ?? 'throw';
-    s.throwCooldown = 130;
+    s.throwCooldown = 150;
+    s.throwWavesRemaining = s.currentKind === 'throw' ? 1 : 0;
     s.boss.attackTimer = ATTACK_DURATION;
     s.boss.patternTick = 0;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
