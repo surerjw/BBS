@@ -102,7 +102,7 @@ export function startGearAttack(
       // Rotors enter from outside the left edge and sweep across the arena.
       // Staggered starts prevent sudden overlapping spawns on the player.
       const lanes = [ARENA.h * 0.32, ARENA.h * 0.68, ARENA.h * 0.5];
-      const outerR = difficulty === 'easy' ? 88 : difficulty === 'normal' ? 96 : 104;
+      const outerR = difficulty === 'easy' ? 112 : difficulty === 'normal' ? 124 : 136;
       // Slower sweep gives the player time to read the moving safe gaps.
       const speed = difficulty === 'easy' ? 2.0 : difficulty === 'normal' ? 2.3 : 2.6;
       state.rotors.push({
