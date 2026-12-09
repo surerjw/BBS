@@ -127,6 +127,7 @@ export function startGearAttack(
     // 한 번에 나오는 검격은 같은 방향을 유지하되, 위치는 매번 다르게 뽑는다.
     const vertical = Math.random() < 0.5;
     const usedPositions: number[] = [];
+    const slashAttacks: SlashAttack[] = [];
     for (let i = 0; i < waves; i++) {
       const minPos = vertical ? 60 : 90;
       const maxPos = vertical ? ARENA.w - 60 : ARENA.h - 90;
@@ -144,16 +145,22 @@ export function startGearAttack(
         pos = candidate;
       }
       usedPositions.push(pos);
-      state.slashes.push({
+      slashAttacks.push({
         orientation: vertical ? 'v' : 'h',
         pos,
         width: difficulty === 'easy' ? 70 : difficulty === 'normal' ? 56 : 46,
-        windup: 24 + i * 20,
+        windup: 24,
         residue: 40,
         fired: false,
-        slashSign: i % 2 === 0 ? 1 : -1,
+        slashSign: 1,
       });
     }
+    // 세로 검격(x)은 왼쪽부터, 가로 검격(y)은 위쪽부터 순서대로 발동한다.
+    slashAttacks.sort((a, b) => a.pos - b.pos);
+    slashAttacks.forEach((slash, index) => {
+      slash.windup = 24 + index * 20;
+      state.slashes.push(slash);
+    });
   }
 
   if (kind === 'chain') {
