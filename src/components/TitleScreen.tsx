@@ -16,6 +16,7 @@ const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon
 export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => void }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [selectedBoss, setSelectedBoss] = useState<'chrono'>('chrono');
@@ -25,7 +26,10 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
   useEffect(() => {
     fetchRecords()
       .then(setRecords)
-      .catch(() => setLoadFailed(true));
+      .catch((error: unknown) => {
+        setLoadError(error instanceof Error ? error.message : String(error));
+        setLoadFailed(true);
+      });
   }, []);
 
   return (
@@ -169,7 +173,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
                 <History className="w-4 h-4" /> 최근 전투 기록
               </h2>
               {loadFailed ? (
-                <p className="text-xs text-slate-500">기록을 불러올 수 없습니다.</p>
+                <div className="text-xs text-rose-300 space-y-1"><p>기록을 불러올 수 없습니다.</p><p className="break-words text-[11px] text-slate-400">오류 상세: {loadError}</p></div>
               ) : records.length === 0 ? (
                 <p className="text-xs text-slate-500">아직 기록이 없습니다. 첫 도전의 주인공이 되어보세요!</p>
               ) : (
@@ -197,7 +201,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 2.6.0
+        Beta 2.7.0
       </span>
     </div>
   );
