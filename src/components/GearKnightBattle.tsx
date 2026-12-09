@@ -258,17 +258,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
-        // One boss turn contains a readable sequence of pattern segments.
-        const segmentLength = Math.floor(ATTACK_DURATION / Math.max(1, s.attackSequence.length));
-        if (s.segmentTick >= segmentLength && s.attackIndex < s.attackSequence.length - 1) {
-          s.attackIndex += 1;
-          s.segmentTick = 0;
-          s.currentKind = s.attackSequence[s.attackIndex];
-          s.throwCooldown = 130;
-          startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
-          if (s.currentKind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-          setMessage(KIND_MSG[s.currentKind]);
-        }
+        // Keep the current pattern active until its hazards are cleared.
         const kind = s.currentKind;
 
         // repeated waves for patterns that stream attacks
