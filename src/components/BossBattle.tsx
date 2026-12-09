@@ -343,6 +343,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     const loop = () => {
       s.tick += 1;
       const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+      const attackPatternStage = difficulty === 'infinite' ? Math.min(stage, 3) : stage;
 
       // gears orbit
       for (const g of s.gears) g.angle += g.speed;
@@ -366,7 +367,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         }
         const interval = isRampage
           ? (rampageElapsed >= 1020 ? 110 : 105)
-          : Math.round(Math.max(96 - stage * 8, 64) * (difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION / ATTACK_DURATION : difficulty === 'infinite' ? s.boss.attackDuration / ATTACK_DURATION : 1));
+          : Math.round(Math.max(96 - attackPatternStage * 8, 64) * (difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION / ATTACK_DURATION : difficulty === 'infinite' ? s.boss.attackDuration / ATTACK_DURATION : 1));
         const shouldSpawn = !isRampage || rampageElapsed >= 0;
         if (shouldSpawn && s.boss.patternTick % interval === 1) {
           const progress = isRampage
@@ -379,7 +380,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             s.boss.y,
             s.player.x,
             s.player.y,
-            stage,
+            attackPatternStage,
             progress,
             difficulty === 'infinite' ? 'impossible' : difficulty,
           );
