@@ -205,7 +205,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: DifficultyOption
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.3.0
+        Beta 3.4.0
       </span>
     </div>
   );
