@@ -144,19 +144,45 @@ export function spawnAttack(
       break;
     }
     case 'blades': {
-      // warning lines then a heavy sweep
-      const n = Math.min(1 + stage, 3);
-      for (let i = 0; i < n; i++) {
-        const orientation: 'h' | 'v' = Math.random() < 0.5 ? 'h' : 'v';
-        const pos =
-          orientation === 'h' ? rand(80, ARENA.h - 80) : rand(80, ARENA.w - 80);
-        blades.push({
-          orientation,
-          pos,
-          width: 26,
-          timer: Math.max(60 - stage * 8, 30),
-          fired: false,
-        });
+      if (difficulty === 'impossible') {
+        // A clearly telegraphed sequence: horizontal, vertical, then diagonal.
+        // At stage 3, the final strike becomes a crossing diagonal pair.
+        // Start a sequence every 210 frames so the warning and strikes have
+        // room to finish before another sequence begins.
+        if (tick % 210 === 1) {
+          const sequence: Array<{ orientation: 'h' | 'v' | 'd1' | 'd2'; pos: number }> = [
+            { orientation: 'h', pos: rand(100, ARENA.h - 100) },
+            { orientation: 'v', pos: rand(100, ARENA.w - 100) },
+            { orientation: Math.random() < 0.5 ? 'd1' : 'd2', pos: 0 },
+          ];
+          if (stage >= 3) {
+            sequence.push({ orientation: sequence[2].orientation === 'd1' ? 'd2' : 'd1', pos: 0 });
+          }
+          sequence.forEach((line, i) => {
+            blades.push({
+              orientation: line.orientation,
+              pos: line.pos,
+              width: 26,
+              timer: 54 + i * 36,
+              fired: false,
+            });
+          });
+        }
+      } else {
+        // Preserve the original randomized warning-line attack on other difficulties.
+        const n = Math.min(1 + stage, 3);
+        for (let i = 0; i < n; i++) {
+          const orientation: 'h' | 'v' = Math.random() < 0.5 ? 'h' : 'v';
+          const pos =
+            orientation === 'h' ? rand(80, ARENA.h - 80) : rand(80, ARENA.w - 80);
+          blades.push({
+            orientation,
+            pos,
+            width: 26,
+            timer: Math.max(60 - stage * 8, 30),
+            fired: false,
+          });
+        }
       }
       break;
     }
