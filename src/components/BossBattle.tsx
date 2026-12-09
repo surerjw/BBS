@@ -79,6 +79,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     hurtFlash: number;
     overlay: string;
     lastAttackTick: number;
+    rampageActive: boolean;
+    rampageStarted: boolean;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: {
@@ -108,6 +110,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     hurtFlash: 0,
     overlay: 'intro',
     lastAttackTick: 0,
+    rampageActive: false,
+    rampageStarted: false,
   });
 
   const pickAttack = useCallback((prev: AttackKind, stage: number, level: Difficulty): AttackKind => {
@@ -137,17 +141,33 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     setMessage('공격 기회! 스페이스바 또는 클릭으로 크로노를 공격하세요.');
   }, []);
 
+  const startRampage = useCallback(() => {
+    const s = stateRef.current;
+    s.turn = 'boss';
+    s.rampageActive = true;
+    s.rampageStarted = true;
+    s.bullets = [];
+    s.boss.blades = [];
+    s.boss.attackKind = 'rampage';
+    s.boss.attackTimer = RAMPAGE_WARNING_DURATION + RAMPAGE_DURATION;
+    s.boss.patternTick = 0;
+    s.boss.attackedThisTurn = false;
+    s.lastAttackTick = s.tick;
+    setTurn('boss');
+    setOverlay('bossTurn');
+    setMessage('시간이 붕괴한다! 폭주 패턴을 버텨라!');
+  }, []);
+  const startRampageRef = useRef(startRampage);
+  startRampageRef.current = startRampage;
+
   const startBossTurn = useCallback((kind: AttackKind) => {
     const s = stateRef.current;
     s.turn = 'boss';
     s.boss.attackKind = kind;
-    const currentStage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
-    const isRampage = difficulty === 'impossible' && currentStage === 4;
-    s.boss.attackTimer = isRampage
-      ? RAMPAGE_WARNING_DURATION + RAMPAGE_DURATION
-      : ATTACK_DURATION;
+    s.boss.attackTimer = ATTACK_DURATION;
     s.boss.patternTick = 0;
     s.boss.attackedThisTurn = false;
+    s.rampageActive = false;
     s.lastAttackTick = s.tick;
     setTurn('boss');
     setOverlay('bossTurn');
@@ -156,11 +176,10 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       radial: '크로노가 사방으로 탄환을 쏜다!',
       hourglass: '모래시계 탄환의 방향이 바뀐다!',
       blades: '경고선을 피하라!',
-      mixed: '크로노가 분노한다! 모든 힘을 쏟아낸다!',
+      mixed: '크로노가 분노한다! 여러 공격을 조합한다!',
+      rampage: '폭주 패턴이 시작된다!',
     };
-    setMessage(isRampage
-      ? '폭주 패턴 발동! 시간 붕괴를 버텨라!'
-      : msg[kind]);
+    setMessage(msg[kind]);
   }, []);
 
   const dealDamageToBoss = useCallback(() => {
@@ -270,6 +289,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     stateRef.current.boss.blades = [];
     stateRef.current.bossHits = 0;
     stateRef.current.playerHp = PLAYER_MAX_HP;
+    stateRef.current.rampageActive = false;
+    stateRef.current.rampageStarted = false;
     stateRef.current.tick = 0;
     setGameKey((k) => k + 1);
   };
@@ -298,8 +319,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         s.boss.attackTimer -= 1;
         s.boss.patternTick += 1;
 
-        // Final impossible stage: 2s warning + a timed 22s rampage.
-        const isRampage = difficulty === 'impossible' && stage === 4;
+        // Rampage is a separate phase, triggered only after regular stage 4 ends.
+        const isRampage = difficulty === 'impossible' && s.rampageActive;
         const rampageElapsed = s.boss.patternTick - RAMPAGE_WARNING_DURATION;
         const interval = isRampage
           ? (rampageElapsed >= 1020 ? 110 : 105)
@@ -310,7 +331,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             ? Math.max(0, rampageElapsed / RAMPAGE_DURATION)
             : 1 - s.boss.attackTimer / ATTACK_DURATION;
           const { bullets, blades } = spawnAttack(
-            s.boss.attackKind,
+            isRampage ? 'rampage' : s.boss.attackKind,
             s.boss.patternTick,
             s.boss.x,
             s.boss.y,
@@ -355,7 +376,13 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         s.bullets = s.bullets.filter((b) => b.x > -500);
 
         if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
-          beginPlayerTurnRef.current();
+          if (difficulty === 'impossible' && stage === 4 && !s.rampageStarted) {
+            // Finish the ordinary fourth pattern first; then start the separate final phase.
+            startRampageRef.current();
+          } else {
+            s.rampageActive = false;
+            beginPlayerTurnRef.current();
+          }
         }
       }
 
