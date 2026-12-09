@@ -65,9 +65,10 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
   // 3~4단계는 세 패턴을 무작위로 선택한다.
   // 어려움 4단계만 회전기어를 반드시 포함하고 다른 패턴과 겹칠 수 있다.
   if (stage === 4 && difficulty === 'hard') {
-    return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2)
-      .concat('rotor')
-      .sort(() => Math.random() - 0.5);
+    return shuffle([
+      ...shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2),
+      'rotor',
+    ]);
   }
 
   return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
@@ -286,7 +287,11 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
         // the rotor to leave the arena before starting the next pattern.
         const nextKind = s.attackSequence[s.attackIndex + 1];
         const isolateRotor = !(difficulty === 'hard' && stage === 4);
-        const waitingForRotorEntry = isolateRotor && nextKind === 'rotor' && s.gk.thrown.length > 0;
+        const otherHazardsActive =
+          s.gk.thrown.length > 0 ||
+          s.gk.slashes.length > 0 ||
+          s.gk.chainGears.some((gear) => gear.active);
+        const waitingForRotorEntry = isolateRotor && nextKind === 'rotor' && otherHazardsActive;
         const waitingForRotorExit = isolateRotor && s.currentKind === 'rotor' && s.gk.rotors.length > 0;
         const waitingForRotor = waitingForRotorEntry || waitingForRotorExit;
 
