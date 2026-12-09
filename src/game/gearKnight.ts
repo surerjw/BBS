@@ -142,14 +142,11 @@ export function startGearAttack(
     // One gear engages at a time; each engagement fires bullets outward and
     // passes the "spin" to the next gear, whose position the player can read.
     const count = difficulty === 'easy' ? 3 : difficulty === 'normal' ? 4 : 5;
-    // Gears are laid out around the arena centre in a readable ring.
-    const radius = 150;
-    const startAngle = rand(0, TAU);
+    // Gears form a readable staggered chain across the arena; each one engages in turn.
     for (let i = 0; i < count; i++) {
-      const a = startAngle + (i / count) * TAU;
       state.chainGears.push({
-        x: ARENA.w / 2 + Math.cos(a) * radius,
-        y: ARENA.h / 2 + Math.sin(a) * radius * 0.8,
+        x: 42 + (i / Math.max(1, count - 1)) * (ARENA.w - 84),
+        y: i % 2 === 0 ? ARENA.h * 0.28 : ARENA.h * 0.72,
         r: 24,
         angle: a,
         spinSpeed: 0.05,
