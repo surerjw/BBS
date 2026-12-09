@@ -230,16 +230,17 @@ export function spawnAttack(
       break;
     }
     case 'rampage': {
-      // Draft 22-second rampage schedule. Its density and HP-aware balance
-      // remain provisional and can be tuned separately from the phase trigger.
-      const elapsed = tick - 120; // first 2 seconds are a warning
+      // 2s warning, then 22s rampage. Final overlap lasts 4 seconds.
+      // Schedule: 0-5s hands+radial, 5-10s hourglass, 10-18s blades,
+      // 18-22s all patterns combined.
+      const elapsed = tick - 120;
       const combo: AttackKind[] = elapsed < 0
         ? []
         : elapsed < 300
           ? ['hands', 'radial']
           : elapsed < 600
             ? ['hourglass']
-            : elapsed < 1020
+            : elapsed < 1080
               ? ['blades']
               : ['hands', 'radial', 'hourglass', 'blades'];
       for (const component of combo) {
