@@ -262,8 +262,6 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
-        const kind = s.currentKind;
-
         // Patterns overlap during one attack phase, like Chrono's mixed attacks.
         // Start the next pattern at a readable interval while earlier hazards remain active.
         if (s.attackIndex < s.attackSequence.length - 1 && s.segmentTick > 0 && s.segmentTick % 105 === 0) {
