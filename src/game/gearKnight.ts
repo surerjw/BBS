@@ -26,6 +26,7 @@ export interface ThrownGear {
 export interface Rotor {
   cx: number;
   cy: number;
+  vx: number;
   outerR: number;
   teeth: number;
   angle: number;
@@ -101,20 +102,20 @@ export function startGearAttack(
     const n = rotorCount(difficulty, stage);
     for (let i = 0; i < n; i++) {
       // Rotors settle at fixed anchor points so the safe corridors are learnable.
-      const anchors = [
-        { cx: ARENA.w * 0.3, cy: ARENA.h * 0.35 },
-        { cx: ARENA.w * 0.7, cy: ARENA.h * 0.65 },
-        { cx: ARENA.w * 0.7, cy: ARENA.h * 0.3 },
-      ];
-      const anchor = anchors[i % anchors.length];
+      // Rotors enter from outside the left edge and sweep across the arena.
+      // Staggered starts prevent sudden overlapping spawns on the player.
+      const lanes = [ARENA.h * 0.32, ARENA.h * 0.68, ARENA.h * 0.5];
+      const outerR = difficulty === 'easy' ? 88 : difficulty === 'normal' ? 96 : 104;
+      const speed = difficulty === 'easy' ? 3.2 : difficulty === 'normal' ? 3.7 : 4.1;
       state.rotors.push({
-        cx: anchor.cx,
-        cy: anchor.cy,
-        outerR: difficulty === 'easy' ? 95 : difficulty === 'normal' ? 110 : 125,
+        cx: -outerR - 28 - i * 145,
+        cy: lanes[i % lanes.length],
+        vx: speed,
+        outerR,
         teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         angle: rand(0, TAU),
         spinSpeed: (difficulty === 'easy' ? 0.008 : difficulty === 'normal' ? 0.013 : 0.018) * (i % 2 === 0 ? 1 : -1),
-        gapDeg: difficulty === 'easy' ? 46 : difficulty === 'normal' ? 34 : 26,
+        gapDeg: difficulty === 'easy' ? 78 : difficulty === 'normal' ? 72 : 66,
         armWidth: difficulty === 'easy' ? 16 : difficulty === 'normal' ? 18 : 20,
         danger: true,
       });
@@ -180,7 +181,7 @@ export function spawnThrowWave(
   const spread = difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
   for (let i = 0; i < n; i++) {
     const a = baseAngle + (i - (n - 1) / 2) * (spread / n) + rand(-0.05, 0.05);
-    const speed = 2.2;
+    const speed = 3.0;
     state.thrown.push({
       x: bossX,
       y: bossY,
@@ -189,7 +190,7 @@ export function spawnThrowWave(
       r: 12,
       spin: 0,
       spinSpeed: 0.15,
-      outFrames: difficulty === 'easy' ? 40 : 55,
+      outFrames: difficulty === 'easy' ? 100 : difficulty === 'normal' ? 110 : 115,
       age: 0,
       returning: false,
       hitCooldown: 0,
@@ -221,7 +222,7 @@ export function stepGearKnight(
   }
   state.thrown = state.thrown.filter((g) => {
     if (g.returning && g.returnAngle !== undefined) {
-      const speed = 2.8;
+      const speed = 3.0;
       g.x += Math.cos(g.returnAngle) * speed;
       g.y += Math.sin(g.returnAngle) * speed;
     } else {
@@ -231,8 +232,12 @@ export function stepGearKnight(
     return g.x > -80 && g.x < ARENA.w + 80 && g.y > -80 && g.y < ARENA.h + 80;
   });
 
-  // rotors spin in place
-  for (const r of state.rotors) r.angle += r.spinSpeed;
+  // Rotors visibly sweep through the arena while rotating.
+  for (const r of state.rotors) {
+    r.angle += r.spinSpeed;
+    r.cx += r.vx;
+  }
+  state.rotors = state.rotors.filter((r) => r.cx < ARENA.w + r.outerR + 32);
 
   // slashes: windup, then fire, then lingering residue
   for (const sl of state.slashes) {
