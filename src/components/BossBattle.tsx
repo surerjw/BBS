@@ -36,8 +36,8 @@ import { saveRecord } from '../lib/records';
 type Turn = 'boss' | 'player';
 
 const PLAYER_MAX_HP = 5;
-const BOSS_MAX_HP = 12; // player hits the boss 3 times to win; HP bar visual only
-const BOSS_HITS_TO_WIN = 3;
+const BOSS_MAX_HP = 16; // four boss attack stages before victory
+const BOSS_HITS_TO_WIN = 4;
 const ATTACK_DURATION = 450; // frames per boss attack phase
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -108,8 +108,12 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     lastAttackTick: 0,
   });
 
-  const pickAttack = useCallback((prev: AttackKind, stage: number): AttackKind => {
-    const pool: AttackKind[] = stage >= 3 ? ['hands', 'radial', 'hourglass', 'blades', 'mixed'] : stage === 2 ? ['hands', 'radial', 'hourglass', 'blades'] : ['hands', 'radial', 'hourglass'];
+  const pickAttack = useCallback((prev: AttackKind, stage: number, level: Difficulty): AttackKind => {
+    const pool: AttackKind[] = stage >= 2
+      ? ['hands', 'radial', 'hourglass', 'blades']
+      : ['hands', 'radial', 'hourglass'];
+    const canMix = level === 'hard' || level === 'impossible' ? stage >= 3 : level === 'normal' ? stage >= 4 : false;
+    if (canMix) pool.push('mixed');
     const options = pool.filter((k) => k !== prev);
     return options[Math.floor(Math.random() * options.length)];
   }, []);
@@ -165,13 +169,12 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         saveRecord({ result: 'victory', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
       }
     } else {
-      const kinds: AttackKind[] = ['hands', 'radial', 'hourglass', 'blades'];
-      const next = kinds[Math.floor(Math.random() * kinds.length)];
+      const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
       setMessage(`유효타! 크로노에게 피해를 입혔다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
-      // brief pause then next attack
-      window.setTimeout(() => startBossTurn(pickAttack(next, hpToStage(BOSS_MAX_HP - (s.bossHits + 1) * 4))), 900);
+      // brief pause then begin the next of four attack stages
+      window.setTimeout(() => startBossTurn(pickAttack(s.boss.attackKind, nextStage, difficulty)), 900);
     }
-  }, [pickAttack, startBossTurn]);
+  }, [difficulty, pickAttack, startBossTurn]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -452,7 +455,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             <p className="text-3xl font-bold text-amber-200">시계탑의 마지막 관리자</p>
             <h2 className="text-5xl font-black text-amber-400 tracking-widest">크로노</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              방향키로 하트를 움직여 탄막을 피하세요. 공격 후에는 반격 기회가 주어집니다. 크로노를 3번 때리면 승리!
+              방향키로 하트를 움직여 탄막을 피하세요. 공격 후에는 반격 기회가 주어집니다. 크로노를 4번 때리면 승리!
             </p>
             <button
               onClick={() => {
