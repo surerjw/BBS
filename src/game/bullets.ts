@@ -22,7 +22,7 @@ export function spawnAttack(
   switch (kind) {
     case 'hands': {
       // Clock-hand bullets stream in from both sides.
-      const n = (difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4) + stage;
+      const n = difficulty === 'hard' ? 5 + stage : (difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4) + stage;
       for (let i = 0; i < n; i++) {
         const fromLeft = i % 2 === 0;
         const y = rand(40, ARENA.h - 40);
