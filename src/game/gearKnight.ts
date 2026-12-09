@@ -113,8 +113,8 @@ export function startGearAttack(
         teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         angle: rand(0, TAU),
         spinSpeed: (difficulty === 'easy' ? 0.0025 : difficulty === 'normal' ? 0.0035 : 0.0045) * (i % 2 === 0 ? 1 : -1),
-        gapDeg: difficulty === 'easy' ? 78 : difficulty === 'normal' ? 72 : 66,
-        armWidth: difficulty === 'easy' ? 16 : difficulty === 'normal' ? 18 : 20,
+        gapDeg: difficulty === 'easy' ? 70 : difficulty === 'normal' ? 64 : 58,
+        armWidth: difficulty === 'easy' ? 22 : difficulty === 'normal' ? 24 : 26,
         danger: true,
       });
     }
@@ -191,11 +191,11 @@ export function spawnThrowWave(
       spin: 0,
       spinSpeed: 0.15,
       // Turn around before reaching the arena edge so the return trip stays visible.
-      outFrames: Math.max(32, Math.min(78, Math.floor(
+      outFrames: Math.max(32, Math.min(105, Math.floor(
         Math.min(
           Math.cos(a) > 0 ? (ARENA.w - 28 - bossX) / Math.max(0.001, Math.cos(a)) : (28 - bossX) / Math.min(-0.001, Math.cos(a)),
           Math.sin(a) > 0 ? (ARENA.h - 28 - bossY) / Math.max(0.001, Math.sin(a)) : (28 - bossY) / Math.min(-0.001, Math.sin(a)),
-        ) / speed * 0.78
+        ) / speed * 0.88
       ))),
       age: 0,
       returning: false,
