@@ -196,7 +196,7 @@ export function spawnAttack(
               timer: 54 + i * 36,
               fired: false,
             });
-          }
+          });
         }
       } else {
         // Preserve the original randomized warning-line attack on other difficulties.
