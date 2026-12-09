@@ -6,10 +6,10 @@ import { fetchRecords, type TowerRecord } from '../lib/records';
 type DifficultyOption = Difficulty | 'impossible' | 'infinite';
 
 const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
-  { value: 'easy', label: '쉬움', desc: '탄환이 느림', icon: Leaf },
-  { value: 'normal', label: '보통', desc: '기본 난이도', icon: Swords },
-  { value: 'hard', label: '어려움', desc: '탄환이 빠름', icon: Flame },
-  { value: 'impossible', label: '불가능', desc: '교차 탄환', icon: Flame },
+  { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
+  { value: 'normal', label: '보통', desc: '4단계 · 기본 패턴', icon: Swords },
+  { value: 'hard', label: '어려움', desc: '4단계 · 복합 패턴', icon: Flame },
+  { value: 'impossible', label: '불가능', desc: '4단계 · 교차 탄막', icon: Flame },
   { value: 'infinite', label: '무한', desc: '준비 중', icon: Clock },
 ];
 
