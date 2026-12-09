@@ -306,10 +306,16 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         // blade strikes can hit the player
         stepBlades(s.boss.blades, (l) => {
           const half = l.width / 2 + 6;
-          const inBand =
-            l.orientation === 'h'
-              ? Math.abs(s.player.y - l.pos) < half
-              : Math.abs(s.player.x - l.pos) < half;
+          let inBand = false;
+          if (l.orientation === 'h') {
+            inBand = Math.abs(s.player.y - l.pos) < half;
+          } else if (l.orientation === 'v') {
+            inBand = Math.abs(s.player.x - l.pos) < half;
+          } else if (l.orientation === 'd1') {
+            inBand = Math.abs(s.player.y - s.player.x) / Math.SQRT2 < half;
+          } else {
+            inBand = Math.abs(s.player.x + s.player.y - ARENA.w) / Math.SQRT2 < half;
+          }
           if (inBand) damagePlayerRef.current(2);
         });
 
