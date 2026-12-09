@@ -156,6 +156,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
   const dealDamageToBoss = useCallback(() => {
     const s = stateRef.current;
     s.bossHits += 1;
+    s.boss.hp = Math.max(0, BOSS_MAX_HP - s.bossHits * 4);
     s.hurtFlash = 24;
     spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
