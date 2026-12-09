@@ -94,11 +94,6 @@ export function startGearAttack(
   playerX: number,
 ): void {
   state.attackKind = kind;
-  state.thrown = [];
-  state.rotors = [];
-  state.slashes = [];
-  state.chainGears = [];
-  state.chainIndex = 0;
 
   if (kind === 'rotor') {
     const n = rotorCount(difficulty, stage);
@@ -194,7 +189,13 @@ export function spawnThrowWave(
       r: 12,
       spin: 0,
       spinSpeed: 0.15,
-      outFrames: difficulty === 'easy' ? 135 : difficulty === 'normal' ? 145 : 155,
+      // Turn around before reaching the arena edge so the return trip stays visible.
+      outFrames: Math.max(32, Math.min(78, Math.floor(
+        Math.min(
+          Math.cos(a) > 0 ? (ARENA.w - 28 - bossX) / Math.max(0.001, Math.cos(a)) : (28 - bossX) / Math.min(-0.001, Math.cos(a)),
+          Math.sin(a) > 0 ? (ARENA.h - 28 - bossY) / Math.max(0.001, Math.sin(a)) : (28 - bossY) / Math.min(-0.001, Math.sin(a)),
+        ) / speed * 0.78
+      ))),
       age: 0,
       returning: false,
       hitCooldown: 0,
@@ -226,9 +227,17 @@ export function stepGearKnight(
   }
   state.thrown = state.thrown.filter((g) => {
     if (g.returning && g.returnAngle !== undefined) {
-      const speed = 3.0;
-      g.x += Math.cos(g.returnAngle) * speed;
-      g.y += Math.sin(g.returnAngle) * speed;
+      const speed = 4.0;
+      const dx = g.originX - g.x;
+      const dy = g.originY - g.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance <= speed + 2) {
+        g.x = g.originX;
+        g.y = g.originY;
+      } else {
+        g.x += (dx / distance) * speed;
+        g.y += (dy / distance) * speed;
+      }
     } else {
       g.x += g.vx;
       g.y += g.vy;
@@ -406,12 +415,24 @@ export function drawGearStructures(
   // slashes: telegraph windup, then bright blade sweep with residue
   for (const sl of state.slashes) {
     if (!sl.fired) {
-      const flashing = Math.floor(sl.windup / 8) % 2 === 0;
+      // Stable warning band: the player can read the attack lane without flicker.
       ctx.save();
-      ctx.globalAlpha = flashing ? 0.7 : 0.3;
-      ctx.fillStyle = '#fbbf24';
-      if (sl.orientation === 'h') ctx.fillRect(0, sl.pos - sl.width / 2, ARENA.w, sl.width);
-      else ctx.fillRect(sl.pos - sl.width / 2, 0, sl.width, ARENA.h);
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2;
+      if (sl.orientation === 'h') {
+        ctx.fillRect(0, sl.pos - sl.width / 2, ARENA.w, sl.width);
+        ctx.strokeRect(0, sl.pos - sl.width / 2, ARENA.w, sl.width);
+      } else {
+        ctx.fillRect(sl.pos - sl.width / 2, 0, sl.width, ARENA.h);
+        ctx.strokeRect(sl.pos - sl.width / 2, 0, sl.width, ARENA.h);
+      }
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = '#fff7ed';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`검격 ${Math.max(0, Math.ceil(sl.windup / 60))}`, ARENA.w / 2, sl.orientation === 'h' ? sl.pos - sl.width / 2 - 7 : 22);
       ctx.restore();
     } else {
       const intensity = Math.min(sl.residue / 40, 1);
