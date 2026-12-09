@@ -46,12 +46,12 @@ const KIND_MSG: Record<GearAttackKind, string> = {
   chain: '기어가 하나하나 맞물린다… 다음 공격을 예측하라!',
 };
 
-/** 단계별 공격 묶음: 단일 패턴 학습 → 두 패턴 조합 → 후반 복합 연속 공격. */
+/** 단계별 공격 묶음: 한 번의 공격 시간에는 최대 세 패턴만 사용한다. */
 function pickGearSequence(stage: number): GearAttackKind[] {
   if (stage === 1) return ['throw'];
   if (stage === 2) return ['throw', 'slash'];
   if (stage === 3) return ['rotor', 'chain'];
-  return ['throw', 'slash', 'rotor', 'chain'];
+  return ['throw', 'rotor', 'chain'];
 }
 
 export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty }) {
@@ -262,9 +262,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
-        // Patterns overlap during one attack phase, like Chrono's mixed attacks.
-        // Start the next pattern at a readable interval while earlier hazards remain active.
-        if (s.attackIndex < s.attackSequence.length - 1 && s.segmentTick > 0 && s.segmentTick % 105 === 0) {
+        // Start patterns about 2.4 seconds apart. Earlier hazards remain active,
+        // so the attacks overlap naturally instead of appearing all at once.
+        if (s.attackIndex < s.attackSequence.length - 1 && s.segmentTick > 0 && s.segmentTick % 145 === 0) {
           s.attackIndex += 1;
           s.currentKind = s.attackSequence[s.attackIndex];
           startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
