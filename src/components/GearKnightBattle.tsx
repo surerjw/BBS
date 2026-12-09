@@ -47,18 +47,12 @@ const KIND_MSG: Record<GearAttackKind, string> = {
   chain: '기어가 하나하나 맞물린다… 다음 공격을 예측하라!',
 };
 
-/** Stage → the two patterns it draws from (초반 학습 → 중반 조합 → 후반 혼합). */
-function pickGearAttack(prev: GearAttackKind, stage: number): GearAttackKind {
-  const pool: GearAttackKind[] =
-    stage === 1
-      ? ['throw', 'slash']
-      : stage === 2
-        ? ['throw', 'slash', 'rotor', 'chain']
-        : stage === 3
-          ? ['rotor', 'chain', 'throw', 'slash']
-          : ['chain', 'rotor', 'slash', 'throw'];
-  const options = pool.filter((k) => k !== prev);
-  return options[Math.floor(Math.random() * options.length)];
+/** 단계별 공격 묶음: 단일 패턴 학습 → 두 패턴 조합 → 후반 복합 연속 공격. */
+function pickGearSequence(stage: number): GearAttackKind[] {
+  if (stage === 1) return ['throw'];
+  if (stage === 2) return ['throw', 'slash'];
+  if (stage === 3) return ['rotor', 'chain'];
+  return ['throw', 'slash', 'rotor', 'chain'];
 }
 
 export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty }) {
@@ -88,6 +82,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     gk: ReturnType<typeof createGearKnightState>;
     throwCooldown: number;
     currentKind: GearAttackKind;
+    attackSequence: GearAttackKind[];
+    attackIndex: number;
+    segmentTick: number;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: { x: ARENA.w / 2, y: 110, hp: BOSS_MAX_HP, attackTimer: undefined as number | undefined, patternTick: 0 },
@@ -104,6 +101,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     gk: createGearKnightState(),
     throwCooldown: 0,
     currentKind: 'throw',
+    attackSequence: ['throw'],
+    attackIndex: 0,
+    segmentTick: 0,
   });
 
   useEffect(() => {
@@ -121,19 +121,24 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
   const beginPlayerTurnRef = useRef(beginPlayerTurn);
   beginPlayerTurnRef.current = beginPlayerTurn;
 
-  const startBossTurn = useCallback((kind: GearAttackKind) => {
+  const startBossTurn = useCallback((sequence: GearAttackKind[]) => {
     const s = stateRef.current;
     s.turn = 'boss';
-    s.currentKind = kind;
+    s.attackSequence = sequence;
+    s.attackIndex = 0;
+    s.segmentTick = 0;
+    s.currentKind = sequence[0] ?? 'throw';
     s.throwCooldown = 0;
+    s.boss.attackTimer = ATTACK_DURATION;
+    s.boss.patternTick = 0;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
-    startGearAttack(s.gk, kind, difficulty, stage, s.player.x);
-    if (kind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+    startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
+    if (s.currentKind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
     setTurn('boss');
     setOverlay('bossTurn');
-    setMessage(KIND_MSG[kind]);
+    setMessage(KIND_MSG[s.currentKind]);
   }, [difficulty]);
-  const startBossTurnRef = useRef<(kind: GearAttackKind) => void>(() => {});
+  const startBossTurnRef = useRef<(sequence: GearAttackKind[]) => void>(() => {});
   startBossTurnRef.current = startBossTurn;
 
   const dealDamageToBoss = useCallback(() => {
@@ -155,7 +160,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     } else {
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
       setMessage(`유효타! 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
-      window.setTimeout(() => startBossTurnRef.current(pickGearAttack(s.currentKind, nextStage)), 900);
+      window.setTimeout(() => startBossTurnRef.current(pickGearSequence(nextStage)), 900);
     }
   }, []);
 
@@ -200,7 +205,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
         const s = stateRef.current;
         if (s.overlay === 'intro') {
           startedAtRef.current = Date.now();
-          startBossTurnRef.current('throw');
+          startBossTurnRef.current(['throw']);
         } else if (s.overlay === 'playerTurn') {
           attackBoss();
         }
@@ -255,6 +260,17 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
+        // One boss turn contains a readable sequence of pattern segments.
+        const segmentLength = Math.floor(ATTACK_DURATION / Math.max(1, s.attackSequence.length));
+        if (s.segmentTick >= segmentLength && s.attackIndex < s.attackSequence.length - 1) {
+          s.attackIndex += 1;
+          s.segmentTick = 0;
+          s.currentKind = s.attackSequence[s.attackIndex];
+          s.throwCooldown = 0;
+          startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
+          if (s.currentKind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+          setMessage(KIND_MSG[s.currentKind]);
+        }
         const kind = s.currentKind;
 
         // repeated waves for patterns that stream attacks
@@ -262,7 +278,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
           s.throwCooldown -= 1;
           if (s.throwCooldown <= 0) {
             spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-            s.throwCooldown = Math.round((difficulty === 'easy' ? 105 : difficulty === 'normal' ? 90 : 78) / diffSpeed);
+            s.throwCooldown = Math.round((difficulty === 'easy' ? 90 : difficulty === 'normal' ? 72 : 60) / diffSpeed);
           }
         }
         if (kind === 'rotor') {
@@ -296,6 +312,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
           }
         }
         s.boss.patternTick += 1;
+        s.segmentTick += 1;
       }
 
       if (inPlay) {
