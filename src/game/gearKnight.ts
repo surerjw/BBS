@@ -112,7 +112,8 @@ export function startGearAttack(
         outerR,
         teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         angle: rand(0, TAU),
-        spinSpeed: (difficulty === 'easy' ? 0.0025 : difficulty === 'normal' ? 0.0035 : 0.0045) * (i % 2 === 0 ? 1 : -1),
+        // Slower rotation leaves enough time to read the safe gaps, especially when patterns overlap.
+        spinSpeed: (difficulty === 'easy' ? 0.0012 : difficulty === 'normal' ? 0.0016 : 0.0020) * (i % 2 === 0 ? 1 : -1),
         gapDeg: difficulty === 'easy' ? 75 : difficulty === 'normal' ? 69 : 63,
         armWidth: difficulty === 'easy' ? 22 : difficulty === 'normal' ? 24 : 26,
         danger: true,
@@ -319,8 +320,11 @@ export function gearKnightHitTest(
     const dx = px - r.cx;
     const dy = py - r.cy;
     const dist = Math.hypot(dx, dy);
-    if (dist > r.outerR + pr || dist < 20) continue; // outside the rim or at the safe hub
-    // damage zone: within a tooth arm, which is drawn centred on each tooth angle
+    // Match the visible tooth arcs: only the outer ring is dangerous.
+    // The player's radius is included so contact with a tooth edge still counts.
+    const arcRadius = r.outerR - r.armWidth / 2;
+    const collisionRadius = pr + r.armWidth / 2;
+    if (dist < 20 || dist > arcRadius + collisionRadius || dist < arcRadius - collisionRadius) continue;
     const angleToPlayer = Math.atan2(dy, dx);
     const toothSweep = TAU / r.teeth;
     const gapHalf = ((r.gapDeg * Math.PI) / 180) / 2;
@@ -330,7 +334,13 @@ export function gearKnightHitTest(
       let diff = angleToPlayer - toothAngle;
       while (diff > Math.PI) diff -= TAU;
       while (diff < -Math.PI) diff += TAU;
-      if (Math.abs(diff) < toothHalf) {
+      // Distance to the nearest point on the rendered circular tooth arc.
+      const clampedDiff = Math.max(-toothHalf, Math.min(toothHalf, diff));
+      const nearestX = arcRadius * Math.cos(clampedDiff);
+      const nearestY = arcRadius * Math.sin(clampedDiff);
+      const playerLocalX = dist;
+      const distanceToArc = Math.hypot(playerLocalX - nearestX, nearestY);
+      if (distanceToArc <= collisionRadius) {
         dmg = Math.max(dmg, 1);
         break;
       }
