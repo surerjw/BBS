@@ -7,7 +7,6 @@ import {
   type Particle,
   type FloatText,
   type Difficulty,
-  difficultySpeed,
 } from '../game/types';
 import {
   createGearKnightState,
@@ -252,7 +251,6 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
 
     let raf = 0;
     const s = stateRef.current;
-    const diffSpeed = difficultySpeed(difficulty);
 
     const loop = () => {
       s.tick += 1;
