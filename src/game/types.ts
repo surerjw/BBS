@@ -56,7 +56,7 @@ export interface FloatText {
 
 export type BossPhase = 'intro' | 'attack' | 'playerTurn' | 'victory' | 'defeat';
 
-export type AttackKind = 'hands' | 'radial' | 'hourglass' | 'blades' | 'mixed';
+export type AttackKind = 'hands' | 'radial' | 'hourglass' | 'blades' | 'mixed' | 'rampage';
 
 export const ARENA = { w: 480, h: 480 };
 
