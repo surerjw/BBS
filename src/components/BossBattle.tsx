@@ -38,7 +38,8 @@ type Turn = 'boss' | 'player';
 const PLAYER_MAX_HP = 5;
 const BOSS_MAX_HP = 16; // four boss attack stages before victory
 const BOSS_HITS_TO_WIN = 4;
-const ATTACK_DURATION = 450; // frames per regular boss attack phase
+const ATTACK_DURATION = 450; // 7.5 seconds for regular difficulties
+const IMPOSSIBLE_ATTACK_DURATION = 540; // 9 seconds per regular impossible stage
 const RAMPAGE_WARNING_DURATION = 120; // 2 seconds to telegraph the final phase
 const RAMPAGE_DURATION = 22 * 60; // 22 seconds of escalating attack patterns
 const KEYS: Record<string, [number, number]> = {
@@ -164,7 +165,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     const s = stateRef.current;
     s.turn = 'boss';
     s.boss.attackKind = kind;
-    s.boss.attackTimer = ATTACK_DURATION;
+    s.boss.attackTimer = difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION : ATTACK_DURATION;
     s.boss.patternTick = 0;
     s.boss.attackedThisTurn = false;
     s.rampageActive = false;
@@ -338,12 +339,12 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         }
         const interval = isRampage
           ? (rampageElapsed >= 1020 ? 110 : 105)
-          : Math.max(96 - stage * 8, 64);
+          : Math.round(Math.max(96 - stage * 8, 64) * (difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION / ATTACK_DURATION : 1));
         const shouldSpawn = !isRampage || rampageElapsed >= 0;
         if (shouldSpawn && s.boss.patternTick % interval === 1) {
           const progress = isRampage
             ? Math.max(0, rampageElapsed / RAMPAGE_DURATION)
-            : 1 - s.boss.attackTimer / ATTACK_DURATION;
+            : 1 - s.boss.attackTimer / (difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION : ATTACK_DURATION);
           const { bullets, blades } = spawnAttack(
             isRampage ? 'rampage' : s.boss.attackKind,
             s.boss.patternTick,
