@@ -274,6 +274,11 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
           setMessage(`기어 나이트의 복합 공격! ${KIND_MSG[s.currentKind]}`);
         }
 
+        // Repeat the throw pattern throughout the boss phase, allowing return paths to overlap.
+        if (s.currentKind === 'throw' && s.segmentTick > 0 && s.segmentTick % 100 === 0) {
+          spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+        }
+
         stepGearKnight(s.gk, difficulty, s.tick, s.player.x, s.player.y);
         const dmg = gearKnightHitTest(s.gk, s.player.x, s.player.y, 7);
         if (dmg > 0) damagePlayerRef.current(dmg);
