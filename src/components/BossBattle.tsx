@@ -40,6 +40,7 @@ const BOSS_MAX_HP = 16; // four boss attack stages before victory
 const BOSS_HITS_TO_WIN = 4;
 const ATTACK_DURATION = 450; // 7.5 seconds for regular difficulties
 const IMPOSSIBLE_ATTACK_DURATION = 540; // 9 seconds per regular impossible stage
+const INFINITE_REVERSAL_DURATION = 180;
 const RAMPAGE_WARNING_DURATION = 120; // 2 seconds to telegraph the final phase
 const RAMPAGE_DURATION = 22 * 60; // 22 seconds of escalating attack patterns
 const KEYS: Record<string, [number, number]> = {
@@ -53,11 +54,12 @@ const KEYS: Record<string, [number, number]> = {
   KeyS: [0, 1],
 };
 
-export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty }) {
+export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty | 'infinite' }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
   const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'victory' | 'defeat'>('intro');
   const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
+  const [survivalSeconds, setSurvivalSeconds] = useState(0);
   const [bossHits, setBossHits] = useState(0);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('시계탑의 관리자 크로노가 나타났다!');
@@ -82,6 +84,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     lastAttackTick: number;
     rampageActive: boolean;
     rampageStarted: boolean;
+    attackDuration: number;
+    infiniteLoop: number;
+    timeReverseTimer: number;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: {
@@ -113,6 +118,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     lastAttackTick: 0,
     rampageActive: false,
     rampageStarted: false,
+    attackDuration: ATTACK_DURATION,
+    infiniteLoop: 0,
+    timeReverseTimer: 0,
   });
 
   const pickAttack = useCallback((prev: AttackKind, stage: number, level: Difficulty): AttackKind => {
@@ -150,7 +158,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     s.bullets = [];
     s.boss.blades = [];
     s.boss.attackKind = 'rampage';
-    s.boss.attackTimer = RAMPAGE_WARNING_DURATION + RAMPAGE_DURATION;
+    s.boss.attackDuration = RAMPAGE_WARNING_DURATION + RAMPAGE_DURATION;
+    s.boss.attackTimer = s.boss.attackDuration;
     s.boss.patternTick = 0;
     s.boss.attackedThisTurn = false;
     s.lastAttackTick = s.tick;
@@ -165,7 +174,13 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     const s = stateRef.current;
     s.turn = 'boss';
     s.boss.attackKind = kind;
-    s.boss.attackTimer = difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION : ATTACK_DURATION;
+    const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    const attackDuration = difficulty === 'infinite'
+      ? (stage === 4 ? Math.min(20 + 2 * s.infiniteLoop, 28) * 60 : (10 + stage * 2) * 60)
+      : difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION : ATTACK_DURATION;
+    s.boss.attackDuration = attackDuration;
+    s.boss.attackTimer = attackDuration;
+    s.timeReverseTimer = 0;
     s.boss.patternTick = 0;
     s.boss.attackedThisTurn = false;
     s.rampageActive = false;
@@ -193,6 +208,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       setMessage(msg[kind]);
     }
   }, []);
+  const startBossTurnRef = useRef(startBossTurn);
+  startBossTurnRef.current = startBossTurn;
 
   const dealDamageToBoss = useCallback(() => {
     const s = stateRef.current;
@@ -214,7 +231,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
       setMessage(`유효타! 크로노에게 피해를 입혔다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
       // brief pause then begin the next of four attack stages
-      window.setTimeout(() => startBossTurn(pickAttack(s.boss.attackKind, nextStage, difficulty)), 900);
+      window.setTimeout(() => startBossTurn(pickAttack(s.boss.attackKind, nextStage, difficulty === 'infinite' ? 'hard' : difficulty)), 900);
     }
   }, [difficulty, pickAttack, startBossTurn]);
 
@@ -265,7 +282,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         const s = stateRef.current;
         if (s.overlay === 'intro') {
           startedAtRef.current = Date.now();
-          startBossTurn(difficulty === 'impossible' ? 'mixed' : 'hands');
+          setSurvivalSeconds(0);
+          startBossTurn(difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands');
         } else if (s.overlay === 'playerTurn') {
           attackBoss();
         }
@@ -303,6 +321,10 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     stateRef.current.playerHp = PLAYER_MAX_HP;
     stateRef.current.rampageActive = false;
     stateRef.current.rampageStarted = false;
+    stateRef.current.attackDuration = ATTACK_DURATION;
+    stateRef.current.infiniteLoop = 0;
+    stateRef.current.timeReverseTimer = 0;
+    setSurvivalSeconds(0);
     stateRef.current.tick = 0;
     setGameKey((k) => k + 1);
   };
@@ -328,6 +350,11 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
+        if (s.timeReverseTimer > 0) {
+          s.timeReverseTimer -= 1;
+          s.boss.attackTimer = s.timeReverseTimer;
+          if (s.timeReverseTimer === 0) startBossTurnRef.current('mixed');
+        } else {
         s.boss.attackTimer -= 1;
         s.boss.patternTick += 1;
 
@@ -344,7 +371,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         if (shouldSpawn && s.boss.patternTick % interval === 1) {
           const progress = isRampage
             ? Math.max(0, rampageElapsed / RAMPAGE_DURATION)
-            : 1 - s.boss.attackTimer / (difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION : ATTACK_DURATION);
+            : 1 - s.boss.attackTimer / Math.max(1, s.boss.attackDuration);
           const { bullets, blades } = spawnAttack(
             isRampage ? 'rampage' : s.boss.attackKind,
             s.boss.patternTick,
@@ -354,7 +381,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             s.player.y,
             stage,
             progress,
-            difficulty,
+            difficulty === 'infinite' ? 'hard' : difficulty,
           );
           s.bullets.push(...bullets);
           s.boss.blades.push(...blades);
@@ -391,7 +418,15 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         s.bullets = s.bullets.filter((b) => b.x > -500);
 
         if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
-          if (difficulty === 'impossible' && stage === 4 && !s.rampageStarted) {
+          if (difficulty === 'infinite' && stage === 4) {
+            s.infiniteLoop += 1;
+            s.timeReverseTimer = INFINITE_REVERSAL_DURATION;
+            s.boss.attackTimer = INFINITE_REVERSAL_DURATION;
+            s.boss.patternTick = 0;
+            s.bullets = [];
+            s.boss.blades = [];
+            setMessage('시간이 역행한다… 시곗바늘이 되돌아간다!');
+          } else if (difficulty === 'impossible' && stage === 4 && !s.rampageStarted) {
             // Finish the ordinary fourth pattern first; then start the separate final phase.
             startRampageRef.current();
           } else {
@@ -399,9 +434,10 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             beginPlayerTurnRef.current();
           }
         }
+        }
       }
 
-      if (inPlay) {
+      if (inPlay && s.timeReverseTimer <= 0) {
         // player movement (slower while boss attacks, focus move on arrows)
         const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
         let dx = 0;
@@ -437,6 +473,20 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
       drawParticles(ctx, s.particles);
       drawFloats(ctx, s.floats);
+      if (s.timeReverseTimer > 0) {
+        const cx = ARENA.w / 2, cy = ARENA.h / 2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(8, 12, 28, 0.78)'; ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.8)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, 94, 0, Math.PI * 2); ctx.stroke();
+        const angle = -Math.PI / 2 - (1 - s.timeReverseTimer / INFINITE_REVERSAL_DURATION) * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle) * 82, cy + Math.sin(angle) * 82); ctx.stroke();
+        ctx.fillStyle = '#a5f3fc'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('TIME REWIND', cx, cy + 132); ctx.restore();
+      }
+      if (difficulty === 'infinite' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
+        setSurvivalSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
+      }
 
       raf = requestAnimationFrame(loop);
     };
@@ -446,6 +496,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
   }, [gameKey]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
+  const infiniteStageLabel = difficulty === 'infinite' ? `${stage}단계 · 4단계 반복 ${stateRef.current.infiniteLoop + 1}` : `${stage}단계 패턴`;
   const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
 
   return (
@@ -458,7 +509,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
           타이틀로
         </button>
         <h1 className="font-bold tracking-wide text-amber-200">시계탑의 관리자 크로노</h1>
-        <span className="text-xs text-amber-200/60">{stage}단계 패턴</span>
+        <span className="text-xs text-amber-200/60">{infiniteStageLabel}</span>
       </div>
 
       {/* boss hp bar */}
@@ -481,7 +532,8 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
-              startBossTurn(difficulty === 'impossible' ? 'mixed' : 'hands');
+              setSurvivalSeconds(0);
+              startBossTurn(difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands');
             } else if (s.overlay === 'playerTurn') {
               attackBoss();
             }
@@ -500,8 +552,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
 
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-4 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-amber-100/90">{message}</p>
+        {difficulty === 'infinite' && overlay !== 'intro' && <span className="text-xs shrink-0 text-cyan-300">생존 {survivalSeconds}s</span>}
         {turn === 'boss' && overlay === 'bossTurn' && (
-          <span className="text-xs shrink-0 text-cyan-300">회피 중... {Math.ceil((stateRef.current.boss.attackTimer) / 60)}s</span>
+          <span className="text-xs shrink-0 text-cyan-300">{stateRef.current.timeReverseTimer > 0 ? '시간 역행 중...' : `회피 중... ${Math.ceil(stateRef.current.boss.attackTimer / 60)}s`}</span>
         )}
         {overlay === 'playerTurn' && (
           <span className="text-xs shrink-0 text-rose-300">Space / 클릭 = 공격</span>
@@ -515,12 +568,13 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             <p className="text-3xl font-bold text-amber-200">시계탑의 마지막 관리자</p>
             <h2 className="text-5xl font-black text-amber-400 tracking-widest">크로노</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              방향키로 하트를 움직여 탄막을 피하세요. 공격 후에는 반격 기회가 주어집니다. 크로노를 4번 때리면 승리!
+              {difficulty === 'infinite' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계는 공격 후 반격하고, 4단계는 시간 역행으로 반복됩니다. 생존 시간을 기록하세요.' : '방향키로 하트를 움직여 탄막을 피하세요. 공격 후에는 반격 기회가 주어집니다. 크로노를 4번 때리면 승리!'}
             </p>
             <button
               onClick={() => {
                 startedAtRef.current = Date.now();
-                startBossTurn(difficulty === 'impossible' ? 'mixed' : 'hands');
+                setSurvivalSeconds(0);
+                startBossTurn(difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands');
               }}
               className="px-8 py-3 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"
             >
