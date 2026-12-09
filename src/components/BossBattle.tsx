@@ -155,7 +155,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     s.lastAttackTick = s.tick;
     setTurn('boss');
     setOverlay('bossTurn');
-    setMessage('시간이 붕괴한다! 폭주 패턴을 버텨라!');
+    setMessage('시계탑이 한계에 도달했다… 폭주를 견뎌라!');
   }, []);
   const startRampageRef = useRef(startRampage);
   startRampageRef.current = startRampage;
@@ -179,7 +179,18 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       mixed: '크로노가 분노한다! 여러 공격을 조합한다!',
       rampage: '폭주 패턴이 시작된다!',
     };
-    setMessage(msg[kind]);
+    if (difficulty === 'impossible' && kind === 'mixed') {
+      const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+      const impossibleLines = [
+        '첫 번째 시간의 고리다. 내 공격을 읽어라.',
+        '두 번째 고리다. 되돌아오는 흐름까지 피할 수 있겠는가?',
+        '세 번째 고리다. 기어가 맞물리며 공격이 겹친다!',
+        '마지막 고리다. 이 시련을 넘어서 보아라!',
+      ];
+      setMessage(impossibleLines[stage - 1]);
+    } else {
+      setMessage(msg[kind]);
+    }
   }, []);
 
   const dealDamageToBoss = useCallback(() => {
@@ -322,6 +333,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         // Rampage is a separate phase, triggered only after regular stage 4 ends.
         const isRampage = difficulty === 'impossible' && s.rampageActive;
         const rampageElapsed = s.boss.patternTick - RAMPAGE_WARNING_DURATION;
+        if (isRampage && rampageElapsed === 18 * 60) {
+          setMessage('시간 붕괴! 모든 패턴이 동시에 몰아친다!');
+        }
         const interval = isRampage
           ? (rampageElapsed >= 1020 ? 110 : 105)
           : Math.max(96 - stage * 8, 64);
