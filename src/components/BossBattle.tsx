@@ -496,7 +496,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
   }, [gameKey]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
-  const infiniteStageLabel = difficulty === 'infinite' ? `${stage}단계 · 4단계 반복 ${stateRef.current.infiniteLoop + 1}` : `${stage}단계 패턴`;
+  const infiniteStageLabel = difficulty === 'infinite' && stage === 4
+    ? `4단계 · 반복 ${stateRef.current.infiniteLoop + 1}`
+    : `${stage}단계 패턴`;
   const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
 
   return (
@@ -512,15 +514,16 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         <span className="text-xs text-amber-200/60">{infiniteStageLabel}</span>
       </div>
 
-      {/* boss hp bar */}
-      <div className="w-full max-w-[520px]">
-        <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
-          <div
-            className="h-full bg-gradient-to-r from-amber-600 via-amber-400 to-amber-200 transition-all duration-500"
-            style={{ width: `${bossHpPercent}%` }}
-          />
+      {difficulty !== 'infinite' && (
+        <div className="w-full max-w-[520px]">
+          <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
+            <div
+              className="h-full bg-gradient-to-r from-amber-600 via-amber-400 to-amber-200 transition-all duration-500"
+              style={{ width: `${bossHpPercent}%` }}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="relative">
         <canvas
