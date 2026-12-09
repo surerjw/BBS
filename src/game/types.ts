@@ -21,7 +21,7 @@ export interface Bullet {
 
 export interface WarningLine {
   // horizontal or vertical sweeping blade warning
-  orientation: 'h' | 'v';
+  orientation: 'h' | 'v' | 'd1' | 'd2';
   pos: number; // y for h, x for v
   width: number;
   timer: number; // counts down to strike
