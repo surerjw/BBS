@@ -69,8 +69,8 @@ export function spawnAttack(
       break;
     }
     case 'radial': {
-      // Radial attack: preserve the classic cyan burst on normal difficulties.
-      // Impossible difficulty adds a rotating three-ring spiral:
+      // Radial attack grows from a single ring into layered patterns.
+      // Hard/impossible stages add a rotating multi-ring spiral:
       // the red middle ring rotates opposite to the cyan inner/outer rings.
       const count = difficulty === 'impossible' ? 9 + stage : (difficulty === 'easy' ? 5 + stage : difficulty === 'normal' ? 7 + stage : 9 + stage);
       if (difficulty === 'impossible' || (difficulty === 'hard' && stage >= 3)) {
@@ -79,7 +79,7 @@ export function spawnAttack(
         const rotations = [0.035, -0.03, 0.02, -0.045];
         const colors = ['#67e8f9', '#f87171', '#67e8f9', '#fbbf24'];
         for (let ring = 0; ring < ringCount; ring++) {
-          const offset = ring * (TAU / (count * 3)) + tick * rotations[ring];
+          const offset = ring * (TAU / (count * ringCount)) + tick * rotations[ring];
           for (let i = 0; i < count; i++) {
             const a = (i / count) * TAU + offset;
             const speed = ringSpeeds[ring] * sp;
@@ -148,9 +148,8 @@ export function spawnAttack(
     }
     case 'blades': {
       if (difficulty === 'impossible' && stage >= 3) {
-        // Stage 3 keeps the regular horizontal/vertical laser barrage running.
-        // Diagonal lasers are inserted between the regular waves instead of
-        // replacing them with a single long sequence.
+        // Stage 3 keeps regular horizontal/vertical lasers running, with diagonals
+        // inserted between waves. Stage 4 tightens the cadence and density.
         const wavePeriod = stage >= 4 ? 36 : 48;
         const wave = Math.floor((tick - 1) / wavePeriod);
         const regularLines: Array<{ orientation: 'h' | 'v'; pos: number }> = [
@@ -173,7 +172,7 @@ export function spawnAttack(
           });
         });
 
-        // Every third wave, add a diagonal strike among the normal lasers.
+        // Add diagonal strikes among the regular lasers.
         if (stage >= 4 ? wave % 2 === 1 : wave % 3 === 1) {
           blades.push({
             orientation: Math.random() < 0.5 ? 'd1' : 'd2',
