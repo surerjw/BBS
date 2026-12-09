@@ -144,20 +144,50 @@ export function spawnAttack(
       break;
     }
     case 'blades': {
-      if (difficulty === 'impossible') {
-        // A clearly telegraphed sequence: horizontal, vertical, then diagonal.
-        // At stage 3, the final strike becomes a crossing diagonal pair.
-        // Start a sequence every 210 frames so the warning and strikes have
-        // room to finish before another sequence begins.
+      if (difficulty === 'impossible' && stage >= 3) {
+        // Stage 3 keeps the regular horizontal/vertical laser barrage running.
+        // Diagonal lasers are inserted between the regular waves instead of
+        // replacing them with a single long sequence.
+        const wave = Math.floor((tick - 1) / 48);
+        const regularLines: Array<{ orientation: 'h' | 'v'; pos: number }> = [
+          { orientation: 'h', pos: rand(70, ARENA.h - 70) },
+          { orientation: 'v', pos: rand(70, ARENA.w - 70) },
+        ];
+        if (wave % 2 === 1) {
+          regularLines.push({
+            orientation: Math.random() < 0.5 ? 'h' : 'v',
+            pos: rand(70, ARENA.h - 70),
+          });
+        }
+        regularLines.forEach((line, i) => {
+          blades.push({
+            orientation: line.orientation,
+            pos: line.pos,
+            width: 26,
+            timer: 38 + i * 7 + Math.floor(rand(0, 8)),
+            fired: false,
+          });
+        });
+
+        // Every third wave, add a diagonal strike among the normal lasers.
+        if (wave % 3 === 1) {
+          blades.push({
+            orientation: Math.random() < 0.5 ? 'd1' : 'd2',
+            pos: 0,
+            width: 26,
+            timer: 46 + Math.floor(rand(0, 10)),
+            fired: false,
+          });
+        }
+      } else if (difficulty === 'impossible') {
+        // Earlier stages retain the telegraphed horizontal/vertical/diagonal
+        // sequence; stage 3 uses the continuous mixed barrage above.
         if (tick % 210 === 1) {
           const sequence: Array<{ orientation: 'h' | 'v' | 'd1' | 'd2'; pos: number }> = [
             { orientation: 'h', pos: rand(100, ARENA.h - 100) },
             { orientation: 'v', pos: rand(100, ARENA.w - 100) },
             { orientation: Math.random() < 0.5 ? 'd1' : 'd2', pos: 0 },
           ];
-          if (stage >= 3) {
-            sequence.push({ orientation: sequence[2].orientation === 'd1' ? 'd2' : 'd1', pos: 0 });
-          }
           sequence.forEach((line, i) => {
             blades.push({
               orientation: line.orientation,
@@ -166,7 +196,7 @@ export function spawnAttack(
               timer: 54 + i * 36,
               fired: false,
             });
-          });
+          }
         }
       } else {
         // Preserve the original randomized warning-line attack on other difficulties.
