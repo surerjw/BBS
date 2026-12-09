@@ -229,32 +229,39 @@ export function spawnAttack(
       }
       break;
     }
+    case 'rampage': {
+      // Draft 22-second rampage schedule. Its density and HP-aware balance
+      // remain provisional and can be tuned separately from the phase trigger.
+      const elapsed = tick - 120; // first 2 seconds are a warning
+      const combo: AttackKind[] = elapsed < 0
+        ? []
+        : elapsed < 300
+          ? ['hands', 'radial']
+          : elapsed < 600
+            ? ['hourglass']
+            : elapsed < 1020
+              ? ['blades']
+              : ['hands', 'radial', 'hourglass', 'blades'];
+      for (const component of combo) {
+        const result = spawnAttack(
+          component, tick, bossX, bossY, playerX, playerY,
+          stage, progress, difficulty,
+        );
+        bullets.push(...result.bullets);
+        blades.push(...result.blades);
+      }
+      break;
+    }
     case 'mixed': {
       if (difficulty === 'impossible') {
-        // Impossible's final stage has a dedicated 22-second rampage schedule.
-        // patternTick is the elapsed frame count from the start of the boss turn.
-        let combo: AttackKind[];
-        if (stage >= 4) {
-          const rampageElapsed = tick - 120; // first 2 seconds are a warning
-          if (rampageElapsed < 0) {
-            combo = [];
-          } else if (rampageElapsed < 300) {
-            combo = ['hands', 'radial']; // 0-5s: crossing hands + rotating rings
-          } else if (rampageElapsed < 600) {
-            combo = ['hourglass']; // 5-10s: reversing grains
-          } else if (rampageElapsed < 1020) {
-            combo = ['blades']; // 10-17s: warning lines, including diagonals
-          } else {
-            combo = ['hands', 'radial', 'hourglass', 'blades']; // 17-22s: full overlap
-          }
-        } else {
-          // Two patterns appear in stages 1-2; stage 3 combines three.
-          combo = stage <= 1
-            ? ['hands', 'radial']
-            : stage === 2
-              ? ['hands', 'hourglass']
-              : ['radial', 'hourglass', 'blades'];
-        }
+        // Regular impossible stages stay separate from the final rampage.
+        const combo: AttackKind[] = stage <= 1
+          ? ['hands', 'radial']
+          : stage === 2
+            ? ['hands', 'hourglass']
+            : stage === 3
+              ? ['radial', 'hourglass', 'blades']
+              : ['hands', 'hourglass', 'blades'];
 
         for (const component of combo) {
           const result = spawnAttack(
