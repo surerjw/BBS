@@ -72,9 +72,9 @@ export function spawnAttack(
       // Radial attack grows from a single ring into layered patterns.
       // Hard/impossible stages add a rotating multi-ring spiral:
       // the red middle ring rotates opposite to the cyan inner/outer rings.
-      const count = difficulty === 'impossible' ? 9 + stage : (difficulty === 'easy' ? 5 + stage : difficulty === 'normal' ? 7 + stage : 9 + stage);
+      const count = difficulty === 'impossible' ? 8 + stage : (difficulty === 'easy' ? 5 + stage : difficulty === 'normal' ? 7 + stage : 6 + stage);
       if (difficulty === 'impossible' || (difficulty === 'hard' && stage >= 3)) {
-        const ringCount = stage >= 4 ? 4 : 3;
+        const ringCount = stage >= 4 ? 3 : 2;
         const ringSpeeds = [1.55, 1.2, 0.92, 1.32];
         const rotations = [0.035, -0.03, 0.02, -0.045];
         const colors = ['#67e8f9', '#f87171', '#67e8f9', '#fbbf24'];
@@ -122,13 +122,13 @@ export function spawnAttack(
       // the arena's upper/lower edges so the return path remains visible.
       const fromTop = difficulty === 'impossible' ? true : progress < 0.5;
       const n = difficulty === 'impossible'
-        ? (stage >= 4 ? 16 : stage >= 3 ? 14 : 5 + stage)
+        ? (stage >= 4 ? 5 : stage >= 3 ? 4 : 3 + stage)
         : difficulty === 'easy' ? 1 + stage
         : difficulty === 'normal' ? 2 + stage
         : 3 + stage;
       for (let i = 0; i < n; i++) {
         const x = difficulty === 'impossible' ? rand(70, ARENA.w - 70) : rand(40, ARENA.w - 40);
-        const speed = (difficulty === 'impossible' ? 2.0 : 1.8) * sp;
+        const speed = (difficulty === 'impossible' ? 1.85 : 1.8) * sp;
         bullets.push({
           x,
           y: fromTop ? -20 : ARENA.h + 20,
@@ -235,7 +235,8 @@ export function spawnAttack(
       const pick = sub[tick % sub.length];
       const res = spawnAttack(pick, tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
       bullets.push(...res.bullets);
-      if (stage >= 3) {
+      if (stage >= 3 && Math.floor(tick / 64) % 2 === 0) {
+        // Keep mixed attacks from stacking a laser volley on every bullet wave.
         const blade = spawnAttack('blades', tick, bossX, bossY, playerX, playerY, stage, progress, difficulty);
         blades.push(...blade.blades);
       }
