@@ -33,13 +33,13 @@ const BOSSES: Record<BossId, { title: string; name: string; description: string;
   },
 };
 
-export default function TitleScreen({ onStart }: { onStart: (boss: BossId, d: Difficulty) => void }) {
+export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initialBoss?: BossId; onStart: (boss: BossId, d: Difficulty) => void }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
   const [showBossSelect, setShowBossSelect] = useState(false);
-  const [selectedBoss, setSelectedBoss] = useState<BossId>('chrono');
+  const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
 
   useEffect(() => {
@@ -199,7 +199,7 @@ export default function TitleScreen({ onStart }: { onStart: (boss: BossId, d: Di
                       className="flex items-center justify-between text-xs bg-slate-900/70 border border-amber-500/10 rounded-lg px-3 py-2"
                     >
                       <span className={r.result === 'victory' ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
-                        {r.result === 'victory' ? '승리' : '패배'}
+                        {r.result === 'victory' ? '승리' : '패배'} · {r.boss_id === 'gearknight' ? '기어 나이트' : '크로노'}
                       </span>
                       <span className="text-amber-100/60">전투 {r.maze_seconds}초 · 남은 하트 {r.hp_left}</span>
                     </li>
