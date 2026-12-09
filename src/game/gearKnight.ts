@@ -130,7 +130,7 @@ export function startGearAttack(
           ? Math.min(ARENA.w - 60, Math.max(60, playerX + (i - waves / 2) * 70))
           : rand(90, ARENA.h - 90),
         width: difficulty === 'easy' ? 70 : difficulty === 'normal' ? 56 : 46,
-        windup: 80 + i * 70,
+        windup: 24 + i * 20,
         residue: 40,
         fired: false,
         slashSign: i % 2 === 0 ? 1 : -1,
@@ -154,8 +154,8 @@ export function startGearAttack(
         angle: a,
         spinSpeed: 0.05,
         engaged: false,
-        engageAt: 70 + i * 60,
-        shots: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 6 : 8,
+        engageAt: 18 + i * 18,
+        shots: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         active: true,
       });
     }
@@ -212,7 +212,8 @@ export function stepGearKnight(
     g.spin += g.spinSpeed;
     if (!g.returning && g.age >= g.outFrames) {
       g.returning = true;
-      g.returnAngle = Math.atan2(g.y - playerY, g.x - playerX);
+      // Reverse the original trajectory so the gear truly returns instead of flying away from the player.
+      g.returnAngle = Math.atan2(-g.vy, -g.vx);
     }
   }
   state.thrown = state.thrown.filter((g) => {
