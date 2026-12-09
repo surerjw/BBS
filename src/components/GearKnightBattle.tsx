@@ -258,46 +258,52 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
-        // Keep the current pattern active until its hazards are cleared.
         const kind = s.currentKind;
 
-        // repeated waves for patterns that stream attacks
-        if (kind === 'throw') {
+        // Throw a finite pair of waves, then let both outbound and returning gears clear.
+        if (kind === 'throw' && s.throwWavesRemaining > 0) {
           s.throwCooldown -= 1;
           if (s.throwCooldown <= 0) {
             spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-            s.throwCooldown = Math.round((difficulty === 'easy' ? 130 : difficulty === 'normal' ? 125 : 120) / diffSpeed);
+            s.throwWavesRemaining -= 1;
+            s.throwCooldown = 150;
           }
-        }
-        if (kind === 'rotor') {
-          // refresh the rotors once mid-attack so the corridor keeps changing
-          if (s.gk.rotors.length === 0) {
-            startGearAttack(s.gk, 'rotor', difficulty, stage, s.player.x);
-          }
-        }
-        if (kind === 'slash' && s.gk.slashes.length === 0) {
-          startGearAttack(s.gk, 'slash', difficulty, stage, s.player.x);
-        }
-        if (kind === 'chain' && s.gk.chainGears.length === 0) {
-          startGearAttack(s.gk, 'chain', difficulty, stage, s.player.x);
         }
 
         stepGearKnight(s.gk, difficulty, s.tick, s.player.x, s.player.y);
-
         const dmg = gearKnightHitTest(s.gk, s.player.x, s.player.y, 7);
         if (dmg > 0) damagePlayerRef.current(dmg);
 
         if (s.boss.attackTimer === undefined) s.boss.attackTimer = ATTACK_DURATION;
         s.boss.attackTimer -= 1;
 
-        // chain pattern ends when every gear has engaged and shots cleared
-        const chainDone = kind !== 'chain' || (s.gk.chainGears.length > 0 && s.gk.chainGears.every((g) => g.engaged) && s.gk.thrown.length === 0);
+        const patternDone =
+          s.gk.thrown.length === 0 &&
+          (kind === 'throw' ? s.throwWavesRemaining === 0 : true) &&
+          (kind === 'rotor' ? s.gk.rotors.length === 0 : true) &&
+          (kind === 'slash' ? s.gk.slashes.length === 0 : true) &&
+          (kind === 'chain' ? s.gk.chainGears.every((g) => !g.active) : true);
 
-        if (s.boss.attackTimer <= 0 || (kind === 'chain' && chainDone && s.boss.patternTick > 240)) {
-          if (s.player.hp > 0) {
+        if (patternDone && s.segmentTick >= 90) {
+          if (s.attackIndex < s.attackSequence.length - 1) {
+            s.attackIndex += 1;
+            s.segmentTick = 0;
+            s.currentKind = s.attackSequence[s.attackIndex];
+            s.throwCooldown = 150;
+            s.throwWavesRemaining = s.currentKind === 'throw' ? 1 : 0;
+            startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
+            if (s.currentKind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+            setMessage(KIND_MSG[s.currentKind]);
+          } else if (s.player.hp > 0) {
             s.boss.attackTimer = undefined;
             beginPlayerTurnRef.current();
           }
+        }
+
+        // Safety fallback in case an unexpected hazard never clears.
+        if (s.segmentTick > 900 && s.player.hp > 0) {
+          s.boss.attackTimer = undefined;
+          beginPlayerTurnRef.current();
         }
         s.boss.patternTick += 1;
         s.segmentTick += 1;
