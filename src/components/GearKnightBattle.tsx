@@ -262,9 +262,22 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
-        // Start patterns about 2.4 seconds apart. Earlier hazards remain active,
-        // so the attacks overlap naturally instead of appearing all at once.
-        if (s.attackIndex < s.attackSequence.length - 1 && s.segmentTick > 0 && s.segmentTick % 145 === 0) {
+        // In regular difficulties, keep the rotor pattern isolated:
+        // wait for earlier gears to disappear before starting it, and wait for
+        // the rotor to leave the arena before starting the next pattern.
+        const nextKind = s.attackSequence[s.attackIndex + 1];
+        const isolateRotor = difficulty !== 'impossible';
+        const waitingForRotorEntry = isolateRotor && nextKind === 'rotor' && s.gk.thrown.length > 0;
+        const waitingForRotorExit = isolateRotor && s.currentKind === 'rotor' && s.gk.rotors.length > 0;
+        const waitingForRotor = waitingForRotorEntry || waitingForRotorExit;
+
+        // Keep the attack timer paused while waiting, so the isolated rotor
+        // pattern is not cut short by the normal attack-window countdown.
+        if (
+          s.attackIndex < s.attackSequence.length - 1 &&
+          s.segmentTick >= 145 &&
+          !waitingForRotor
+        ) {
           s.attackIndex += 1;
           s.currentKind = s.attackSequence[s.attackIndex];
           startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
@@ -274,8 +287,13 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
           setMessage(`기어 나이트의 복합 공격! ${KIND_MSG[s.currentKind]}`);
         }
 
-        // Repeat the throw pattern throughout the boss phase, allowing return paths to overlap.
-        if (s.currentKind === 'throw' && s.segmentTick > 0 && s.segmentTick % 100 === 0) {
+        // Repeat throws only when they are not about to transition into a rotor.
+        if (
+          s.currentKind === 'throw' &&
+          !(isolateRotor && nextKind === 'rotor') &&
+          s.segmentTick > 0 &&
+          s.segmentTick % 100 === 0
+        ) {
           spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
         }
 
@@ -284,6 +302,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
         if (dmg > 0) damagePlayerRef.current(dmg);
 
         if (s.boss.attackTimer === undefined) s.boss.attackTimer = ATTACK_DURATION;
+        if (waitingForRotor) s.boss.attackTimer += 1;
         s.boss.attackTimer -= 1;
         s.boss.patternTick += 1;
         s.segmentTick += 1;
