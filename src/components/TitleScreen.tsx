@@ -10,10 +10,10 @@ const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon
   { value: 'normal', label: '보통', desc: '4단계 · 기본 패턴', icon: Swords },
   { value: 'hard', label: '어려움', desc: '4단계 · 복합 패턴', icon: Flame },
   { value: 'impossible', label: '불가능', desc: '4단계 후 · 최종 폭주', icon: Flame },
-  { value: 'infinite', label: '무한', desc: '준비 중', icon: Clock },
+  { value: 'infinite', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
-export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => void }) {
+export default function TitleScreen({ onStart }: { onStart: (d: DifficultyOption) => void }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -21,7 +21,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [selectedBoss, setSelectedBoss] = useState<'chrono'>('chrono');
   const boss = { chrono: { title: '시계탑의 관리자', name: '크로노', description: '시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노.' } }[selectedBoss];
-  const isImplementedDifficulty = difficulty !== 'infinite';
+  const isImplementedDifficulty = true;
 
   useEffect(() => {
     fetchRecords()
@@ -159,9 +159,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
                 ))}
               </div>
             </div>
-            {!isImplementedDifficulty && (
-              <p className="text-xs text-amber-200/60">무한 난이도는 아직 준비 중입니다.</p>
-            )}
+            {difficulty === 'infinite' && <p className="text-xs text-amber-200/60">불가능 3단계 수준까지 상승한 뒤, 4단계 반복과 시간 역행으로 생존 시간을 기록합니다.</p>}
 
             <button
               onClick={() => {
@@ -207,7 +205,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.2.0
+        Beta 3.3.0
       </span>
     </div>
   );
