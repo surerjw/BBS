@@ -1,0 +1,438 @@
+import type { Difficulty } from './types';
+import { ARENA } from './types';
+
+const TAU = Math.PI * 2;
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+export type GearAttackKind = 'throw' | 'rotor' | 'slash' | 'chain';
+
+export interface ThrownGear {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  spin: number;
+  spinSpeed: number;
+  // travel outward for `outFrames`, then either return to the boss or stop
+  outFrames: number;
+  age: number;
+  returning: boolean;
+  hitCooldown: number;
+  // once returning, the fixed return angle (set when the turn begins)
+  returnAngle?: number;
+}
+
+export interface Rotor {
+  cx: number;
+  cy: number;
+  outerR: number;
+  teeth: number;
+  angle: number;
+  spinSpeed: number;
+  // safe corridor width measured at the rim, in degrees
+  gapDeg: number;
+  armWidth: number;
+  danger: boolean;
+}
+
+export interface SlashAttack {
+  orientation: 'h' | 'v';
+  pos: number;
+  width: number;
+  // countdown to impact
+  windup: number;
+  // lingering residual after the swing
+  residue: number;
+  fired: boolean;
+  slashSign: 1 | -1; // which half of the blade sweep reads as the sword arc
+}
+
+export interface ChainGear {
+  x: number;
+  y: number;
+  r: number;
+  angle: number;
+  spinSpeed: number;
+  // bullets fired outward when this gear engages
+  engaged: boolean;
+  engageAt: number; // frame countdown before this gear engages
+  shots: number;
+  active: boolean;
+}
+
+export interface GearKnightState {
+  attackKind: GearAttackKind;
+  rotors: Rotor[];
+  thrown: ThrownGear[];
+  slashes: SlashAttack[];
+  chainGears: ChainGear[];
+  chainIndex: number;
+}
+
+export function createGearKnightState(): GearKnightState {
+  return { attackKind: 'throw', rotors: [], thrown: [], slashes: [], chainGears: [], chainIndex: 0 };
+}
+
+/** Number of simultaneous rotors for the rotating-gear pattern. */
+function rotorCount(difficulty: Difficulty, stage: number): number {
+  if (difficulty === 'easy') return 1;
+  if (difficulty === 'normal') return stage >= 3 ? 2 : 1;
+  return stage >= 3 ? 3 : 2; // hard
+}
+
+export function startGearAttack(
+  state: GearKnightState,
+  kind: GearAttackKind,
+  difficulty: Difficulty,
+  stage: number,
+  playerX: number,
+): void {
+  state.attackKind = kind;
+  state.thrown = [];
+  state.rotors = [];
+  state.slashes = [];
+  state.chainGears = [];
+  state.chainIndex = 0;
+
+  if (kind === 'rotor') {
+    const n = rotorCount(difficulty, stage);
+    for (let i = 0; i < n; i++) {
+      // Rotors settle at fixed anchor points so the safe corridors are learnable.
+      const anchors = [
+        { cx: ARENA.w * 0.3, cy: ARENA.h * 0.35 },
+        { cx: ARENA.w * 0.7, cy: ARENA.h * 0.65 },
+        { cx: ARENA.w * 0.7, cy: ARENA.h * 0.3 },
+      ];
+      const anchor = anchors[i % anchors.length];
+      state.rotors.push({
+        cx: anchor.cx,
+        cy: anchor.cy,
+        outerR: difficulty === 'easy' ? 95 : difficulty === 'normal' ? 110 : 125,
+        teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
+        angle: rand(0, TAU),
+        spinSpeed: (difficulty === 'easy' ? 0.008 : difficulty === 'normal' ? 0.013 : 0.018) * (i % 2 === 0 ? 1 : -1),
+        gapDeg: difficulty === 'easy' ? 46 : difficulty === 'normal' ? 34 : 26,
+        armWidth: difficulty === 'easy' ? 16 : difficulty === 'normal' ? 18 : 20,
+        danger: true,
+      });
+    }
+  }
+
+  if (kind === 'slash') {
+    // Telegraphed gear-sword slash: one telegraph per wave, aimed at the player.
+    const waves = difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
+    const vertical = Math.random() < 0.5;
+    for (let i = 0; i < waves; i++) {
+      state.slashes.push({
+        orientation: vertical ? 'v' : 'h',
+        pos: vertical
+          ? Math.min(ARENA.w - 60, Math.max(60, playerX + (i - waves / 2) * 70))
+          : rand(90, ARENA.h - 90),
+        width: difficulty === 'easy' ? 70 : difficulty === 'normal' ? 56 : 46,
+        windup: 80 + i * 70,
+        residue: 40,
+        fired: false,
+        slashSign: i % 2 === 0 ? 1 : -1,
+      });
+    }
+  }
+
+  if (kind === 'chain') {
+    // One gear engages at a time; each engagement fires bullets outward and
+    // passes the "spin" to the next gear, whose position the player can read.
+    const count = difficulty === 'easy' ? 3 : difficulty === 'normal' ? 4 : 5;
+    // Gears are laid out around the arena centre in a readable ring.
+    const radius = 150;
+    const startAngle = rand(0, TAU);
+    for (let i = 0; i < count; i++) {
+      const a = startAngle + (i / count) * TAU;
+      state.chainGears.push({
+        x: ARENA.w / 2 + Math.cos(a) * radius,
+        y: ARENA.h / 2 + Math.sin(a) * radius * 0.8,
+        r: 24,
+        angle: a,
+        spinSpeed: 0.05,
+        engaged: false,
+        engageAt: 70 + i * 60,
+        shots: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 6 : 8,
+        active: true,
+      });
+    }
+  }
+}
+
+/** Spawn a wave of thrown gears aimed at or around the player. */
+export function spawnThrowWave(
+  state: GearKnightState,
+  difficulty: Difficulty,
+  stage: number,
+  bossX: number,
+  bossY: number,
+  playerX: number,
+  playerY: number,
+): void {
+  const baseAngle = Math.atan2(playerY - bossY, playerX - bossX);
+  const n = difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
+  const spread = difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
+  for (let i = 0; i < n; i++) {
+    const a = baseAngle + (i - (n - 1) / 2) * (spread / n) + rand(-0.05, 0.05);
+    const speed = 2.2;
+    state.thrown.push({
+      x: bossX,
+      y: bossY,
+      vx: Math.cos(a) * speed,
+      vy: Math.sin(a) * speed,
+      r: 12,
+      spin: 0,
+      spinSpeed: 0.15,
+      outFrames: difficulty === 'easy' ? 40 : 55,
+      age: 0,
+      returning: false,
+      hitCooldown: 0,
+    });
+  }
+}
+
+/**
+ * Advances one frame of every active Gear Knight structure.
+ * Returns the thrown gears' current positions so the caller can test hits.
+ */
+export function stepGearKnight(
+  state: GearKnightState,
+  difficulty: Difficulty,
+  tick: number,
+  playerX: number,
+  playerY: number,
+): void {
+  // thrown gears fly out, then boomerang back toward the boss
+  for (const g of state.thrown) {
+    g.age += 1;
+    if (g.hitCooldown > 0) g.hitCooldown -= 1;
+    g.spin += g.spinSpeed;
+    if (!g.returning && g.age >= g.outFrames) {
+      g.returning = true;
+      g.returnAngle = Math.atan2(g.y - playerY, g.x - playerX);
+    }
+  }
+  state.thrown = state.thrown.filter((g) => {
+    if (g.returning && g.returnAngle !== undefined) {
+      const speed = 2.8;
+      g.x += Math.cos(g.returnAngle) * speed;
+      g.y += Math.sin(g.returnAngle) * speed;
+    } else {
+      g.x += g.vx;
+      g.y += g.vy;
+    }
+    return g.x > -80 && g.x < ARENA.w + 80 && g.y > -80 && g.y < ARENA.h + 80;
+  });
+
+  // rotors spin in place
+  for (const r of state.rotors) r.angle += r.spinSpeed;
+
+  // slashes: windup, then fire, then lingering residue
+  for (const sl of state.slashes) {
+    if (!sl.fired) {
+      sl.windup -= 1;
+      if (sl.windup <= 0) {
+        sl.fired = true;
+        sl.residue = difficulty === 'easy' ? 30 : 45;
+      }
+    } else {
+      sl.residue -= 1;
+    }
+  }
+  state.slashes = state.slashes.filter((sl) => sl.fired && sl.residue > 0 || !sl.fired);
+
+  // chain gears: spin while waiting, engage on schedule
+  for (const g of state.chainGears) {
+    if (!g.active) continue;
+    g.angle += g.spinSpeed;
+    if (!g.engaged) {
+      g.engageAt -= 1;
+      if (g.engageAt <= 0) {
+        g.engaged = true;
+        // fire a readable ring of shots from this gear
+        for (let i = 0; i < g.shots; i++) {
+          const a = (i / g.shots) * TAU + g.angle;
+          state.thrown.push({
+            x: g.x,
+            y: g.y,
+            vx: Math.cos(a) * 1.8,
+            vy: Math.sin(a) * 1.8,
+            r: 9,
+            spin: 0,
+            spinSpeed: 0.2,
+            outFrames: 9999, // these fly straight out, no return
+            age: 0,
+            returning: false,
+            hitCooldown: 0,
+          });
+        }
+      }
+    }
+  }
+}
+
+/** Collision tests for player (px, py) with pr. Returns damage amount, 0 if none. */
+export function gearKnightHitTest(
+  state: GearKnightState,
+  px: number,
+  py: number,
+  pr: number,
+): number {
+  let dmg = 0;
+
+  for (const g of state.thrown) {
+    if (g.hitCooldown > 0) continue;
+    const dx = g.x - px;
+    const dy = g.y - py;
+    if (dx * dx + dy * dy < (g.r + pr) * (g.r + pr)) {
+      dmg = Math.max(dmg, 1);
+      g.hitCooldown = 60;
+    }
+  }
+
+  for (const r of state.rotors) {
+    if (!r.danger) continue;
+    const dx = px - r.cx;
+    const dy = py - r.cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > r.outerR + pr || dist < 20) continue; // outside the rim or at the safe hub
+    // damage zone: within a tooth arm, which is drawn centred on each tooth angle
+    const angleToPlayer = Math.atan2(dy, dx);
+    const toothSweep = TAU / r.teeth;
+    const gapHalf = ((r.gapDeg * Math.PI) / 180) / 2;
+    const toothHalf = toothSweep / 2 - gapHalf / 2;
+    for (let t = 0; t < r.teeth; t++) {
+      const toothAngle = r.angle + t * toothSweep;
+      let diff = angleToPlayer - toothAngle;
+      while (diff > Math.PI) diff -= TAU;
+      while (diff < -Math.PI) diff += TAU;
+      if (Math.abs(diff) < toothHalf) {
+        dmg = Math.max(dmg, 1);
+        break;
+      }
+    }
+  }
+
+  for (const sl of state.slashes) {
+    if (!sl.fired || sl.residue <= 0) continue;
+    const half = sl.width / 2;
+    if (sl.orientation === 'h' ? Math.abs(py - sl.pos) < half : Math.abs(px - sl.pos) < half) {
+      dmg = Math.max(dmg, 2);
+    }
+  }
+
+  return dmg;
+}
+
+/** Rendering data extracted so the React component can draw via its canvas. */
+export function drawGearStructures(
+  ctx: CanvasRenderingContext2D,
+  state: GearKnightState,
+): void {
+  // thrown gears
+  for (const g of state.thrown) {
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.rotate(g.spin);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.fillStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, g.r, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    const teeth = 8;
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * TAU;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * g.r, Math.sin(a) * g.r);
+      ctx.lineTo(Math.cos(a) * (g.r + 4), Math.sin(a) * (g.r + 4));
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // rotors: giant turning gears with visible safe gaps
+  for (const r of state.rotors) {
+    ctx.save();
+    ctx.translate(r.cx, r.cy);
+    ctx.rotate(r.angle);
+    for (let t = 0; t < r.teeth; t++) {
+      const a0 = (t / r.teeth) * TAU;
+      const gapHalf = ((r.gapDeg * Math.PI) / 180) / 2;
+      const toothHalf = ((360 / r.teeth) * Math.PI) / 180 / 2 - gapHalf / 2;
+      // draw one tooth arm as a thick arc wedge
+      ctx.beginPath();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = r.armWidth;
+      ctx.arc(0, 0, r.outerR - r.armWidth / 2, a0 - toothHalf, a0 + toothHalf);
+      ctx.stroke();
+    }
+    // hub
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // slashes: telegraph windup, then bright blade sweep with residue
+  for (const sl of state.slashes) {
+    if (!sl.fired) {
+      const flashing = Math.floor(sl.windup / 8) % 2 === 0;
+      ctx.save();
+      ctx.globalAlpha = flashing ? 0.7 : 0.3;
+      ctx.fillStyle = '#fbbf24';
+      if (sl.orientation === 'h') ctx.fillRect(0, sl.pos - sl.width / 2, ARENA.w, sl.width);
+      else ctx.fillRect(sl.pos - sl.width / 2, 0, sl.width, ARENA.h);
+      ctx.restore();
+    } else {
+      const intensity = Math.min(sl.residue / 40, 1);
+      ctx.save();
+      ctx.globalAlpha = 0.4 + 0.5 * intensity;
+      ctx.fillStyle = '#fde68a';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 16;
+      if (sl.orientation === 'h') ctx.fillRect(0, sl.pos - sl.width / 4, ARENA.w, sl.width / 2);
+      else ctx.fillRect(sl.pos - sl.width / 4, 0, sl.width / 2, ARENA.h);
+      ctx.restore();
+    }
+  }
+
+  // chain gears
+  for (const g of state.chainGears) {
+    if (!g.active) continue;
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.rotate(g.angle);
+    const pulse = g.engaged ? 1.15 : 1;
+    ctx.strokeStyle = g.engaged ? '#fbbf24' : '#64748b';
+    ctx.fillStyle = g.engaged ? '#78350f' : '#334155';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, g.r * pulse, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * g.r * pulse, Math.sin(a) * g.r * pulse);
+      ctx.lineTo(Math.cos(a) * (g.r * pulse + 5), Math.sin(a) * (g.r * pulse + 5));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+export function gearKnightCleared(state: GearKnightState): boolean {
+  return state.thrown.length === 0 && state.rotors.length === 0 && state.slashes.length === 0 && state.chainGears.every((g) => !g.active);
+}

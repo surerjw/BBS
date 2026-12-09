@@ -367,12 +367,12 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         }
         const interval = isRampage
           ? (rampageElapsed >= 1020 ? 110 : 105)
-          : Math.round(Math.max(96 - attackPatternStage * 8, 64) * (difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION / ATTACK_DURATION : difficulty === 'infinite' ? s.boss.attackDuration / ATTACK_DURATION : 1));
+          : Math.round(Math.max(96 - attackPatternStage * 8, 64) * (difficulty === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION / ATTACK_DURATION : difficulty === 'infinite' ? (s.boss.attackDuration ?? ATTACK_DURATION) / ATTACK_DURATION : 1));
         const shouldSpawn = !isRampage || rampageElapsed >= 0;
         if (shouldSpawn && s.boss.patternTick % interval === 1) {
           const progress = isRampage
             ? Math.max(0, rampageElapsed / RAMPAGE_DURATION)
-            : 1 - s.boss.attackTimer / Math.max(1, s.boss.attackDuration);
+            : 1 - s.boss.attackTimer / Math.max(1, s.boss.attackDuration ?? ATTACK_DURATION);
           const { bullets, blades } = spawnAttack(
             isRampage ? 'rampage' : s.boss.attackKind,
             s.boss.patternTick,

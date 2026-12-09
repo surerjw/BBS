@@ -1,0 +1,451 @@
+import { useEffect, useRef, useState, useCallback } from 'react';
+import {
+  ARENA,
+  hpToStage,
+  type PlayerState,
+  type GearOrbit,
+  type Particle,
+  type FloatText,
+  type Difficulty,
+  difficultySpeed,
+} from '../game/types';
+import {
+  createGearKnightState,
+  startGearAttack,
+  spawnThrowWave,
+  stepGearKnight,
+  gearKnightHitTest,
+  drawGearStructures,
+  type GearAttackKind,
+} from '../game/gearKnight';
+import { drawGearKnightBoss } from '../game/gearKnightRender';
+import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
+import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
+import { saveRecord } from '../lib/records';
+
+type Turn = 'boss' | 'player';
+
+const PLAYER_MAX_HP = 5;
+const BOSS_MAX_HP = 16;
+const BOSS_HITS_TO_WIN = 4;
+const ATTACK_DURATION = 450;
+const KEYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  KeyA: [-1, 0],
+  KeyD: [1, 0],
+  KeyW: [0, -1],
+  KeyS: [0, 1],
+};
+
+const KIND_MSG: Record<GearAttackKind, string> = {
+  throw: '기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라!',
+  rotor: '거대 기어가 회전하기 시작한다! 이빨 사이의 통로를 찾아라!',
+  slash: '기어 검을 들어 올린다… 검격의 준비 동작을 보고 피하라!',
+  chain: '기어가 하나하나 맞물린다… 다음 공격을 예측하라!',
+};
+
+/** Stage → the two patterns it draws from (초반 학습 → 중반 조합 → 후반 혼합). */
+function pickGearAttack(prev: GearAttackKind, stage: number): GearAttackKind {
+  const pool: GearAttackKind[] =
+    stage === 1
+      ? ['throw', 'slash']
+      : stage === 2
+        ? ['throw', 'slash', 'rotor', 'chain']
+        : stage === 3
+          ? ['rotor', 'chain', 'throw', 'slash']
+          : ['chain', 'rotor', 'slash', 'throw'];
+  const options = pool.filter((k) => k !== prev);
+  return options[Math.floor(Math.random() * options.length)];
+}
+
+export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [gameKey, setGameKey] = useState(0);
+  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'victory' | 'defeat'>('intro');
+  const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
+  const [bossHits, setBossHits] = useState(0);
+  const [turn, setTurn] = useState<Turn>('boss');
+  const [message, setMessage] = useState('기계 탑의 수호자 기어 나이트가 나타났다!');
+  const savedRef = useRef(false);
+  const startedAtRef = useRef(Date.now());
+
+  const stateRef = useRef<{
+    player: PlayerState;
+    boss: { x: number; y: number; hp: number; attackTimer: number | undefined; patternTick: number };
+    gears: GearOrbit[];
+    particles: Particle[];
+    floats: FloatText[];
+    keys: Set<string>;
+    tick: number;
+    turn: Turn;
+    playerHp: number;
+    bossHits: number;
+    hurtFlash: number;
+    overlay: string;
+    gk: ReturnType<typeof createGearKnightState>;
+    throwCooldown: number;
+    currentKind: GearAttackKind;
+  }>({
+    player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
+    boss: { x: ARENA.w / 2, y: 110, hp: BOSS_MAX_HP, attackTimer: undefined as number | undefined, patternTick: 0 },
+    gears: [],
+    particles: [],
+    floats: [],
+    keys: new Set<string>(),
+    tick: 0,
+    turn: 'boss',
+    playerHp: PLAYER_MAX_HP,
+    bossHits: 0,
+    hurtFlash: 0,
+    overlay: 'intro',
+    gk: createGearKnightState(),
+    throwCooldown: 0,
+    currentKind: 'throw',
+  });
+
+  useEffect(() => {
+    stateRef.current.overlay = overlay;
+  }, [overlay]);
+
+  const beginPlayerTurn = useCallback(() => {
+    const s = stateRef.current;
+    s.turn = 'player';
+    s.gk = createGearKnightState();
+    setTurn('player');
+    setOverlay('playerTurn');
+    setMessage('공격 기회! 스페이스바 또는 클릭으로 기어 나이트를 공격하세요.');
+  }, []);
+  const beginPlayerTurnRef = useRef(beginPlayerTurn);
+  beginPlayerTurnRef.current = beginPlayerTurn;
+
+  const startBossTurn = useCallback((kind: GearAttackKind) => {
+    const s = stateRef.current;
+    s.turn = 'boss';
+    s.currentKind = kind;
+    s.throwCooldown = 0;
+    const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    startGearAttack(s.gk, kind, difficulty, stage, s.player.x);
+    if (kind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+    setTurn('boss');
+    setOverlay('bossTurn');
+    setMessage(KIND_MSG[kind]);
+  }, [difficulty]);
+  const startBossTurnRef = useRef<(kind: GearAttackKind) => void>(() => {});
+  startBossTurnRef.current = startBossTurn;
+
+  const dealDamageToBoss = useCallback(() => {
+    const s = stateRef.current;
+    s.bossHits += 1;
+    s.boss.hp = Math.max(0, BOSS_MAX_HP - s.bossHits * 4);
+    s.hurtFlash = 24;
+    spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
+    setBossHits(s.bossHits);
+    if (s.bossHits >= BOSS_HITS_TO_WIN) {
+      s.boss.hp = 0;
+      setOverlay('victory');
+      setMessage('기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
+      if (!savedRef.current) {
+        savedRef.current = true;
+        saveRecord({ result: 'victory', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
+      }
+    } else {
+      const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
+      setMessage(`유효타! 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
+      window.setTimeout(() => startBossTurnRef.current(pickGearAttack(s.currentKind, nextStage)), 900);
+    }
+  }, []);
+
+  const damagePlayer = useCallback((amount: number) => {
+    const s = stateRef.current;
+    if (s.player.invuln > 0) return;
+    s.player.hp -= amount;
+    s.player.invuln = 90;
+    setPlayerHp(s.player.hp);
+    spawnBurst(s.player.x, s.player.y, '#f43f5e', 16, s.particles);
+    s.floats.push({ x: s.player.x, y: s.player.y - 20, text: amount > 1 ? '큰 피해!' : '피해!', life: 40, color: '#f43f5e' });
+    if (s.player.hp <= 0) {
+      s.player.hp = 0;
+      setOverlay('defeat');
+      setMessage('기어의 톱니 사이에 갇혔다... 다시 도전하자.');
+      if (!savedRef.current) {
+        savedRef.current = true;
+        saveRecord({ result: 'defeat', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: 0 }).catch(() => {});
+      }
+    }
+  }, []);
+  const damagePlayerRef = useRef(damagePlayer);
+  damagePlayerRef.current = damagePlayer;
+
+  const attackBoss = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    dealDamageToBoss();
+    if (s.bossHits >= BOSS_HITS_TO_WIN) return;
+    setOverlay('bossTurn');
+    setTurn('boss');
+  }, [dealDamageToBoss]);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (KEYS[e.code]) {
+        stateRef.current.keys.add(e.code);
+        e.preventDefault();
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        const s = stateRef.current;
+        if (s.overlay === 'intro') {
+          startedAtRef.current = Date.now();
+          startBossTurnRef.current('throw');
+        } else if (s.overlay === 'playerTurn') {
+          attackBoss();
+        }
+      }
+      if (e.code === 'Enter' && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
+        resetGameRef.current();
+      }
+    };
+    const up = (e: KeyboardEvent) => stateRef.current.keys.delete(e.code);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const resetGameRef = useRef<() => void>(() => {});
+
+  const resetGame = () => {
+    savedRef.current = false;
+    setPlayerHp(PLAYER_MAX_HP);
+    setBossHits(0);
+    setTurn('boss');
+    setOverlay('intro');
+    setMessage('기계 탑의 수호자 기어 나이트가 나타났다!');
+    startedAtRef.current = Date.now();
+    stateRef.current.player = { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 };
+    stateRef.current.boss.hp = BOSS_MAX_HP;
+    stateRef.current.bossHits = 0;
+    stateRef.current.playerHp = PLAYER_MAX_HP;
+    stateRef.current.gk = createGearKnightState();
+    stateRef.current.tick = 0;
+    setGameKey((k) => k + 1);
+  };
+  resetGameRef.current = resetGame;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let raf = 0;
+    const s = stateRef.current;
+    const diffSpeed = difficultySpeed(difficulty);
+
+    const loop = () => {
+      s.tick += 1;
+      const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+      const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
+
+      if (s.overlay === 'bossTurn') {
+        const kind = s.currentKind;
+
+        // repeated waves for patterns that stream attacks
+        if (kind === 'throw') {
+          s.throwCooldown -= 1;
+          if (s.throwCooldown <= 0) {
+            spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+            s.throwCooldown = Math.round((difficulty === 'easy' ? 105 : difficulty === 'normal' ? 90 : 78) / diffSpeed);
+          }
+        }
+        if (kind === 'rotor') {
+          // refresh the rotors once mid-attack so the corridor keeps changing
+          if (s.gk.rotors.length === 0) {
+            startGearAttack(s.gk, 'rotor', difficulty, stage, s.player.x);
+          }
+        }
+        if (kind === 'slash' && s.gk.slashes.length === 0) {
+          startGearAttack(s.gk, 'slash', difficulty, stage, s.player.x);
+        }
+        if (kind === 'chain' && s.gk.chainGears.length === 0) {
+          startGearAttack(s.gk, 'chain', difficulty, stage, s.player.x);
+        }
+
+        stepGearKnight(s.gk, difficulty, s.tick, s.player.x, s.player.y);
+
+        const dmg = gearKnightHitTest(s.gk, s.player.x, s.player.y, 7);
+        if (dmg > 0) damagePlayerRef.current(dmg);
+
+        if (s.boss.attackTimer === undefined) s.boss.attackTimer = ATTACK_DURATION;
+        s.boss.attackTimer -= 1;
+
+        // chain pattern ends when every gear has engaged and shots cleared
+        const chainDone = kind !== 'chain' || (s.gk.chainGears.length > 0 && s.gk.chainGears.every((g) => g.engaged) && s.gk.thrown.length === 0);
+
+        if (s.boss.attackTimer <= 0 || (kind === 'chain' && chainDone && s.boss.patternTick > 240)) {
+          if (s.player.hp > 0) {
+            s.boss.attackTimer = undefined;
+            beginPlayerTurnRef.current();
+          }
+        }
+        s.boss.patternTick += 1;
+      }
+
+      if (inPlay) {
+        const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
+        let dx = 0;
+        let dy = 0;
+        for (const k of s.keys) {
+          const v = KEYS[k];
+          if (v) {
+            dx += v[0];
+            dy += v[1];
+          }
+        }
+        const len = Math.hypot(dx, dy);
+        if (len > 0) {
+          dx = (dx / len) * speed;
+          dy = (dy / len) * speed;
+          s.player.x = Math.min(ARENA.w - 14, Math.max(14, s.player.x + dx));
+          s.player.y = Math.min(ARENA.h - 14, Math.max(14, s.player.y + dy));
+        }
+        if (s.player.invuln > 0) s.player.invuln -= 1;
+        if (s.hurtFlash > 0) s.hurtFlash -= 1;
+      }
+
+      stepParticles(s.particles);
+      s.particles = s.particles.filter((p) => p.life > 0);
+      stepFloats(s.floats);
+      s.floats = s.floats.filter((f) => f.life > 0);
+
+      // ---- draw ----
+      drawArena(ctx, s.tick);
+      drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash);
+      drawGearStructures(ctx, s.gk);
+      drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
+      drawParticles(ctx, s.particles);
+      drawFloats(ctx, s.floats);
+
+      raf = requestAnimationFrame(loop);
+    };
+
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [gameKey, difficulty]);
+
+  const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
+  const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3">
+      <div className="w-full max-w-[520px] flex items-center justify-between">
+        <button
+          onClick={onExit}
+          className="text-amber-200/80 hover:text-amber-100 text-sm underline underline-offset-4"
+        >
+          타이틀로
+        </button>
+        <h1 className="font-bold tracking-wide text-amber-200">기계 탑의 수호자 기어 나이트</h1>
+        <span className="text-xs text-amber-200/60">{stage}단계 패턴</span>
+      </div>
+
+      <div className="w-full max-w-[520px]">
+        <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
+          <div
+            className="h-full bg-gradient-to-r from-slate-400 via-slate-200 to-amber-300 transition-all duration-500"
+            style={{ width: `${bossHpPercent}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="relative">
+        <canvas
+          ref={canvasRef}
+          width={ARENA.w}
+          height={ARENA.h}
+          className="rounded-lg shadow-[0_0_40px_rgba(148,163,184,0.2)] max-w-full"
+          onClick={() => {
+            const s = stateRef.current;
+            if (s.overlay === 'intro') {
+              startedAtRef.current = Date.now();
+              startBossTurnRef.current('throw');
+            } else if (s.overlay === 'playerTurn') {
+              attackBoss();
+            }
+          }}
+        />
+
+        <div className="absolute bottom-2 left-2 flex gap-1">
+          {Array.from({ length: PLAYER_MAX_HP }).map((_, i) => (
+            <span key={i} className={i < playerHp ? 'text-rose-500' : 'text-slate-600'}>
+              ♥
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-4 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
+        <p className="text-sm text-amber-100/90">{message}</p>
+        {turn === 'boss' && overlay === 'bossTurn' && (
+          <span className="text-xs shrink-0 text-cyan-300">회피 중... {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
+        )}
+        {overlay === 'playerTurn' && (
+          <span className="text-xs shrink-0 text-rose-300">Space / 클릭 = 공격</span>
+        )}
+      </div>
+
+      {overlay === 'intro' && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
+          <div className="text-center space-y-4 p-6">
+            <p className="text-3xl font-bold text-slate-200">기계 탑의 수호자</p>
+            <h2 className="text-5xl font-black text-slate-300 tracking-widest">기어 나이트</h2>
+            <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
+              방향키로 하트를 움직여 기어 공격을 피하세요. 기어의 회전과 연쇄를 읽으면 안전한 통로가 보입니다. 4번 반격에 성공하면 승리!
+            </p>
+            <button
+              onClick={() => {
+                startedAtRef.current = Date.now();
+                startBossTurnRef.current('throw');
+              }}
+              className="px-8 py-3 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
+            >
+              전투 시작
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(overlay === 'victory' || overlay === 'defeat') && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm">
+          <div className="text-center space-y-4 p-6">
+            <h2 className={`text-4xl font-black ${overlay === 'victory' ? 'text-amber-300' : 'text-rose-400'}`}>
+              {overlay === 'victory' ? '승리!' : '패배...'}
+            </h2>
+            <p className="text-amber-100/80 text-sm">{message}</p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={resetGame}
+                className="px-6 py-2.5 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
+              >
+                다시 도전
+              </button>
+              <button
+                onClick={onExit}
+                className="px-6 py-2.5 rounded-full border border-amber-500/40 text-amber-200 hover:bg-amber-500/10 transition-colors"
+              >
+                타이틀로
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

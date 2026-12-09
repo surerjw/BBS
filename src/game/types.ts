@@ -77,6 +77,8 @@ export interface BossState {
   patternTick: number;
   blades: WarningLine[];
   attackedThisTurn: boolean;
+  // per-attack duration (infinite/impossible modes vary this per stage)
+  attackDuration?: number;
 }
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'impossible';

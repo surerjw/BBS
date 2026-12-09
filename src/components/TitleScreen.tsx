@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, Lock, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight } from 'lucide-react';
 import type { Difficulty } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
+import type { BossId } from '../App';
 
 type DifficultyOption = Difficulty | 'impossible' | 'infinite';
 
@@ -9,19 +10,37 @@ const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon
   { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
   { value: 'normal', label: '보통', desc: '4단계 · 기본 패턴', icon: Swords },
   { value: 'hard', label: '어려움', desc: '4단계 · 복합 패턴', icon: Flame },
+];
+
+const CHRONO_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
+  ...DIFFICULTIES,
   { value: 'impossible', label: '불가능', desc: '4단계 후 · 최종 폭주', icon: Flame },
   { value: 'infinite', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
-export default function TitleScreen({ onStart }: { onStart: (d: DifficultyOption) => void }) {
+const BOSSES: Record<BossId, { title: string; name: string; description: string; difficulties: typeof DIFFICULTIES }> = {
+  chrono: {
+    title: '시계탑의 관리자',
+    name: '크로노',
+    description: '시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노.',
+    difficulties: CHRONO_DIFFICULTIES,
+  },
+  gearknight: {
+    title: '기계 탑의 수호자',
+    name: '기어 나이트',
+    description: '거대 기어 검을 휘두르는 기계 기사, 기어 나이트.',
+    difficulties: DIFFICULTIES,
+  },
+};
+
+export default function TitleScreen({ onStart }: { onStart: (boss: BossId, d: Difficulty) => void }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
   const [showBossSelect, setShowBossSelect] = useState(false);
-  const [selectedBoss, setSelectedBoss] = useState<'chrono'>('chrono');
-  const boss = { chrono: { title: '시계탑의 관리자', name: '크로노', description: '시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노.' } }[selectedBoss];
-  const isImplementedDifficulty = true;
+  const [selectedBoss, setSelectedBoss] = useState<BossId>('chrono');
+  const boss = BOSSES[selectedBoss];
 
   useEffect(() => {
     fetchRecords()
@@ -65,43 +84,41 @@ export default function TitleScreen({ onStart }: { onStart: (d: DifficultyOption
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
-              <button
-                onClick={() => { setSelectedBoss('chrono'); setShowBossSelect(false); }}
-                className="group rounded-2xl border-2 border-amber-400 bg-amber-500/10 p-4 text-left shadow-[0_0_24px_rgba(251,191,36,0.10)] transition-all hover:bg-amber-500/15"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center">
-                    <Clock className="w-7 h-7 text-amber-300" />
+              {([
+                { id: 'chrono' as BossId, icon: Clock, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
+                { id: 'gearknight' as BossId, icon: Cog, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
+              ]).map(({ id, icon: Icon, available, tag, tagClass }) => (
+                <button
+                  key={id}
+                  onClick={() => { if (available) { setSelectedBoss(id); setShowBossSelect(false); } }}
+                  className={`group rounded-2xl border-2 p-4 text-left transition-all ${
+                    selectedBoss === id
+                      ? 'border-amber-400 bg-amber-500/10 shadow-[0_0_24px_rgba(251,191,36,0.10)] hover:bg-amber-500/15'
+                      : 'border-slate-700 bg-slate-900/75 hover:border-amber-500/40'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${selectedBoss === id ? 'bg-amber-500/15' : 'bg-slate-800'}`}>
+                      <Icon className={`w-7 h-7 ${selectedBoss === id ? 'text-amber-300' : 'text-slate-300'}`} />
+                    </div>
+                    {available && <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${tagClass}`}>{tag}</span>}
                   </div>
-                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">도전 가능</span>
-                </div>
-                <h2 className="mt-4 text-xl font-black">크로노 <span className="text-sm font-medium text-amber-300/70">Chrono</span></h2>
-                <p className="mt-1 text-sm text-slate-400">시간을 지배하는 시계탑의 관리자</p>
-                <div className="mt-4 flex items-center justify-between text-xs text-amber-300">
-                  <span>현재 플레이 가능</span>
-                  <ChevronRight className="w-4 h-4" />
-                </div>
-              </button>
-
-              <div className="rounded-2xl border border-slate-700 bg-slate-900/75 p-4 opacity-90">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center">
-                    <Cog className="w-7 h-7 text-slate-400" />
+                  <h2 className="mt-4 text-xl font-black">
+                    {BOSSES[id].name} <span className="text-sm font-medium text-amber-300/70">{id === 'chrono' ? 'Chrono' : 'Gear Knight'}</span>
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-400">{BOSSES[id].description}</p>
+                  <div className="mt-4 flex items-center justify-between text-xs text-amber-300">
+                    <span>{selectedBoss === id ? '선택된 보스' : '플레이 가능'}</span>
+                    <ChevronRight className="w-4 h-4" />
                   </div>
-                  <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-300">제작 확정</span>
-                </div>
-                <h2 className="mt-4 text-xl font-black text-slate-200">기어 나이트 <span className="text-sm font-medium text-slate-500">Gear Knight</span></h2>
-                <p className="mt-1 text-sm text-slate-400">새로운 전투 방식을 준비하고 있습니다.</p>
-                <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
-                  <Lock className="w-3.5 h-3.5" /> 제작 준비 중
-                </div>
-              </div>
+                </button>
+              ))}
 
-              {[1, 2, 3, 4].map((slot) => (
+              {[1, 2].map((slot) => (
                 <div key={slot} className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/35 p-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center">
-                      <Lock className="w-5 h-5 text-slate-600" />
+                      <Cog className="w-5 h-5 text-slate-600" />
                     </div>
                     <div>
                       <h2 className="font-bold text-slate-500">추가 보스</h2>
@@ -111,7 +128,6 @@ export default function TitleScreen({ onStart }: { onStart: (d: DifficultyOption
                 </div>
               ))}
             </div>
-            <p className="text-xs text-slate-600">새로운 보스는 제작이 완료되면 이곳에서 선택할 수 있습니다.</p>
           </>
         ) : (
           <>
@@ -141,8 +157,8 @@ export default function TitleScreen({ onStart }: { onStart: (d: DifficultyOption
 
             <div className="w-full">
               <p className="text-xs text-amber-200/60 mb-2">난이도 선택 · {boss.name}</p>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                {DIFFICULTIES.map(({ value, label, desc, icon: Icon }) => (
+              <div className="grid grid-cols-3 gap-2">
+                {boss.difficulties.map(({ value, label, desc, icon: Icon }) => (
                   <button
                     key={value}
                     onClick={() => setDifficulty(value)}
@@ -159,17 +175,12 @@ export default function TitleScreen({ onStart }: { onStart: (d: DifficultyOption
                 ))}
               </div>
             </div>
-            {difficulty === 'infinite' && <p className="text-xs text-amber-200/60">불가능 3단계 수준까지 상승한 뒤, 4단계 반복과 시간 역행으로 생존 시간을 기록합니다.</p>}
-
             <button
-              onClick={() => {
-                if (isImplementedDifficulty) onStart(difficulty as Difficulty);
-              }}
-              disabled={!isImplementedDifficulty}
+              onClick={() => onStart(selectedBoss, difficulty as Difficulty)}
               className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
             >
               <Swords className="w-5 h-5" />
-              {isImplementedDifficulty ? '보스전 도전' : '난이도 준비 중'}
+              보스전 도전
             </button>
 
             <div className="w-full text-left">
