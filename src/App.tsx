@@ -9,9 +9,10 @@ export type BossId = 'chrono' | 'gearknight';
 function App() {
   const [screen, setScreen] = useState<'title' | BossId>('title');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const [lastBoss, setLastBoss] = useState<BossId>('chrono');
 
   return screen === 'title' ? (
-    <TitleScreen onStart={(boss, d) => { setDifficulty(d); setScreen(boss); }} />
+    <TitleScreen initialBoss={lastBoss} onStart={(boss, d) => { setLastBoss(boss); setDifficulty(d); setScreen(boss); }} />
   ) : screen === 'chrono' ? (
     <BossBattle onExit={() => setScreen('title')} difficulty={difficulty} />
   ) : (
