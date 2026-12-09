@@ -46,12 +46,31 @@ const KIND_MSG: Record<GearAttackKind, string> = {
   chain: '기어가 하나하나 맞물린다… 다음 공격을 예측하라!',
 };
 
-/** 단계별 공격 묶음: 한 번의 공격 시간에는 최대 세 패턴만 사용한다. */
-function pickGearSequence(stage: number): GearAttackKind[] {
+/** 단계가 오를수록 더 많은 패턴을 무작위로 조합한다. */
+function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind[] {
+  const shuffle = <T,>(items: T[]): T[] => {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  };
+
   if (stage === 1) return ['throw'];
-  if (stage === 2) return ['throw', 'slash'];
-  if (stage === 3) return ['rotor', 'chain'];
-  return ['throw', 'rotor', 'chain'];
+
+  // 2단계부터는 회전기어를 제외한 패턴을 무작위로 섞어 조합한다.
+  if (stage === 2) return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2);
+
+  // 3~4단계는 세 패턴을 무작위로 선택한다.
+  // 어려움 4단계만 회전기어를 반드시 포함하고 다른 패턴과 겹칠 수 있다.
+  if (stage === 4 && difficulty === 'hard') {
+    return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2)
+      .concat('rotor')
+      .sort(() => Math.random() - 0.5);
+  }
+
+  return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
 }
 
 export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty }) {
@@ -163,9 +182,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     } else {
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
       setMessage(`유효타! 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
-      window.setTimeout(() => startBossTurnRef.current(pickGearSequence(nextStage)), 900);
+      window.setTimeout(() => startBossTurnRef.current(pickGearSequence(nextStage, difficulty)), 900);
     }
-  }, []);
+  }, [difficulty]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -266,7 +285,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
         // wait for earlier gears to disappear before starting it, and wait for
         // the rotor to leave the arena before starting the next pattern.
         const nextKind = s.attackSequence[s.attackIndex + 1];
-        const isolateRotor = difficulty !== 'impossible';
+        const isolateRotor = !(difficulty === 'hard' && stage === 4);
         const waitingForRotorEntry = isolateRotor && nextKind === 'rotor' && s.gk.thrown.length > 0;
         const waitingForRotorExit = isolateRotor && s.currentKind === 'rotor' && s.gk.rotors.length > 0;
         const waitingForRotor = waitingForRotorEntry || waitingForRotorExit;
