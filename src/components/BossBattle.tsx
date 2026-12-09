@@ -38,7 +38,9 @@ type Turn = 'boss' | 'player';
 const PLAYER_MAX_HP = 5;
 const BOSS_MAX_HP = 16; // four boss attack stages before victory
 const BOSS_HITS_TO_WIN = 4;
-const ATTACK_DURATION = 450; // frames per boss attack phase
+const ATTACK_DURATION = 450; // frames per regular boss attack phase
+const RAMPAGE_WARNING_DURATION = 120; // 2 seconds to telegraph the final phase
+const RAMPAGE_DURATION = 22 * 60; // 22 seconds of escalating attack patterns
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -139,7 +141,11 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     const s = stateRef.current;
     s.turn = 'boss';
     s.boss.attackKind = kind;
-    s.boss.attackTimer = ATTACK_DURATION;
+    const currentStage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    const isRampage = difficulty === 'impossible' && currentStage === 4;
+    s.boss.attackTimer = isRampage
+      ? RAMPAGE_WARNING_DURATION + RAMPAGE_DURATION
+      : ATTACK_DURATION;
     s.boss.patternTick = 0;
     s.boss.attackedThisTurn = false;
     s.lastAttackTick = s.tick;
@@ -152,7 +158,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       blades: '경고선을 피하라!',
       mixed: '크로노가 분노한다! 모든 힘을 쏟아낸다!',
     };
-    setMessage(msg[kind]);
+    setMessage(isRampage
+      ? '폭주 패턴 발동! 시간 붕괴를 버텨라!'
+      : msg[kind]);
   }, []);
 
   const dealDamageToBoss = useCallback(() => {
@@ -290,10 +298,17 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         s.boss.attackTimer -= 1;
         s.boss.patternTick += 1;
 
-        // spawn waves periodically
-        const interval = Math.max(96 - stage * 8, 64);
-        if (s.boss.patternTick % interval === 1) {
-          const progress = 1 - s.boss.attackTimer / ATTACK_DURATION;
+        // Final impossible stage: 2s warning + a timed 22s rampage.
+        const isRampage = difficulty === 'impossible' && stage === 4;
+        const rampageElapsed = s.boss.patternTick - RAMPAGE_WARNING_DURATION;
+        const interval = isRampage
+          ? (rampageElapsed >= 1020 ? 110 : 105)
+          : Math.max(96 - stage * 8, 64);
+        const shouldSpawn = !isRampage || rampageElapsed >= 0;
+        if (shouldSpawn && s.boss.patternTick % interval === 1) {
+          const progress = isRampage
+            ? Math.max(0, rampageElapsed / RAMPAGE_DURATION)
+            : 1 - s.boss.attackTimer / ATTACK_DURATION;
           const { bullets, blades } = spawnAttack(
             s.boss.attackKind,
             s.boss.patternTick,
