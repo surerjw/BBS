@@ -157,7 +157,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       setMessage('기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
       if (!savedRef.current) {
         savedRef.current = true;
-        saveRecord({ result: 'victory', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
+        saveRecord({ result: 'victory', boss_id: 'gearknight', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
       }
     } else {
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
@@ -180,7 +180,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       setMessage('기어의 톱니 사이에 갇혔다... 다시 도전하자.');
       if (!savedRef.current) {
         savedRef.current = true;
-        saveRecord({ result: 'defeat', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: 0 }).catch(() => {});
+        saveRecord({ result: 'defeat', boss_id: 'gearknight', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: 0 }).catch(() => {});
       }
     }
   }, []);
