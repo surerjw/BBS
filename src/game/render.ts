@@ -256,7 +256,20 @@ export function drawBlades(ctx: CanvasRenderingContext2D, blades: WarningLine[])
       ctx.globalAlpha = flashing ? 0.75 : 0.35;
       ctx.fillStyle = '#f87171';
       if (l.orientation === 'h') ctx.fillRect(0, l.pos - l.width / 2, ARENA.w, l.width);
-      else ctx.fillRect(l.pos - l.width / 2, 0, l.width, ARENA.h);
+      else if (l.orientation === 'v') ctx.fillRect(l.pos - l.width / 2, 0, l.width, ARENA.h);
+      else {
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = l.width;
+        ctx.beginPath();
+        if (l.orientation === 'd1') {
+          ctx.moveTo(0, 0);
+          ctx.lineTo(ARENA.w, ARENA.h);
+        } else {
+          ctx.moveTo(ARENA.w, 0);
+          ctx.lineTo(0, ARENA.h);
+        }
+        ctx.stroke();
+      }
       ctx.restore();
     } else if (l.timer > -14) {
       // blade sweep
@@ -266,7 +279,20 @@ export function drawBlades(ctx: CanvasRenderingContext2D, blades: WarningLine[])
       ctx.shadowColor = '#f87171';
       ctx.shadowBlur = 18;
       if (l.orientation === 'h') ctx.fillRect(0, l.pos - 6, ARENA.w, 12);
-      else ctx.fillRect(l.pos - 6, 0, 12, ARENA.h);
+      else if (l.orientation === 'v') ctx.fillRect(l.pos - 6, 0, 12, ARENA.h);
+      else {
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        if (l.orientation === 'd1') {
+          ctx.moveTo(0, 0);
+          ctx.lineTo(ARENA.w, ARENA.h);
+        } else {
+          ctx.moveTo(ARENA.w, 0);
+          ctx.lineTo(0, ARENA.h);
+        }
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
