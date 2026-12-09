@@ -16,6 +16,7 @@ import {
   gearKnightHitTest,
   drawGearStructures,
   type GearAttackKind,
+  type SlashAttack,
 } from '../game/gearKnight';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
 import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
