@@ -85,12 +85,13 @@ export function difficultySpeed(d: Difficulty): number {
   return d === 'easy' ? 0.8 : d === 'hard' ? 1.2 : d === 'impossible' ? 1.25 : 1;
 }
 
-export function hpToStage(hp: number): 1 | 2 | 3 {
-  if (hp >= 8) return 1;
-  if (hp >= 5) return 2;
-  return 3;
+export function hpToStage(hp: number): 1 | 2 | 3 | 4 {
+  if (hp > 12) return 1;
+  if (hp > 8) return 2;
+  if (hp > 4) return 3;
+  return 4;
 }
 
 export function stageSpeed(stage: number): number {
-  return 1 + (stage - 1) * 0.15;
+  return 1 + (stage - 1) * 0.12;
 }
