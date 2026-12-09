@@ -9,7 +9,7 @@ const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon
   { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
   { value: 'normal', label: '보통', desc: '4단계 · 기본 패턴', icon: Swords },
   { value: 'hard', label: '어려움', desc: '4단계 · 복합 패턴', icon: Flame },
-  { value: 'impossible', label: '불가능', desc: '4단계 · 폭주 패턴', icon: Flame },
+  { value: 'impossible', label: '불가능', desc: '4단계 후 · 최종 폭주', icon: Flame },
   { value: 'infinite', label: '무한', desc: '준비 중', icon: Clock },
 ];
 
@@ -207,7 +207,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 2.9.0
+        Beta 3.0.0
       </span>
     </div>
   );
