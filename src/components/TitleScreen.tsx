@@ -27,7 +27,13 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
     fetchRecords()
       .then(setRecords)
       .catch((error: unknown) => {
-        setLoadError(error instanceof Error ? error.message : String(error));
+        const errorObject = error && typeof error === 'object' ? error as Record<string, unknown> : null;
+        const details = errorObject
+          ? [errorObject.message, errorObject.code, errorObject.details, errorObject.hint]
+              .filter((value): value is string => typeof value === 'string' && value.length > 0)
+              .join(' | ')
+          : '';
+        setLoadError(error instanceof Error ? error.message : details || String(error));
         setLoadFailed(true);
       });
   }, []);
@@ -201,7 +207,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 2.7.0
+        Beta 2.8.0
       </span>
     </div>
   );
