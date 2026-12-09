@@ -51,6 +51,7 @@ export interface SlashAttack {
 export interface ChainGear {
   x: number;
   y: number;
+  vx: number;
   r: number;
   angle: number;
   spinSpeed: number;
@@ -142,11 +143,14 @@ export function startGearAttack(
     // One gear engages at a time; each engagement fires bullets outward and
     // passes the "spin" to the next gear, whose position the player can read.
     const count = difficulty === 'easy' ? 3 : difficulty === 'normal' ? 4 : 5;
-    // Gears form a readable staggered chain across the arena; each one engages in turn.
+    // Gears travel across the arena in staggered lanes, engaging in sequence.
+    const chainSpeed = difficulty === 'easy' ? 3.5 : difficulty === 'normal' ? 4.4 : 5.5;
     for (let i = 0; i < count; i++) {
+      const a = startAngle + (i / count) * TAU;
       state.chainGears.push({
-        x: 42 + (i / Math.max(1, count - 1)) * (ARENA.w - 84),
-        y: i % 2 === 0 ? ARENA.h * 0.28 : ARENA.h * 0.72,
+        x: -30 + i * 95,
+        y: 70 + (i % 3) * 165,
+        vx: chainSpeed,
         r: 24,
         angle: a,
         spinSpeed: 0.05,
@@ -250,7 +254,12 @@ export function stepGearKnight(
       g.engageAt -= 1;
       if (g.engageAt <= 0) {
         g.engaged = true;
-        // fire a readable ring of shots from this gear
+      }
+    }
+    if (g.engaged) {
+      g.x += g.vx;
+      if (g.x > ARENA.w + g.r + 30) g.active = false;
+      // fire a readable ring of shots from this gear
         for (let i = 0; i < g.shots; i++) {
           const a = (i / g.shots) * TAU + g.angle;
           state.thrown.push({
@@ -312,6 +321,13 @@ export function gearKnightHitTest(
         break;
       }
     }
+  }
+
+  for (const g of state.chainGears) {
+    if (!g.active || !g.engaged) continue;
+    const dx = g.x - px;
+    const dy = g.y - py;
+    if (dx * dx + dy * dy < (g.r + pr) * (g.r + pr)) dmg = Math.max(dmg, 1);
   }
 
   for (const sl of state.slashes) {
