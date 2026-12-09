@@ -9,6 +9,8 @@ export type GearAttackKind = 'throw' | 'rotor' | 'slash' | 'chain';
 export interface ThrownGear {
   x: number;
   y: number;
+  originX: number;
+  originY: number;
   vx: number;
   vy: number;
   r: number;
@@ -185,6 +187,8 @@ export function spawnThrowWave(
     state.thrown.push({
       x: bossX,
       y: bossY,
+      originX: bossX,
+      originY: bossY,
       vx: Math.cos(a) * speed,
       vy: Math.sin(a) * speed,
       r: 12,
@@ -229,6 +233,7 @@ export function stepGearKnight(
       g.x += g.vx;
       g.y += g.vy;
     }
+    if (g.returning && Math.hypot(g.x - g.originX, g.y - g.originY) <= 24) return false;
     return g.x > -80 && g.x < ARENA.w + 80 && g.y > -80 && g.y < ARENA.h + 80;
   });
 
@@ -271,6 +276,7 @@ export function stepGearKnight(
       const a = (i / g.shots) * TAU + g.angle;
       state.thrown.push({
         x: g.x, y: g.y,
+        originX: g.x, originY: g.y,
         vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8,
         r: 9, spin: 0, spinSpeed: 0.2,
         outFrames: 9999, age: 0, returning: false, hitCooldown: 0,
