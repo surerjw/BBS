@@ -109,10 +109,12 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
   });
 
   const pickAttack = useCallback((prev: AttackKind, stage: number, level: Difficulty): AttackKind => {
+    // Impossible always uses the composite attack controller, including stage 1.
+    if (level === 'impossible') return 'mixed';
     const pool: AttackKind[] = stage >= 2
       ? ['hands', 'radial', 'hourglass', 'blades']
       : ['hands', 'radial', 'hourglass'];
-    const canMix = level === 'hard' || level === 'impossible' ? stage >= 3 : level === 'normal' ? stage >= 4 : false;
+    const canMix = level === 'hard' ? stage >= 3 : level === 'normal' ? stage >= 4 : false;
     if (canMix) pool.push('mixed');
     const options = pool.filter((k) => k !== prev);
     return options[Math.floor(Math.random() * options.length)];
@@ -224,7 +226,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         const s = stateRef.current;
         if (s.overlay === 'intro') {
           startedAtRef.current = Date.now();
-          startBossTurn('hands');
+          startBossTurn(difficulty === 'impossible' ? 'mixed' : 'hands');
         } else if (s.overlay === 'playerTurn') {
           attackBoss();
         }
@@ -422,7 +424,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
-              startBossTurn('hands');
+              startBossTurn(difficulty === 'impossible' ? 'mixed' : 'hands');
             } else if (s.overlay === 'playerTurn') {
               attackBoss();
             }
@@ -461,7 +463,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
             <button
               onClick={() => {
                 startedAtRef.current = Date.now();
-                startBossTurn('hands');
+                startBossTurn(difficulty === 'impossible' ? 'mixed' : 'hands');
               }}
               className="px-8 py-3 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"
             >
