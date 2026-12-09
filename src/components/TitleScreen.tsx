@@ -18,6 +18,8 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
   const [loadFailed, setLoadFailed] = useState(false);
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
   const [showBossSelect, setShowBossSelect] = useState(false);
+  const [selectedBoss, setSelectedBoss] = useState<'chrono'>('chrono');
+  const boss = { chrono: { title: '시계탑의 관리자', name: '크로노', description: '시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노.' } }[selectedBoss];
   const isImplementedDifficulty = difficulty !== 'infinite';
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
               <button
-                onClick={() => setShowBossSelect(false)}
+                onClick={() => { setSelectedBoss('chrono'); setShowBossSelect(false); }}
                 className="group rounded-2xl border-2 border-amber-400 bg-amber-500/10 p-4 text-left shadow-[0_0_24px_rgba(251,191,36,0.10)] transition-all hover:bg-amber-500/15"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -109,10 +111,10 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
               </div>
               <p className="text-amber-200/70 text-sm tracking-[0.3em] uppercase">Clock Tower</p>
               <h1 className="text-4xl font-black tracking-wide">
-                시계탑의 관리자 <span className="text-amber-400">크로노</span>
+                {boss.title} <span className="text-amber-400">{boss.name}</span>
               </h1>
               <p className="text-sm text-amber-100/60 leading-relaxed">
-                시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노.
+                {boss.description}
                 <br />
                 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요.
               </p>
@@ -128,7 +130,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
             </button>
 
             <div className="w-full">
-              <p className="text-xs text-amber-200/60 mb-2">난이도 선택 · 크로노</p>
+              <p className="text-xs text-amber-200/60 mb-2">난이도 선택 · {boss.name}</p>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {DIFFICULTIES.map(({ value, label, desc, icon: Icon }) => (
                   <button
@@ -195,7 +197,7 @@ export default function TitleScreen({ onStart }: { onStart: (d: Difficulty) => v
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 2.3.0
+        Beta 2.4.0
       </span>
     </div>
   );
