@@ -114,7 +114,7 @@ export function startGearAttack(
         outerR,
         teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         angle: rand(0, TAU),
-        spinSpeed: (difficulty === 'easy' ? 0.008 : difficulty === 'normal' ? 0.013 : 0.018) * (i % 2 === 0 ? 1 : -1),
+        spinSpeed: (difficulty === 'easy' ? 0.004 : difficulty === 'normal' ? 0.006 : 0.008) * (i % 2 === 0 ? 1 : -1),
         gapDeg: difficulty === 'easy' ? 78 : difficulty === 'normal' ? 72 : 66,
         armWidth: difficulty === 'easy' ? 16 : difficulty === 'normal' ? 18 : 20,
         danger: true,
@@ -181,7 +181,7 @@ export function spawnThrowWave(
   const spread = difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
   for (let i = 0; i < n; i++) {
     const a = baseAngle + (i - (n - 1) / 2) * (spread / n) + rand(-0.05, 0.05);
-    const speed = 3.0;
+    const speed = 3.8;
     state.thrown.push({
       x: bossX,
       y: bossY,
@@ -190,7 +190,7 @@ export function spawnThrowWave(
       r: 12,
       spin: 0,
       spinSpeed: 0.15,
-      outFrames: difficulty === 'easy' ? 100 : difficulty === 'normal' ? 110 : 115,
+      outFrames: difficulty === 'easy' ? 135 : difficulty === 'normal' ? 145 : 155,
       age: 0,
       returning: false,
       hitCooldown: 0,
