@@ -128,7 +128,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     s.attackIndex = 0;
     s.segmentTick = 0;
     s.currentKind = sequence[0] ?? 'throw';
-    s.throwCooldown = 0;
+    s.throwCooldown = 130;
     s.boss.attackTimer = ATTACK_DURATION;
     s.boss.patternTick = 0;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
@@ -266,7 +266,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
           s.attackIndex += 1;
           s.segmentTick = 0;
           s.currentKind = s.attackSequence[s.attackIndex];
-          s.throwCooldown = 0;
+          s.throwCooldown = 130;
           startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
           if (s.currentKind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
           setMessage(KIND_MSG[s.currentKind]);
@@ -278,7 +278,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
           s.throwCooldown -= 1;
           if (s.throwCooldown <= 0) {
             spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-            s.throwCooldown = Math.round((difficulty === 'easy' ? 90 : difficulty === 'normal' ? 72 : 60) / diffSpeed);
+            s.throwCooldown = Math.round((difficulty === 'easy' ? 130 : difficulty === 'normal' ? 125 : 120) / diffSpeed);
           }
         }
         if (kind === 'rotor') {
