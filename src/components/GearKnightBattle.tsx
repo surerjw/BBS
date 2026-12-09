@@ -125,12 +125,13 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
   const startBossTurn = useCallback((sequence: GearAttackKind[]) => {
     const s = stateRef.current;
     s.turn = 'boss';
+    s.gk = createGearKnightState();
     s.attackSequence = sequence;
     s.attackIndex = 0;
     s.segmentTick = 0;
     s.currentKind = sequence[0] ?? 'throw';
-    s.throwCooldown = 150;
-    s.throwWavesRemaining = s.currentKind === 'throw' ? 1 : 0;
+    s.throwCooldown = 0;
+    s.throwWavesRemaining = 0;
     s.boss.attackTimer = ATTACK_DURATION;
     s.boss.patternTick = 0;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
@@ -263,14 +264,16 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       if (s.overlay === 'bossTurn') {
         const kind = s.currentKind;
 
-        // Throw a finite pair of waves, then let both outbound and returning gears clear.
-        if (kind === 'throw' && s.throwWavesRemaining > 0) {
-          s.throwCooldown -= 1;
-          if (s.throwCooldown <= 0) {
+        // Patterns overlap during one attack phase, like Chrono's mixed attacks.
+        // Start the next pattern at a readable interval while earlier hazards remain active.
+        if (s.attackIndex < s.attackSequence.length - 1 && s.segmentTick > 0 && s.segmentTick % 105 === 0) {
+          s.attackIndex += 1;
+          s.currentKind = s.attackSequence[s.attackIndex];
+          startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
+          if (s.currentKind === 'throw') {
             spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-            s.throwWavesRemaining -= 1;
-            s.throwCooldown = 150;
           }
+          setMessage(`기어 나이트의 복합 공격! ${KIND_MSG[s.currentKind]}`);
         }
 
         stepGearKnight(s.gk, difficulty, s.tick, s.player.x, s.player.y);
@@ -279,37 +282,14 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
 
         if (s.boss.attackTimer === undefined) s.boss.attackTimer = ATTACK_DURATION;
         s.boss.attackTimer -= 1;
+        s.boss.patternTick += 1;
+        s.segmentTick += 1;
 
-        const patternDone =
-          s.gk.thrown.length === 0 &&
-          (kind === 'throw' ? s.throwWavesRemaining === 0 : true) &&
-          (kind === 'rotor' ? s.gk.rotors.length === 0 : true) &&
-          (kind === 'slash' ? s.gk.slashes.length === 0 : true) &&
-          (kind === 'chain' ? s.gk.chainGears.every((g) => !g.active) : true);
-
-        if (patternDone && s.segmentTick >= 90) {
-          if (s.attackIndex < s.attackSequence.length - 1) {
-            s.attackIndex += 1;
-            s.segmentTick = 0;
-            s.currentKind = s.attackSequence[s.attackIndex];
-            s.throwCooldown = 150;
-            s.throwWavesRemaining = s.currentKind === 'throw' ? 1 : 0;
-            startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
-            if (s.currentKind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-            setMessage(KIND_MSG[s.currentKind]);
-          } else if (s.player.hp > 0) {
-            s.boss.attackTimer = undefined;
-            beginPlayerTurnRef.current();
-          }
-        }
-
-        // Safety fallback in case an unexpected hazard never clears.
-        if (s.segmentTick > 900 && s.player.hp > 0) {
+        // The whole attack window has a fixed duration; all patterns run together.
+        if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
           s.boss.attackTimer = undefined;
           beginPlayerTurnRef.current();
         }
-        s.boss.patternTick += 1;
-        s.segmentTick += 1;
       }
 
       if (inPlay) {
