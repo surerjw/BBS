@@ -124,13 +124,29 @@ export function startGearAttack(
   if (kind === 'slash') {
     // Telegraphed gear-sword slash: one telegraph per wave, aimed at the player.
     const waves = difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
+    // 한 번에 나오는 검격은 같은 방향을 유지하되, 위치는 매번 다르게 뽑는다.
     const vertical = Math.random() < 0.5;
+    const usedPositions: number[] = [];
     for (let i = 0; i < waves; i++) {
+      const minPos = vertical ? 60 : 90;
+      const maxPos = vertical ? ARENA.w - 60 : ARENA.h - 90;
+      const target = vertical ? playerX : rand(minPos, maxPos);
+      let pos = target;
+      // 같은 공격 묶음 안에서 검격 위치가 겹치지 않도록 여러 번 다시 추첨한다.
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const candidate = vertical
+          ? Math.min(maxPos, Math.max(minPos, target + rand(-150, 150)))
+          : rand(minPos, maxPos);
+        if (usedPositions.every((previous) => Math.abs(previous - candidate) >= 65)) {
+          pos = candidate;
+          break;
+        }
+        pos = candidate;
+      }
+      usedPositions.push(pos);
       state.slashes.push({
         orientation: vertical ? 'v' : 'h',
-        pos: vertical
-          ? Math.min(ARENA.w - 60, Math.max(60, playerX + (i - waves / 2) * 70))
-          : rand(90, ARENA.h - 90),
+        pos,
         width: difficulty === 'easy' ? 70 : difficulty === 'normal' ? 56 : 46,
         windup: 24 + i * 20,
         residue: 40,
@@ -191,13 +207,17 @@ export function spawnThrowWave(
       r: 12,
       spin: 0,
       spinSpeed: 0.15,
-      // Turn around before reaching the arena edge so the return trip stays visible.
-      outFrames: Math.max(32, Math.min(105, Math.floor(
+      // Arena 끝에 기어의 바깥쪽이 닿을 때까지 날아간 뒤 되돌아온다.
+      outFrames: Math.max(1, Math.ceil(
         Math.min(
-          Math.cos(a) > 0 ? (ARENA.w - 28 - bossX) / Math.max(0.001, Math.cos(a)) : (28 - bossX) / Math.min(-0.001, Math.cos(a)),
-          Math.sin(a) > 0 ? (ARENA.h - 28 - bossY) / Math.max(0.001, Math.sin(a)) : (28 - bossY) / Math.min(-0.001, Math.sin(a)),
-        ) / speed * 0.90
-      ))),
+          Math.cos(a) > 0
+            ? (ARENA.w - 12 - bossX) / Math.max(0.001, Math.cos(a))
+            : (bossX - 12) / Math.max(0.001, -Math.cos(a)),
+          Math.sin(a) > 0
+            ? (ARENA.h - 12 - bossY) / Math.max(0.001, Math.sin(a))
+            : (bossY - 12) / Math.max(0.001, -Math.sin(a)),
+        ) / speed
+      )),
       age: 0,
       returning: false,
       hitCooldown: 0,
