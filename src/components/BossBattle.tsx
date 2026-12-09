@@ -497,10 +497,10 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
   }, [gameKey]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
+  const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
   const infiniteStageLabel = difficulty === 'infinite' && stage === 4
     ? `4단계 · 반복 ${stateRef.current.infiniteLoop + 1}`
     : `${stage}단계 패턴`;
-  const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
 
   return (
     <div className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3">
