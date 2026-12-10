@@ -91,7 +91,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const isPractice = practicePattern !== undefined;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
-  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'victory' | 'defeat'>('intro');
+  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'transition' | 'victory' | 'defeat'>('intro');
   const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
   const [bossHits, setBossHits] = useState(0);
   const [turn, setTurn] = useState<Turn>('boss');
@@ -220,8 +220,20 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       }
     } else {
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
+      // 단계 전환 대기 중에는 보스 공격 루프와 기존 패턴 갱신을 완전히 멈춘다.
+      s.overlay = 'transition';
+      s.turn = 'boss';
+      s.boss.attackTimer = undefined;
+      s.gk = createGearKnightState();
+      s.throwCooldown = 0;
+      s.throwWavesRemaining = 0;
+      setOverlay('transition');
+      setTurn('boss');
       setMessage(`유효타! 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
-      window.setTimeout(() => startBossTurnRef.current(pickGearSequence(nextStage, difficulty)), 900);
+      window.setTimeout(() => {
+        if (stateRef.current.overlay !== 'transition') return;
+        startBossTurnRef.current(pickGearSequence(nextStage, difficulty));
+      }, 900);
     }
   }, [difficulty]);
 
@@ -254,7 +266,10 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
     dealDamageToBoss();
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
-    setOverlay('bossTurn');
+    // 반격 직후에는 다음 패턴이 시작될 때까지 transition 상태를 유지한다.
+    s.overlay = 'transition';
+    s.turn = 'boss';
+    setOverlay('transition');
     setTurn('boss');
   }, [dealDamageToBoss]);
 
