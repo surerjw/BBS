@@ -1,13 +1,13 @@
 # CLOCK TOWER — DB 마이그레이션 계획서 (Void 보스 `boss_id` 확장)
 
-- 작성일: 2026-12-11 (Asia/Seoul) · 개정 4판 (GPT 1~3차 검토 반영)
+- 작성일: 2026-12-11 (Asia/Seoul) · 개정 5판 (GPT 1~4차 검토 반영)
 - 작성: CLOCK TOWER 개발·QA 담당 피클
 - 대상: Supabase 프로젝트 `mzuqlnajrxugutqdvnoi` (ap-northeast-1, Free 플랜) / 테이블 `public.clock_tower_records`
 - 목적: 3번 보스 **Void**의 전투 기록을 저장할 수 있도록 `boss_id` CHECK 제약을 `'chrono', 'gearknight'` → `'chrono', 'gearknight', 'void'`로 확장
 - 근거: 사용자(승찬) 확정 사항 — "DB 변경은 백업 및 마이그레이션 계획 확인 후 승인" (`docs/DEVELOPMENT_ROADMAP.md` G1-01)
 - **이 문서는 계획서입니다. 아래 승인란에 체크가 되기 전까지 실제 DB는 어떤 것도 변경하지 않습니다.**
 
-## 개정 4판까지 고친 것 (GPT 검토 지적 반영)
+## 개정 5판까지 고친 것 (GPT 검토 지적 반영)
 
 | 지적 | 반영 |
 | --- | --- |
@@ -27,6 +27,9 @@
 | 4판: `select rows_before into rows_before from _void_migration_ctx` 변수·컬럼 모호성 | `from _void_migration_ctx as c` 별칭 + `c.rows_before` 명시 |
 | 4판: 마이그레이션 잠금 시점이 ALTER TABLE에 의존 | 트랜잭션 시작 직후 `lock table ... in access exclusive mode`로 직접 잠금 |
 | 4판: `CREATE TABLE IF NOT EXISTS`가 기존 테이블의 RLS·권한을 초기화하지 않음 | 백업·보관 테이블 모두 RLS on·권한 회수를 다시 실행하고, `relrowsecurity`·`has_table_privilege('anon', ...)`로 실제 상태 검증 |
+| 5판(GPT 4차 검토): 정책·`authenticated` 권한까지 검사하지 않음 | `pg_policies` 정책 0개 확인 + `anon`·`authenticated`의 SELECT/INSERT/UPDATE/DELETE 전부 미보유 확인 + `revoke ... from public` 추가. 실패 시 중단 |
+| 5판: 문자열 집합만 보고 CHECK 논리 구조는 확인하지 않음 | `conkey`로 실제 `boss_id` 컬럼에만 걸린 제약인지 확인 + 정의가 `boss_id IN (...)`/`= ANY (ARRAY[...])` 형태인지 확인 + 기존·새 제약 모두 `convalidated = true` 확인 |
+| 5판: 리허설 허가와 실제 적용 승인이 구분되지 않음 | 승인 표시란에 **리허설 실행 허가**와 **최종 실행 승인** 체크를 분리하고 5-1에 명시 |
 
 ---
 
@@ -40,7 +43,9 @@
 | 적용일 | ____년 __월 __일 |
 | 적용자 | ________________ |
 
-- [ ] **승인함 (작성자 확인 완료)** — 위 7개 항목(현재 구조·변경 내용·데이터 영향·백업·마이그레이션 SQL·롤백·적용 후 검증)을 확인했고, 5장 SQL을 실행해도 된다.
+- [ ] **승인함 (작성자 확인 완료)** — 위 7개 항목(현재 구조·변경 내용·데이터 영향·백업·마이그레이션 SQL·롤백·적용 후 검증)을 확인했다.
+- [ ] **리허설 실행 허가** — 운영 DB에서 5-1의 `ROLLBACK` 리허설만 실행해도 된다(제약은 바뀌지 않음).
+- [ ] **최종 실행 승인** — 리허설 결과를 확인한 뒤 5장 SQL을 `COMMIT`까지 실행해도 된다. (리허설 허가와 별개)
 - [ ] 보류 — 이유: ______________________________
 
 > 승인 전까지 앱은 Void 전투 기록의 DB 저장을 호출하지 않고 **로컬 최고 기록 저장소(`localStorage`)에만** 저장합니다(4-5). 승인은 이 문서의 해당 줄을 `[x]`로 바꾸면 됩니다.
@@ -132,14 +137,26 @@ revoke all on public.clock_tower_records_backup_20261211 from anon, authenticate
 -- 3) 보안 설정이 실제로 적용됐는지 확인(이미 존재하던 테이블이어도 강제)
 alter table public.clock_tower_records_backup_20261211 enable row level security;
 revoke all on public.clock_tower_records_backup_20261211 from anon, authenticated;
+revoke all on public.clock_tower_records_backup_20261211 from public;
 do $$
+declare
+  policy_count int;
+  priv text;
 begin
   if not (select relrowsecurity from pg_class where oid = 'public.clock_tower_records_backup_20261211'::regclass) then
     raise exception '중단: 백업 테이블 RLS가 꺼져 있습니다.';
   end if;
-  if has_table_privilege('anon', 'public.clock_tower_records_backup_20261211', 'SELECT') then
-    raise exception '중단: anon에 백업 테이블 SELECT 권한이 남아 있습니다.';
+  select count(*) into policy_count from pg_policies
+  where schemaname = 'public' and tablename = 'clock_tower_records_backup_20261211';
+  if policy_count <> 0 then
+    raise exception '중단: 백업 테이블에 정책이 %개 남아 있습니다.', policy_count;
   end if;
+  foreach priv in array array['SELECT', 'INSERT', 'UPDATE', 'DELETE'] loop
+    if has_table_privilege('anon', 'public.clock_tower_records_backup_20261211', priv)
+       or has_table_privilege('authenticated', 'public.clock_tower_records_backup_20261211', priv) then
+      raise exception '중단: 백업 테이블에 % 권한이 남아 있습니다.', priv;
+    end if;
+  end loop;
 end $$;
 
 -- 4) 건수·지문 확인 (아래 값이 같아야 한다)
@@ -216,6 +233,7 @@ declare
   def text;
   validated boolean;
   allowed text[];
+  cols text[];
 begin
   -- ① 테이블 존재
   if to_regclass('public.clock_tower_records') is null then
@@ -234,6 +252,22 @@ begin
   end if;
   if not validated then
     raise exception '중단: 기존 제약이 NOT VALID 상태입니다 → %', def;
+  end if;
+
+  -- ②-1 이 제약이 실제로 boss_id 컬럼에만 걸려 있는지(conkey)
+  select array_agg(a.attname order by a.attname) into cols
+  from pg_constraint c
+  cross join lateral unnest(c.conkey) as k(attnum)
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+  where c.conrelid = 'public.clock_tower_records'::regclass
+    and c.conname = 'clock_tower_records_boss_id_check';
+  if cols is distinct from array['boss_id']::text[] then
+    raise exception '중단: 제약이 boss_id 컬럼에만 걸려 있지 않습니다(%)', cols;
+  end if;
+
+  -- ②-2 정의가 boss_id 비교식 형태인지(논리 구조 확인)
+  if def !~* 'boss_id' or def !~* '(= *any|in *\()' then
+    raise exception '중단: 제약 정의가 boss_id IN (...) 형태가 아닙니다 → %', def;
   end if;
   select array_agg(m[1] order by m[1]) into allowed
   from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
@@ -284,15 +318,29 @@ do $$
 declare
   def text;
   allowed text[];
+  cols text[];
+  validated boolean;
   rows_before int;
   rows_after int;
 begin
-  select pg_get_constraintdef(oid) into def
+  select pg_get_constraintdef(oid), convalidated into def, validated
   from pg_constraint
   where conrelid = 'public.clock_tower_records'::regclass
     and conname = 'clock_tower_records_boss_id_check';
   if def is null then
     raise exception '실패: 새 제약이 없습니다.';
+  end if;
+  if not validated then
+    raise exception '실패: 새 제약이 NOT VALID 상태입니다.';
+  end if;
+  select array_agg(a.attname order by a.attname) into cols
+  from pg_constraint c
+  cross join lateral unnest(c.conkey) as k(attnum)
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+  where c.conrelid = 'public.clock_tower_records'::regclass
+    and c.conname = 'clock_tower_records_boss_id_check';
+  if cols is distinct from array['boss_id']::text[] then
+    raise exception '실패: 새 제약이 boss_id 컬럼에만 걸려 있지 않습니다(%)', cols;
   end if;
   select array_agg(m[1] order by m[1]) into allowed
   from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
@@ -322,7 +370,7 @@ commit;
    - 성공(오류 없이 `NOTICE`까지 출력)이면 구문·전제조건·사후 검증이 모두 동작한 것이다.
    - 실행 후 확인: 제약 정의가 여전히 `chrono, gearknight`만 허용, 행 수·지문이 실행 전과 동일, 제약 `convalidated = true`.
 3. **롤백 리허설(선택, 권장)** — Void 행이 실제로 존재해야 의미가 있으므로, 운영 DB에서는 ① 적용 후 Void 1판을 저장한 다음 ② 6-1을 `commit` 대신 `rollback`으로 실행해 검증 로직만 확인한다.
-4. **실제 적용** — 리허설 성공은 실제 적용 승인이 아니다. 결과를 확인한 뒤 승찬님이 최종 승인하면 5장 SQL을 그대로(마지막 `commit;`) 실행한다.
+4. **실제 적용** — 리허설 성공은 실제 적용 승인이 아니다. 승인 표시란의 **리허설 실행 허가**와 **최종 실행 승인**은 별개다. 리허설은 운영 테이블에 잠금과 일시적 DDL을 발생시키므로 한산한 시간에 하고, 결과를 확인한 뒤 최종 실행 승인을 받아 5장 SQL을 그대로(마지막 `commit;`) 실행한다.
 
 > 리허설로 확인되는 것: SQL 구문, 전제조건 검사, 제약 교체, 사후 검증. 확인되지 않는 것: 롤백 6-1의 실제 삭제 동작(Void 행이 있는 환경에서 별도 확인 필요).
 
@@ -351,14 +399,26 @@ create table if not exists public.clock_tower_records_void_archive_20261211
 alter table public.clock_tower_records_void_archive_20261211 enable row level security;
 revoke all on public.clock_tower_records_void_archive_20261211 from anon, authenticated;
 -- 이미 존재하던 테이블이면 위 명령이 정책·권한을 되돌리지 않으므로 실제 상태를 검사한다.
+revoke all on public.clock_tower_records_void_archive_20261211 from public;
 do $$
+declare
+  policy_count int;
+  priv text;
 begin
   if not (select relrowsecurity from pg_class where oid = 'public.clock_tower_records_void_archive_20261211'::regclass) then
     raise exception '중단: 보관 테이블 RLS가 꺼져 있습니다.';
   end if;
-  if has_table_privilege('anon', 'public.clock_tower_records_void_archive_20261211', 'SELECT') then
-    raise exception '중단: anon에 보관 테이블 SELECT 권한이 남아 있습니다.';
+  select count(*) into policy_count from pg_policies
+  where schemaname = 'public' and tablename = 'clock_tower_records_void_archive_20261211';
+  if policy_count <> 0 then
+    raise exception '중단: 보관 테이블에 정책이 %개 남아 있습니다.', policy_count;
   end if;
+  foreach priv in array array['SELECT', 'INSERT', 'UPDATE', 'DELETE'] loop
+    if has_table_privilege('anon', 'public.clock_tower_records_void_archive_20261211', priv)
+       or has_table_privilege('authenticated', 'public.clock_tower_records_void_archive_20261211', priv) then
+      raise exception '중단: 보관 테이블에 % 권한이 남아 있습니다.', priv;
+    end if;
+  end loop;
 end $$;
 
 -- ③ Void 행 복사
@@ -409,10 +469,20 @@ alter table public.clock_tower_records
   add constraint clock_tower_records_boss_id_check
   check (boss_id in ('chrono', 'gearknight'));
 
+-- ⑥ 되돌린 제약이 검증 완료 상태인지 확인
+do $$
+begin
+  if not (select convalidated from pg_constraint
+          where conrelid = 'public.clock_tower_records'::regclass
+            and conname = 'clock_tower_records_boss_id_check') then
+    raise exception '실패: 되돌린 제약이 NOT VALID 상태입니다.';
+  end if;
+end $$;
+
 commit;
 ```
 
-- ①②③④⑤가 모두 같은 트랜잭션이라, 어느 단계에서 실패해도 원본·보관·제약이 실행 전 상태로 돌아간다.
+- ①②③④⑤⑥이 모두 같은 트랜잭션이라, 어느 단계에서 실패해도 원본·보관·제약이 실행 전 상태로 돌아간다.
 - `like ... including defaults`로 보관 테이블을 만들면 원본 컬럼 구조가 바뀌어도 따라간다(PK·CHECK는 복제하지 않으므로 좁은 제약과 충돌하지 않는다).
 
 ### 6-2. 데이터 복구가 필요할 때

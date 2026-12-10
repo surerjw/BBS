@@ -1,9 +1,9 @@
 -- CLOCK TOWER: clock_tower_records.boss_id CHECK 확장 ('void' 추가)
 --
--- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 4판) 5장의 SQL과 같다.
+-- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 5판) 5장의 SQL과 같다.
 -- 사용자(승찬) 최종 승인 전에는 Supabase SQL Editor에서 실행하지 않는다.
 -- 자동 적용 경로는 없다(.github/workflows 는 빌드·배포만 수행).
--- 실행 전 계획서 4-2(데이터 스냅숏 + 권한 회수)를 먼저 수행하고, 5-1 리허설(commit→rollback)을 거친다.
+-- 실행 전 계획서 4-2(데이터 스냅숏 + 권한 회수)를 먼저 수행하고, 5-1 리허설(commit→rollback)은 별도 허가 후에만.
 
 -- ============================================================
 -- CLOCK TOWER: clock_tower_records.boss_id CHECK 확장 ('void')
@@ -31,6 +31,7 @@ declare
   def text;
   validated boolean;
   allowed text[];
+  cols text[];
 begin
   -- ① 테이블 존재
   if to_regclass('public.clock_tower_records') is null then
@@ -49,6 +50,22 @@ begin
   end if;
   if not validated then
     raise exception '중단: 기존 제약이 NOT VALID 상태입니다 → %', def;
+  end if;
+
+  -- ②-1 이 제약이 실제로 boss_id 컬럼에만 걸려 있는지(conkey)
+  select array_agg(a.attname order by a.attname) into cols
+  from pg_constraint c
+  cross join lateral unnest(c.conkey) as k(attnum)
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+  where c.conrelid = 'public.clock_tower_records'::regclass
+    and c.conname = 'clock_tower_records_boss_id_check';
+  if cols is distinct from array['boss_id']::text[] then
+    raise exception '중단: 제약이 boss_id 컬럼에만 걸려 있지 않습니다(%)', cols;
+  end if;
+
+  -- ②-2 정의가 boss_id 비교식 형태인지(논리 구조 확인)
+  if def !~* 'boss_id' or def !~* '(= *any|in *\()' then
+    raise exception '중단: 제약 정의가 boss_id IN (...) 형태가 아닙니다 → %', def;
   end if;
   select array_agg(m[1] order by m[1]) into allowed
   from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
@@ -99,15 +116,29 @@ do $$
 declare
   def text;
   allowed text[];
+  cols text[];
+  validated boolean;
   rows_before int;
   rows_after int;
 begin
-  select pg_get_constraintdef(oid) into def
+  select pg_get_constraintdef(oid), convalidated into def, validated
   from pg_constraint
   where conrelid = 'public.clock_tower_records'::regclass
     and conname = 'clock_tower_records_boss_id_check';
   if def is null then
     raise exception '실패: 새 제약이 없습니다.';
+  end if;
+  if not validated then
+    raise exception '실패: 새 제약이 NOT VALID 상태입니다.';
+  end if;
+  select array_agg(a.attname order by a.attname) into cols
+  from pg_constraint c
+  cross join lateral unnest(c.conkey) as k(attnum)
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+  where c.conrelid = 'public.clock_tower_records'::regclass
+    and c.conname = 'clock_tower_records_boss_id_check';
+  if cols is distinct from array['boss_id']::text[] then
+    raise exception '실패: 새 제약이 boss_id 컬럼에만 걸려 있지 않습니다(%)', cols;
   end if;
   select array_agg(m[1] order by m[1]) into allowed
   from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
