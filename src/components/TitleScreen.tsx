@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight } from 'lucide-react';
 import type { Difficulty, AttackKind } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
+import { sfx, sound } from '../game/sound';
+import SoundControls from './SoundControls';
 import type { BossId } from '../App';
 import type { GearAttackKind, PracticeTier } from '../game/gearKnight';
 
@@ -83,7 +85,12 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+    <div
+      className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-6 relative overflow-hidden"
+      onPointerDownCapture={(event) => {
+        if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
+      }}
+    >
       <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full border-[24px] border-amber-500/10 pointer-events-none" />
       <div className="absolute -bottom-52 -left-52 w-[560px] h-[560px] rounded-full border-[20px] border-teal-500/10 pointer-events-none" />
 
@@ -119,11 +126,11 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
             <div className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-left">
               <p className="text-sm font-bold text-amber-100 mb-3">연습 단계 · {practicePatterns.find((p) => p.value === selectedPracticePattern)?.label}</p>
               <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => onStart(selectedPracticeBoss, selectedPracticeBoss === 'chrono' ? 'normal' : 'normal', selectedPracticePattern, 'basic')} className="rounded-lg border border-slate-600 bg-slate-950/70 p-3 text-left hover:border-cyan-400 transition-colors">
+                <button onClick={() => { sound.init(); onStart(selectedPracticeBoss, selectedPracticeBoss === 'chrono' ? 'normal' : 'normal', selectedPracticePattern, 'basic'); }} className="rounded-lg border border-slate-600 bg-slate-950/70 p-3 text-left hover:border-cyan-400 transition-colors">
                   <span className="font-bold text-slate-200">기본형</span>
                   <p className="mt-1 text-xs text-slate-400">기본 패턴 연습</p>
                 </button>
-                <button onClick={() => onStart(selectedPracticeBoss, selectedPracticeBoss === 'chrono' ? 'hard' : 'normal', selectedPracticePattern, 'enhanced')} className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-left hover:border-amber-300 transition-colors">
+                <button onClick={() => { sound.init(); onStart(selectedPracticeBoss, selectedPracticeBoss === 'chrono' ? 'hard' : 'normal', selectedPracticePattern, 'enhanced'); }} className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-left hover:border-amber-300 transition-colors">
                   <span className="font-bold text-amber-200">강화형</span>
                   <p className="mt-1 text-xs text-slate-400">패턴 속도와 구성이 강화된 연습</p>
                 </button>
@@ -157,7 +164,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
               ]).map(({ id, icon: Icon, available, tag, tagClass }) => (
                 <button
                   key={id}
-                  onClick={() => { if (available) { setSelectedBoss(id); setShowBossSelect(false); } }}
+                  onClick={() => { if (available) { sfx.bossSelect(); setSelectedBoss(id); setShowBossSelect(false); } }}
                   className={`group rounded-2xl border-2 p-4 text-left transition-all ${
                     selectedBoss === id
                       ? 'border-amber-400 bg-amber-500/10 shadow-[0_0_24px_rgba(251,191,36,0.10)] hover:bg-amber-500/15'
@@ -244,7 +251,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
               <Cog className="w-5 h-5" /> 패턴 연습
             </button>
             <button
-              onClick={() => onStart(selectedBoss, difficulty as Difficulty)}
+              onClick={() => { sound.init(); onStart(selectedBoss, difficulty as Difficulty); }}
               className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
             >
               <Swords className="w-5 h-5" />
@@ -283,8 +290,12 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
         )}
       </div>
 
+      <div className="absolute bottom-3 left-4 z-10">
+        <SoundControls />
+      </div>
+
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.9.0
+        Beta 3.10.0
       </span>
     </div>
   );

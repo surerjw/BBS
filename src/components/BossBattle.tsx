@@ -33,7 +33,9 @@ import {
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { saveRecord } from '../lib/records';
 import { useTouchControls } from '../lib/useTouchControls';
+import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
+import SoundControls from './SoundControls';
 
 type Turn = 'boss' | 'player';
 
@@ -68,6 +70,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   const [message, setMessage] = useState('시계탑의 관리자 크로노가 나타났다!');
   const savedRef = useRef(false);
   const startedAtRef = useRef(Date.now());
+  const announcedStageRef = useRef(1);
   const showTouchControls = useTouchControls();
 
   // refs for the animation loop
@@ -160,6 +163,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     setTurn('player');
     setOverlay('playerTurn');
     setMessage('공격 기회! 스페이스바 또는 클릭으로 공격하세요.');
+    sfx.counterReady();
   }, []);
 
   const startRampage = useCallback(() => {
@@ -178,6 +182,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     setTurn('boss');
     setOverlay('bossTurn');
     setMessage('시계탑이 한계에 도달했다… 폭주를 견뎌라!');
+    sfx.chronoRampage();
   }, []);
   const startRampageRef = useRef(startRampage);
   startRampageRef.current = startRampage;
@@ -199,6 +204,20 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     s.lastAttackTick = s.tick;
     setTurn('boss');
     setOverlay('bossTurn');
+    // 단계가 바뀔 때만 페이즈 전환음을 낸다.
+    if (stage !== announcedStageRef.current) {
+      announcedStageRef.current = stage;
+      if (s.bossHits > 0) sfx.chronoPhase();
+    }
+    const cue: Record<AttackKind, () => void> = {
+      hands: () => sfx.chronoHand(0),
+      radial: () => sfx.chronoRadial(),
+      hourglass: () => sfx.chronoHourglass(),
+      blades: () => sfx.chronoBladeWarn(),
+      mixed: () => sfx.chronoPhase(),
+      rampage: () => sfx.chronoRampage(),
+    };
+    cue[kind]();
     const msg: Record<AttackKind, string> = {
       hands: '시곗바늘 탄환이 양쪽에서 날아온다!',
       radial: '크로노가 사방으로 탄환을 쏜다!',
@@ -237,10 +256,13 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     }
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
     setBossHits(s.bossHits);
+    if (perfect) sfx.perfectCounter();
+    else sfx.counterHit();
     if (s.bossHits >= BOSS_HITS_TO_WIN) {
       s.boss.phase = 'victory';
       setOverlay('victory');
       setMessage('시계탑의 관리자 크로노를 쓰러뜨렸다!');
+      sfx.victory();
       if (!isPractice && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'victory', boss_id: 'chrono', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
@@ -261,11 +283,13 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     setPlayerHp(s.player.hp);
     spawnBurst(s.player.x, s.player.y, '#f43f5e', 16, s.particles);
     s.floats.push({ x: s.player.x, y: s.player.y - 20, text: amount > 1 ? '큰 피해!' : '피해!', life: 40, color: '#f43f5e' });
+    sfx.playerHit();
     if (s.player.hp <= 0) {
       s.player.hp = 0;
       s.boss.phase = 'defeat';
       setOverlay('defeat');
       setMessage('크로노의 시간 속에 갇혔다... 다시 도전하자.');
+      sfx.defeat();
       if (!isPractice && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'defeat', boss_id: 'chrono', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: 0 }).catch(() => {});
@@ -292,6 +316,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
     startBossTurn(pickAttack(s.boss.attackKind, stage, difficulty === 'infinite' ? 'hard' : difficulty));
     setMessage('반격 타이밍을 놓쳤다! 크로노가 다시 공격해 온다.');
+    sfx.miss();
   }, [difficulty, pickAttack, startBossTurn]);
   const missCounterRef = useRef(missCounter);
   missCounterRef.current = missCounter;
@@ -314,6 +339,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
         if (s.overlay === 'intro') {
           startedAtRef.current = Date.now();
           setSurvivalSeconds(0);
+          sound.init();
+          sfx.battleStart();
           startBossTurnRef.current(practicePattern ?? (difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands'));
         } else if (s.overlay === 'playerTurn') {
           attackBoss();
@@ -419,10 +446,20 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
           );
           s.bullets.push(...bullets);
           s.boss.blades.push(...blades);
+          // 탄환 하나하나가 아니라 공격 웨이브 단위로 소리를 낸다.
+          if (isRampage) sfx.chronoRadial();
+          else if (s.boss.attackKind === 'hands') sfx.chronoHand(s.boss.patternTick % 4);
+          else if (s.boss.attackKind === 'radial') sfx.chronoRadial();
+          else if (s.boss.attackKind === 'hourglass') {
+            if (progress < 0.5) sfx.chronoHourglass();
+            else sfx.hourglassFlip();
+          } else if (s.boss.attackKind === 'blades') sfx.chronoBladeWarn();
+          else sfx.chronoRadial();
         }
 
         // blade strikes can hit the player
         stepBlades(s.boss.blades, (l) => {
+          sfx.chronoLaser();
           const half = l.width / 2 + 6;
           let inBand = false;
           if (l.orientation === 'h') {
@@ -461,6 +498,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
             s.boss.patternTick = 0;
             s.bullets = [];
             s.boss.blades = [];
+            sfx.timeReverse();
             setMessage('시간이 역행한다… 시곗바늘이 되돌아간다!');
           } else if (difficulty === 'impossible' && stage === 4 && !s.rampageStarted) {
             // Finish the ordinary fourth pattern first; then start the separate final phase.
@@ -562,7 +600,12 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     : `${stage}단계 패턴`;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3">
+    <div
+      className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3"
+      onPointerDownCapture={(event) => {
+        if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
+      }}
+    >
       <div className="w-full max-w-[520px] flex items-center justify-between">
         <button
           onClick={onExit}
@@ -571,7 +614,10 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
           타이틀로
         </button>
         <h1 className="font-bold tracking-wide text-amber-200">시계탑의 관리자 크로노</h1>
-        <span className="text-xs text-amber-200/60">{isPractice ? '연습모드' : infiniteStageLabel}</span>
+        <div className="flex items-center gap-2">
+          <SoundControls compact />
+          <span className="text-xs text-amber-200/60">{isPractice ? '연습모드' : infiniteStageLabel}</span>
+        </div>
       </div>
 
       {difficulty !== 'infinite' && !isPractice && (
@@ -597,6 +643,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
               setSurvivalSeconds(0);
+              sound.init();
+              sfx.battleStart();
               startBossTurnRef.current(practicePattern ?? (difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands'));
             } else if (s.overlay === 'playerTurn') {
               attackBoss();
@@ -650,6 +698,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
               onClick={() => {
                 startedAtRef.current = Date.now();
                 setSurvivalSeconds(0);
+                sound.init();
+                sfx.battleStart();
                 startBossTurnRef.current(practicePattern ?? (difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands'));
               }}
               className="px-8 py-3 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"

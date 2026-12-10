@@ -7,6 +7,9 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export type GearAttackKind = 'throw' | 'rotor' | 'slash' | 'chain';
 export type PracticeTier = 'basic' | 'enhanced';
 
+/** 사운드 트리거용 구조물 이벤트. 게임 로직에는 영향을 주지 않는다. */
+export type GearKnightEvent = 'gearReturn' | 'slashFire' | 'chainEngage';
+
 /**
  * 불가능 난이도·무한모드에서만 쓰는 추가 압박 값.
  * 기본값(빈 객체)이면 기존 쉬움/보통/어려움 동작이 그대로 유지된다.
@@ -280,6 +283,7 @@ export function spawnThrowWave(
 export function stepGearKnight(
   state: GearKnightState,
   difficulty: Difficulty,
+  onEvent?: (event: GearKnightEvent) => void,
 ): void {
   // thrown gears fly out, then boomerang back toward the boss
   for (const g of state.thrown) {
@@ -290,6 +294,7 @@ export function stepGearKnight(
       g.returning = true;
       // Reverse the original trajectory so the gear truly returns instead of flying away from the player.
       g.returnAngle = Math.atan2(-g.vy, -g.vx);
+      onEvent?.('gearReturn');
     }
   }
   state.thrown = state.thrown.filter((g) => {
@@ -327,6 +332,7 @@ export function stepGearKnight(
       if (sl.windup <= 0) {
         sl.fired = true;
         sl.residue = difficulty === 'easy' ? 30 : 45;
+        onEvent?.('slashFire');
       }
     } else {
       sl.residue -= 1;
@@ -340,7 +346,10 @@ export function stepGearKnight(
     g.angle += g.spinSpeed;
     if (!g.engaged) {
       g.engageAt -= 1;
-      if (g.engageAt <= 0) g.engaged = true;
+      if (g.engageAt <= 0) {
+        g.engaged = true;
+        onEvent?.('chainEngage');
+      }
     }
     if (!g.engaged) continue;
     g.x += g.vx;
