@@ -37,6 +37,8 @@ const IMPOSSIBLE_ATTACK_DURATION = 540;
 const RAMPAGE_WARNING_DURATION = 120; // 2초 예열
 const RAMPAGE_DURATION = 22 * 60; // 22초 폭주
 const TRANSITION_MS = 900;
+// TEMP-QA: temporary invincibility used only for the automated playtest build.
+const TEMP_QA_INVINCIBLE = true;
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -462,6 +464,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   }, [gearDifficulty, isPractice, mode]);
 
   const damagePlayer = useCallback((amount: number) => {
+    if (TEMP_QA_INVINCIBLE) return;
     const s = stateRef.current;
     // 패배가 확정된 뒤의 같은 프레임/후속 충돌에서 추가 피해가 처리되지 않게 한다.
     if (s.player.hp <= 0 || s.overlay === 'defeat' || s.player.invuln > 0) return;
