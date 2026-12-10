@@ -50,7 +50,7 @@ export default function BossPortrait({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.save();
-      ctx.translate(width / 2, height * 0.6);
+      ctx.translate(width / 2, height / 2 + 2 * scale);
       ctx.scale(scale, scale);
       if (boss === 'chrono') {
         for (const gear of gears) gear.angle += gear.speed;

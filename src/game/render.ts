@@ -475,13 +475,27 @@ export function drawBoss(
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(x, y - 48);
-  ctx.bezierCurveTo(x - 46, y - 28, x - 64, y + 26, x - 58, y + 78);
+  ctx.bezierCurveTo(x - 38, y - 30, x - 60, y + 24, x - 58, y + 78);
   ctx.quadraticCurveTo(x - 32, y + 92, x, y + 86);
   ctx.quadraticCurveTo(x + 32, y + 92, x + 58, y + 78);
-  ctx.bezierCurveTo(x + 64, y + 26, x + 46, y - 28, x, y - 48);
+  ctx.bezierCurveTo(x + 60, y + 24, x + 38, y - 30, x, y - 48);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+
+  // 망토 주름
+  ctx.strokeStyle = 'rgba(94, 234, 212, 0.16)';
+  ctx.lineWidth = 1.2;
+  for (const side of [-1, 1] as const) {
+    ctx.beginPath();
+    ctx.moveTo(x + side * 16, y + 2);
+    ctx.quadraticCurveTo(x + side * 30, y + 40, x + side * 34, y + 74);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + side * 26, y - 12);
+    ctx.quadraticCurveTo(x + side * 44, y + 26, x + side * 48, y + 66);
+    ctx.stroke();
+  }
 
   // 망토 안쪽 그늘
   ctx.fillStyle = 'rgba(2, 20, 20, 0.55)';
@@ -516,9 +530,9 @@ export function drawBoss(
 
   // ---- 몸통 갑주 ----
   const plate = ctx.createLinearGradient(x - 24, y, x + 24, y + 46);
-  plate.addColorStop(0, '#1b3a3b');
-  plate.addColorStop(0.5, '#123234');
-  plate.addColorStop(1, '#0a1f22');
+  plate.addColorStop(0, '#2a6467');
+  plate.addColorStop(0.45, '#164244');
+  plate.addColorStop(1, '#0a2226');
   ctx.fillStyle = plate;
   ctx.strokeStyle = gold;
   ctx.lineWidth = 2;
@@ -537,13 +551,19 @@ export function drawBoss(
   ctx.strokeStyle = goldLight;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.arc(0, 0, 9.5, 0, TAU);
+  ctx.arc(0, 0, 11.5, 0, TAU);
   ctx.stroke();
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i / 8) * TAU;
+  ctx.globalAlpha = 0.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9.2, 0, TAU);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * TAU;
+    const long = i % 3 === 0;
     ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * 9.5, Math.sin(a) * 9.5);
-    ctx.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
+    ctx.moveTo(Math.cos(a) * 11.5, Math.sin(a) * 11.5);
+    ctx.lineTo(Math.cos(a) * (long ? 15 : 13), Math.sin(a) * (long ? 15 : 13));
     ctx.stroke();
   }
   ctx.save();
@@ -623,10 +643,72 @@ export function drawBoss(
   // ---- 얼굴 ----
   drawChronoFace(ctx, x, y - 42, 29, tick, rageMix, stage);
 
-  // ---- 시곗바늘 무기 ----
+  // ---- 왼팔: 작은 시계 수정을 띄운 손 ----
   ctx.save();
-  ctx.translate(x + 40, y + 6);
-  ctx.rotate(0.58 + Math.sin(tick * 0.019) * 0.05 + rageMix * 0.12);
+  ctx.strokeStyle = '#0a2226';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 32, y + 2);
+  ctx.quadraticCurveTo(x - 46, y + 12, x - 48, y + 26);
+  ctx.stroke();
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(x - 34, y + 1);
+  ctx.quadraticCurveTo(x - 46, y + 12, x - 47, y + 24);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#123234';
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(x - 48, y + 30, 6.5, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  // 떠 있는 시계 수정
+  ctx.save();
+  ctx.translate(x - 54, y + 46 + Math.sin(tick * 0.05) * 2);
+  ctx.rotate(tick * 0.02);
+  ctx.strokeStyle = alpha(auraColor, 0.9);
+  ctx.shadowColor = auraColor;
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(0, -7);
+  ctx.lineTo(5, 0);
+  ctx.lineTo(0, 7);
+  ctx.lineTo(-5, 0);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+  ctx.restore();
+
+  // ---- 오른팔 ----
+  ctx.save();
+  ctx.strokeStyle = '#0a2226';
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + 32, y + 2);
+  ctx.quadraticCurveTo(x + 50, y + 8, x + 54, y + 20);
+  ctx.stroke();
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(x + 34, y + 1);
+  ctx.quadraticCurveTo(x + 50, y + 8, x + 53, y + 18);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // ---- 시곗바늘 무기 (몸 바깥으로 비스듬히) ----
+  ctx.save();
+  ctx.translate(x + 54, y + 20);
+  ctx.rotate(0.92 + Math.sin(tick * 0.019) * 0.05 + rageMix * 0.1);
   // 손잡이
   ctx.fillStyle = '#1f2937';
   ctx.strokeStyle = gold;
@@ -636,19 +718,19 @@ export function drawBoss(
   ctx.quadraticCurveTo(-5, -6, -1, -6);
   ctx.lineTo(1, -6);
   ctx.quadraticCurveTo(5, -6, 5, -2);
-  ctx.lineTo(5, 36);
-  ctx.quadraticCurveTo(5, 40, 1, 40);
-  ctx.lineTo(-1, 40);
-  ctx.quadraticCurveTo(-5, 40, -5, 36);
+  ctx.lineTo(5, 30);
+  ctx.quadraticCurveTo(5, 34, 1, 34);
+  ctx.lineTo(-1, 34);
+  ctx.quadraticCurveTo(-5, 34, -5, 30);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
   // 장식 링
   ctx.beginPath();
-  ctx.arc(0, 40, 8, 0, TAU);
+  ctx.arc(0, 34, 8, 0, TAU);
   ctx.stroke();
   // 바늘 칼날
-  const blade = ctx.createLinearGradient(0, -100, 0, 6);
+  const blade = ctx.createLinearGradient(0, -104, 0, 6);
   blade.addColorStop(0, '#f8fafc');
   blade.addColorStop(0.35, goldLight);
   blade.addColorStop(1, gold);
@@ -656,11 +738,11 @@ export function drawBoss(
   ctx.shadowColor = auraColor;
   ctx.shadowBlur = 12;
   ctx.beginPath();
-  ctx.moveTo(-6, 2);
-  ctx.lineTo(6, 2);
-  ctx.lineTo(3, -78);
+  ctx.moveTo(-7, 2);
+  ctx.lineTo(7, 2);
+  ctx.lineTo(3.4, -78);
   ctx.lineTo(0, -96);
-  ctx.lineTo(-3, -78);
+  ctx.lineTo(-3.4, -78);
   ctx.closePath();
   ctx.fill();
   ctx.shadowBlur = 0;
@@ -669,6 +751,23 @@ export function drawBoss(
   ctx.beginPath();
   ctx.moveTo(0, -6);
   ctx.lineTo(0, -90);
+  ctx.stroke();
+  // 손잡이 끝의 작은 시계추
+  ctx.strokeStyle = gold;
+  ctx.beginPath();
+  ctx.arc(0, 40, 4, 0, TAU);
+  ctx.stroke();
+  ctx.restore();
+
+  // 오른손 주먹
+  ctx.save();
+  ctx.translate(x + 54, y + 20);
+  ctx.fillStyle = '#123234';
+  ctx.strokeStyle = goldLight;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 7, 0, TAU);
+  ctx.fill();
   ctx.stroke();
   ctx.restore();
 

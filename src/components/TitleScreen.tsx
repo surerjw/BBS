@@ -175,7 +175,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className={`-ml-1 -mt-1 rounded-xl px-1 ${selectedBoss === id ? 'bg-amber-500/10' : 'bg-slate-950/50'}`}>
-                      <BossPortrait boss={id} width={96} height={88} scale={0.38} />
+                      <BossPortrait boss={id} width={96} height={88} scale={0.4} />
                     </div>
                     {available && <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${tagClass}`}>{tag}</span>}
                   </div>
@@ -210,7 +210,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
             <div className="flex flex-col items-center gap-3">
               <div className="relative flex w-full justify-center">
                 <div className="pointer-events-none absolute inset-x-6 top-4 bottom-0 rounded-full bg-amber-500/5 blur-2xl" />
-                <BossPortrait boss={selectedBoss} width={320} height={176} scale={0.72} className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]" />
+                <BossPortrait boss={selectedBoss} width={280} height={196} scale={0.86} className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]" />
               </div>
               <p className="text-amber-200/70 text-sm tracking-[0.3em] uppercase">Clock Tower</p>
               <h1 className="text-4xl font-black tracking-wide">

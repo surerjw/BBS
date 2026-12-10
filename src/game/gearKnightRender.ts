@@ -88,9 +88,9 @@ export function drawGearKnightBoss(
   }
 
   // ---- 등 뒤 대형 기어 ----
-  drawGear(ctx, x - 56, y - 30 + bob * 0.4, 36, 12, tick * 0.008, 'rgba(32, 43, 58, 0.85)', 'rgba(148, 163, 184, 0.5)', true);
-  drawGear(ctx, x + 58, y - 18 + bob * 0.4, 29, 10, -tick * 0.011, 'rgba(32, 43, 58, 0.8)', 'rgba(148, 163, 184, 0.45)', true);
-  drawGear(ctx, x + 14, y - 66 + bob * 0.3, 15, 8, tick * 0.02, 'rgba(38, 50, 66, 0.85)', 'rgba(214, 168, 63, 0.55)', false);
+  drawGear(ctx, x - 68, y - 4 + bob * 0.4, 31, 12, tick * 0.008, 'rgba(32, 43, 58, 0.85)', 'rgba(148, 163, 184, 0.5)', true);
+  drawGear(ctx, x + 70, y + 4 + bob * 0.4, 26, 10, -tick * 0.011, 'rgba(32, 43, 58, 0.8)', 'rgba(148, 163, 184, 0.45)', true);
+  drawGear(ctx, x - 28, y - 74 + bob * 0.3, 13, 8, tick * 0.02, 'rgba(38, 50, 66, 0.85)', 'rgba(214, 168, 63, 0.55)', false);
 
   // ---- 등 뒤 기계 날개(프레임) ----
   ctx.fillStyle = steelDark;
@@ -118,10 +118,25 @@ export function drawGearKnightBoss(
   ctx.save();
   ctx.translate(0, bob);
 
+  // ---- 등 뒤 망토 ----
+  ctx.fillStyle = 'rgba(9, 16, 26, 0.92)';
+  ctx.strokeStyle = 'rgba(71, 85, 105, 0.7)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(x - 26, y - 8);
+  ctx.quadraticCurveTo(x - 48, y + 14, x - 44, y + 48);
+  ctx.lineTo(x - 20, y + 34);
+  ctx.lineTo(x + 20, y + 34);
+  ctx.lineTo(x + 44, y + 48);
+  ctx.quadraticCurveTo(x + 48, y + 14, x + 26, y - 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
   // ---- 기어 검 (오른쪽 어깨 위로) ----
   ctx.save();
-  ctx.translate(x + 50, y - 6);
-  ctx.rotate(0.52 + Math.sin(tick * 0.02) * 0.05 + rageMix * 0.08);
+  ctx.translate(x + 62, y + 2);
+  ctx.rotate(0.34 + Math.sin(tick * 0.02) * 0.05 + rageMix * 0.08);
   // 날: 거대 기어 원판
   const bladeGrad = ctx.createRadialGradient(-8, -56, 6, 0, -46, 40);
   bladeGrad.addColorStop(0, steelLight);
@@ -217,6 +232,24 @@ export function drawGearKnightBoss(
     ctx.beginPath();
     ctx.moveTo(x + side * 15, y + 58);
     ctx.lineTo(x + side * 26, y + 58);
+    ctx.stroke();
+  }
+
+  // ---- 허리·허벅지 판금 (타셋) ----
+  for (const side of [-1, 1] as const) {
+    const tasset = ctx.createLinearGradient(x + side * 8, y + 24, x + side * 22, y + 44);
+    tasset.addColorStop(0, '#465464');
+    tasset.addColorStop(1, '#26313f');
+    ctx.fillStyle = tasset;
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + side * 7, y + 22);
+    ctx.lineTo(x + side * 25, y + 24);
+    ctx.lineTo(x + side * 21, y + 44);
+    ctx.lineTo(x + side * 9, y + 42);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
   }
 
@@ -364,6 +397,17 @@ export function drawGearKnightBoss(
   ctx.moveTo(x - 18, y - 40);
   ctx.quadraticCurveTo(x, y - 47, x + 18, y - 40);
   ctx.stroke();
+  // 금장 이마 띠
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(x - 19, y - 44);
+  ctx.quadraticCurveTo(x, y - 52, x + 19, y - 44);
+  ctx.stroke();
+  ctx.fillStyle = goldLight;
+  ctx.beginPath();
+  ctx.arc(x, y - 49, 2, 0, TAU);
+  ctx.fill();
 
   // 투구 깃(금장)
   ctx.strokeStyle = gold;
