@@ -280,7 +280,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.7.9
+        Beta 3.8.0
       </span>
     </div>
   );
