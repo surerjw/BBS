@@ -134,66 +134,95 @@ export function drawGearKnightBoss(
 
   // ---- 기어 검 (오른쪽 어깨 위로) ----
   ctx.save();
-  ctx.translate(x + 62, y + 4);
-  ctx.rotate(0.22 + Math.sin(tick * 0.02) * 0.05 + rageMix * 0.08);
-  // 날: 거대 기어 원판
-  const bladeGrad = ctx.createRadialGradient(-8, -56, 6, 0, -46, 40);
-  bladeGrad.addColorStop(0, steelLight);
-  bladeGrad.addColorStop(0.55, steel);
-  bladeGrad.addColorStop(1, steelDark);
+  ctx.translate(x + 56, y + 18);
+  ctx.rotate(0.16 + Math.sin(tick * 0.02) * 0.04 + rageMix * 0.08);
+
+  // 날: 길게 뻗은 강철 칼날
+  const bladeGrad = ctx.createLinearGradient(-10, -20, 10, -90);
+  bladeGrad.addColorStop(0, steel);
+  bladeGrad.addColorStop(0.45, steelLight);
+  bladeGrad.addColorStop(1, steel);
   ctx.fillStyle = bladeGrad;
   ctx.strokeStyle = steelLight;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.arc(0, -46, 28, 0, TAU);
+  ctx.moveTo(-10, -18);
+  ctx.lineTo(10, -18);
+  ctx.lineTo(6, -78);
+  ctx.lineTo(0, -94);
+  ctx.lineTo(-6, -78);
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // 톱니(날의 이)
+
+  // 날 위의 톱니 기어(기어 검의 상징)
   ctx.save();
-  ctx.translate(0, -46);
-  ctx.rotate(tick * 0.006);
-  gearShape(ctx, 28, 12, 8);
+  ctx.translate(0, -40);
+  ctx.rotate(tick * 0.008);
+  gearShape(ctx, 19, 10, 6);
   ctx.fillStyle = steel;
   ctx.fill();
   ctx.strokeStyle = steelLight;
   ctx.lineWidth = 1.6;
   ctx.stroke();
-  ctx.restore();
-  // 금빛 홈
   ctx.strokeStyle = gold;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.arc(0, -46, 16, 0, TAU);
+  ctx.arc(0, 0, 10, 0, TAU);
   ctx.stroke();
-  ctx.strokeStyle = goldLight;
-  ctx.globalAlpha = 0.7;
+  ctx.fillStyle = goldLight;
+  ctx.beginPath();
+  ctx.arc(0, 0, 2.4, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  // 금장 홈과 날끝 하이라이트
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(0, -18);
+  ctx.lineTo(0, -34);
+  ctx.moveTo(0, -50);
+  ctx.lineTo(0, -82);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(0, -46, 33, -0.9, 0.9);
+  ctx.moveTo(-4, -22);
+  ctx.lineTo(-2, -76);
   ctx.stroke();
-  ctx.globalAlpha = 1;
-  // 손잡이와 가드
+
+  // 가드와 손잡이
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-15, -16);
+  ctx.lineTo(15, -16);
+  ctx.stroke();
   ctx.fillStyle = '#334155';
   ctx.strokeStyle = steelLight;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(-5, -14);
   ctx.lineTo(5, -14);
-  ctx.lineTo(5, 30);
-  ctx.lineTo(-5, 30);
+  ctx.lineTo(5, 20);
+  ctx.lineTo(-5, 20);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-16, 24);
-  ctx.lineTo(16, 24);
-  ctx.stroke();
   ctx.fillStyle = goldLight;
   ctx.beginPath();
-  ctx.arc(0, 34, 4, 0, TAU);
+  ctx.arc(0, 24, 4, 0, TAU);
   ctx.fill();
+
+  // 검을 쥔 주먹
+  ctx.fillStyle = steelDark;
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 6, 7, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 
   // ---- 다리 ----
