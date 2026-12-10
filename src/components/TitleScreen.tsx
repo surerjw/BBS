@@ -210,7 +210,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
             <div className="flex flex-col items-center gap-3">
               <div className="relative flex w-full justify-center">
                 <div className="pointer-events-none absolute inset-x-6 top-4 bottom-0 rounded-full bg-amber-500/5 blur-2xl" />
-                <BossPortrait boss={selectedBoss} width={280} height={196} scale={0.86} className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]" />
+                <BossPortrait boss={selectedBoss} width={260} height={184} scale={0.8} className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]" />
               </div>
               <p className="text-amber-200/70 text-sm tracking-[0.3em] uppercase">Clock Tower</p>
               <h1 className="text-4xl font-black tracking-wide">
@@ -293,13 +293,13 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
         )}
       </div>
 
-      <div className="absolute bottom-3 left-4 z-10">
+      <div className="fixed right-3 top-3 z-20">
         <button
           type="button"
           onClick={() => { sound.init(); setShowSettings(true); }}
           aria-label="설정 열기"
           title="설정"
-          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 py-2 text-xs font-bold text-amber-200 transition-colors hover:border-amber-400 hover:text-amber-100"
+          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 py-2 text-xs font-bold text-amber-200 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-amber-400 hover:text-amber-100"
         >
           <SettingsIcon className="h-4 w-4" />
           설정
