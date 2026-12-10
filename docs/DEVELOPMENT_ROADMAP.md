@@ -2,7 +2,8 @@
 
 - 작성일: 2026-12-11 (Asia/Seoul)
 - 작성: CLOCK TOWER 개발·QA 담당 피클
-- 기준선: 배포 커밋 `fc32351` (main), UI 표기 버전 `Beta 3.11.1`
+- 저장소: `surerjw/BBS` (2026-12-11 `BBS_chrono` → `BBS` 이름 변경, 공개)
+- 기준선: 게임 커밋 `fc32351` (main), UI 표기 버전 `Beta 3.11.1`, 문서 HEAD `a7e4d88`
 - 문서 목적: 최우선 목표 1·2·3을 세부 작업으로 나누고, 선행 관계·테스트 항목·현재 상태를 한 곳에서 관리한다.
 
 ## 0. 진행 상태 표기
@@ -25,11 +26,11 @@
 
 | 항목 | 확인 결과 | 근거 |
 | --- | --- | --- |
-| 저장소 | `surerjw/BBS_chrono` (공개), 기본 브랜치 `main` | `gh repo view` |
-| 로컬 체크아웃 | `/workspace/BBS_chrono`, `main`, 작업 트리 깨끗함 | `git status` |
-| 최신 커밋 | `fc32351 Make CLOCK TOWER link preview art and copy boss-agnostic` | `git log`, `git pull`(Already up to date) |
+| 저장소 | `surerjw/BBS` (공개), 기본 브랜치 `main` — 2026-12-11 `BBS_chrono`에서 이름 변경(1-8) | GitHub Settings 리네임, `gh repo view surerjw/BBS` |
+| 로컬 체크아웃 | `/workspace/BBS_chrono`(폴더명은 그대로), `main`, 작업 트리 깨끗함, `origin` = `https://github.com/surerjw/BBS.git` | `git status`, `git remote -v`, `git pull --ff-only`(Already up to date) |
+| 최신 커밋 | 게임 기준 `fc32351 Make CLOCK TOWER link preview art and copy boss-agnostic`, 문서 `a7e4d88 Add development roadmap and changelog for stage 1 survey` | `git log` |
 | 주요 선행 커밋 | `df1e907`(OG 이미지·파비콘), `edb5802`, `128c9c7`, `d3bc62a`, `4e16dd6`(QA 훅 제거) | `git log -n 12` |
-| 배포 | GitHub Pages `https://surerjw.github.io/BBS_chrono/` 정상 응답, https 강제, build_type=workflow | `gh api repos/.../pages`, 브라우저 접속 |
+| 배포 | GitHub Pages `https://surerjw.github.io/BBS/` (이름 변경 후 html_url 자동 전환), https 강제, build_type=workflow | `gh api repos/surerjw/BBS/pages` |
 | 최근 배포 러닝 | 2026-12-10 러닝 8건 모두 success (최신 48572141855 = fc32351) | `gh run list` |
 | 배포본 = 저장소 HEAD | 타이틀 `Beta 3.11.1`, OG 태그, 무한/불가능 버튼, Supabase 기록 로드까지 일치 | 라이브 페이지 확인 |
 | 기술 스택 | React 18 + TypeScript 5.5 + Vite 7 + Tailwind 3 + Canvas 2D, `@supabase/supabase-js` 2.57 | `package.json` |
@@ -61,6 +62,7 @@
 
 - 무한모드 최고 기록의 저장·표시(로컬·서버 모두 없음)
 - 무한모드 기록과 일반 전투 기록의 구분(모드 컬럼 없음, 라벨 동일)
+- 무한모드 종료가 `clock_tower_records`에 `defeat`로 저장되어 타이틀 목록에 "패배 · 전투 N초"로 표시(B-14)
 - Void(및 Mirror/Glitch/Root) 보스 — 관련 코드 0줄, 보스 슬롯 2개는 "추가 준비 중" 자리표시자
 - 닉네임 설정·중복 검사·로그인·세션 유지 — `auth` 호출, `profiles` 테이블, 닉네임 관련 코드 전무
 - 자동 테스트(테스트 러너·테스트 파일 0개), typecheck/lint의 CI 연동
@@ -79,7 +81,11 @@
 | B-08 | 기록 insert RLS가 `result` 값만 검사 → 익명 누구나 임의 초·하트 기록 삽입 가능 | 중간 | 마이그레이션 SQL |
 | B-09 | `boss_id` CHECK 제약이 `('chrono','gearknight')`로 고정 → Void 추가 시 마이그레이션 없이는 insert 실패 | 중간(목표 2 선행) | 마이그레이션 SQL |
 | B-10 | 이 작업 환경에 node/npm이 없어 로컬 빌드·타입체크 불가, CI도 `vite build`만 수행 | 중간(검증) | `npm` 없음, `deploy.yml` |
-| B-11 | 무한모드는 구조상 승리 기록이 생길 수 없음(반격 없음). 크로노 무한모드(1~3단계 반격)와 규칙 불일치 | 낮음(설계 확인 필요) | 코드 |
+| B-11 | 무한모드는 구조상 승리 기록이 생길 수 없음(반격 없음). 크로노 무한모드(1~3단계 반격)와 규칙 불일치 | 낮음(→ G1-01에서 확정: 기어=생존 전용, 크로노=기존 규칙 유지) | 코드 |
+| B-12 | 크로노는 반격 직후 0.9초 동안 이전 공격 패턴이 재개되고 이동 속도가 2.6으로 떨어진다(기어 나이트는 `transition` 오버레이로 차단) | 중간(공정성) | `BossBattle.tsx` `attackBoss`→`dealDamageToBoss`(setTimeout 900ms) + 루프 bossTurn 분기 |
+| B-13 | 무한모드 진행 표기가 보스별로 달라(기어 `사이클 N · M단계` / 크로노 `4단계 · 반복 N`) 기록 스키마의 공통 필드 기준이 없음 | 낮음(설계) | 두 HUD |
+| B-14 | 무한모드 종료가 `clock_tower_records`에 `defeat`로 insert되어 타이틀 목록에서 승/패 의미가 왜곡되고 일반 전투와 섞임(B-02의 실제 증상) | 중간 | 두 `damagePlayer`의 `saveRecord` |
+| B-15 | 무한모드 중도 이탈 시 기록 규칙이 코드·문서에 없음 | 낮음 | 코드·문서 |
 
 ### 1-6. 권한·연결 상태
 
@@ -98,6 +104,18 @@
 
 `docs/` 디렉터리는 이번에 새로 만들었다. 기존에는 진행표·변경 기록 문서가 없었고, 프로젝트 메모는 `.bolt/memory.md`에만 있었다.
 
+### 1-8. 저장소 이름 변경 (2026-12-11)
+
+| 항목 | 결과 | 근거 |
+| --- | --- | --- |
+| 변경 | `surerjw/BBS_chrono` → `surerjw/BBS` (공개 유지) | GitHub Settings → General → Rename |
+| API 리네임 | `gh repo rename`·`PATCH repos/...` 모두 `403 Resource not accessible by integration`(GitHub App 토큰에 저장소 설정 변경 권한 없음) → 브라우저의 사용자 GitHub 세션으로 실행 | `gh` 출력 |
+| 옛 주소 | `surerjw/BBS_chrono`는 GitHub이 새 이름으로 리다이렉트 | `gh api repos/surerjw/BBS_chrono` → `surerjw/BBS` |
+| remote | `origin` = `https://github.com/surerjw/BBS.git`, `git pull --ff-only` Already up to date | `git remote -v`, `git pull` |
+| Pages | html_url `https://surerjw.github.io/BBS/`로 자동 전환, build_type=workflow 유지 | `gh api repos/surerjw/BBS/pages` |
+| 코드 반영 | `vite.config.ts` base `/BBS/`, `index.html`의 og:url·og:image·twitter:image를 `/BBS/` 기준으로 수정 | 이 커밋 |
+| 남은 것 | 저장소 About의 Website 링크가 아직 `bbs-chrono.vercel.app`(Vercel 배포) | 저장소 About |
+
 ---
 
 ## 2. 목표 1 — Gear Knight 무한모드 완성
@@ -113,10 +131,12 @@
   - 무한모드 종료 조건(하트 0 = 종료), 반격·승리 여부(현재는 반격 없음 → 유지/추가 결정), 크로노 무한모드와 규칙 통일 여부 결정
   - 기록 스키마 설계: `mode`(normal/impossible/endless/practice), `survival_seconds`, `cycle`, `stage`, `version` 등 컬럼 추가안과 기존 `maze_seconds` 호환(기존 행은 normal로 간주)
   - 최고 기록 정의(보스·모드별 best survival_seconds) 및 노출 위치(타이틀/전투 HUD/결과 화면)
+- **확정 내용(2026-12-11 사용자 확정)**: ① 기어 나이트 무한모드 = 생존 전용 유지(반격·승리 없음, 생존 시간 + 도달 사이클·단계 기록) ② 크로노 무한모드 = 기존 반격 규칙 유지(1~3단계 반격, 4단계 역행 반복으로 승리 불가) ③ 최고 기록 = 1차 localStorage·보스/모드별·재접속 유지, 로그인 후 서버 확장 가능한 구조 ④ DB 변경 = 사전 승인제
+- **설계 요약(2026-12-11)**: 모드 4종 `normal`/`impossible`/`endless`/`practice`(난이도와 분리, `BattleLaunch` 하나로 전달) · 무한모드 종료는 하트 0뿐이고 무한/연습은 `clock_tower_records`에 쓰지 않고 `bestRecords`에만 기록 · `localStorage` 키 `clocktower.records.best.v1`, 봉투 `{schemaVersion, updatedAt, records[]}`, 엔트리 `{bossId, mode, difficulty, metric, survivalMs, survivalSeconds, cycle, stage, hpLeft, outcome, achievedAt, updatedAt, schemaVersion, synced, syncId, syncedAt}` · 비교는 `survivalMs` → `cycle` → `stage` 순, 동률이면 기존 유지(새 `syncId` 미발급) · 손상 JSON은 `.backup` 보존 후 재시작, 상위 `schemaVersion`은 읽기 전용 · 서버 확장은 `syncId` 유니크 + 멱등 업로드 후 같은 비교 함수로 병합
 - **선행 작업**: 없음 (1단계 조사 완료 상태에서 바로 착수)
-- **테스트 항목**: 확정안 문서화, 기존 기록 8건이 새 스키마에서 손실 없이 읽히는지(마이그레이션 전 리허설)
-- **현재 상태**: ⬜ 대기
-- **완료 여부**: 미완료
+- **테스트 항목**: 확정안 문서화(완료), 기존 기록이 새 스키마에서 손실 없이 읽히는지(코드 반영 후 리허설)
+- **현재 상태**: 🔄 진행 중 (설계 확정, 사용자 승인 대기. 게임 코드는 미수정)
+- **완료 여부**: 미완료 (규칙·스키마 문서화 완료 / 구현은 G1-02·G1-07)
 
 ### G1-02. 생존 시간 측정을 게임 시간 기준으로 정정
 
@@ -126,9 +146,10 @@
   - 탭 비활성/`visibilitychange` 시 게임 시간 정지 규칙 정의(일시정지 UI 또는 자동 정지)
   - 표시(내림)와 결과 메시지(반올림)의 기준 통일(B-06)
   - 프레임레이트 변동 시에도 난이도 곡선이 시간 기준으로 일관되게 유지되는지 확인
+- **설계(2026-12-11)**: `frames × 1000/60` 누적 clock(히트스톱·전환·일시정지 프레임 제외, 판정이 모두 프레임 기준이므로 기기 간 공정) · `visibilitychange` 자동 일시정지 후 수동 재개 · HUD·결과·저장이 모두 `formatDuration(ms)` 하나를 사용
 - **선행 작업**: G1-01
 - **테스트 항목**: 60fps·30fps 환경에서 같은 조작으로 유사한 기록이 나오는지 / 백그라운드 10초 후 복귀 시 생존 시간이 증가하지 않는지 / 결과 메시지와 HUD 숫자 일치
-- **현재 상태**: 🔄 진행 중 (측정은 구현되어 있으나 결함 확인)
+- **현재 상태**: ⬜ 대기 (기존 측정은 벽시계 `Date.now()`뿐, 프레임 기반 계측 코드 없음. 결함 B-01 확인)
 - **완료 여부**: 미완료
 
 ### G1-03. 난이도 곡선 파라미터 표화 및 상한 정리
@@ -138,9 +159,10 @@
   - 현재 흩어져 있는 값(`endlessMods`, `endlessThrowInterval`, `attackDurationFor`, `enhancedSlash` 진입 사이클)을 **사이클별 파라미터 표**로 통합
   - 사이클별 목표치 명시(투척 수, 톱니 수, 이동/회전 속도, 공격 창 길이, 강화 검격 진입 시점)
   - 상한(현재 speedScale 1.2, rotorSpinScale 1.16, throwInterval 70 등)을 근거와 함께 재검토
+- **실측(2026-12-11)**: 코드에서 계산한 사이클 1~13 표를 확보. 9사이클에서 속도 1.20·회전 1.16·투척 간격 70f·공격 창 630f·추가 투척 3에 모두 도달한 뒤 완전 정체하고, 4단계 구성은 전 사이클 `['rotor','throw']` 고정 → 수치만으로는 새로움이 없다(→ G1-05)
 - **선행 작업**: G1-02
 - **테스트 항목**: 사이클 1→6 구간의 파라미터 표와 실제 인게임 수치 일치, 급격한 변화 구간 없는지 육안·로그 확인
-- **현재 상태**: 🔄 진행 중 (값은 존재하나 분산·미검증)
+- **현재 상태**: ⬜ 대기 (파라미터 표 파일 없음, 값은 `GearKnightBattle.tsx`·`BossBattle.tsx`·`gearKnight.ts`에 분산)
 - **완료 여부**: 미완료
 
 ### G1-04. 4단계 반복의 독자 연출
@@ -151,9 +173,10 @@
   - 단계 전환 연출과 사이클 전환 연출의 구분(현재는 동일한 `gearPhaseBurst`)
   - 보스 외형·아레나 장식이 사이클에 따라 변하는 단계적 변화(예: 폭주 색조의 단계적 상승)
   - 전환 중 헤더 표기 지연(B-05) 해소
+- **설계(2026-12-11)**: 사이클 전용 `gearCycleBurst`(대형 `CYCLE N` 배너 + 색조 단계 변화 + 전용 효과음)를 단계 전환과 분기, `cycleTint`는 그리기에만 적용(충돌 판정 불변), B-05는 전환 시작 시점에 `setStageNo`/`setCycle` 호출로 해소, 크로노에도 `REPEAT N` 연출 추가
 - **선행 작업**: G1-03
 - **테스트 항목**: 사이클 2·3 전환에서 연출이 실제로 구분되어 보이는지, 전환 중 조작·피격 판정이 멈추는지, 연출이 모바일에서 프레임 저하를 일으키지 않는지
-- **현재 상태**: 🔄 진행 중 (4단계 순환은 있음, 독자 연출 없음)
+- **현재 상태**: ⬜ 대기 (4단계 순환만 있고 사이클 전용 연출·효과음·배너 0. 단계 전환과 같은 `gearPhaseBurst` 공용)
 - **완료 여부**: 미완료
 
 ### G1-05. 무한모드 전용 강화·변형 패턴
@@ -177,7 +200,7 @@
   - 결과 화면에 도달 사이클·단계·생존 시간·최고 기록 갱신 여부 표시
 - **선행 작업**: G1-02 (G1-07과 병행 가능)
 - **테스트 항목**: 전투/결과/타이틀의 숫자 일치, 좁은 화면에서 겹침 없음, 값 갱신 지연 없음
-- **현재 상태**: 🔄 진행 중
+- **현재 상태**: 🔄 진행 중 (사이클·단계·생존 초 표시 있음. 최고 기록 자리·B-05 지연은 남음)
 - **완료 여부**: 미완료
 
 ### G1-07. 최고 기록 저장·표시
@@ -433,10 +456,10 @@
 
 | 번호 | 작업명 | 선행 | 상태 |
 | --- | --- | --- | --- |
-| G1-01 | 무한모드 규칙·기록 데이터 모델 확정 | - | ⬜ 대기 |
-| G1-02 | 생존 시간 측정 정정 | G1-01 | 🔄 진행 중 |
-| G1-03 | 난이도 곡선 파라미터 표화 | G1-02 | 🔄 진행 중 |
-| G1-04 | 4단계 반복 독자 연출 | G1-03 | 🔄 진행 중 |
+| G1-01 | 무한모드 규칙·기록 데이터 모델 확정 | - | 🔄 진행 중 (설계 확정·승인 대기) |
+| G1-02 | 생존 시간 측정 정정 | G1-01 | ⬜ 대기 |
+| G1-03 | 난이도 곡선 파라미터 표화 | G1-02 | ⬜ 대기 |
+| G1-04 | 4단계 반복 독자 연출 | G1-03 | ⬜ 대기 |
 | G1-05 | 무한모드 전용 강화·변형 패턴 | G1-03, G1-04 | ⬜ 대기 |
 | G1-06 | 무한모드 HUD 정리 | G1-02 | 🔄 진행 중 |
 | G1-07 | 최고 기록 저장·표시 | G1-01, G1-06 | ⬜ 대기 |
@@ -467,12 +490,30 @@
 
 ## 7. 다음 착수 작업
 
-**G1-01 무한모드 규칙·기록 데이터 모델 확정**부터 시작한다.
-이유: 이후 모든 작업(시간 측정, 최고 기록, 기록 표시, Void 무한모드, 닉네임 연동)이 같은 기록 모델을 쓰기 때문에, 스키마와 규칙을 먼저 정해야 재작업이 없다. 동시에 사용자 결정이 필요한 두 가지(무한모드에 반격·승리를 넣을지, 크로노 무한모드와 규칙을 통일할지)를 확정받아야 한다.
+**G1-01 설계는 2026-12-11 확정**됐다(사용자 결정 4가지 + 모드·스키마·공존 규칙). 이제 아래 순서로 구현한다.
 
-## 8. 사용자 확인이 필요한 사항
+1. CI에 `npm run typecheck` 추가(B-10: 타입 오류가 배포까지 통과하는 구멍을 먼저 막는다)
+2. 모드·실행 타입 정규화(`RunMode`·`BattleLaunch`, `'infinite'` 제거 → B-07)
+3. G1-02 게임 시간 계측 + 일시정지 + 표시 통일
+4. `bestRecords` 모듈(스키마·비교·손상 대응)
+5. G1-07 로컬 최고 기록 연결(무한모드 기록을 `clock_tower_records`에서 분리)
+6. G1-03 파라미터 표(값 이동만, 수치 변경 없음) → G1-04 사이클 연출 → G1-06 HUD
+7. G1-08·09 실플레이 검증(사용자 폰 포함) → GPT 검토 → G1-11 배포·문서 갱신
 
-1. 무한모드의 승리 개념: 현재 기어 나이트 무한모드는 반격·승리 없이 생존만 측정한다. 반격을 넣을지, 크로노 무한모드(반격 있음)와 통일할지
-2. DB 스키마 변경 승인: `mode`/`survival_seconds`/`cycle` 컬럼 추가, `boss_id` CHECK 확장(Void), 목표 3의 `profiles`·`user_id` 도입 — 모두 마이그레이션이며 데이터 보존 계획을 함께 제출해야 한다
-3. 모바일 실기기 테스트: 이 작업 환경에서는 모바일 뷰포트·실기기 검증이 불가능하다
-4. 최고 기록의 저장 위치: 1차 로컬(localStorage)로 둘지, 목표 3 완료 전이라도 서버 기준으로 갈지
+이유: 이후 모든 작업(시간 측정, 최고 기록, 기록 표시, Void 무한모드, 닉네임 연동)이 같은 기록 모델을 쓴다. 각 단계는 독립 배포 가능하며, 게임 규칙·충돌 판정 수치는 G1-08 전까지 바꾸지 않는다.
+
+## 8. 사용자 확인 사항
+
+### 확정(2026-12-11)
+
+1. **기어 나이트 무한모드**: 생존 전용 유지. 반격·승리 없음. 생존 시간과 도달 사이클·단계를 기록
+2. **크로노 무한모드**: 기존 반격 규칙 유지. 기어 나이트와 전투 규칙을 무리하게 통일하지 않음
+3. **최고 기록**: 1차는 localStorage, 보스·모드별 구분, 새로고침·재접속 후 유지. 로그인 완성 후 서버(사용자별)로 확장하고 기존 로컬 기록을 이전할 수 있는 구조
+4. **DB 변경**: 조건부 승인. 적용 전 7종 자료(현재 구조 / 변경 테이블·컬럼 / 기존 데이터 영향 / 백업 방법·확인 결과 / 마이그레이션 SQL / 롤백 / 적용 후 검증)를 제출하고 최종 승인 후에만 실행
+
+### 아직 정하지 않은 것
+
+1. 무한모드 중도 이탈(타이틀 복귀) 시 기록: 설계 권장안은 "기록하지 않음 + 안내 문구"
+2. 9사이클 이후 완전 정체: 설계 권장안은 "수치 상한 유지 + G1-05에서 사이클 10+ 구성 변화로 새로움 부여"
+3. 크로노 무한모드에도 `REPEAT N` 전용 연출 추가 여부(권장: 추가)
+4. 모바일 실기기 테스트: 사용자 폰에서만 가능

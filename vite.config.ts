@@ -4,7 +4,7 @@ import { fileURLToPath, URL } from 'node:url';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/BBS_chrono/',
+  base: '/BBS/',
   plugins: [react()],
   resolve: {
     alias: {

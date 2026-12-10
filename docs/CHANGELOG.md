@@ -5,6 +5,32 @@
 
 ---
 
+## [2026-12-11] 저장소 이름 변경(BBS) 및 G1-01 설계 확정
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **기준선**: 브랜치 `main`, 게임 커밋 `fc32351`, 문서 커밋 `a7e4d88`, UI 표기 `Beta 3.11.1`
+- **수정한 기능**: 게임 기능 변경 없음. 저장소 이름 변경에 따른 배포 경로(`base`)·링크 메타 태그 수정과 문서 갱신만 수행
+- **변경한 파일**:
+  - `vite.config.ts` — `base: '/BBS_chrono/'` → `'/BBS/'`
+  - `index.html` — `og:url`, `og:image`, `twitter:image`를 `https://surerjw.github.io/BBS/…` 기준으로 수정
+  - `docs/DEVELOPMENT_ROADMAP.md` — 저장소 정보·1-8 이름 변경 이력 추가, 버그 B-12~B-15 추가, G1-01 확정 내용·설계 요약 기재, G1-01~04 상태 정정(G1-02·03·04 `🔄` → `⬜`), 7·8장을 확정·구현 순서로 교체
+  - `docs/CHANGELOG.md` — 이 항목
+- **수정 이유**: 사용자가 `surerjw/BBS_chrono` → `surerjw/BBS` 이름 변경을 승인·요청(“너가 바로 바꿔줘”). GitHub Pages 경로가 저장소 이름을 따르므로 `base`를 바꾸지 않으면 새 주소에서 스크립트·이미지가 404가 된다
+- **저장소 이름 변경**: `gh repo rename`·`PATCH repos/surerjw/BBS_chrono` 모두 `403 Resource not accessible by integration`(GitHub App 토큰에 저장소 설정 변경 권한 없음) → 브라우저의 사용자 GitHub 세션(Settings → General → Rename)으로 `BBS` 변경. `gh repo view surerjw/BBS` → name `BBS`, `gh api repos/surerjw/BBS_chrono` → `surerjw/BBS`(옛 주소 리다이렉트), Pages `html_url` = `https://surerjw.github.io/BBS/`
+- **로컬 반영**: `git remote set-url origin https://github.com/surerjw/BBS.git`, `git fetch`·`git pull --ff-only` → Already up to date, 작업 트리 깨끗함
+- **테스트 결과**: 푸시 후 자동 배포와 라이브 확인 결과를 이 항목에 이어서 기록한다(아래 ‘배포 확인’)
+- **배포 여부**: 아래 ‘배포 확인’ 참조
+- **발생한 문제·남은 것**:
+  - GitHub App 토큰으로는 저장소 설정(이름) 변경이 불가능해 브라우저 사용자 세션이 필요했다(권한 사실 기록)
+  - 저장소 About의 Website 링크는 아직 `bbs-chrono.vercel.app`(Vercel). 이번 요청 범위가 아니어서 바꾸지 않았다
+  - G1-02·G1-03·G1-04는 코드 확인 결과 G1 작업으로 추진한 부분이 없어 상태를 `⬜`로 정정했다(기존 동작은 G1 이전 구현)
+
+### 배포 확인
+
+- (푸시 후 기록)
+
+---
+
 ## [2026-12-11] 1단계 현황 조사 및 개발 문서 신설
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
@@ -40,6 +66,7 @@
 
 | 커밋 | 내용 |
 | --- | --- |
+| `a7e4d88` | 1단계 현황 조사·로드맵·체인지로그 문서 신설 (게임 코드 변경 없음) |
 | `fc32351` | CLOCK TOWER 링크 미리보기 아트·문구를 보스 비종속으로 정리 (현재 배포 기준) |
 | `df1e907` | 링크 미리보기 아트, 시계 태엽 파비콘, OG 메타 태그 추가 |
 | `edb5802` | 기어 나이트 탄환·회전자·검격 다듬기 |
