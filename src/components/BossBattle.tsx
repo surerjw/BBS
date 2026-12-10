@@ -647,15 +647,15 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
         ctx.save();
         ctx.translate(s.boss.x, s.boss.y - 8);
         ctx.strokeStyle = `rgba(251, 191, 36, ${glow})`;
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(0, 0, 134 - 56 * p, 0, TAU);
+        ctx.arc(0, 0, 102 - 34 * p, 0, TAU);
         ctx.stroke();
         ctx.globalAlpha = 0.6;
         ctx.strokeStyle = 'rgba(254, 202, 202, 0.9)';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(0, 0, 96 + 22 * p, 0, TAU);
+        ctx.arc(0, 0, 58 + 26 * p, 0, TAU);
         ctx.stroke();
         ctx.globalAlpha = 1;
         for (let i = 0; i < 24; i += 1) {
@@ -664,8 +664,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
           ctx.strokeStyle = on ? `rgba(253, 230, 138, ${glow})` : 'rgba(148, 163, 184, 0.18)';
           ctx.lineWidth = on ? 2.6 : 1.2;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * 104, Math.sin(a) * 104);
-          ctx.lineTo(Math.cos(a) * 118, Math.sin(a) * 118);
+          ctx.moveTo(Math.cos(a) * 86, Math.sin(a) * 86);
+          ctx.lineTo(Math.cos(a) * 98, Math.sin(a) * 98);
           ctx.stroke();
         }
         ctx.restore();
