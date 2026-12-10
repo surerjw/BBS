@@ -3,8 +3,16 @@ import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight } fro
 import type { Difficulty } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
 import type { BossId } from '../App';
+import type { GearAttackKind } from '../game/gearKnight';
 
 type DifficultyOption = Difficulty | 'impossible' | 'infinite';
+
+const PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
+  { value: 'throw', label: '기어 던지기', desc: '던지고 되돌아오는 기어' },
+  { value: 'slash', label: '검격', desc: '순서대로 이어지는 검격' },
+  { value: 'rotor', label: '회전기어', desc: '회전하며 이동하는 거대 기어' },
+  { value: 'chain', label: '기어 톱니', desc: '연쇄적으로 발동하는 기어' },
+];
 
 const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
   { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
@@ -33,12 +41,13 @@ const BOSSES: Record<BossId, { title: string; name: string; description: string;
   },
 };
 
-export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initialBoss?: BossId; onStart: (boss: BossId, d: Difficulty) => void }) {
+export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initialBoss?: BossId; onStart: (boss: BossId, d: Difficulty, practicePattern?: GearAttackKind) => void }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
   const [showBossSelect, setShowBossSelect] = useState(false);
+  const [showPracticeSelect, setShowPracticeSelect] = useState(false);
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
 
@@ -63,7 +72,29 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
       <div className="absolute -bottom-52 -left-52 w-[560px] h-[560px] rounded-full border-[20px] border-teal-500/10 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center gap-6 max-w-2xl w-full text-center">
-        {showBossSelect ? (
+        {showPracticeSelect ? (
+          <>
+            <div className="w-full flex items-center justify-between">
+              <button onClick={() => setShowPracticeSelect(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-sm text-slate-300 hover:border-amber-500/50 hover:text-amber-200 transition-colors">
+                <ArrowLeft className="w-4 h-4" /> 타이틀로 돌아가기
+              </button>
+              <span className="text-xs tracking-[0.2em] text-amber-200/50">PRACTICE MODE</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-14 h-14 rounded-full bg-slate-800 border border-amber-500/40 flex items-center justify-center"><Cog className="w-7 h-7 text-amber-300" /></div>
+              <h1 className="text-3xl font-black">연습모드</h1>
+              <p className="text-sm text-amber-100/60">연습할 패턴을 선택하세요. 선택한 패턴만 반복해서 등장합니다.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+              {PRACTICE_PATTERNS.map(({ value, label, desc }) => (
+                <button key={value} onClick={() => onStart('gearknight', 'normal', value)} className="rounded-xl border border-slate-700 bg-slate-900/80 p-4 text-left hover:border-amber-400 hover:bg-amber-500/10 transition-colors">
+                  <span className="font-bold text-amber-200">{label}</span>
+                  <p className="mt-1 text-xs text-slate-400">{desc}</p>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : showBossSelect ? (
           <>
             <div className="w-full flex items-center justify-between">
               <button
@@ -175,6 +206,11 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
                 ))}
               </div>
             </div>
+            {selectedBoss === 'gearknight' && (
+              <button onClick={() => setShowPracticeSelect(true)} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
+                <Cog className="w-5 h-5" /> 연습모드
+              </button>
+            )}
             <button
               onClick={() => onStart(selectedBoss, difficulty as Difficulty)}
               className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
@@ -216,7 +252,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.7.5
+        Beta 3.7.6
       </span>
     </div>
   );
