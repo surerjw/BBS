@@ -121,6 +121,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     attackIndex: number;
     segmentTick: number;
     enhancedThrow: boolean;
+    enhancedSlash: boolean;
+    enhancedSlashSecondWaveStarted: boolean;
+    enhancedSlashSecondOrientation: 'h' | 'v';
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: { x: ARENA.w / 2, y: 110, hp: BOSS_MAX_HP, attackTimer: undefined as number | undefined, patternTick: 0 },
@@ -143,6 +146,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     attackIndex: 0,
     segmentTick: 0,
     enhancedThrow: false,
+    enhancedSlash: false,
+    enhancedSlashSecondWaveStarted: false,
+    enhancedSlashSecondOrientation: 'h',
   });
 
   useEffect(() => {
@@ -171,12 +177,17 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.throwCooldown = 0;
     s.throwWavesRemaining = 0;
     s.enhancedThrow = isPractice && practicePattern === 'throw' && practiceTier === 'enhanced';
+    s.enhancedSlash = isPractice && practicePattern === 'slash' && practiceTier === 'enhanced';
+    s.enhancedSlashSecondWaveStarted = false;
     s.boss.attackTimer = ATTACK_DURATION;
     s.boss.patternTick = 0;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
     // 모든 선택 패턴을 공격 시작 프레임에 함께 가동한다.
     for (const kind of sequence) {
-      startGearAttack(s.gk, kind, difficulty, stage, s.player.x);
+      startGearAttack(s.gk, kind, difficulty, stage, s.player.x, kind === 'slash' && s.enhancedSlash);
+      if (kind === 'slash' && s.enhancedSlash) {
+        s.enhancedSlashSecondOrientation = s.gk.slashes[0]?.orientation === 'h' ? 'v' : 'h';
+      }
       if (kind === 'throw') {
         spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, s.enhancedThrow, s.enhancedThrow ? -0.22 : 0);
       }
@@ -328,9 +339,19 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
               kind === 'slash' ? s.gk.slashes.length > 0 :
               s.gk.chainGears.some((gear) => gear.active);
             if (!stillActive) {
-              startGearAttack(s.gk, kind, difficulty, stage, s.player.x);
+              startGearAttack(s.gk, kind, difficulty, stage, s.player.x, kind === 'slash' && s.enhancedSlash);
+              if (kind === 'slash' && s.enhancedSlash) {
+                s.enhancedSlashSecondWaveStarted = false;
+                s.enhancedSlashSecondOrientation = s.gk.slashes[0]?.orientation === 'h' ? 'v' : 'h';
+              }
             }
           }
+        }
+
+        // 강화 검격은 첫 3연격이 끝난 뒤 수직 방향의 3연격을 한 차례 더 발동한다.
+        if (s.enhancedSlash && !s.enhancedSlashSecondWaveStarted && s.segmentTick >= 108) {
+          startGearAttack(s.gk, 'slash', difficulty, stage, s.player.x, true, s.enhancedSlashSecondOrientation);
+          s.enhancedSlashSecondWaveStarted = true;
         }
 
         stepGearKnight(s.gk, difficulty, s.tick, s.player.x, s.player.y);
