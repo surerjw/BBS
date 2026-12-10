@@ -16,6 +16,7 @@ import {
   gearKnightHitTest,
   drawGearStructures,
   type GearAttackKind,
+  type PracticeTier,
   type SlashAttack,
 } from '../game/gearKnight';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
@@ -86,7 +87,7 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
   return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
 }
 
-export default function GearKnightBattle({ onExit, difficulty = 'normal', practicePattern }: { onExit: () => void; difficulty?: Difficulty; practicePattern?: GearAttackKind }) {
+export default function GearKnightBattle({ onExit, difficulty = 'normal', practicePattern, practiceTier = 'basic' }: { onExit: () => void; difficulty?: Difficulty; practicePattern?: GearAttackKind; practiceTier?: PracticeTier }) {
   const isPractice = practicePattern !== undefined;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
@@ -119,6 +120,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     attackSequence: GearAttackKind[];
     attackIndex: number;
     segmentTick: number;
+    enhancedThrow: boolean;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: { x: ARENA.w / 2, y: 110, hp: BOSS_MAX_HP, attackTimer: undefined as number | undefined, patternTick: 0 },
@@ -140,6 +142,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     attackSequence: ['throw'],
     attackIndex: 0,
     segmentTick: 0,
+    enhancedThrow: false,
   });
 
   useEffect(() => {
@@ -167,6 +170,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.currentKind = sequence[0] ?? 'throw';
     s.throwCooldown = 0;
     s.throwWavesRemaining = 0;
+    s.enhancedThrow = isPractice && practicePattern === 'throw' && practiceTier === 'enhanced';
     s.boss.attackTimer = ATTACK_DURATION;
     s.boss.patternTick = 0;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
@@ -174,7 +178,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     for (const kind of sequence) {
       startGearAttack(s.gk, kind, difficulty, stage, s.player.x);
       if (kind === 'throw') {
-        spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+        spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, s.enhancedThrow, s.enhancedThrow ? -0.22 : 0);
       }
     }
     setTurn('boss');
@@ -304,8 +308,17 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       if (s.overlay === 'bossTurn') {
         // 선택된 패턴은 전투 시작부터 동시에 유지한다.
         // 각 패턴이 화면에서 사라지면 일정 간격으로 다시 시작해 공격 흐름을 끊지 않는다.
-        if (s.segmentTick > 0 && s.segmentTick % 100 === 0 && s.attackSequence.includes('throw')) {
-          spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+        if (s.attackSequence.includes('throw')) {
+          if (s.enhancedThrow) {
+            // 강화형: 0.8초 간격으로 교차 방향의 두 번째 투척을 보내고, 3초 주기로 반복한다.
+            if (s.segmentTick > 0 && (s.segmentTick - 48) % 180 === 0) {
+              spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, true, 0.22);
+            } else if (s.segmentTick > 0 && s.segmentTick % 180 === 0) {
+              spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, true, -0.22);
+            }
+          } else if (s.segmentTick > 0 && s.segmentTick % 100 === 0) {
+            spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+          }
         }
         if (s.segmentTick > 0 && s.segmentTick % 150 === 0) {
           for (const kind of s.attackSequence) {
@@ -454,7 +467,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
             <p className="text-3xl font-bold text-slate-200">기계 탑의 수호자</p>
             <h2 className="text-5xl font-black text-slate-300 tracking-widest">기어 나이트</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              {isPractice ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} 패턴만 반복합니다.` : '방향키로 하트를 움직여 기어 공격을 피하세요. 기어의 회전과 연쇄를 읽으면 안전한 통로가 보입니다. 4번 반격에 성공하면 승리!'}
+              {isPractice ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : '방향키로 하트를 움직여 기어 공격을 피하세요. 기어의 회전과 연쇄를 읽으면 안전한 통로가 보입니다. 4번 반격에 성공하면 승리!'}
             </p>
             <button
               onClick={() => {
