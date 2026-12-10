@@ -116,7 +116,8 @@ function readStoredSettings(): SoundSettings {
   if (typeof window === 'undefined') return fallback;
   try {
     const muted = window.localStorage.getItem(MUTE_KEY);
-    const volume = Number(window.localStorage.getItem(VOLUME_KEY));
+    const rawVolume = window.localStorage.getItem(VOLUME_KEY);
+    const volume = rawVolume === null ? DEFAULT_VOLUME : Number(rawVolume);
     return {
       muted: muted === 'true',
       volume: Number.isFinite(volume) && volume >= 0 && volume <= 1 ? volume : DEFAULT_VOLUME,
