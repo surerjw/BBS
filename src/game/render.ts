@@ -480,9 +480,15 @@ export function drawBoss(
   ctx.quadraticCurveTo(x + 32, y + 92, x + 58, y + 78);
   ctx.bezierCurveTo(x + 60, y + 24, x + 38, y - 30, x, y - 48);
   ctx.closePath();
+  // 어두운 배경과 분리되는 실루엣 그림자
+  ctx.save();
+  ctx.shadowColor = 'rgba(2, 6, 23, 0.95)';
+  ctx.shadowBlur = 22;
+  ctx.fillStyle = '#06201f';
+  ctx.fill();
+  ctx.restore();
   ctx.fill();
   ctx.stroke();
-
   // 망토 주름
   ctx.strokeStyle = 'rgba(94, 234, 212, 0.16)';
   ctx.lineWidth = 1.2;
