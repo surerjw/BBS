@@ -1,3 +1,6 @@
+import { ARENA } from './types';
+import type { ChainGear, GearKnightState, Rotor, SlashAttack, ThrownGear } from './gearKnight';
+
 const TAU = Math.PI * 2;
 
 /** 톱니 기어 외곽선 경로. */
@@ -508,4 +511,546 @@ export function drawGearKnightBoss(
 
   ctx.restore();
   ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// 투사체 · 패턴 일러스트
+// 충돌 판정(gearKnightHitTest)은 건드리지 않는다. 모든 도형의 바깥 경계는
+// 실제 판정 크기(g.r / rotor.outerR / sl.width)를 넘지 않게 유지한다.
+// ---------------------------------------------------------------------------
+
+const STEEL_RIM = 'rgba(226, 232, 240, 0.85)';
+const AMBER = '#f59e0b';
+const AMBER_LIGHT = '#fde68a';
+const AMBER_PALE = '#fef3c7';
+
+/** 슬래시 예고가 시작된 시점의 카운트다운(렌더 전용 기억). */
+const slashWindupTotals = new WeakMap<SlashAttack, number>();
+/** 기어 톱니가 맞물리기까지의 대기(렌더 전용 기억). */
+const chainEngageTotals = new WeakMap<ChainGear, number>();
+
+/**
+ * 톱니 달린 원형 기어 실루엣.
+ * 몸통 원은 정확히 r(판정 반지름)이고, 톱니만 depth만큼 밖으로 튀어나온다.
+ */
+function gearToothPath(
+  ctx: CanvasRenderingContext2D,
+  r: number,
+  teeth: number,
+  depth: number,
+): void {
+  const step = TAU / teeth;
+  const baseHalf = step * 0.24;
+  const tipHalf = step * 0.13;
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i += 1) {
+    const a = i * step;
+    const bx = Math.cos(a - baseHalf) * r;
+    const by = Math.sin(a - baseHalf) * r;
+    if (i === 0) ctx.moveTo(bx, by);
+    else ctx.lineTo(bx, by);
+    ctx.lineTo(Math.cos(a - tipHalf) * (r + depth), Math.sin(a - tipHalf) * (r + depth));
+    ctx.lineTo(Math.cos(a + tipHalf) * (r + depth), Math.sin(a + tipHalf) * (r + depth));
+    ctx.lineTo(Math.cos(a + baseHalf) * r, Math.sin(a + baseHalf) * r);
+    ctx.arc(0, 0, r, a + baseHalf, a + step - baseHalf);
+  }
+  ctx.closePath();
+}
+
+/** 던져진 기어와 기어 톱니 탄환. */
+function drawThrownGear(ctx: CanvasRenderingContext2D, g: ThrownGear, tick: number): void {
+  const r = g.r;
+  const heavy = r > 10;
+  const teeth = heavy ? 8 : 7;
+  const returning = g.returning && g.returnAngle !== undefined;
+  const dir = returning ? (g.returnAngle as number) : Math.atan2(g.vy, g.vx);
+  const trailLen = heavy ? 24 : 15;
+  const rimColor = returning ? AMBER_LIGHT : STEEL_RIM;
+
+  ctx.save();
+  ctx.translate(g.x, g.y);
+
+  // ---- 진행 반대 방향 잔상 ----
+  ctx.save();
+  ctx.rotate(dir + Math.PI);
+  const trail = ctx.createLinearGradient(0, 0, trailLen, 0);
+  trail.addColorStop(0, returning ? 'rgba(251, 191, 36, 0.5)' : 'rgba(148, 163, 184, 0.42)');
+  trail.addColorStop(0.55, returning ? 'rgba(251, 191, 36, 0.14)' : 'rgba(148, 163, 184, 0.12)');
+  trail.addColorStop(1, 'rgba(148, 163, 184, 0)');
+  ctx.fillStyle = trail;
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.7);
+  ctx.quadraticCurveTo(trailLen * 0.6, -r * 0.4, trailLen, 0);
+  ctx.quadraticCurveTo(trailLen * 0.6, r * 0.4, 0, r * 0.7);
+  ctx.closePath();
+  ctx.fill();
+  // 뒤따르는 유령 기어
+  ctx.globalAlpha = 0.15;
+  ctx.strokeStyle = returning ? AMBER : '#94a3b8';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(trailLen * 0.46, 0, r * 0.9, 0, TAU);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // ---- 몸통: 강철 그라디언트 ----
+  ctx.save();
+  ctx.rotate(g.spin);
+  if (returning) {
+    ctx.shadowColor = AMBER;
+    ctx.shadowBlur = 14;
+  } else if (heavy) {
+    ctx.shadowColor = 'rgba(148, 163, 184, 0.75)';
+    ctx.shadowBlur = 5;
+  }
+  const body = ctx.createRadialGradient(-r * 0.4, -r * 0.4, r * 0.08, 0, 0, r * 1.05);
+  body.addColorStop(0, '#e8eef5');
+  body.addColorStop(0.36, '#93a3b4');
+  body.addColorStop(0.74, '#4c5c6e');
+  body.addColorStop(1, '#1e293b');
+  ctx.fillStyle = body;
+  ctx.strokeStyle = rimColor;
+  ctx.lineWidth = 1.4;
+  gearToothPath(ctx, r, teeth, heavy ? 4 : 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // 판 두께를 읽히게 하는 안쪽 링
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.74, 0, TAU);
+  ctx.stroke();
+
+  // 스포크
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+  ctx.lineWidth = Math.max(1, r * 0.12);
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * TAU + Math.PI / 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42);
+    ctx.lineTo(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95);
+    ctx.stroke();
+  }
+
+  // 허브
+  const hub = ctx.createRadialGradient(-r * 0.14, -r * 0.14, r * 0.04, 0, 0, r * 0.44);
+  hub.addColorStop(0, '#f8fafc');
+  hub.addColorStop(0.55, '#94a3b8');
+  hub.addColorStop(1, '#334155');
+  ctx.fillStyle = hub;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.42, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = rimColor;
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  // 축 구멍
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(1.2, r * 0.15), 0, TAU);
+  ctx.fill();
+
+  // 리벳
+  ctx.fillStyle = returning ? AMBER_PALE : 'rgba(226, 232, 240, 0.82)';
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * TAU;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, Math.max(0.9, r * 0.07), 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // ---- 되돌아오는 기어 표식: 점선으로 맥동하는 금빛 테 ----
+  if (returning) {
+    const pulse = 0.45 + 0.3 * Math.sin(tick * 0.24);
+    ctx.globalAlpha = pulse;
+    ctx.strokeStyle = AMBER;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+}
+
+/** 회전기어: 판정과 같은 호 반경·각도 안전 구간을 그대로 시각화한다. */
+function drawRotor(ctx: CanvasRenderingContext2D, rotor: Rotor, tick: number): void {
+  const { outerR, armWidth, teeth } = rotor;
+  const arcRadius = outerR - armWidth / 2;
+  const innerEdge = arcRadius - armWidth / 2;
+  const outerEdge = arcRadius + armWidth / 2;
+  const toothSweep = TAU / teeth;
+  const gapHalf = ((rotor.gapDeg * Math.PI) / 180) / 2;
+  const toothHalf = toothSweep / 2 - gapHalf / 2;
+  // gearKnightHitTest의 centerSafeRadius(28 + 플레이어 반지름) 중 중심부
+  const safeCore = 28;
+
+  ctx.save();
+  ctx.translate(rotor.cx, rotor.cy);
+  ctx.rotate(rotor.angle);
+
+  // ---- 안전 통로(이빨 사이) 옅은 냉광 ----
+  for (let t = 0; t < teeth; t += 1) {
+    const center = t * toothSweep + toothSweep / 2;
+    const wedge = ctx.createRadialGradient(0, 0, safeCore, 0, 0, outerEdge);
+    wedge.addColorStop(0, 'rgba(103, 232, 249, 0.02)');
+    wedge.addColorStop(0.72, 'rgba(103, 232, 249, 0.075)');
+    wedge.addColorStop(1, 'rgba(103, 232, 249, 0.015)');
+    ctx.fillStyle = wedge;
+    ctx.beginPath();
+    ctx.moveTo(
+      Math.cos(center - gapHalf / 2) * safeCore,
+      Math.sin(center - gapHalf / 2) * safeCore,
+    );
+    ctx.arc(0, 0, outerEdge, center - gapHalf / 2, center + gapHalf / 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // ---- 회전하는 금속 이빨 ----
+  for (let t = 0; t < teeth; t += 1) {
+    const a0 = t * toothSweep;
+    const from = a0 - toothHalf;
+    const to = a0 + toothHalf;
+    const shimmer = 0.5 + 0.5 * Math.sin(tick * 0.08 + t);
+    const band = ctx.createRadialGradient(0, 0, innerEdge, 0, 0, outerEdge);
+    band.addColorStop(0, '#7c2d12');
+    band.addColorStop(0.2, '#b45309');
+    band.addColorStop(0.48, AMBER);
+    band.addColorStop(0.7, '#fcd34d');
+    band.addColorStop(1, '#92400e');
+    ctx.strokeStyle = band;
+    ctx.lineWidth = armWidth;
+    ctx.beginPath();
+    ctx.arc(0, 0, arcRadius, from, to);
+    ctx.stroke();
+
+    // 바깥·안쪽 모서리 라인
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = `rgba(254, 243, 199, ${0.45 + 0.2 * shimmer})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerEdge - 0.8, from, to);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(69, 26, 3, 0.75)';
+    ctx.beginPath();
+    ctx.arc(0, 0, innerEdge + 0.8, from, to);
+    ctx.stroke();
+
+    // 이빨 안쪽 홈
+    ctx.strokeStyle = 'rgba(69, 26, 3, 0.35)';
+    ctx.lineWidth = 1;
+    for (const k of [0.34, 0.66] as const) {
+      const a = from + (to - from) * k;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (innerEdge + 2), Math.sin(a) * (innerEdge + 2));
+      ctx.lineTo(Math.cos(a) * (outerEdge - 2), Math.sin(a) * (outerEdge - 2));
+      ctx.stroke();
+    }
+
+    // 안전 통로 경계 마커: 이빨 끝단과 정확히 일치
+    ctx.strokeStyle = AMBER_PALE;
+    ctx.lineWidth = 2;
+    for (const a of [from, to] as const) {
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (innerEdge + 1), Math.sin(a) * (innerEdge + 1));
+      ctx.lineTo(Math.cos(a) * (outerEdge - 1), Math.sin(a) * (outerEdge - 1));
+      ctx.stroke();
+    }
+  }
+
+  // ---- 중심 안전 구멍 ----
+  const hub = ctx.createRadialGradient(-5, -5, 2, 0, 0, safeCore + 4);
+  hub.addColorStop(0, 'rgba(30, 41, 59, 0.72)');
+  hub.addColorStop(0.65, 'rgba(15, 23, 42, 0.55)');
+  hub.addColorStop(1, 'rgba(15, 23, 42, 0)');
+  ctx.fillStyle = hub;
+  ctx.beginPath();
+  ctx.arc(0, 0, safeCore + 4, 0, TAU);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([3, 4]);
+  ctx.beginPath();
+  ctx.arc(0, 0, safeCore, 0, TAU);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 16, 0, TAU);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.75)';
+  ctx.beginPath();
+  ctx.arc(0, 0, 3, 0, TAU);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/** 검격 예고와 발사 궤적. 위험 폭은 sl.width를 그대로 유지한다. */
+function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack): void {
+  const half = sl.width / 2;
+  const horizontal = sl.orientation === 'h';
+
+  ctx.save();
+  if (horizontal) ctx.translate(0, sl.pos);
+  else {
+    ctx.translate(sl.pos, 0);
+    ctx.rotate(Math.PI / 2);
+  }
+  const length = horizontal ? ARENA.w : ARENA.h;
+
+  if (!sl.fired) {
+    // ---- 예고: 금빛 레인 + 진행도에 따라 점등되는 눈금 ----
+    if (!slashWindupTotals.has(sl)) slashWindupTotals.set(sl, Math.max(1, sl.windup));
+    const total = slashWindupTotals.get(sl) as number;
+    const progress = Math.min(1, Math.max(0, 1 - sl.windup / total));
+    const flash = Math.floor(sl.windup / 6) % 2 === 0;
+
+    const lane = ctx.createLinearGradient(0, -half, 0, half);
+    lane.addColorStop(0, 'rgba(245, 158, 11, 0.04)');
+    lane.addColorStop(0.5, `rgba(251, 191, 36, ${flash ? 0.2 : 0.12})`);
+    lane.addColorStop(1, 'rgba(245, 158, 11, 0.04)');
+    ctx.fillStyle = lane;
+    ctx.fillRect(0, -half, length, sl.width);
+
+    // 위험 경계선: 실제 판정 폭과 정확히 일치
+    ctx.strokeStyle = `rgba(253, 230, 138, ${flash ? 0.95 : 0.7})`;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([12, 9]);
+    for (const y of [-half, half] as const) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(length, y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // 중심 조준선
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(length, 0);
+    ctx.stroke();
+
+    // 진행 눈금
+    const stepPx = 26;
+    const count = Math.max(1, Math.floor(length / stepPx));
+    for (let i = 0; i <= count; i += 1) {
+      const t = i / count;
+      const x = length * t;
+      const lit = t <= progress;
+      ctx.strokeStyle = lit
+        ? 'rgba(254, 243, 199, 0.9)'
+        : 'rgba(251, 191, 36, 0.14)';
+      ctx.lineWidth = lit ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x, -half * 0.86);
+      ctx.lineTo(x, half * 0.86);
+      ctx.stroke();
+    }
+
+    // 진행 선단
+    const headX = length * progress;
+    ctx.save();
+    ctx.shadowColor = AMBER;
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = AMBER_PALE;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(headX, -half * 0.94);
+    ctx.lineTo(headX, half * 0.94);
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    // ---- 발사: 판정 폭 전체의 잔광 + 좁은 백색 심 ----
+    const intensity = Math.min(1, Math.max(0, sl.residue / 30));
+    const glow = ctx.createLinearGradient(0, -half, 0, half);
+    glow.addColorStop(0, 'rgba(245, 158, 11, 0)');
+    glow.addColorStop(0.22, `rgba(251, 191, 36, ${0.42 * intensity})`);
+    glow.addColorStop(0.5, `rgba(255, 251, 235, ${0.9 * intensity})`);
+    glow.addColorStop(0.78, `rgba(251, 191, 36, ${0.42 * intensity})`);
+    glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.save();
+    ctx.shadowColor = AMBER;
+    ctx.shadowBlur = 22 * intensity;
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, -half, length, sl.width);
+    ctx.restore();
+
+    // 칼끝이 지나간 자리: 양 끝에서 안쪽으로 모이는 잔상
+    ctx.globalAlpha = intensity * 0.85;
+    ctx.strokeStyle = AMBER_PALE;
+    ctx.lineWidth = 1.6;
+    for (const y of [-half, half] as const) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(length, y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 좁은 백색 심
+    const coreHalf = sl.width * 0.18;
+    const core = ctx.createLinearGradient(0, -coreHalf, 0, coreHalf);
+    core.addColorStop(0, `rgba(255, 251, 235, ${0.35 * intensity})`);
+    core.addColorStop(0.5, `rgba(255, 255, 255, ${0.95 * intensity})`);
+    core.addColorStop(1, `rgba(255, 251, 235, ${0.35 * intensity})`);
+    ctx.fillStyle = core;
+    ctx.fillRect(0, -coreHalf, length, coreHalf * 2);
+
+    // 칼날 스파크: 훑고 지나간 자리의 짧은 비산
+    ctx.strokeStyle = `rgba(254, 215, 170, ${0.55 * intensity})`;
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 6; i += 1) {
+      const x = (length / 6) * (i + 0.5);
+      const spread = sl.width * (0.55 + 0.25 * Math.sin(i * 1.7));
+      ctx.beginPath();
+      ctx.moveTo(x - 10, -spread);
+      ctx.lineTo(x + 14, spread);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+/** 기어 톱니(연쇄 기어): 맞물리기 전 카운트다운, 맞물린 뒤 금빛 발광. */
+function drawChainGear(ctx: CanvasRenderingContext2D, g: ChainGear, tick: number): void {
+  const r = g.r;
+  ctx.save();
+  ctx.translate(g.x, g.y);
+
+  // 진행 방향 잔상
+  if (g.engaged) {
+    const trail = ctx.createLinearGradient(0, 0, -30, 0);
+    trail.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+    trail.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = trail;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.6);
+    ctx.quadraticCurveTo(-18, -r * 0.3, -30, 0);
+    ctx.quadraticCurveTo(-18, r * 0.3, 0, r * 0.6);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 맞물리기 카운트다운 링
+  if (!g.engaged) {
+    if (!chainEngageTotals.has(g)) chainEngageTotals.set(g, Math.max(1, g.engageAt));
+    const total = chainEngageTotals.get(g) as number;
+    const progress = Math.min(1, Math.max(0, 1 - g.engageAt / total));
+    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = AMBER;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * progress);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.rotate(g.angle);
+  if (g.engaged) {
+    ctx.shadowColor = AMBER;
+    ctx.shadowBlur = 12;
+  }
+  const body = ctx.createRadialGradient(-r * 0.36, -r * 0.36, r * 0.08, 0, 0, r * 1.05);
+  if (g.engaged) {
+    body.addColorStop(0, '#fde68a');
+    body.addColorStop(0.42, '#b45309');
+    body.addColorStop(0.8, '#7c2d12');
+    body.addColorStop(1, '#451a03');
+  } else {
+    body.addColorStop(0, '#94a3b8');
+    body.addColorStop(0.42, '#4c5c6e');
+    body.addColorStop(0.8, '#334155');
+    body.addColorStop(1, '#0f172a');
+  }
+  ctx.fillStyle = body;
+  ctx.strokeStyle = g.engaged ? AMBER_LIGHT : 'rgba(148, 163, 184, 0.8)';
+  ctx.lineWidth = 2;
+  gearToothPath(ctx, r, 10, 3.5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // 안쪽 링과 스포크
+  ctx.strokeStyle = g.engaged ? 'rgba(254, 243, 199, 0.55)' : 'rgba(15, 23, 42, 0.55)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.6, 0, TAU);
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i / 5) * TAU;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r * 0.34, Math.sin(a) * r * 0.34);
+    ctx.lineTo(Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58);
+    ctx.stroke();
+  }
+
+  // 허브와 중심 불빛
+  const hub = ctx.createRadialGradient(-r * 0.1, -r * 0.1, 1, 0, 0, r * 0.34);
+  hub.addColorStop(0, g.engaged ? '#fff7ed' : '#cbd5e1');
+  hub.addColorStop(1, g.engaged ? '#92400e' : '#334155');
+  ctx.fillStyle = hub;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.3, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = g.engaged
+    ? `rgba(254, 240, 138, ${0.7 + 0.3 * Math.sin(tick * 0.3)})`
+    : 'rgba(148, 163, 184, 0.6)';
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(1.4, r * 0.09), 0, TAU);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/**
+ * 기어 나이트의 모든 구조물(던진 기어·톱니 탄환·회전기어·검격·연쇄 기어)을 그린다.
+ * 회전기어를 먼저 깔아 탄환이 항상 그 위에서 읽히게 한다.
+ */
+export function drawGearStructures(
+  ctx: CanvasRenderingContext2D,
+  state: GearKnightState,
+  tick = 0,
+): void {
+  // 1) 검격 예고는 바닥 레이어에 깔아 위험 구역을 먼저 읽게 한다.
+  for (const sl of state.slashes) {
+    if (!sl.fired) drawSlashAttack(ctx, sl);
+  }
+
+  // 2) 회전기어
+  for (const rotor of state.rotors) drawRotor(ctx, rotor, tick);
+
+  // 3) 던진 기어와 기어 톱니 탄환
+  for (const g of state.thrown) drawThrownGear(ctx, g, tick);
+
+  // 4) 연쇄 기어
+  for (const g of state.chainGears) {
+    if (g.active) drawChainGear(ctx, g, tick);
+  }
+
+  // 5) 발사된 검격은 가장 위에서 잔광을 남긴다.
+  for (const sl of state.slashes) {
+    if (sl.fired) drawSlashAttack(ctx, sl);
+  }
 }

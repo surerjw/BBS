@@ -13,12 +13,11 @@ import {
   spawnThrowWave,
   stepGearKnight,
   gearKnightHitTest,
-  drawGearStructures,
   type GearAttackKind,
   type GearMods,
   type PracticeTier,
 } from '../game/gearKnight';
-import { drawGearKnightBoss } from '../game/gearKnightRender';
+import { drawGearKnightBoss, drawGearStructures } from '../game/gearKnightRender';
 import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
 import {
   addFlash,
@@ -890,7 +889,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       ctx.translate(shake.x, shake.y);
 
       drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash, rageLevel);
-      drawGearStructures(ctx, s.gk);
+      drawGearStructures(ctx, s.gk, s.tick);
 
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
       if (s.overlay === 'playerTurn' && s.turn === 'player') {

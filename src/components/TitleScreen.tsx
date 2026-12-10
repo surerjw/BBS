@@ -309,7 +309,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
       <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.11.0
+        Beta 3.11.1
       </span>
     </div>
   );
