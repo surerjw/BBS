@@ -10,6 +10,7 @@ import {
   type Bullet,
   type AttackKind,
   type Difficulty,
+  type AttackKind,
   difficultySpeed,
 } from '../game/types';
 import {
@@ -55,7 +56,8 @@ const KEYS: Record<string, [number, number]> = {
   KeyS: [0, 1],
 };
 
-export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty | 'infinite' }) {
+export default function BossBattle({ onExit, difficulty = 'normal', practicePattern, practiceTier = 'basic' }: { onExit: () => void; difficulty?: Difficulty | 'infinite'; practicePattern?: AttackKind; practiceTier?: 'basic' | 'enhanced' }) {
+  const isPractice = practicePattern !== undefined;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
   const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'victory' | 'defeat'>('intro');
@@ -210,7 +212,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
     } else {
       setMessage(msg[kind]);
     }
-  }, []);
+  }, [difficulty]);
   const startBossTurnRef = useRef(startBossTurn);
   startBossTurnRef.current = startBossTurn;
 
@@ -226,7 +228,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       s.boss.phase = 'victory';
       setOverlay('victory');
       setMessage('시계탑의 관리자 크로노를 쓰러뜨렸다!');
-      if (!savedRef.current) {
+      if (!isPractice && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'victory', boss_id: 'chrono', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
       }
@@ -251,7 +253,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
       s.boss.phase = 'defeat';
       setOverlay('defeat');
       setMessage('크로노의 시간 속에 갇혔다... 다시 도전하자.');
-      if (!savedRef.current) {
+      if (!isPractice && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'defeat', boss_id: 'chrono', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: 0 }).catch(() => {});
       }
@@ -286,7 +288,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         if (s.overlay === 'intro') {
           startedAtRef.current = Date.now();
           setSurvivalSeconds(0);
-          startBossTurn(difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands');
+          startBossTurnRef.current(practicePattern ?? (difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands'));
         } else if (s.overlay === 'playerTurn') {
           attackBoss();
         }
@@ -422,7 +424,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         s.bullets = s.bullets.filter((b) => b.x > -500);
 
         if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
-          if (difficulty === 'infinite' && stage === 4) {
+          if (isPractice && practicePattern) {
+            startBossTurnRef.current(practicePattern);
+          } else if (difficulty === 'infinite' && stage === 4) {
             s.infiniteLoop += 1;
             s.timeReverseTimer = INFINITE_REVERSAL_DURATION;
             s.boss.attackTimer = INFINITE_REVERSAL_DURATION;
@@ -498,7 +502,7 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey]);
+  }, [gameKey, isPractice, practicePattern]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
@@ -516,10 +520,10 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
           타이틀로
         </button>
         <h1 className="font-bold tracking-wide text-amber-200">시계탑의 관리자 크로노</h1>
-        <span className="text-xs text-amber-200/60">{infiniteStageLabel}</span>
+        <span className="text-xs text-amber-200/60">{isPractice ? '연습모드' : infiniteStageLabel}</span>
       </div>
 
-      {difficulty !== 'infinite' && (
+      {difficulty !== 'infinite' && !isPractice && (
         <div className="w-full max-w-[520px]">
           <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
             <div
