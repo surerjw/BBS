@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
 const TOUCH_QUERY = '(pointer: coarse), (hover: none)';
+const MOBILE_UA = /android|iphone|ipad|ipod|mobile/i;
+
+/** 손가락 입력이 기본인 기기인지(또는 모바일 브라우저인지) 판단한다. */
+function detectTouchDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function' && window.matchMedia(TOUCH_QUERY).matches) {
+    return true;
+  }
+  // 미디어 쿼리가 거친 포인터를 보고하지 않는 모바일 브라우저를 위한 보조 판별
+  return navigator.maxTouchPoints > 0 && MOBILE_UA.test(navigator.userAgent);
+}
 
 /**
  * 터치 입력이 있는 기기에서만 true.
@@ -9,15 +20,12 @@ const TOUCH_QUERY = '(pointer: coarse), (hover: none)';
  */
 export function useTouchControls(): boolean {
   const touchedRef = useRef(false);
-  const [show, setShow] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia(TOUCH_QUERY).matches;
-  });
+  const [show, setShow] = useState<boolean>(detectTouchDevice);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const query = window.matchMedia(TOUCH_QUERY);
-    const sync = () => setShow(query.matches || touchedRef.current);
+    const sync = () => setShow(query.matches || touchedRef.current || detectTouchDevice());
     sync();
     query.addEventListener?.('change', sync);
 
