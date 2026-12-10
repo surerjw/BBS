@@ -382,8 +382,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                       >
                         <span className={r.outcome === 'victory' ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
                           {r.outcome === 'victory' ? '승리' : '패배'} · 보이드
-                          <span className="ml-1 text-[10px] font-normal text-slate-500">
-                            {r.mode === 'impossible' ? '불가능' : '일반'}
+                          <span className="ml-1.5 text-[10px] font-normal text-slate-500">
+                            · {r.mode === 'impossible' ? '불가능' : '일반'}
                           </span>
                         </span>
                         <span className="text-amber-100/60">전투 {formatDuration(r.survivalMs)} · 남은 하트 {r.hpLeft}</span>
