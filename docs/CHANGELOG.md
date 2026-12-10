@@ -176,3 +176,31 @@
 | `f1f6655` | 크로노 폭주 경고 링 제거(화면 내 유지) |
 | `2c1612e`, `3d544e7`, `984410b` | 보스 실루엣·크로노 망토·무기 다듬기 |
 | `f65edc7` | 설정 모달, BGM, 크로노 연출, 보스 아트 갱신 |
+
+---
+
+## [2026-12-11] 보이드 보스 추가 (UI Beta 4.0.0)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: 세 번째 보스 「공허의 지배자 보이드」 추가 — 중력·공간 조작 전투
+- **버전**: `Beta 3.13.1` → **`Beta 4.0.0`** (신규 보스 = MAJOR, 2026-12-11 확정한 3자리 버전 규칙 적용)
+- **변경한 파일**:
+  - `src/game/voidBoss.ts` (신규) — 특이점 중력장(프레임당 변위, 최대 1.2px/f, 최소 거리 48px), 4패턴(특이점 붕괴·중력 반전·궤도 탄막·공간 압축), 1~4단계 구성, 22초 폭주 5구간, 1~12 무한 곡선표 + 13사이클 이후 조합 회전
+  - `src/game/voidRender.ts` (신규) — 별·방사 격자 아레나, 강착 원반·렌즈 아크 코어, 중력장 등심선, 예고 링/갈매기, 안전 영역 마스크, 탄환 아트
+  - `src/components/VoidBattle.tsx` (신규) — 일반·불가능·무한·연습 모드, 반격 창, 일시정지, 생존 기록
+  - `src/components/BossPortrait.tsx`, `TitleScreen.tsx`, `PatchNotesModal.tsx` — 보이드 초상·카드·연습·패치노트·버전 표기
+  - `src/App.tsx` — 보이드 화면 라우팅과 전용 BGM 전환
+  - `src/game/sound.ts` — 보이드 효과음 9종(`voidPull`·`voidCollapseWarn`·`voidCollapseBlast`·`voidFlip`·`voidOrbit`·`voidCompress`·`voidPhase`·`voidCycle`·`voidRampage`)과 BGM 트랙
+  - `public/audio/void.mp3` (신규, 89초)
+  - `src/game/types.ts`, `src/game/modes.ts`, `src/lib/bestRecords.ts`, `src/lib/records.ts` — `BossId`에 `void`, 연습 패턴 타입, 기록 상한 36, `VOID_DB_ENABLED` 가드
+  - `docs/DB_MIGRATION_PLAN.md`, `supabase/migrations/20261211090000_allow_void_boss_id.sql` (신규) — DB 제약 확장 계획서·실행 SQL(**승인 대기**)
+- **수정 이유**: 로드맵 목표 2(Void 보스 모든 모드 완성) 1차 작업. 크로노(시간)·기어 나이트(기계)와 겹치지 않는 "전투 공간의 규칙을 바꾸는" 보스
+- **설계 확정(GPT 협의)**: 중력은 입력 이동에 더하는 별도 변위로만 작용(속도 누적 없음) → 어떤 상황에서도 입력으로 이탈 가능. 압축은 수축 3.2초·유예 0.9초·확장 1.2초, 판정은 플레이어 중심점. 무한은 13사이클 이후 수치 상한 + 조합 회전. 폭주는 5구간으로 나눠 예고가 겹치지 않게 구성
+- **테스트 결과**:
+  - 로컬 `npm run typecheck`·`npx eslint src`(오류 0, 기존 `BossBattle.tsx` 경고 1건 유지)·`vite build` 통과
+  - 헤드리스 엔진 테스트 93건 통과(중력 상한·통로 유지·궤도 발사·압축 유예·무한 표·폭주 시간표·2000프레임 안정성)
+  - 라이브 `https://surerjw.github.io/BBS/` Beta 4.0.0: 보통 1판(1→2단계 전환·중력 작동·로컬 기록 생성), 무한 1판(CYCLE 1 배너·HUD·최고 기록 저장), 연습(공간 압축) 렌더 확인, DB `void` 행 0건(가드)
+  - 미검증: 4단계·불가능 폭주 실플레이, 2사이클 이상 무한, 모바일 실기기, 실기기 사운드
+- **배포 여부**: 완료 — GitHub Actions Typecheck → Build → Pages Deploy success, 라이브 버전 `Beta 4.0.0`
+- **DB**: 스키마·데이터 변경 없음. `clock_tower_records` 134건 유지. Void 기록은 승인 전까지 로컬 저장만(`VOID_DB_ENABLED=false`), 계획서 승인 후 마이그레이션·전환
+
