@@ -193,22 +193,31 @@ declare
   backup_md5 text;
   void_rows int;
   def text;
+  validated boolean;
+  allowed text[];
 begin
   -- ① 테이블 존재
   if to_regclass('public.clock_tower_records') is null then
     raise exception '중단: clock_tower_records 테이블이 없습니다.';
   end if;
 
-  -- ② 기존 제약 존재 + 정의 확인(chrono·gearknight만 허용)
-  select pg_get_constraintdef(oid) into def
+  -- ② 기존 제약 존재 + 정의 확인
+  --    문자열 포함 여부가 아니라 **허용 값 집합이 정확히 {chrono, gearknight}인지**와
+  --    검증 완료 상태(convalidated)를 함께 본다.
+  select pg_get_constraintdef(oid), convalidated into def, validated
   from pg_constraint
   where conrelid = 'public.clock_tower_records'::regclass
     and conname = 'clock_tower_records_boss_id_check';
   if def is null then
     raise exception '중단: clock_tower_records_boss_id_check 제약이 없습니다.';
   end if;
-  if def not like '%chrono%' or def not like '%gearknight%' or def like '%void%' then
-    raise exception '중단: 제약 정의가 예상과 다릅니다 → %', def;
+  if not validated then
+    raise exception '중단: 기존 제약이 NOT VALID 상태입니다 → %', def;
+  end if;
+  select array_agg(m[1] order by m[1]) into allowed
+  from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
+  if allowed is distinct from array['chrono', 'gearknight']::text[] then
+    raise exception '중단: 허용 값 집합이 예상과 다릅니다(%)', allowed;
   end if;
 
   -- ③ Void 행이 이미 없어야 한다
@@ -253,6 +262,7 @@ alter table public.clock_tower_records
 do $$
 declare
   def text;
+  allowed text[];
   rows_before int;
   rows_after int;
 begin
@@ -260,8 +270,13 @@ begin
   from pg_constraint
   where conrelid = 'public.clock_tower_records'::regclass
     and conname = 'clock_tower_records_boss_id_check';
-  if def is null or def not like '%void%' then
-    raise exception '실패: 새 제약에 void가 없습니다 → %', coalesce(def, 'null');
+  if def is null then
+    raise exception '실패: 새 제약이 없습니다.';
+  end if;
+  select array_agg(m[1] order by m[1]) into allowed
+  from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
+  if allowed is distinct from array['chrono', 'gearknight', 'void']::text[] then
+    raise exception '실패: 새 제약의 허용 값 집합이 다릅니다(%)', allowed;
   end if;
   select rows_before into rows_before from _void_migration_ctx;
   select count(*) into rows_after from public.clock_tower_records;

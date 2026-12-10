@@ -25,6 +25,9 @@ export async function saveRecord(record: {
   maze_seconds: number;
   hp_left: number;
 }): Promise<void> {
+  // 이중 안전장치: 호출부를 거르지 않고 여기서도 막는다.
+  // 승인 전 Void 기록은 DB로 보내지 않는다(boss_id CHECK 미확장, B-09).
+  if (record.boss_id === 'void' && !VOID_DB_ENABLED) return;
   if (!supabase) throw new Error('Supabase environment variables are not configured.');
   const { error } = await supabase.from('clock_tower_records').insert(record);
   if (error) throw error;
