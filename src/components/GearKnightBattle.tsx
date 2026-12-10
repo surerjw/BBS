@@ -17,12 +17,13 @@ import {
   drawGearStructures,
   type GearAttackKind,
   type PracticeTier,
-  type SlashAttack,
 } from '../game/gearKnight';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
 import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
 import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
+import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { saveRecord } from '../lib/records';
+import { useTouchControls } from '../lib/useTouchControls';
 import TouchJoystick from './TouchJoystick';
 
 type Turn = 'boss' | 'player';
@@ -98,6 +99,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const [message, setMessage] = useState('기계 탑의 수호자 기어 나이트가 나타났다!');
   const savedRef = useRef(false);
   const startedAtRef = useRef(Date.now());
+  const showTouchControls = useTouchControls();
 
   const stateRef = useRef<{
     player: PlayerState;
@@ -113,6 +115,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     bossHits: number;
     hurtFlash: number;
     overlay: string;
+    counterTimer: number;
+    counterFlash: number;
     gk: ReturnType<typeof createGearKnightState>;
     throwCooldown: number;
     throwWavesRemaining: number;
@@ -138,6 +142,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     bossHits: 0,
     hurtFlash: 0,
     overlay: 'intro',
+    counterTimer: 0,
+    counterFlash: 0,
     gk: createGearKnightState(),
     throwCooldown: 0,
     throwWavesRemaining: 0,
@@ -160,9 +166,11 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.turn = 'player';
     s.overlay = 'playerTurn';
     s.gk = createGearKnightState();
+    s.counterTimer = COUNTER_WINDOW;
+    s.counterFlash = 0;
     setTurn('player');
     setOverlay('playerTurn');
-    setMessage('공격 기회! 스페이스바 또는 클릭으로 기어 나이트를 공격하세요.');
+    setMessage('공격 기회! 스페이스바 또는 클릭으로 공격하세요.');
   }, []);
   const beginPlayerTurnRef = useRef(beginPlayerTurn);
   beginPlayerTurnRef.current = beginPlayerTurn;
@@ -201,12 +209,18 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const startBossTurnRef = useRef<(sequence: GearAttackKind[]) => void>(() => {});
   startBossTurnRef.current = startBossTurn;
 
-  const dealDamageToBoss = useCallback(() => {
+  const dealDamageToBoss = useCallback((perfect: boolean) => {
     const s = stateRef.current;
     s.bossHits += 1;
     s.boss.hp = Math.max(0, BOSS_MAX_HP - s.bossHits * 4);
-    s.hurtFlash = 24;
-    spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    s.hurtFlash = perfect ? 34 : 24;
+    if (perfect) {
+      s.counterFlash = 16;
+      spawnBurst(s.boss.x, s.boss.y - 12, '#a5f3fc', 46, s.particles);
+      s.floats.push({ x: s.boss.x, y: s.boss.y - 88, text: '완벽한 반격!', life: 60, color: '#a5f3fc' });
+    } else {
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    }
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
     setBossHits(s.bossHits);
     if (s.bossHits >= BOSS_HITS_TO_WIN) {
@@ -229,7 +243,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       s.throwWavesRemaining = 0;
       setOverlay('transition');
       setTurn('boss');
-      setMessage(`유효타! 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
+      setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
       window.setTimeout(() => {
         if (stateRef.current.overlay !== 'transition') return;
         startBossTurnRef.current(pickGearSequence(nextStage, difficulty));
@@ -264,7 +278,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
-    dealDamageToBoss();
+    dealDamageToBoss(isPerfectTiming(s.counterTimer));
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
     // 반격 직후에는 다음 패턴이 시작될 때까지 transition 상태를 유지한다.
     s.overlay = 'transition';
@@ -272,6 +286,18 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     setOverlay('transition');
     setTurn('boss');
   }, [dealDamageToBoss]);
+
+  // 반격 제한 시간을 넘기면 공격 기회를 놓치고 보스가 다시 공격해 온다.
+  const missCounter = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
+    startBossTurn(pickGearSequence(stage, difficulty));
+    setMessage('반격 타이밍을 놓쳤다! 기어 나이트가 다시 움직인다.');
+  }, [difficulty, startBossTurn]);
+  const missCounterRef = useRef(missCounter);
+  missCounterRef.current = missCounter;
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -332,6 +358,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     stateRef.current.enhancedSlash = false;
     stateRef.current.enhancedSlashSecondWaveStarted = false;
     stateRef.current.hurtFlash = 0;
+    stateRef.current.counterTimer = 0;
+    stateRef.current.counterFlash = 0;
     stateRef.current.tick = 0;
     setGameKey((k) => k + 1);
   };
@@ -389,7 +417,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
           s.enhancedSlashSecondWaveStarted = true;
         }
 
-        stepGearKnight(s.gk, difficulty, s.tick, s.player.x, s.player.y);
+        stepGearKnight(s.gk, difficulty);
         const dmg = gearKnightHitTest(s.gk, s.player.x, s.player.y, 7);
         if (dmg > 0) damagePlayerRef.current(dmg);
 
@@ -410,6 +438,10 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       }
 
       if (inPlay) {
+        if (s.overlay === 'playerTurn') {
+          s.counterTimer -= 1;
+          if (s.counterTimer <= 0) missCounterRef.current();
+        }
         const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
         let dx = s.joystick.x;
         let dy = s.joystick.y;
@@ -432,6 +464,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
         if (s.hurtFlash > 0) s.hurtFlash -= 1;
       }
 
+      if (s.counterFlash > 0) s.counterFlash -= 1;
       stepParticles(s.particles);
       s.particles = s.particles.filter((p) => p.life > 0);
       stepFloats(s.floats);
@@ -442,6 +475,24 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash);
       drawGearStructures(ctx, s.gk);
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
+      if (s.overlay === 'playerTurn' && s.turn === 'player') {
+        drawCounterTiming(ctx, {
+          timer: s.counterTimer,
+          tick: s.tick,
+          target: { x: s.boss.x, y: s.boss.y, radius: 64 },
+          accent: { line: 'rgba(148, 163, 184, 0.95)', perfect: '#67e8f9', label: '#a5f3fc' },
+        });
+      }
+      if (s.counterFlash > 0) {
+        const alpha = Math.min(1, s.counterFlash / 16);
+        const flash = ctx.createRadialGradient(s.boss.x, s.boss.y, 10, s.boss.x, s.boss.y, 140);
+        flash.addColorStop(0, `rgba(165, 243, 252, ${0.5 * alpha})`);
+        flash.addColorStop(1, 'rgba(165, 243, 252, 0)');
+        ctx.save();
+        ctx.fillStyle = flash;
+        ctx.fillRect(s.boss.x - 140, s.boss.y - 140, 280, 280);
+        ctx.restore();
+      }
       drawParticles(ctx, s.particles);
       drawFloats(ctx, s.floats);
 
@@ -483,7 +534,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
           width={ARENA.w}
           height={ARENA.h}
           className="rounded-lg shadow-[0_0_40px_rgba(148,163,184,0.2)] max-w-full"
-          onClick={() => {
+          onPointerDown={(event) => {
+            event.preventDefault();
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
@@ -503,17 +555,25 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
         </div>
       </div>
 
-      <div className="w-full max-w-[520px] flex justify-start px-2">
-        <TouchJoystick onMove={(x, y) => { stateRef.current.joystick = { x, y }; }} />
-      </div>
+      {showTouchControls && (
+        <div className="w-full max-w-[520px] flex justify-start px-2">
+          <TouchJoystick onMove={(x, y) => { stateRef.current.joystick = { x, y }; }} />
+        </div>
+      )}
 
-      <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-4 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
-        <p className="text-sm text-amber-100/90">{message}</p>
+      <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
+        <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {turn === 'boss' && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-cyan-300">회피 중... {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
         )}
         {overlay === 'playerTurn' && (
-          <span className="text-xs shrink-0 text-rose-300">Space / 클릭 = 공격</span>
+          <button
+            type="button"
+            onPointerDown={(event) => { event.preventDefault(); attackBoss(); }}
+            className="shrink-0 rounded-full bg-slate-200 px-4 py-1.5 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(148,163,184,0.35)] transition-transform hover:bg-white active:scale-95"
+          >
+            공격!
+          </button>
         )}
       </div>
 
@@ -523,7 +583,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
             <p className="text-3xl font-bold text-slate-200">기계 탑의 수호자</p>
             <h2 className="text-5xl font-black text-slate-300 tracking-widest">기어 나이트</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              {isPractice ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : '방향키로 하트를 움직여 기어 공격을 피하세요. 기어의 회전과 연쇄를 읽으면 안전한 통로가 보입니다. 4번 반격에 성공하면 승리!'}
+              {isPractice ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : '방향키로 하트를 움직여 기어 공격을 피하세요. 반격 기회에 금빛 구간을 노려 기어 나이트를 4번 맞히면 승리!'}
             </p>
             <button
               onClick={() => {

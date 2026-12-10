@@ -243,9 +243,6 @@ export function spawnThrowWave(
 export function stepGearKnight(
   state: GearKnightState,
   difficulty: Difficulty,
-  tick: number,
-  playerX: number,
-  playerY: number,
 ): void {
   // thrown gears fly out, then boomerang back toward the boss
   for (const g of state.thrown) {

@@ -10,7 +10,6 @@ import {
   type Bullet,
   type AttackKind,
   type Difficulty,
-  difficultySpeed,
 } from '../game/types';
 import {
   spawnAttack,
@@ -31,7 +30,9 @@ import {
   drawParticles,
   drawFloats,
 } from '../game/render';
+import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { saveRecord } from '../lib/records';
+import { useTouchControls } from '../lib/useTouchControls';
 import TouchJoystick from './TouchJoystick';
 
 type Turn = 'boss' | 'player';
@@ -67,6 +68,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   const [message, setMessage] = useState('시계탑의 관리자 크로노가 나타났다!');
   const savedRef = useRef(false);
   const startedAtRef = useRef(Date.now());
+  const showTouchControls = useTouchControls();
 
   // refs for the animation loop
   const stateRef = useRef<{
@@ -84,6 +86,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     bossHits: number;
     hurtFlash: number;
     overlay: string;
+    counterTimer: number;
+    counterFlash: number;
     lastAttackTick: number;
     rampageActive: boolean;
     rampageStarted: boolean;
@@ -119,6 +123,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     bossHits: 0,
     hurtFlash: 0,
     overlay: 'intro',
+    counterTimer: 0,
+    counterFlash: 0,
     lastAttackTick: 0,
     rampageActive: false,
     rampageStarted: false,
@@ -149,9 +155,11 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     s.turn = 'player';
     s.bullets = [];
     s.boss.blades = [];
+    s.counterTimer = COUNTER_WINDOW;
+    s.counterFlash = 0;
     setTurn('player');
     setOverlay('playerTurn');
-    setMessage('공격 기회! 스페이스바 또는 클릭으로 크로노를 공격하세요.');
+    setMessage('공격 기회! 스페이스바 또는 클릭으로 공격하세요.');
   }, []);
 
   const startRampage = useCallback(() => {
@@ -215,12 +223,18 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   const startBossTurnRef = useRef(startBossTurn);
   startBossTurnRef.current = startBossTurn;
 
-  const dealDamageToBoss = useCallback(() => {
+  const dealDamageToBoss = useCallback((perfect: boolean) => {
     const s = stateRef.current;
     s.bossHits += 1;
     s.boss.hp = Math.max(0, BOSS_MAX_HP - s.bossHits * 4);
-    s.hurtFlash = 24;
-    spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    s.hurtFlash = perfect ? 34 : 24;
+    if (perfect) {
+      s.counterFlash = 16;
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fde68a', 46, s.particles);
+      s.floats.push({ x: s.boss.x, y: s.boss.y - 88, text: '완벽한 반격!', life: 60, color: '#fde68a' });
+    } else {
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    }
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
     setBossHits(s.bossHits);
     if (s.bossHits >= BOSS_HITS_TO_WIN) {
@@ -233,7 +247,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
       }
     } else {
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
-      setMessage(`유효타! 크로노에게 피해를 입혔다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
+      setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 크로노에게 피해를 입혔다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
       // brief pause then begin the next of four attack stages
       window.setTimeout(() => startBossTurn(pickAttack(s.boss.attackKind, nextStage, difficulty === 'infinite' ? 'hard' : difficulty)), 900);
     }
@@ -262,12 +276,25 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
-    dealDamageToBoss();
+    dealDamageToBoss(isPerfectTiming(s.counterTimer));
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
     s.boss.attackTimer = ATTACK_DURATION;
     setOverlay('bossTurn');
     setTurn('boss');
   }, [dealDamageToBoss]);
+
+  // 반격 제한 시간을 넘기면 공격 기회를 놓치고 보스가 다시 공격해 온다.
+  const missCounter = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    s.overlay = 'bossTurn';
+    s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
+    startBossTurn(pickAttack(s.boss.attackKind, stage, difficulty === 'infinite' ? 'hard' : difficulty));
+    setMessage('반격 타이밍을 놓쳤다! 크로노가 다시 공격해 온다.');
+  }, [difficulty, pickAttack, startBossTurn]);
+  const missCounterRef = useRef(missCounter);
+  missCounterRef.current = missCounter;
 
   const damagePlayerRef = useRef(damagePlayer);
   damagePlayerRef.current = damagePlayer;
@@ -328,6 +355,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     stateRef.current.attackDuration = ATTACK_DURATION;
     stateRef.current.infiniteLoop = 0;
     stateRef.current.timeReverseTimer = 0;
+    stateRef.current.counterTimer = 0;
+    stateRef.current.counterFlash = 0;
     setSurvivalSeconds(0);
     stateRef.current.tick = 0;
     setGameKey((k) => k + 1);
@@ -445,6 +474,10 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
       }
 
       if (inPlay && s.timeReverseTimer <= 0) {
+        if (s.overlay === 'playerTurn') {
+          s.counterTimer -= 1;
+          if (s.counterTimer <= 0) missCounterRef.current();
+        }
         // player movement (slower while boss attacks, focus move on arrows)
         const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
         let dx = s.joystick.x;
@@ -468,6 +501,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
         if (s.hurtFlash > 0) s.hurtFlash -= 1;
       }
 
+      if (s.counterFlash > 0) s.counterFlash -= 1;
       stepParticles(s.particles);
       s.particles = s.particles.filter((p) => p.life > 0);
       stepFloats(s.floats);
@@ -479,6 +513,24 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
       drawBlades(ctx, s.boss.blades);
       drawBullets(ctx, s.bullets);
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
+      if (s.overlay === 'playerTurn' && s.turn === 'player') {
+        drawCounterTiming(ctx, {
+          timer: s.counterTimer,
+          tick: s.tick,
+          target: { x: s.boss.x, y: s.boss.y - 12, radius: 52 },
+          accent: { line: 'rgba(251, 191, 36, 0.9)', perfect: '#fef08a', label: '#fde68a' },
+        });
+      }
+      if (s.counterFlash > 0) {
+        const alpha = Math.min(1, s.counterFlash / 16);
+        const flash = ctx.createRadialGradient(s.boss.x, s.boss.y, 10, s.boss.x, s.boss.y, 130);
+        flash.addColorStop(0, `rgba(254, 240, 138, ${0.55 * alpha})`);
+        flash.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.save();
+        ctx.fillStyle = flash;
+        ctx.fillRect(s.boss.x - 130, s.boss.y - 130, 260, 260);
+        ctx.restore();
+      }
       drawParticles(ctx, s.particles);
       drawFloats(ctx, s.floats);
       if (s.timeReverseTimer > 0) {
@@ -539,7 +591,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
           width={ARENA.w}
           height={ARENA.h}
           className="rounded-lg shadow-[0_0_40px_rgba(251,191,36,0.15)] max-w-full"
-          onClick={() => {
+          onPointerDown={(event) => {
+            event.preventDefault();
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
@@ -561,18 +614,26 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
         </div>
       </div>
 
-      <div className="w-full max-w-[520px] flex justify-start px-2">
-        <TouchJoystick onMove={(x, y) => { stateRef.current.joystick = { x, y }; }} />
-      </div>
+      {showTouchControls && (
+        <div className="w-full max-w-[520px] flex justify-start px-2">
+          <TouchJoystick onMove={(x, y) => { stateRef.current.joystick = { x, y }; }} />
+        </div>
+      )}
 
-      <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-4 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
-        <p className="text-sm text-amber-100/90">{message}</p>
+      <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
+        <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {difficulty === 'infinite' && overlay !== 'intro' && <span className="text-xs shrink-0 text-cyan-300">생존 {survivalSeconds}s</span>}
         {turn === 'boss' && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-cyan-300">{stateRef.current.timeReverseTimer > 0 ? '시간 역행 중...' : `회피 중... ${Math.ceil(stateRef.current.boss.attackTimer / 60)}s`}</span>
         )}
         {overlay === 'playerTurn' && (
-          <span className="text-xs shrink-0 text-rose-300">Space / 클릭 = 공격</span>
+          <button
+            type="button"
+            onPointerDown={(event) => { event.preventDefault(); attackBoss(); }}
+            className="shrink-0 rounded-full bg-amber-400 px-4 py-1.5 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.35)] transition-transform hover:bg-amber-300 active:scale-95"
+          >
+            공격!
+          </button>
         )}
       </div>
 
@@ -583,7 +644,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
             <p className="text-3xl font-bold text-amber-200">시계탑의 마지막 관리자</p>
             <h2 className="text-5xl font-black text-amber-400 tracking-widest">크로노</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              {isPractice ? `연습모드 · ${practicePattern === 'hands' ? '시곗바늘' : practicePattern === 'radial' ? '방사형 탄막' : practicePattern === 'hourglass' ? '모래시계' : '검격 레이저'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : difficulty === 'infinite' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계는 공격 후 반격하고, 4단계는 시간 역행으로 반복됩니다. 생존 시간을 기록하세요.' : '방향키로 하트를 움직여 탄막을 피하세요. 공격 후에는 반격 기회가 주어집니다. 크로노를 4번 때리면 승리!'}
+              {isPractice ? `연습모드 · ${practicePattern === 'hands' ? '시곗바늘' : practicePattern === 'radial' ? '방사형 탄막' : practicePattern === 'hourglass' ? '모래시계' : '검격 레이저'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : difficulty === 'infinite' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계는 공격 후 반격하고, 4단계는 시간 역행으로 반복됩니다. 생존 시간을 기록하세요.' : '방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!'}
             </p>
             <button
               onClick={() => {

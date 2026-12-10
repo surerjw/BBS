@@ -200,10 +200,8 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
               <h1 className="text-4xl font-black tracking-wide">
                 {boss.title} <span className="text-amber-400">{boss.name}</span>
               </h1>
-              <p className="text-sm text-amber-100/60 leading-relaxed">
-                {boss.description}
-                <br />
-                탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요.
+              <p className="text-sm text-amber-100/60 leading-relaxed break-keep">
+                {boss.description} 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요.
               </p>
             </div>
 
