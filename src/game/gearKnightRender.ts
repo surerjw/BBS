@@ -89,7 +89,6 @@ export function drawGearKnightBoss(
 
   // ---- 등 뒤 대형 기어 ----
   drawGear(ctx, x - 68, y - 4 + bob * 0.4, 31, 12, tick * 0.008, 'rgba(32, 43, 58, 0.85)', 'rgba(148, 163, 184, 0.5)', true);
-  drawGear(ctx, x + 70, y + 4 + bob * 0.4, 26, 10, -tick * 0.011, 'rgba(32, 43, 58, 0.8)', 'rgba(148, 163, 184, 0.45)', true);
   drawGear(ctx, x - 28, y - 74 + bob * 0.3, 13, 8, tick * 0.02, 'rgba(38, 50, 66, 0.85)', 'rgba(214, 168, 63, 0.55)', false);
 
   // ---- 등 뒤 기계 날개(프레임) ----
@@ -135,8 +134,8 @@ export function drawGearKnightBoss(
 
   // ---- 기어 검 (오른쪽 어깨 위로) ----
   ctx.save();
-  ctx.translate(x + 62, y + 2);
-  ctx.rotate(0.34 + Math.sin(tick * 0.02) * 0.05 + rageMix * 0.08);
+  ctx.translate(x + 62, y + 4);
+  ctx.rotate(0.22 + Math.sin(tick * 0.02) * 0.05 + rageMix * 0.08);
   // 날: 거대 기어 원판
   const bladeGrad = ctx.createRadialGradient(-8, -56, 6, 0, -46, 40);
   bladeGrad.addColorStop(0, steelLight);
@@ -355,8 +354,18 @@ export function drawGearKnightBoss(
   ctx.strokeStyle = steelLight;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(x - 52, y + 44, 8, 0, TAU);
+  ctx.moveTo(x - 58, y + 36);
+  ctx.lineTo(x - 46, y + 36);
+  ctx.lineTo(x - 47, y + 50);
+  ctx.lineTo(x - 57, y + 50);
+  ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(x - 57, y + 38);
+  ctx.lineTo(x - 47, y + 38);
   ctx.stroke();
   // 오른팔(검을 든 팔)
   ctx.fillStyle = steel;

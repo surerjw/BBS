@@ -545,6 +545,18 @@ export function drawBoss(
   ctx.fill();
   ctx.stroke();
 
+  // 허리 띠
+  ctx.strokeStyle = alpha(gold, 0.85);
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x - 22, y + 34);
+  ctx.quadraticCurveTo(x, y + 41, x + 22, y + 34);
+  ctx.stroke();
+  ctx.fillStyle = goldLight;
+  ctx.beginPath();
+  ctx.arc(x, y + 38, 3, 0, TAU);
+  ctx.fill();
+
   // 가슴 시계 문양
   ctx.save();
   ctx.translate(x, y + 18);
@@ -587,6 +599,27 @@ export function drawBoss(
   ctx.fill();
   ctx.shadowBlur = 0;
   ctx.restore();
+
+  // ---- 어깨 망토 날개 ----
+  for (const side of [-1, 1] as const) {
+    ctx.fillStyle = '#0d2b2e';
+    ctx.strokeStyle = alpha(gold, 0.7);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x + side * 30, y - 10);
+    ctx.lineTo(x + side * 66, y + 2);
+    ctx.lineTo(x + side * 54, y + 20);
+    ctx.lineTo(x + side * 32, y + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = goldLight;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x + side * 62, y + 3);
+    ctx.lineTo(x + side * 52, y + 18);
+    ctx.stroke();
+  }
 
   // ---- 어깨 장갑 (작은 시계 다이얼) ----
   for (const side of [-1, 1] as const) {
