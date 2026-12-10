@@ -3,7 +3,6 @@ import {
   ARENA,
   hpToStage,
   type PlayerState,
-  type GearOrbit,
   type Particle,
   type FloatText,
   type Difficulty,
@@ -16,6 +15,7 @@ import {
   gearKnightHitTest,
   drawGearStructures,
   type GearAttackKind,
+  type GearMods,
   type PracticeTier,
 } from '../game/gearKnight';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
@@ -27,11 +27,16 @@ import { useTouchControls } from '../lib/useTouchControls';
 import TouchJoystick from './TouchJoystick';
 
 type Turn = 'boss' | 'player';
+type Mode = 'normal' | 'impossible' | 'endless';
 
 const PLAYER_MAX_HP = 5;
 const BOSS_MAX_HP = 16;
 const BOSS_HITS_TO_WIN = 4;
 const ATTACK_DURATION = 450;
+const IMPOSSIBLE_ATTACK_DURATION = 540;
+const RAMPAGE_WARNING_DURATION = 120; // 2초 예열
+const RAMPAGE_DURATION = 22 * 60; // 22초 폭주
+const TRANSITION_MS = 900;
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -50,51 +55,160 @@ const KIND_MSG: Record<GearAttackKind, string> = {
   chain: '기어가 하나하나 맞물린다… 다음 공격을 예측하라!',
 };
 
+type RampagePhase = {
+  duration: number;
+  patterns: GearAttackKind[];
+  enhancedSlash?: boolean;
+  mods?: GearMods;
+  message: string;
+};
+
+/**
+ * 최종 폭주 22초 시간표.
+ * 0~3.5초 투척·톱니 → 3.5~10초 회전기어 → 10~15.5초 연속 검격 →
+ * 15.5~19.5초 투척·톱니 → 19.5~22초 마지막 검격.
+ * 회전기어 구간에는 검격을 넣지 않아 안전 통로와 예고선이 겹치지 않는다.
+ */
+const RAMPAGE_PHASES: RampagePhase[] = [
+  {
+    duration: 210,
+    patterns: ['throw', 'chain'],
+    mods: { forceThrows: 2 },
+    message: '폭주! 톱니가 사방에서 튀어나온다!',
+  },
+  {
+    duration: 390,
+    patterns: ['rotor', 'throw'],
+    mods: { forceThrows: 2 },
+    message: '거대 기어가 경기장을 갈아버린다! 안전 통로를 사수하라!',
+  },
+  {
+    duration: 330,
+    patterns: ['slash', 'chain'],
+    enhancedSlash: true,
+    message: '연속 검격이 몰아친다! 경고선을 읽어라!',
+  },
+  {
+    duration: 240,
+    patterns: ['throw', 'chain'],
+    mods: { forceThrows: 3 },
+    message: '기어가 다시 쏟아진다!',
+  },
+  {
+    duration: 150,
+    patterns: ['slash'],
+    message: '마지막 검격이다! 전부 피해라!',
+  },
+];
+const RAMPAGE_STARTS: number[] = RAMPAGE_PHASES.map((_, index) =>
+  RAMPAGE_PHASES.slice(0, index).reduce((sum, phase) => sum + phase.duration, 0),
+);
+
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+/** 회전기어와 검격은 동시에 쓰지 않는다. 안전 통로와 예고선이 겹치면 피할 수 없다. */
+function withRotorFairness(sequence: GearAttackKind[]): GearAttackKind[] {
+  return sequence.includes('rotor') ? sequence.filter((kind) => kind !== 'slash') : sequence;
+}
+
 /** 단계가 오를수록 더 많은 패턴을 무작위로 조합한다. */
 function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind[] {
-  const shuffle = <T,>(items: T[]): T[] => {
-    const result = [...items];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
-  };
+  const three: GearAttackKind[] = ['throw', 'slash', 'chain'];
 
   if (stage === 1) return ['throw'];
+
+  if (difficulty === 'impossible') {
+    // 불가능: 패턴 수를 늘리되 이미 익힌 네 패턴만 조합한다.
+    if (stage === 2) return withRotorFairness(shuffle(three).slice(0, 2));
+    if (stage === 3) return withRotorFairness(shuffle(three));
+    // 4단계는 회전기어 + 던지기. 검격은 회전기어와 겹치지 않는다.
+    return ['rotor', 'throw'];
+  }
 
   // 어려움 1~3단계에서는 회전기어를 조합에서 완전히 제외한다.
   if (difficulty === 'hard' && stage <= 3) {
-    if (stage === 1) return ['throw'];
-    if (stage === 2) return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2);
-    return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]);
+    if (stage === 2) return shuffle(three).slice(0, 2);
+    return shuffle(three);
   }
 
-  // 다른 난이도의 1단계는 기어 던지기로 시작한다.
-  if (stage === 1) return ['throw'];
-
   // 2단계는 회전기어 없이 두 패턴을 조합한다.
-  if (stage === 2) return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2);
+  if (stage === 2) return shuffle(three).slice(0, 2);
 
   // 어려움 4단계는 회전기어 + 나머지 패턴 중 하나만 조합한다.
   if (stage === 4 && difficulty === 'hard') {
-    return shuffle([
-      ...shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 1),
-      'rotor',
-    ]);
+    return shuffle([...shuffle(three).slice(0, 1), 'rotor']);
   }
 
   // 보통/쉬움의 후반 단계는 기존 세 패턴 무작위 조합을 유지한다.
   return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
 }
 
-export default function GearKnightBattle({ onExit, difficulty = 'normal', practicePattern, practiceTier = 'basic' }: { onExit: () => void; difficulty?: Difficulty; practicePattern?: GearAttackKind; practiceTier?: PracticeTier }) {
+/** 무한모드: 사이클이 오를수록 조합이 강해진다. */
+function pickEndlessSequence(stage: number, cycle: number): GearAttackKind[] {
+  const three: GearAttackKind[] = ['throw', 'slash', 'chain'];
+  let sequence: GearAttackKind[];
+  if (stage === 1) {
+    sequence = cycle <= 2 ? ['throw'] : ['throw', 'chain'];
+  } else if (stage === 2) {
+    sequence = shuffle(three).slice(0, 2);
+  } else if (stage === 3) {
+    sequence = [...three];
+  } else {
+    sequence = ['rotor', 'throw'];
+  }
+  return withRotorFairness(sequence);
+}
+
+/** 무한모드 사이클별 추가 압박. 상한을 두어 반응 불가능한 속도가 되지 않게 한다. */
+function endlessMods(cycle: number): GearMods {
+  const step = Math.min(Math.max(0, cycle - 1), 12);
+  return {
+    extraThrows: Math.min(3, Math.floor(step / 3)),
+    extraChainShots: Math.min(2, Math.floor(step / 4)),
+    extraChain: step >= 2 ? 1 : 0,
+    speedScale: 1 + Math.min(step, 8) * 0.025,
+    rotorSpinScale: 1 + Math.min(step, 8) * 0.02,
+  };
+}
+
+function endlessThrowInterval(cycle: number): number {
+  return 100 - Math.min(Math.max(0, cycle - 1) * 5, 30);
+}
+
+function attackDurationFor(mode: Mode, cycle: number): number {
+  if (mode === 'endless') return ATTACK_DURATION + Math.min(Math.max(0, cycle - 1), 6) * 30;
+  if (mode === 'impossible') return IMPOSSIBLE_ATTACK_DURATION;
+  return ATTACK_DURATION;
+}
+
+export default function GearKnightBattle({ onExit, difficulty = 'normal', practicePattern, practiceTier = 'basic' }: { onExit: () => void; difficulty?: Difficulty | 'infinite'; practicePattern?: GearAttackKind; practiceTier?: PracticeTier }) {
   const isPractice = practicePattern !== undefined;
+  const mode: Mode = isPractice
+    ? 'normal'
+    : difficulty === 'infinite'
+      ? 'endless'
+      : difficulty === 'impossible'
+        ? 'impossible'
+        : 'normal';
+  // 무한모드도 불가능과 같은 기본 수치(넓은 안전 통로, 느린 회전)에서 시작해 사이클마다 압박을 올린다.
+  const gearDifficulty: Difficulty = mode === 'normal' ? (difficulty as Difficulty) : 'impossible';
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
   const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'transition' | 'victory' | 'defeat'>('intro');
   const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
   const [bossHits, setBossHits] = useState(0);
+  const [stageNo, setStageNo] = useState(1);
+  const [cycle, setCycle] = useState(1);
+  const [rampageOn, setRampageOn] = useState(false);
+  const [survivalSeconds, setSurvivalSeconds] = useState(0);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('기계 탑의 수호자 기어 나이트가 나타났다!');
   const savedRef = useRef(false);
@@ -104,7 +218,6 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const stateRef = useRef<{
     player: PlayerState;
     boss: { x: number; y: number; hp: number; attackTimer: number | undefined; patternTick: number };
-    gears: GearOrbit[];
     particles: Particle[];
     floats: FloatText[];
     keys: Set<string>;
@@ -118,20 +231,26 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     counterTimer: number;
     counterFlash: number;
     gk: ReturnType<typeof createGearKnightState>;
-    throwCooldown: number;
-    throwWavesRemaining: number;
     currentKind: GearAttackKind;
     attackSequence: GearAttackKind[];
-    attackIndex: number;
     segmentTick: number;
+    attackDuration: number;
+    throwInterval: number;
+    restartInterval: number;
+    mods: GearMods;
+    stageNo: number;
+    cycle: number;
     enhancedThrow: boolean;
     enhancedSlash: boolean;
     enhancedSlashSecondWaveStarted: boolean;
     enhancedSlashSecondOrientation: 'h' | 'v';
+    rampageActive: boolean;
+    rampageStarted: boolean;
+    rampagePhase: number;
+    rampageTick: number;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: { x: ARENA.w / 2, y: 110, hp: BOSS_MAX_HP, attackTimer: undefined as number | undefined, patternTick: 0 },
-    gears: [],
     particles: [],
     floats: [],
     keys: new Set<string>(),
@@ -145,16 +264,23 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     counterTimer: 0,
     counterFlash: 0,
     gk: createGearKnightState(),
-    throwCooldown: 0,
-    throwWavesRemaining: 0,
     currentKind: 'throw',
     attackSequence: ['throw'],
-    attackIndex: 0,
     segmentTick: 0,
+    attackDuration: ATTACK_DURATION,
+    throwInterval: 100,
+    restartInterval: 150,
+    mods: {},
+    stageNo: 1,
+    cycle: 1,
     enhancedThrow: false,
     enhancedSlash: false,
     enhancedSlashSecondWaveStarted: false,
     enhancedSlashSecondOrientation: 'h',
+    rampageActive: false,
+    rampageStarted: false,
+    rampagePhase: -1,
+    rampageTick: 0,
   });
 
   useEffect(() => {
@@ -168,46 +294,125 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.gk = createGearKnightState();
     s.counterTimer = COUNTER_WINDOW;
     s.counterFlash = 0;
+    s.rampageActive = false;
     setTurn('player');
     setOverlay('playerTurn');
+    setRampageOn(false);
     setMessage('공격 기회! 스페이스바 또는 클릭으로 공격하세요.');
   }, []);
   const beginPlayerTurnRef = useRef(beginPlayerTurn);
   beginPlayerTurnRef.current = beginPlayerTurn;
 
-  const startBossTurn = useCallback((sequence: GearAttackKind[]) => {
+  const startBossTurn = useCallback((sequence: GearAttackKind[], stageOverride?: number, cycleOverride?: number) => {
     const s = stateRef.current;
+    const stage = stageOverride ?? hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    const currentCycle = cycleOverride ?? s.cycle;
     s.turn = 'boss';
     s.overlay = 'bossTurn';
     s.gk = createGearKnightState();
     s.attackSequence = sequence;
-    s.attackIndex = 0;
     s.segmentTick = 0;
     s.currentKind = sequence[0] ?? 'throw';
-    s.throwCooldown = 0;
-    s.throwWavesRemaining = 0;
+    s.stageNo = stage;
+    s.cycle = currentCycle;
+    s.mods = mode === 'endless' ? endlessMods(currentCycle) : {};
+    s.throwInterval = mode === 'endless' ? endlessThrowInterval(currentCycle) : mode === 'impossible' ? 90 : 100;
+    s.restartInterval = 150;
     s.enhancedThrow = isPractice && practicePattern === 'throw' && practiceTier === 'enhanced';
-    s.enhancedSlash = isPractice && practicePattern === 'slash' && practiceTier === 'enhanced';
+    s.enhancedSlash = isPractice && practicePattern === 'slash' && practiceTier === 'enhanced'
+      || (mode === 'endless' && currentCycle >= 5 && sequence.includes('slash'));
     s.enhancedSlashSecondWaveStarted = false;
-    s.boss.attackTimer = ATTACK_DURATION;
+    s.attackDuration = isPractice ? ATTACK_DURATION : attackDurationFor(mode, currentCycle);
+    s.boss.attackTimer = s.attackDuration;
     s.boss.patternTick = 0;
-    const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    s.rampageActive = false;
     // 모든 선택 패턴을 공격 시작 프레임에 함께 가동한다.
     for (const kind of sequence) {
-      startGearAttack(s.gk, kind, difficulty, stage, s.player.x, kind === 'slash' && s.enhancedSlash);
+      startGearAttack(s.gk, kind, gearDifficulty, stage, s.player.x, kind === 'slash' && s.enhancedSlash, undefined, s.mods);
       if (kind === 'slash' && s.enhancedSlash) {
         s.enhancedSlashSecondOrientation = s.gk.slashes[0]?.orientation === 'h' ? 'v' : 'h';
       }
       if (kind === 'throw') {
-        spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, s.enhancedThrow, s.enhancedThrow ? -0.22 : 0);
+        spawnThrowWave(s.gk, gearDifficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, s.enhancedThrow, s.enhancedThrow ? -0.22 : 0, s.mods);
       }
     }
     setTurn('boss');
     setOverlay('bossTurn');
-    setMessage(sequence.length > 1 ? '기어 나이트가 복합 공격을 시작한다! 모든 패턴을 동시에 피하라!' : KIND_MSG[s.currentKind]);
-  }, [difficulty, isPractice, practicePattern, practiceTier]);
-  const startBossTurnRef = useRef<(sequence: GearAttackKind[]) => void>(() => {});
+    setStageNo(stage);
+    setCycle(currentCycle);
+    if (mode === 'impossible' && stage === 4) {
+      setMessage('마지막 고리다. 회전기어가 경기장을 가로지른다!');
+    } else if (sequence.length > 1) {
+      setMessage('기어 나이트가 복합 공격을 시작한다! 모든 패턴을 동시에 피하라!');
+    } else {
+      setMessage(KIND_MSG[s.currentKind]);
+    }
+  }, [gearDifficulty, isPractice, mode, practicePattern, practiceTier]);
+  const startBossTurnRef = useRef<(sequence: GearAttackKind[], stageOverride?: number, cycleOverride?: number) => void>(() => {});
   startBossTurnRef.current = startBossTurn;
+
+  // 전투 시작: 모드별 1단계 구성으로 연다.
+  const startBattle = useCallback(() => {
+    startedAtRef.current = Date.now();
+    setSurvivalSeconds(0);
+    const first = isPractice
+      ? [practicePattern ?? 'throw']
+      : mode === 'endless'
+        ? pickEndlessSequence(1, 1)
+        : pickGearSequence(1, gearDifficulty);
+    startBossTurnRef.current(first, 1, 1);
+  }, [gearDifficulty, isPractice, mode, practicePattern]);
+  const startBattleRef = useRef(startBattle);
+  startBattleRef.current = startBattle;
+
+  const startRampage = useCallback(() => {
+    const s = stateRef.current;
+    s.turn = 'boss';
+    s.overlay = 'bossTurn';
+    s.gk = createGearKnightState();
+    s.attackSequence = [];
+    s.segmentTick = 0;
+    s.rampageActive = true;
+    s.rampageStarted = true;
+    s.rampagePhase = -1;
+    s.rampageTick = 0;
+    s.boss.attackTimer = RAMPAGE_WARNING_DURATION + RAMPAGE_DURATION;
+    s.boss.patternTick = 0;
+    setTurn('boss');
+    setOverlay('bossTurn');
+    setRampageOn(true);
+    setMessage('기어의 심장이 한계를 넘었다… 폭주를 견뎌라!');
+  }, []);
+  const startRampageRef = useRef(startRampage);
+  startRampageRef.current = startRampage;
+
+  const advanceEndless = useCallback(() => {
+    const s = stateRef.current;
+    const nextStage = s.stageNo >= 4 ? 1 : s.stageNo + 1;
+    const nextCycle = s.stageNo >= 4 ? s.cycle + 1 : s.cycle;
+    s.overlay = 'transition';
+    s.turn = 'boss';
+    s.boss.attackTimer = undefined;
+    s.gk = createGearKnightState();
+    setOverlay('transition');
+    setTurn('boss');
+    if (nextStage === 1) {
+      s.bossHits = 0;
+      s.boss.hp = BOSS_MAX_HP;
+      s.cycle = nextCycle;
+      setBossHits(0);
+      setCycle(nextCycle);
+      setMessage(`사이클 ${nextCycle} — 기어가 다시 맞물린다! 공격이 거세진다.`);
+    } else {
+      setMessage(`${nextStage}단계 — 기어 나이트의 공격이 이어진다!`);
+    }
+    window.setTimeout(() => {
+      if (stateRef.current.overlay !== 'transition') return;
+      startBossTurnRef.current(pickEndlessSequence(nextStage, nextCycle), nextStage, nextCycle);
+    }, TRANSITION_MS);
+  }, []);
+  const advanceEndlessRef = useRef(advanceEndless);
+  advanceEndlessRef.current = advanceEndless;
 
   const dealDamageToBoss = useCallback((perfect: boolean) => {
     const s = stateRef.current;
@@ -227,7 +432,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       s.boss.hp = 0;
       s.overlay = 'victory';
       setOverlay('victory');
-      setMessage('기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
+      setMessage(mode === 'impossible'
+        ? '폭주까지 견디고 기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!'
+        : '기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
       if (!isPractice && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'victory', boss_id: 'gearknight', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
@@ -239,17 +446,15 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       s.turn = 'boss';
       s.boss.attackTimer = undefined;
       s.gk = createGearKnightState();
-      s.throwCooldown = 0;
-      s.throwWavesRemaining = 0;
       setOverlay('transition');
       setTurn('boss');
       setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
       window.setTimeout(() => {
         if (stateRef.current.overlay !== 'transition') return;
-        startBossTurnRef.current(pickGearSequence(nextStage, difficulty));
-      }, 900);
+        startBossTurnRef.current(pickGearSequence(nextStage, gearDifficulty), nextStage);
+      }, TRANSITION_MS);
     }
-  }, [difficulty]);
+  }, [gearDifficulty, isPractice, mode]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -265,13 +470,16 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       s.overlay = 'defeat';
       s.boss.attackTimer = undefined;
       setOverlay('defeat');
-      setMessage('기어의 톱니 사이에 갇혔다... 다시 도전하자.');
+      const survivedSeconds = Math.round((Date.now() - startedAtRef.current) / 1000);
+      setMessage(mode === 'endless'
+        ? `기어의 톱니에 갇혔다... 생존 시간 ${survivedSeconds}초.`
+        : '기어의 톱니 사이에 갇혔다... 다시 도전하자.');
       if (!isPractice && !savedRef.current) {
         savedRef.current = true;
-        saveRecord({ result: 'defeat', boss_id: 'gearknight', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: 0 }).catch(() => {});
+        saveRecord({ result: 'defeat', boss_id: 'gearknight', maze_seconds: survivedSeconds, hp_left: 0 }).catch(() => {});
       }
     }
-  }, []);
+  }, [isPractice, mode]);
   const damagePlayerRef = useRef(damagePlayer);
   damagePlayerRef.current = damagePlayer;
 
@@ -293,9 +501,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
-    startBossTurn(pickGearSequence(stage, difficulty));
+    startBossTurn(pickGearSequence(stage, gearDifficulty), stage);
     setMessage('반격 타이밍을 놓쳤다! 기어 나이트가 다시 움직인다.');
-  }, [difficulty, startBossTurn]);
+  }, [gearDifficulty, startBossTurn]);
   const missCounterRef = useRef(missCounter);
   missCounterRef.current = missCounter;
 
@@ -309,8 +517,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
         e.preventDefault();
         const s = stateRef.current;
         if (s.overlay === 'intro') {
-          startedAtRef.current = Date.now();
-          startBossTurnRef.current([practicePattern ?? 'throw']);
+          startBattleRef.current();
         } else if (s.overlay === 'playerTurn') {
           attackBoss();
         }
@@ -335,6 +542,10 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     savedRef.current = false;
     setPlayerHp(PLAYER_MAX_HP);
     setBossHits(0);
+    setStageNo(1);
+    setCycle(1);
+    setRampageOn(false);
+    setSurvivalSeconds(0);
     setTurn('boss');
     setOverlay('intro');
     setMessage('기계 탑의 수호자 기어 나이트가 나타났다!');
@@ -352,11 +563,18 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     stateRef.current.floats = [];
     stateRef.current.keys.clear();
     stateRef.current.joystick = { x: 0, y: 0 };
-    stateRef.current.throwCooldown = 0;
-    stateRef.current.throwWavesRemaining = 0;
+    stateRef.current.attackSequence = [];
+    stateRef.current.segmentTick = 0;
+    stateRef.current.mods = {};
+    stateRef.current.stageNo = 1;
+    stateRef.current.cycle = 1;
     stateRef.current.enhancedThrow = false;
     stateRef.current.enhancedSlash = false;
     stateRef.current.enhancedSlashSecondWaveStarted = false;
+    stateRef.current.rampageActive = false;
+    stateRef.current.rampageStarted = false;
+    stateRef.current.rampagePhase = -1;
+    stateRef.current.rampageTick = 0;
     stateRef.current.hurtFlash = 0;
     stateRef.current.counterTimer = 0;
     stateRef.current.counterFlash = 0;
@@ -374,65 +592,131 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     let raf = 0;
     const s = stateRef.current;
 
+    /** 현재 공격 창의 패턴을 유지한다. 사라진 패턴은 일정 간격으로 다시 시작한다. */
+    const maintainPatterns = (stage: number) => {
+      if (s.attackSequence.includes('throw')) {
+        if (s.enhancedThrow) {
+          // 강화형: 0.8초 간격으로 교차 방향의 두 번째 투척을 보내고, 3초 주기로 반복한다.
+          if (s.segmentTick > 0 && (s.segmentTick - 48) % 180 === 0) {
+            spawnThrowWave(s.gk, gearDifficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, true, 0.22, s.mods);
+          } else if (s.segmentTick > 0 && s.segmentTick % 180 === 0) {
+            spawnThrowWave(s.gk, gearDifficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, true, -0.22, s.mods);
+          }
+        } else if (s.segmentTick > 0 && s.segmentTick % s.throwInterval === 0) {
+          spawnThrowWave(s.gk, gearDifficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, false, 0, s.mods);
+        }
+      }
+      if (s.segmentTick > 0 && s.segmentTick % s.restartInterval === 0) {
+        for (const kind of s.attackSequence) {
+          if (kind === 'throw') continue;
+          const stillActive =
+            kind === 'rotor' ? s.gk.rotors.length > 0 :
+            kind === 'slash' ? s.gk.slashes.length > 0 :
+            s.gk.chainGears.some((gear) => gear.active);
+          if (!stillActive) {
+            startGearAttack(s.gk, kind, gearDifficulty, stage, s.player.x, kind === 'slash' && s.enhancedSlash, undefined, s.mods);
+            if (kind === 'slash' && s.enhancedSlash) {
+              s.enhancedSlashSecondWaveStarted = false;
+              s.enhancedSlashSecondOrientation = s.gk.slashes[0]?.orientation === 'h' ? 'v' : 'h';
+            }
+          }
+        }
+      }
+      // 강화 검격은 첫 3연격과 두 번째 3연격 사이에 더 긴 회피 시간을 둔다.
+      if (s.enhancedSlash && !s.enhancedSlashSecondWaveStarted && s.segmentTick >= 138) {
+        startGearAttack(s.gk, 'slash', gearDifficulty, stage, s.player.x, true, s.enhancedSlashSecondOrientation, s.mods);
+        s.enhancedSlashSecondWaveStarted = true;
+      }
+    };
+
+    const stepStructures = () => {
+      stepGearKnight(s.gk, gearDifficulty);
+      const dmg = gearKnightHitTest(s.gk, s.player.x, s.player.y, 7);
+      if (dmg > 0) damagePlayerRef.current(dmg);
+    };
+
+    const endAttackWindow = () => {
+      s.boss.attackTimer = undefined;
+      if (isPractice && practicePattern) {
+        startBossTurnRef.current([practicePattern]);
+        return;
+      }
+      if (mode === 'endless') {
+        advanceEndlessRef.current();
+        return;
+      }
+      if (mode === 'impossible' && s.stageNo === 4 && !s.rampageStarted) {
+        startRampageRef.current();
+        return;
+      }
+      beginPlayerTurnRef.current();
+    };
+
+    /** 최종 폭주: 시간표에 따라 구간을 바꾸며 22초 동안 공격을 이어간다. */
+    const stepRampage = () => {
+      s.rampageTick += 1;
+      const total = RAMPAGE_WARNING_DURATION + RAMPAGE_DURATION;
+      s.boss.attackTimer = Math.max(0, total - s.rampageTick);
+      if (s.rampageTick < RAMPAGE_WARNING_DURATION) return; // 예열: 공격 없음
+      const run = s.rampageTick - RAMPAGE_WARNING_DURATION;
+      if (run >= RAMPAGE_DURATION) {
+        s.rampageActive = false;
+        s.gk = createGearKnightState();
+        s.attackSequence = [];
+        beginPlayerTurnRef.current();
+        return;
+      }
+      const phaseIndex = RAMPAGE_PHASES.findIndex((phase, index) =>
+        run >= RAMPAGE_STARTS[index] && run < RAMPAGE_STARTS[index] + phase.duration,
+      );
+      if (phaseIndex >= 0 && phaseIndex !== s.rampagePhase) {
+        s.rampagePhase = phaseIndex;
+        s.segmentTick = 0;
+        s.gk = createGearKnightState();
+        const phase = RAMPAGE_PHASES[phaseIndex];
+        s.attackSequence = phase.patterns;
+        s.enhancedSlash = Boolean(phase.enhancedSlash);
+        s.enhancedSlashSecondWaveStarted = false;
+        s.throwInterval = 70;
+        s.restartInterval = 240;
+        s.mods = phase.mods ?? {};
+        for (const kind of phase.patterns) {
+          startGearAttack(s.gk, kind, 'impossible', 4, s.player.x, kind === 'slash' && s.enhancedSlash, undefined, s.mods);
+          if (kind === 'slash' && s.enhancedSlash) {
+            s.enhancedSlashSecondOrientation = s.gk.slashes[0]?.orientation === 'h' ? 'v' : 'h';
+          }
+          if (kind === 'throw') {
+            spawnThrowWave(s.gk, 'impossible', 4, s.boss.x, s.boss.y, s.player.x, s.player.y, false, 0, s.mods);
+          }
+        }
+        setMessage(phase.message);
+      }
+      maintainPatterns(4);
+      stepStructures();
+      s.segmentTick += 1;
+    };
+
     const loop = () => {
       s.tick += 1;
-      const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+      const stage = s.stageNo;
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
-        // 선택된 패턴은 전투 시작부터 동시에 유지한다.
-        // 각 패턴이 화면에서 사라지면 일정 간격으로 다시 시작해 공격 흐름을 끊지 않는다.
-        if (s.attackSequence.includes('throw')) {
-          if (s.enhancedThrow) {
-            // 강화형: 0.8초 간격으로 교차 방향의 두 번째 투척을 보내고, 3초 주기로 반복한다.
-            if (s.segmentTick > 0 && (s.segmentTick - 48) % 180 === 0) {
-              spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, true, 0.22);
-            } else if (s.segmentTick > 0 && s.segmentTick % 180 === 0) {
-              spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y, true, -0.22);
-            }
-          } else if (s.segmentTick > 0 && s.segmentTick % 100 === 0) {
-            spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-          }
-        }
-        if (s.segmentTick > 0 && s.segmentTick % 150 === 0) {
-          for (const kind of s.attackSequence) {
-            if (kind === 'throw') continue;
-            const stillActive =
-              kind === 'rotor' ? s.gk.rotors.length > 0 :
-              kind === 'slash' ? s.gk.slashes.length > 0 :
-              s.gk.chainGears.some((gear) => gear.active);
-            if (!stillActive) {
-              startGearAttack(s.gk, kind, difficulty, stage, s.player.x, kind === 'slash' && s.enhancedSlash);
-              if (kind === 'slash' && s.enhancedSlash) {
-                s.enhancedSlashSecondWaveStarted = false;
-                s.enhancedSlashSecondOrientation = s.gk.slashes[0]?.orientation === 'h' ? 'v' : 'h';
-              }
-            }
-          }
-        }
+        if (s.rampageActive) {
+          stepRampage();
+        } else {
+          // 선택된 패턴은 전투 시작부터 동시에 유지한다.
+          maintainPatterns(stage);
+          stepStructures();
 
-        // 강화 검격은 첫 3연격과 두 번째 3연격 사이에 더 긴 회피 시간을 둔다.
-        if (s.enhancedSlash && !s.enhancedSlashSecondWaveStarted && s.segmentTick >= 138) {
-          startGearAttack(s.gk, 'slash', difficulty, stage, s.player.x, true, s.enhancedSlashSecondOrientation);
-          s.enhancedSlashSecondWaveStarted = true;
-        }
+          if (s.boss.attackTimer === undefined) s.boss.attackTimer = s.attackDuration;
+          s.boss.attackTimer -= 1;
+          s.boss.patternTick += 1;
+          s.segmentTick += 1;
 
-        stepGearKnight(s.gk, difficulty);
-        const dmg = gearKnightHitTest(s.gk, s.player.x, s.player.y, 7);
-        if (dmg > 0) damagePlayerRef.current(dmg);
-
-        if (s.boss.attackTimer === undefined) s.boss.attackTimer = ATTACK_DURATION;
-        s.boss.attackTimer -= 1;
-        s.boss.patternTick += 1;
-        s.segmentTick += 1;
-
-        // The whole attack window has a fixed duration; all patterns run together.
-        if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
-          s.boss.attackTimer = undefined;
-          if (isPractice && practicePattern) {
-            startBossTurnRef.current([practicePattern]);
-          } else {
-            beginPlayerTurnRef.current();
+          // The whole attack window has a fixed duration; all patterns run together.
+          if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
+            endAttackWindow();
           }
         }
       }
@@ -474,6 +758,19 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       drawArena(ctx, s.tick);
       drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash);
       drawGearStructures(ctx, s.gk);
+
+      // 폭주 중에는 화면 테두리가 붉게 맥동해 위험 상태를 알린다.
+      if (s.rampageActive) {
+        const pulse = 0.18 + 0.12 * Math.sin(s.tick * 0.16);
+        const gradient = ctx.createRadialGradient(ARENA.w / 2, ARENA.h / 2, 120, ARENA.w / 2, ARENA.h / 2, 360);
+        gradient.addColorStop(0, 'rgba(127, 29, 29, 0)');
+        gradient.addColorStop(1, `rgba(190, 18, 60, ${pulse})`);
+        ctx.save();
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+        ctx.restore();
+      }
+
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
       if (s.overlay === 'playerTurn' && s.turn === 'player') {
         drawCounterTiming(ctx, {
@@ -496,15 +793,32 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       drawParticles(ctx, s.particles);
       drawFloats(ctx, s.floats);
 
+      if (mode === 'endless' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
+        setSurvivalSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
+      }
+
       raf = requestAnimationFrame(loop);
     };
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey, difficulty, isPractice, practicePattern]);
+  }, [gameKey, gearDifficulty, isPractice, mode, practicePattern]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
-  const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
+  const headerLabel = isPractice
+    ? '연습모드'
+    : mode === 'endless'
+      ? `사이클 ${cycle} · ${stageNo}단계`
+      : mode === 'impossible'
+        ? (rampageOn ? '최종 폭주' : `${stageNo}단계 · 불가능`)
+        : `${stageNo}단계 패턴`;
+  const introText = isPractice
+    ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
+    : mode === 'endless'
+      ? '반격 없이 이어지는 공격을 버티며 생존 시간을 기록합니다. 사이클이 반복될수록 기어가 빨라지고 탄막이 늘어납니다.'
+      : mode === 'impossible'
+        ? '4단계를 모두 넘기면 기어의 심장이 폭주합니다. 최종 폭주 22초를 버티면 마지막 반격 기회가 열립니다.'
+        : '방향키로 하트를 움직여 기어 공격을 피하세요. 반격 기회에 금빛 구간을 노려 기어 나이트를 4번 맞히면 승리!';
 
   return (
     <div className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3">
@@ -516,10 +830,10 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
           타이틀로
         </button>
         <h1 className="font-bold tracking-wide text-amber-200">기계 탑의 수호자 기어 나이트</h1>
-        <span className="text-xs text-amber-200/60">{isPractice ? '연습모드' : `${stage}단계 패턴`}</span>
+        <span className="text-xs text-amber-200/60">{headerLabel}</span>
       </div>
 
-      {!isPractice && <div className="w-full max-w-[520px]">
+      {!isPractice && mode !== 'endless' && <div className="w-full max-w-[520px]">
         <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
           <div
             className="h-full bg-gradient-to-r from-slate-400 via-slate-200 to-amber-300 transition-all duration-500"
@@ -538,8 +852,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
             event.preventDefault();
             const s = stateRef.current;
             if (s.overlay === 'intro') {
-              startedAtRef.current = Date.now();
-              startBossTurnRef.current([practicePattern ?? 'throw']);
+              startBattleRef.current();
             } else if (s.overlay === 'playerTurn') {
               attackBoss();
             }
@@ -563,7 +876,13 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
 
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
-        {turn === 'boss' && overlay === 'bossTurn' && (
+        {mode === 'endless' && overlay !== 'intro' && (
+          <span className="text-xs shrink-0 text-cyan-300">생존 {survivalSeconds}s</span>
+        )}
+        {mode === 'impossible' && rampageOn && overlay === 'bossTurn' && (
+          <span className="text-xs shrink-0 text-rose-300">폭주 {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
+        )}
+        {turn === 'boss' && overlay === 'bossTurn' && !(mode === 'impossible' && rampageOn) && (
           <span className="text-xs shrink-0 text-cyan-300">회피 중... {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
         )}
         {overlay === 'playerTurn' && (
@@ -583,13 +902,10 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
             <p className="text-3xl font-bold text-slate-200">기계 탑의 수호자</p>
             <h2 className="text-5xl font-black text-slate-300 tracking-widest">기어 나이트</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              {isPractice ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : '방향키로 하트를 움직여 기어 공격을 피하세요. 반격 기회에 금빛 구간을 노려 기어 나이트를 4번 맞히면 승리!'}
+              {introText}
             </p>
             <button
-              onClick={() => {
-                startedAtRef.current = Date.now();
-                startBossTurnRef.current([practicePattern ?? 'throw']);
-              }}
+              onClick={() => startBattleRef.current()}
               className="px-8 py-3 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
             >
               {isPractice ? '연습 시작' : '전투 시작'}

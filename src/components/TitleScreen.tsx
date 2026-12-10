@@ -33,6 +33,12 @@ const CHRONO_DIFFICULTIES: { value: DifficultyOption; label: string; desc: strin
   { value: 'infinite', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
+const GEAR_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
+  ...DIFFICULTIES,
+  { value: 'impossible', label: '불가능', desc: '4단계 후 · 최종 폭주', icon: Flame },
+  { value: 'infinite', label: '무한', desc: '생존 시간 기록', icon: Clock },
+];
+
 const BOSSES: Record<BossId, { title: string; name: string; description: string; difficulties: typeof DIFFICULTIES }> = {
   chrono: {
     title: '시계탑의 관리자',
@@ -44,7 +50,7 @@ const BOSSES: Record<BossId, { title: string; name: string; description: string;
     title: '기계 탑의 수호자',
     name: '기어 나이트',
     description: '거대 기어 검을 휘두르는 기계 기사, 기어 나이트.',
-    difficulties: DIFFICULTIES,
+    difficulties: GEAR_DIFFICULTIES,
   },
 };
 
@@ -278,7 +284,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.8.3
+        Beta 3.9.0
       </span>
     </div>
   );

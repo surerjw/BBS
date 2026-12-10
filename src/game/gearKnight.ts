@@ -7,6 +7,29 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export type GearAttackKind = 'throw' | 'rotor' | 'slash' | 'chain';
 export type PracticeTier = 'basic' | 'enhanced';
 
+/**
+ * 불가능 난이도·무한모드에서만 쓰는 추가 압박 값.
+ * 기본값(빈 객체)이면 기존 쉬움/보통/어려움 동작이 그대로 유지된다.
+ */
+export interface GearMods {
+  /** 추가 회전기어 수 */
+  extraRotors?: number;
+  /** 기어 던지기 한 번에 던지는 기어 수 */
+  extraThrows?: number;
+  /** 기어 던지기 수를 이 값으로 고정 (회전기어와 겹칠 때 사용) */
+  forceThrows?: number;
+  /** 추가 기어 톱니 수 */
+  extraChain?: number;
+  /** 기어 톱니 하나가 발사하는 탄환 수 */
+  extraChainShots?: number;
+  /** 추가 검격 파도 수 */
+  extraSlashWaves?: number;
+  /** 회전 속도 배율 */
+  rotorSpinScale?: number;
+  /** 투척·회전 이동 속도 배율 */
+  speedScale?: number;
+}
+
 export interface ThrownGear {
   x: number;
   y: number;
@@ -81,10 +104,17 @@ export function createGearKnightState(): GearKnightState {
 }
 
 /** Number of simultaneous rotors for the rotating-gear pattern. */
-function rotorCount(difficulty: Difficulty, stage: number): number {
-  if (difficulty === 'easy') return 1;
-  if (difficulty === 'normal') return stage >= 3 ? 2 : 1;
-  return stage >= 3 ? 3 : 2; // hard
+function rotorCount(difficulty: Difficulty, stage: number, extra = 0): number {
+  const base = difficulty === 'easy'
+    ? 1
+    : difficulty === 'normal'
+      ? (stage >= 3 ? 2 : 1)
+      // 불가능의 회전기어는 다른 패턴과 겹치는 경우가 많아 한 개만 내보내
+      // 안전 통로를 읽을 여지를 남긴다.
+      : difficulty === 'impossible'
+        ? 1
+        : (stage >= 3 ? 3 : 2); // hard
+  return Math.min(3, base + extra);
 }
 
 export function startGearAttack(
@@ -95,11 +125,12 @@ export function startGearAttack(
   playerX: number,
   enhanced = false,
   slashOrientation?: 'h' | 'v',
+  mods: GearMods = {},
 ): void {
   state.attackKind = kind;
 
   if (kind === 'rotor') {
-    const n = rotorCount(difficulty, stage);
+    const n = rotorCount(difficulty, stage, mods.extraRotors ?? 0);
     for (let i = 0; i < n; i++) {
       // Rotors settle at fixed anchor points so the safe corridors are learnable.
       // Rotors enter from outside the left edge and sweep across the arena.
@@ -107,7 +138,8 @@ export function startGearAttack(
       const lanes = [ARENA.h * 0.32, ARENA.h * 0.68, ARENA.h * 0.5];
       const outerR = difficulty === 'easy' ? 112 : difficulty === 'normal' ? 124 : 136;
       // Slower sweep gives the player time to read the moving safe gaps.
-      const speed = difficulty === 'easy' ? 2.0 : difficulty === 'normal' ? 2.3 : 2.6;
+      const baseSpeed = difficulty === 'easy' ? 2.0 : difficulty === 'normal' ? 2.3 : difficulty === 'impossible' ? 2.21 : 2.6;
+      const speed = baseSpeed * (mods.speedScale ?? 1);
       state.rotors.push({
         cx: -outerR - 28 - i * 145,
         cy: lanes[i % lanes.length],
@@ -116,8 +148,9 @@ export function startGearAttack(
         teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         angle: rand(0, TAU),
         // Slower rotation leaves enough time to read the safe gaps, especially when patterns overlap.
-        spinSpeed: (difficulty === 'easy' ? 0.0012 : difficulty === 'normal' ? 0.0016 : 0.0020) * (i % 2 === 0 ? 1 : -1),
-        gapDeg: difficulty === 'easy' ? 75 : difficulty === 'normal' ? 69 : 63,
+        // 불가능에서는 회전·이동을 조금 늦추고 안전 통로를 넓혀 다른 패턴과 겹쳐도 피할 수 있게 한다.
+        spinSpeed: (difficulty === 'easy' ? 0.0012 : difficulty === 'normal' ? 0.0016 : difficulty === 'impossible' ? 0.0016 : 0.0020) * (mods.rotorSpinScale ?? 1) * (i % 2 === 0 ? 1 : -1),
+        gapDeg: difficulty === 'easy' ? 75 : difficulty === 'normal' ? 69 : difficulty === 'impossible' ? 75 : 63,
         armWidth: difficulty === 'easy' ? 22 : difficulty === 'normal' ? 24 : 26,
         danger: true,
       });
@@ -127,7 +160,7 @@ export function startGearAttack(
   if (kind === 'slash') {
     // 기본형은 기존 단일 방향의 연속 검격을 유지한다.
     // 강화형은 같은 방향의 3연격 후, 일정 간격을 두고 수직 방향 3연격을 추가한다.
-    const waves = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
+    const waves = (enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4) + (mods.extraSlashWaves ?? 0);
     const vertical = slashOrientation ? slashOrientation === 'v' : Math.random() < 0.5;
     const usedPositions: number[] = [];
     const slashAttacks: SlashAttack[] = [];
@@ -167,9 +200,9 @@ export function startGearAttack(
   if (kind === 'chain') {
     // One gear engages at a time; each engagement fires bullets outward and
     // passes the "spin" to the next gear, whose position the player can read.
-    const count = difficulty === 'easy' ? 3 : difficulty === 'normal' ? 4 : 4;
+    const count = (difficulty === 'easy' ? 3 : difficulty === 'normal' ? 4 : 4) + (mods.extraChain ?? 0);
     // Gears travel across the arena in staggered lanes, engaging in sequence.
-    const chainSpeed = difficulty === 'easy' ? 3.5 : difficulty === 'normal' ? 4.4 : 5.5;
+    const chainSpeed = (difficulty === 'easy' ? 3.5 : difficulty === 'normal' ? 4.4 : difficulty === 'impossible' ? 5.0 : 5.5) * (mods.speedScale ?? 1);
     for (let i = 0; i < count; i++) {
       const a = rand(0, TAU);
       state.chainGears.push({
@@ -182,7 +215,7 @@ export function startGearAttack(
         engaged: false,
         shotsFired: false,
         engageAt: 18 + i * 18,
-        shots: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 5,
+        shots: (difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 5) + (mods.extraChainShots ?? 0),
         active: true,
       });
     }
@@ -200,14 +233,16 @@ export function spawnThrowWave(
   playerY: number,
   enhanced = false,
   angleOffset = 0,
+  mods: GearMods = {},
 ): void {
   const baseAngle = Math.atan2(playerY - bossY, playerX - bossX) + angleOffset;
   // 강화형은 탄환 수를 과도하게 늘리지 않고, 교차하는 두 차례의 투척으로 압박한다.
-  const n = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
+  const baseCount = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
+  const n = Math.max(1, Math.min(6, mods.forceThrows ?? baseCount + (mods.extraThrows ?? 0)));
   const spread = enhanced ? 0.62 : difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
   for (let i = 0; i < n; i++) {
     const a = baseAngle + (i - (n - 1) / 2) * (spread / n) + rand(-0.05, 0.05);
-    const speed = 3.8;
+    const speed = 3.8 * (mods.speedScale ?? 1);
     state.thrown.push({
       x: bossX,
       y: bossY,
