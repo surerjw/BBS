@@ -5,6 +5,51 @@
 
 ---
 
+## [2026-12-11] S0~S4 구현·라이브 QA·GPT 검수 (UI Beta 3.12.0)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **기준선**: 브랜치 `main`, 커밋 `59c0a43`(S1~S4 게임 코드) · `b010642`(CI typecheck) · `60d1d1e`(표기 보강·버전), UI 표기 `Beta 3.12.0`
+- **수정한 기능**: 1차 구현 배치 S0~S4 — CI 타입체크, 모드·실행 타입 정규화, 게임 시간 기반 생존 시간, 최고 기록 localStorage 저장·표시, 전투 기록 테이블과의 분리
+- **변경한 파일**:
+  - `.github/workflows/deploy.yml` — `Install dependencies` 다음에 `Typecheck`(`npm run typecheck`) 단계 추가 (S0)
+  - `src/game/modes.ts` (신규) — `BossId`, `RunMode`(normal/impossible/endless/practice), `PracticeConfig`, `BattleLaunch`, `ModeRules`, `modeRules()`, `RUN_MODE_LABEL`, `toLaunch()`, `toOption()`, `formatDuration()`, `formatReach()`
+  - `src/lib/gameClock.ts` (신규) — 프레임 누적 게임 시간(`TICK_MS = 1000/60`), `start/advance/pause/resume/reset`
+  - `src/lib/bestRecords.ts` (신규) — 키 `clocktower.records.best.v1`, 봉투·엔트리 스키마, `isBetter()`(survivalMs→cycle→stage), 손상 JSON `.backup` 보존, 상위 `schemaVersion` 읽기 전용, 메모리 폴백, `submitRun`/`markSynced`/`pendingSyncEntries`/`subscribeBestRecords`
+  - `src/game/types.ts` — `BossId` 이동
+  - `src/App.tsx` — `launch: BattleLaunch` 단일 상태, 직전 난이도 선택 유지
+  - `src/components/TitleScreen.tsx` — `BattleLaunch` 전달, 무한모드 값 `'endless'`, 최고 생존 기록 블록(게임 프레임 기준 안내 포함), 보스 카드별 최고 기록, `Beta 3.12.0`
+  - `src/components/BossBattle.tsx` / `GearKnightBattle.tsx` — `launch` prop, `difficulty === 'infinite'` 제거, `gameClock` 계측, `visibilitychange` 자동 일시정지 + `paused` 오버레이 + 재개 90프레임 무적, 무한 종료 시 `submitRun`, 일반·불가능만 `saveRecord`, 무한 중도 이탈 2단계 확인, HUD·결과 `formatDuration`/`formatReach`
+  - `src/lib/records.ts`, `src/components/BossPortrait.tsx` — `BossId` import 경로 변경(동작 변화 없음)
+  - `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md` — 이 항목과 1-9 절
+- **수정 이유**: 로드맵 목표 1의 선행 조건(기록 모델·시간 계측·최고 기록)을 먼저 끝내고, 이후 난이도 곡선·연출·Void 작업이 같은 기록 모델을 쓰게 하기 위해. 무한모드 종료가 전투 기록 테이블에 `defeat`로 쌓이던 B-14, 벽시계 측정 B-01, `as Difficulty` 캐스팅 B-07, 표기 불일치 B-06, 난이도 초기화 B-04, 타입 오류가 배포까지 통과하던 B-10을 함께 해소했다
+- **테스트 결과**:
+  - **로컬** (node 22를 `/workspace/.node`에 내려받아 설치): `npm run typecheck` 통과, `npx eslint src` 오류 0건(경고 1건: 기존 루프 effect 의존성), `npm run build` 성공. 타입 오류를 넣으면 `tsc` exit 2가 되는 것도 확인
+  - **단위 테스트**(esbuild로 번들 후 node 실행, 10건 통과): 최초 실행 빈 봉투 / 첫 제출 저장·조회 / 더 짧은 기록 무시(동기화 ID 유지) / 같은 ms에서 cycle→stage 동점 처리 / 보스별 분리 / 손상 JSON `.backup` 보존 후 재시작 / 상위 `schemaVersion` 읽기 전용 / 쓰기 실패 시 메모리 폴백 / 손상 엔트리만 제외 / `markSynced`
+  - **라이브 QA** (`https://surerjw.github.io/BBS/`, 원격 Chrome 약 30fps):
+    - 기어 나이트 무한: 39초 · 2사이클 2단계에서 사망 → 결과 `생존 39초 · 2사이클 2단계 / 최고 기록 갱신!`, 새로고침 후 유지
+    - 크로노 무한: 26초 · 반복 1에서 사망 → 저장·표시 확인. 무한 인트로에 "승리 없이 생존 시간만 겨룹니다" 표기
+    - 두 무한 런의 `clock_tower_records` INSERT 요청 0건(타이틀 SELECT 2건뿐) — B-14 해소
+    - 일반(크로노·기어): 반격 턴 → `1/4` → `2단계 패턴` 전환 정상. 일반 패배 1건이 `전투 12초`로 저장(게임 시간 기준)
+    - 불가능: 1단계 창 9초, 헤더 `1단계 · 불가능` 확인(최종 폭주는 미검증)
+    - 연습: `연습모드 · 기어 던지기 기본형` 정상, 기록 저장 없음
+    - 무한 진행 중 `타이틀로` 1회 → `기록 없이 나가기`로 바뀌고 안내, 2회째 이탈. 최고 기록은 갱신되지 않음
+    - 콘솔 `error`·`unhandledrejection` 0건
+    - 기존 전투 기록 8건은 그대로 로드(변경 전후 동일)
+- **배포 여부**: `59c0a43` 러닝 [48664238567](https://github.com/surerjw/BBS/actions/runs/48664238567) success(이전 워크플로) → `b010642` 러닝 [48664575401](https://github.com/surerjw/BBS/actions/runs/48664575401) Typecheck·Build·Deploy 전 단계 success → `60d1d1e` 러닝 [48666682287](https://github.com/surerjw/BBS/actions/runs/48666682287) success. 라이브에서 `Beta 3.12.0`·최고 생존 기록 블록·기록 문구 확인
+- **GPT 검수**: `chatgpt.com` 새 스레드(제목 `배치 검수 의견`, https://chatgpt.com/c/6b1b2c5a-fa5c-83e8-9eb3-b81fb9b84eed)로 보고·검수
+  - 판정: **S0~S4 핵심 기능 통과**(CI 타입 검사·모드 구조·최고 기록·DB 분리·일반·연습·이탈 보호), 시간 계측은 조건부 → 설명 후 **프레임 기준 설계 유지 승인**, 백그라운드 일시정지·불가능 최종 폭주는 **미검증으로 이관**, S5 진행 승인
+  - 지적 1: "프레임×1/60은 고정 60Hz일 때만 정확하다, 30·60·20fps에서 벽시계 60초와 비교하라" → 이 게임은 rAF 콜백 1회 = 게임 1프레임이고 시뮬레이션도 같은 프레임으로 돌아 시뮬레이션과 완전히 일치함을 설명. GPT가 판단을 수정해 설계 유지에 동의
+  - 지적 2: `39초`가 현실 시간으로 오해되지 않도록 "게임 진행 프레임 기준(60fps 환산)"을 명시하라 → 타이틀 최고 기록 블록에 안내 문구, 무한 HUD에 툴팁 추가(커밋 `60d1d1e`)
+  - 지적 3: 손상 JSON·상위 스키마·동률 시 재전송 방지 확인 → 단위 테스트 10건으로 확인
+- **발생한 문제·남은 것**:
+  - GitHub App 토큰에 `workflows` 권한이 없어 워크플로 파일 변경이 `git push`·Contents API 모두 `403`으로 거부됨 → 사용자 GitHub 웹 세션의 파일 업로드 UI로 `b010642` 커밋(저장소 소유자 권한). 같은 이유로 이후 워크플로 변경도 웹 경로가 필요
+  - 원격 브라우저는 탭을 바꿔도 `document.visibilityState`가 `visible`로 남아 `visibilitychange`가 발생하지 않음 → 자동 일시정지·계속하기 오버레이·재개 90프레임 무적은 **미검증**. 대신 10초 백그라운드 동안 게임 시간이 +1초만 증가(벽시계라면 +10초)해 왜곡이 사라진 것은 확인
+  - 불가능 최종 폭주(4단계 후 22초)와 모바일 실기기는 이번에 미검증
+  - QA 중 일반 모드 패배 1건이 `clock_tower_records`에 추가됨(패배 · 기어 나이트 · 전투 12초). DB 스키마·기존 행은 변경하지 않음
+  - 게임 루프가 rAF 프레임 기반이라 저FPS 기기에서는 같은 공격 창이 현실 시간으로 더 길어진다(기록은 동일). 성능 QA 항목으로 남긴다
+
+---
+
 ## [2026-12-11] 저장소 이름 변경(BBS) 및 G1-01 설계 확정
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
@@ -76,6 +121,9 @@
 
 | 커밋 | 내용 |
 | --- | --- |
+| `60d1d1e` | 최고 기록 표기에 "게임 진행 프레임 기준(60fps 환산)" 안내, UI `Beta 3.12.0` (현재 배포 기준) |
+| `b010642` | 배포 워크플로에 `npm run typecheck` 단계 추가 (GitHub 웹 커밋) |
+| `59c0a43` | S1~S4 — 모드/난이도 분리, 게임 프레임 시간 계측·일시정지, 최고 기록 localStorage, 기록 저장 경로 분리 |
 | `1f23adf` | 저장소 `BBS` 전환 반영(`base` `/BBS/`, OG URL)·로드맵 상태 정정 |
 | `a7e4d88` | 1단계 현황 조사·로드맵·체인지로그 문서 신설 (게임 코드 변경 없음) |
 | `fc32351` | CLOCK TOWER 링크 미리보기 아트·문구를 보스 비종속으로 정리 (현재 배포 기준) |
