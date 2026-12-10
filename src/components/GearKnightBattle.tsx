@@ -60,11 +60,20 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
 
   if (stage === 1) return ['throw'];
 
-  // 2단계부터는 회전기어를 제외한 패턴을 무작위로 섞어 조합한다.
+  // 어려움 1~3단계에서는 회전기어를 조합에서 완전히 제외한다.
+  if (difficulty === 'hard' && stage <= 3) {
+    if (stage === 1) return ['throw'];
+    if (stage === 2) return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2);
+    return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]);
+  }
+
+  // 다른 난이도의 1단계는 기어 던지기로 시작한다.
+  if (stage === 1) return ['throw'];
+
+  // 2단계는 회전기어 없이 두 패턴을 조합한다.
   if (stage === 2) return shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 2);
 
-  // 3~4단계는 세 패턴을 무작위로 선택한다.
-  // 어려움 4단계만 회전기어를 반드시 포함하고 다른 패턴과 겹칠 수 있다.
+  // 어려움 4단계는 회전기어 + 나머지 패턴 중 하나만 조합한다.
   if (stage === 4 && difficulty === 'hard') {
     return shuffle([
       ...shuffle(['throw', 'slash', 'chain'] as GearAttackKind[]).slice(0, 1),
@@ -72,6 +81,7 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
     ]);
   }
 
+  // 보통/쉬움의 후반 단계는 기존 세 패턴 무작위 조합을 유지한다.
   return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
 }
 
