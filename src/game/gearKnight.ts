@@ -26,6 +26,8 @@ export interface GearMods {
   extraSlashWaves?: number;
   /** 회전 속도 배율 */
   rotorSpinScale?: number;
+  /** 안전 통로 각도(도). 다른 패턴과 겹칠 때 넓힌다 */
+  rotorGapDeg?: number;
   /** 투척·회전 이동 속도 배율 */
   speedScale?: number;
 }
@@ -150,7 +152,7 @@ export function startGearAttack(
         // Slower rotation leaves enough time to read the safe gaps, especially when patterns overlap.
         // 불가능에서는 회전·이동을 조금 늦추고 안전 통로를 넓혀 다른 패턴과 겹쳐도 피할 수 있게 한다.
         spinSpeed: (difficulty === 'easy' ? 0.0012 : difficulty === 'normal' ? 0.0016 : difficulty === 'impossible' ? 0.0016 : 0.0020) * (mods.rotorSpinScale ?? 1) * (i % 2 === 0 ? 1 : -1),
-        gapDeg: difficulty === 'easy' ? 75 : difficulty === 'normal' ? 69 : difficulty === 'impossible' ? 75 : 63,
+        gapDeg: mods.rotorGapDeg ?? (difficulty === 'easy' ? 75 : difficulty === 'normal' ? 69 : difficulty === 'impossible' ? 75 : 63),
         armWidth: difficulty === 'easy' ? 22 : difficulty === 'normal' ? 24 : 26,
         danger: true,
       });

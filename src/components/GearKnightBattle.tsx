@@ -122,15 +122,16 @@ function withRotorFairness(sequence: GearAttackKind[]): GearAttackKind[] {
 function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind[] {
   const three: GearAttackKind[] = ['throw', 'slash', 'chain'];
 
-  if (stage === 1) return ['throw'];
-
   if (difficulty === 'impossible') {
-    // 불가능: 패턴 수를 늘리되 이미 익힌 네 패턴만 조합한다.
-    if (stage === 2) return withRotorFairness(shuffle(three).slice(0, 2));
-    if (stage === 3) return withRotorFairness(shuffle(three));
-    // 4단계는 회전기어 + 던지기. 검격은 회전기어와 겹치지 않는다.
-    return ['rotor', 'throw'];
+    // 불가능: 단계마다 요소를 하나씩 더한다. 이미 익힌 네 패턴만 조합한다.
+    if (stage === 1) return ['throw', 'chain'];
+    if (stage === 2) return shuffle(three);
+    if (stage === 3) return ['rotor', 'throw'];
+    // 4단계는 회전기어 + 던지기 + 톱니. 검격은 회전기어와 겹치지 않는다.
+    return ['rotor', 'throw', 'chain'];
   }
+
+  if (stage === 1) return ['throw'];
 
   // 어려움 1~3단계에서는 회전기어를 조합에서 완전히 제외한다.
   if (difficulty === 'hard' && stage <= 3) {
@@ -315,7 +316,11 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.currentKind = sequence[0] ?? 'throw';
     s.stageNo = stage;
     s.cycle = currentCycle;
-    s.mods = mode === 'endless' ? endlessMods(currentCycle) : {};
+    s.mods = mode === 'endless'
+      ? endlessMods(currentCycle)
+      : mode === 'impossible' && stage === 4
+        ? { forceThrows: 3, rotorGapDeg: 88 }
+        : {};
     s.throwInterval = mode === 'endless' ? endlessThrowInterval(currentCycle) : mode === 'impossible' ? 90 : 100;
     s.restartInterval = 150;
     s.enhancedThrow = isPractice && practicePattern === 'throw' && practiceTier === 'enhanced';
