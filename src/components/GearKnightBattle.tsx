@@ -184,7 +184,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     setTurn('boss');
     setOverlay('bossTurn');
     setMessage(sequence.length > 1 ? '기어 나이트가 복합 공격을 시작한다! 모든 패턴을 동시에 피하라!' : KIND_MSG[s.currentKind]);
-  }, [difficulty, isPractice]);
+  }, [difficulty, isPractice, practicePattern, practiceTier]);
   const startBossTurnRef = useRef<(sequence: GearAttackKind[]) => void>(() => {});
   startBossTurnRef.current = startBossTurn;
 
