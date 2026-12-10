@@ -27,7 +27,17 @@
 
 ### 배포 확인
 
-- (푸시 후 기록)
+- **푸시**: `a7e4d88..1f23adf` → `main`
+- **자동 배포**: `Deploy to GitHub Pages` 러닝 [48662440362](https://github.com/surerjw/BBS/actions/runs/48662440362) **success** (2026-12-11 07:26:52~07:27:25 KST, build 단계 16초). Pages deployment id `8456013871`, sha `1f23adf`, environment `github-pages`
+- **라이브 확인** (`https://surerjw.github.io/BBS/`, 2026-12-11 07:28 KST):
+  - 응답 200. `index.html`이 `/BBS/assets/index-Dj8gqU62.js`·`/BBS/assets/index-DFZQcDo7.css`를 참조하고 둘 다 200, `favicon.svg`·`og-image.png`·`audio/title.mp3` 모두 200, `link[rel=icon]` = `https://surerjw.github.io/BBS/favicon.svg`
+  - OG 메타: `og:url` = `https://surerjw.github.io/BBS/`, `og:image`·`twitter:image` = `https://surerjw.github.io/BBS/og-image.png?v=2`
+  - 화면: 타이틀·`Beta 3.11.1`, 보스 변경(크로노·기어 나이트 카드 + 추가 보스 2슬롯), 난이도 5종·패턴 연습, 최근 전투 기록 8건(Supabase) 정상 표시
+  - 기어 나이트 무한 진입: 인트로 문구·`사이클 1 · 1단계`·`생존 Ns`·`회피 중... Ns` 정상, 캔버스 렌더(보스·던진 기어·하트) 확인
+  - 크로노 보통 진입: 1단계 탄막 → 반격 턴(`공격!`) → 공격 후 `2단계 패턴` 전환까지 정상
+  - 런타임 오류: `error`·`unhandledrejection` 리스너 기준 0건(위 플레이 구간), 페이지가 띄운 자원 4건 모두 200
+- **깨진 링크**: 옛 Pages 주소 `https://surerjw.github.io/BBS_chrono/`는 404(저장소 주소 `github.com/surerjw/BBS_chrono`는 301로 새 이름 리다이렉트). 이전에 공유한 링크·미리보기 카드는 새 주소로 바꿔야 한다
+- **미확인**: 모바일 실기기(이 환경 불가), 실제 소리 재생(자동재생 정책), 옛 주소 리다이렉트 제공(Pages는 불가 — 필요하면 별도 저장소 필요)
 
 ---
 
@@ -66,6 +76,7 @@
 
 | 커밋 | 내용 |
 | --- | --- |
+| `1f23adf` | 저장소 `BBS` 전환 반영(`base` `/BBS/`, OG URL)·로드맵 상태 정정 |
 | `a7e4d88` | 1단계 현황 조사·로드맵·체인지로그 문서 신설 (게임 코드 변경 없음) |
 | `fc32351` | CLOCK TOWER 링크 미리보기 아트·문구를 보스 비종속으로 정리 (현재 배포 기준) |
 | `df1e907` | 링크 미리보기 아트, 시계 태엽 파비콘, OG 메타 태그 추가 |
