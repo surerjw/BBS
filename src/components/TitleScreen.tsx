@@ -5,6 +5,7 @@ import { fetchRecords, type TowerRecord } from '../lib/records';
 import { sfx, sound } from '../game/sound';
 import BossPortrait from './BossPortrait';
 import SettingsModal from './SettingsModal';
+import PatchNotesModal from './PatchNotesModal';
 import type { GearAttackKind } from '../game/gearKnight';
 import {
   formatDuration,
@@ -76,6 +77,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const [bestNotice, setBestNotice] = useState<string | null>(null);
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showPatchNotes, setShowPatchNotes] = useState(false);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
   const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind>('throw');
   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
@@ -359,7 +361,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
         )}
       </div>
 
-      <div className="fixed right-3 top-3 z-20">
+      <div className="fixed right-3 top-3 z-20 flex items-center gap-2">
         <button
           type="button"
           onClick={() => { sound.init(); setShowSettings(true); }}
@@ -372,7 +374,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
         </button>
       </div>
 
-      <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
+      <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />\n      <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
         Beta 3.13.0
