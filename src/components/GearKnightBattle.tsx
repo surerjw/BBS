@@ -348,8 +348,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
           }
         }
 
-        // 강화 검격은 첫 3연격이 끝난 뒤 수직 방향의 3연격을 한 차례 더 발동한다.
-        if (s.enhancedSlash && !s.enhancedSlashSecondWaveStarted && s.segmentTick >= 108) {
+        // 강화 검격은 첫 3연격과 두 번째 3연격 사이에 더 긴 회피 시간을 둔다.
+        if (s.enhancedSlash && !s.enhancedSlashSecondWaveStarted && s.segmentTick >= 138) {
           startGearAttack(s.gk, 'slash', difficulty, stage, s.player.x, true, s.enhancedSlashSecondOrientation);
           s.enhancedSlashSecondWaveStarted = true;
         }
