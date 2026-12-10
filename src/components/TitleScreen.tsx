@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight, Settings as SettingsIcon } from 'lucide-react';
-import type { Difficulty, AttackKind } from '../game/types';
+import type { AttackKind, BossId } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
 import { sfx, sound } from '../game/sound';
 import BossPortrait from './BossPortrait';
 import SettingsModal from './SettingsModal';
-import type { BossId } from '../App';
-import type { GearAttackKind, PracticeTier } from '../game/gearKnight';
-
-type DifficultyOption = Difficulty | 'impossible' | 'infinite';
+import type { GearAttackKind } from '../game/gearKnight';
+import {
+  formatDuration,
+  formatReach,
+  toLaunch,
+  type BattleLaunch,
+  type DifficultyOption,
+} from '../game/modes';
+import { getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
 
 const GEAR_PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
   { value: 'throw', label: '기어 던지기', desc: '던지고 되돌아오는 기어' },
@@ -33,13 +38,13 @@ const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon
 const CHRONO_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
   ...DIFFICULTIES,
   { value: 'impossible', label: '불가능', desc: '4단계 후 · 최종 폭주', icon: Flame },
-  { value: 'infinite', label: '무한', desc: '생존 시간 기록', icon: Clock },
+  { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
 const GEAR_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
   ...DIFFICULTIES,
   { value: 'impossible', label: '불가능', desc: '4단계 후 · 최종 폭주', icon: Flame },
-  { value: 'infinite', label: '무한', desc: '생존 시간 기록', icon: Clock },
+  { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
 const BOSSES: Record<BossId, { title: string; name: string; description: string; difficulties: typeof DIFFICULTIES }> = {
@@ -57,11 +62,18 @@ const BOSSES: Record<BossId, { title: string; name: string; description: string;
   },
 };
 
-export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initialBoss?: BossId; onStart: (boss: BossId, d: Difficulty, practicePattern?: GearAttackKind | AttackKind, practiceTier?: PracticeTier) => void }) {
+export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'normal', onStart }: {
+  initialBoss?: BossId;
+  initialOption?: DifficultyOption;
+  onStart: (launch: BattleLaunch) => void;
+}) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState('');
-  const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
+  const [difficulty, setDifficulty] = useState<DifficultyOption>(initialOption);
+  const [bestChrono, setBestChrono] = useState<BestEntry | null>(null);
+  const [bestGear, setBestGear] = useState<BestEntry | null>(null);
+  const [bestNotice, setBestNotice] = useState<string | null>(null);
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
@@ -85,6 +97,30 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
         setLoadFailed(true);
       });
   }, []);
+
+  // 최고 생존 기록은 localStorage에서 읽는다(무한모드 전용, 서버 기록과 분리).
+  const refreshBest = useCallback(() => {
+    setBestChrono(getBestRecord('chrono', 'endless', 'impossible'));
+    setBestGear(getBestRecord('gearknight', 'endless', 'impossible'));
+    setBestNotice(loadBestRecords().notice);
+  }, []);
+
+  useEffect(() => {
+    refreshBest();
+    return subscribeBestRecords(() => refreshBest());
+  }, [refreshBest]);
+
+  const bestFor = (id: BossId) => (id === 'chrono' ? bestChrono : bestGear);
+
+  const startPractice = (tier: 'basic' | 'enhanced') => {
+    sound.init();
+    onStart({
+      bossId: selectedPracticeBoss,
+      mode: 'practice',
+      difficulty: selectedPracticeBoss === 'chrono' && tier === 'enhanced' ? 'hard' : 'normal',
+      practice: { pattern: selectedPracticePattern, tier },
+    });
+  };
 
   return (
     <div
@@ -128,11 +164,11 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
             <div className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-left">
               <p className="text-sm font-bold text-amber-100 mb-3">연습 단계 · {practicePatterns.find((p) => p.value === selectedPracticePattern)?.label}</p>
               <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => { sound.init(); onStart(selectedPracticeBoss, selectedPracticeBoss === 'chrono' ? 'normal' : 'normal', selectedPracticePattern, 'basic'); }} className="rounded-lg border border-slate-600 bg-slate-950/70 p-3 text-left hover:border-cyan-400 transition-colors">
+                <button onClick={() => startPractice('basic')} className="rounded-lg border border-slate-600 bg-slate-950/70 p-3 text-left hover:border-cyan-400 transition-colors">
                   <span className="font-bold text-slate-200">기본형</span>
                   <p className="mt-1 text-xs text-slate-400">기본 패턴 연습</p>
                 </button>
-                <button onClick={() => { sound.init(); onStart(selectedPracticeBoss, selectedPracticeBoss === 'chrono' ? 'hard' : 'normal', selectedPracticePattern, 'enhanced'); }} className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-left hover:border-amber-300 transition-colors">
+                <button onClick={() => startPractice('enhanced')} className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-left hover:border-amber-300 transition-colors">
                   <span className="font-bold text-amber-200">강화형</span>
                   <p className="mt-1 text-xs text-slate-400">패턴 속도와 구성이 강화된 연습</p>
                 </button>
@@ -183,6 +219,11 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
                     {BOSSES[id].name} <span className="text-sm font-medium text-amber-300/70">{id === 'chrono' ? 'Chrono' : 'Gear Knight'}</span>
                   </h2>
                   <p className="mt-1 text-sm text-slate-400">{BOSSES[id].description}</p>
+                  <p className="mt-2 text-xs text-cyan-300/80">
+                    {bestFor(id)
+                      ? `최고 생존 ${formatDuration(bestFor(id)!.survivalMs)} · ${formatReach(id, bestFor(id)!.cycle, bestFor(id)!.stage)}`
+                      : '무한모드 기록 없음'}
+                  </p>
                   <div className="mt-4 flex items-center justify-between text-xs text-amber-300">
                     <span>{selectedBoss === id ? '선택된 보스' : '플레이 가능'}</span>
                     <ChevronRight className="w-4 h-4" />
@@ -254,7 +295,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
               <Cog className="w-5 h-5" /> 패턴 연습
             </button>
             <button
-              onClick={() => { sound.init(); onStart(selectedBoss, difficulty as Difficulty); }}
+              onClick={() => { sound.init(); onStart(toLaunch(difficulty, selectedBoss)); }}
               className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
             >
               <Swords className="w-5 h-5" />
@@ -284,6 +325,30 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
                   ))}
                 </ul>
               )}
+            </div>
+
+            <div className="w-full text-left">
+              <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
+                <Clock className="w-4 h-4" /> 최고 생존 기록 · 무한모드
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {(['gearknight', 'chrono'] as BossId[]).map((id) => {
+                  const best = bestFor(id);
+                  return (
+                    <div key={id} className="rounded-lg border border-cyan-500/20 bg-slate-900/70 px-3 py-2">
+                      <p className="text-xs font-bold text-cyan-200">{BOSSES[id].name}</p>
+                      {best ? (
+                        <p className="text-xs text-amber-100/70">
+                          {formatDuration(best.survivalMs)} · {formatReach(id, best.cycle, best.stage)}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-slate-500">무한모드 기록 없음</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {bestNotice && <p className="mt-1 text-[11px] text-amber-300/70">{bestNotice}</p>}
             </div>
 
             <div className="text-[11px] text-slate-500 leading-relaxed">

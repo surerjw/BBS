@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { BossId } from '../App';
+import type { BossId } from '../game/types';
 import { drawBoss } from '../game/render';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
 

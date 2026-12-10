@@ -1,5 +1,8 @@
 export type Vec = { x: number; y: number };
 
+/** 보스 식별자. 화면 전환·기록 저장이 모두 이 값을 쓴다. */
+export type BossId = 'chrono' | 'gearknight';
+
 export interface Bullet {
   x: number;
   y: number;
@@ -77,7 +80,7 @@ export interface BossState {
   patternTick: number;
   blades: WarningLine[];
   attackedThisTurn: boolean;
-  // per-attack duration (infinite/impossible modes vary this per stage)
+  // per-attack duration (endless/impossible modes vary this per stage)
   attackDuration?: number;
 }
 

@@ -15,7 +15,6 @@ import {
   gearKnightHitTest,
   type GearAttackKind,
   type GearMods,
-  type PracticeTier,
 } from '../game/gearKnight';
 import { drawGearKnightBoss, drawGearStructures } from '../game/gearKnightRender';
 import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
@@ -35,13 +34,15 @@ import { useGameSettings } from '../lib/settings';
 import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { saveRecord } from '../lib/records';
+import { createGameClock } from '../lib/gameClock';
+import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '../game/modes';
+import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
 import SoundControls from './SoundControls';
 
 type Turn = 'boss' | 'player';
-type Mode = 'normal' | 'impossible' | 'endless';
 
 const PLAYER_MAX_HP = 5;
 const BOSS_MAX_HP = 16;
@@ -216,37 +217,38 @@ function endlessThrowInterval(cycle: number): number {
   return 100 - Math.min(Math.max(0, cycle - 1) * 5, 30);
 }
 
-function attackDurationFor(mode: Mode, cycle: number): number {
+function attackDurationFor(mode: RunMode, cycle: number): number {
   if (mode === 'endless') return ATTACK_DURATION + Math.min(Math.max(0, cycle - 1), 6) * 30;
   if (mode === 'impossible') return IMPOSSIBLE_ATTACK_DURATION;
   return ATTACK_DURATION;
 }
 
-export default function GearKnightBattle({ onExit, difficulty = 'normal', practicePattern, practiceTier = 'basic' }: { onExit: () => void; difficulty?: Difficulty | 'infinite'; practicePattern?: GearAttackKind; practiceTier?: PracticeTier }) {
-  const isPractice = practicePattern !== undefined;
-  const mode: Mode = isPractice
-    ? 'normal'
-    : difficulty === 'infinite'
-      ? 'endless'
-      : difficulty === 'impossible'
-        ? 'impossible'
-        : 'normal';
-  // 무한모드도 불가능과 같은 기본 수치(넓은 안전 통로, 느린 회전)에서 시작해 사이클마다 압박을 올린다.
-  const gearDifficulty: Difficulty = mode === 'normal' ? (difficulty as Difficulty) : 'impossible';
+export default function GearKnightBattle({ onExit, launch }: { onExit: () => void; launch: BattleLaunch }) {
+  const { mode, difficulty } = launch;
+  const isPractice = mode === 'practice';
+  const practicePattern = isPractice ? (launch.practice?.pattern as GearAttackKind | undefined) : undefined;
+  const practiceTier = launch.practice?.tier ?? 'basic';
+  // 무한모드·불가능은 불가능 기본 수치(넓은 안전 통로, 느린 회전)에서 시작한다.
+  // 일반·연습은 선택한 난이도를 그대로 쓴다.
+  const gearDifficulty: Difficulty = mode === 'normal' || mode === 'practice' ? difficulty : 'impossible';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
-  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'transition' | 'victory' | 'defeat'>('intro');
+  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'transition' | 'paused' | 'victory' | 'defeat'>('intro');
   const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
   const [bossHits, setBossHits] = useState(0);
   const [stageNo, setStageNo] = useState(1);
   const [cycle, setCycle] = useState(1);
   const [rampageOn, setRampageOn] = useState(false);
-  const [survivalSeconds, setSurvivalSeconds] = useState(0);
+  const [survivalMs, setSurvivalMs] = useState(0);
+  const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
+  const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
+  const [exitArmed, setExitArmed] = useState(false);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('기계 탑의 수호자 기어 나이트가 나타났다!');
   const savedRef = useRef(false);
-  const startedAtRef = useRef(Date.now());
+  const clockRef = useRef(createGameClock());
+  const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
   const announcedStageRef = useRef(1);
   const { joystickMode } = useGameSettings();
   const showTouchControls = useTouchControls(joystickMode);
@@ -324,6 +326,54 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   useEffect(() => {
     stateRef.current.overlay = overlay;
   }, [overlay]);
+
+  // 무한모드 최고 기록(HUD·결과 표시용)
+  useEffect(() => {
+    if (mode === 'endless') setBestRecord(getBestRecord('gearknight', 'endless', 'impossible'));
+  }, [mode]);
+
+  // 탭이 백그라운드로 가면 게임 시간을 멈춘다(B-01). 복귀 후 직접 재개한다.
+  const pauseIfPlaying = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
+    pausedFromRef.current = s.overlay;
+    clockRef.current.pause();
+    s.overlay = 'paused';
+    setOverlay('paused');
+    setMessage('일시정지 — 다른 탭에 다녀왔습니다. 계속하려면 아래 버튼을 누르세요.');
+  }, []);
+  const pauseIfPlayingRef = useRef(pauseIfPlaying);
+  pauseIfPlayingRef.current = pauseIfPlaying;
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') pauseIfPlayingRef.current();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const resumeRun = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'paused') return;
+    clockRef.current.resume();
+    s.player.invuln = Math.max(s.player.invuln, 90);
+    s.overlay = pausedFromRef.current;
+    setOverlay(pausedFromRef.current);
+    setMessage('전투를 재개한다!');
+  }, []);
+
+  // 무한모드 진행 중 이탈은 기록되지 않는다(R8). 한 번 더 눌러야 나간다.
+  const requestExit = useCallback(() => {
+    const s = stateRef.current;
+    const inProgress = mode === 'endless' && (s.overlay === 'bossTurn' || s.overlay === 'playerTurn' || s.overlay === 'paused');
+    if (!inProgress || exitArmed) {
+      onExit();
+      return;
+    }
+    setExitArmed(true);
+    setMessage('이번 판 기록은 저장되지 않습니다. 한 번 더 누르면 기록 없이 나갑니다.');
+  }, [exitArmed, mode, onExit]);
 
   const beginPlayerTurn = useCallback(() => {
     const s = stateRef.current;
@@ -408,8 +458,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const startBattle = useCallback(() => {
     sound.init();
     sfx.battleStart();
-    startedAtRef.current = Date.now();
-    setSurvivalSeconds(0);
+    clockRef.current.start();
+    setSurvivalMs(0);
+    setRunOutcome(null);
     const first = isPractice
       ? [practicePattern ?? 'throw']
       : mode === 'endless'
@@ -502,9 +553,9 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       setMessage(mode === 'impossible'
         ? '폭주까지 견디고 기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!'
         : '기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
-      if (!isPractice && !savedRef.current) {
+      if (!isPractice && (mode === 'normal' || mode === 'impossible') && !savedRef.current) {
         savedRef.current = true;
-        saveRecord({ result: 'victory', boss_id: 'gearknight', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
+        saveRecord({ result: 'victory', boss_id: 'gearknight', maze_seconds: Math.floor(clockRef.current.elapsedMs() / 1000), hp_left: s.playerHp }).catch(() => {});
       }
     } else {
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
@@ -541,16 +592,25 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       s.boss.attackTimer = undefined;
       setOverlay('defeat');
       sfx.defeat();
-      const survivedSeconds = Math.round((Date.now() - startedAtRef.current) / 1000);
-      setMessage(mode === 'endless'
-        ? `기어의 톱니에 갇혔다... 생존 시간 ${survivedSeconds}초.`
-        : '기어의 톱니 사이에 갇혔다... 다시 도전하자.');
-      if (!isPractice && !savedRef.current) {
-        savedRef.current = true;
-        saveRecord({ result: 'defeat', boss_id: 'gearknight', maze_seconds: survivedSeconds, hp_left: 0 }).catch(() => {});
+      const survivalMs = clockRef.current.elapsedMs();
+      setSurvivalMs(survivalMs);
+      if (mode === 'endless') {
+        // 무한모드는 승리가 없다. 생존 기록만 최고 기록 저장소에 남긴다.
+        const cycle = s.cycle;
+        const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
+        const submitted = submitRun({ bossId: 'gearknight', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
+        setBestRecord(submitted.best);
+        setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
+        setMessage(`기어의 톱니에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
+      } else {
+        setMessage('기어의 톱니 사이에 갇혔다... 다시 도전하자.');
+        if (!isPractice && !savedRef.current) {
+          savedRef.current = true;
+          saveRecord({ result: 'defeat', boss_id: 'gearknight', maze_seconds: Math.floor(survivalMs / 1000), hp_left: 0 }).catch(() => {});
+        }
       }
     }
-  }, [isPractice, mode]);
+  }, [difficulty, isPractice, mode]);
   const damagePlayerRef = useRef(damagePlayer);
   damagePlayerRef.current = damagePlayer;
 
@@ -619,11 +679,12 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     setStageNo(1);
     setCycle(1);
     setRampageOn(false);
-    setSurvivalSeconds(0);
+    setSurvivalMs(0);
+    setRunOutcome(null);
     setTurn('boss');
     setOverlay('intro');
     setMessage('기계 탑의 수호자 기어 나이트가 나타났다!');
-    startedAtRef.current = Date.now();
+    clockRef.current.reset();
     stateRef.current.player = { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 };
     stateRef.current.boss.hp = BOSS_MAX_HP;
     stateRef.current.boss.attackTimer = undefined;
@@ -794,6 +855,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       if (frozen) fx.freeze -= 1;
       const stage = s.stageNo;
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
+      // 게임이 실제로 한 프레임 진행된 경우에만 게임 시간을 센다(히트스톱·전환·일시정지 제외).
+      clockRef.current.advance(inPlay && !frozen);
 
       if (s.overlay === 'bossTurn' && !frozen) {
         if (s.rampageActive) {
@@ -916,7 +979,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       ctx.restore();
 
       if (mode === 'endless' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
-        setSurvivalSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
+        setSurvivalMs(clockRef.current.elapsedMs());
       }
 
       raf = requestAnimationFrame(loop);
@@ -937,7 +1000,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const introText = isPractice
     ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
     : mode === 'endless'
-      ? '반격 없이 이어지는 공격을 버티며 생존 시간을 기록합니다. 사이클이 반복될수록 기어가 빨라지고 탄막이 늘어납니다.'
+      ? '반격 없이 이어지는 공격을 버티며 생존 시간을 기록합니다. 승리는 없고, 4단계를 마치면 사이클이 오르며 기어가 거세집니다.'
       : mode === 'impossible'
         ? '4단계를 모두 넘기면 기어의 심장이 폭주합니다. 최종 폭주 22초를 버티면 마지막 반격 기회가 열립니다.'
         : '방향키로 하트를 움직여 기어 공격을 피하세요. 반격 기회에 금빛 구간을 노려 기어 나이트를 4번 맞히면 승리!';
@@ -952,10 +1015,10 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     >
       <div className="w-full max-w-[520px] flex items-center justify-between">
         <button
-          onClick={onExit}
+          onClick={requestExit}
           className="text-amber-200/80 hover:text-amber-100 text-sm underline underline-offset-4"
         >
-          타이틀로
+          {exitArmed ? '기록 없이 나가기' : '타이틀로'}
         </button>
         <h1 className="font-bold tracking-wide text-amber-200">기계 탑의 수호자 기어 나이트</h1>
         <div className="flex items-center gap-2">
@@ -1009,7 +1072,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {mode === 'endless' && overlay !== 'intro' && (
-          <span className="text-xs shrink-0 text-cyan-300">생존 {survivalSeconds}s</span>
+          <span className="text-xs shrink-0 text-cyan-300">생존 {formatDuration(survivalMs)} · 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}</span>
         )}
         {mode === 'impossible' && rampageOn && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-rose-300">폭주 {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
@@ -1046,6 +1109,29 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
         </div>
       )}
 
+      {(overlay === 'paused') && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
+          <div className="text-center space-y-4 p-6">
+            <h2 className="text-3xl font-black text-cyan-200">일시정지</h2>
+            <p className="text-xs text-amber-100/70 max-w-xs mx-auto leading-relaxed">탭을 떠난 동안 게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.</p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={resumeRun}
+                className="px-6 py-2.5 rounded-full bg-cyan-400 text-slate-950 font-bold hover:bg-cyan-300 transition-colors"
+              >
+                계속하기
+              </button>
+              <button
+                onClick={onExit}
+                className="px-6 py-2.5 rounded-full border border-amber-500/40 text-amber-200 hover:bg-amber-500/10 transition-colors"
+              >
+                기록 없이 타이틀로
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {(overlay === 'victory' || overlay === 'defeat') && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm">
           <div className="text-center space-y-4 p-6">
@@ -1053,6 +1139,14 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
               {overlay === 'victory' ? '승리!' : '패배...'}
             </h2>
             <p className="text-amber-100/80 text-sm">{message}</p>
+            {runOutcome && (
+              <div className="text-sm text-cyan-200 space-y-1">
+                <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('gearknight', runOutcome.cycle, runOutcome.stage)}</p>
+                <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
+                  {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
+                </p>
+              </div>
+            )}
             <div className="flex gap-3 justify-center">
               <button
                 onClick={resetGame}

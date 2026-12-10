@@ -1,0 +1,91 @@
+import type { AttackKind, BossId, Difficulty } from './types';
+import type { GearAttackKind, PracticeTier } from './gearKnight';
+
+export type { BossId };
+
+/**
+ * 실행 모드. 난이도(`difficulty`)와 분리한다.
+ * - normal: easy/normal/hard — 4단계 + 반격 4회 → 승리
+ * - impossible: 불가능 — 4단계 + 최종 폭주 → 반격 4회 → 승리
+ * - endless: 무한 — 생존 전용(크로노는 1~3단계 반격 유지), 승리 없음
+ * - practice: 연습 — 패턴 1종 반복, 저장 없음
+ */
+export type RunMode = 'normal' | 'impossible' | 'endless' | 'practice';
+
+export interface PracticeConfig {
+  pattern: GearAttackKind | AttackKind;
+  tier: PracticeTier;
+}
+
+/** 타이틀 → 전투로 넘기는 단일 실행 기술서. `'infinite'` 문자열 캐스팅(B-07)을 없앤다. */
+export interface BattleLaunch {
+  bossId: BossId;
+  mode: RunMode;
+  difficulty: Difficulty;
+  practice?: PracticeConfig;
+}
+
+export interface ModeRules {
+  /** 반격(플레이어 공격) 턴이 있는가 */
+  hasCounter: boolean;
+  /** 승리가 가능한가 */
+  canVictory: boolean;
+  /** 생존 시간을 측정·표시하는가 */
+  measuresSurvival: boolean;
+  /** 런 종료 시 기록을 어디에 쓰는가 */
+  recordTarget: 'battle' | 'best' | 'none';
+}
+
+export function modeRules(bossId: BossId, mode: RunMode): ModeRules {
+  if (mode === 'endless') {
+    return {
+      hasCounter: bossId === 'chrono',
+      canVictory: false,
+      measuresSurvival: true,
+      recordTarget: 'best',
+    };
+  }
+  if (mode === 'practice') {
+    return { hasCounter: false, canVictory: false, measuresSurvival: false, recordTarget: 'none' };
+  }
+  return { hasCounter: true, canVictory: true, measuresSurvival: false, recordTarget: 'battle' };
+}
+
+export const RUN_MODE_LABEL: Record<RunMode, string> = {
+  normal: '일반',
+  impossible: '불가능',
+  endless: '무한',
+  practice: '연습',
+};
+
+/** 타이틀 난이도 카드의 값. 모드 `endless`가 무한모드 카드다. */
+export type DifficultyOption = Difficulty | 'impossible' | 'endless';
+
+export function toLaunch(option: DifficultyOption, bossId: BossId): BattleLaunch {
+  if (option === 'endless') return { bossId, mode: 'endless', difficulty: 'impossible' };
+  if (option === 'impossible') return { bossId, mode: 'impossible', difficulty: 'impossible' };
+  return { bossId, mode: 'normal', difficulty: option };
+}
+
+export function toOption(launch: BattleLaunch): DifficultyOption {
+  if (launch.mode === 'endless') return 'endless';
+  if (launch.mode === 'impossible') return 'impossible';
+  return launch.difficulty;
+}
+
+/**
+ * 시간 표기의 유일한 함수. 60초 미만은 `45초`, 이상은 `1:23`.
+ * HUD·결과·기록이 모두 이 함수만 쓴다(내림/반올림 불일치 B-06 방지).
+ */
+export function formatDuration(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  if (totalSeconds < 60) return `${totalSeconds}초`;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+/** 도달 지점 표기: `2사이클 3단계`(기어) / `반복 2`(크로노). */
+export function formatReach(bossId: BossId, cycle: number, stage: number): string {
+  return bossId === 'chrono' ? `반복 ${Math.max(1, cycle)}` : `${Math.max(1, cycle)}사이클 ${stage}단계`;
+}

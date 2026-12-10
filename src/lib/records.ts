@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import type { BossId } from '../App';
+import type { BossId } from '../game/types';
 
 export interface TowerRecord {
   result: 'victory' | 'defeat';
