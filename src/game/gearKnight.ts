@@ -93,6 +93,8 @@ export function startGearAttack(
   difficulty: Difficulty,
   stage: number,
   playerX: number,
+  enhanced = false,
+  slashOrientation?: 'h' | 'v',
 ): void {
   state.attackKind = kind;
 
@@ -123,10 +125,10 @@ export function startGearAttack(
   }
 
   if (kind === 'slash') {
-    // Telegraphed gear-sword slash: one telegraph per wave, aimed at the player.
-    const waves = difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
-    // 한 번에 나오는 검격은 같은 방향을 유지하되, 위치는 매번 다르게 뽑는다.
-    const vertical = Math.random() < 0.5;
+    // 기본형은 기존 단일 방향의 연속 검격을 유지한다.
+    // 강화형은 같은 방향의 3연격 후, 일정 간격을 두고 수직 방향 3연격을 추가한다.
+    const waves = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
+    const vertical = slashOrientation ? slashOrientation === 'v' : Math.random() < 0.5;
     const usedPositions: number[] = [];
     const slashAttacks: SlashAttack[] = [];
     for (let i = 0; i < waves; i++) {
@@ -134,7 +136,6 @@ export function startGearAttack(
       const maxPos = vertical ? ARENA.w - 60 : ARENA.h - 90;
       const target = vertical ? playerX : rand(minPos, maxPos);
       let pos = target;
-      // 같은 공격 묶음 안에서 검격 위치가 겹치지 않도록 여러 번 다시 추첨한다.
       for (let attempt = 0; attempt < 12; attempt++) {
         const candidate = vertical
           ? Math.min(maxPos, Math.max(minPos, target + rand(-150, 150)))
@@ -149,16 +150,14 @@ export function startGearAttack(
       slashAttacks.push({
         orientation: vertical ? 'v' : 'h',
         pos,
-        width: difficulty === 'easy' ? 70 : difficulty === 'normal' ? 56 : 46,
+        width: enhanced ? 44 : difficulty === 'easy' ? 70 : difficulty === 'normal' ? 56 : 46,
         windup: 24,
         residue: 40,
         fired: false,
         slashSign: 1,
       });
     }
-    // 세로 검격(x)은 왼쪽부터, 가로 검격(y)은 위쪽부터 순서대로 발동한다.
     slashAttacks.sort((a, b) => a.pos - b.pos);
-    // 첫 검격의 예고 시간은 36프레임으로 유지하고, 이후 검격은 12프레임 간격으로 빠르게 이어진다.
     slashAttacks.forEach((slash, index) => {
       slash.windup = 36 + index * 12;
       state.slashes.push(slash);
