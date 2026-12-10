@@ -86,7 +86,8 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
   return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
 }
 
-export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { onExit: () => void; difficulty?: Difficulty }) {
+export default function GearKnightBattle({ onExit, difficulty = 'normal', practicePattern }: { onExit: () => void; difficulty?: Difficulty; practicePattern?: GearAttackKind }) {
+  const isPractice = practicePattern !== undefined;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
   const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'victory' | 'defeat'>('intro');
@@ -179,7 +180,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     setTurn('boss');
     setOverlay('bossTurn');
     setMessage(sequence.length > 1 ? '기어 나이트가 복합 공격을 시작한다! 모든 패턴을 동시에 피하라!' : KIND_MSG[s.currentKind]);
-  }, [difficulty]);
+  }, [difficulty, isPractice]);
   const startBossTurnRef = useRef<(sequence: GearAttackKind[]) => void>(() => {});
   startBossTurnRef.current = startBossTurn;
 
@@ -195,7 +196,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       s.boss.hp = 0;
       setOverlay('victory');
       setMessage('기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
-      if (!savedRef.current) {
+      if (!isPractice && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'victory', boss_id: 'gearknight', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: s.playerHp }).catch(() => {});
       }
@@ -218,7 +219,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       s.player.hp = 0;
       setOverlay('defeat');
       setMessage('기어의 톱니 사이에 갇혔다... 다시 도전하자.');
-      if (!savedRef.current) {
+      if (!isPractice && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'defeat', boss_id: 'gearknight', maze_seconds: Math.round((Date.now() - startedAtRef.current) / 1000), hp_left: 0 }).catch(() => {});
       }
@@ -331,7 +332,11 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
         // The whole attack window has a fixed duration; all patterns run together.
         if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
           s.boss.attackTimer = undefined;
-          beginPlayerTurnRef.current();
+          if (isPractice && practicePattern) {
+            startBossTurnRef.current([practicePattern]);
+          } else {
+            beginPlayerTurnRef.current();
+          }
         }
       }
 
@@ -376,7 +381,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey, difficulty]);
+  }, [gameKey, difficulty, isPractice, practicePattern]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
@@ -391,17 +396,17 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
           타이틀로
         </button>
         <h1 className="font-bold tracking-wide text-amber-200">기계 탑의 수호자 기어 나이트</h1>
-        <span className="text-xs text-amber-200/60">{stage}단계 패턴</span>
+        <span className="text-xs text-amber-200/60">{isPractice ? '연습모드' : `${stage}단계 패턴`}</span>
       </div>
 
-      <div className="w-full max-w-[520px]">
+      {!isPractice && <div className="w-full max-w-[520px]">
         <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
           <div
             className="h-full bg-gradient-to-r from-slate-400 via-slate-200 to-amber-300 transition-all duration-500"
             style={{ width: `${bossHpPercent}%` }}
           />
         </div>
-      </div>
+      </div>}
 
       <div className="relative">
         <canvas
@@ -458,7 +463,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
               }}
               className="px-8 py-3 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
             >
-              전투 시작
+              {isPractice ? '연습 시작' : '전투 시작'}
             </button>
           </div>
         </div>
