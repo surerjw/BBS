@@ -156,11 +156,16 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     s.boss.attackTimer = ATTACK_DURATION;
     s.boss.patternTick = 0;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
-    startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
-    if (s.currentKind === 'throw') spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+    // 모든 선택 패턴을 공격 시작 프레임에 함께 가동한다.
+    for (const kind of sequence) {
+      startGearAttack(s.gk, kind, difficulty, stage, s.player.x);
+      if (kind === 'throw') {
+        spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+      }
+    }
     setTurn('boss');
     setOverlay('bossTurn');
-    setMessage(KIND_MSG[s.currentKind]);
+    setMessage(sequence.length > 1 ? '기어 나이트가 복합 공격을 시작한다! 모든 패턴을 동시에 피하라!' : KIND_MSG[s.currentKind]);
   }, [difficulty]);
   const startBossTurnRef = useRef<(sequence: GearAttackKind[]) => void>(() => {});
   startBossTurnRef.current = startBossTurn;
@@ -283,43 +288,22 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
       if (s.overlay === 'bossTurn') {
-        // In regular difficulties, keep the rotor pattern isolated:
-        // wait for earlier gears to disappear before starting it, and wait for
-        // the rotor to leave the arena before starting the next pattern.
-        const nextKind = s.attackSequence[s.attackIndex + 1];
-        const isolateRotor = !(difficulty === 'hard' && stage === 4);
-        const otherHazardsActive =
-          s.gk.thrown.length > 0 ||
-          s.gk.slashes.length > 0 ||
-          s.gk.chainGears.some((gear) => gear.active);
-        const waitingForRotorEntry = isolateRotor && nextKind === 'rotor' && otherHazardsActive;
-        const waitingForRotorExit = isolateRotor && s.currentKind === 'rotor' && s.gk.rotors.length > 0;
-        const waitingForRotor = waitingForRotorEntry || waitingForRotorExit;
-
-        // Keep the attack timer paused while waiting, so the isolated rotor
-        // pattern is not cut short by the normal attack-window countdown.
-        if (
-          s.attackIndex < s.attackSequence.length - 1 &&
-          s.segmentTick >= 145 &&
-          !waitingForRotor
-        ) {
-          s.attackIndex += 1;
-          s.currentKind = s.attackSequence[s.attackIndex];
-          startGearAttack(s.gk, s.currentKind, difficulty, stage, s.player.x);
-          if (s.currentKind === 'throw') {
-            spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
-          }
-          setMessage(`기어 나이트의 복합 공격! ${KIND_MSG[s.currentKind]}`);
-        }
-
-        // Repeat throws only when they are not about to transition into a rotor.
-        if (
-          s.currentKind === 'throw' &&
-          !(isolateRotor && nextKind === 'rotor') &&
-          s.segmentTick > 0 &&
-          s.segmentTick % 100 === 0
-        ) {
+        // 선택된 패턴은 전투 시작부터 동시에 유지한다.
+        // 각 패턴이 화면에서 사라지면 일정 간격으로 다시 시작해 공격 흐름을 끊지 않는다.
+        if (s.segmentTick > 0 && s.segmentTick % 100 === 0 && s.attackSequence.includes('throw')) {
           spawnThrowWave(s.gk, difficulty, stage, s.boss.x, s.boss.y, s.player.x, s.player.y);
+        }
+        if (s.segmentTick > 0 && s.segmentTick % 150 === 0) {
+          for (const kind of s.attackSequence) {
+            if (kind === 'throw') continue;
+            const stillActive =
+              kind === 'rotor' ? s.gk.rotors.length > 0 :
+              kind === 'slash' ? s.gk.slashes.length > 0 :
+              s.gk.chainGears.some((gear) => gear.active);
+            if (!stillActive) {
+              startGearAttack(s.gk, kind, difficulty, stage, s.player.x);
+            }
+          }
         }
 
         stepGearKnight(s.gk, difficulty, s.tick, s.player.x, s.player.y);
@@ -327,7 +311,6 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
         if (dmg > 0) damagePlayerRef.current(dmg);
 
         if (s.boss.attackTimer === undefined) s.boss.attackTimer = ATTACK_DURATION;
-        if (waitingForRotor) s.boss.attackTimer += 1;
         s.boss.attackTimer -= 1;
         s.boss.patternTick += 1;
         s.segmentTick += 1;
