@@ -1,13 +1,13 @@
 # CLOCK TOWER — DB 마이그레이션 계획서 (Void 보스 `boss_id` 확장)
 
-- 작성일: 2026-12-11 (Asia/Seoul) · 개정 6판 (GPT 1~5차 검토 반영)
+- 작성일: 2026-12-11 (Asia/Seoul) · 개정 7판 (GPT 1~6차 검토 반영)
 - 작성: CLOCK TOWER 개발·QA 담당 피클
 - 대상: Supabase 프로젝트 `mzuqlnajrxugutqdvnoi` (ap-northeast-1, Free 플랜) / 테이블 `public.clock_tower_records`
 - 목적: 3번 보스 **Void**의 전투 기록을 저장할 수 있도록 `boss_id` CHECK 제약을 `'chrono', 'gearknight'` → `'chrono', 'gearknight', 'void'`로 확장
 - 근거: 사용자(승찬) 확정 사항 — "DB 변경은 백업 및 마이그레이션 계획 확인 후 승인" (`docs/DEVELOPMENT_ROADMAP.md` G1-01)
 - **이 문서는 계획서입니다. 아래 승인란에 체크가 되기 전까지 실제 DB는 어떤 것도 변경하지 않습니다.**
 
-## 개정 6판까지 고친 것 (GPT 검토 지적 반영)
+## 개정 7판까지 고친 것 (GPT 검토 지적 반영)
 
 | 지적 | 반영 |
 | --- | --- |
@@ -31,7 +31,8 @@
 | 5판: 문자열 집합만 보고 CHECK 논리 구조는 확인하지 않음 | `conkey`로 실제 `boss_id` 컬럼에만 걸린 제약인지 확인 + 정의가 `boss_id IN (...)`/`= ANY (ARRAY[...])` 형태인지 확인 + 기존·새 제약 모두 `convalidated = true` 확인 |
 | 5판: 리허설 허가와 실제 적용 승인이 구분되지 않음 | 승인 표시란에 **리허설 실행 허가**와 **최종 실행 승인** 체크를 분리하고 5-1에 명시 |
 | 6판(GPT 5차 검토): 새 제약 사후 검사에 논리 구조 검사가 빠짐 | 사후 검사에도 전체 정의 검사 추가 |
-| 6판: 문자열 포함 검사로는 `OR true` 같은 추가 조건을 잡지 못함 | 공백 제거 후 앵커드 정규식 `^check\(\(boss_id=any\(array(...)\)\)\)$`로 **전체 정의**를 검사(기존·신규 모두). 다른 논리식이 붙으면 중단 |
+| 6판: 문자열 포함 검사로는 `OR true` 같은 추가 조건을 잡지 못함 | 공백 제거 후 **정의 전체**를 검사(기존·신규 모두). 다른 논리식이 붙으면 중단 |
+| 7판(GPT 6차 검토): 앵커드 정규식이 실제 `pg_get_constraintdef()` 출력(배열의 `[`는 한 번, 닫는 `]`)과 맞지 않아 정상 정의도 거부할 수 있음 | 정규식을 버리고, 공백 제거·소문자화한 정의를 **기대 문자열과 정확히 비교**. 기대값: 기존 `check((boss_id=any(array['chrono'::text,'gearknight'::text])))`, 신규는 `...'void'::text...` 포함 |
 
 ---
 
@@ -237,6 +238,7 @@ declare
   allowed text[];
   cols text[];
   normalized text;
+  expected text;
 begin
   -- ① 테이블 존재
   if to_regclass('public.clock_tower_records') is null then
@@ -268,11 +270,13 @@ begin
     raise exception '중단: 제약이 boss_id 컬럼에만 걸려 있지 않습니다(%)', cols;
   end if;
 
-  -- ②-2 정의가 **오직** boss_id IN (...) 형태인지(논리 구조 전체 검사)
-  --    공백만 지운 전체 문자열을 앵커로 비교하므로, 뒤에 `OR true` 같은 조건이 붙으면 실패한다.
-  normalized := lower(regexp_replace(def, '\s+', '', 'g'));
-  if normalized !~ '^check\(\(boss_id=any\(array(\[''[a-z_]+''::text,?)+\)\)\)$' then
-    raise exception '중단: 제약 정의가 boss_id IN (...) 단일 조건이 아닙니다 → %', def;
+  -- ②-2 정의 전체가 기대하는 단일 조건인지(논리 구조 전체 검사)
+  --    공백을 모두 지운 소문자 문자열을 **기대 정의와 정확히 비교**한다.
+  --    뒤에 `OR true` 같은 조건이 붙거나 다른 연산이 섞이면 실패한다.
+  normalized := lower(regexp_replace(def, '[[:space:]]', '', 'g'));
+  expected := 'check((boss_id=any(array[''chrono''::text,''gearknight''::text])))';
+  if normalized is distinct from expected then
+    raise exception '중단: 제약 정의가 기대와 다릅니다(기대 %, 실제 %)', expected, normalized;
   end if;
   select array_agg(m[1] order by m[1]) into allowed
   from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
@@ -325,6 +329,7 @@ declare
   allowed text[];
   cols text[];
   normalized text;
+  expected text;
   validated boolean;
   rows_before int;
   rows_after int;
@@ -339,10 +344,11 @@ begin
   if not validated then
     raise exception '실패: 새 제약이 NOT VALID 상태입니다.';
   end if;
-  -- 새 제약도 전체 논리 구조를 확인한다(허용 값 집합·conkey 검사와 별개).
-  normalized := lower(regexp_replace(def, '\s+', '', 'g'));
-  if normalized !~ '^check\(\(boss_id=any\(array(\[''[a-z_]+''::text,?)+\)\)\)$' then
-    raise exception '실패: 새 제약 정의가 boss_id IN (...) 단일 조건이 아닙니다 → %', def;
+  -- 새 제약도 정의 전체를 기대값과 정확히 비교한다(허용 값 집합·conkey 검사와 별개).
+  normalized := lower(regexp_replace(def, '[[:space:]]', '', 'g'));
+  expected := 'check((boss_id=any(array[''chrono''::text,''gearknight''::text,''void''::text])))';
+  if normalized is distinct from expected then
+    raise exception '실패: 새 제약 정의가 기대와 다릅니다(기대 %, 실제 %)', expected, normalized;
   end if;
   select array_agg(a.attname order by a.attname) into cols
   from pg_constraint c

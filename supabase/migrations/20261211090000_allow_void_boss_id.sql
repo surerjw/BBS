@@ -1,6 +1,6 @@
 -- CLOCK TOWER: clock_tower_records.boss_id CHECK 확장 ('void' 추가)
 --
--- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 6판) 5장의 SQL과 같다.
+-- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 7판) 5장의 SQL과 같다.
 -- 사용자(승찬) 최종 승인 전에는 Supabase SQL Editor에서 실행하지 않는다.
 -- 자동 적용 경로는 없다(.github/workflows 는 빌드·배포만 수행).
 -- 실행 전 계획서 4-2(데이터 스냅숏 + 권한 회수)를 먼저 수행하고, 5-1 리허설(commit→rollback)은 별도 허가 후에만.
@@ -33,6 +33,7 @@ declare
   allowed text[];
   cols text[];
   normalized text;
+  expected text;
 begin
   -- ① 테이블 존재
   if to_regclass('public.clock_tower_records') is null then
@@ -64,11 +65,13 @@ begin
     raise exception '중단: 제약이 boss_id 컬럼에만 걸려 있지 않습니다(%)', cols;
   end if;
 
-  -- ②-2 정의가 **오직** boss_id IN (...) 형태인지(논리 구조 전체 검사)
-  --    공백만 지운 전체 문자열을 앵커로 비교하므로, 뒤에 `OR true` 같은 조건이 붙으면 실패한다.
-  normalized := lower(regexp_replace(def, '\s+', '', 'g'));
-  if normalized !~ '^check\(\(boss_id=any\(array(\[''[a-z_]+''::text,?)+\)\)\)$' then
-    raise exception '중단: 제약 정의가 boss_id IN (...) 단일 조건이 아닙니다 → %', def;
+  -- ②-2 정의 전체가 기대하는 단일 조건인지(논리 구조 전체 검사)
+  --    공백을 모두 지운 소문자 문자열을 **기대 정의와 정확히 비교**한다.
+  --    뒤에 `OR true` 같은 조건이 붙거나 다른 연산이 섞이면 실패한다.
+  normalized := lower(regexp_replace(def, '[[:space:]]', '', 'g'));
+  expected := 'check((boss_id=any(array[''chrono''::text,''gearknight''::text])))';
+  if normalized is distinct from expected then
+    raise exception '중단: 제약 정의가 기대와 다릅니다(기대 %, 실제 %)', expected, normalized;
   end if;
   select array_agg(m[1] order by m[1]) into allowed
   from regexp_matches(def, '''([a-z_]+)''::text', 'g') as m;
@@ -121,6 +124,7 @@ declare
   allowed text[];
   cols text[];
   normalized text;
+  expected text;
   validated boolean;
   rows_before int;
   rows_after int;
@@ -135,10 +139,11 @@ begin
   if not validated then
     raise exception '실패: 새 제약이 NOT VALID 상태입니다.';
   end if;
-  -- 새 제약도 전체 논리 구조를 확인한다(허용 값 집합·conkey 검사와 별개).
-  normalized := lower(regexp_replace(def, '\s+', '', 'g'));
-  if normalized !~ '^check\(\(boss_id=any\(array(\[''[a-z_]+''::text,?)+\)\)\)$' then
-    raise exception '실패: 새 제약 정의가 boss_id IN (...) 단일 조건이 아닙니다 → %', def;
+  -- 새 제약도 정의 전체를 기대값과 정확히 비교한다(허용 값 집합·conkey 검사와 별개).
+  normalized := lower(regexp_replace(def, '[[:space:]]', '', 'g'));
+  expected := 'check((boss_id=any(array[''chrono''::text,''gearknight''::text,''void''::text])))';
+  if normalized is distinct from expected then
+    raise exception '실패: 새 제약 정의가 기대와 다릅니다(기대 %, 실제 %)', expected, normalized;
   end if;
   select array_agg(a.attname order by a.attname) into cols
   from pg_constraint c
