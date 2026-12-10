@@ -90,6 +90,8 @@ export interface SlashAttack {
   residue: number;
   fired: boolean;
   slashSign: 1 | -1; // which half of the blade sweep reads as the sword arc
+  /** 같은 자리에서 두 번째로 발사되는 검격(무한모드 검격 2연타) */
+  echo?: boolean;
 }
 
 export interface ChainGear {
@@ -219,7 +221,7 @@ export function startGearAttack(
       // 검격 2연타: 같은 자리에서 0.9초 뒤 한 번 더 발라온다.
       // 경고선이 계속 남아 있으므로 "두 번 온다"를 보고 피할 수 있다.
       for (const slash of slashAttacks) {
-        state.slashes.push({ ...slash, windup: slash.windup + 54, fired: false, residue: 40 });
+        state.slashes.push({ ...slash, windup: slash.windup + 54, fired: false, residue: 40, echo: true });
       }
     }
   }
@@ -265,7 +267,11 @@ export function spawnThrowWave(
   const baseAngle = Math.atan2(playerY - bossY, playerX - bossX) + angleOffset;
   // 강화형은 탄환 수를 과도하게 늘리지 않고, 교차하는 두 차례의 투척으로 압박한다.
   const baseCount = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
-  const n = Math.max(1, Math.min(6, mods.forceThrows ?? baseCount + (mods.extraThrows ?? 0)));
+  // 화면에 남은 기어가 너무 많으면 회피 공간이 사라진다. 상한까지만 채운다(G1-03 상한 점검).
+  const SOFT_CAP = 16;
+  const room = Math.max(0, SOFT_CAP - state.thrown.length);
+  if (room === 0) return;
+  const n = Math.min(room, Math.max(1, Math.min(6, mods.forceThrows ?? baseCount + (mods.extraThrows ?? 0))));
   const spread = enhanced ? 0.62 : difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
 
   /** 보스에서 각도 a로 기어 하나를 내보낸다. 매 위·터 공정 계산을 한 곳에 모은다. */
@@ -352,7 +358,7 @@ export function stepGearKnight(
         if (g.curveReturn) {
           // 곡선 귀환: 돌아가는 동안 진행 방향의 수직으로 목표점을 흔들어 S자 궤도를 만든다.
           // 남은 거리에 비례하므로 가까워질수록 흔들림이 줄어 보스로 수렴한다.
-          const swing = Math.sin(g.age * 0.11) * Math.min(70, distance * 0.55);
+          const swing = Math.sin(g.age * 0.085) * Math.min(110, distance * 0.85);
           const px = -dy / distance;
           const py = dx / distance;
           dx += px * swing;

@@ -815,19 +815,25 @@ function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack): void {
     if (!slashWindupTotals.has(sl)) slashWindupTotals.set(sl, Math.max(1, sl.windup));
     const total = slashWindupTotals.get(sl) as number;
     const progress = Math.min(1, Math.max(0, 1 - sl.windup / total));
-    const flash = Math.floor(sl.windup / 6) % 2 === 0;
+    // 검격 2연타의 두 번째 경고는 색(장미)과 점선 패턴으로 구분하고,
+    // 발사 직전(windup<=18)에 한 번 더 강조해 "한 번 더 온다"를 읽게 한다.
+    const echo = sl.echo === true;
+    const reemphasis = echo && sl.windup <= 18;
+    const flash = reemphasis || Math.floor(sl.windup / 6) % 2 === 0;
+    const main = echo ? '244, 63, 94' : '251, 191, 36';
+    const pale = echo ? '254, 205, 211' : '254, 230, 138';
 
     const lane = ctx.createLinearGradient(0, -half, 0, half);
-    lane.addColorStop(0, 'rgba(245, 158, 11, 0.04)');
-    lane.addColorStop(0.5, `rgba(251, 191, 36, ${flash ? 0.2 : 0.12})`);
-    lane.addColorStop(1, 'rgba(245, 158, 11, 0.04)');
+    lane.addColorStop(0, `rgba(${main}, 0.04)`);
+    lane.addColorStop(0.5, `rgba(${main}, ${flash ? 0.22 : 0.13})`);
+    lane.addColorStop(1, `rgba(${main}, 0.04)`);
     ctx.fillStyle = lane;
     ctx.fillRect(0, -half, length, sl.width);
 
     // 위험 경계선: 실제 판정 폭과 정확히 일치
-    ctx.strokeStyle = `rgba(253, 230, 138, ${flash ? 0.95 : 0.7})`;
+    ctx.strokeStyle = `rgba(${pale}, ${flash ? 0.95 : 0.7})`;
     ctx.lineWidth = 1.5;
-    ctx.setLineDash([12, 9]);
+    ctx.setLineDash(echo ? [6, 6] : [12, 9]);
     for (const y of [-half, half] as const) {
       ctx.beginPath();
       ctx.moveTo(0, y);
@@ -837,7 +843,7 @@ function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack): void {
     ctx.setLineDash([]);
 
     // 중심 조준선
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+    ctx.strokeStyle = `rgba(${main}, 0.32)`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -852,8 +858,8 @@ function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack): void {
       const x = length * t;
       const lit = t <= progress;
       ctx.strokeStyle = lit
-        ? 'rgba(254, 243, 199, 0.9)'
-        : 'rgba(251, 191, 36, 0.14)';
+        ? `rgba(${pale}, 0.92)`
+        : `rgba(${main}, 0.16)`;
       ctx.lineWidth = lit ? 2 : 1;
       ctx.beginPath();
       ctx.moveTo(x, -half * 0.86);
@@ -861,12 +867,28 @@ function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack): void {
       ctx.stroke();
     }
 
+    // 두 번째 검격 표식: 안쪽을 향한 갈매기 표시를 띠 위에 반복해 첫 번째와 구분한다.
+    if (echo) {
+      ctx.strokeStyle = `rgba(254, 205, 211, ${flash ? 0.9 : 0.55})`;
+      ctx.lineWidth = 2;
+      const chevron = 8;
+      for (let x = 44; x < length - 20; x += 74) {
+        for (const dir of [-1, 1] as const) {
+          ctx.beginPath();
+          ctx.moveTo(x - chevron, dir * half * 0.42);
+          ctx.lineTo(x, dir * half * 0.62);
+          ctx.lineTo(x + chevron, dir * half * 0.42);
+          ctx.stroke();
+        }
+      }
+    }
+
     // 진행 선단
     const headX = length * progress;
     ctx.save();
-    ctx.shadowColor = AMBER;
+    ctx.shadowColor = echo ? '#fb7185' : AMBER;
     ctx.shadowBlur = 10;
-    ctx.strokeStyle = AMBER_PALE;
+    ctx.strokeStyle = echo ? '#ffe4e6' : AMBER_PALE;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(headX, -half * 0.94);

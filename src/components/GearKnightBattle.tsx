@@ -223,11 +223,15 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const [rampageOn, setRampageOn] = useState(false);
   const [survivalMs, setSurvivalMs] = useState(0);
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
+  // 최고 기록을 실제로 넘어선 순간에만 잠깐 뜨는 알림(GPT 검수 P2: 상시 표시 금지)
+  const [surpassFlash, setSurpassFlash] = useState(false);
   const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
   const [exitArmed, setExitArmed] = useState(false);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('기계 탑의 수호자 기어 나이트가 나타났다!');
   const savedRef = useRef(false);
+  const bestRecordRef = useRef<BestEntry | null>(null);
+  const surpassShownRef = useRef(false);
   const clockRef = useRef(createGameClock());
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
   const announcedStageRef = useRef(1);
@@ -314,6 +318,11 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   useEffect(() => {
     if (mode === 'endless') setBestRecord(getBestRecord('gearknight', 'endless', 'impossible'));
   }, [mode]);
+
+  // rAF 루프가 최신 최고 기록과 돌파 알림 상태를 읽을 수 있게 미러링한다.
+  useEffect(() => {
+    bestRecordRef.current = bestRecord;
+  }, [bestRecord]);
 
   // 탭이 백그라운드로 가면 게임 시간을 멈춘다(B-01). 복귀 후 직접 재개한다.
   const pauseIfPlaying = useCallback(() => {
@@ -446,6 +455,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     clockRef.current.start();
     setSurvivalMs(0);
     setRunOutcome(null);
+    surpassShownRef.current = false;
+    setSurpassFlash(false);
     const first = isPractice
       ? [practicePattern ?? 'throw']
       : mode === 'endless'
@@ -702,6 +713,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     setRampageOn(false);
     setSurvivalMs(0);
     setRunOutcome(null);
+    surpassShownRef.current = false;
+    setSurpassFlash(false);
     setTurn('boss');
     setOverlay('intro');
     setMessage('기계 탑의 수호자 기어 나이트가 나타났다!');
@@ -1013,7 +1026,15 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       }
 
       if (mode === 'endless' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
-        setSurvivalMs(clockRef.current.elapsedMs());
+        const ms = clockRef.current.elapsedMs();
+        setSurvivalMs(ms);
+        // 최고 생존 시간을 실제로 넘어선 첫 순간에만 3.2초 알림을 띄운다.
+        const best = bestRecordRef.current;
+        if (best && !surpassShownRef.current && ms > best.survivalMs) {
+          surpassShownRef.current = true;
+          setSurpassFlash(true);
+          window.setTimeout(() => setSurpassFlash(false), 3200);
+        }
       }
 
       raf = requestAnimationFrame(loop);
@@ -1024,10 +1045,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   }, [gameKey, gearDifficulty, isPractice, mode, practicePattern]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
-  // G1-06: 현재 도달 지점과 최고 기록 대비 상태를 같은 숫자 규칙으로 보여 준다.
-  const reachRank = cycle * 10 + stageNo;
-  const bestReachRank = bestRecord ? bestRecord.cycle * 10 + bestRecord.stage : 0;
-  const reachDelta = bestRecord ? reachRank - bestReachRank : 0;
+  // G1-06: 현재 생존 시간이 최고 기록의 어디쯤인지 같은 숫자 규칙으로 보여 준다.
   const bestProgress = bestRecord && bestRecord.survivalMs > 0
     ? Math.max(0, Math.min(100, (survivalMs / bestRecord.survivalMs) * 100))
     : 0;
@@ -1129,18 +1147,25 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
               생존 {formatDuration(survivalMs)} <span className="text-cyan-100/30">/</span> 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-cyan-300 to-amber-200"
-              style={{ width: `${bestProgress}%` }}
-            />
-          </div>
+          {bestRecord && (
+            <div className="flex items-center gap-2">
+              <span className="shrink-0 text-[10px] text-cyan-100/40">최고 대비</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-cyan-300 to-amber-200"
+                  style={{ width: `${bestProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="text-amber-100/60">도달 {formatReach('gearknight', cycle, stageNo)}</span>
-            <span className={bestRecord ? (reachDelta > 0 ? 'font-bold text-amber-300' : 'text-amber-100/60') : 'text-amber-100/40'}>
-              {bestRecord
-                ? `최고 ${formatReach('gearknight', bestRecord.cycle, bestRecord.stage)}${reachDelta > 0 ? ' · 돌파!' : ''}`
-                : '첫 기록에 도전 중'}
+            <span className={surpassFlash ? 'font-bold text-amber-300' : bestRecord ? 'text-amber-100/60' : 'text-amber-100/40'}>
+              {surpassFlash
+                ? '최고 기록 돌파!'
+                : bestRecord
+                  ? `최고 ${formatReach('gearknight', bestRecord.cycle, bestRecord.stage)}`
+                  : '첫 기록에 도전 중'}
             </span>
           </div>
         </div>
