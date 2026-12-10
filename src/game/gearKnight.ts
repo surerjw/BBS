@@ -182,7 +182,7 @@ export function startGearAttack(
         engaged: false,
         shotsFired: false,
         engageAt: 18 + i * 18,
-        shots: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 4,
+        shots: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 5,
         active: true,
       });
     }
@@ -203,7 +203,7 @@ export function spawnThrowWave(
 ): void {
   const baseAngle = Math.atan2(playerY - bossY, playerX - bossX) + angleOffset;
   // 강화형은 탄환 수를 과도하게 늘리지 않고, 교차하는 두 차례의 투척으로 압박한다.
-  const n = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 3;
+  const n = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
   const spread = enhanced ? 0.62 : difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
   for (let i = 0; i < n; i++) {
     const a = baseAngle + (i - (n - 1) / 2) * (spread / n) + rand(-0.05, 0.05);
