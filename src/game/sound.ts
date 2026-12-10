@@ -44,7 +44,16 @@ export type SfxName =
   | 'slashHit'
   | 'gearPhase'
   | 'gearCycle'
-  | 'gearRampage';
+  | 'gearRampage'
+  | 'voidPull'
+  | 'voidCollapseWarn'
+  | 'voidCollapseBlast'
+  | 'voidFlip'
+  | 'voidOrbit'
+  | 'voidCompress'
+  | 'voidPhase'
+  | 'voidCycle'
+  | 'voidRampage';
 
 type ToneSpec = {
   type: OscillatorType;
@@ -74,7 +83,7 @@ type NoiseSpec = {
 
 type VoiceToken = { name: SfxName; released: boolean };
 
-export type BgmTrack = 'title' | 'chrono' | 'gearknight';
+export type BgmTrack = 'title' | 'chrono' | 'gearknight' | 'void';
 
 type SoundSettings = {
   /** 효과음과 배경음악을 함께 끄는 마스터 음소거 */
@@ -101,6 +110,7 @@ const BGM_URLS: Record<BgmTrack, string> = {
   title: `${BGM_BASE}title.mp3`,
   chrono: `${BGM_BASE}chrono.mp3`,
   gearknight: `${BGM_BASE}gearknight.mp3`,
+  void: `${BGM_BASE}void.mp3`,
 };
 /** 전역 동시 발음 상한 — 폭주 구간에서도 오디오 스레드가 포화되지 않게 한다. */
 const MAX_GLOBAL_VOICES = 14;
@@ -136,6 +146,16 @@ const SFX_LIMITS: Record<SfxName, { cooldown: number; voices: number }> = {
   gearPhase: { cooldown: 500, voices: 1 },
   gearCycle: { cooldown: 900, voices: 1 },
   gearRampage: { cooldown: 900, voices: 1 },
+  // Void: 낮은 흡인 저음 + 위로 솟는 긴장음. 휴대폰 스피커에서도 들리도록 900~2600Hz 성분을 겹친다.
+  voidPull: { cooldown: 420, voices: 1 },
+  voidCollapseWarn: { cooldown: 260, voices: 2 },
+  voidCollapseBlast: { cooldown: 220, voices: 2 },
+  voidFlip: { cooldown: 500, voices: 1 },
+  voidOrbit: { cooldown: 150, voices: 3 },
+  voidCompress: { cooldown: 600, voices: 1 },
+  voidPhase: { cooldown: 500, voices: 1 },
+  voidCycle: { cooldown: 900, voices: 1 },
+  voidRampage: { cooldown: 900, voices: 1 },
 };
 
 function readStoredSettings(): SoundSettings {
@@ -562,6 +582,58 @@ class SoundEngine {
         noise({ duration: 0.6, attack: 0.002, gain: 0.09, filterType: 'bandpass', filterFrom: 1500, filterTo: 3000, q: 1.1 });
         tone({ type: 'sine', from: 65, to: 42, duration: 0.5, attack: 0.002, gain: 0.1, delay: 0.15 });
         break;
+      case 'voidRampage':
+        tone({ type: 'sawtooth', from: 70, to: 1150, duration: 0.9, attack: 0.004, gain: 0.13, filterType: 'bandpass', filterFrom: 300, filterTo: 2100, q: 1.3 });
+        tone({ type: 'sine', from: 55, to: 34, duration: 0.8, attack: 0.004, gain: 0.11, delay: 0.1 });
+        noise({ duration: 0.8, attack: 0.004, gain: 0.07, filterType: 'bandpass', filterFrom: 1200, filterTo: 3200, q: 1.1 });
+        break;
+
+      // ---------------- 보이드 (중력·공간) ----------------
+      case 'voidPull':
+        // 낮은 지속 흡인음 + 위에서 내려오는 고역 (휴대폰에서도 들리게).
+        tone({ type: 'sine', from: 62, to: 48, duration: 0.5, attack: 0.06, gain: 0.09 });
+        tone({ type: 'triangle', from: 520, to: 300, duration: 0.45, attack: 0.05, gain: 0.05, filterType: 'bandpass', filterFrom: 1400, q: 1.2 });
+        noise({ duration: 0.4, attack: 0.08, gain: 0.03, filterType: 'bandpass', filterFrom: 900, filterTo: 600, q: 1.4 });
+        break;
+      case 'voidCollapseWarn':
+        // 점점 높아지는 긴장음: 2초 예고 동안 반복 재생된다.
+        tone({ type: 'triangle', from: 320, to: 980, duration: 0.5, attack: 0.08, gain: 0.09, filterType: 'lowpass', filterFrom: 2600 });
+        tone({ type: 'square', from: 1500, to: 2100, duration: 0.4, attack: 0.12, gain: 0.035, filterType: 'bandpass', filterFrom: 2600, q: 1.1 });
+        break;
+      case 'voidCollapseBlast':
+        // 저음 충격 + 유리 갈라지는 중고역 파편.
+        tone({ type: 'sine', from: 120, to: 40, duration: 0.4, attack: 0.001, gain: 0.17 });
+        tone({ type: 'sawtooth', from: 1900, to: 700, duration: 0.25, attack: 0.001, gain: 0.1, filterType: 'bandpass', filterFrom: 2600, q: 1.2 });
+        noise({ duration: 0.35, attack: 0.001, gain: 0.09, filterType: 'bandpass', filterFrom: 2400, filterTo: 900, q: 1 });
+        break;
+      case 'voidFlip':
+        // 방향이 뒤집히는 듯한 상승 후 하강 스윕.
+        tone({ type: 'sine', from: 240, to: 1600, duration: 0.24, attack: 0.01, gain: 0.1, filterType: 'lowpass', filterFrom: 2800 });
+        tone({ type: 'triangle', from: 1600, to: 200, duration: 0.3, attack: 0.006, gain: 0.09, delay: 0.2, filterType: 'lowpass', filterFrom: 2800 });
+        noise({ duration: 0.5, attack: 0.02, gain: 0.04, filterType: 'bandpass', filterFrom: 2100, filterTo: 700, q: 1 });
+        break;
+      case 'voidOrbit':
+        // 탄환이 궤도를 벗어나 흩어지는 짧은 금속 고리.
+        tone({ type: 'triangle', from: 1200 * detune, to: 760 * detune, duration: 0.14, attack: 0.002, gain: 0.07, filterType: 'bandpass', filterFrom: 2400, q: 1.2 });
+        tone({ type: 'sine', from: 700 * detune, to: 1500 * detune, duration: 0.12, attack: 0.002, gain: 0.04, filterType: 'bandpass', filterFrom: 2600, q: 1 });
+        break;
+      case 'voidCompress':
+        // 점차 좁아지는 고주파: 시작은 넓게, 끝은 날카롭게.
+        tone({ type: 'sawtooth', from: 380, to: 1450, duration: 0.9, attack: 0.08, gain: 0.09, filterType: 'bandpass', filterFrom: 900, filterTo: 2900, q: 1.4 });
+        noise({ duration: 0.9, attack: 0.1, gain: 0.045, filterType: 'bandpass', filterFrom: 800, filterTo: 2600, q: 1.2 });
+        break;
+      case 'voidPhase':
+        tone({ type: 'triangle', from: 180, to: 720, duration: 0.7, attack: 0.03, gain: 0.11, filterType: 'lowpass', filterFrom: 2400 });
+        tone({ type: 'sine', from: 80, to: 60, duration: 0.7, attack: 0.03, gain: 0.1 });
+        noise({ duration: 0.6, attack: 0.06, gain: 0.05, filterType: 'bandpass', filterFrom: 700, filterTo: 1800, q: 0.9 });
+        break;
+      case 'voidCycle':
+        // 사이클 진입: 아래에서 위로 쌓이는 두 음 + 긴 공간 잔향.
+        tone({ type: 'triangle', from: 330, to: 660, duration: 0.6, attack: 0.01, gain: 0.09, filterType: 'lowpass', filterFrom: 3200 });
+        tone({ type: 'sine', from: 165, to: 247, duration: 0.75, attack: 0.02, gain: 0.11 });
+        tone({ type: 'square', from: 990, to: 1320, duration: 0.45, attack: 0.008, gain: 0.04, filterType: 'bandpass', filterFrom: 3000, q: 1.2, delay: 0.14 });
+        noise({ duration: 0.7, attack: 0.05, gain: 0.05, filterType: 'bandpass', filterFrom: 600, filterTo: 2200, q: 0.8 });
+        break;
     }
 
     this.scheduleRelease(token, tail);
@@ -822,6 +894,16 @@ export const sfx = {
   gearPhase: () => sound.play('gearPhase'),
   gearCycle: () => sound.play('gearCycle'),
   gearRampage: () => sound.play('gearRampage'),
+
+  voidPull: () => sound.play('voidPull'),
+  voidCollapseWarn: () => sound.play('voidCollapseWarn'),
+  voidCollapseBlast: () => sound.play('voidCollapseBlast'),
+  voidFlip: () => sound.play('voidFlip'),
+  voidOrbit: (variant = 0) => sound.play('voidOrbit', variant),
+  voidCompress: () => sound.play('voidCompress'),
+  voidPhase: () => sound.play('voidPhase'),
+  voidCycle: () => sound.play('voidCycle'),
+  voidRampage: () => sound.play('voidRampage'),
 };
 
 // 자동재생·무음 문제를 라이브에서 점검할 수 있는 진단용 핸들. 게임 동작에는 영향이 없다.

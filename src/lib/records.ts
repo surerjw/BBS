@@ -1,6 +1,16 @@
 import { supabase } from './supabaseClient';
 import type { BossId } from '../game/types';
 
+/**
+ * Void 기록의 DB 저장 스위치.
+ *
+ * `clock_tower_records.boss_id` CHECK 제약이 아직 'chrono','gearknight'만 허용하므로
+ * (docs/DB_MIGRATION_PLAN.md, B-09) 승인 전에는 Void 기록을 DB에 쓰지 않는다.
+ * 승인·마이그레이션·검증이 끝난 뒤 이 값을 true로 바꾸면 된다.
+ * false인 동안 Void 기록은 로컬 bestRecords에만 남고, 게임 동작·화면에는 영향이 없다.
+ */
+export const VOID_DB_ENABLED = false;
+
 export interface TowerRecord {
   result: 'victory' | 'defeat';
   boss_id: BossId;

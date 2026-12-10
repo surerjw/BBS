@@ -1,0 +1,1127 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ARENA,
+  hpToStage,
+  type PlayerState,
+  type Particle,
+  type FloatText,
+  type Difficulty,
+} from '../game/types';
+import {
+  createVoidEngine,
+  startVoidPattern,
+  stepVoid,
+  voidHitTest,
+  voidStagePatterns,
+  voidWindow,
+  voidCycleRow,
+  voidCycleHeadline,
+  voidPlayerGravity,
+  VOID_RAMPAGE_PHASES,
+  VOID_RAMPAGE_STARTS,
+  VOID_RAMPAGE_DURATION,
+  VOID_RAMPAGE_WARNING,
+  type VoidEngine,
+  type VoidMods,
+  type VoidPattern,
+  type VoidEvent,
+} from '../game/voidBoss';
+import {
+  drawVoidArena,
+  drawVoidBullets,
+  drawVoidChromatic,
+  drawVoidCollapse,
+  drawVoidCore,
+  drawVoidField,
+  drawVoidStructures,
+} from '../game/voidRender';
+import { drawCycleAura, drawCycleBanner, type CycleBanner } from '../game/gearKnightRender';
+import { drawPlayer, drawParticles, drawFloats } from '../game/render';
+import {
+  addFlash,
+  addFreeze,
+  addShake,
+  addWave,
+  createFx,
+  drawFx,
+  fxEnabled,
+  shakeOffset,
+  stepFx,
+  type FxState,
+} from '../game/effects';
+import { useGameSettings } from '../lib/settings';
+import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
+import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
+import { saveRecord, VOID_DB_ENABLED } from '../lib/records';
+import { createGameClock } from '../lib/gameClock';
+import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
+import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { useTouchControls } from '../lib/useTouchControls';
+import { sfx, sound } from '../game/sound';
+import TouchJoystick from './TouchJoystick';
+import SoundControls from './SoundControls';
+
+type Turn = 'boss' | 'player';
+
+const PLAYER_MAX_HP = 5;
+const BOSS_MAX_HP = 16;
+const BOSS_HITS_TO_WIN = 4;
+const ATTACK_DURATION = 450;
+const IMPOSSIBLE_ATTACK_DURATION = 540;
+const TRANSITION_MS = 900;
+const TAU = Math.PI * 2;
+const KEYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  KeyA: [-1, 0],
+  KeyD: [1, 0],
+  KeyW: [0, -1],
+  KeyS: [0, 1],
+};
+
+const PATTERN_LABEL: Record<VoidPattern, string> = {
+  collapse: '특이점 붕괴',
+  flip: '중력 반전',
+  orbit: '궤도 탄막',
+  compress: '공간 압축',
+};
+
+const PATTERN_MSG: Record<VoidPattern, string> = {
+  collapse: '특이점이 수축한다! 파란 통로로 빠져나가라!',
+  flip: '중력 방향이 뒤집힌다! 화살표를 보고 버텨라!',
+  orbit: '궤도 탄막이 돌기 시작한다! 풀려나기 전에 자리를 잡아라!',
+  compress: '공간이 안쪽으로 눌린다! 안전 영역으로 이동하라!',
+};
+
+/** Void의 사이클 색: 남색 → 보라 → 자홍 → 암청 → 적동. */
+const VOID_ACCENTS = [
+  { main: 'rgba(129, 140, 248, 0.95)', soft: 'rgba(199, 210, 254, 0.55)', deep: 'rgba(49, 46, 129, 0.9)' },
+  { main: 'rgba(167, 139, 250, 0.95)', soft: 'rgba(221, 214, 254, 0.55)', deep: 'rgba(76, 29, 149, 0.9)' },
+  { main: 'rgba(232, 121, 249, 0.95)', soft: 'rgba(240, 171, 252, 0.55)', deep: 'rgba(112, 26, 117, 0.9)' },
+  { main: 'rgba(56, 189, 248, 0.95)', soft: 'rgba(186, 230, 253, 0.55)', deep: 'rgba(12, 74, 110, 0.9)' },
+  { main: 'rgba(251, 113, 133, 0.95)', soft: 'rgba(254, 205, 211, 0.55)', deep: 'rgba(127, 29, 29, 0.9)' },
+];
+
+function voidAccent(cycle: number) {
+  return VOID_ACCENTS[(Math.max(1, cycle) - 1) % VOID_ACCENTS.length];
+}
+
+/** 단계 전환: 중력파가 퍼지는 짧은 충격. */
+function voidPhaseBurst(fx: FxState, x: number, y: number): void {
+  addFlash(fx, 8, 'rgba(196, 181, 253, 1)', 0.3);
+  addShake(fx, 10, 3.2);
+  addFreeze(fx, 4);
+  addWave(fx, { x, y, r0: 24, r1: 190, life: 26, color: 'rgba(221, 214, 254, 0.85)', width: 5 });
+  addWave(fx, { x, y, r0: 10, r1: 130, life: 34, color: 'rgba(56, 189, 248, 0.5)', width: 2.5 });
+}
+
+/** 최종 폭주 시작: 붉은 섬광과 큰 중력파. */
+function voidRampageBurst(fx: FxState, x: number, y: number): void {
+  addFlash(fx, 13, 'rgba(248, 113, 113, 1)', 0.46);
+  addShake(fx, 22, 6.5);
+  addFreeze(fx, 7);
+  addWave(fx, { x, y, r0: 18, r1: 290, life: 32, color: 'rgba(248, 113, 113, 0.85)', width: 7 });
+  addWave(fx, { x, y, r0: 60, r1: 210, life: 40, color: 'rgba(196, 181, 253, 0.6)', width: 3 });
+}
+
+/** 사이클 진입: 단계 전환과 구분되는 큰 중력파. */
+function voidCycleBurst(fx: FxState, x: number, y: number, cycle: number): void {
+  const accent = voidAccent(cycle);
+  addFlash(fx, 12, accent.main, 0.34);
+  addShake(fx, 16, 5);
+  addFreeze(fx, 6);
+  addWave(fx, { x, y, r0: 16, r1: 300, life: 34, color: accent.main, width: 6 });
+  addWave(fx, { x, y, r0: 70, r1: 240, life: 44, color: 'rgba(226, 232, 240, 0.5)', width: 2.5 });
+  addWave(fx, { x, y, r0: 110, r1: 180, life: 52, color: accent.soft, width: 8 });
+}
+
+function playEvents(events: VoidEvent[]): void {
+  for (const event of events) {
+    if (event === 'collapseCharge') sfx.voidCollapseWarn();
+    else if (event === 'collapseBlast') sfx.voidCollapseBlast();
+    else if (event === 'flipWarn') sfx.voidPull();
+    else if (event === 'flipStart') sfx.voidFlip();
+    else if (event === 'orbitWave') sfx.voidOrbit();
+    else if (event === 'compressStart') sfx.voidCompress();
+    else if (event === 'compressEnd') sfx.voidPhase();
+  }
+}
+
+export default function VoidBattle({ onExit, launch }: { onExit: () => void; launch: BattleLaunch }) {
+  const { mode, difficulty } = launch;
+  const isPractice = mode === 'practice';
+  const practicePattern = isPractice ? (launch.practice?.pattern as VoidPattern | undefined) : undefined;
+  const practiceTier = launch.practice?.tier ?? 'basic';
+  // 무한·불가능은 불가능 기본 수치에서 시작한다(넓은 안전 영역·느린 중력).
+  const voidDifficulty: Difficulty = mode === 'normal' || mode === 'practice' ? difficulty : 'impossible';
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [gameKey, setGameKey] = useState(0);
+  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'transition' | 'paused' | 'victory' | 'defeat'>('intro');
+  const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
+  const [bossHits, setBossHits] = useState(0);
+  const [stageNo, setStageNo] = useState(1);
+  const [cycle, setCycle] = useState(1);
+  const [rampageOn, setRampageOn] = useState(false);
+  const [survivalMs, setSurvivalMs] = useState(0);
+  const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
+  const [surpassFlash, setSurpassFlash] = useState(false);
+  const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
+  const [exitArmed, setExitArmed] = useState(false);
+  const [turn, setTurn] = useState<Turn>('boss');
+  const [message, setMessage] = useState('공허의 지배자 보이드가 모습을 드러냈다!');
+  const savedRef = useRef(false);
+  const bestRecordRef = useRef<BestEntry | null>(null);
+  const surpassShownRef = useRef(false);
+  const clockRef = useRef(createGameClock());
+  const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
+  const announcedStageRef = useRef(1);
+  const { joystickMode } = useGameSettings();
+  const showTouchControls = useTouchControls(joystickMode);
+
+  const stateRef = useRef<{
+    player: PlayerState;
+    engine: VoidEngine;
+    particles: Particle[];
+    floats: FloatText[];
+    keys: Set<string>;
+    joystick: { x: number; y: number };
+    tick: number;
+    turn: Turn;
+    playerHp: number;
+    bossHits: number;
+    hurtFlash: number;
+    overlay: string;
+    counterTimer: number;
+    counterFlash: number;
+    patterns: VoidPattern[];
+    attackDuration: number;
+    attackTimer: number;
+    mods: VoidMods;
+    stageNo: number;
+    cycle: number;
+    rampageActive: boolean;
+    rampageStarted: boolean;
+    rampagePhase: number;
+    rampageTick: number;
+    cycleBanner: CycleBanner | null;
+    fx: FxState;
+  }>({
+    player: { x: ARENA.w / 2, y: ARENA.h - 84, hp: PLAYER_MAX_HP, invuln: 0 },
+    engine: createVoidEngine(),
+    particles: [],
+    floats: [],
+    keys: new Set<string>(),
+    joystick: { x: 0, y: 0 },
+    tick: 0,
+    turn: 'boss',
+    playerHp: PLAYER_MAX_HP,
+    bossHits: 0,
+    hurtFlash: 0,
+    overlay: 'intro',
+    counterTimer: 0,
+    counterFlash: 0,
+    patterns: ['collapse'],
+    attackDuration: ATTACK_DURATION,
+    attackTimer: ATTACK_DURATION,
+    mods: {},
+    stageNo: 1,
+    cycle: 1,
+    rampageActive: false,
+    rampageStarted: false,
+    rampagePhase: -1,
+    rampageTick: 0,
+    cycleBanner: null,
+    fx: createFx(),
+  });
+
+  useEffect(() => {
+    stateRef.current.overlay = overlay;
+  }, [overlay]);
+
+  useEffect(() => {
+    if (mode === 'endless') setBestRecord(getBestRecord('void', 'endless', 'impossible'));
+  }, [mode]);
+
+  useEffect(() => {
+    bestRecordRef.current = bestRecord;
+  }, [bestRecord]);
+
+  const pauseIfPlaying = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
+    pausedFromRef.current = s.overlay;
+    clockRef.current.pause();
+    s.overlay = 'paused';
+    setOverlay('paused');
+    setMessage('일시정지 — 다른 탭에 다녀왔습니다. 계속하려면 아래 버튼을 누르세요.');
+  }, []);
+  const pauseIfPlayingRef = useRef(pauseIfPlaying);
+  pauseIfPlayingRef.current = pauseIfPlaying;
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') pauseIfPlayingRef.current();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const resumeRun = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'paused') return;
+    clockRef.current.resume();
+    s.player.invuln = Math.max(s.player.invuln, 90);
+    s.overlay = pausedFromRef.current;
+    setOverlay(pausedFromRef.current);
+    setMessage('전투를 재개한다!');
+  }, []);
+
+  const requestExit = useCallback(() => {
+    const s = stateRef.current;
+    const inProgress = mode === 'endless' && (s.overlay === 'bossTurn' || s.overlay === 'playerTurn' || s.overlay === 'paused');
+    if (!inProgress || exitArmed) {
+      onExit();
+      return;
+    }
+    setExitArmed(true);
+    setMessage('이번 판 기록은 저장되지 않습니다. 한 번 더 누르면 기록 없이 나갑니다.');
+  }, [exitArmed, mode, onExit]);
+
+  const beginPlayerTurn = useCallback(() => {
+    const s = stateRef.current;
+    s.turn = 'player';
+    s.overlay = 'playerTurn';
+    s.engine = createVoidEngine();
+    s.counterTimer = COUNTER_WINDOW;
+    s.counterFlash = 0;
+    s.rampageActive = false;
+    setTurn('player');
+    setOverlay('playerTurn');
+    setRampageOn(false);
+    setMessage('공격 기회! 스페이스바 또는 클릭으로 공격하세요.');
+    sfx.counterReady();
+  }, []);
+  const beginPlayerTurnRef = useRef(beginPlayerTurn);
+  beginPlayerTurnRef.current = beginPlayerTurn;
+
+  const modsFor = useCallback((stage: number, currentCycle: number): VoidMods => {
+    if (mode === 'endless') {
+      const row = voidCycleRow(currentCycle);
+      return {
+        pullScale: row.pullScale,
+        bulletBonus: row.bulletBonus,
+        speedScale: row.speedScale,
+        compressDepth: row.compressDepth,
+        cadenceScale: row.cadenceScale,
+      };
+    }
+    if (isPractice) {
+      return practiceTier === 'enhanced' ? { bulletBonus: 4, speedScale: 1.06, cadenceScale: 0.88 } : {};
+    }
+    if (mode === 'impossible' && stage === 4) return { bulletBonus: 4, cadenceScale: 0.92 };
+    return {};
+  }, [isPractice, mode, practiceTier]);
+
+  const startBossTurn = useCallback((patterns: VoidPattern[], stageOverride?: number, cycleOverride?: number) => {
+    const s = stateRef.current;
+    const stage = stageOverride ?? hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    const currentCycle = cycleOverride ?? s.cycle;
+    s.turn = 'boss';
+    s.overlay = 'bossTurn';
+    s.engine = createVoidEngine();
+    s.patterns = patterns;
+    s.stageNo = stage;
+    s.cycle = currentCycle;
+    s.mods = modsFor(stage, currentCycle);
+    s.attackDuration = mode === 'endless'
+      ? voidWindow('endless', currentCycle)
+      : mode === 'impossible'
+        ? IMPOSSIBLE_ATTACK_DURATION
+        : ATTACK_DURATION;
+    s.attackTimer = s.attackDuration;
+    s.rampageActive = false;
+    if (stage !== announcedStageRef.current) {
+      announcedStageRef.current = stage;
+      sfx.voidPhase();
+      voidPhaseBurst(s.fx, s.engine.core.x, s.engine.core.y);
+    }
+    const events: VoidEvent[] = [];
+    for (const pattern of patterns) {
+      events.push(...startVoidPattern(s.engine, pattern, voidDifficulty, stage, s.player, s.mods));
+    }
+    playEvents(events);
+    sfx.voidPull();
+    setTurn('boss');
+    setOverlay('bossTurn');
+    setStageNo(stage);
+    setCycle(currentCycle);
+    if (patterns.length > 1) {
+      setMessage(`${patterns.map((p) => PATTERN_LABEL[p]).join(' · ')} — 동시에 몰아친다!`);
+    } else {
+      setMessage(PATTERN_MSG[patterns[0]]);
+    }
+  }, [modsFor, mode, voidDifficulty]);
+  const startBossTurnRef = useRef<(patterns: VoidPattern[], stageOverride?: number, cycleOverride?: number) => void>(() => {});
+  startBossTurnRef.current = startBossTurn;
+
+  const startBattle = useCallback(() => {
+    sound.init();
+    sfx.battleStart();
+    clockRef.current.start();
+    setSurvivalMs(0);
+    setRunOutcome(null);
+    surpassShownRef.current = false;
+    setSurpassFlash(false);
+    const first = isPractice
+      ? [practicePattern ?? 'collapse']
+      : voidStagePatterns(1, voidDifficulty);
+    startBossTurnRef.current(first, 1, 1);
+    if (mode === 'endless') {
+      const accent = voidAccent(1);
+      stateRef.current.cycleBanner = {
+        text: 'CYCLE 1',
+        sub: `1사이클 · ${voidCycleHeadline(1)}`,
+        life: 60,
+        maxLife: 60,
+        accent: accent.main,
+        soft: accent.soft,
+      };
+    }
+  }, [isPractice, mode, practicePattern, voidDifficulty]);
+  const startBattleRef = useRef(startBattle);
+  startBattleRef.current = startBattle;
+
+  const startRampage = useCallback(() => {
+    const s = stateRef.current;
+    s.turn = 'boss';
+    s.overlay = 'bossTurn';
+    s.engine = createVoidEngine();
+    s.patterns = [];
+    s.rampageActive = true;
+    s.rampageStarted = true;
+    s.rampagePhase = -1;
+    s.rampageTick = 0;
+    s.attackTimer = VOID_RAMPAGE_WARNING + VOID_RAMPAGE_DURATION;
+    setTurn('boss');
+    setOverlay('bossTurn');
+    setRampageOn(true);
+    setMessage('특이점이 임계를 넘었다… 공허의 폭주를 견뎌라!');
+    voidRampageBurst(s.fx, s.engine.core.x, s.engine.core.y);
+    sfx.voidRampage();
+  }, []);
+  const startRampageRef = useRef(startRampage);
+  startRampageRef.current = startRampage;
+
+  const advanceEndless = useCallback(() => {
+    const s = stateRef.current;
+    const nextStage = s.stageNo >= 4 ? 1 : s.stageNo + 1;
+    const nextCycle = s.stageNo >= 4 ? s.cycle + 1 : s.cycle;
+    s.overlay = 'transition';
+    s.turn = 'boss';
+    s.engine = createVoidEngine();
+    s.stageNo = nextStage;
+    s.cycle = nextCycle;
+    announcedStageRef.current = nextStage;
+    setOverlay('transition');
+    setTurn('boss');
+    setStageNo(nextStage);
+    setCycle(nextCycle);
+    if (nextStage === 1) {
+      s.bossHits = 0;
+      setBossHits(0);
+      const accent = voidAccent(nextCycle);
+      s.cycleBanner = {
+        text: `CYCLE ${nextCycle}`,
+        sub: `${nextCycle}사이클 · ${voidCycleHeadline(nextCycle)}`,
+        life: 78,
+        maxLife: 78,
+        accent: accent.main,
+        soft: accent.soft,
+      };
+      voidCycleBurst(s.fx, s.engine.core.x, s.engine.core.y, nextCycle);
+      sfx.voidCycle();
+      setMessage(`사이클 ${nextCycle} — 공간이 다시 접힌다! ${voidCycleHeadline(nextCycle)} 구간이다.`);
+    } else {
+      voidPhaseBurst(s.fx, s.engine.core.x, s.engine.core.y);
+      sfx.voidPhase();
+      setMessage(`${nextStage}단계 — 보이드의 공격이 이어진다!`);
+    }
+    window.setTimeout(() => {
+      if (stateRef.current.overlay !== 'transition') return;
+      startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty), nextStage, nextCycle);
+    }, 780);
+  }, [voidDifficulty]);
+  const advanceEndlessRef = useRef(advanceEndless);
+  advanceEndlessRef.current = advanceEndless;
+
+  const dealDamageToBoss = useCallback((perfect: boolean) => {
+    const s = stateRef.current;
+    s.bossHits += 1;
+    s.hurtFlash = perfect ? 34 : 24;
+    if (perfect) {
+      s.counterFlash = 16;
+      addFreeze(s.fx, 7);
+      addFlash(s.fx, 7, 'rgba(196, 181, 253, 1)', 0.3);
+      addShake(s.fx, 10, 3.6);
+      addWave(s.fx, { x: s.engine.core.x, y: s.engine.core.y, r0: 16, r1: 170, life: 22, color: 'rgba(196, 181, 253, 0.95)', width: 5 });
+      spawnBurst(s.engine.core.x, s.engine.core.y, '#c4b5fd', 46, s.particles);
+      s.floats.push({ x: s.engine.core.x, y: s.engine.core.y - 88, text: '완벽한 반격!', life: 60, color: '#c4b5fd' });
+    } else {
+      addShake(s.fx, 6, 2);
+      addWave(s.fx, { x: s.engine.core.x, y: s.engine.core.y, r0: 12, r1: 96, life: 18, color: 'rgba(226, 232, 240, 0.7)', width: 3 });
+      spawnBurst(s.engine.core.x, s.engine.core.y, '#fbbf24', 30, s.particles);
+    }
+    s.floats.push({ x: s.engine.core.x, y: s.engine.core.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
+    setBossHits(s.bossHits);
+    if (perfect) sfx.perfectCounter();
+    else sfx.counterHit();
+
+    if (s.bossHits >= BOSS_HITS_TO_WIN) {
+      s.overlay = 'victory';
+      setOverlay('victory');
+      sfx.victory();
+      setMessage(mode === 'impossible'
+        ? '폭주까지 견디고 공허의 지배자 보이드를 쓰러뜨렸다!'
+        : '공허의 지배자 보이드를 쓰러뜨렸다!');
+      if ((mode === 'normal' || mode === 'impossible') && !savedRef.current) {
+        savedRef.current = true;
+        const survivalMs = clockRef.current.elapsedMs();
+        // 승인 전에는 DB에 쓰지 않는다. 대신 로컬 최고 기록으로 남긴다(4-5 graceful fallback).
+        submitRun({
+          bossId: 'void',
+          mode,
+          difficulty,
+          outcome: 'victory',
+          survivalMs,
+          hpLeft: s.playerHp,
+          cycle: 1,
+          stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
+        });
+        if (VOID_DB_ENABLED) {
+          saveRecord({ result: 'victory', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: s.playerHp }).catch(() => {});
+        }
+      }
+      return;
+    }
+
+    const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
+    s.overlay = 'transition';
+    s.turn = 'boss';
+    s.stageNo = nextStage;
+    s.engine = createVoidEngine();
+    setOverlay('transition');
+    setTurn('boss');
+    setStageNo(nextStage);
+    setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 보이드의 공허가 흔들린다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
+    window.setTimeout(() => {
+      if (stateRef.current.overlay !== 'transition') return;
+      startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty), nextStage);
+    }, TRANSITION_MS);
+  }, [difficulty, mode, voidDifficulty]);
+
+  const damagePlayer = useCallback((amount: number) => {
+    const s = stateRef.current;
+    if (s.player.hp <= 0 || s.overlay === 'defeat' || s.player.invuln > 0) return;
+    s.player.hp = Math.max(0, s.player.hp - amount);
+    s.playerHp = s.player.hp;
+    s.player.invuln = 90;
+    setPlayerHp(s.player.hp);
+    addShake(s.fx, 8, 3);
+    addFlash(s.fx, 5, 'rgba(244, 63, 94, 1)', 0.2);
+    spawnBurst(s.player.x, s.player.y, '#f43f5e', 16, s.particles);
+    s.floats.push({ x: s.player.x, y: s.player.y - 20, text: amount > 1 ? '큰 피해!' : '피해!', life: 40, color: '#f43f5e' });
+    sfx.playerHit();
+    if (s.player.hp <= 0) {
+      s.overlay = 'defeat';
+      setOverlay('defeat');
+      sfx.defeat();
+      const survivalMs = clockRef.current.elapsedMs();
+      setSurvivalMs(survivalMs);
+      if (mode === 'endless') {
+        const cycle = s.cycle;
+        const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
+        const submitted = submitRun({ bossId: 'void', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
+        setBestRecord(submitted.best);
+        setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
+        setMessage(`공허에 삼켜졌다... 생존 ${formatDuration(survivalMs)} · ${formatReach('void', cycle, stage)}`);
+      } else {
+        setMessage('공허에 삼켜졌다... 다시 도전하자.');
+        if (!isPractice && !savedRef.current) {
+          savedRef.current = true;
+          submitRun({
+            bossId: 'void',
+            mode,
+            difficulty,
+            outcome: 'defeat',
+            survivalMs,
+            hpLeft: 0,
+            cycle: 1,
+            stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
+          });
+          if (VOID_DB_ENABLED) {
+            saveRecord({ result: 'defeat', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: 0 }).catch(() => {});
+          }
+        }
+      }
+    }
+  }, [difficulty, isPractice, mode]);
+  const damagePlayerRef = useRef(damagePlayer);
+  damagePlayerRef.current = damagePlayer;
+
+  const attackBoss = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    sound.init();
+    dealDamageToBoss(isPerfectTiming(s.counterTimer));
+    if (s.bossHits >= BOSS_HITS_TO_WIN) return;
+    s.overlay = 'transition';
+    s.turn = 'boss';
+    setOverlay('transition');
+    setTurn('boss');
+  }, [dealDamageToBoss]);
+
+  const missCounter = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    s.floats.push({ x: s.engine.core.x, y: s.engine.core.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
+    startBossTurn(isPractice && practicePattern ? [practicePattern] : voidStagePatterns(stage, voidDifficulty), stage);
+    setMessage('반격 타이밍을 놓쳤다! 보이드가 다시 움직인다.');
+    sfx.miss();
+  }, [isPractice, practicePattern, startBossTurn, voidDifficulty]);
+  const missCounterRef = useRef(missCounter);
+  missCounterRef.current = missCounter;
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (KEYS[e.code]) {
+        stateRef.current.keys.add(e.code);
+        e.preventDefault();
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        const s = stateRef.current;
+        if (s.overlay === 'intro') startBattleRef.current();
+        else if (s.overlay === 'playerTurn') attackBoss();
+      }
+      if (e.code === 'Enter' && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
+        resetGameRef.current();
+      }
+    };
+    const up = (e: KeyboardEvent) => stateRef.current.keys.delete(e.code);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const resetGameRef = useRef<() => void>(() => {});
+
+  const resetGame = () => {
+    sound.init();
+    savedRef.current = false;
+    announcedStageRef.current = 1;
+    setPlayerHp(PLAYER_MAX_HP);
+    setBossHits(0);
+    setStageNo(1);
+    setCycle(1);
+    setRampageOn(false);
+    setSurvivalMs(0);
+    setRunOutcome(null);
+    surpassShownRef.current = false;
+    setSurpassFlash(false);
+    setTurn('boss');
+    setOverlay('intro');
+    setMessage('공허의 지배자 보이드가 모습을 드러냈다!');
+    clockRef.current.reset();
+    const s = stateRef.current;
+    s.player = { x: ARENA.w / 2, y: ARENA.h - 84, hp: PLAYER_MAX_HP, invuln: 0 };
+    s.engine = createVoidEngine();
+    s.patterns = ['collapse'];
+    s.playerHp = PLAYER_MAX_HP;
+    s.bossHits = 0;
+    s.overlay = 'intro';
+    s.turn = 'boss';
+    s.particles = [];
+    s.floats = [];
+    s.keys.clear();
+    s.joystick = { x: 0, y: 0 };
+    s.stageNo = 1;
+    s.cycle = 1;
+    s.mods = {};
+    s.attackTimer = ATTACK_DURATION;
+    s.rampageActive = false;
+    s.rampageStarted = false;
+    s.rampagePhase = -1;
+    s.rampageTick = 0;
+    s.cycleBanner = null;
+    s.hurtFlash = 0;
+    s.counterTimer = 0;
+    s.counterFlash = 0;
+    s.fx = createFx();
+    s.tick = 0;
+    setGameKey((k) => k + 1);
+  };
+  resetGameRef.current = resetGame;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let raf = 0;
+    const s = stateRef.current;
+
+    /** 패턴 유지: 각 패턴의 타이머가 끝나면 같은 패턴을 다시 발동한다(새 공격 종류는 추가하지 않는다). */
+    const maintainPatterns = () => {
+      const events: VoidEvent[] = [];
+      for (const pattern of s.patterns) {
+        if (s.engine.timers[pattern] > 0) continue;
+        events.push(...startVoidPattern(s.engine, pattern, voidDifficulty, s.stageNo, s.player, s.mods));
+      }
+      playEvents(events);
+    };
+
+    const endAttackWindow = () => {
+      if (isPractice && practicePattern) {
+        startBossTurnRef.current([practicePattern]);
+        return;
+      }
+      if (mode === 'endless') {
+        advanceEndlessRef.current();
+        return;
+      }
+      if (mode === 'impossible' && s.stageNo === 4 && !s.rampageStarted) {
+        startRampageRef.current();
+        return;
+      }
+      beginPlayerTurnRef.current();
+    };
+
+    /** 최종 폭주: 시간표 구간마다 패턴 조합을 바꾼다(모든 패턴을 동시에 최대로 겹치지 않는다). */
+    const stepRampage = () => {
+      s.rampageTick += 1;
+      const total = VOID_RAMPAGE_WARNING + VOID_RAMPAGE_DURATION;
+      s.attackTimer = Math.max(0, total - s.rampageTick);
+      if (s.rampageTick < VOID_RAMPAGE_WARNING) return; // 예열: 공격 없음
+      const run = s.rampageTick - VOID_RAMPAGE_WARNING;
+      if (run >= VOID_RAMPAGE_DURATION) {
+        s.rampageActive = false;
+        s.engine = createVoidEngine();
+        s.patterns = [];
+        // 마지막 반격 전에 명확한 예고를 준다.
+        addFlash(s.fx, 10, 'rgba(196, 181, 253, 1)', 0.28);
+        sfx.voidPhase();
+        beginPlayerTurnRef.current();
+        return;
+      }
+      const phaseIndex = VOID_RAMPAGE_PHASES.findIndex((phase, index) =>
+        run >= VOID_RAMPAGE_STARTS[index] && run < VOID_RAMPAGE_STARTS[index] + phase.duration,
+      );
+      if (phaseIndex >= 0 && phaseIndex !== s.rampagePhase) {
+        s.rampagePhase = phaseIndex;
+        s.engine = createVoidEngine();
+        const phase = VOID_RAMPAGE_PHASES[phaseIndex];
+        s.patterns = phase.patterns;
+        s.mods = phase.mods;
+        const events: VoidEvent[] = [];
+        for (const pattern of phase.patterns) {
+          events.push(...startVoidPattern(s.engine, pattern, 'impossible', 4, s.player, phase.mods));
+        }
+        playEvents(events);
+        setMessage(phase.message);
+      }
+      maintainPatterns();
+    };
+
+    const loop = () => {
+      s.tick += 1;
+      const fx = s.fx;
+      stepFx(fx);
+      const frozen = fx.freeze > 0;
+      if (frozen) fx.freeze -= 1;
+      const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
+      clockRef.current.advance(inPlay && !frozen);
+
+      if (s.overlay === 'bossTurn' && !frozen) {
+        if (s.rampageActive) {
+          stepRampage();
+        } else {
+          maintainPatterns();
+          s.attackTimer -= 1;
+          if (s.attackTimer <= 0 && s.player.hp > 0) endAttackWindow();
+        }
+        // 중력장·탄환·압축 판정은 공격 창에서만 진행한다(반격 창은 안전).
+        const result = stepVoid(s.engine, voidDifficulty, s.player, s.mods);
+        playEvents(result.events);
+        const hit = voidHitTest(s.engine, s.player.x, s.player.y, 7);
+        if (result.damage > 0 || hit > 0) damagePlayerRef.current(Math.max(result.damage, hit));
+        if (s.tick % 60 === 0) sfx.voidPull();
+      }
+
+      if (inPlay && !frozen) {
+        if (s.overlay === 'playerTurn') {
+          s.counterTimer -= 1;
+          if (s.counterTimer <= 0) missCounterRef.current();
+        }
+        // 중력은 프레임당 변위로 직접 더한다(속도 누적 없음). 최대치는 항상 플레이어 속도의 46% 이하.
+        const gravity = voidPlayerGravity(s.engine, s.player, voidDifficulty, s.mods);
+        const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
+        let dx = s.joystick.x;
+        let dy = s.joystick.y;
+        for (const k of s.keys) {
+          const v = KEYS[k];
+          if (v) {
+            dx += v[0];
+            dy += v[1];
+          }
+        }
+        const len = Math.hypot(dx, dy);
+        if (len > 0) {
+          const strength = Math.min(1, len);
+          dx = (dx / len) * speed * strength;
+          dy = (dy / len) * speed * strength;
+        } else {
+          dx = 0;
+          dy = 0;
+        }
+        s.player.x = Math.min(ARENA.w - 14, Math.max(14, s.player.x + dx + gravity.x));
+        s.player.y = Math.min(ARENA.h - 14, Math.max(14, s.player.y + dy + gravity.y));
+        if (s.player.invuln > 0) s.player.invuln -= 1;
+        if (s.hurtFlash > 0) s.hurtFlash -= 1;
+      }
+
+      if (s.counterFlash > 0) s.counterFlash -= 1;
+      stepParticles(s.particles);
+      s.particles = s.particles.filter((p) => p.life > 0);
+      stepFloats(s.floats);
+      s.floats = s.floats.filter((f) => f.life > 0);
+
+      // ---- draw ----
+      const core = s.engine.core;
+      drawVoidArena(ctx, s.tick, core);
+
+      if (mode === 'endless' && s.overlay !== 'intro' && fxEnabled()) {
+        drawCycleAura(ctx, s.cycle, s.tick, voidAccent(s.cycle), s.cycleBanner ? 1 : 0.7);
+      }
+
+      if (s.rampageActive && fxEnabled()) {
+        const pulse = 0.18 + 0.12 * Math.sin(s.tick * 0.16);
+        const gradient = ctx.createRadialGradient(ARENA.w / 2, ARENA.h / 2, 120, ARENA.w / 2, ARENA.h / 2, 360);
+        gradient.addColorStop(0, 'rgba(127, 29, 29, 0)');
+        gradient.addColorStop(1, `rgba(190, 18, 60, ${pulse})`);
+        ctx.save();
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+        ctx.restore();
+      }
+
+      if (s.rampageActive && s.rampageTick < VOID_RAMPAGE_WARNING) {
+        const warningProgress = s.rampageTick / VOID_RAMPAGE_WARNING;
+        const glow = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(s.tick * 0.35));
+        ctx.save();
+        ctx.strokeStyle = `rgba(248, 113, 113, ${glow})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(core.x, core.y, 104 - 36 * warningProgress, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const shake = shakeOffset(fx, s.tick);
+      ctx.save();
+      ctx.translate(shake.x, shake.y);
+
+      drawVoidField(ctx, s.engine, s.tick, 0.8);
+      drawVoidCollapse(ctx, s.engine, s.tick);
+      drawVoidCore(
+        ctx,
+        core.x,
+        core.y,
+        s.tick,
+        s.hurtFlash,
+        s.rampageActive ? 1 : 0,
+        s.engine.collapse.phase === 'charge' ? s.engine.collapse.charge : 0,
+      );
+      drawVoidChromatic(ctx, core.x, core.y, s.tick);
+      drawVoidStructures(ctx, s.engine, s.tick);
+      drawVoidBullets(ctx, s.engine, s.tick, s.rampageActive ? 1 : 0);
+      drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
+      if (s.overlay === 'playerTurn' && s.turn === 'player') {
+        drawCounterTiming(ctx, {
+          timer: s.counterTimer,
+          tick: s.tick,
+          target: { x: core.x, y: core.y, radius: 64 },
+          accent: { line: 'rgba(148, 163, 184, 0.95)', perfect: '#c4b5fd', label: '#ddd6fe' },
+        });
+      }
+      if (s.counterFlash > 0 && fxEnabled()) {
+        const alpha = Math.min(1, s.counterFlash / 16);
+        const flash = ctx.createRadialGradient(core.x, core.y, 10, core.x, core.y, 150);
+        flash.addColorStop(0, `rgba(196, 181, 253, ${0.5 * alpha})`);
+        flash.addColorStop(1, 'rgba(196, 181, 253, 0)');
+        ctx.save();
+        ctx.fillStyle = flash;
+        ctx.fillRect(core.x - 150, core.y - 150, 300, 300);
+        ctx.restore();
+      }
+      drawParticles(ctx, s.particles);
+      drawFloats(ctx, s.floats);
+      drawFx(ctx, fx);
+      ctx.restore();
+
+      if (s.cycleBanner) {
+        drawCycleBanner(ctx, s.cycleBanner);
+        s.cycleBanner.life -= 1;
+        if (s.cycleBanner.life <= 0) s.cycleBanner = null;
+      }
+
+      if (mode === 'endless' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
+        const ms = clockRef.current.elapsedMs();
+        setSurvivalMs(ms);
+        const best = bestRecordRef.current;
+        if (best && !surpassShownRef.current && ms > best.survivalMs) {
+          surpassShownRef.current = true;
+          setSurpassFlash(true);
+          window.setTimeout(() => setSurpassFlash(false), 3200);
+        }
+      }
+
+      raf = requestAnimationFrame(loop);
+    };
+
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [gameKey, isPractice, mode, practicePattern, voidDifficulty]);
+
+  const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
+  const bestProgress = bestRecord && bestRecord.survivalMs > 0
+    ? Math.max(0, Math.min(100, (survivalMs / bestRecord.survivalMs) * 100))
+    : 0;
+  const headerLabel = isPractice
+    ? '연습모드'
+    : mode === 'endless'
+      ? `사이클 ${cycle} · ${stageNo}단계`
+      : mode === 'impossible'
+        ? (rampageOn ? '최종 폭주' : `${stageNo}단계 · 불가능`)
+        : `${stageNo}단계 패턴`;
+  const introText = isPractice
+    ? `연습모드 · ${PATTERN_LABEL[practicePattern ?? 'collapse']} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
+    : mode === 'endless'
+      ? '반격 없이 이어지는 중력·공간 공격을 버티며 생존 시간을 기록합니다. 4단계를 마치면 사이클이 오르며 공허가 거세집니다.'
+      : mode === 'impossible'
+        ? '4단계를 모두 넘기면 특이점이 폭주합니다. 22초를 버티면 마지막 반격 기회가 열립니다.'
+        : '방향키로 하트를 움직여 중력과 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 보이드를 4번 맞히면 승리!';
+
+  return (
+    <div
+      className="min-h-screen bg-[#05030f] text-violet-50 flex flex-col items-center justify-center p-4 gap-3"
+      onPointerDownCapture={(event) => {
+        sound.init();
+        if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
+      }}
+    >
+      <div className="w-full max-w-[520px] flex items-center justify-between">
+        <button
+          onClick={requestExit}
+          className="text-violet-200/80 hover:text-violet-100 text-sm underline underline-offset-4"
+        >
+          {exitArmed ? '기록 없이 나가기' : '타이틀로'}
+        </button>
+        <h1 className="font-bold tracking-wide text-violet-200">공허의 지배자 보이드</h1>
+        <div className="flex items-center gap-2">
+          <SoundControls compact />
+          <span className="text-xs text-violet-200/60">{headerLabel}</span>
+        </div>
+      </div>
+
+      {!isPractice && mode !== 'endless' && (
+        <div className="w-full max-w-[520px]">
+          <div className="h-4 bg-slate-900 rounded-full overflow-hidden border border-violet-500/30">
+            <div
+              className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-sky-300 transition-all duration-500"
+              style={{ width: `${bossHpPercent}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="relative">
+        <canvas
+          ref={canvasRef}
+          width={ARENA.w}
+          height={ARENA.h}
+          className="rounded-lg shadow-[0_0_40px_rgba(139,92,246,0.25)] max-w-full"
+          onPointerDown={(event) => {
+            event.preventDefault();
+            sound.init();
+            const s = stateRef.current;
+            if (s.overlay === 'intro') startBattleRef.current();
+            else if (s.overlay === 'playerTurn') attackBoss();
+          }}
+        />
+
+        <div className="absolute bottom-2 left-2 flex gap-1">
+          {Array.from({ length: PLAYER_MAX_HP }).map((_, i) => (
+            <span key={i} className={i < playerHp ? 'text-rose-500' : 'text-slate-600'}>
+              ♥
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {showTouchControls && (
+        <div className="w-full max-w-[520px] flex justify-start px-2">
+          <TouchJoystick onMove={(x, y) => { stateRef.current.joystick = { x, y }; }} />
+        </div>
+      )}
+
+      {mode === 'endless' && (
+        <div className="w-full max-w-[520px] rounded-lg border border-violet-400/25 bg-slate-950/80 px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-black tracking-wide text-violet-200">
+              CYCLE {cycle}
+              <span className="flex gap-0.5" aria-hidden>
+                {[1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={`inline-block h-1.5 w-3 rounded-sm ${n <= stageNo ? 'bg-violet-300' : 'bg-slate-700'}`}
+                  />
+                ))}
+              </span>
+              <span className="font-semibold text-violet-100/70">{stageNo}단계</span>
+            </span>
+            <span className="shrink-0 text-xs text-violet-300" title="게임 진행 프레임 기준(60fps 환산)">
+              생존 {formatDuration(survivalMs)} <span className="text-violet-100/30">/</span> 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}
+            </span>
+          </div>
+          {bestRecord && (
+            <div className="flex items-center gap-2">
+              <span className="shrink-0 text-[10px] text-violet-100/40">최고 대비</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-amber-200"
+                  style={{ width: `${bestProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-violet-100/60">도달 {formatReach('void', cycle, stageNo)}</span>
+            <span className={surpassFlash ? 'font-bold text-amber-300' : bestRecord ? 'text-violet-100/60' : 'text-violet-100/40'}>
+              {surpassFlash
+                ? '최고 기록 돌파!'
+                : bestRecord
+                  ? `최고 ${formatReach('void', bestRecord.cycle, bestRecord.stage)}`
+                  : '첫 기록에 도전 중'}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-950/80 border border-violet-500/20 rounded-lg px-4 py-2">
+        <p className="text-sm text-violet-100/90 break-keep leading-snug">{message}</p>
+        {mode === 'impossible' && rampageOn && overlay === 'bossTurn' && (
+          <span className="text-xs shrink-0 text-rose-300">폭주 {Math.ceil(Math.max(0, stateRef.current.attackTimer) / 60)}s</span>
+        )}
+        {turn === 'boss' && overlay === 'bossTurn' && !(mode === 'impossible' && rampageOn) && (
+          <span className="text-xs shrink-0 text-violet-300">회피 중... {Math.ceil(Math.max(0, stateRef.current.attackTimer) / 60)}s</span>
+        )}
+        {overlay === 'playerTurn' && (
+          <button
+            type="button"
+            onPointerDown={(event) => { event.preventDefault(); attackBoss(); }}
+            className="shrink-0 rounded-full bg-violet-200 px-4 py-1.5 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(139,92,246,0.35)] transition-transform hover:bg-white active:scale-95"
+          >
+            공격!
+          </button>
+        )}
+      </div>
+
+      {overlay === 'intro' && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#05030f]/70 backdrop-blur-sm">
+          <div className="text-center space-y-4 p-6">
+            <p className="text-3xl font-bold text-violet-200">공허의 지배자</p>
+            <h2 className="text-5xl font-black text-violet-300 tracking-widest">보이드</h2>
+            <p className="text-sm text-violet-100/70 max-w-xs mx-auto leading-relaxed">{introText}</p>
+            <button
+              onClick={() => startBattleRef.current()}
+              className="px-8 py-3 rounded-full bg-violet-300 text-slate-950 font-bold hover:bg-white transition-colors"
+            >
+              {isPractice ? '연습 시작' : '전투 시작'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {overlay === 'paused' && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#05030f]/70 backdrop-blur-sm">
+          <div className="text-center space-y-4 p-6">
+            <h2 className="text-3xl font-black text-violet-200">일시정지</h2>
+            <p className="text-xs text-violet-100/70 max-w-xs mx-auto leading-relaxed">탭을 떠난 동안 게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.</p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={resumeRun}
+                className="px-6 py-2.5 rounded-full bg-violet-400 text-slate-950 font-bold hover:bg-violet-300 transition-colors"
+              >
+                계속하기
+              </button>
+              <button
+                onClick={onExit}
+                className="px-6 py-2.5 rounded-full border border-violet-500/40 text-violet-200 hover:bg-violet-500/10 transition-colors"
+              >
+                기록 없이 타이틀로
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(overlay === 'victory' || overlay === 'defeat') && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#05030f]/75 backdrop-blur-sm">
+          <div className="text-center space-y-4 p-6">
+            <h2 className={`text-4xl font-black ${overlay === 'victory' ? 'text-amber-300' : 'text-rose-400'}`}>
+              {overlay === 'victory' ? '승리!' : '패배...'}
+            </h2>
+            <p className="text-violet-100/80 text-sm">{message}</p>
+            {runOutcome && (
+              <div className="text-sm text-violet-200 space-y-1">
+                <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('void', runOutcome.cycle, runOutcome.stage)}</p>
+                <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-violet-100/70'}>
+                  {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
+                </p>
+                {runOutcome.best && (
+                  <p className="text-xs text-violet-200/70">
+                    최고 도달 {formatReach('void', runOutcome.best.cycle, runOutcome.best.stage)}
+                    {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
+                  </p>
+                )}
+              </div>
+            )}
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={resetGame}
+                className="px-6 py-2.5 rounded-full bg-violet-300 text-slate-950 font-bold hover:bg-white transition-colors"
+              >
+                다시 도전
+              </button>
+              <button
+                onClick={onExit}
+                className="px-6 py-2.5 rounded-full border border-violet-500/40 text-violet-200 hover:bg-violet-500/10 transition-colors"
+              >
+                타이틀로
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

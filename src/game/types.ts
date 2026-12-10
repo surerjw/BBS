@@ -1,7 +1,7 @@
 export type Vec = { x: number; y: number };
 
 /** 보스 식별자. 화면 전환·기록 저장이 모두 이 값을 쓴다. */
-export type BossId = 'chrono' | 'gearknight';
+export type BossId = 'chrono' | 'gearknight' | 'void';
 
 export interface Bullet {
   x: number;

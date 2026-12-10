@@ -1,0 +1,662 @@
+/**
+ * Void 보스 — 중력·공간 코어 엔진 (V2-03 ~ V2-06).
+ *
+ * 크로노(시간)·기어 나이트(기계)와 달리 Void는 **아레나의 물리 자체를 바꾼다.**
+ * 특이점(블랙홀)이 만드는 중력장이 플레이어 이동과 탄환 궤적에 동시에 작용하고,
+ * 네 가지 고유 패턴(특이점 붕괴·중력 반전·궤도 탄막·공간 압축)이 그 장을 서로 다르게 사용한다.
+ *
+ * 공정성 원칙(승찬 확정 난이도 철학: 쉬움·보통=패턴 익히기, 어려움=연습, 불가능=도전):
+ * - 중력의 최대 세기는 **플레이어 이동 속도(2.6px/frame)보다 항상 작다**(최대 1.2px/frame = 약 46%).
+ *   그래서 어떤 상황에서도 입력만으로 특이점에서 멀어질 수 있다.
+ * - 모든 피해 패턴은 예고 → 판정 순서를 지키고, 예고 도형과 판정 반경을 같게 둔다.
+ * - 어려움까지 배운 패턴 구성이 불가능에서 다른 공격으로 바뀌지 않는다. 수치만 오른다.
+ */
+
+import { ARENA, type Difficulty } from './types';
+
+export type VoidPattern = 'collapse' | 'flip' | 'orbit' | 'compress';
+
+export type VoidEvent =
+  | 'collapseCharge'
+  | 'collapseBlast'
+  | 'flipWarn'
+  | 'flipStart'
+  | 'orbitWave'
+  | 'compressStart'
+  | 'compressEnd'
+  | 'pullLoop';
+
+export interface VoidOrbitCore {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  radius: number;
+}
+
+export interface VoidBullet {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  life: number;
+  kind: 'wave' | 'shard' | 'orbital';
+  damage: 1 | 2;
+  /** 중력장에 휘는 정도(0이면 영향 없음) */
+  gravity: number;
+  /** 궤도 탄환: 공유 코어 주위를 돈 뒤 접선으로 풀려난다. */
+  orbit?: {
+    core: VoidOrbitCore;
+    radius: number;
+    angle: number;
+    spin: number;
+    /** 남은 회전 라디안 */
+    left: number;
+    release: number;
+  };
+  seed: number;
+}
+
+export interface VoidCollapse {
+  phase: 'idle' | 'charge' | 'blast';
+  x: number;
+  y: number;
+  charge: number;
+  blastTimer: number;
+  radius: number;
+  gaps: number[];
+  /** 예고 링이 줄어들 시작 반경 */
+  startRadius: number;
+}
+
+export interface VoidFlip {
+  phase: 'idle' | 'warn' | 'active';
+  /** 단위 벡터: 밀어내는 방향 */
+  dirX: number;
+  dirY: number;
+  timer: number;
+}
+
+export interface VoidCompress {
+  phase: 'idle' | 'shrink' | 'hold' | 'expand';
+  t: number;
+  depth: number;
+  /** 안전 영역(중앙 기준 반폭/반높이) */
+  halfW: number;
+  halfH: number;
+  baseHalfW: number;
+  baseHalfH: number;
+  /** 영역 밖에 있던 프레임 */
+  outTimer: number;
+}
+
+export interface VoidMods {
+  /** 흡인 세기 배율(1 = 난이도 기본) */
+  pullScale?: number;
+  /** 탄환 수 보정 */
+  bulletBonus?: number;
+  /** 탄환 속도 배율 */
+  speedScale?: number;
+  /** 압축 깊이(0~0.7) */
+  compressDepth?: number;
+  /** 패턴 간격 배율(작을수록 자주) */
+  cadenceScale?: number;
+}
+
+export interface VoidEngine {
+  tick: number;
+  bullets: VoidBullet[];
+  core: { x: number; y: number };
+  patterns: VoidPattern[];
+  collapse: VoidCollapse;
+  flip: VoidFlip;
+  orbit: { core: VoidOrbitCore | null; waveTimer: number };
+  compress: VoidCompress;
+  mods: VoidMods;
+  /** 패턴별 다음 발동까지 남은 프레임 */
+  timers: Record<VoidPattern, number>;
+}
+
+/** 난이도별 기본 수치. 모두 "플레이어가 반드시 피할 수 있는" 상한 안에서 정했다. */
+export function voidBase(difficulty: Difficulty): Required<VoidMods> & { pullMax: number } {
+  switch (difficulty) {
+    case 'easy':
+      return { pullScale: 0.62, bulletBonus: 0, speedScale: 0.86, compressDepth: 0.3, cadenceScale: 1.25, pullMax: 0.6 };
+    case 'hard':
+      return { pullScale: 1.05, bulletBonus: 6, speedScale: 1.1, compressDepth: 0.46, cadenceScale: 0.92, pullMax: 0.9 };
+    case 'impossible':
+      return { pullScale: 1.2, bulletBonus: 10, speedScale: 1.18, compressDepth: 0.54, cadenceScale: 0.84, pullMax: 1.05 };
+    default:
+      return { pullScale: 0.85, bulletBonus: 3, speedScale: 1, compressDepth: 0.38, cadenceScale: 1, pullMax: 0.75 };
+  }
+}
+
+/** 최후의 안전장치: 어떤 배율에서도 중력 최대치는 플레이어 속도의 46%를 넘지 않는다. */
+export const VOID_PULL_CAP = 1.2;
+
+export function createVoidEngine(): VoidEngine {
+  return {
+    tick: 0,
+    bullets: [],
+    core: { x: ARENA.w / 2, y: 128 },
+    patterns: [],
+    collapse: {
+      phase: 'idle',
+      x: ARENA.w / 2,
+      y: 128,
+      charge: 0,
+      blastTimer: 0,
+      radius: 0,
+      gaps: [Math.PI / 4, (Math.PI * 3) / 4, (Math.PI * 5) / 4, (Math.PI * 7) / 4],
+      startRadius: 170,
+    },
+    flip: { phase: 'idle', dirX: 0, dirY: 0, timer: 0 },
+    orbit: { core: null, waveTimer: 0 },
+    compress: { phase: 'idle', t: 0, depth: 0, halfW: ARENA.w / 2, halfH: ARENA.h / 2, baseHalfW: ARENA.w / 2, baseHalfH: ARENA.h / 2, outTimer: 0 },
+    mods: {},
+    timers: { collapse: 0, flip: 0, orbit: 0, compress: 0 },
+  };
+}
+
+/** 1~4단계 패턴 구성. 단계가 올라도 새 공격 종류가 아니라 조합만 늘어난다. */
+export function voidStagePatterns(stage: number, difficulty: Difficulty): VoidPattern[] {
+  if (difficulty === 'impossible') {
+    if (stage === 1) return ['collapse', 'flip'];
+    if (stage === 2) return ['orbit', 'collapse'];
+    if (stage === 3) return ['compress', 'orbit', 'flip'];
+    return ['collapse', 'orbit', 'compress', 'flip'];
+  }
+  if (stage === 1) return ['collapse', 'flip'];
+  if (stage === 2) return ['orbit', 'collapse'];
+  if (stage === 3) return difficulty === 'hard' ? ['compress', 'orbit', 'flip'] : ['compress', 'orbit'];
+  return difficulty === 'hard' ? ['collapse', 'orbit', 'compress', 'flip'] : ['collapse', 'orbit', 'compress'];
+}
+
+export function voidWindow(mode: 'normal' | 'impossible' | 'endless' | 'practice', cycle: number): number {
+  if (mode === 'endless') return voidCycleRow(cycle).attackDuration;
+  if (mode === 'impossible') return 540;
+  return 450;
+}
+
+/**
+ * 무한모드 사이클 곡선(1~12 표, 13+는 12행 재사용 — 기어 나이트 G1-03 방식).
+ * 상한 근거: 흡인은 VOID_PULL_CAP(1.2)에서 멈추고, 탄환 수는 화면당 90발,
+ * 압축은 안전 영역 반폭 96px(가로 192px)에서 멈춘다. 더 조이면 회피 공간이 사라진다.
+ */
+export interface VoidCycleRow {
+  attackDuration: number;
+  pullScale: number;
+  bulletBonus: number;
+  speedScale: number;
+  compressDepth: number;
+  cadenceScale: number;
+  label: string;
+}
+
+const VOID_CYCLE_TABLE: VoidCycleRow[] = [
+  { attackDuration: 450, pullScale: 1.0, bulletBonus: 0, speedScale: 1.0, compressDepth: 0.34, cadenceScale: 1.0, label: '균열' },
+  { attackDuration: 456, pullScale: 1.005, bulletBonus: 1, speedScale: 1.01, compressDepth: 0.36, cadenceScale: 0.99, label: '수축' },
+  { attackDuration: 462, pullScale: 1.01, bulletBonus: 2, speedScale: 1.02, compressDepth: 0.38, cadenceScale: 0.98, label: '진공' },
+  { attackDuration: 470, pullScale: 1.015, bulletBonus: 3, speedScale: 1.03, compressDepth: 0.4, cadenceScale: 0.96, label: '압착' },
+  { attackDuration: 480, pullScale: 1.02, bulletBonus: 4, speedScale: 1.04, compressDepth: 0.42, cadenceScale: 0.95, label: '특이점' },
+  { attackDuration: 492, pullScale: 1.025, bulletBonus: 5, speedScale: 1.05, compressDepth: 0.44, cadenceScale: 0.93, label: '왜곡' },
+  { attackDuration: 506, pullScale: 1.03, bulletBonus: 6, speedScale: 1.06, compressDepth: 0.46, cadenceScale: 0.91, label: '역류' },
+  { attackDuration: 522, pullScale: 1.035, bulletBonus: 7, speedScale: 1.07, compressDepth: 0.47, cadenceScale: 0.9, label: '붕괴' },
+  { attackDuration: 538, pullScale: 1.04, bulletBonus: 8, speedScale: 1.08, compressDepth: 0.48, cadenceScale: 0.88, label: '용해' },
+  { attackDuration: 556, pullScale: 1.045, bulletBonus: 9, speedScale: 1.09, compressDepth: 0.49, cadenceScale: 0.87, label: '무중력' },
+  { attackDuration: 574, pullScale: 1.05, bulletBonus: 10, speedScale: 1.1, compressDepth: 0.5, cadenceScale: 0.86, label: '공동' },
+  { attackDuration: 594, pullScale: 1.06, bulletBonus: 11, speedScale: 1.11, compressDepth: 0.52, cadenceScale: 0.85, label: '소멸' },
+];
+
+export function voidCycleRow(cycle: number): VoidCycleRow {
+  const index = Math.min(Math.max(cycle, 1), VOID_CYCLE_TABLE.length) - 1;
+  return VOID_CYCLE_TABLE[index];
+}
+
+export function voidCycleHeadline(cycle: number): string {
+  return voidCycleRow(cycle).label;
+}
+
+/** 실제 적용되는 흡인 최대치(px/frame). */
+export function voidPullMax(difficulty: Difficulty, mods: VoidMods): number {
+  const base = voidBase(difficulty);
+  const scale = (mods.pullScale ?? 1) * base.pullScale;
+  return Math.min(VOID_PULL_CAP, base.pullMax * scale);
+}
+
+function speedMul(difficulty: Difficulty, mods: VoidMods): number {
+  return voidBase(difficulty).speedScale * (mods.speedScale ?? 1);
+}
+
+function cadenceMul(difficulty: Difficulty, mods: VoidMods): number {
+  return voidBase(difficulty).cadenceScale * (mods.cadenceScale ?? 1);
+}
+
+/**
+ * 특이점이 (x,y)에 작용하는 중력 변위(px/frame).
+ * 1/d² 형태를 d=200px에서 100%로 정규화하고, d<48px는 포화시켜 플레이어가 코어에 끼지 않게 한다.
+ */
+export function voidPull(engine: VoidEngine, x: number, y: number, pullMax: number): { x: number; y: number } {
+  const cx = engine.core.x;
+  const cy = engine.core.y;
+  const dx = cx - x;
+  const dy = cy - y;
+  const d = Math.hypot(dx, dy) || 1;
+  const ratio = Math.min(1, (200 / Math.max(d, 48)) ** 2);
+  const mag = pullMax * ratio;
+  if (mag < 0.01) return { x: 0, y: 0 };
+  return { x: (dx / d) * mag, y: (dy / d) * mag };
+}
+
+function pushBullet(engine: VoidEngine, bullet: Omit<VoidBullet, 'seed'> & { seed?: number }): void {
+  engine.bullets.push({ ...bullet, seed: bullet.seed ?? Math.random() * Math.PI * 2 });
+}
+
+/** 방사형 충격파: 4방향에 안전 통로(gap)를 남긴다. 예고 링에 같은 위치를 표시한다. */
+function blastWave(engine: VoidEngine, count: number, speed: number, damage: 1 | 2): void {
+  const c = engine.collapse;
+  const gapHalf = (15 * Math.PI) / 180;
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    const inGap = c.gaps.some((gap) => Math.abs(((angle - gap + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < gapHalf);
+    if (inGap) continue;
+    pushBullet(engine, {
+      x: c.x + Math.cos(angle) * 18,
+      y: c.y + Math.sin(angle) * 18,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 5,
+      life: 420,
+      kind: 'wave',
+      damage,
+      gravity: 0.45,
+    });
+  }
+  // 잔해: 느리게 흩어지는 파편. 통로를 막지 않도록 개수를 적게 둔다.
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2 + 0.3;
+    pushBullet(engine, {
+      x: c.x + Math.cos(angle) * 30,
+      y: c.y + Math.sin(angle) * 30,
+      vx: Math.cos(angle) * 0.5,
+      vy: Math.sin(angle) * 0.5,
+      r: 4,
+      life: 300,
+      kind: 'shard',
+      damage: 1,
+      gravity: 0.7,
+    });
+  }
+}
+
+function startOrbitWave(engine: VoidEngine, difficulty: Difficulty, mods: VoidMods, count: number): void {
+  const base = voidBase(difficulty);
+  const core = engine.orbit.core;
+  if (!core) return;
+  const waves = 1 + Math.floor((base.bulletBonus + (mods.bulletBonus ?? 0)) / 6);
+  const total = Math.min(28, count);
+  for (let i = 0; i < total; i++) {
+    const angle = (i / total) * Math.PI * 2 + engine.tick * 0.01;
+    const radius = core.radius + (i % 2 === 0 ? 0 : 22);
+    pushBullet(engine, {
+      x: core.x + Math.cos(angle) * radius,
+      y: core.y + Math.sin(angle) * radius,
+      vx: 0,
+      vy: 0,
+      r: 4.5,
+      life: 520,
+      kind: 'orbital',
+      damage: 1,
+      gravity: 0,
+      orbit: {
+        core,
+        radius,
+        angle,
+        spin: (0.028 + 0.004 * waves) * (i % 2 === 0 ? 1 : -1) * (difficulty === 'easy' ? 0.8 : 1),
+        left: Math.PI * 2 * waves,
+        release: 1.6 * speedMul(difficulty, mods),
+      },
+    });
+  }
+}
+
+export function startVoidPattern(
+  engine: VoidEngine,
+  pattern: VoidPattern,
+  difficulty: Difficulty,
+  stage: number,
+  player: { x: number; y: number },
+  mods: VoidMods,
+): VoidEvent[] {
+  const events: VoidEvent[] = [];
+  const base = voidBase(difficulty);
+  const cadence = cadenceMul(difficulty, mods);
+  const bullets = base.bulletBonus + (mods.bulletBonus ?? 0);
+  engine.mods = mods;
+
+  switch (pattern) {
+    case 'collapse': {
+      const c = engine.collapse;
+      c.phase = 'charge';
+      c.charge = 120;
+      c.startRadius = 170;
+      // 쉬움·보통은 보스 위치, 어려움·불가능은 플레이어 머리 위(예고로 위치를 먼저 알린다).
+      const aimed = difficulty === 'hard' || difficulty === 'impossible';
+      c.x = aimed ? Math.min(ARENA.w - 80, Math.max(80, player.x)) : engine.core.x;
+      c.y = aimed ? Math.min(ARENA.h - 80, Math.max(80, player.y - 40)) : engine.core.y;
+      events.push('collapseCharge');
+      engine.timers.collapse = Math.round(230 * cadence);
+      break;
+    }
+    case 'flip': {
+      const dirs: [number, number][] = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      const [dx, dy] = dirs[Math.floor(Math.random() * dirs.length)];
+      engine.flip.phase = 'warn';
+      engine.flip.dirX = dx;
+      engine.flip.dirY = dy;
+      engine.flip.timer = 72;
+      events.push('flipWarn');
+      engine.timers.flip = Math.round(300 * cadence);
+      break;
+    }
+    case 'orbit': {
+      if (!engine.orbit.core) {
+        const fromLeft = Math.random() < 0.5;
+        engine.orbit.core = {
+          x: fromLeft ? 110 : ARENA.w - 110,
+          y: ARENA.h / 2 + (Math.random() * 120 - 60),
+          vx: fromLeft ? 0.55 : -0.55,
+          vy: (Math.random() < 0.5 ? -1 : 1) * 0.35,
+          life: 900,
+          radius: 76,
+        };
+      }
+      startOrbitWave(engine, difficulty, mods, 12 + bullets);
+      engine.orbit.waveTimer = Math.round(150 * cadence);
+      events.push('orbitWave');
+      engine.timers.orbit = Math.round(190 * cadence);
+      break;
+    }
+    case 'compress': {
+      const c = engine.compress;
+      c.phase = 'shrink';
+      c.t = 0;
+      c.depth = Math.min(0.6, (base.compressDepth + (mods.compressDepth ?? 0)) * (1 + stage * 0.03));
+      c.baseHalfW = ARENA.w / 2;
+      c.baseHalfH = ARENA.h / 2;
+      c.halfW = c.baseHalfW;
+      c.halfH = c.baseHalfH;
+      c.outTimer = 0;
+      events.push('compressStart');
+      engine.timers.compress = Math.round(420 * cadence);
+      break;
+    }
+    default:
+      break;
+  }
+  return events;
+}
+
+function stepBullets(engine: VoidEngine, difficulty: Difficulty, mods: VoidMods): void {
+  const pullMax = voidPullMax(difficulty, mods);
+  const next: VoidBullet[] = [];
+  for (const b of engine.bullets) {
+    b.life -= 1;
+    if (b.life <= 0) continue;
+
+    if (b.orbit) {
+      const o = b.orbit;
+      o.core.x += o.core.vx;
+      o.core.y += o.core.vy;
+      if (o.core.x < 60 || o.core.x > ARENA.w - 60) o.core.vx *= -1;
+      if (o.core.y < 60 || o.core.y > ARENA.h - 60) o.core.vy *= -1;
+      o.angle += o.spin;
+      o.left -= Math.abs(o.spin);
+      b.x = o.core.x + Math.cos(o.angle) * o.radius;
+      b.y = o.core.y + Math.sin(o.angle) * o.radius;
+      if (o.left <= 0) {
+        // 접선 방향으로 풀려나간다(시계/반시계 부호 유지).
+        const dir = Math.sign(o.spin) || 1;
+        b.vx = Math.cos(o.angle + (Math.PI / 2) * dir) * o.release;
+        b.vy = Math.sin(o.angle + (Math.PI / 2) * dir) * o.release;
+        b.orbit = undefined;
+        b.gravity = 0.5;
+        b.kind = 'wave';
+      }
+      next.push(b);
+      continue;
+    }
+
+    if (b.gravity > 0) {
+      const g = voidPull(engine, b.x, b.y, pullMax);
+      b.vx += g.x * 0.045 * b.gravity;
+      b.vy += g.y * 0.045 * b.gravity;
+    }
+    b.x += b.vx;
+    b.y += b.vy;
+    // 벽 반사는 없다. 화면 밖으로 나가면 제거한다(무한정 남지 않게).
+    if (b.x < -30 || b.x > ARENA.w + 30 || b.y < -30 || b.y > ARENA.h + 30) continue;
+    next.push(b);
+  }
+  engine.bullets = next;
+}
+
+export function stepVoid(
+  engine: VoidEngine,
+  difficulty: Difficulty,
+  player: { x: number; y: number },
+  mods: VoidMods,
+): { events: VoidEvent[]; damage: number } {
+  const events: VoidEvent[] = [];
+  let damage = 0;
+  engine.tick += 1;
+  engine.mods = mods;
+
+  // 보스 코어는 아레나 상단을 천천히 흔든다(그리기·중력의 중심).
+  engine.core.x = ARENA.w / 2 + Math.sin(engine.tick * 0.006) * 56;
+  engine.core.y = 128 + Math.cos(engine.tick * 0.008) * 22;
+
+  // ---- 특이점 붕괴 ----
+  const c = engine.collapse;
+  if (c.phase === 'charge') {
+    c.charge -= 1;
+    if (c.charge <= 0) {
+      c.phase = 'blast';
+      c.blastTimer = 24;
+      const base = voidBase(difficulty);
+      const count = 18 + base.bulletBonus + (mods.bulletBonus ?? 0);
+      blastWave(engine, count, 1.9 * speedMul(difficulty, mods), (mods.pullScale ?? 1) > 1.05 ? 2 : 1);
+      events.push('collapseBlast');
+    }
+  } else if (c.phase === 'blast') {
+    c.blastTimer -= 1;
+    if (c.blastTimer <= 0) c.phase = 'idle';
+  }
+
+  // ---- 중력 반전 ----
+  const f = engine.flip;
+  if (f.phase === 'warn') {
+    f.timer -= 1;
+    if (f.timer <= 0) {
+      f.phase = 'active';
+      f.timer = 150;
+      events.push('flipStart');
+    }
+  } else if (f.phase === 'active') {
+    f.timer -= 1;
+    if (f.timer <= 0) f.phase = 'idle';
+  }
+
+  // ---- 궤도 ----
+  const o = engine.orbit;
+  if (o.core) {
+    o.core.life -= 1;
+    if (o.core.life <= 0) {
+      o.core = null;
+      o.waveTimer = 0;
+    } else if (o.waveTimer > 0) {
+      o.waveTimer -= 1;
+    }
+  }
+
+  // ---- 공간 압축 ----
+  const z = engine.compress;
+  if (z.phase === 'shrink') {
+    z.t += 1;
+    const p = Math.min(1, z.t / 192);
+    z.halfW = z.baseHalfW * (1 - z.depth * p);
+    z.halfH = z.baseHalfH * (1 - z.depth * p);
+    if (p >= 1) {
+      z.phase = 'hold';
+      z.t = 0;
+    }
+  } else if (z.phase === 'hold') {
+    z.t += 1;
+    if (z.t >= 120) {
+      z.phase = 'expand';
+      z.t = 0;
+    }
+  } else if (z.phase === 'expand') {
+    z.t += 1;
+    const p = Math.min(1, z.t / 72);
+    z.halfW = z.baseHalfW * (1 - z.depth * (1 - p));
+    z.halfH = z.baseHalfH * (1 - z.depth * (1 - p));
+    if (p >= 1) {
+      z.phase = 'idle';
+      events.push('compressEnd');
+    }
+  }
+
+  // 안전 영역 밖 피해: 0.9초 유예 후 1피해(무적 90프레임이 연속 피해를 막는다).
+  // 판정 기준은 **플레이어 중심점** 하나로 통일한다(그리기·판정 동일 기준).
+  if (z.phase === 'shrink' || z.phase === 'hold') {
+    const outside =
+      Math.abs(player.x - ARENA.w / 2) > z.halfW || Math.abs(player.y - ARENA.h / 2) > z.halfH;
+    if (outside) {
+      z.outTimer += 1;
+      if (z.outTimer >= 54) {
+        damage += 1;
+        z.outTimer = 0;
+      }
+    } else {
+      z.outTimer = 0;
+    }
+  } else if (z.outTimer > 0) {
+    z.outTimer = 0;
+  }
+
+  stepBullets(engine, difficulty, mods);
+
+  for (const key of Object.keys(engine.timers) as VoidPattern[]) {
+    if (engine.timers[key] > 0) engine.timers[key] -= 1;
+  }
+
+  return { events, damage };
+}
+
+/** 플레이어에게 작용하는 중력 변위(px/frame). 입력에 더해진다. */
+export function voidPlayerGravity(
+  engine: VoidEngine,
+  player: { x: number; y: number },
+  difficulty: Difficulty,
+  mods: VoidMods,
+): { x: number; y: number } {
+  const pullMax = voidPullMax(difficulty, mods);
+  const g = voidPull(engine, player.x, player.y, pullMax);
+  const f = engine.flip;
+  if (f.phase === 'active') {
+    // 반전 중에는 방향성 척력이 더해진다. 합성 벡터도 상한을 넘지 않는다.
+    const x = g.x + f.dirX * pullMax * 2.2;
+    const y = g.y + f.dirY * pullMax * 2.2;
+    const mag = Math.hypot(x, y);
+    const scale = mag > VOID_PULL_CAP ? VOID_PULL_CAP / mag : 1;
+    return { x: x * scale, y: y * scale };
+  }
+  // 붕괴 예고 중에는 흡인이 강해진다(벡터 크기 기준으로 상한 유지).
+  if (engine.collapse.phase === 'charge') {
+    const boost = 1 + 0.35 * (1 - Math.max(0, engine.collapse.charge) / 120);
+    const mag = Math.hypot(g.x, g.y) * boost;
+    const scale = mag > VOID_PULL_CAP ? VOID_PULL_CAP / mag : boost;
+    return { x: g.x * scale, y: g.y * scale };
+  }
+  return g;
+}
+
+/** 충돌 판정: 탄환 반지름 + 플레이어 반지름(7px). 표시와 같은 값만 쓴다. */
+export function voidHitTest(engine: VoidEngine, px: number, py: number, pr: number): number {
+  let damage = 0;
+  for (const b of engine.bullets) {
+    const dr = b.r + pr;
+    const dx = b.x - px;
+    const dy = b.y - py;
+    if (dx * dx + dy * dy <= dr * dr) damage = Math.max(damage, b.damage);
+  }
+  return damage;
+}
+
+/** 안전 영역(그리기·판정 공용) */
+export function voidSafeRect(engine: VoidEngine): { x: number; y: number; w: number; h: number } {
+  const z = engine.compress;
+  return {
+    x: ARENA.w / 2 - z.halfW,
+    y: ARENA.h / 2 - z.halfH,
+    w: z.halfW * 2,
+    h: z.halfH * 2,
+  };
+}
+
+// ------------------------------------------------------------------ 최종 폭주(V2-05)
+
+export const VOID_RAMPAGE_WARNING = 120;
+export const VOID_RAMPAGE_DURATION = 22 * 60;
+
+export interface VoidRampagePhase {
+  duration: number;
+  patterns: VoidPattern[];
+  mods: VoidMods;
+  message: string;
+}
+
+/**
+ * 22초 폭주 시간표.
+ * 0~4초 붕괴 연쇄 → 4~10초 궤도 폭풍 → 10~16초 압축+반전 →
+ * 16~19초 전 패턴 → 19~22초 마지막 붕괴. 각 구간은 예고 시간을 줄이지 않고 개수만 늘린다.
+ */
+export const VOID_RAMPAGE_PHASES: VoidRampagePhase[] = [
+  {
+    duration: 240,
+    patterns: ['collapse', 'flip'],
+    mods: { cadenceScale: 0.55, bulletBonus: 8, pullScale: 1.1 },
+    message: '특이점이 연속으로 붕괴하고 중력이 뒤집힌다!',
+  },
+  {
+    duration: 360,
+    patterns: ['orbit'],
+    mods: { bulletBonus: 10, speedScale: 1.08, cadenceScale: 0.6 },
+    message: '궤도 탄막이 사방으로 풀려난다!',
+  },
+  {
+    duration: 360,
+    patterns: ['compress', 'flip'],
+    mods: { compressDepth: 0.56, pullScale: 1.05, cadenceScale: 0.7 },
+    message: '공간이 짓눌린다! 안전 영역을 사수하라!',
+  },
+  {
+    duration: 180,
+    patterns: ['collapse', 'orbit'],
+    mods: { bulletBonus: 12, pullScale: 1.05, cadenceScale: 0.55 },
+    message: '공허가 모든 것을 끌어당긴다!',
+  },
+  {
+    duration: 180,
+    patterns: ['collapse'],
+    mods: { bulletBonus: 14, pullScale: 1.05, cadenceScale: 0.5 },
+    message: '마지막 붕괴다! 전부 피해라!',
+  },
+];
+
+export const VOID_RAMPAGE_STARTS: number[] = VOID_RAMPAGE_PHASES.map((_, index) =>
+  VOID_RAMPAGE_PHASES.slice(0, index).reduce((sum, phase) => sum + phase.duration, 0),
+);

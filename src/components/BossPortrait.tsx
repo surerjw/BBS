@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { BossId } from '../game/types';
 import { drawBoss } from '../game/render';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
+import { drawVoidCore } from '../game/voidRender';
 
 type BossPortraitProps = {
   boss: BossId;
@@ -55,8 +56,10 @@ export default function BossPortrait({
       if (boss === 'chrono') {
         for (const gear of gears) gear.angle += gear.speed;
         drawBoss(ctx, 0, 0, 16, tick, gears, 0, rage);
-      } else {
+      } else if (boss === 'gearknight') {
         drawGearKnightBoss(ctx, 0, 0, tick, 0, rage);
+      } else {
+        drawVoidCore(ctx, 0, 0, tick, 0, rage, 0);
       }
       ctx.restore();
       raf = requestAnimationFrame(loop);

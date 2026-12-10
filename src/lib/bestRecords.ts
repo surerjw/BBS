@@ -12,8 +12,8 @@ import type { RunMode } from '../game/modes';
 export const BEST_RECORDS_KEY = 'clocktower.records.best.v1';
 export const BEST_RECORDS_BACKUP_KEY = 'clocktower.records.best.v1.backup';
 export const BEST_SCHEMA_VERSION = 1;
-/** 2보스 × 3모드 × 2난이도 상한 */
-const MAX_RECORDS = 24;
+/** 3보스 × 3모드 × 4난이도 상한(여유 포함) */
+const MAX_RECORDS = 36;
 
 export type BestMetric = 'survival' | 'clearTime';
 export type BestRecordMode = 'normal' | 'impossible' | 'endless';
@@ -124,7 +124,7 @@ function isEntryLike(value: unknown): value is BestEntry {
   const entry = value as Record<string, unknown>;
   return (
     typeof entry.bossId === 'string' &&
-    (entry.bossId === 'chrono' || entry.bossId === 'gearknight') &&
+    (entry.bossId === 'chrono' || entry.bossId === 'gearknight' || entry.bossId === 'void') &&
     typeof entry.mode === 'string' &&
     MODES.includes(entry.mode as BestRecordMode) &&
     typeof entry.difficulty === 'string' &&

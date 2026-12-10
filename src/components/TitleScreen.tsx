@@ -7,6 +7,7 @@ import BossPortrait from './BossPortrait';
 import SettingsModal from './SettingsModal';
 import PatchNotesModal from './PatchNotesModal';
 import type { GearAttackKind } from '../game/gearKnight';
+import type { VoidPattern } from '../game/voidBoss';
 import {
   formatDuration,
   formatReach,
@@ -30,6 +31,13 @@ const CHRONO_PRACTICE_PATTERNS: { value: AttackKind; label: string; desc: string
   { value: 'blades', label: '검격 레이저', desc: '경고선 이후 이어지는 레이저' },
 ];
 
+const VOID_PRACTICE_PATTERNS: { value: VoidPattern; label: string; desc: string }[] = [
+  { value: 'collapse', label: '특이점 붕괴', desc: '수축하는 링과 4방향 충격파' },
+  { value: 'flip', label: '중력 반전', desc: '방향이 뒤집히는 중력장' },
+  { value: 'orbit', label: '궤도 탄막', desc: '특이점을 돌다 풀려나는 탄환' },
+  { value: 'compress', label: '공간 압축', desc: '좁아지는 안전 영역' },
+];
+
 const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
   { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
   { value: 'normal', label: '보통', desc: '4단계 · 기본 패턴', icon: Swords },
@@ -48,18 +56,33 @@ const GEAR_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string;
   { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
-const BOSSES: Record<BossId, { title: string; name: string; description: string; difficulties: typeof DIFFICULTIES }> = {
+const VOID_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
+  ...DIFFICULTIES,
+  { value: 'impossible', label: '불가능', desc: '4단계 후 · 특이점 폭주', icon: Flame },
+  { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
+];
+
+const BOSSES: Record<BossId, { title: string; name: string; en: string; description: string; difficulties: typeof DIFFICULTIES }> = {
   chrono: {
     title: '시계탑의 관리자',
     name: '크로노',
+    en: 'Chrono',
     description: '시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노.',
     difficulties: CHRONO_DIFFICULTIES,
   },
   gearknight: {
     title: '기계 탑의 수호자',
     name: '기어 나이트',
+    en: 'Gear Knight',
     description: '거대 기어 검을 휘두르는 기계 기사, 기어 나이트.',
     difficulties: GEAR_DIFFICULTIES,
+  },
+  void: {
+    title: '공허의 지배자',
+    name: '보이드',
+    en: 'Void',
+    description: '중력과 공간을 비트는 특이점의 주인, 보이드.',
+    difficulties: VOID_DIFFICULTIES,
   },
 };
 
@@ -74,14 +97,20 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const [difficulty, setDifficulty] = useState<DifficultyOption>(initialOption);
   const [bestChrono, setBestChrono] = useState<BestEntry | null>(null);
   const [bestGear, setBestGear] = useState<BestEntry | null>(null);
+  const [bestVoid, setBestVoid] = useState<BestEntry | null>(null);
+  const [localVoid, setLocalVoid] = useState<BestEntry[]>([]);
   const [bestNotice, setBestNotice] = useState<string | null>(null);
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPatchNotes, setShowPatchNotes] = useState(false);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
-  const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind>('throw');
+  const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind | VoidPattern>('throw');
   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
-  const practicePatterns = selectedPracticeBoss === 'chrono' ? CHRONO_PRACTICE_PATTERNS : GEAR_PRACTICE_PATTERNS;
+  const practicePatterns = selectedPracticeBoss === 'chrono'
+    ? CHRONO_PRACTICE_PATTERNS
+    : selectedPracticeBoss === 'void' ? VOID_PRACTICE_PATTERNS : GEAR_PRACTICE_PATTERNS;
+  const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern =>
+    id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : 'throw';
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
 
@@ -104,7 +133,16 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const refreshBest = useCallback(() => {
     setBestChrono(getBestRecord('chrono', 'endless', 'impossible'));
     setBestGear(getBestRecord('gearknight', 'endless', 'impossible'));
-    setBestNotice(loadBestRecords().notice);
+    setBestVoid(getBestRecord('void', 'endless', 'impossible'));
+    // Void 일반·불가능 기록은 DB 승인 전까지 이 기기에만 남는다(로컬 폴백).
+    const file = loadBestRecords();
+    setLocalVoid(
+      file.records
+        .filter((entry) => entry.bossId === 'void' && (entry.mode === 'normal' || entry.mode === 'impossible'))
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .slice(0, 3),
+    );
+    setBestNotice(file.notice);
   }, []);
 
   useEffect(() => {
@@ -112,7 +150,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
     return subscribeBestRecords(() => refreshBest());
   }, [refreshBest]);
 
-  const bestFor = (id: BossId) => (id === 'chrono' ? bestChrono : bestGear);
+  const bestFor = (id: BossId) => (id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : bestGear);
 
   const startPractice = (tier: 'basic' | 'enhanced') => {
     sound.init();
@@ -149,8 +187,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               <p className="text-sm text-amber-100/60">보스와 패턴을 선택하세요. 선택한 패턴만 반복됩니다.</p>
             </div>
             <div className="grid grid-cols-2 gap-3 w-full">
-              {(['chrono', 'gearknight'] as BossId[]).map((id) => (
-                <button key={id} onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(id === 'chrono' ? 'hands' : 'throw'); }} className={`rounded-xl border p-3 font-bold transition-colors ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}>
+              {(['chrono', 'gearknight', 'void'] as BossId[]).map((id) => (
+                <button key={id} onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(defaultPracticePattern(id)); }} className={`rounded-xl border p-3 font-bold transition-colors ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}>
                   {BOSSES[id].name}
                 </button>
               ))}
@@ -201,6 +239,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               {([
                 { id: 'chrono' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
                 { id: 'gearknight' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
+                { id: 'void' as BossId, available: true, tag: '신규', tagClass: 'bg-violet-500/15 text-violet-300' },
               ]).map(({ id, available, tag, tagClass }) => (
                 <button
                   key={id}
@@ -218,7 +257,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                     {available && <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${tagClass}`}>{tag}</span>}
                   </div>
                   <h2 className="mt-4 text-xl font-black">
-                    {BOSSES[id].name} <span className="text-sm font-medium text-amber-300/70">{id === 'chrono' ? 'Chrono' : 'Gear Knight'}</span>
+                    {BOSSES[id].name} <span className="text-sm font-medium text-amber-300/70">{BOSSES[id].en}</span>
                   </h2>
                   <p className="mt-1 text-sm text-slate-400">{BOSSES[id].description}</p>
                   <p className="mt-2 text-xs text-cyan-300/80">
@@ -233,7 +272,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 </button>
               ))}
 
-              {[1, 2].map((slot) => (
+              {[1].map((slot) => (
                 <div key={slot} className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/35 p-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center">
@@ -293,7 +332,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 ))}
               </div>
             </div>
-            <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(selectedBoss === 'chrono' ? 'hands' : 'throw'); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
+            <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(defaultPracticePattern(selectedBoss)); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
               <Cog className="w-5 h-5" /> 패턴 연습
             </button>
             <button
@@ -320,12 +359,38 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                       className="flex items-center justify-between text-xs bg-slate-900/70 border border-amber-500/10 rounded-lg px-3 py-2"
                     >
                       <span className={r.result === 'victory' ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
-                        {r.result === 'victory' ? '승리' : '패배'} · {r.boss_id === 'gearknight' ? '기어 나이트' : '크로노'}
+                        {r.result === 'victory' ? '승리' : '패배'} · {r.boss_id === 'gearknight' ? '기어 나이트' : r.boss_id === 'void' ? '보이드' : '크로노'}
                       </span>
                       <span className="text-amber-100/60">전투 {r.maze_seconds}초 · 남은 하트 {r.hp_left}</span>
                     </li>
                   ))}
                 </ul>
+              )}
+              {localVoid.length > 0 && (
+                <div className="mt-3">
+                  <h3 className="flex items-center gap-2 text-xs text-violet-200/80">
+                    <History className="w-3.5 h-3.5" /> 보이드 기록 · 이 기기
+                  </h3>
+                  <p className="mt-0.5 mb-1 text-[11px] text-slate-500">
+                    DB 승인 전이라 보이드 기록은 이 기기에만 저장됩니다.
+                  </p>
+                  <ul className="space-y-1.5">
+                    {localVoid.map((r) => (
+                      <li
+                        key={r.key}
+                        className="flex items-center justify-between text-xs bg-slate-900/70 border border-violet-500/20 rounded-lg px-3 py-2"
+                      >
+                        <span className={r.outcome === 'victory' ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
+                          {r.outcome === 'victory' ? '승리' : '패배'} · 보이드
+                          <span className="ml-1 text-[10px] font-normal text-slate-500">
+                            {r.mode === 'impossible' ? '불가능' : '일반'}
+                          </span>
+                        </span>
+                        <span className="text-amber-100/60">전투 {formatDuration(r.survivalMs)} · 남은 하트 {r.hpLeft}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
 
@@ -335,7 +400,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               </h2>
               <p className="mb-2 text-[11px] text-slate-500">생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {(['gearknight', 'chrono'] as BossId[]).map((id) => {
+                {(['gearknight', 'chrono', 'void'] as BossId[]).map((id) => {
                   const best = bestFor(id);
                   return (
                     <div key={id} className="rounded-lg border border-cyan-500/20 bg-slate-900/70 px-3 py-2">
@@ -388,7 +453,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.13.1
+        Beta 4.0.0
       </span>
     </div>
   );
