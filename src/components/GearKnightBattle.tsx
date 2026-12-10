@@ -248,7 +248,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
         const s = stateRef.current;
         if (s.overlay === 'intro') {
           startedAtRef.current = Date.now();
-          startBossTurnRef.current(['throw']);
+          startBossTurnRef.current([practicePattern ?? 'throw']);
         } else if (s.overlay === 'playerTurn') {
           attackBoss();
         }
@@ -454,7 +454,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
             <p className="text-3xl font-bold text-slate-200">기계 탑의 수호자</p>
             <h2 className="text-5xl font-black text-slate-300 tracking-widest">기어 나이트</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              방향키로 하트를 움직여 기어 공격을 피하세요. 기어의 회전과 연쇄를 읽으면 안전한 통로가 보입니다. 4번 반격에 성공하면 승리!
+              {isPractice ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} 패턴만 반복합니다.` : '방향키로 하트를 움직여 기어 공격을 피하세요. 기어의 회전과 연쇄를 읽으면 안전한 통로가 보입니다. 4번 반격에 성공하면 승리!'}
             </p>
             <button
               onClick={() => {
