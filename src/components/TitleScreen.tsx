@@ -3,7 +3,7 @@ import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight } fro
 import type { Difficulty } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
 import type { BossId } from '../App';
-import type { GearAttackKind } from '../game/gearKnight';
+import type { GearAttackKind, PracticeTier } from '../game/gearKnight';
 
 type DifficultyOption = Difficulty | 'impossible' | 'infinite';
 
@@ -41,13 +41,14 @@ const BOSSES: Record<BossId, { title: string; name: string; description: string;
   },
 };
 
-export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initialBoss?: BossId; onStart: (boss: BossId, d: Difficulty, practicePattern?: GearAttackKind) => void }) {
+export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initialBoss?: BossId; onStart: (boss: BossId, d: Difficulty, practicePattern?: GearAttackKind, practiceTier?: PracticeTier) => void }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
+  const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind>('throw');
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
 
@@ -87,11 +88,24 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
               {PRACTICE_PATTERNS.map(({ value, label, desc }) => (
-                <button key={value} onClick={() => onStart('gearknight', 'normal', value)} className="rounded-xl border border-slate-700 bg-slate-900/80 p-4 text-left hover:border-amber-400 hover:bg-amber-500/10 transition-colors">
+                <button key={value} onClick={() => setSelectedPracticePattern(value)} className={`rounded-xl border p-4 text-left transition-colors ${selectedPracticePattern === value ? 'border-amber-400 bg-amber-500/10' : 'border-slate-700 bg-slate-900/80 hover:border-amber-400'}`}>
                   <span className="font-bold text-amber-200">{label}</span>
                   <p className="mt-1 text-xs text-slate-400">{desc}</p>
                 </button>
               ))}
+            </div>
+            <div className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-left">
+              <p className="text-sm font-bold text-amber-100 mb-3">연습 난이도 · {PRACTICE_PATTERNS.find((p) => p.value === selectedPracticePattern)?.label}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <button onClick={() => onStart('gearknight', 'normal', selectedPracticePattern, 'basic')} className="rounded-lg border border-slate-600 bg-slate-950/70 p-3 text-left hover:border-cyan-400 transition-colors">
+                  <span className="font-bold text-slate-200">기본형</span>
+                  <p className="mt-1 text-xs text-slate-400">기존 패턴 연습</p>
+                </button>
+                <button onClick={() => onStart('gearknight', 'normal', selectedPracticePattern, 'enhanced')} className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-left hover:border-amber-300 transition-colors">
+                  <span className="font-bold text-amber-200">강화형</span>
+                  <p className="mt-1 text-xs text-slate-400">복합 패턴에 대비한 강화 패턴</p>
+                </button>
+              </div>
             </div>
           </>
         ) : showBossSelect ? (
@@ -252,7 +266,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
       </div>
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.7.6
+        Beta 3.7.7
       </span>
     </div>
   );
