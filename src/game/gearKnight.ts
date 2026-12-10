@@ -347,11 +347,13 @@ export function gearKnightHitTest(
     const dx = px - r.cx;
     const dy = py - r.cy;
     const dist = Math.hypot(dx, dy);
-    // Match the visible tooth arcs: only the outer ring is dangerous.
-    // The player's radius is included so contact with a tooth edge still counts.
+    // The central opening is a fully safe area, including the player's radius.
+    // Only the outer rotating tooth arcs can cause damage.
+    const centerSafeRadius = 28 + pr;
+    if (dist <= centerSafeRadius) continue;
     const arcRadius = r.outerR - r.armWidth / 2;
     const collisionRadius = pr + r.armWidth / 2;
-    if (dist < 20 || dist > arcRadius + collisionRadius || dist < arcRadius - collisionRadius) continue;
+    if (dist > arcRadius + collisionRadius || dist < arcRadius - collisionRadius) continue;
     const angleToPlayer = Math.atan2(dy, dx);
     const toothSweep = TAU / r.teeth;
     const gapHalf = ((r.gapDeg * Math.PI) / 180) / 2;
@@ -439,13 +441,11 @@ export function drawGearStructures(
       ctx.arc(0, 0, r.outerR - r.armWidth / 2, a0 - toothHalf, a0 + toothHalf);
       ctx.stroke();
     }
-    // hub
-    ctx.fillStyle = '#334155';
+    // Center opening: draw only a thin outline so bullets remain visible through it.
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, 0, 16, 0, TAU);
-    ctx.fill();
     ctx.stroke();
     ctx.restore();
   }
