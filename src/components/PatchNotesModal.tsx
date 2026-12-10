@@ -1,0 +1,140 @@
+import { useEffect } from 'react';
+import { X, ScrollText, Sparkles, Wrench, ShieldCheck } from 'lucide-react';
+
+type PatchEntry = {
+  version: string;
+  date: string;
+  title: string;
+  tag: string;
+  icon: typeof Sparkles;
+  changes: string[];
+};
+
+const PATCHES: PatchEntry[] = [
+  {
+    version: 'Beta 3.13.0',
+    date: '2026.12.11',
+    title: '기어 나이트 무한모드 개선',
+    tag: '최신 업데이트',
+    icon: Sparkles,
+    changes: [
+      '무한모드에 사이클별 난이도 곡선과 단계별 효과를 적용했습니다.',
+      '기존 공격 패턴을 조합·변형해 오래 생존할수록 전투 양상이 달라집니다.',
+    ],
+  },
+  {
+    version: 'Beta 3.12.0',
+    date: '2026.12.11',
+    title: '무한모드 기록 시스템 개선',
+    tag: '시스템',
+    icon: ShieldCheck,
+    changes: [
+      '무한모드 최고 생존 기록을 저장하고 타이틀과 전투 화면에서 확인할 수 있습니다.',
+      '생존 시간은 실제 벽시계가 아닌 게임 진행 프레임을 기준으로 계산합니다.',
+      '무한모드 기록을 일반 전투 기록과 분리했습니다.',
+      '연습모드는 기록을 저장하지 않으며, 무한모드 도중 나가면 기록이 저장되지 않는다는 안내를 추가했습니다.',
+    ],
+  },
+  {
+    version: 'Beta 3.11.1',
+    date: '2026.12.10',
+    title: '기어 나이트 전투 연출 개선',
+    tag: '전투 개선',
+    icon: Wrench,
+    changes: [
+      '기어 대검의 형태와 가독성을 개선했습니다.',
+      '던지는 기어에 금속 질감과 이동 흔적을 추가했습니다.',
+      '회전기어의 톱니와 안전 구역 표시를 더 명확하게 다듬었습니다.',
+      '검격 경고선과 공격 효과의 시인성을 개선했습니다.',
+    ],
+  },
+];
+
+export default function PatchNotesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="patch-notes-title"
+        className="flex max-h-[min(82vh,760px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-amber-400/30 bg-slate-900 shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+      >
+        <header className="flex items-center justify-between border-b border-amber-500/15 bg-slate-900/95 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-500/10">
+              <ScrollText className="h-5 w-5 text-amber-300" />
+            </div>
+            <div className="text-left">
+              <h2 id="patch-notes-title" className="text-lg font-black tracking-wide text-amber-100">패치노트</h2>
+              <p className="text-[11px] tracking-[0.16em] text-slate-500">CLOCK TOWER · UPDATE HISTORY</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="패치노트 닫기"
+            className="rounded-lg border border-slate-700 p-2 text-slate-400 transition-colors hover:border-amber-400/50 hover:text-amber-200"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+
+        <div className="overflow-y-auto px-4 py-4 sm:px-5">
+          <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-500/[0.06] px-4 py-3 text-left">
+            <p className="text-xs font-bold text-amber-300">업데이트 소식</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">CLOCK TOWER의 최근 변경 사항을 확인하세요. 최신 업데이트가 위에 표시됩니다.</p>
+          </div>
+
+          <div className="space-y-4">
+            {PATCHES.map((patch, index) => {
+              const Icon = patch.icon;
+              return (
+                <article key={patch.version} className="relative rounded-xl border border-slate-700/80 bg-slate-950/55 p-4 text-left">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/[0.08]">
+                      <Icon className="h-4 w-4 text-amber-300" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-black text-amber-200">{patch.version}</span>
+                        {index === 0 && <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">{patch.tag}</span>}
+                        {index !== 0 && <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">{patch.tag}</span>}
+                      </div>
+                      <h3 className="mt-1 text-sm font-bold text-slate-100">{patch.title}</h3>
+                      <p className="mt-1 text-[11px] text-slate-500">{patch.date}</p>
+                    </div>
+                  </div>
+                  <ul className="mt-3 space-y-2 border-t border-slate-800 pt-3">
+                    {patch.changes.map((change) => (
+                      <li key={change} className="flex gap-2 text-xs leading-relaxed text-slate-300">
+                        <span className="mt-0.5 text-amber-400">•</span>
+                        <span>{change}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
+          </div>
+          <p className="pb-1 pt-4 text-center text-[10px] text-slate-600">이전 업데이트 내역은 새 패치가 추가될 때마다 계속 누적됩니다.</p>
+        </div>
+      </section>
+    </div>
+  );
+}
