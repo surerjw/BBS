@@ -157,8 +157,9 @@ export function startGearAttack(
     }
     // 세로 검격(x)은 왼쪽부터, 가로 검격(y)은 위쪽부터 순서대로 발동한다.
     slashAttacks.sort((a, b) => a.pos - b.pos);
+    // 크로노의 어려움 3단계 레이저와 같은 36프레임 예고 및 간격으로 순차 발동한다.
     slashAttacks.forEach((slash, index) => {
-      slash.windup = 24 + index * 20;
+      slash.windup = 36 + index * 36;
       state.slashes.push(slash);
     });
   }
