@@ -22,6 +22,7 @@ import { drawGearKnightBoss } from '../game/gearKnightRender';
 import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
 import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { saveRecord } from '../lib/records';
+import TouchJoystick from './TouchJoystick';
 
 type Turn = 'boss' | 'player';
 
@@ -103,6 +104,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     particles: Particle[];
     floats: FloatText[];
     keys: Set<string>;
+    joystick: { x: number; y: number };
     tick: number;
     turn: Turn;
     playerHp: number;
@@ -123,6 +125,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
     particles: [],
     floats: [],
     keys: new Set<string>(),
+    joystick: { x: 0, y: 0 },
     tick: 0,
     turn: 'boss',
     playerHp: PLAYER_MAX_HP,
@@ -334,8 +337,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
 
       if (inPlay) {
         const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
-        let dx = 0;
-        let dy = 0;
+        let dx = s.joystick.x;
+        let dy = s.joystick.y;
         for (const k of s.keys) {
           const v = KEYS[k];
           if (v) {
@@ -423,6 +426,10 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal' }: { on
             </span>
           ))}
         </div>
+      </div>
+
+      <div className="w-full max-w-[520px] flex justify-start px-2">
+        <TouchJoystick onMove={(x, y) => { stateRef.current.joystick = { x, y }; }} />
       </div>
 
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-4 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
