@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight, Settings as SettingsIcon } from 'lucide-react';
 import type { Difficulty, AttackKind } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
 import { sfx, sound } from '../game/sound';
-import SoundControls from './SoundControls';
+import BossPortrait from './BossPortrait';
+import SettingsModal from './SettingsModal';
 import type { BossId } from '../App';
 import type { GearAttackKind, PracticeTier } from '../game/gearKnight';
 
@@ -62,6 +63,7 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
   const [loadError, setLoadError] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyOption>('normal');
   const [showBossSelect, setShowBossSelect] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
   const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind>('throw');
   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
@@ -159,9 +161,9 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
               {([
-                { id: 'chrono' as BossId, icon: Clock, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
-                { id: 'gearknight' as BossId, icon: Cog, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
-              ]).map(({ id, icon: Icon, available, tag, tagClass }) => (
+                { id: 'chrono' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
+                { id: 'gearknight' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
+              ]).map(({ id, available, tag, tagClass }) => (
                 <button
                   key={id}
                   onClick={() => { if (available) { sfx.bossSelect(); setSelectedBoss(id); setShowBossSelect(false); } }}
@@ -172,8 +174,8 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${selectedBoss === id ? 'bg-amber-500/15' : 'bg-slate-800'}`}>
-                      <Icon className={`w-7 h-7 ${selectedBoss === id ? 'text-amber-300' : 'text-slate-300'}`} />
+                    <div className={`-ml-1 -mt-1 rounded-xl px-1 ${selectedBoss === id ? 'bg-amber-500/10' : 'bg-slate-950/50'}`}>
+                      <BossPortrait boss={id} width={96} height={88} scale={0.38} />
                     </div>
                     {available && <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${tagClass}`}>{tag}</span>}
                   </div>
@@ -206,8 +208,9 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
         ) : (
           <>
             <div className="flex flex-col items-center gap-3">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 flex items-center justify-center shadow-[0_0_50px_rgba(251,191,36,0.35)]">
-                <Clock className="w-10 h-10 text-slate-950" strokeWidth={2.5} />
+              <div className="relative flex w-full justify-center">
+                <div className="pointer-events-none absolute inset-x-6 top-4 bottom-0 rounded-full bg-amber-500/5 blur-2xl" />
+                <BossPortrait boss={selectedBoss} width={320} height={176} scale={0.72} className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]" />
               </div>
               <p className="text-amber-200/70 text-sm tracking-[0.3em] uppercase">Clock Tower</p>
               <h1 className="text-4xl font-black tracking-wide">
@@ -291,11 +294,22 @@ export default function TitleScreen({ initialBoss = 'chrono', onStart }: { initi
       </div>
 
       <div className="absolute bottom-3 left-4 z-10">
-        <SoundControls />
+        <button
+          type="button"
+          onClick={() => { sound.init(); setShowSettings(true); }}
+          aria-label="설정 열기"
+          title="설정"
+          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 py-2 text-xs font-bold text-amber-200 transition-colors hover:border-amber-400 hover:text-amber-100"
+        >
+          <SettingsIcon className="h-4 w-4" />
+          설정
+        </button>
       </div>
 
+      <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
+
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.10.0
+        Beta 3.11.0
       </span>
     </div>
   );

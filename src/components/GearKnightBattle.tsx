@@ -20,6 +20,19 @@ import {
 } from '../game/gearKnight';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
 import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
+import {
+  addFlash,
+  addFreeze,
+  addShake,
+  addWave,
+  createFx,
+  drawFx,
+  fxEnabled,
+  shakeOffset,
+  stepFx,
+  type FxState,
+} from '../game/effects';
+import { useGameSettings } from '../lib/settings';
 import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { saveRecord } from '../lib/records';
@@ -57,6 +70,24 @@ const KIND_MSG: Record<GearAttackKind, string> = {
   slash: '기어 검을 들어 올린다… 검격의 준비 동작을 보고 피하라!',
   chain: '기어가 하나하나 맞물린다… 다음 공격을 예측하라!',
 };
+
+/** 단계 전환: 강철 충격파와 짧은 화면 흔들림. */
+function gearPhaseBurst(fx: FxState, x: number, y: number): void {
+  addFlash(fx, 8, 'rgba(191, 219, 254, 1)', 0.3);
+  addShake(fx, 11, 3.4);
+  addFreeze(fx, 4);
+  addWave(fx, { x, y, r0: 26, r1: 186, life: 24, color: 'rgba(226, 232, 240, 0.85)', width: 5 });
+  addWave(fx, { x, y, r0: 14, r1: 132, life: 32, color: 'rgba(103, 232, 249, 0.55)', width: 2.5 });
+}
+
+/** 최종 폭주 시작: 붉은 섬광과 큰 충격파. */
+function gearRampageBurst(fx: FxState, x: number, y: number): void {
+  addFlash(fx, 13, 'rgba(248, 113, 113, 1)', 0.46);
+  addShake(fx, 22, 6.5);
+  addFreeze(fx, 7);
+  addWave(fx, { x, y, r0: 20, r1: 280, life: 30, color: 'rgba(248, 113, 113, 0.85)', width: 7 });
+  addWave(fx, { x, y, r0: 60, r1: 220, life: 38, color: 'rgba(203, 213, 225, 0.6)', width: 3 });
+}
 
 type RampagePhase = {
   duration: number;
@@ -218,7 +249,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const savedRef = useRef(false);
   const startedAtRef = useRef(Date.now());
   const announcedStageRef = useRef(1);
-  const showTouchControls = useTouchControls();
+  const { joystickMode } = useGameSettings();
+  const showTouchControls = useTouchControls(joystickMode);
 
   const stateRef = useRef<{
     player: PlayerState;
@@ -253,6 +285,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     rampageStarted: boolean;
     rampagePhase: number;
     rampageTick: number;
+    fx: FxState;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: { x: ARENA.w / 2, y: 110, hp: BOSS_MAX_HP, attackTimer: undefined as number | undefined, patternTick: 0 },
@@ -286,6 +319,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     rampageStarted: false,
     rampagePhase: -1,
     rampageTick: 0,
+    fx: createFx(),
   });
 
   useEffect(() => {
@@ -336,10 +370,11 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.boss.attackTimer = s.attackDuration;
     s.boss.patternTick = 0;
     s.rampageActive = false;
-    // 단계가 바뀔 때만 페이즈 전환음을 낸다.
+    // 단계가 바뀔 때만 페이즈 전환음과 연출을 낸다.
     if (stage !== announcedStageRef.current) {
       announcedStageRef.current = stage;
       sfx.gearPhase();
+      gearPhaseBurst(s.fx, s.boss.x, s.boss.y);
     }
     // 모든 선택 패턴을 공격 시작 프레임에 함께 가동한다.
     for (const kind of sequence) {
@@ -403,6 +438,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     setOverlay('bossTurn');
     setRampageOn(true);
     setMessage('기어의 심장이 한계를 넘었다… 폭주를 견뎌라!');
+    gearRampageBurst(s.fx, s.boss.x, s.boss.y);
     sfx.gearRampage();
   }, []);
   const startRampageRef = useRef(startRampage);
@@ -443,9 +479,16 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.hurtFlash = perfect ? 34 : 24;
     if (perfect) {
       s.counterFlash = 16;
+      addFreeze(s.fx, 7);
+      addFlash(s.fx, 7, 'rgba(165, 243, 252, 1)', 0.3);
+      addShake(s.fx, 10, 3.6);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 18, r1: 170, life: 22, color: 'rgba(165, 243, 252, 0.95)', width: 5 });
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 30, r1: 110, life: 30, color: 'rgba(226, 232, 240, 0.5)', width: 2 });
       spawnBurst(s.boss.x, s.boss.y - 12, '#a5f3fc', 46, s.particles);
       s.floats.push({ x: s.boss.x, y: s.boss.y - 88, text: '완벽한 반격!', life: 60, color: '#a5f3fc' });
     } else {
+      addShake(s.fx, 6, 2);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 14, r1: 96, life: 18, color: 'rgba(226, 232, 240, 0.7)', width: 3 });
       spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
     }
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
@@ -489,6 +532,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     s.playerHp = s.player.hp;
     s.player.invuln = 90;
     setPlayerHp(s.player.hp);
+    addShake(s.fx, 8, 3);
+    addFlash(s.fx, 5, 'rgba(244, 63, 94, 1)', 0.2);
     spawnBurst(s.player.x, s.player.y, '#f43f5e', 16, s.particles);
     s.floats.push({ x: s.player.x, y: s.player.y - 20, text: amount > 1 ? '큰 피해!' : '피해!', life: 40, color: '#f43f5e' });
     sfx.playerHit();
@@ -513,6 +558,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    sound.init();
     dealDamageToBoss(isPerfectTiming(s.counterTimer));
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
     // 반격 직후에는 다음 패턴이 시작될 때까지 transition 상태를 유지한다.
@@ -567,6 +613,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const resetGameRef = useRef<() => void>(() => {});
 
   const resetGame = () => {
+    sound.init();
     savedRef.current = false;
     setPlayerHp(PLAYER_MAX_HP);
     setBossHits(0);
@@ -606,6 +653,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     stateRef.current.hurtFlash = 0;
     stateRef.current.counterTimer = 0;
     stateRef.current.counterFlash = 0;
+    stateRef.current.fx = createFx();
     stateRef.current.tick = 0;
     setGameKey((k) => k + 1);
   };
@@ -741,10 +789,14 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
 
     const loop = () => {
       s.tick += 1;
+      const fx = s.fx;
+      stepFx(fx);
+      const frozen = fx.freeze > 0;
+      if (frozen) fx.freeze -= 1;
       const stage = s.stageNo;
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
-      if (s.overlay === 'bossTurn') {
+      if (s.overlay === 'bossTurn' && !frozen) {
         if (s.rampageActive) {
           stepRampage();
         } else {
@@ -764,7 +816,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
         }
       }
 
-      if (inPlay) {
+      if (inPlay && !frozen) {
         if (s.overlay === 'playerTurn') {
           s.counterTimer -= 1;
           if (s.counterTimer <= 0) missCounterRef.current();
@@ -799,11 +851,11 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
 
       // ---- draw ----
       drawArena(ctx, s.tick);
-      drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash);
-      drawGearStructures(ctx, s.gk);
+
+      const rageLevel = s.rampageActive ? Math.min(1, s.rampageTick / 60) : 0;
 
       // 폭주 중에는 화면 테두리가 붉게 맥동해 위험 상태를 알린다.
-      if (s.rampageActive) {
+      if (s.rampageActive && fxEnabled()) {
         const pulse = 0.22 + 0.14 * Math.sin(s.tick * 0.16);
         const gradient = ctx.createRadialGradient(ARENA.w / 2, ARENA.h / 2, 120, ARENA.w / 2, ARENA.h / 2, 360);
         gradient.addColorStop(0, 'rgba(127, 29, 29, 0)');
@@ -833,6 +885,13 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
         ctx.restore();
       }
 
+      const shake = shakeOffset(fx, s.tick);
+      ctx.save();
+      ctx.translate(shake.x, shake.y);
+
+      drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash, rageLevel);
+      drawGearStructures(ctx, s.gk);
+
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
       if (s.overlay === 'playerTurn' && s.turn === 'player') {
         drawCounterTiming(ctx, {
@@ -842,7 +901,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
           accent: { line: 'rgba(148, 163, 184, 0.95)', perfect: '#67e8f9', label: '#a5f3fc' },
         });
       }
-      if (s.counterFlash > 0) {
+      if (s.counterFlash > 0 && fxEnabled()) {
         const alpha = Math.min(1, s.counterFlash / 16);
         const flash = ctx.createRadialGradient(s.boss.x, s.boss.y, 10, s.boss.x, s.boss.y, 140);
         flash.addColorStop(0, `rgba(165, 243, 252, ${0.5 * alpha})`);
@@ -854,6 +913,8 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
       }
       drawParticles(ctx, s.particles);
       drawFloats(ctx, s.floats);
+      drawFx(ctx, fx);
+      ctx.restore();
 
       if (mode === 'endless' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
         setSurvivalSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
@@ -886,6 +947,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     <div
       className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3"
       onPointerDownCapture={(event) => {
+        sound.init();
         if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
       }}
     >
@@ -920,6 +982,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
           className="rounded-lg shadow-[0_0_40px_rgba(148,163,184,0.2)] max-w-full"
           onPointerDown={(event) => {
             event.preventDefault();
+            sound.init();
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startBattleRef.current();

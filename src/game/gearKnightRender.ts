@@ -1,8 +1,67 @@
 const TAU = Math.PI * 2;
 
+/** 톱니 기어 외곽선 경로. */
+function gearShape(
+  ctx: CanvasRenderingContext2D,
+  radius: number,
+  teeth: number,
+  depth: number,
+  phase = 0,
+): void {
+  const step = TAU / teeth;
+  ctx.beginPath();
+  ctx.moveTo(Math.cos(phase + step * 0.12) * (radius + depth), Math.sin(phase + step * 0.12) * (radius + depth));
+  for (let i = 0; i < teeth; i += 1) {
+    const a = phase + i * step;
+    ctx.lineTo(Math.cos(a + step * 0.16) * (radius + depth), Math.sin(a + step * 0.16) * (radius + depth));
+    ctx.lineTo(Math.cos(a + step * 0.34) * (radius + depth), Math.sin(a + step * 0.34) * (radius + depth));
+    ctx.lineTo(Math.cos(a + step * 0.42) * radius, Math.sin(a + step * 0.42) * radius);
+    ctx.arc(0, 0, radius, a + step * 0.42, a + step * 0.92);
+    ctx.lineTo(Math.cos(a + step * 1.02) * (radius + depth), Math.sin(a + step * 1.02) * (radius + depth));
+  }
+  ctx.closePath();
+}
+
+function drawGear(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  teeth: number,
+  spin: number,
+  fill: string,
+  stroke: string,
+  hub: boolean,
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(spin);
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.6;
+  gearShape(ctx, radius, teeth, Math.max(2, radius * 0.22));
+  ctx.fill();
+  ctx.stroke();
+  if (hub) {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.34, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 0.45;
+    for (let i = 0; i < 4; i += 1) {
+      const a = (i / 4) * TAU + 0.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * radius * 0.36, Math.sin(a) * radius * 0.36);
+      ctx.lineTo(Math.cos(a) * radius * 0.8, Math.sin(a) * radius * 0.8);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 /**
- * Draws the Gear Knight boss: a mechanical knight armor fused with gears,
- * wielding a giant gear sword. Rendered on the shared battle canvas.
+ * 기계 탑의 수호자 기어 나이트.
+ * 등 뒤 대형 기어, 겹친 강철 갑주, 발광 동력 코어, 기어 검, 시안 바이저로 구성한다.
+ * rage(0~1)가 오르면 바이저·코어·테두리가 붉게 바뀐다.
  */
 export function drawGearKnightBoss(
   ctx: CanvasRenderingContext2D,
@@ -10,139 +69,360 @@ export function drawGearKnightBoss(
   y: number,
   tick: number,
   hurtFlash: number,
+  rage = 0,
 ): void {
+  const rageMix = Math.max(0, Math.min(1, rage));
+  const visorColor = rageMix > 0.35 ? '#ff6b6b' : '#35ddeb';
+  const gold = rageMix > 0.35 ? '#f87171' : '#d6a83f';
+  const goldLight = rageMix > 0.35 ? '#fecaca' : '#ffe7a0';
+  const steel = '#526171';
+  const steelDark = '#202b3a';
+  const steelLight = '#a8b6c4';
+  const bob = Math.sin(tick * 0.04) * 3;
+  const breath = 0.5 + 0.5 * Math.sin(tick * 0.06);
+
   ctx.save();
   if (hurtFlash > 0) {
     ctx.shadowColor = '#fff';
-    ctx.shadowBlur = 30;
+    ctx.shadowBlur = 28;
   }
 
-  const idleBob = Math.sin(tick * 0.04) * 3;
+  // ---- 등 뒤 대형 기어 ----
+  drawGear(ctx, x - 56, y - 30 + bob * 0.4, 36, 12, tick * 0.008, 'rgba(32, 43, 58, 0.85)', 'rgba(148, 163, 184, 0.5)', true);
+  drawGear(ctx, x + 58, y - 18 + bob * 0.4, 29, 10, -tick * 0.011, 'rgba(32, 43, 58, 0.8)', 'rgba(148, 163, 184, 0.45)', true);
+  drawGear(ctx, x + 14, y - 66 + bob * 0.3, 15, 8, tick * 0.02, 'rgba(38, 50, 66, 0.85)', 'rgba(214, 168, 63, 0.55)', false);
 
-  // ---- giant gear sword, resting on the right shoulder ----
-  ctx.save();
-  ctx.translate(x + 52, y - 10 + idleBob);
-  ctx.rotate(0.6 + Math.sin(tick * 0.02) * 0.05);
-  // blade = a large gear disc with a sharpened edge
-  ctx.fillStyle = '#64748b';
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(0, -46, 30, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * TAU;
+  // ---- 등 뒤 기계 날개(프레임) ----
+  ctx.fillStyle = steelDark;
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+  ctx.lineWidth = 1.5;
+  for (const side of [-1, 1] as const) {
     ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * 30, -46 + Math.sin(a) * 30);
-    ctx.lineTo(Math.cos(a) * 38, -46 + Math.sin(a) * 38);
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.arc(0, -46, 8, 0, TAU);
-  ctx.stroke();
-  // sword hilt/grip
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(-5, -18, 10, 44);
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-14, 26);
-  ctx.lineTo(14, 26);
-  ctx.stroke();
-  ctx.restore();
-
-  // ---- knight armor body (steel with gold trim) ----
-  ctx.save();
-  ctx.translate(0, idleBob);
-  // legs/base armor
-  ctx.fillStyle = '#3f4a5a';
-  ctx.strokeStyle = '#1f2733';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(x - 30, y + 70);
-  ctx.lineTo(x + 30, y + 70);
-  ctx.lineTo(x + 22, y + 28);
-  ctx.lineTo(x - 22, y + 28);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // torso plate
-  ctx.fillStyle = '#4b5768';
-  ctx.beginPath();
-  ctx.moveTo(x - 26, y + 30);
-  ctx.quadraticCurveTo(x, y + 10, x + 26, y + 30);
-  ctx.lineTo(x + 18, y - 4);
-  ctx.lineTo(x - 18, y - 4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // chest gear emblem, slowly turning
-  ctx.save();
-  ctx.translate(x, y + 16);
-  ctx.rotate(tick * 0.02);
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, 9, 0, TAU);
-  ctx.stroke();
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * TAU;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * 9, Math.sin(a) * 9);
-    ctx.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // pauldrons (shoulder gears)
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.translate(x + side * 34, y + 8);
-    ctx.rotate(side * tick * 0.03);
-    ctx.fillStyle = '#3b4757';
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 13, 0, TAU);
+    ctx.moveTo(x + side * 22, y - 4);
+    ctx.lineTo(x + side * 62, y - 26);
+    ctx.lineTo(x + side * 70, y + 4);
+    ctx.lineTo(x + side * 40, y + 16);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * 13, Math.sin(a) * 13);
-      ctx.lineTo(Math.cos(a) * 17, Math.sin(a) * 17);
-      ctx.stroke();
-    }
+    ctx.strokeStyle = gold;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x + side * 30, y - 2);
+    ctx.lineTo(x + side * 62, y - 18);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+  }
+
+  ctx.save();
+  ctx.translate(0, bob);
+
+  // ---- 기어 검 (오른쪽 어깨 위로) ----
+  ctx.save();
+  ctx.translate(x + 50, y - 6);
+  ctx.rotate(0.52 + Math.sin(tick * 0.02) * 0.05 + rageMix * 0.08);
+  // 날: 거대 기어 원판
+  const bladeGrad = ctx.createRadialGradient(-8, -56, 6, 0, -46, 40);
+  bladeGrad.addColorStop(0, steelLight);
+  bladeGrad.addColorStop(0.55, steel);
+  bladeGrad.addColorStop(1, steelDark);
+  ctx.fillStyle = bladeGrad;
+  ctx.strokeStyle = steelLight;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -46, 28, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  // 톱니(날의 이)
+  ctx.save();
+  ctx.translate(0, -46);
+  ctx.rotate(tick * 0.006);
+  gearShape(ctx, 28, 12, 8);
+  ctx.fillStyle = steel;
+  ctx.fill();
+  ctx.strokeStyle = steelLight;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.restore();
+  // 금빛 홈
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, -46, 16, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = goldLight;
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, -46, 33, -0.9, 0.9);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  // 손잡이와 가드
+  ctx.fillStyle = '#334155';
+  ctx.strokeStyle = steelLight;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-5, -14);
+  ctx.lineTo(5, -14);
+  ctx.lineTo(5, 30);
+  ctx.lineTo(-5, 30);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-16, 24);
+  ctx.lineTo(16, 24);
+  ctx.stroke();
+  ctx.fillStyle = goldLight;
+  ctx.beginPath();
+  ctx.arc(0, 34, 4, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  // ---- 다리 ----
+  for (const side of [-1, 1] as const) {
+    const legGrad = ctx.createLinearGradient(x + side * 18, y + 26, x + side * 26, y + 80);
+    legGrad.addColorStop(0, steel);
+    legGrad.addColorStop(1, steelDark);
+    ctx.fillStyle = legGrad;
+    ctx.strokeStyle = steelDark;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x + side * 10, y + 26);
+    ctx.lineTo(x + side * 30, y + 26);
+    ctx.lineTo(x + side * 26, y + 66);
+    ctx.lineTo(x + side * 34, y + 76);
+    ctx.lineTo(x + side * 8, y + 76);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // 무릎 관절
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(x + side * 20, y + 48, 6, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = goldLight;
+    ctx.beginPath();
+    ctx.arc(x + side * 20, y + 48, 1.6, 0, TAU);
+    ctx.fill();
+    // 정강이 홈
+    ctx.strokeStyle = 'rgba(168, 182, 196, 0.4)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x + side * 15, y + 58);
+    ctx.lineTo(x + side * 26, y + 58);
+    ctx.stroke();
+  }
+
+  // ---- 몸통 ----
+  const torso = ctx.createLinearGradient(x - 24, y - 8, x + 24, y + 30);
+  torso.addColorStop(0, steelLight);
+  torso.addColorStop(0.35, steel);
+  torso.addColorStop(1, '#2c3846');
+  ctx.fillStyle = torso;
+  ctx.strokeStyle = '#1a2431';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(x - 24, y - 6);
+  ctx.lineTo(x + 24, y - 6);
+  ctx.lineTo(x + 20, y + 26);
+  ctx.quadraticCurveTo(x, y + 34, x - 20, y + 26);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 가슴 판금 경계
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.6)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x - 18, y + 6);
+  ctx.quadraticCurveTo(x, y + 14, x + 18, y + 6);
+  ctx.stroke();
+  // 금장 테두리
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x - 22, y - 4);
+  ctx.lineTo(x - 18, y + 25);
+  ctx.moveTo(x + 22, y - 4);
+  ctx.lineTo(x + 18, y + 25);
+  ctx.stroke();
+
+  // 동력 코어
+  ctx.save();
+  ctx.translate(x, y + 10);
+  ctx.shadowColor = visorColor;
+  ctx.shadowBlur = 16 + breath * 8;
+  const core = ctx.createRadialGradient(0, 0, 1, 0, 0, 12);
+  core.addColorStop(0, '#ffffff');
+  core.addColorStop(0.35, visorColor);
+  core.addColorStop(1, 'rgba(13, 148, 136, 0.15)');
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, TAU);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 14, 0, TAU);
+  ctx.stroke();
+  ctx.save();
+  ctx.rotate(tick * 0.03);
+  ctx.strokeStyle = goldLight;
+  ctx.lineWidth = 1.2;
+  gearShape(ctx, 9, 8, 2.4);
+  ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+
+  // ---- 어깨 장갑 (기어) ----
+  for (const side of [-1, 1] as const) {
+    drawGear(
+      ctx,
+      x + side * 36,
+      y + 2,
+      15,
+      10,
+      side * tick * 0.024,
+      '#3b4757',
+      steelLight,
+      true,
+    );
+    ctx.save();
+    ctx.translate(x + side * 36, y + 2);
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 1.6;
+    ctx.globalAlpha = 0.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, 0.3, Math.PI - 0.3);
+    ctx.stroke();
     ctx.restore();
   }
 
-  // ---- helmet head: knight helm with a glowing visor slit ----
-  ctx.fillStyle = '#556274';
-  ctx.strokeStyle = '#1f2733';
-  ctx.lineWidth = 3;
+  // ---- 팔 ----
+  // 왼팔(아래로 늘어뜨린 주먹)
+  ctx.fillStyle = steel;
+  ctx.strokeStyle = '#1a2431';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x - 20, y - 10);
-  ctx.quadraticCurveTo(x - 22, y - 44, x, y - 48);
-  ctx.quadraticCurveTo(x + 22, y - 44, x + 20, y - 10);
+  ctx.moveTo(x - 44, y + 8);
+  ctx.lineTo(x - 56, y + 40);
+  ctx.lineTo(x - 46, y + 44);
+  ctx.lineTo(x - 34, y + 12);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // helm crest
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 4;
+  ctx.fillStyle = steelDark;
+  ctx.strokeStyle = steelLight;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(x, y - 48);
-  ctx.lineTo(x, y - 60);
+  ctx.arc(x - 52, y + 44, 8, 0, TAU);
+  ctx.fill();
   ctx.stroke();
-  // visor slit with a cyan glow
-  ctx.fillStyle = '#22d3ee';
-  ctx.shadowColor = '#22d3ee';
-  ctx.shadowBlur = 10;
-  ctx.fillRect(x - 14, y - 32, 28, 6);
+  // 오른팔(검을 든 팔)
+  ctx.fillStyle = steel;
+  ctx.strokeStyle = '#1a2431';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 40, y + 6);
+  ctx.lineTo(x + 50, y - 4);
+  ctx.lineTo(x + 58, y + 6);
+  ctx.lineTo(x + 48, y + 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // ---- 투구 ----
+  const helm = ctx.createLinearGradient(x - 20, y - 58, x + 20, y - 14);
+  helm.addColorStop(0, steelLight);
+  helm.addColorStop(0.45, steel);
+  helm.addColorStop(1, '#2c3846');
+  ctx.fillStyle = helm;
+  ctx.strokeStyle = '#1a2431';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(x - 21, y - 16);
+  ctx.quadraticCurveTo(x - 24, y - 48, x - 10, y - 56);
+  ctx.lineTo(x + 10, y - 56);
+  ctx.quadraticCurveTo(x + 24, y - 48, x + 21, y - 16);
+  ctx.lineTo(x + 15, y - 12);
+  ctx.lineTo(x - 15, y - 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 이마 판금
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(x - 18, y - 40);
+  ctx.quadraticCurveTo(x, y - 47, x + 18, y - 40);
+  ctx.stroke();
+
+  // 투구 깃(금장)
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y - 54);
+  ctx.quadraticCurveTo(x + 4, y - 64, x - 3, y - 70);
+  ctx.stroke();
+  ctx.fillStyle = goldLight;
+  ctx.beginPath();
+  ctx.arc(x - 3, y - 70, 2.6, 0, TAU);
+  ctx.fill();
+
+  // 볼가드
+  ctx.fillStyle = steelDark;
+  ctx.strokeStyle = steelLight;
+  ctx.lineWidth = 1.2;
+  for (const side of [-1, 1] as const) {
+    ctx.beginPath();
+    ctx.moveTo(x + side * 20, y - 30);
+    ctx.lineTo(x + side * 25, y - 18);
+    ctx.lineTo(x + side * 17, y - 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 바이저 (얇은 시안 라인 + 발광)
+  ctx.save();
+  ctx.shadowColor = visorColor;
+  ctx.shadowBlur = 14 + breath * 10;
+  ctx.fillStyle = visorColor;
+  ctx.beginPath();
+  ctx.moveTo(x - 16, y - 30);
+  ctx.lineTo(x + 16, y - 30);
+  ctx.lineTo(x + 13, y - 25);
+  ctx.lineTo(x - 13, y - 25);
+  ctx.closePath();
+  ctx.fill();
   ctx.shadowBlur = 0;
+  // 바이저 위 얇은 선
+  ctx.strokeStyle = visorColor;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - 18, y - 36);
+  ctx.lineTo(x + 18, y - 36);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // 투구 리벳
+  ctx.fillStyle = goldLight;
+  for (const [dx, dy] of [[-15, -19], [15, -19], [-11, -46], [11, -46]] as const) {
+    ctx.beginPath();
+    ctx.arc(x + dx, y + dy, 1.5, 0, TAU);
+    ctx.fill();
+  }
 
   ctx.restore();
   ctx.restore();

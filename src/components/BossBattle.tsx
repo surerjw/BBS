@@ -31,8 +31,21 @@ import {
   drawFloats,
 } from '../game/render';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
+import {
+  addFlash,
+  addFreeze,
+  addShake,
+  addWave,
+  createFx,
+  drawFx,
+  fxEnabled,
+  shakeOffset,
+  stepFx,
+  type FxState,
+} from '../game/effects';
 import { saveRecord } from '../lib/records';
 import { useTouchControls } from '../lib/useTouchControls';
+import { useGameSettings } from '../lib/settings';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
 import SoundControls from './SoundControls';
@@ -47,6 +60,7 @@ const IMPOSSIBLE_ATTACK_DURATION = 540; // 9 seconds per regular impossible stag
 const INFINITE_REVERSAL_DURATION = 180;
 const RAMPAGE_WARNING_DURATION = 120; // 2 seconds to telegraph the final phase
 const RAMPAGE_DURATION = 22 * 60; // 22 seconds of escalating attack patterns
+const TAU = Math.PI * 2;
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -57,6 +71,25 @@ const KEYS: Record<string, [number, number]> = {
   KeyW: [0, -1],
   KeyS: [0, 1],
 };
+
+/** 페이즈 전환: 시간이 한 번 뒤틀리듯 금빛 충격파가 퍼진다. */
+function chronoPhaseBurst(fx: FxState, x: number, y: number): void {
+  addFlash(fx, 9, 'rgba(253, 230, 138, 1)', 0.38);
+  addShake(fx, 13, 4);
+  addFreeze(fx, 4);
+  addWave(fx, { x, y, r0: 24, r1: 200, life: 26, color: 'rgba(253, 230, 138, 0.9)', width: 6 });
+  addWave(fx, { x, y, r0: 12, r1: 148, life: 34, color: 'rgba(251, 191, 36, 0.7)', width: 3 });
+  addWave(fx, { x: ARENA.w / 2, y: ARENA.h / 2, r0: 40, r1: 300, life: 40, color: 'rgba(99, 214, 194, 0.45)', width: 2 });
+}
+
+/** 최종 폭주 시작: 화면이 붉게 번쩍이고 큰 충격파가 몰아친다. */
+function chronoRampageBurst(fx: FxState, x: number, y: number): void {
+  addFlash(fx, 13, 'rgba(248, 113, 113, 1)', 0.46);
+  addShake(fx, 22, 6.5);
+  addFreeze(fx, 7);
+  addWave(fx, { x, y, r0: 20, r1: 280, life: 30, color: 'rgba(248, 113, 113, 0.85)', width: 7 });
+  addWave(fx, { x, y, r0: 60, r1: 220, life: 38, color: 'rgba(251, 191, 36, 0.65)', width: 3 });
+}
 
 export default function BossBattle({ onExit, difficulty = 'normal', practicePattern, practiceTier = 'basic' }: { onExit: () => void; difficulty?: Difficulty | 'infinite'; practicePattern?: AttackKind; practiceTier?: 'basic' | 'enhanced' }) {
   const isPractice = practicePattern !== undefined;
@@ -71,7 +104,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   const savedRef = useRef(false);
   const startedAtRef = useRef(Date.now());
   const announcedStageRef = useRef(1);
-  const showTouchControls = useTouchControls();
+  const { joystickMode } = useGameSettings();
+  const showTouchControls = useTouchControls(joystickMode);
 
   // refs for the animation loop
   const stateRef = useRef<{
@@ -97,6 +131,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     attackDuration: number;
     infiniteLoop: number;
     timeReverseTimer: number;
+    fx: FxState;
+    counterSpin: number;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
     boss: {
@@ -134,6 +170,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     attackDuration: ATTACK_DURATION,
     infiniteLoop: 0,
     timeReverseTimer: 0,
+    fx: createFx(),
+    counterSpin: 0,
   });
 
   const pickAttack = useCallback((prev: AttackKind, stage: number, level: Difficulty): AttackKind => {
@@ -182,6 +220,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     setTurn('boss');
     setOverlay('bossTurn');
     setMessage('시계탑이 한계에 도달했다… 폭주를 견뎌라!');
+    chronoRampageBurst(s.fx, s.boss.x, s.boss.y);
     sfx.chronoRampage();
   }, []);
   const startRampageRef = useRef(startRampage);
@@ -204,10 +243,13 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     s.lastAttackTick = s.tick;
     setTurn('boss');
     setOverlay('bossTurn');
-    // 단계가 바뀔 때만 페이즈 전환음을 낸다.
+    // 단계가 바뀔 때만 페이즈 전환음과 연출을 낸다.
     if (stage !== announcedStageRef.current) {
       announcedStageRef.current = stage;
-      if (s.bossHits > 0) sfx.chronoPhase();
+      if (s.bossHits > 0) {
+        sfx.chronoPhase();
+        chronoPhaseBurst(s.fx, s.boss.x, s.boss.y);
+      }
     }
     const cue: Record<AttackKind, () => void> = {
       hands: () => sfx.chronoHand(0),
@@ -249,9 +291,18 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     s.hurtFlash = perfect ? 34 : 24;
     if (perfect) {
       s.counterFlash = 16;
+      s.counterSpin = 20;
+      addFreeze(s.fx, 7);
+      addFlash(s.fx, 7, 'rgba(254, 240, 138, 1)', 0.32);
+      addShake(s.fx, 10, 3.6);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 18, r1: 170, life: 22, color: 'rgba(253, 230, 138, 0.95)', width: 5 });
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 30, r1: 112, life: 30, color: 'rgba(99, 214, 194, 0.55)', width: 2 });
       spawnBurst(s.boss.x, s.boss.y - 12, '#fde68a', 46, s.particles);
       s.floats.push({ x: s.boss.x, y: s.boss.y - 88, text: '완벽한 반격!', life: 60, color: '#fde68a' });
     } else {
+      s.counterSpin = 10;
+      addShake(s.fx, 6, 2);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 14, r1: 98, life: 18, color: 'rgba(251, 191, 36, 0.8)', width: 3 });
       spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
     }
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
@@ -281,6 +332,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     s.player.hp -= amount;
     s.player.invuln = 90;
     setPlayerHp(s.player.hp);
+    addShake(s.fx, 8, 3);
+    addFlash(s.fx, 5, 'rgba(244, 63, 94, 1)', 0.2);
     spawnBurst(s.player.x, s.player.y, '#f43f5e', 16, s.particles);
     s.floats.push({ x: s.player.x, y: s.player.y - 20, text: amount > 1 ? '큰 피해!' : '피해!', life: 40, color: '#f43f5e' });
     sfx.playerHit();
@@ -300,6 +353,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    sound.init();
     dealDamageToBoss(isPerfectTiming(s.counterTimer));
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
     s.boss.attackTimer = ATTACK_DURATION;
@@ -363,6 +417,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   const resetGameRef = useRef<() => void>(() => {});
 
   const resetGame = () => {
+    sound.init();
     savedRef.current = false;
     setPlayerHp(PLAYER_MAX_HP);
     setBossHits(0);
@@ -384,6 +439,8 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     stateRef.current.timeReverseTimer = 0;
     stateRef.current.counterTimer = 0;
     stateRef.current.counterFlash = 0;
+    stateRef.current.counterSpin = 0;
+    stateRef.current.fx = createFx();
     setSurvivalSeconds(0);
     stateRef.current.tick = 0;
     setGameKey((k) => k + 1);
@@ -402,6 +459,10 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
 
     const loop = () => {
       s.tick += 1;
+      const fx = s.fx;
+      stepFx(fx);
+      const frozen = fx.freeze > 0;
+      if (frozen) fx.freeze -= 1;
       const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
       const attackPatternStage = difficulty === 'infinite' ? Math.min(stage, 3) : stage;
 
@@ -410,7 +471,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
 
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
 
-      if (s.overlay === 'bossTurn') {
+      if (s.overlay === 'bossTurn' && !frozen) {
         if (s.timeReverseTimer > 0) {
           s.timeReverseTimer -= 1;
           s.boss.attackTimer = s.timeReverseTimer;
@@ -455,11 +516,16 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
             else sfx.hourglassFlip();
           } else if (s.boss.attackKind === 'blades') sfx.chronoBladeWarn();
           else sfx.chronoRadial();
+          if (!isRampage && s.boss.attackKind === 'radial') {
+            addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 10, r1: 86, life: 16, color: 'rgba(99, 214, 194, 0.45)', width: 2 });
+          }
         }
 
         // blade strikes can hit the player
         stepBlades(s.boss.blades, (l) => {
           sfx.chronoLaser();
+          addShake(s.fx, 5, 2.2);
+          addFlash(s.fx, 3, 'rgba(253, 230, 138, 1)', 0.12);
           const half = l.width / 2 + 6;
           let inBand = false;
           if (l.orientation === 'h') {
@@ -511,7 +577,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
         }
       }
 
-      if (inPlay && s.timeReverseTimer <= 0) {
+      if (inPlay && s.timeReverseTimer <= 0 && !frozen) {
         if (s.overlay === 'playerTurn') {
           s.counterTimer -= 1;
           if (s.counterTimer <= 0) missCounterRef.current();
@@ -540,6 +606,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
       }
 
       if (s.counterFlash > 0) s.counterFlash -= 1;
+      if (s.counterSpin > 0) s.counterSpin -= 1;
       stepParticles(s.particles);
       s.particles = s.particles.filter((p) => p.life > 0);
       stepFloats(s.floats);
@@ -547,7 +614,59 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
 
       // ---- draw ----
       drawArena(ctx, s.tick);
-      drawBoss(ctx, s.boss.x, s.boss.y, s.boss.hp, s.tick, s.gears, s.hurtFlash);
+
+      const rageLevel = s.rampageActive ? Math.min(1, s.boss.patternTick / 60) : 0;
+      const rampageWarning = s.rampageActive && s.boss.patternTick <= RAMPAGE_WARNING_DURATION;
+
+      // 폭주 중에는 화면 테두리가 붉게 맥동해 위험 상태를 알린다.
+      if (s.rampageActive && fxEnabled()) {
+        const pulse = (rampageWarning ? 0.1 : 0.2) + 0.1 * Math.sin(s.tick * 0.18);
+        const rim = ctx.createRadialGradient(ARENA.w / 2, ARENA.h / 2, 130, ARENA.w / 2, ARENA.h / 2, 350);
+        rim.addColorStop(0, 'rgba(127, 29, 29, 0)');
+        rim.addColorStop(1, `rgba(190, 18, 60, ${pulse})`);
+        ctx.save();
+        ctx.fillStyle = rim;
+        ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+        ctx.restore();
+      }
+
+      // 폭주 예열 2초: 수축하는 시계 링과 순차 점등되는 눈금
+      if (rampageWarning) {
+        const p = Math.max(0, Math.min(1, s.boss.patternTick / RAMPAGE_WARNING_DURATION));
+        const glow = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(s.tick * 0.32));
+        ctx.save();
+        ctx.translate(s.boss.x, s.boss.y - 8);
+        ctx.strokeStyle = `rgba(251, 191, 36, ${glow})`;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 134 - 56 * p, 0, TAU);
+        ctx.stroke();
+        ctx.globalAlpha = 0.6;
+        ctx.strokeStyle = 'rgba(254, 202, 202, 0.9)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 96 + 22 * p, 0, TAU);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < 24; i += 1) {
+          const a = (i / 24) * TAU - Math.PI / 2;
+          const on = i / 24 <= p;
+          ctx.strokeStyle = on ? `rgba(253, 230, 138, ${glow})` : 'rgba(148, 163, 184, 0.18)';
+          ctx.lineWidth = on ? 2.6 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 104, Math.sin(a) * 104);
+          ctx.lineTo(Math.cos(a) * 118, Math.sin(a) * 118);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 화면 흔들림은 배경을 고정한 채 전투 요소만 흔들어 가장자리 빈틈을 피한다.
+      const shake = shakeOffset(fx, s.tick);
+      ctx.save();
+      ctx.translate(shake.x, shake.y);
+
+      drawBoss(ctx, s.boss.x, s.boss.y, s.boss.hp, s.tick, s.gears, s.hurtFlash, rageLevel);
       drawBlades(ctx, s.boss.blades);
       drawBullets(ctx, s.bullets);
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);
@@ -569,8 +688,33 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
         ctx.fillRect(s.boss.x - 130, s.boss.y - 130, 260, 260);
         ctx.restore();
       }
+      // 반격 성공 순간 보스 주위에서 역회전하는 시계 문양
+      if (s.counterSpin > 0) {
+        const k = s.counterSpin / 20;
+        ctx.save();
+        ctx.translate(s.boss.x, s.boss.y - 42);
+        ctx.rotate(-(1 - k) * Math.PI * 1.6);
+        ctx.globalAlpha = Math.min(1, k * 1.6);
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.9)';
+        ctx.lineWidth = 2;
+        const ring = 46 + (1 - k) * 12;
+        ctx.beginPath();
+        ctx.arc(0, 0, ring, 0, TAU);
+        ctx.stroke();
+        for (let i = 0; i < 12; i += 1) {
+          const a = (i / 12) * TAU;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * ring, Math.sin(a) * ring);
+          ctx.lineTo(Math.cos(a) * (ring + 6), Math.sin(a) * (ring + 6));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       drawParticles(ctx, s.particles);
       drawFloats(ctx, s.floats);
+      drawFx(ctx, fx);
+      ctx.restore();
+
       if (s.timeReverseTimer > 0) {
         const cx = ARENA.w / 2, cy = ARENA.h / 2;
         ctx.save();
@@ -603,6 +747,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
     <div
       className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3"
       onPointerDownCapture={(event) => {
+        sound.init();
         if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
       }}
     >
@@ -639,6 +784,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
           className="rounded-lg shadow-[0_0_40px_rgba(251,191,36,0.15)] max-w-full"
           onPointerDown={(event) => {
             event.preventDefault();
+            sound.init();
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();

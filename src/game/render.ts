@@ -3,50 +3,311 @@ import { ARENA, hpToStage } from './types';
 
 const TAU = Math.PI * 2;
 
-export function drawArena(ctx: CanvasRenderingContext2D, tick: number): void {
-  // background
-  const g = ctx.createLinearGradient(0, 0, ARENA.w, ARENA.h);
-  g.addColorStop(0, '#0b1220');
-  g.addColorStop(1, '#101827');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+function parseHex(hex: string): [number, number, number] {
+  const v = hex.replace('#', '');
+  return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+}
 
-  // subtle clock-face backdrop
+/** 두 색 사이를 섞는다. rage(0~1)에 따라 금빛 → 핏빛으로 바뀌는 연출에 쓴다. */
+function mix(a: string, b: string, t: number): string {
+  const [r1, g1, b1] = parseHex(a);
+  const [r2, g2, b2] = parseHex(b);
+  const k = Math.max(0, Math.min(1, t));
+  const to = (v: number) => Math.round(v).toString(16).padStart(2, '0');
+  return `#${to(r1 + (r2 - r1) * k)}${to(g1 + (g2 - g1) * k)}${to(b1 + (b2 - b1) * k)}`;
+}
+
+/** #rrggbb 색에 투명도를 붙인다. */
+function alpha(hex: string, a: number): string {
+  const [r, g, b] = parseHex(hex);
+  return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, a))})`;
+}
+
+/** 톱니가 있는 기어 외곽선 경로. */
+function gearPath(ctx: CanvasRenderingContext2D, radius: number, teeth: number, depth: number, phase = 0): void {
+  const step = TAU / teeth;
+  ctx.beginPath();
+  ctx.moveTo(Math.cos(phase + step * 0.12) * (radius + depth), Math.sin(phase + step * 0.12) * (radius + depth));
+  for (let i = 0; i < teeth; i += 1) {
+    const a = phase + i * step;
+    ctx.lineTo(Math.cos(a + step * 0.16) * (radius + depth), Math.sin(a + step * 0.16) * (radius + depth));
+    ctx.lineTo(Math.cos(a + step * 0.34) * (radius + depth), Math.sin(a + step * 0.34) * (radius + depth));
+    ctx.lineTo(Math.cos(a + step * 0.42) * radius, Math.sin(a + step * 0.42) * radius);
+    ctx.arc(0, 0, radius, a + step * 0.42, a + step * 0.92);
+    ctx.lineTo(Math.cos(a + step * 1.02) * (radius + depth), Math.sin(a + step * 1.02) * (radius + depth));
+  }
+  ctx.closePath();
+}
+
+function drawOrbitGear(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  teeth: number,
+  spin: number,
+  lit: string,
+): void {
   ctx.save();
-  ctx.translate(ARENA.w / 2, ARENA.h / 2);
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.08)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, 170, 0, TAU);
+  ctx.translate(cx, cy);
+  ctx.rotate(spin);
+  const body = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.2, 0, 0, radius + 4);
+  body.addColorStop(0, '#4a3a1c');
+  body.addColorStop(0.6, '#2b2417');
+  body.addColorStop(1, '#141109');
+  ctx.fillStyle = body;
+  gearPath(ctx, radius, teeth, radius * 0.28);
+  ctx.fill();
+  ctx.strokeStyle = lit;
+  ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 0, 120, 0, TAU);
+  ctx.arc(0, 0, radius * 0.32, 0, TAU);
   ctx.stroke();
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * TAU;
+  ctx.globalAlpha = 0.5;
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * TAU + 0.3;
     ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * 160, Math.sin(a) * 160);
-    ctx.lineTo(Math.cos(a) * 175, Math.sin(a) * 175);
+    ctx.moveTo(Math.cos(a) * radius * 0.34, Math.sin(a) * radius * 0.34);
+    ctx.lineTo(Math.cos(a) * radius * 0.78, Math.sin(a) * radius * 0.78);
     ctx.stroke();
   }
   ctx.restore();
+}
 
-  // rotating second hand in the backdrop
+/** 크로노의 얼굴: 여러 겹의 시계 문자판. */
+function drawChronoFace(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  tick: number,
+  rage: number,
+  stage: number,
+): void {
+  const rim = mix('#d6a83f', '#b91c1c', rage);
+  const rimLight = mix('#ffe7a0', '#fca5a5', rage);
+  const glow = mix('#63d6c2', '#fb7185', rage);
+
+  // 바깥 베젤 (입체 금장)
+  const bezel = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.2, cx, cy, r);
+  bezel.addColorStop(0, rimLight);
+  bezel.addColorStop(0.55, rim);
+  bezel.addColorStop(1, '#6b3f0a');
+  ctx.fillStyle = bezel;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = '#3f2506';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 베젤 눈금
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * TAU - Math.PI / 2;
+    const long = i % 3 === 0;
+    ctx.strokeStyle = long ? 'rgba(63, 37, 6, 0.85)' : 'rgba(63, 37, 6, 0.45)';
+    ctx.lineWidth = long ? 2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1));
+    ctx.lineTo(cx + Math.cos(a) * (r - (long ? 6 : 3.5)), cy + Math.sin(a) * (r - (long ? 6 : 3.5)));
+    ctx.stroke();
+  }
+
+  // 문자판
+  const dialR = r * 0.76;
+  const dial = ctx.createRadialGradient(cx, cy - dialR * 0.35, dialR * 0.15, cx, cy, dialR);
+  dial.addColorStop(0, '#1d3040');
+  dial.addColorStop(0.7, '#0d1824');
+  dial.addColorStop(1, '#050a12');
+  ctx.fillStyle = dial;
+  ctx.beginPath();
+  ctx.arc(cx, cy, dialR, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // 시간 눈금
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * TAU - Math.PI / 2;
+    const long = i % 3 === 0;
+    const pulse = 0.45 + 0.35 * Math.sin(tick * 0.06 - i * 0.5);
+    ctx.strokeStyle = long ? `rgba(253, 230, 138, ${0.5 + pulse * 0.4})` : `rgba(251, 191, 36, ${0.25 + pulse * 0.25})`;
+    ctx.lineWidth = long ? 2 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * dialR * 0.72, cy + Math.sin(a) * dialR * 0.72);
+    ctx.lineTo(cx + Math.cos(a) * dialR * 0.92, cy + Math.sin(a) * dialR * 0.92);
+    ctx.stroke();
+  }
+
+  // 시곗바늘 (분침·시침) — 단계가 오를수록 빨라진다
+  const minute = (tick * (0.006 + stage * 0.003)) % TAU;
+  const hour = (tick * (0.0006 + stage * 0.0005) + 1.2) % TAU;
   ctx.save();
-  ctx.translate(ARENA.w / 2, ARENA.h / 2);
-  ctx.rotate((tick / 120) % TAU);
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+  ctx.translate(cx, cy);
+  ctx.lineCap = 'round';
+  ctx.save();
+  ctx.rotate(hour);
+  ctx.strokeStyle = rimLight;
+  ctx.shadowColor = glow;
+  ctx.shadowBlur = 6;
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(0, dialR * 0.1);
+  ctx.lineTo(0, -dialR * 0.42);
+  ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.rotate(minute);
+  ctx.strokeStyle = '#f8fafc';
+  ctx.shadowColor = glow;
+  ctx.shadowBlur = 8;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(0, dialR * 0.12);
+  ctx.lineTo(0, -dialR * 0.66);
+  ctx.stroke();
+  ctx.restore();
+  // 중심 핀
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, 2.6, 0, TAU);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  // 눈 (문자판 위에 떠 있는 두 개의 빛)
+  const blink = Math.sin(tick * 0.021) > 0.965;
+  if (!blink) {
+    ctx.save();
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = glow;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(
+        cx + side * dialR * 0.3,
+        cy - dialR * 0.24,
+        dialR * 0.16,
+        dialR * 0.075,
+        side * 0.22,
+        0,
+        TAU,
+      );
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 왕관 장식
+  ctx.save();
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  for (const [dx, len] of [[-r * 0.4, 8], [0, 13], [r * 0.4, 8]] as const) {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx, cy - r + 2);
+    ctx.lineTo(cx + dx * 1.15, cy - r - len);
+    ctx.stroke();
+  }
+  ctx.fillStyle = rimLight;
+  for (const [dx, len] of [[-r * 0.4, 8], [0, 13], [r * 0.4, 8]] as const) {
+    ctx.beginPath();
+    ctx.arc(cx + dx * 1.15, cy - r - len, 1.8, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawArena(ctx: CanvasRenderingContext2D, tick: number): void {
+  // 화면 흔들림 때 가장자리가 비지 않도록 조금 크게 칠한다.
+  const g = ctx.createLinearGradient(0, 0, ARENA.w, ARENA.h);
+  g.addColorStop(0, '#070d18');
+  g.addColorStop(0.55, '#0b1220');
+  g.addColorStop(1, '#101a2b');
+  ctx.fillStyle = g;
+  ctx.fillRect(-14, -14, ARENA.w + 28, ARENA.h + 28);
+
+  const cx = ARENA.w / 2;
+  const cy = ARENA.h / 2;
+
+  // 중앙의 은은한 빛
+  const halo = ctx.createRadialGradient(cx, cy - 30, 24, cx, cy - 30, 330);
+  halo.addColorStop(0, 'rgba(45, 212, 191, 0.07)');
+  halo.addColorStop(0.5, 'rgba(251, 191, 36, 0.03)');
+  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+
+  // 시계 문자판 배경
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.085)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 172, 0, TAU);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, 140, 0, TAU);
+  ctx.stroke();
+  for (let i = 0; i < 60; i += 1) {
+    const a = (i / 60) * TAU;
+    const long = i % 5 === 0;
+    ctx.strokeStyle = long ? 'rgba(251, 191, 36, 0.16)' : 'rgba(251, 191, 36, 0.07)';
+    ctx.lineWidth = long ? 2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 158, Math.sin(a) * 158);
+    ctx.lineTo(Math.cos(a) * (long ? 174 : 166), Math.sin(a) * (long ? 174 : 166));
+    ctx.stroke();
+  }
+  // 분침(느리게)과 초침(빠르게)
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.10)';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(0, -160);
+  ctx.lineTo(Math.cos(-Math.PI / 2 + (tick / 600) % TAU) * 130, Math.sin(-Math.PI / 2 + (tick / 600) % TAU) * 130);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(Math.cos(-Math.PI / 2 + (tick / 120) % TAU) * 150, Math.sin(-Math.PI / 2 + (tick / 120) % TAU) * 150);
   ctx.stroke();
   ctx.restore();
 
-  // border
+  // 비네트
+  const vignette = ctx.createRadialGradient(cx, cy, 150, cx, cy, 300);
+  vignette.addColorStop(0, 'rgba(2, 6, 23, 0)');
+  vignette.addColorStop(1, 'rgba(2, 6, 23, 0.55)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+
+  // 테두리
   ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
   ctx.lineWidth = 3;
   ctx.strokeRect(1.5, 1.5, ARENA.w - 3, ARENA.h - 3);
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(7.5, 7.5, ARENA.w - 15, ARENA.h - 15);
+  // 모서리 장식
+  ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+  ctx.lineWidth = 2;
+  const corners: Array<[number, number, number, number]> = [
+    [3, 3, 1, 1],
+    [ARENA.w - 3, 3, -1, 1],
+    [3, ARENA.h - 3, 1, -1],
+    [ARENA.w - 3, ARENA.h - 3, -1, -1],
+  ];
+  for (const [x, y, sx, sy] of corners) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + sy * 16);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + sx * 16, y);
+    ctx.stroke();
+  }
 }
 
 export function drawPlayer(
@@ -58,7 +319,14 @@ export function drawPlayer(
   const blink = invuln > 0 && Math.floor(invuln / 4) % 2 === 0;
   ctx.save();
   ctx.globalAlpha = blink ? 0.35 : 1;
+  // 바닥 그림자
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.4)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 12, 11, 4, 0, 0, TAU);
+  ctx.fill();
   // heart
+  ctx.shadowColor = 'rgba(244, 63, 94, 0.85)';
+  ctx.shadowBlur = 12;
   ctx.fillStyle = '#f43f5e';
   ctx.strokeStyle = '#fecdd3';
   ctx.lineWidth = 2;
@@ -69,9 +337,20 @@ export function drawPlayer(
   ctx.bezierCurveTo(x - s * 0.7, y - s * 1.4, x - s * 1.6, y - s * 0.4, x, y + s * 0.8);
   ctx.fill();
   ctx.stroke();
+  // 하이라이트
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+  ctx.beginPath();
+  ctx.ellipse(x - 3, y - 4, 2.4, 3.4, -0.4, 0, TAU);
+  ctx.fill();
   ctx.restore();
 }
 
+/**
+ * 시계탑의 관리자 크로노.
+ * 겹겹의 시계 링·룬 링, 기어 궤도, 금장 갑주, 시계 문자판 얼굴, 시곗바늘 무기로 구성한다.
+ * rage(0~1)가 오르면 금빛이 핏빛으로 바뀌고 링이 역회전한다.
+ */
 export function drawBoss(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -80,115 +359,319 @@ export function drawBoss(
   tick: number,
   gears: { angle: number; dist: number; radius: number }[],
   hurtFlash: number,
+  rage = 0,
 ): void {
   const stage = hpToStage(hp);
+  const rageMix = Math.max(0, Math.min(1, rage));
+  const bob = Math.sin(tick * 0.035) * 2.5;
+  const gold = mix('#fbbf24', '#ef4444', rageMix);
+  const goldLight = mix('#fde68a', '#fecaca', rageMix);
+  const auraColor = mix('#2dd4bf', '#f43f5e', rageMix);
+
   ctx.save();
   if (hurtFlash > 0) {
     ctx.shadowColor = '#fff';
-    ctx.shadowBlur = 30;
+    ctx.shadowBlur = 26;
   }
 
-  // floating gears
-  for (const gear of gears) {
-    const gx = x + Math.cos(gear.angle) * gear.dist;
-    const gy = y + Math.sin(gear.angle) * gear.dist;
-    ctx.save();
-    ctx.translate(gx, gy);
-    ctx.rotate(gear.angle * 3);
-    ctx.strokeStyle = '#94a3b8';
-    ctx.fillStyle = '#475569';
-    ctx.lineWidth = 2;
+  // ---- 뒤쪽 후광 ----
+  const aura = ctx.createRadialGradient(x, y - 18, 14, x, y - 18, 126);
+  aura.addColorStop(0, alpha(auraColor, 0.2));
+  aura.addColorStop(0.55, alpha(auraColor, 0.07));
+  aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(x - 130, y - 148, 260, 260);
+
+  // ---- 바깥 시계 링 (시계 방향) ----
+  const outerSpin = tick * (0.005 + rageMix * 0.016) * (rageMix > 0.5 ? -1 : 1);
+  ctx.save();
+  ctx.translate(x, y - 8 + bob * 0.25);
+  ctx.rotate(outerSpin);
+  ctx.strokeStyle = `rgba(251, 191, 36, ${0.2 + 0.12 * rageMix})`;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 92, 0, TAU);
+  ctx.stroke();
+  for (let i = 0; i < 48; i += 1) {
+    const a = (i / 48) * TAU;
+    const long = i % 4 === 0;
+    const pulse = 0.5 + 0.5 * Math.sin(tick * 0.05 - i * 0.42);
+    ctx.strokeStyle = long
+      ? `rgba(253, 230, 138, ${0.3 + 0.45 * pulse})`
+      : `rgba(251, 191, 36, ${0.1 + 0.12 * pulse})`;
+    ctx.lineWidth = long ? 2.4 : 1.1;
     ctx.beginPath();
-    ctx.arc(0, 0, gear.radius, 0, TAU);
-    ctx.fill();
+    ctx.moveTo(Math.cos(a) * (long ? 92 : 88), Math.sin(a) * (long ? 92 : 88));
+    ctx.lineTo(Math.cos(a) * 78, Math.sin(a) * 78);
     ctx.stroke();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * gear.radius, Math.sin(a) * gear.radius);
-      ctx.lineTo(Math.cos(a) * (gear.radius + 4), Math.sin(a) * (gear.radius + 4));
-      ctx.stroke();
-    }
+  }
+  // 네 방위의 다이아몬드
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * TAU;
+    ctx.save();
+    ctx.translate(Math.cos(a) * 92, Math.sin(a) * 92);
+    ctx.rotate(a);
+    ctx.fillStyle = goldLight;
+    ctx.globalAlpha = 0.75;
     ctx.beginPath();
-    ctx.arc(0, 0, 3, 0, TAU);
+    ctx.moveTo(0, -4.5);
+    ctx.lineTo(3.6, 0);
+    ctx.lineTo(0, 4.5);
+    ctx.lineTo(-3.6, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // ---- 안쪽 룬 링 (반시계 방향) ----
+  ctx.save();
+  ctx.translate(x, y - 8 + bob * 0.25);
+  ctx.rotate(-tick * (0.011 + rageMix * 0.02));
+  ctx.strokeStyle = `rgba(99, 214, 194, ${0.18 + 0.2 * (1 - rageMix)})`;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 72, 0, TAU);
+  ctx.stroke();
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * TAU;
+    const glyphGlow = 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(tick * 0.06 + i));
+    ctx.save();
+    ctx.translate(Math.cos(a) * 72, Math.sin(a) * 72);
+    ctx.rotate(a + Math.PI / 2);
+    ctx.strokeStyle = rageMix > 0.5
+      ? `rgba(254, 202, 202, ${glyphGlow})`
+      : `rgba(153, 246, 228, ${glyphGlow})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-3, -4);
+    ctx.lineTo(3, -4);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(3, 4);
+    ctx.lineTo(-3, 4);
     ctx.stroke();
     ctx.restore();
   }
+  ctx.restore();
 
-  // dark teal cloak
-  ctx.fillStyle = '#0f3d3e';
-  ctx.strokeStyle = '#134e4a';
-  ctx.lineWidth = 3;
+  // ---- 공전 기어 ----
+  for (let i = 0; i < gears.length; i += 1) {
+    const gear = gears[i];
+    const gx = x + Math.cos(gear.angle) * gear.dist;
+    const gy = y - 8 + bob * 0.4 + Math.sin(gear.angle) * gear.dist * 0.55;
+    drawOrbitGear(ctx, gx, gy, gear.radius, i % 2 === 0 ? 10 : 8, gear.angle * 3, gold);
+  }
+
+  ctx.save();
+  ctx.translate(0, bob);
+
+  // ---- 망토 (겹친 두 겹) ----
+  const cape = ctx.createLinearGradient(x, y - 50, x, y + 90);
+  cape.addColorStop(0, '#134e4a');
+  cape.addColorStop(0.5, '#0f3d3e');
+  cape.addColorStop(1, '#07231f');
+  ctx.fillStyle = cape;
+  ctx.strokeStyle = '#115e59';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x, y - 30);
-  ctx.quadraticCurveTo(x + 55, y + 10, x + 40, y + 70);
-  ctx.lineTo(x - 40, y + 70);
-  ctx.quadraticCurveTo(x - 55, y + 10, x, y - 30);
+  ctx.moveTo(x, y - 48);
+  ctx.bezierCurveTo(x - 46, y - 28, x - 64, y + 26, x - 58, y + 78);
+  ctx.quadraticCurveTo(x - 32, y + 92, x, y + 86);
+  ctx.quadraticCurveTo(x + 32, y + 92, x + 58, y + 78);
+  ctx.bezierCurveTo(x + 64, y + 26, x + 46, y - 28, x, y - 48);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // golden clock face head
-  const headR = 34;
-  const grad = ctx.createRadialGradient(x - 8, y - 30, 5, x, y - 15, headR + 8);
-  grad.addColorStop(0, '#fef3c7');
-  grad.addColorStop(0.5, '#fbbf24');
-  grad.addColorStop(1, '#b45309');
-  ctx.fillStyle = grad;
-  ctx.strokeStyle = '#92400e';
-  ctx.lineWidth = 3;
+  // 망토 안쪽 그늘
+  ctx.fillStyle = 'rgba(2, 20, 20, 0.55)';
   ctx.beginPath();
-  ctx.arc(x, y - 12, headR, 0, TAU);
+  ctx.moveTo(x, y - 20);
+  ctx.quadraticCurveTo(x - 26, y + 10, x - 30, y + 62);
+  ctx.quadraticCurveTo(x - 12, y + 74, x, y + 70);
+  ctx.quadraticCurveTo(x + 12, y + 74, x + 30, y + 62);
+  ctx.quadraticCurveTo(x + 26, y + 10, x, y - 20);
+  ctx.closePath();
+  ctx.fill();
+
+  // 망토 금장 테두리 + 눈금
+  ctx.strokeStyle = gold;
+  ctx.globalAlpha = 0.75;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(x - 54, y + 74);
+  ctx.quadraticCurveTo(x - 30, y + 86, x, y + 80);
+  ctx.quadraticCurveTo(x + 30, y + 86, x + 54, y + 74);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  for (let i = -4; i <= 4; i += 1) {
+    const t = i / 4;
+    const px = x + t * 46;
+    const py = y + 80 + Math.abs(t) * -5 + (1 - Math.abs(t)) * 4;
+    ctx.beginPath();
+    ctx.moveTo(px, py - 2);
+    ctx.lineTo(px, py + 3);
+    ctx.stroke();
+  }
+
+  // ---- 몸통 갑주 ----
+  const plate = ctx.createLinearGradient(x - 24, y, x + 24, y + 46);
+  plate.addColorStop(0, '#1b3a3b');
+  plate.addColorStop(0.5, '#123234');
+  plate.addColorStop(1, '#0a1f22');
+  ctx.fillStyle = plate;
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 26, y - 6);
+  ctx.quadraticCurveTo(x, y - 20, x + 26, y - 6);
+  ctx.lineTo(x + 20, y + 40);
+  ctx.quadraticCurveTo(x, y + 50, x - 20, y + 40);
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // face tick marks
-  ctx.strokeStyle = 'rgba(146, 64, 14, 0.7)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * TAU;
-    ctx.beginPath();
-    ctx.moveTo(x + Math.cos(a) * (headR - 8), y - 12 + Math.sin(a) * (headR - 8));
-    ctx.lineTo(x + Math.cos(a) * (headR - 3), y - 12 + Math.sin(a) * (headR - 3));
-    ctx.stroke();
-  }
-
-  // eyes
-  const blink = Math.sin(tick * 0.03) > 0.97;
-  ctx.fillStyle = '#0b1220';
-  if (!blink) {
-    ctx.beginPath();
-    ctx.ellipse(x - 12, y - 16, 4, 6, 0, 0, TAU);
-    ctx.ellipse(x + 12, y - 16, 4, 6, 0, 0, TAU);
-    ctx.fill();
-  } else {
-    ctx.strokeStyle = '#0b1220';
-    ctx.beginPath();
-    ctx.moveTo(x - 16, y - 16);
-    ctx.lineTo(x - 8, y - 16);
-    ctx.moveTo(x + 8, y - 16);
-    ctx.lineTo(x + 16, y - 16);
-    ctx.stroke();
-  }
-
-  // clock hands as weapon, rotating faster when hurt
-  const handSpeed = stage === 3 ? 0.09 : stage === 2 ? 0.05 : 0.03;
+  // 가슴 시계 문양
   ctx.save();
-  ctx.translate(x, y - 12);
-  ctx.rotate((tick * handSpeed) % TAU);
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
+  ctx.translate(x, y + 18);
+  ctx.strokeStyle = goldLight;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9.5, 0, TAU);
+  ctx.stroke();
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * TAU;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 9.5, Math.sin(a) * 9.5);
+    ctx.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.rotate(tick * 0.03);
+  ctx.strokeStyle = goldLight;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(0, -headR - 16);
+  ctx.lineTo(0, -6);
   ctx.stroke();
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(headR + 8, 12);
+  ctx.lineTo(4.5, 2.5);
   ctx.stroke();
+  ctx.restore();
+  ctx.shadowColor = auraColor;
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = auraColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, 2, 0, TAU);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  // ---- 어깨 장갑 (작은 시계 다이얼) ----
+  for (const side of [-1, 1] as const) {
+    ctx.save();
+    ctx.translate(x + side * 40, y - 2);
+    ctx.rotate(side * 0.18);
+    const pauldron = ctx.createLinearGradient(0, -14, 0, 12);
+    pauldron.addColorStop(0, '#1f4040');
+    pauldron.addColorStop(1, '#0b2226');
+    ctx.fillStyle = pauldron;
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-13, 8);
+    ctx.quadraticCurveTo(-16, -8, 0, -13);
+    ctx.quadraticCurveTo(16, -8, 13, 8);
+    ctx.quadraticCurveTo(0, 14, -13, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // 작은 시계 장식
+    ctx.strokeStyle = goldLight;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, -2, 5.5, 0, TAU);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -2);
+    ctx.lineTo(0, -6);
+    ctx.moveTo(0, -2);
+    ctx.lineTo(3.2, -0.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---- 높은 깃 (목 뒤 장식) ----
+  ctx.fillStyle = '#0b2226';
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.4;
+  for (const side of [-1, 1] as const) {
+    for (let i = 0; i < 2; i += 1) {
+      const bx = x + side * (16 + i * 9);
+      const len = 20 - i * 7;
+      ctx.beginPath();
+      ctx.moveTo(bx, y - 26);
+      ctx.lineTo(bx + side * 7, y - 26 - len);
+      ctx.lineTo(bx + side * 4, y - 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // ---- 얼굴 ----
+  drawChronoFace(ctx, x, y - 42, 29, tick, rageMix, stage);
+
+  // ---- 시곗바늘 무기 ----
+  ctx.save();
+  ctx.translate(x + 40, y + 6);
+  ctx.rotate(0.58 + Math.sin(tick * 0.019) * 0.05 + rageMix * 0.12);
+  // 손잡이
+  ctx.fillStyle = '#1f2937';
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-5, -2);
+  ctx.quadraticCurveTo(-5, -6, -1, -6);
+  ctx.lineTo(1, -6);
+  ctx.quadraticCurveTo(5, -6, 5, -2);
+  ctx.lineTo(5, 36);
+  ctx.quadraticCurveTo(5, 40, 1, 40);
+  ctx.lineTo(-1, 40);
+  ctx.quadraticCurveTo(-5, 40, -5, 36);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 장식 링
+  ctx.beginPath();
+  ctx.arc(0, 40, 8, 0, TAU);
+  ctx.stroke();
+  // 바늘 칼날
+  const blade = ctx.createLinearGradient(0, -100, 0, 6);
+  blade.addColorStop(0, '#f8fafc');
+  blade.addColorStop(0.35, goldLight);
+  blade.addColorStop(1, gold);
+  ctx.fillStyle = blade;
+  ctx.shadowColor = auraColor;
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(-6, 2);
+  ctx.lineTo(6, 2);
+  ctx.lineTo(3, -78);
+  ctx.lineTo(0, -96);
+  ctx.lineTo(-3, -78);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, -6);
+  ctx.lineTo(0, -90);
+  ctx.stroke();
+  ctx.restore();
+
   ctx.restore();
   ctx.restore();
 }
@@ -198,101 +681,197 @@ export function drawBullets(ctx: CanvasRenderingContext2D, bullets: Bullet[]): v
     ctx.save();
     ctx.translate(b.x, b.y);
     if (b.kind === 'hand') {
-      ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2);
-      ctx.fillStyle = b.hue;
+      const angle = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      // 시간의 잔상
+      for (let ghost = 3; ghost >= 1; ghost -= 1) {
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.globalAlpha = 0.1 + (3 - ghost) * 0.09;
+        ctx.fillStyle = b.hue;
+        ctx.beginPath();
+        ctx.moveTo(-b.vx * ghost * 2.4, -b.vy * ghost * 2.4 - b.r * 1.4);
+        ctx.lineTo(b.vx * ghost * 2.4 + b.r * 0.7, -b.vy * ghost * 2.4 + b.r);
+        ctx.lineTo(b.vx * ghost * 2.4 - b.r * 0.7, -b.vy * ghost * 2.4 + b.r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.rotate(angle);
+      ctx.shadowColor = b.hue;
+      ctx.shadowBlur = 10;
+      const grad = ctx.createLinearGradient(0, -b.r * 1.4, 0, b.r);
+      grad.addColorStop(0, '#fffbeb');
+      grad.addColorStop(1, b.hue);
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(0, -b.r * 1.4);
-      ctx.lineTo(b.r * 0.7, b.r);
-      ctx.lineTo(-b.r * 0.7, b.r);
+      ctx.moveTo(0, -b.r * 1.5);
+      ctx.lineTo(b.r * 0.72, b.r);
+      ctx.lineTo(-b.r * 0.72, b.r);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 251, 235, 0.8)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
     } else if (b.kind === 'gear') {
       ctx.rotate((b.x + b.y) * 0.05);
+      ctx.shadowColor = b.hue;
+      ctx.shadowBlur = 12;
       ctx.strokeStyle = b.hue;
-      ctx.fillStyle = 'rgba(103, 232, 249, 0.35)';
+      ctx.fillStyle = 'rgba(13, 148, 136, 0.35)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, b.r, 0, TAU);
       ctx.fill();
       ctx.stroke();
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * TAU;
+      ctx.shadowBlur = 0;
+      for (let i = 0; i < 8; i += 1) {
+        const a = (i / 8) * TAU;
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * b.r, Math.sin(a) * b.r);
-        ctx.lineTo(Math.cos(a) * (b.r + 3), Math.sin(a) * (b.r + 3));
+        ctx.lineTo(Math.cos(a) * (b.r + 3.5), Math.sin(a) * (b.r + 3.5));
         ctx.stroke();
       }
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r * 0.34, 0, TAU);
+      ctx.stroke();
     } else if (b.kind === 'heavy') {
       ctx.shadowColor = b.hue;
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = b.hue;
+      ctx.shadowBlur = 18;
+      const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, b.r);
+      grad.addColorStop(0, '#fff1f2');
+      grad.addColorStop(0.45, b.hue);
+      grad.addColorStop(1, 'rgba(190, 18, 60, 0.35)');
+      ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(0, 0, b.r, 0, TAU);
       ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 228, 230, 0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r * 0.75, 0, TAU);
+      ctx.stroke();
     } else {
       // sand
-      ctx.rotate(Math.atan2(b.vy, b.vx));
-      ctx.fillStyle = b.hue;
+      const dir = Math.atan2(b.vy, b.vx);
+      // 흘러내린 모래 잔상
+      for (let ghost = 2; ghost >= 1; ghost -= 1) {
+        ctx.save();
+        ctx.rotate(dir);
+        ctx.globalAlpha = 0.12 + (2 - ghost) * 0.1;
+        ctx.fillStyle = b.hue;
+        ctx.beginPath();
+        ctx.moveTo(-b.vx * ghost * 2 - b.r, -b.vy * ghost * 2 - b.r * 0.6);
+        ctx.lineTo(-b.vx * ghost * 2 + b.r, -b.vy * ghost * 2 - b.r * 0.6);
+        ctx.lineTo(-b.vx * ghost * 2, -b.vy * ghost * 2 + b.r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.rotate(dir);
+      ctx.shadowColor = b.hue;
+      ctx.shadowBlur = 12;
+      const grad = ctx.createLinearGradient(-b.r, 0, b.r, 0);
+      grad.addColorStop(0, '#ede9fe');
+      grad.addColorStop(1, b.hue);
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(-b.r, -b.r * 0.6);
-      ctx.lineTo(b.r, -b.r * 0.6);
+      ctx.moveTo(-b.r, -b.r * 0.62);
+      ctx.lineTo(b.r, -b.r * 0.62);
       ctx.lineTo(0, b.r);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-      ctx.lineWidth = 1;
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 1.1;
       ctx.stroke();
     }
     ctx.restore();
   }
 }
 
+function bladeEnds(l: WarningLine): [number, number, number, number] {
+  if (l.orientation === 'h') return [0, l.pos, ARENA.w, l.pos];
+  if (l.orientation === 'v') return [l.pos, 0, l.pos, ARENA.h];
+  if (l.orientation === 'd1') return [0, 0, ARENA.w, ARENA.h];
+  return [ARENA.w, 0, 0, ARENA.h];
+}
+
 export function drawBlades(ctx: CanvasRenderingContext2D, blades: WarningLine[]): void {
   for (const l of blades) {
+    const [x1, y1, x2, y2] = bladeEnds(l);
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const ux = (x2 - x1) / length;
+    const uy = (y2 - y1) / length;
+
     if (!l.fired) {
-      // warning stripes
-      const flashing = Math.floor(l.timer / 8) % 2 === 0;
+      // 예고: 금빛 선 + 순차 점등되는 시계 눈금
+      const progress = Math.max(0, Math.min(1, 1 - l.timer / 60));
+      const flash = Math.floor(l.timer / 8) % 2 === 0;
       ctx.save();
-      ctx.globalAlpha = flashing ? 0.75 : 0.35;
-      ctx.fillStyle = '#f87171';
-      if (l.orientation === 'h') ctx.fillRect(0, l.pos - l.width / 2, ARENA.w, l.width);
-      else if (l.orientation === 'v') ctx.fillRect(l.pos - l.width / 2, 0, l.width, ARENA.h);
-      else {
-        ctx.strokeStyle = '#f87171';
-        ctx.lineWidth = l.width;
+      ctx.globalAlpha = flash ? 0.5 : 0.28;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = l.width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.9;
+      ctx.setLineDash([10, 8]);
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 진행도에 따라 켜지는 눈금
+      const stepPx = 26;
+      const count = Math.floor(length / stepPx);
+      for (let i = 0; i <= count; i += 1) {
+        const t = i / Math.max(1, count);
+        if (t > progress) break;
+        const px = x1 + ux * stepPx * i;
+        const py = y1 + uy * stepPx * i;
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.95)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        if (l.orientation === 'd1') {
-          ctx.moveTo(0, 0);
-          ctx.lineTo(ARENA.w, ARENA.h);
-        } else {
-          ctx.moveTo(ARENA.w, 0);
-          ctx.lineTo(0, ARENA.h);
-        }
+        ctx.moveTo(px - uy * 9, py + ux * 9);
+        ctx.lineTo(px + uy * 9, py - ux * 9);
         ctx.stroke();
       }
       ctx.restore();
     } else if (l.timer > -14) {
-      // blade sweep
+      // 발사: 밝은 심 + 금빛 잔광
+      const fade = Math.max(0, l.timer / -14 + 1);
       ctx.save();
-      ctx.globalAlpha = Math.max(l.timer / -14 + 1, 0);
-      ctx.fillStyle = '#fecaca';
-      ctx.shadowColor = '#f87171';
-      ctx.shadowBlur = 18;
-      if (l.orientation === 'h') ctx.fillRect(0, l.pos - 6, ARENA.w, 12);
-      else if (l.orientation === 'v') ctx.fillRect(l.pos - 6, 0, 12, ARENA.h);
-      else {
-        ctx.strokeStyle = '#fecaca';
-        ctx.lineWidth = 14;
-        ctx.beginPath();
-        if (l.orientation === 'd1') {
-          ctx.moveTo(0, 0);
-          ctx.lineTo(ARENA.w, ARENA.h);
-        } else {
-          ctx.moveTo(ARENA.w, 0);
-          ctx.lineTo(0, ARENA.h);
-        }
-        ctx.stroke();
-      }
+      ctx.globalAlpha = fade;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 26;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.strokeStyle = '#fffbeb';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // 양 끝에서 중심으로 접히는 마무리
+      ctx.globalAlpha = fade * 0.8;
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.6)';
+      ctx.lineWidth = 1.4;
+      const gap = (1 - fade) * length * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x1 + ux * gap, y1 + uy * gap);
+      ctx.lineTo(x2 - ux * gap, y2 - uy * gap);
+      ctx.stroke();
       ctx.restore();
     }
   }

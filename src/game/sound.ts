@@ -8,9 +8,11 @@
  *
  * 설계 기준(ChatGPT 상의안 반영):
  * - 크로노: 중·고음, Sine/Square, 짧고 날카로운 시계 소리
- * - 기어 나이트: 저·중음, Sawtooth/Triangle, 금속 노이즈와 묵직한 충격
+ * - 기어 나이트: 저·중음의 묵직함 + 1~2.6kHz 금속 배음. 휴대폰 스피커에서도 들리도록
+ *   저역만 남기지 않고 중·고역 금속음을 함께 겹친다.
  * - 공용: 짧고 명확한 피드백, 일반 반격과 완벽한 반격은 음높이/길이로 구분
  * - 겹침 방지: 그룹별 쿨다운·동시 발음 한도 + 전역 14발음 + 마스터 컴프레서
+ * - 배경음악: public/audio/*.mp3를 디코딩해 loop 재생. 화면별 크로스페이드, 설정은 localStorage.
  */
 
 export type SfxName =
@@ -71,11 +73,34 @@ type NoiseSpec = {
 
 type VoiceToken = { name: SfxName; released: boolean };
 
-type SoundSettings = { muted: boolean; volume: number };
+export type BgmTrack = 'title' | 'chrono' | 'gearknight';
 
+type SoundSettings = {
+  /** 효과음과 배경음악을 함께 끄는 마스터 음소거 */
+  muted: boolean;
+  /** 효과음 사용 여부 */
+  sfxEnabled: boolean;
+  /** 효과음 음량 (0~1) */
+  volume: number;
+  /** 배경음악 사용 여부 */
+  bgmEnabled: boolean;
+  /** 배경음악 음량 (0~1) */
+  bgmVolume: number;
+};
+
+const SETTINGS_KEY = 'clocktower.audio.v2';
 const MUTE_KEY = 'clocktower.sfx.muted';
 const VOLUME_KEY = 'clocktower.sfx.volume';
 const DEFAULT_VOLUME = 0.7;
+const DEFAULT_BGM_VOLUME = 0.45;
+
+/** GitHub Pages 하위 경로에서도 찾을 수 있도록 Vite base를 붙인다. */
+const BGM_BASE = `${import.meta.env.BASE_URL}audio/`;
+const BGM_URLS: Record<BgmTrack, string> = {
+  title: `${BGM_BASE}title.mp3`,
+  chrono: `${BGM_BASE}chrono.mp3`,
+  gearknight: `${BGM_BASE}gearknight.mp3`,
+};
 /** 전역 동시 발음 상한 — 폭주 구간에서도 오디오 스레드가 포화되지 않게 한다. */
 const MAX_GLOBAL_VOICES = 14;
 
@@ -112,14 +137,36 @@ const SFX_LIMITS: Record<SfxName, { cooldown: number; voices: number }> = {
 };
 
 function readStoredSettings(): SoundSettings {
-  const fallback: SoundSettings = { muted: false, volume: DEFAULT_VOLUME };
+  const fallback: SoundSettings = {
+    muted: false,
+    sfxEnabled: true,
+    volume: DEFAULT_VOLUME,
+    bgmEnabled: true,
+    bgmVolume: DEFAULT_BGM_VOLUME,
+  };
   if (typeof window === 'undefined') return fallback;
   try {
-    const muted = window.localStorage.getItem(MUTE_KEY);
+    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<SoundSettings>;
+      const volume = typeof saved.volume === 'number' && Number.isFinite(saved.volume) ? saved.volume : DEFAULT_VOLUME;
+      const bgmVolume =
+        typeof saved.bgmVolume === 'number' && Number.isFinite(saved.bgmVolume) ? saved.bgmVolume : DEFAULT_BGM_VOLUME;
+      return {
+        muted: saved.muted === true,
+        sfxEnabled: saved.sfxEnabled !== false,
+        volume: Math.min(1, Math.max(0, volume)),
+        bgmEnabled: saved.bgmEnabled !== false,
+        bgmVolume: Math.min(1, Math.max(0, bgmVolume)),
+      };
+    }
+    // 이전 버전의 키(효과음 음소거/음량)에서 옮겨온다.
+    const legacyMuted = window.localStorage.getItem(MUTE_KEY);
     const rawVolume = window.localStorage.getItem(VOLUME_KEY);
     const volume = rawVolume === null ? DEFAULT_VOLUME : Number(rawVolume);
     return {
-      muted: muted === 'true',
+      ...fallback,
+      sfxEnabled: legacyMuted !== 'true',
       volume: Number.isFinite(volume) && volume >= 0 && volume <= 1 ? volume : DEFAULT_VOLUME,
     };
   } catch {
@@ -133,7 +180,17 @@ class SoundEngine {
   private compressor: DynamicsCompressorNode | null = null;
   private noise: AudioBuffer | null = null;
   private muted = false;
+  private sfxEnabled = true;
   private volume = DEFAULT_VOLUME;
+  private bgmEnabled = true;
+  private bgmVolume = DEFAULT_BGM_VOLUME;
+  private bgmBus: GainNode | null = null;
+  private bgmSource: AudioBufferSourceNode | null = null;
+  private bgmFade: GainNode | null = null;
+  private bgmBuffers = new Map<BgmTrack, AudioBuffer>();
+  private bgmDesired: BgmTrack | null = null;
+  private bgmToken = 0;
+  private readonly bgmLoading = new Set<BgmTrack>();
   private readonly groups = new Map<SfxName, { last: number; voices: number }>();
   private globalVoices = 0;
   private readonly listeners = new Set<() => void>();
@@ -142,13 +199,22 @@ class SoundEngine {
   constructor() {
     const stored = readStoredSettings();
     this.muted = stored.muted;
+    this.sfxEnabled = stored.sfxEnabled;
     this.volume = stored.volume;
+    this.bgmEnabled = stored.bgmEnabled;
+    this.bgmVolume = stored.bgmVolume;
     this.bindUnlock();
   }
 
   /** 현재 설정 스냅샷. React 렌더에서 안전하게 쓸 수 있게 매번 새 객체를 돌려준다. */
   getSettings(): SoundSettings {
-    return { muted: this.muted, volume: this.volume };
+    return {
+      muted: this.muted,
+      sfxEnabled: this.sfxEnabled,
+      volume: this.volume,
+      bgmEnabled: this.bgmEnabled,
+      bgmVolume: this.bgmVolume,
+    };
   }
 
   subscribe(listener: () => void): () => void {
@@ -176,15 +242,21 @@ class SoundEngine {
       this.compressor.release.value = 0.15;
 
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : this.volume;
+      this.master.gain.value = this.muted || !this.sfxEnabled ? 0 : this.volume;
       this.master.connect(this.compressor);
       this.compressor.connect(this.ctx.destination);
+
+      this.bgmBus = this.ctx.createGain();
+      this.bgmBus.gain.value = 0;
+      this.bgmBus.connect(this.compressor);
 
       this.noise = this.createNoiseBuffer(this.ctx);
     }
     if (this.ctx.state !== 'running') {
       void this.ctx.resume().catch(() => {});
     }
+    this.applyBgmGain();
+    if (this.bgmDesired && !this.bgmSource) void this.loadBgm(this.bgmDesired, this.bgmToken);
   }
 
   setMuted(muted: boolean): void {
@@ -209,9 +281,128 @@ class SoundEngine {
     this.emit();
   }
 
+  setSfxEnabled(enabled: boolean): void {
+    if (this.sfxEnabled === enabled) return;
+    this.sfxEnabled = enabled;
+    this.persist();
+    this.applyMasterGain();
+    this.emit();
+  }
+
+  setBgmEnabled(enabled: boolean): void {
+    if (this.bgmEnabled === enabled) return;
+    this.bgmEnabled = enabled;
+    this.persist();
+    this.applyBgmGain();
+    this.emit();
+  }
+
+  setBgmVolume(volume: number): void {
+    const next = Math.min(1, Math.max(0, volume));
+    if (Math.abs(next - this.bgmVolume) < 0.001) return;
+    this.bgmVolume = next;
+    this.persist();
+    this.applyBgmGain();
+    this.emit();
+  }
+
+  /**
+   * 화면에 맞는 배경음악을 고른다. null이면 서서히 멈춘다.
+   * 같은 곡을 다시 지정하면 아무 일도 하지 않는다.
+   */
+  setBgm(track: BgmTrack | null): void {
+    if (this.bgmDesired === track) return;
+    this.bgmDesired = track;
+    this.bgmToken += 1;
+    if (!track) {
+      this.fadeOutBgm();
+      return;
+    }
+    // AudioContext는 첫 사용자 제스처에서 init()이 만들고, 그때 이 곡을 불러온다.
+    void this.loadBgm(track, this.bgmToken);
+  }
+
+  /** 디코딩된 버퍼를 준비하고 이어서 재생한다. 한 번에 한 곡만 메모리에 둔다. */
+  private async loadBgm(track: BgmTrack, token: number): Promise<void> {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    let buffer = this.bgmBuffers.get(track);
+    if (!buffer) {
+      if (this.bgmLoading.has(track)) return;
+      this.bgmLoading.add(track);
+      try {
+        const response = await fetch(BGM_URLS[track]);
+        if (!response.ok) return;
+        const data = await response.arrayBuffer();
+        buffer = await ctx.decodeAudioData(data);
+      } catch {
+        return;
+      } finally {
+        this.bgmLoading.delete(track);
+      }
+      this.bgmBuffers.clear();
+      this.bgmBuffers.set(track, buffer);
+    }
+    if (token !== this.bgmToken || this.bgmDesired !== track) return;
+    this.startBuffer(buffer);
+  }
+
+  private startBuffer(buffer: AudioBuffer): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.bgmBus) return;
+    const now = ctx.currentTime;
+    this.fadeOutBgm(0.8);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(1, now + 0.9);
+    gain.connect(this.bgmBus);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(gain);
+    source.start(now);
+    this.bgmSource = source;
+    this.bgmFade = gain;
+  }
+
+  private fadeOutBgm(duration = 0.55): void {
+    const source = this.bgmSource;
+    const gain = this.bgmFade;
+    if (!source || !gain || !this.ctx) return;
+    this.bgmSource = null;
+    this.bgmFade = null;
+    const now = this.ctx.currentTime;
+    try {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    } catch {
+      // 이미 종료된 노드는 무시한다.
+    }
+    window.setTimeout(() => {
+      try {
+        source.stop();
+        source.disconnect();
+        gain.disconnect();
+      } catch {
+        // 이미 해제된 노드는 무시한다.
+      }
+    }, (duration + 0.25) * 1000);
+  }
+
+  /** QA용: 현재 AudioContext 상태 ('running' 이어야 소리가 난다) */
+  getAudioState(): string {
+    return this.ctx ? this.ctx.state : 'none';
+  }
+
+  /** 현재 지정된 배경음악 트랙 */
+  getCurrentBgm(): BgmTrack | null {
+    return this.bgmDesired;
+  }
+
   /** 효과음 재생. variant는 같은 효과의 음높이를 살짝 바꾸는 데 쓴다. */
   play(name: SfxName, variant = 0): void {
-    if (this.muted) return;
+    if (this.muted || !this.sfxEnabled) return;
     if (!this.ready()) return;
     const token = this.beginVoice(name);
     if (!token) return;
@@ -311,41 +502,56 @@ class SoundEngine {
 
       // ---------------- 기어 나이트 (금속·기계·검격) ----------------
       case 'gearThrow':
-        tone({ type: 'sawtooth', from: 250 * detune, to: 700 * detune, duration: 0.14, attack: 0.002, gain: 0.12, filterType: 'lowpass', filterFrom: 1800 });
-        noise({ duration: 0.09, attack: 0.002, gain: 0.04, filterType: 'bandpass', filterFrom: 1600, q: 0.9 });
+        // 금속 판이 스치는 소리: 저역 몸통 + 1~2.6kHz 금속 배음
+        tone({ type: 'sawtooth', from: 300 * detune, to: 820 * detune, duration: 0.14, attack: 0.002, gain: 0.13, filterType: 'lowpass', filterFrom: 2600 });
+        tone({ type: 'triangle', from: 1150 * detune, to: 620 * detune, duration: 0.1, attack: 0.002, gain: 0.06, filterType: 'bandpass', filterFrom: 1900, q: 1 });
+        noise({ duration: 0.09, attack: 0.002, gain: 0.05, filterType: 'bandpass', filterFrom: 2300, q: 0.8 });
         break;
       case 'gearReturn':
-        tone({ type: 'triangle', from: 700, to: 220, duration: 0.18, attack: 0.003, gain: 0.1, filterType: 'bandpass', filterFrom: 1200, q: 1.1 });
-        noise({ duration: 0.1, attack: 0.003, gain: 0.03, filterType: 'bandpass', filterFrom: 1400, q: 1.2 });
+        tone({ type: 'triangle', from: 880, to: 330, duration: 0.18, attack: 0.003, gain: 0.11, filterType: 'bandpass', filterFrom: 2300, q: 1.1 });
+        tone({ type: 'square', from: 1800, to: 1250, duration: 0.1, attack: 0.002, gain: 0.04, filterType: 'bandpass', filterFrom: 2600, q: 1 });
+        noise({ duration: 0.1, attack: 0.003, gain: 0.04, filterType: 'bandpass', filterFrom: 2600, q: 1.2 });
         break;
       case 'gearChain':
-        tone({ type: 'square', from: 180 * detune, to: 420 * detune, duration: 0.1, attack: 0.001, gain: 0.1, filterType: 'bandpass', filterFrom: 1500, q: 1.2 });
-        noise({ duration: 0.07, attack: 0.001, gain: 0.045, filterType: 'bandpass', filterFrom: 1800, q: 1.4 });
+        tone({ type: 'square', from: 300 * detune, to: 760 * detune, duration: 0.1, attack: 0.001, gain: 0.11, filterType: 'bandpass', filterFrom: 2200, q: 1.1 });
+        tone({ type: 'triangle', from: 1450 * detune, to: 1150 * detune, duration: 0.08, attack: 0.001, gain: 0.05, filterType: 'bandpass', filterFrom: 2500, q: 1.2 });
+        noise({ duration: 0.07, attack: 0.001, gain: 0.05, filterType: 'bandpass', filterFrom: 2600, q: 1.4 });
         break;
       case 'rotorStart':
-        tone({ type: 'sawtooth', from: 100, to: 250, duration: 0.45, attack: 0.03, gain: 0.13, filterType: 'lowpass', filterFrom: 900 });
-        noise({ duration: 0.4, attack: 0.04, gain: 0.05, filterType: 'lowpass', filterFrom: 900, filterTo: 500 });
+        // 낮은 웅웅거림 + 톱니가 물리는 상승 금속음
+        tone({ type: 'sine', from: 95, to: 130, duration: 0.5, attack: 0.03, gain: 0.1 });
+        tone({ type: 'sawtooth', from: 150, to: 360, duration: 0.45, attack: 0.03, gain: 0.12, filterType: 'lowpass', filterFrom: 1800 });
+        tone({ type: 'square', from: 620, to: 1150, duration: 0.4, attack: 0.04, gain: 0.075, filterType: 'lowpass', filterFrom: 3000 });
+        noise({ duration: 0.4, attack: 0.04, gain: 0.06, filterType: 'bandpass', filterFrom: 1400, filterTo: 2700, q: 0.9 });
         break;
       case 'rotorLoop':
-        tone({ type: 'sawtooth', from: 120, to: 180, duration: 0.15, attack: 0.01, gain: 0.05, filterType: 'lowpass', filterFrom: 700 });
-        noise({ duration: 0.12, attack: 0.01, gain: 0.025, filterType: 'lowpass', filterFrom: 700 });
+        tone({ type: 'sawtooth', from: 190, to: 250, duration: 0.15, attack: 0.01, gain: 0.05, filterType: 'lowpass', filterFrom: 1500 });
+        tone({ type: 'triangle', from: 900, to: 760, duration: 0.12, attack: 0.01, gain: 0.05, filterType: 'bandpass', filterFrom: 2100, q: 1.1 });
+        noise({ duration: 0.12, attack: 0.01, gain: 0.03, filterType: 'bandpass', filterFrom: 1800, q: 1 });
         break;
       case 'slashWarn':
-        tone({ type: 'triangle', from: 100, to: 180, duration: 0.35, attack: 0.1, gain: 0.11, filterType: 'lowpass', filterFrom: 500 });
+        // 칼날이 공기를 가르기 직전의 금속성 경고음
+        tone({ type: 'triangle', from: 190, to: 340, duration: 0.35, attack: 0.1, gain: 0.08, filterType: 'lowpass', filterFrom: 1200 });
+        tone({ type: 'square', from: 950, to: 1450, duration: 0.32, attack: 0.08, gain: 0.07, filterType: 'bandpass', filterFrom: 2400, q: 1.2 });
+        noise({ duration: 0.3, attack: 0.1, gain: 0.03, filterType: 'highpass', filterFrom: 2200 });
         break;
       case 'slashHit':
-        tone({ type: 'sine', from: 90, to: 45, duration: 0.25, attack: 0.001, gain: 0.16 });
-        tone({ type: 'square', from: 800, to: 500, duration: 0.12, attack: 0.001, gain: 0.05, filterType: 'bandpass', filterFrom: 900, q: 1.4 });
-        noise({ duration: 0.22, attack: 0.001, gain: 0.09, filterType: 'lowpass', filterFrom: 1500, filterTo: 400 });
+        // 강철 충돌: 저역 타격 + 날카로운 금속 마찰음
+        tone({ type: 'sine', from: 110, to: 52, duration: 0.25, attack: 0.001, gain: 0.16 });
+        tone({ type: 'sawtooth', from: 1250, to: 620, duration: 0.16, attack: 0.001, gain: 0.11, filterType: 'bandpass', filterFrom: 1900, q: 1.1 });
+        tone({ type: 'square', from: 2400, to: 1600, duration: 0.12, attack: 0.001, gain: 0.06, filterType: 'highpass', filterFrom: 2000 });
+        noise({ duration: 0.22, attack: 0.001, gain: 0.1, filterType: 'lowpass', filterFrom: 3600, filterTo: 900 });
         break;
       case 'gearPhase':
-        tone({ type: 'sawtooth', from: 100, to: 500, duration: 0.6, attack: 0.01, gain: 0.12, filterType: 'lowpass', filterFrom: 1800 });
-        noise({ duration: 0.5, attack: 0.02, gain: 0.045, filterType: 'lowpass', filterFrom: 1800, filterTo: 700 });
+        tone({ type: 'sawtooth', from: 150, to: 600, duration: 0.6, attack: 0.01, gain: 0.12, filterType: 'lowpass', filterFrom: 2600 });
+        tone({ type: 'triangle', from: 1200, to: 1900, duration: 0.5, attack: 0.02, gain: 0.06, filterType: 'bandpass', filterFrom: 3000, q: 1 });
+        noise({ duration: 0.5, attack: 0.02, gain: 0.06, filterType: 'bandpass', filterFrom: 1300, filterTo: 2800, q: 0.9 });
         break;
       case 'gearRampage':
-        tone({ type: 'sawtooth', from: 80, to: 900, duration: 0.7, attack: 0.002, gain: 0.14, filterType: 'bandpass', filterFrom: 300, filterTo: 1000, q: 1 });
-        noise({ duration: 0.6, attack: 0.002, gain: 0.08, filterType: 'bandpass', filterFrom: 1000, filterTo: 1800, q: 1.1 });
-        tone({ type: 'sine', from: 55, to: 38, duration: 0.5, attack: 0.002, gain: 0.12, delay: 0.15 });
+        tone({ type: 'sawtooth', from: 110, to: 1000, duration: 0.7, attack: 0.002, gain: 0.14, filterType: 'bandpass', filterFrom: 400, filterTo: 1900, q: 1 });
+        tone({ type: 'square', from: 1500, to: 2300, duration: 0.5, attack: 0.002, gain: 0.06, filterType: 'bandpass', filterFrom: 2600, q: 1.1, delay: 0.08 });
+        noise({ duration: 0.6, attack: 0.002, gain: 0.09, filterType: 'bandpass', filterFrom: 1500, filterTo: 3000, q: 1.1 });
+        tone({ type: 'sine', from: 65, to: 42, duration: 0.5, attack: 0.002, gain: 0.1, delay: 0.15 });
         break;
     }
 
@@ -515,7 +721,7 @@ class SoundEngine {
 
   private applyMasterGain(): void {
     if (!this.ctx || !this.master) return;
-    const target = this.muted ? 0 : this.volume;
+    const target = this.muted || !this.sfxEnabled ? 0 : this.volume;
     try {
       const now = this.ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
@@ -525,10 +731,30 @@ class SoundEngine {
     }
   }
 
+  private applyBgmGain(): void {
+    if (!this.ctx || !this.bgmBus) return;
+    const target = this.muted || !this.bgmEnabled ? 0 : this.bgmVolume;
+    try {
+      const now = this.ctx.currentTime;
+      this.bgmBus.gain.cancelScheduledValues(now);
+      this.bgmBus.gain.setTargetAtTime(target, now, 0.05);
+    } catch {
+      this.bgmBus.gain.value = target;
+    }
+  }
+
   private persist(): void {
     try {
-      window.localStorage.setItem(MUTE_KEY, String(this.muted));
-      window.localStorage.setItem(VOLUME_KEY, String(this.volume));
+      window.localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({
+          muted: this.muted,
+          sfxEnabled: this.sfxEnabled,
+          volume: this.volume,
+          bgmEnabled: this.bgmEnabled,
+          bgmVolume: this.bgmVolume,
+        }),
+      );
     } catch {
       // 저장이 막힌 브라우저(사생활 모드)에서는 이번 세션에만 적용한다.
     }
@@ -587,3 +813,13 @@ export const sfx = {
   gearPhase: () => sound.play('gearPhase'),
   gearRampage: () => sound.play('gearRampage'),
 };
+
+// 자동재생·무음 문제를 라이브에서 점검할 수 있는 진단용 핸들. 게임 동작에는 영향이 없다.
+if (typeof window !== 'undefined') {
+  (window as unknown as Record<string, unknown>).__clockTowerAudio = {
+    state: () => sound.getAudioState(),
+    settings: () => sound.getSettings(),
+    bgm: () => sound.getCurrentBgm(),
+    play: (name: SfxName) => sound.play(name),
+  };
+}

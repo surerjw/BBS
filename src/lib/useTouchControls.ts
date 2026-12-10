@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { getGameSettings, type JoystickMode } from './settings';
 
 const TOUCH_QUERY = '(pointer: coarse), (hover: none)';
 const MOBILE_UA = /android|iphone|ipad|ipod|mobile/i;
@@ -14,11 +15,13 @@ function detectTouchDevice(): boolean {
 }
 
 /**
- * 터치 입력이 있는 기기에서만 true.
- * - 손가락(거친 포인터) 기기이거나 hover가 없는 기기면 처음부터 표시한다.
- * - PC라도 화면을 터치하면 그때부터 표시한다.
+ * 조이스틱 표시 여부.
+ * - auto: 터치 입력이 있는 기기에서만 true. PC라도 화면을 터치하면 그때부터 표시한다.
+ * - always: 기기와 무관하게 항상 표시한다.
+ * - off: 터치 기기에서도 숨긴다.
+ * 모드를 넘기지 않으면 설정 모달의 값(기본 auto)을 따른다.
  */
-export function useTouchControls(): boolean {
+export function useTouchControls(mode?: JoystickMode): boolean {
   const touchedRef = useRef(false);
   const [show, setShow] = useState<boolean>(detectTouchDevice);
 
@@ -46,5 +49,8 @@ export function useTouchControls(): boolean {
     };
   }, []);
 
+  const resolved = mode ?? getGameSettings().joystickMode;
+  if (resolved === 'always') return true;
+  if (resolved === 'off') return false;
   return show;
 }

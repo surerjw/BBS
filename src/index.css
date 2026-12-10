@@ -1,3 +1,42 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* 설정 모달 뒤 배경 */
+dialog::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+/* 모달 기본 여백/테두리 제거 (Tailwind 클래스로 스타일링) */
+dialog {
+  color: inherit;
+  max-width: none;
+}
+
+/* 모바일에서 슬라이더 손잡이가 잘 보이도록 */
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+  cursor: pointer;
+}
+
+input[type='range']::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  border: 2px solid #0f172a;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+}
