@@ -37,8 +37,7 @@ const IMPOSSIBLE_ATTACK_DURATION = 540;
 const RAMPAGE_WARNING_DURATION = 120; // 2초 예열
 const RAMPAGE_DURATION = 22 * 60; // 22초 폭주
 const TRANSITION_MS = 900;
-// TEMP-QA: temporary invincibility used only for the automated playtest build.
-const TEMP_QA_INVINCIBLE = true;
+const TAU = Math.PI * 2;
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -348,7 +347,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     setStageNo(stage);
     setCycle(currentCycle);
     if (mode === 'impossible' && stage === 4) {
-      setMessage('마지막 고리다. 회전기어가 경기장을 가로지른다!');
+      setMessage('마지막 고리다. 회전기어와 기어 톱니가 함께 몰아친다!');
     } else if (sequence.length > 1) {
       setMessage('기어 나이트가 복합 공격을 시작한다! 모든 패턴을 동시에 피하라!');
     } else {
@@ -464,7 +463,6 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   }, [gearDifficulty, isPractice, mode]);
 
   const damagePlayer = useCallback((amount: number) => {
-    if (TEMP_QA_INVINCIBLE) return;
     const s = stateRef.current;
     // 패배가 확정된 뒤의 같은 프레임/후속 충돌에서 추가 피해가 처리되지 않게 한다.
     if (s.player.hp <= 0 || s.overlay === 'defeat' || s.player.invuln > 0) return;
@@ -769,13 +767,32 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
 
       // 폭주 중에는 화면 테두리가 붉게 맥동해 위험 상태를 알린다.
       if (s.rampageActive) {
-        const pulse = 0.18 + 0.12 * Math.sin(s.tick * 0.16);
+        const pulse = 0.22 + 0.14 * Math.sin(s.tick * 0.16);
         const gradient = ctx.createRadialGradient(ARENA.w / 2, ARENA.h / 2, 120, ARENA.w / 2, ARENA.h / 2, 360);
         gradient.addColorStop(0, 'rgba(127, 29, 29, 0)');
         gradient.addColorStop(1, `rgba(190, 18, 60, ${pulse})`);
         ctx.save();
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+        ctx.restore();
+      }
+
+      // 폭주 예열 2초: 보스 주위로 붉은 고리가 모이며 공격이 시작될 것을 알린다.
+      if (s.rampageActive && s.rampageTick < RAMPAGE_WARNING_DURATION) {
+        const warningProgress = s.rampageTick / RAMPAGE_WARNING_DURATION;
+        const glow = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(s.tick * 0.35));
+        ctx.save();
+        ctx.strokeStyle = `rgba(248, 113, 113, ${glow})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(s.boss.x, s.boss.y, 96 - 34 * warningProgress, 0, TAU);
+        ctx.stroke();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = 'rgba(254, 202, 202, 0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(s.boss.x, s.boss.y, 76 * warningProgress + 22, 0, TAU);
+        ctx.stroke();
         ctx.restore();
       }
 
