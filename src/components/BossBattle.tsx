@@ -10,7 +10,6 @@ import {
   type Bullet,
   type AttackKind,
   type Difficulty,
-  type AttackKind,
   difficultySpeed,
 } from '../game/types';
 import {
