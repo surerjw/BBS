@@ -21,6 +21,31 @@
 
 ---
 
+## [2026-12-11] G1-03~G1-06 무한모드 난이도 표·사이클 연출·변형 패턴·HUD (UI Beta 3.13.1)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **기준선**: 브랜치 `main`, 커밋 `7d17d01`(G1-03~06 구현)·`0ff6e41`(GPT 검수 반영), UI 표기 `Beta 3.13.1`
+- **수정한 기능**: 기어 나이트 무한모드의 ① 사이클별 난이도 파라미터 표화와 상한 정리(G1-03) ② 사이클 전환 전용 연출과 B-05 해소(G1-04) ③ 사이클별 변형·조합 패턴(G1-05) ④ 전투·결과 HUD 정리(G1-06)
+- **변경한 파일**:
+  - `src/game/gearKnightCurve.ts` (신규) — `EndlessCycleRow` 1~12사이클 명시 표(13+는 12행 재사용), `endlessCycleRow`/`endlessMods`/`endlessSequence`/`cycleVariants`/`cycleHeadline`/`cycleAccent`/`fairSequence`. 상한: speedScale 1.20, rotorSpinScale 1.16, throwInterval 70f, attackDuration 630f, extraThrows 3. 10사이클 이후 2단계 동시 패턴 3개·전환 대기 740ms·4단계 구성 3종 회전
+  - `src/game/gearKnight.ts` — `GearMods`에 `rotorReverse`/`rotorSpinReverse`/`twinThrow`/`slashEcho`/`curvedReturn` 추가, 회전기어 역방향 스윕·역회전, 2방향 교차 투척(정면 간격 유지), 검격 2연타(`echo` 표식 포함), S자 귀환, 던진 기어 동시 16개 상한
+  - `src/game/gearKnightRender.ts` — `drawCycleBanner`(CYCLE N 배너)·`drawCycleAura`(사이클 색 테두리·모서리·12칸 눈금), 검격 2연타 경고를 장미색 점선·갈매기 표식·발사 직전 재강조로 첫 검격과 구분
+  - `src/game/sound.ts` — 전용 효과음 `gearCycle` 추가(상승 2음+금속 여운)
+  - `src/components/GearKnightBattle.tsx` — 사이클 곡선표 사용, `gearCycleBurst`·`CYCLE 1` 시작 배너, 전환 시작 시 `setStageNo`/`setCycle`(B-05), HUD 스트립(CYCLE 칩·단계 4칸·생존/최고·최고 대비 바·도달/최고 도달·돌파 3.2초 알림), 결과 화면 최고 도달
+  - `src/components/TitleScreen.tsx` — 버전 표기 `Beta 3.13.1`
+  - `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md` — 1-10 배치 기록과 이 항목
+- **수정 이유**: 9사이클에서 수치가 모두 상한에 도달한 뒤에도 단순 반복처럼 느껴지지 않게 하고(정체 구간 해소), 4단계 순환을 플레이어가 인지할 수 있게 하며, 장시간 플레이의 재미를 패턴 변형으로 확보하기 위해. 사이클 전환 중 헤더가 이전 단계로 남던 B-05도 함께 해소
+- **테스트 결과**:
+  - 로컬 `npm run typecheck`·`npx eslint src`(오류 0, 기존 BossBattle 경고 1건)·`vite build` 통과
+  - 헤드리스 단위 테스트 17건 통과(`/workspace/tmp-test/gearknight-curve.test.mjs`): 표 상한·단조·13+ 재사용, rotor+slash 동시 금지(1~40사이클×4단계), 회전기어 시 변형 차단, 4단계 구성 회전, 역방향 스윕·정리, 안전 통로 41도(7px 판정), 교차 투척 정면 간격 25px 이상, 검격 2연타 같은 위치 2회+`echo` 표식, 곡선 귀환 편차·복귀, 투척 수 상한 16
+  - 라이브(`surerjw.github.io/BBS`, Beta 3.13.1): `CYCLE 1` 배너·사이클 색 테두리·HUD 스트립·결과 화면(생존/도달/최고/최고 도달) 확인, 전환 메시지와 헤더가 같은 시점에 새 단계로 일치(B-05) 확인
+  - **미검증**: `CYCLE 2` 이상 전환 연출·변형 패턴의 인게임 회피 가능성·후반 밸런스(원격 QA 브라우저가 키를 누를 수 없어 4회 모두 19~21초에서 종료), 모바일 좁은 화면, 콘솔 로그(원격 브라우저에서 접근 불가)
+- **배포 여부**: 배포 완료 — 러닝 48668150770(`7d17d01`)·48670776030(`0ff6e41`) Typecheck ✅ → Build ✅ → Pages Deploy ✅
+- **GPT 검수**: `배치 검수 의견` 스레드 — **Beta 3.13.0 조건부 승인, 다음 배치 진행 가능**. 미검증 유지 후 진행 권고, 상한값·구성 회전·변형 진입 시점 승인. P0(검격 2연타 경고 시각 구분)와 HUD(최고 대비 표기·돌파 1회 표시) 지적을 `0ff6e41`에서 반영
+- **발생한 문제·남은 것**: 사이클 2~4 실플레이 검증(전환 연출·변형 회피·밸런스), 모바일 좁은 화면 HUD, 불가능 최종 폭주, 탭 전환 일시정지
+
+---
+
 ## [2026-12-11] S0~S4 구현·라이브 QA·GPT 검수 (UI Beta 3.12.0)
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
