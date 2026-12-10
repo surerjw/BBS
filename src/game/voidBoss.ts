@@ -160,17 +160,23 @@ export function createVoidEngine(): VoidEngine {
   };
 }
 
-/** 1~4단계 패턴 구성. 단계가 올라도 새 공격 종류가 아니라 조합만 늘어난다. */
-export function voidStagePatterns(stage: number, difficulty: Difficulty): VoidPattern[] {
+/**
+ * 1~4단계 패턴 구성. 단계가 올라도 새 공격 종류가 아니라 조합만 늘어난다.
+ * 13사이클 이후(무한모드)에는 수치를 더 올리지 않고 **조합을 회전**시켜 장기 생존에 변화를 준다(GPT 검토 반영).
+ */
+export function voidStagePatterns(stage: number, difficulty: Difficulty, cycle = 1): VoidPattern[] {
+  const rotate = cycle >= 13;
   if (difficulty === 'impossible') {
     if (stage === 1) return ['collapse', 'flip'];
-    if (stage === 2) return ['orbit', 'collapse'];
-    if (stage === 3) return ['compress', 'orbit', 'flip'];
+    if (stage === 2) return rotate ? ['orbit', 'collapse', 'flip'] : ['orbit', 'collapse'];
+    if (stage === 3) return rotate ? ['compress', 'orbit', 'flip', 'collapse'] : ['compress', 'orbit', 'flip'];
     return ['collapse', 'orbit', 'compress', 'flip'];
   }
   if (stage === 1) return ['collapse', 'flip'];
-  if (stage === 2) return ['orbit', 'collapse'];
-  if (stage === 3) return difficulty === 'hard' ? ['compress', 'orbit', 'flip'] : ['compress', 'orbit'];
+  if (stage === 2) return rotate ? ['orbit', 'collapse', 'flip'] : ['orbit', 'collapse'];
+  if (stage === 3) return difficulty === 'hard'
+    ? ['compress', 'orbit', 'flip']
+    : rotate ? ['compress', 'orbit', 'flip'] : ['compress', 'orbit'];
   return difficulty === 'hard' ? ['collapse', 'orbit', 'compress', 'flip'] : ['collapse', 'orbit', 'compress'];
 }
 
@@ -199,15 +205,15 @@ const VOID_CYCLE_TABLE: VoidCycleRow[] = [
   { attackDuration: 450, pullScale: 1.0, bulletBonus: 0, speedScale: 1.0, compressDepth: 0.34, cadenceScale: 1.0, label: '균열' },
   { attackDuration: 456, pullScale: 1.005, bulletBonus: 1, speedScale: 1.01, compressDepth: 0.36, cadenceScale: 0.99, label: '수축' },
   { attackDuration: 462, pullScale: 1.01, bulletBonus: 2, speedScale: 1.02, compressDepth: 0.38, cadenceScale: 0.98, label: '진공' },
-  { attackDuration: 470, pullScale: 1.015, bulletBonus: 3, speedScale: 1.03, compressDepth: 0.4, cadenceScale: 0.96, label: '압착' },
-  { attackDuration: 480, pullScale: 1.02, bulletBonus: 4, speedScale: 1.04, compressDepth: 0.42, cadenceScale: 0.95, label: '특이점' },
-  { attackDuration: 492, pullScale: 1.025, bulletBonus: 5, speedScale: 1.05, compressDepth: 0.44, cadenceScale: 0.93, label: '왜곡' },
-  { attackDuration: 506, pullScale: 1.03, bulletBonus: 6, speedScale: 1.06, compressDepth: 0.46, cadenceScale: 0.91, label: '역류' },
-  { attackDuration: 522, pullScale: 1.035, bulletBonus: 7, speedScale: 1.07, compressDepth: 0.47, cadenceScale: 0.9, label: '붕괴' },
-  { attackDuration: 538, pullScale: 1.04, bulletBonus: 8, speedScale: 1.08, compressDepth: 0.48, cadenceScale: 0.88, label: '용해' },
-  { attackDuration: 556, pullScale: 1.045, bulletBonus: 9, speedScale: 1.09, compressDepth: 0.49, cadenceScale: 0.87, label: '무중력' },
-  { attackDuration: 574, pullScale: 1.05, bulletBonus: 10, speedScale: 1.1, compressDepth: 0.5, cadenceScale: 0.86, label: '공동' },
-  { attackDuration: 594, pullScale: 1.06, bulletBonus: 11, speedScale: 1.11, compressDepth: 0.52, cadenceScale: 0.85, label: '소멸' },
+  { attackDuration: 470, pullScale: 1.015, bulletBonus: 2, speedScale: 1.03, compressDepth: 0.4, cadenceScale: 0.96, label: '압착' },
+  { attackDuration: 480, pullScale: 1.02, bulletBonus: 3, speedScale: 1.04, compressDepth: 0.42, cadenceScale: 0.95, label: '특이점' },
+  { attackDuration: 492, pullScale: 1.025, bulletBonus: 3, speedScale: 1.05, compressDepth: 0.44, cadenceScale: 0.93, label: '왜곡' },
+  { attackDuration: 506, pullScale: 1.03, bulletBonus: 4, speedScale: 1.06, compressDepth: 0.45, cadenceScale: 0.91, label: '역류' },
+  { attackDuration: 522, pullScale: 1.035, bulletBonus: 4, speedScale: 1.06, compressDepth: 0.46, cadenceScale: 0.9, label: '붕괴' },
+  { attackDuration: 538, pullScale: 1.04, bulletBonus: 4, speedScale: 1.07, compressDepth: 0.47, cadenceScale: 0.88, label: '용해' },
+  { attackDuration: 556, pullScale: 1.045, bulletBonus: 4, speedScale: 1.08, compressDepth: 0.48, cadenceScale: 0.87, label: '무중력' },
+  { attackDuration: 574, pullScale: 1.05, bulletBonus: 4, speedScale: 1.09, compressDepth: 0.49, cadenceScale: 0.86, label: '공동' },
+  { attackDuration: 594, pullScale: 1.06, bulletBonus: 4, speedScale: 1.1, compressDepth: 0.5, cadenceScale: 0.85, label: '소멸' },
 ];
 
 export function voidCycleRow(cycle: number): VoidCycleRow {

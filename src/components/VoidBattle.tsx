@@ -451,7 +451,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     }
     window.setTimeout(() => {
       if (stateRef.current.overlay !== 'transition') return;
-      startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty), nextStage, nextCycle);
+      startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty, nextCycle), nextStage, nextCycle);
     }, 780);
   }, [voidDifficulty]);
   const advanceEndlessRef = useRef(advanceEndless);
@@ -518,7 +518,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 보이드의 공허가 흔들린다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
     window.setTimeout(() => {
       if (stateRef.current.overlay !== 'transition') return;
-      startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty), nextStage);
+      startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty, s.cycle), nextStage);
     }, TRANSITION_MS);
   }, [difficulty, mode, voidDifficulty]);
 
@@ -588,7 +588,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
     s.floats.push({ x: s.engine.core.x, y: s.engine.core.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
-    startBossTurn(isPractice && practicePattern ? [practicePattern] : voidStagePatterns(stage, voidDifficulty), stage);
+    startBossTurn(isPractice && practicePattern ? [practicePattern] : voidStagePatterns(stage, voidDifficulty, s.cycle), stage);
     setMessage('반격 타이밍을 놓쳤다! 보이드가 다시 움직인다.');
     sfx.miss();
   }, [isPractice, practicePattern, startBossTurn, voidDifficulty]);
