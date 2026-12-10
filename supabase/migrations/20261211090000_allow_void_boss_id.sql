@@ -1,12 +1,21 @@
 -- CLOCK TOWER: clock_tower_records.boss_id CHECK 확장 ('void' 추가)
 --
--- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 2판) 5장의 SQL과 같다.
+-- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 3판) 5장의 SQL과 같다.
 -- 사용자(승찬) 최종 승인 전에는 Supabase SQL Editor에서 실행하지 않는다.
 -- 자동 적용 경로는 없다(.github/workflows 는 빌드·배포만 수행).
--- 실행 전 4-2(데이터 스냅숏 + 권한 회수)를 먼저 수행해야 한다.
+-- 실행 전 계획서 4-2(데이터 스냅숏 + 권한 회수)를 먼저 수행해야 한다.
 
+-- ============================================================
+-- CLOCK TOWER: clock_tower_records.boss_id CHECK 확장 ('void')
+-- 전제조건을 하나라도 만족하지 못하면 예외로 중단한다.
+-- ============================================================
 begin;
 set local lock_timeout = '5s';
+
+-- 기준 행 수를 보관한다(사후 검증은 이 값과 비교하며, 134 같은 날짜 고정값을 쓰지 않는다).
+create temp table if not exists _void_migration_ctx (rows_before int) on commit drop;
+delete from _void_migration_ctx;
+insert into _void_migration_ctx select count(*) from public.clock_tower_records;
 
 do $$
 declare
@@ -42,7 +51,7 @@ begin
 
   -- ④ 백업 존재 + 건수·지문 일치
   if to_regclass('public.clock_tower_records_backup_20261211') is null then
-    raise exception '중단: 백업 테이블이 없습니다. 계획서 4-2를 먼저 실행하세요.';
+    raise exception '중단: 백업 테이블이 없습니다. 4-2를 먼저 실행하세요.';
   end if;
   select count(*) into live_rows from public.clock_tower_records;
   select count(*) into backup_rows from public.clock_tower_records_backup_20261211;
@@ -72,10 +81,11 @@ alter table public.clock_tower_records
   add constraint clock_tower_records_boss_id_check
   check (boss_id in ('chrono', 'gearknight', 'void'));
 
--- ⑥ 결과 확인(void 포함 여부, 행 수 유지)
+-- ⑥ 결과 확인(void 포함 여부, 실행 전 행 수 유지)
 do $$
 declare
   def text;
+  rows_before int;
   rows_after int;
 begin
   select pg_get_constraintdef(oid) into def
@@ -85,11 +95,12 @@ begin
   if def is null or def not like '%void%' then
     raise exception '실패: 새 제약에 void가 없습니다 → %', coalesce(def, 'null');
   end if;
+  select rows_before into rows_before from _void_migration_ctx;
   select count(*) into rows_after from public.clock_tower_records;
-  if rows_after <> 134 then
-    raise exception '실패: 행 수가 134가 아닙니다(%)', rows_after;
+  if rows_after is distinct from rows_before then
+    raise exception '실패: 행 수가 실행 전과 다릅니다(전 %, 후 %)', rows_before, rows_after;
   end if;
-  raise notice '적용 완료: % / %행', def, rows_after;
+  raise notice '적용 완료: % / %행(실행 전과 동일)', def, rows_after;
 end $$;
 
 commit;
