@@ -331,6 +331,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
                 <Clock className="w-4 h-4" /> 최고 생존 기록 · 무한모드
               </h2>
+              <p className="mb-2 text-[11px] text-slate-500">생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(['gearknight', 'chrono'] as BossId[]).map((id) => {
                   const best = bestFor(id);
@@ -374,7 +375,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 3.11.1
+        Beta 3.12.0
       </span>
     </div>
   );

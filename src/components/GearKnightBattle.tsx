@@ -1072,7 +1072,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {mode === 'endless' && overlay !== 'intro' && (
-          <span className="text-xs shrink-0 text-cyan-300">생존 {formatDuration(survivalMs)} · 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}</span>
+          <span className="text-xs shrink-0 text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">생존 {formatDuration(survivalMs)} · 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}</span>
         )}
         {mode === 'impossible' && rampageOn && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-rose-300">폭주 {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
