@@ -43,6 +43,7 @@ export type SfxName =
   | 'slashWarn'
   | 'slashHit'
   | 'gearPhase'
+  | 'gearCycle'
   | 'gearRampage';
 
 type ToneSpec = {
@@ -133,6 +134,7 @@ const SFX_LIMITS: Record<SfxName, { cooldown: number; voices: number }> = {
   slashWarn: { cooldown: 260, voices: 3 },
   slashHit: { cooldown: 140, voices: 3 },
   gearPhase: { cooldown: 500, voices: 1 },
+  gearCycle: { cooldown: 900, voices: 1 },
   gearRampage: { cooldown: 900, voices: 1 },
 };
 
@@ -547,6 +549,13 @@ class SoundEngine {
         tone({ type: 'triangle', from: 1200, to: 1900, duration: 0.5, attack: 0.02, gain: 0.06, filterType: 'bandpass', filterFrom: 3000, q: 1 });
         noise({ duration: 0.5, attack: 0.02, gain: 0.06, filterType: 'bandpass', filterFrom: 1300, filterTo: 2800, q: 0.9 });
         break;
+      case 'gearCycle':
+        // 사이클 진입: 아래에서 위로 쌓이는 두 음과 긴 금속 여운. 단계 전환음과 구분된다.
+        tone({ type: 'triangle', from: 392, to: 784, duration: 0.55, attack: 0.01, gain: 0.09, filterType: 'lowpass', filterFrom: 3200 });
+        tone({ type: 'sine', from: 196, to: 294, duration: 0.7, attack: 0.02, gain: 0.11 });
+        tone({ type: 'square', from: 1046, to: 1568, duration: 0.45, attack: 0.008, gain: 0.045, filterType: 'bandpass', filterFrom: 3000, q: 1.2, delay: 0.12 });
+        noise({ duration: 0.6, attack: 0.05, gain: 0.05, filterType: 'bandpass', filterFrom: 900, filterTo: 2400, q: 0.8 });
+        break;
       case 'gearRampage':
         tone({ type: 'sawtooth', from: 110, to: 1000, duration: 0.7, attack: 0.002, gain: 0.14, filterType: 'bandpass', filterFrom: 400, filterTo: 1900, q: 1 });
         tone({ type: 'square', from: 1500, to: 2300, duration: 0.5, attack: 0.002, gain: 0.06, filterType: 'bandpass', filterFrom: 2600, q: 1.1, delay: 0.08 });
@@ -811,6 +820,7 @@ export const sfx = {
   slashWarn: () => sound.play('slashWarn'),
   slashHit: () => sound.play('slashHit'),
   gearPhase: () => sound.play('gearPhase'),
+  gearCycle: () => sound.play('gearCycle'),
   gearRampage: () => sound.play('gearRampage'),
 };
 

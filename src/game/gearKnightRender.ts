@@ -1054,3 +1054,143 @@ export function drawGearStructures(
     if (sl.fired) drawSlashAttack(ctx, sl);
   }
 }
+
+/** 무한모드 사이클 전환 배너 상태. 그리기 전용이며 판정에는 쓰지 않는다. */
+export type CycleBanner = {
+  text: string;
+  sub: string;
+  life: number;
+  maxLife: number;
+  accent: string;
+  soft: string;
+};
+
+/**
+ * 무한모드 사이클의 분위기 색조. 아레나 가장자리에 사이클 색 테두리와
+ * 모서리 브래킷, 위쪽 눈금(도달 사이클 수)을 그린다.
+ * 판정·충돌에는 전혀 관여하지 않는다.
+ */
+export function drawCycleAura(
+  ctx: CanvasRenderingContext2D,
+  cycle: number,
+  tick: number,
+  accent: { main: string; soft: string; deep: string },
+  intensity = 1,
+): void {
+  const strength = Math.max(0, Math.min(1, intensity));
+  if (strength <= 0) return;
+  const pulse = 0.5 + 0.5 * Math.sin(tick * 0.06 + cycle * 1.7);
+
+  ctx.save();
+
+  // 가장자리 비네트 — 아레나 테두리로 갈수록 사이클 색이 번진다.
+  const edge = ctx.createRadialGradient(
+    ARENA.w / 2, ARENA.h / 2, ARENA.h * 0.36,
+    ARENA.w / 2, ARENA.h / 2, ARENA.h * 0.8,
+  );
+  edge.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  edge.addColorStop(1, accent.deep);
+  ctx.globalAlpha = 0.6 * strength;
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+
+  // 테두리
+  const border = ctx.createLinearGradient(0, 0, ARENA.w, ARENA.h);
+  border.addColorStop(0, accent.main);
+  border.addColorStop(0.5, accent.soft);
+  border.addColorStop(1, accent.main);
+  ctx.globalAlpha = strength * (0.3 + 0.25 * pulse);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, ARENA.w - 6, ARENA.h - 6);
+
+  // 모서리 브래킷
+  const bracket = 26;
+  const inset = 8;
+  ctx.globalAlpha = strength * (0.45 + 0.35 * pulse);
+  ctx.strokeStyle = accent.main;
+  ctx.lineWidth = 2.5;
+  const corners: Array<[number, number, number, number]> = [
+    [inset, inset, 1, 1],
+    [ARENA.w - inset, inset, -1, 1],
+    [inset, ARENA.h - inset, 1, -1],
+    [ARENA.w - inset, ARENA.h - inset, -1, -1],
+  ];
+  for (const [x, y, sx, sy] of corners) {
+    ctx.beginPath();
+    ctx.moveTo(x + sx * bracket, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + sy * bracket);
+    ctx.stroke();
+  }
+
+  // 위쪽 눈금: 도달한 사이클 수만큼 짧은 표시를 채운다(최대 12).
+  const total = 12;
+  const filled = Math.min(total, Math.max(1, cycle));
+  const gap = 12;
+  const startX = ARENA.w / 2 - ((total - 1) * gap) / 2;
+  for (let i = 0; i < total; i += 1) {
+    const active = i < filled;
+    ctx.globalAlpha = active ? strength * 0.85 : strength * 0.18;
+    ctx.fillStyle = active ? accent.main : '#94a3b8';
+    ctx.fillRect(startX + i * gap - 1.5, ARENA.h - 13, 3, active ? 7 : 4);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * `CYCLE N` 전환 배너. 사이클이 넘어갈 때만 잠깐 떠오르며,
+ * 단계 전환(`gearPhaseBurst`)과 구분되는 큰 글자·색 띠를 쓴다.
+ */
+export function drawCycleBanner(ctx: CanvasRenderingContext2D, banner: CycleBanner): void {
+  const t = 1 - banner.life / Math.max(1, banner.maxLife);
+  const appear = Math.min(1, t / 0.16);
+  const fade = banner.life <= 22 ? banner.life / 22 : 1;
+  const alpha = Math.max(0, Math.min(1, appear * fade));
+  if (alpha <= 0) return;
+  const scale = 0.9 + 0.1 * Math.min(1, t / 0.35);
+  const cy = ARENA.h * 0.42;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(ARENA.w / 2, cy);
+  ctx.scale(scale, scale);
+
+  // 색 띠
+  const band = ctx.createLinearGradient(-ARENA.w / 2, 0, ARENA.w / 2, 0);
+  band.addColorStop(0, 'rgba(2, 6, 23, 0)');
+  band.addColorStop(0.5, 'rgba(2, 6, 23, 0.78)');
+  band.addColorStop(1, 'rgba(2, 6, 23, 0)');
+  ctx.fillStyle = band;
+  ctx.fillRect(-ARENA.w / 2, -52, ARENA.w, 104);
+
+  // 위·아래 색선
+  const line = ctx.createLinearGradient(-200, 0, 200, 0);
+  line.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  line.addColorStop(0.5, banner.accent);
+  line.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-210, -44);
+  ctx.lineTo(210, -44);
+  ctx.moveTo(-210, 44);
+  ctx.lineTo(210, 44);
+  ctx.stroke();
+
+  // 본문
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 44px system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif';
+  ctx.shadowColor = banner.accent;
+  ctx.shadowBlur = 24;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText(banner.text, 0, -6);
+  ctx.shadowBlur = 0;
+  ctx.font = '700 14px system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif';
+  ctx.fillStyle = banner.accent;
+  ctx.fillText(banner.sub, 0, 30);
+
+  ctx.restore();
+}

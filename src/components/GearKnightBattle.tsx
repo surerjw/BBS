@@ -16,7 +16,14 @@ import {
   type GearAttackKind,
   type GearMods,
 } from '../game/gearKnight';
-import { drawGearKnightBoss, drawGearStructures } from '../game/gearKnightRender';
+import { drawGearKnightBoss, drawGearStructures, drawCycleAura, drawCycleBanner, type CycleBanner } from '../game/gearKnightRender';
+import {
+  cycleAccent,
+  cycleHeadline,
+  endlessCycleRow,
+  endlessMods,
+  endlessSequence,
+} from '../game/gearKnightCurve';
 import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
 import {
   addFlash,
@@ -89,6 +96,17 @@ function gearRampageBurst(fx: FxState, x: number, y: number): void {
   addWave(fx, { x, y, r0: 60, r1: 220, life: 38, color: 'rgba(203, 213, 225, 0.6)', width: 3 });
 }
 
+/** 사이클 진입: 단계 전환과 구분되는 큰 충격파·긴 잔광. */
+function gearCycleBurst(fx: FxState, x: number, y: number, cycle: number): void {
+  const accent = cycleAccent(cycle);
+  addFlash(fx, 12, accent.main, 0.34);
+  addShake(fx, 16, 5.2);
+  addFreeze(fx, 6);
+  addWave(fx, { x, y, r0: 18, r1: 300, life: 34, color: accent.main, width: 6 });
+  addWave(fx, { x, y, r0: 70, r1: 250, life: 44, color: 'rgba(226, 232, 240, 0.55)', width: 2.5 });
+  addWave(fx, { x, y, r0: 110, r1: 190, life: 52, color: accent.soft, width: 8 });
+}
+
 type RampagePhase = {
   duration: number;
   patterns: GearAttackKind[];
@@ -147,11 +165,6 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
-/** 회전기어와 검격은 동시에 쓰지 않는다. 안전 통로와 예고선이 겹치면 피할 수 없다. */
-function withRotorFairness(sequence: GearAttackKind[]): GearAttackKind[] {
-  return sequence.includes('rotor') ? sequence.filter((kind) => kind !== 'slash') : sequence;
-}
-
 /** 단계가 오를수록 더 많은 패턴을 무작위로 조합한다. */
 function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind[] {
   const three: GearAttackKind[] = ['throw', 'slash', 'chain'];
@@ -185,40 +198,8 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
   return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
 }
 
-/** 무한모드: 사이클이 오를수록 조합이 강해진다. */
-function pickEndlessSequence(stage: number, cycle: number): GearAttackKind[] {
-  const three: GearAttackKind[] = ['throw', 'slash', 'chain'];
-  let sequence: GearAttackKind[];
-  if (stage === 1) {
-    sequence = cycle <= 2 ? ['throw'] : ['throw', 'chain'];
-  } else if (stage === 2) {
-    sequence = shuffle(three).slice(0, 2);
-  } else if (stage === 3) {
-    sequence = [...three];
-  } else {
-    sequence = ['rotor', 'throw'];
-  }
-  return withRotorFairness(sequence);
-}
-
-/** 무한모드 사이클별 추가 압박. 상한을 두어 반응 불가능한 속도가 되지 않게 한다. */
-function endlessMods(cycle: number): GearMods {
-  const step = Math.min(Math.max(0, cycle - 1), 12);
-  return {
-    extraThrows: Math.min(3, Math.floor(step / 3)),
-    extraChainShots: Math.min(2, Math.floor(step / 4)),
-    extraChain: step >= 2 ? 1 : 0,
-    speedScale: 1 + Math.min(step, 8) * 0.025,
-    rotorSpinScale: 1 + Math.min(step, 8) * 0.02,
-  };
-}
-
-function endlessThrowInterval(cycle: number): number {
-  return 100 - Math.min(Math.max(0, cycle - 1) * 5, 30);
-}
-
 function attackDurationFor(mode: RunMode, cycle: number): number {
-  if (mode === 'endless') return ATTACK_DURATION + Math.min(Math.max(0, cycle - 1), 6) * 30;
+  if (mode === 'endless') return endlessCycleRow(cycle).attackDuration;
   if (mode === 'impossible') return IMPOSSIBLE_ATTACK_DURATION;
   return ATTACK_DURATION;
 }
@@ -286,6 +267,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     rampageStarted: boolean;
     rampagePhase: number;
     rampageTick: number;
+    cycleBanner: CycleBanner | null;
     fx: FxState;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 },
@@ -320,6 +302,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     rampageStarted: false,
     rampagePhase: -1,
     rampageTick: 0,
+    cycleBanner: null,
     fx: createFx(),
   });
 
@@ -405,15 +388,17 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     s.stageNo = stage;
     s.cycle = currentCycle;
     s.mods = mode === 'endless'
-      ? endlessMods(currentCycle)
+      ? endlessMods(currentCycle, sequence)
       : mode === 'impossible' && stage === 4
         ? { forceThrows: 3, rotorGapDeg: 88 }
         : {};
-    s.throwInterval = mode === 'endless' ? endlessThrowInterval(currentCycle) : mode === 'impossible' ? 90 : 100;
+    s.throwInterval = mode === 'endless'
+      ? endlessCycleRow(currentCycle).throwInterval
+      : mode === 'impossible' ? 90 : 100;
     s.restartInterval = 150;
     s.enhancedThrow = isPractice && practicePattern === 'throw' && practiceTier === 'enhanced';
     s.enhancedSlash = isPractice && practicePattern === 'slash' && practiceTier === 'enhanced'
-      || (mode === 'endless' && currentCycle >= 5 && sequence.includes('slash'));
+      || (mode === 'endless' && endlessCycleRow(currentCycle).enhancedSlash && sequence.includes('slash'));
     s.enhancedSlashSecondWaveStarted = false;
     s.attackDuration = isPractice ? ATTACK_DURATION : attackDurationFor(mode, currentCycle);
     s.boss.attackTimer = s.attackDuration;
@@ -464,9 +449,21 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     const first = isPractice
       ? [practicePattern ?? 'throw']
       : mode === 'endless'
-        ? pickEndlessSequence(1, 1)
+        ? endlessSequence(1, 1)
         : pickGearSequence(1, gearDifficulty);
     startBossTurnRef.current(first, 1, 1);
+    if (mode === 'endless') {
+      // 무한모드 시작에도 같은 배너로 "사이클" 개념을 먼저 보여 준다.
+      const accent = cycleAccent(1);
+      stateRef.current.cycleBanner = {
+        text: 'CYCLE 1',
+        sub: `1사이클 · ${cycleHeadline(1)}`,
+        life: 60,
+        maxLife: 60,
+        accent: accent.main,
+        soft: accent.soft,
+      };
+    }
   }, [gearDifficulty, isPractice, mode, practicePattern]);
   const startBattleRef = useRef(startBattle);
   startBattleRef.current = startBattle;
@@ -498,26 +495,46 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     const s = stateRef.current;
     const nextStage = s.stageNo >= 4 ? 1 : s.stageNo + 1;
     const nextCycle = s.stageNo >= 4 ? s.cycle + 1 : s.cycle;
+    const row = endlessCycleRow(nextCycle);
     s.overlay = 'transition';
     s.turn = 'boss';
     s.boss.attackTimer = undefined;
     s.gk = createGearKnightState();
+    // B-05: 전환 연출이 시작되는 순간 헤더 단계·사이클을 먼저 맞춘다.
+    // (연출이 끝날 때까지 이전 단계로 남는 문제를 없앤다)
+    s.stageNo = nextStage;
+    s.cycle = nextCycle;
+    announcedStageRef.current = nextStage;
     setOverlay('transition');
     setTurn('boss');
+    setStageNo(nextStage);
+    setCycle(nextCycle);
     if (nextStage === 1) {
+      // 사이클 전환: 단계 전환과 구분되는 전용 배너·색조·효과음.
       s.bossHits = 0;
       s.boss.hp = BOSS_MAX_HP;
-      s.cycle = nextCycle;
       setBossHits(0);
-      setCycle(nextCycle);
-      setMessage(`사이클 ${nextCycle} — 기어가 다시 맞물린다! 공격이 거세진다.`);
+      const accent = cycleAccent(nextCycle);
+      s.cycleBanner = {
+        text: `CYCLE ${nextCycle}`,
+        sub: `${nextCycle}사이클 · ${cycleHeadline(nextCycle)}`,
+        life: 78,
+        maxLife: 78,
+        accent: accent.main,
+        soft: accent.soft,
+      };
+      gearCycleBurst(s.fx, s.boss.x, s.boss.y, nextCycle);
+      sfx.gearCycle();
+      setMessage(`사이클 ${nextCycle} — 기어가 다시 맞물린다! ${cycleHeadline(nextCycle)} 구간이다.`);
     } else {
+      gearPhaseBurst(s.fx, s.boss.x, s.boss.y);
+      sfx.gearPhase();
       setMessage(`${nextStage}단계 — 기어 나이트의 공격이 이어진다!`);
     }
     window.setTimeout(() => {
       if (stateRef.current.overlay !== 'transition') return;
-      startBossTurnRef.current(pickEndlessSequence(nextStage, nextCycle), nextStage, nextCycle);
-    }, TRANSITION_MS);
+      startBossTurnRef.current(endlessSequence(nextStage, nextCycle), nextStage, nextCycle);
+    }, row.transitionMs);
   }, []);
   const advanceEndlessRef = useRef(advanceEndless);
   advanceEndlessRef.current = advanceEndless;
@@ -560,12 +577,15 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     } else {
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
       // 단계 전환 대기 중에는 보스 공격 루프와 기존 패턴 갱신을 완전히 멈춘다.
+      // B-05: 대기 시작과 동시에 헤더 단계를 새 단계로 바꿔 메시지와 어긋나지 않게 한다.
       s.overlay = 'transition';
       s.turn = 'boss';
+      s.stageNo = nextStage;
       s.boss.attackTimer = undefined;
       s.gk = createGearKnightState();
       setOverlay('transition');
       setTurn('boss');
+      setStageNo(nextStage);
       setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
       window.setTimeout(() => {
         if (stateRef.current.overlay !== 'transition') return;
@@ -674,6 +694,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const resetGame = () => {
     sound.init();
     savedRef.current = false;
+    announcedStageRef.current = 1;
     setPlayerHp(PLAYER_MAX_HP);
     setBossHits(0);
     setStageNo(1);
@@ -710,6 +731,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     stateRef.current.rampageStarted = false;
     stateRef.current.rampagePhase = -1;
     stateRef.current.rampageTick = 0;
+    stateRef.current.cycleBanner = null;
     stateRef.current.hurtFlash = 0;
     stateRef.current.counterTimer = 0;
     stateRef.current.counterFlash = 0;
@@ -914,6 +936,11 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       // ---- draw ----
       drawArena(ctx, s.tick);
 
+      // 무한모드 분위기: 사이클 색 테두리·모서리·눈금. 그리기 전용이며 판정은 그대로다.
+      if (mode === 'endless' && s.overlay !== 'intro' && fxEnabled()) {
+        drawCycleAura(ctx, s.cycle, s.tick, cycleAccent(s.cycle), s.cycleBanner ? 1 : 0.7);
+      }
+
       const rageLevel = s.rampageActive ? Math.min(1, s.rampageTick / 60) : 0;
 
       // 폭주 중에는 화면 테두리가 붉게 맥동해 위험 상태를 알린다.
@@ -978,6 +1005,13 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       drawFx(ctx, fx);
       ctx.restore();
 
+      // 사이클 전환 배너는 화면 흔들림과 무관하게 고정 위치에 그린다.
+      if (s.cycleBanner) {
+        drawCycleBanner(ctx, s.cycleBanner);
+        s.cycleBanner.life -= 1;
+        if (s.cycleBanner.life <= 0) s.cycleBanner = null;
+      }
+
       if (mode === 'endless' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
         setSurvivalMs(clockRef.current.elapsedMs());
       }
@@ -990,6 +1024,13 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   }, [gameKey, gearDifficulty, isPractice, mode, practicePattern]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
+  // G1-06: 현재 도달 지점과 최고 기록 대비 상태를 같은 숫자 규칙으로 보여 준다.
+  const reachRank = cycle * 10 + stageNo;
+  const bestReachRank = bestRecord ? bestRecord.cycle * 10 + bestRecord.stage : 0;
+  const reachDelta = bestRecord ? reachRank - bestReachRank : 0;
+  const bestProgress = bestRecord && bestRecord.survivalMs > 0
+    ? Math.max(0, Math.min(100, (survivalMs / bestRecord.survivalMs) * 100))
+    : 0;
   const headerLabel = isPractice
     ? '연습모드'
     : mode === 'endless'
@@ -1069,11 +1110,44 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         </div>
       )}
 
+      {mode === 'endless' && (
+        <div className="w-full max-w-[520px] rounded-lg border border-cyan-400/25 bg-slate-900/80 px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-black tracking-wide text-cyan-200">
+              CYCLE {cycle}
+              <span className="flex gap-0.5" aria-hidden>
+                {[1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={`inline-block h-1.5 w-3 rounded-sm ${n <= stageNo ? 'bg-cyan-300' : 'bg-slate-700'}`}
+                  />
+                ))}
+              </span>
+              <span className="font-semibold text-cyan-100/70">{stageNo}단계</span>
+            </span>
+            <span className="shrink-0 text-xs text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">
+              생존 {formatDuration(survivalMs)} <span className="text-cyan-100/30">/</span> 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}
+            </span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-cyan-300 to-amber-200"
+              style={{ width: `${bestProgress}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-amber-100/60">도달 {formatReach('gearknight', cycle, stageNo)}</span>
+            <span className={bestRecord ? (reachDelta > 0 ? 'font-bold text-amber-300' : 'text-amber-100/60') : 'text-amber-100/40'}>
+              {bestRecord
+                ? `최고 ${formatReach('gearknight', bestRecord.cycle, bestRecord.stage)}${reachDelta > 0 ? ' · 돌파!' : ''}`
+                : '첫 기록에 도전 중'}
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
-        {mode === 'endless' && overlay !== 'intro' && (
-          <span className="text-xs shrink-0 text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">생존 {formatDuration(survivalMs)} · 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}</span>
-        )}
         {mode === 'impossible' && rampageOn && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-rose-300">폭주 {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
         )}
@@ -1145,6 +1219,12 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
                 <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
                   {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
                 </p>
+                {runOutcome.best && (
+                  <p className="text-xs text-cyan-200/70">
+                    최고 도달 {formatReach('gearknight', runOutcome.best.cycle, runOutcome.best.stage)}
+                    {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
+                  </p>
+                )}
               </div>
             )}
             <div className="flex gap-3 justify-center">

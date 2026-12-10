@@ -33,6 +33,16 @@ export interface GearMods {
   rotorGapDeg?: number;
   /** 투척·회전 이동 속도 배율 */
   speedScale?: number;
+  /** 회전기어가 오른쪽에서 왼쪽으로 훑고 지나간다(역방향). 그리기·판정 모두 같은 값을 쓴다. */
+  rotorReverse?: boolean;
+  /** 회전기어의 회전 방향을 모두 같은 방향으로 돌린다 */
+  rotorSpinReverse?: boolean;
+  /** 투척 기어를 좌우 두 갈래로 나눠 교차시킨다 */
+  twinThrow?: boolean;
+  /** 같은 위치에서 검격이 한 번 더 발사된다 */
+  slashEcho?: boolean;
+  /** 귀환 궤도가 S자로 휜다 */
+  curvedReturn?: boolean;
 }
 
 export interface ThrownGear {
@@ -52,6 +62,8 @@ export interface ThrownGear {
   hitCooldown: number;
   // once returning, the fixed return angle (set when the turn begins)
   returnAngle?: number;
+  // returning gears drift sideways on the way back (무한모드 변형)
+  curveReturn?: boolean;
 }
 
 export interface Rotor {
@@ -136,25 +148,28 @@ export function startGearAttack(
 
   if (kind === 'rotor') {
     const n = rotorCount(difficulty, stage, mods.extraRotors ?? 0);
+    const reverse = mods.rotorReverse === true;
     for (let i = 0; i < n; i++) {
       // Rotors settle at fixed anchor points so the safe corridors are learnable.
-      // Rotors enter from outside the left edge and sweep across the arena.
+      // 기본은 왼쪽에서 오른쪽으로, 역방향 변형은 오른쪽에서 왼쪽으로 훑고 지나간다.
       // Staggered starts prevent sudden overlapping spawns on the player.
       const lanes = [ARENA.h * 0.32, ARENA.h * 0.68, ARENA.h * 0.5];
       const outerR = difficulty === 'easy' ? 112 : difficulty === 'normal' ? 124 : 136;
       // Slower sweep gives the player time to read the moving safe gaps.
       const baseSpeed = difficulty === 'easy' ? 2.0 : difficulty === 'normal' ? 2.3 : difficulty === 'impossible' ? 2.21 : 2.6;
       const speed = baseSpeed * (mods.speedScale ?? 1);
+      const spinBase = difficulty === 'easy' ? 0.0012 : difficulty === 'normal' ? 0.0016 : difficulty === 'impossible' ? 0.0016 : 0.0020;
+      const spinDirection = mods.rotorSpinReverse ? -1 : (i % 2 === 0 ? 1 : -1);
       state.rotors.push({
-        cx: -outerR - 28 - i * 145,
+        cx: reverse ? ARENA.w + outerR + 28 + i * 145 : -outerR - 28 - i * 145,
         cy: lanes[i % lanes.length],
-        vx: speed,
+        vx: reverse ? -speed : speed,
         outerR,
         teeth: difficulty === 'easy' ? 4 : difficulty === 'normal' ? 5 : 6,
         angle: rand(0, TAU),
         // Slower rotation leaves enough time to read the safe gaps, especially when patterns overlap.
         // 불가능에서는 회전·이동을 조금 늦추고 안전 통로를 넓혀 다른 패턴과 겹쳐도 피할 수 있게 한다.
-        spinSpeed: (difficulty === 'easy' ? 0.0012 : difficulty === 'normal' ? 0.0016 : difficulty === 'impossible' ? 0.0016 : 0.0020) * (mods.rotorSpinScale ?? 1) * (i % 2 === 0 ? 1 : -1),
+        spinSpeed: spinBase * (mods.rotorSpinScale ?? 1) * spinDirection,
         gapDeg: mods.rotorGapDeg ?? (difficulty === 'easy' ? 75 : difficulty === 'normal' ? 69 : difficulty === 'impossible' ? 75 : 63),
         armWidth: difficulty === 'easy' ? 22 : difficulty === 'normal' ? 24 : 26,
         danger: true,
@@ -200,6 +215,13 @@ export function startGearAttack(
       slash.windup = 36 + index * 12;
       state.slashes.push(slash);
     });
+    if (mods.slashEcho) {
+      // 검격 2연타: 같은 자리에서 0.9초 뒤 한 번 더 발라온다.
+      // 경고선이 계속 남아 있으므로 "두 번 온다"를 보고 피할 수 있다.
+      for (const slash of slashAttacks) {
+        state.slashes.push({ ...slash, windup: slash.windup + 54, fired: false, residue: 40 });
+      }
+    }
   }
 
   if (kind === 'chain') {
@@ -245,9 +267,9 @@ export function spawnThrowWave(
   const baseCount = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
   const n = Math.max(1, Math.min(6, mods.forceThrows ?? baseCount + (mods.extraThrows ?? 0)));
   const spread = enhanced ? 0.62 : difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
-  for (let i = 0; i < n; i++) {
-    const a = baseAngle + (i - (n - 1) / 2) * (spread / n) + rand(-0.05, 0.05);
-    const speed = 3.8 * (mods.speedScale ?? 1);
+
+  /** 보스에서 각도 a로 기어 하나를 내보낸다. 매 위·터 공정 계산을 한 곳에 모은다. */
+  const pushGear = (a: number, speed: number): void => {
     state.thrown.push({
       x: bossX,
       y: bossY,
@@ -272,7 +294,27 @@ export function spawnThrowWave(
       age: 0,
       returning: false,
       hitCooldown: 0,
+      curveReturn: mods.curvedReturn === true,
     });
+  };
+
+  if (mods.twinThrow) {
+    // 2방향 교차 투척: 플레이어 쪽으로 향하는 두 갈래 부채를 좌우에 떨어뜨려
+    // 가운데가 아니라 옆으로 빠져나가게 만든다. 전체 수는 최대 6개로 묶어 둔다.
+    const perSide = Math.max(2, Math.min(3, Math.ceil(n / 2)));
+    const twinSpeed = 3.4 * (mods.speedScale ?? 1);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < perSide; i++) {
+        const a = baseAngle + side * 0.52 + (i - (perSide - 1) / 2) * 0.17 + rand(-0.03, 0.03);
+        pushGear(a, twinSpeed);
+      }
+    }
+    return;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const a = baseAngle + (i - (n - 1) / 2) * (spread / n) + rand(-0.05, 0.05);
+    pushGear(a, 3.8 * (mods.speedScale ?? 1));
   }
 }
 
@@ -300,15 +342,25 @@ export function stepGearKnight(
   state.thrown = state.thrown.filter((g) => {
     if (g.returning && g.returnAngle !== undefined) {
       const speed = 4.0;
-      const dx = g.originX - g.x;
-      const dy = g.originY - g.y;
+      let dx = g.originX - g.x;
+      let dy = g.originY - g.y;
       const distance = Math.hypot(dx, dy);
       if (distance <= speed + 2) {
         g.x = g.originX;
         g.y = g.originY;
       } else {
-        g.x += (dx / distance) * speed;
-        g.y += (dy / distance) * speed;
+        if (g.curveReturn) {
+          // 곡선 귀환: 돌아가는 동안 진행 방향의 수직으로 목표점을 흔들어 S자 궤도를 만든다.
+          // 남은 거리에 비례하므로 가까워질수록 흔들림이 줄어 보스로 수렴한다.
+          const swing = Math.sin(g.age * 0.11) * Math.min(70, distance * 0.55);
+          const px = -dy / distance;
+          const py = dx / distance;
+          dx += px * swing;
+          dy += py * swing;
+        }
+        const length = Math.max(0.001, Math.hypot(dx, dy));
+        g.x += (dx / length) * speed;
+        g.y += (dy / length) * speed;
       }
     } else {
       g.x += g.vx;
@@ -323,7 +375,10 @@ export function stepGearKnight(
     r.angle += r.spinSpeed;
     r.cx += r.vx;
   }
-  state.rotors = state.rotors.filter((r) => r.cx < ARENA.w + r.outerR + 32);
+  // 역방향 변형은 오른쪽에서 왼쪽으로 지나가므로 반대쪽 경계에서 지운다.
+  state.rotors = state.rotors.filter((r) => (r.vx >= 0
+    ? r.cx < ARENA.w + r.outerR + 32
+    : r.cx > -r.outerR - 32));
 
   // slashes: windup, then fire, then lingering residue
   for (const sl of state.slashes) {
