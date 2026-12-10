@@ -545,7 +545,7 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
               setSurvivalSeconds(0);
-              startBossTurn(difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands');
+              startBossTurnRef.current(practicePattern ?? (difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands'));
             } else if (s.overlay === 'playerTurn') {
               attackBoss();
             }
@@ -584,13 +584,13 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
             <p className="text-3xl font-bold text-amber-200">시계탑의 마지막 관리자</p>
             <h2 className="text-5xl font-black text-amber-400 tracking-widest">크로노</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              {difficulty === 'infinite' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계는 공격 후 반격하고, 4단계는 시간 역행으로 반복됩니다. 생존 시간을 기록하세요.' : '방향키로 하트를 움직여 탄막을 피하세요. 공격 후에는 반격 기회가 주어집니다. 크로노를 4번 때리면 승리!'}
+              {isPractice ? `연습모드 · ${practicePattern === 'hands' ? '시곗바늘' : practicePattern === 'radial' ? '방사형 탄막' : practicePattern === 'hourglass' ? '모래시계' : '검격 레이저'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : difficulty === 'infinite' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계는 공격 후 반격하고, 4단계는 시간 역행으로 반복됩니다. 생존 시간을 기록하세요.' : '방향키로 하트를 움직여 탄막을 피하세요. 공격 후에는 반격 기회가 주어집니다. 크로노를 4번 때리면 승리!'}
             </p>
             <button
               onClick={() => {
                 startedAtRef.current = Date.now();
                 setSurvivalSeconds(0);
-                startBossTurn(difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands');
+                startBossTurnRef.current(practicePattern ?? (difficulty === 'impossible' || difficulty === 'infinite' ? 'mixed' : 'hands'));
               }}
               className="px-8 py-3 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"
             >
