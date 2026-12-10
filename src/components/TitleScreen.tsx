@@ -364,6 +364,16 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <div className="fixed right-3 top-3 z-20 flex items-center gap-2">
         <button
           type="button"
+          onClick={() => setShowPatchNotes(true)}
+          aria-label="패치노트 열기"
+          title="패치노트"
+          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 py-2 text-xs font-bold text-amber-200 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-amber-400 hover:text-amber-100"
+        >
+          <History className="h-4 w-4" />
+          패치노트
+        </button>
+        <button
+          type="button"
           onClick={() => { sound.init(); setShowSettings(true); }}
           aria-label="설정 열기"
           title="설정"
