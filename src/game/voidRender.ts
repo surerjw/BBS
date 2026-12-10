@@ -212,23 +212,23 @@ export function drawVoidField(
 
   const flip = engine.flip;
   if (flip.phase !== 'idle') {
-    const alpha = flip.phase === 'warn' ? 0.35 + 0.25 * Math.sin(tick * 0.4) : 0.75;
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = flip.phase === 'warn' ? 'rgba(250, 204, 21, 0.9)' : 'rgba(56, 189, 248, 0.9)';
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 5; i++) {
-      const offset = -160 + i * 80;
-      const cx = ARENA.w / 2 + (flip.dirX !== 0 ? flip.dirX * offset : 0) + (flip.dirX !== 0 ? 0 : offset);
-      const cy = ARENA.h / 2 + (flip.dirY !== 0 ? flip.dirY * offset : 0) + (flip.dirY !== 0 ? 0 : 0);
-      const tipX = cx + flip.dirX * 26;
-      const tipY = cy + flip.dirY * 26;
+    // 탄환과 혼동되지 않도록 채운 삼각형 대신 테두리만 있는 큰 갈매기(chevron)를 쓴다.
+    const warn = flip.phase === 'warn';
+    ctx.globalAlpha = warn ? 0.35 + 0.2 * Math.sin(tick * 0.4) : 0.55;
+    ctx.strokeStyle = warn ? 'rgba(250, 204, 21, 0.95)' : 'rgba(125, 211, 252, 0.9)';
+    ctx.lineWidth = 3.2;
+    const px = -flip.dirY;
+    const py = flip.dirX;
+    for (let i = -1; i <= 1; i++) {
+      const cx = ARENA.w / 2 + px * i * 138;
+      const cy = ARENA.h / 2 + py * i * 138;
+      const tipX = cx + flip.dirX * 20;
+      const tipY = cy + flip.dirY * 20;
       ctx.beginPath();
-      ctx.moveTo(tipX, tipY);
-      ctx.lineTo(cx - flip.dirY * 11 - flip.dirX * 8, cy + flip.dirX * 11 - flip.dirY * 8);
-      ctx.lineTo(cx + flip.dirY * 11 - flip.dirX * 8, cy - flip.dirX * 11 - flip.dirY * 8);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(tipX - flip.dirX * 36 + px * 26, tipY - flip.dirY * 36 + py * 26);
+      ctx.lineTo(tipX, tipY);
+      ctx.lineTo(tipX - flip.dirX * 36 - px * 26, tipY - flip.dirY * 36 - py * 26);
+      ctx.stroke();
     }
   }
   ctx.restore();
@@ -315,7 +315,7 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
     const rect = voidSafeRect(engine);
     ctx.save();
     // 영역 밖을 어둡게 덮는다(판정은 0.9초 유예 후 피해).
-    ctx.fillStyle = 'rgba(2, 0, 12, 0.55)';
+    ctx.fillStyle = 'rgba(2, 0, 12, 0.62)';
     ctx.fillRect(0, 0, ARENA.w, rect.y);
     ctx.fillRect(0, rect.y + rect.h, ARENA.w, ARENA.h - rect.y - rect.h);
     ctx.fillRect(0, rect.y, rect.x, rect.h);
