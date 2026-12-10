@@ -1,9 +1,9 @@
 -- CLOCK TOWER: clock_tower_records.boss_id CHECK 확장 ('void' 추가)
 --
--- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 3판) 5장의 SQL과 같다.
+-- 상태: 승인 대기. 이 파일은 계획서(docs/DB_MIGRATION_PLAN.md, 개정 4판) 5장의 SQL과 같다.
 -- 사용자(승찬) 최종 승인 전에는 Supabase SQL Editor에서 실행하지 않는다.
 -- 자동 적용 경로는 없다(.github/workflows 는 빌드·배포만 수행).
--- 실행 전 계획서 4-2(데이터 스냅숏 + 권한 회수)를 먼저 수행해야 한다.
+-- 실행 전 계획서 4-2(데이터 스냅숏 + 권한 회수)를 먼저 수행하고, 5-1 리허설(commit→rollback)을 거친다.
 
 -- ============================================================
 -- CLOCK TOWER: clock_tower_records.boss_id CHECK 확장 ('void')
@@ -11,6 +11,10 @@
 -- ============================================================
 begin;
 set local lock_timeout = '5s';
+
+-- ⓪ 트랜잭션 시작 즉시 원본 테이블을 잠근다(사전 검사·DDL·사후 검사 동안 동시 쓰기 차단).
+--    ALTER TABLE이 걸어 주는 잠금에 의존하지 않는다.
+lock table public.clock_tower_records in access exclusive mode;
 
 -- 기준 행 수를 보관한다(사후 검증은 이 값과 비교하며, 134 같은 날짜 고정값을 쓰지 않는다).
 create temp table if not exists _void_migration_ctx (rows_before int) on commit drop;
@@ -110,7 +114,7 @@ begin
   if allowed is distinct from array['chrono', 'gearknight', 'void']::text[] then
     raise exception '실패: 새 제약의 허용 값 집합이 다릅니다(%)', allowed;
   end if;
-  select rows_before into rows_before from _void_migration_ctx;
+  select c.rows_before into rows_before from _void_migration_ctx as c;
   select count(*) into rows_after from public.clock_tower_records;
   if rows_after is distinct from rows_before then
     raise exception '실패: 행 수가 실행 전과 다릅니다(전 %, 후 %)', rows_before, rows_after;

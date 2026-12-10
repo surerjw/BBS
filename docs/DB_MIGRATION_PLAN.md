@@ -1,13 +1,13 @@
 # CLOCK TOWER — DB 마이그레이션 계획서 (Void 보스 `boss_id` 확장)
 
-- 작성일: 2026-12-11 (Asia/Seoul) · 개정 3판 (GPT 1·2차 검토 반영)
+- 작성일: 2026-12-11 (Asia/Seoul) · 개정 4판 (GPT 1~3차 검토 반영)
 - 작성: CLOCK TOWER 개발·QA 담당 피클
 - 대상: Supabase 프로젝트 `mzuqlnajrxugutqdvnoi` (ap-northeast-1, Free 플랜) / 테이블 `public.clock_tower_records`
 - 목적: 3번 보스 **Void**의 전투 기록을 저장할 수 있도록 `boss_id` CHECK 제약을 `'chrono', 'gearknight'` → `'chrono', 'gearknight', 'void'`로 확장
 - 근거: 사용자(승찬) 확정 사항 — "DB 변경은 백업 및 마이그레이션 계획 확인 후 승인" (`docs/DEVELOPMENT_ROADMAP.md` G1-01)
 - **이 문서는 계획서입니다. 아래 승인란에 체크가 되기 전까지 실제 DB는 어떤 것도 변경하지 않습니다.**
 
-## 개정 3판에서 고친 것 (GPT 검토 지적 반영)
+## 개정 4판까지 고친 것 (GPT 검토 지적 반영)
 
 | 지적 | 반영 |
 | --- | --- |
@@ -23,6 +23,10 @@
 | 3판(GPT 2차 검토 지적): 롤백의 삭제 방지가 주석으로만 되어 있음 | 6-1을 `DO` 블록으로 바꿔 건수·지문 불일치 시 `RAISE EXCEPTION`으로 중단. 5·6단계가 실행되지 않는다 |
 | 3판: 복사~삭제 사이 동시 INSERT 가능 | 롤백 트랜잭션 시작 시 `lock table ... in access exclusive mode` + `lock_timeout 5s`로 원본을 잠그고 복사·검증·삭제·제약 교체를 한 잠금 안에서 수행 |
 | 3판: 사후 검증이 134 고정값에 의존 | 실행 전 `rows_before`를 임시 테이블에 보관하고 `rows_after = rows_before`로 비교(날짜·행 수에 의존하지 않음) |
+| 4판(GPT 3차 검토): 롤백 검증이 보관 테이블 전체 건수를 세어 이전 잔여 행에 취약 | 원본 Void 행 **각각**을 같은 ID·같은 값으로 보관 테이블과 대조(`not exists` 불일치 건수 0) |
+| 4판: `select rows_before into rows_before from _void_migration_ctx` 변수·컬럼 모호성 | `from _void_migration_ctx as c` 별칭 + `c.rows_before` 명시 |
+| 4판: 마이그레이션 잠금 시점이 ALTER TABLE에 의존 | 트랜잭션 시작 직후 `lock table ... in access exclusive mode`로 직접 잠금 |
+| 4판: `CREATE TABLE IF NOT EXISTS`가 기존 테이블의 RLS·권한을 초기화하지 않음 | 백업·보관 테이블 모두 RLS on·권한 회수를 다시 실행하고, `relrowsecurity`·`has_table_privilege('anon', ...)`로 실제 상태 검증 |
 
 ---
 
@@ -125,7 +129,20 @@ select * from public.clock_tower_records;
 alter table public.clock_tower_records_backup_20261211 enable row level security;
 revoke all on public.clock_tower_records_backup_20261211 from anon, authenticated;
 
--- 3) 건수·지문 확인 (아래 값이 같아야 한다)
+-- 3) 보안 설정이 실제로 적용됐는지 확인(이미 존재하던 테이블이어도 강제)
+alter table public.clock_tower_records_backup_20261211 enable row level security;
+revoke all on public.clock_tower_records_backup_20261211 from anon, authenticated;
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.clock_tower_records_backup_20261211'::regclass) then
+    raise exception '중단: 백업 테이블 RLS가 꺼져 있습니다.';
+  end if;
+  if has_table_privilege('anon', 'public.clock_tower_records_backup_20261211', 'SELECT') then
+    raise exception '중단: anon에 백업 테이블 SELECT 권한이 남아 있습니다.';
+  end if;
+end $$;
+
+-- 4) 건수·지문 확인 (아래 값이 같아야 한다)
 select
   (select count(*) from public.clock_tower_records) as live_rows,
   (select count(*) from public.clock_tower_records_backup_20261211) as backup_rows;
@@ -179,6 +196,10 @@ select * from public.clock_tower_records order by created_at;
 -- ============================================================
 begin;
 set local lock_timeout = '5s';
+
+-- ⓪ 트랜잭션 시작 즉시 원본 테이블을 잠근다(사전 검사·DDL·사후 검사 동안 동시 쓰기 차단).
+--    ALTER TABLE이 걸어 주는 잠금에 의존하지 않는다.
+lock table public.clock_tower_records in access exclusive mode;
 
 -- 기준 행 수를 보관한다(사후 검증은 이 값과 비교하며, 134 같은 날짜 고정값을 쓰지 않는다).
 create temp table if not exists _void_migration_ctx (rows_before int) on commit drop;
@@ -278,7 +299,7 @@ begin
   if allowed is distinct from array['chrono', 'gearknight', 'void']::text[] then
     raise exception '실패: 새 제약의 허용 값 집합이 다릅니다(%)', allowed;
   end if;
-  select rows_before into rows_before from _void_migration_ctx;
+  select c.rows_before into rows_before from _void_migration_ctx as c;
   select count(*) into rows_after from public.clock_tower_records;
   if rows_after is distinct from rows_before then
     raise exception '실패: 행 수가 실행 전과 다릅니다(전 %, 후 %)', rows_before, rows_after;
@@ -291,6 +312,21 @@ commit;
 
 - 테이블·컬럼·데이터·RLS·권한·워크플로 파일은 건드리지 않는다.
 - `NOT VALID`를 쓰지 않는 이유: 기존 134행이 모두 새 조건을 만족(3장)하고 검증 비용이 무시할 수준. 행이 수십만 건으로 늘면 `NOT VALID` + `VALIDATE CONSTRAINT` 2단계로 바꾼다.
+
+## 5-1. 실행 전 리허설 (SQL 구문 검증 대체)
+
+이 환경에는 PostgreSQL 서버가 없어 SQL을 실제로 파싱·실행해 보지 못했다. 운영 DB에 바로 적용하지 않고, **승인 후 아래 순서로 리허설**을 먼저 한다.
+
+1. **백업 먼저(4-2)** — 리허설도 운영 테이블에 잠금과 DDL을 발생시키므로 백업 없이 하지 않는다.
+2. **마이그레이션 리허설** — 5장 SQL을 그대로 복사하고 마지막 `commit;`만 `rollback;`으로 바꿔 실행한다.
+   - 성공(오류 없이 `NOTICE`까지 출력)이면 구문·전제조건·사후 검증이 모두 동작한 것이다.
+   - 실행 후 확인: 제약 정의가 여전히 `chrono, gearknight`만 허용, 행 수·지문이 실행 전과 동일, 제약 `convalidated = true`.
+3. **롤백 리허설(선택, 권장)** — Void 행이 실제로 존재해야 의미가 있으므로, 운영 DB에서는 ① 적용 후 Void 1판을 저장한 다음 ② 6-1을 `commit` 대신 `rollback`으로 실행해 검증 로직만 확인한다.
+4. **실제 적용** — 리허설 성공은 실제 적용 승인이 아니다. 결과를 확인한 뒤 승찬님이 최종 승인하면 5장 SQL을 그대로(마지막 `commit;`) 실행한다.
+
+> 리허설로 확인되는 것: SQL 구문, 전제조건 검사, 제약 교체, 사후 검증. 확인되지 않는 것: 롤백 6-1의 실제 삭제 동작(Void 행이 있는 환경에서 별도 확인 필요).
+
+---
 
 ## 6. 실패 시 롤백 방법
 
@@ -314,6 +350,16 @@ create table if not exists public.clock_tower_records_void_archive_20261211
   (like public.clock_tower_records including defaults);
 alter table public.clock_tower_records_void_archive_20261211 enable row level security;
 revoke all on public.clock_tower_records_void_archive_20261211 from anon, authenticated;
+-- 이미 존재하던 테이블이면 위 명령이 정책·권한을 되돌리지 않으므로 실제 상태를 검사한다.
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.clock_tower_records_void_archive_20261211'::regclass) then
+    raise exception '중단: 보관 테이블 RLS가 꺼져 있습니다.';
+  end if;
+  if has_table_privilege('anon', 'public.clock_tower_records_void_archive_20261211', 'SELECT') then
+    raise exception '중단: anon에 보관 테이블 SELECT 권한이 남아 있습니다.';
+  end if;
+end $$;
 
 -- ③ Void 행 복사
 insert into public.clock_tower_records_void_archive_20261211
@@ -323,33 +369,34 @@ where v.boss_id = 'void'
     select 1 from public.clock_tower_records_void_archive_20261211 a where a.id = v.id
   );
 
--- ④ 복사 검증(건수 + 지문). 불일치하면 예외로 중단 → ⑤는 실행되지 않는다.
+-- ④ 복사 검증(원본 Void 행 ID별 데이터 대조). 불일치하면 예외로 중단 → ⑤는 실행되지 않는다.
 do $$
 declare
   live_void int;
-  arch_void int;
-  live_md5 text;
-  arch_md5 text;
+  unmatched int;
 begin
+  -- 원본 Void 행 각각에 같은 ID·같은 데이터가 보관됐는지 확인한다.
+  -- 보관 테이블에 이전 롤백의 잔여 행이 있어도 이번 검증을 방해하지 않는다.
   select count(*) into live_void from public.clock_tower_records where boss_id = 'void';
-  select count(*) into arch_void from public.clock_tower_records_void_archive_20261211 where boss_id = 'void';
-  if live_void is distinct from arch_void then
-    raise exception '중단: Void 건수 불일치(live %, archive %)', live_void, arch_void;
+
+  select count(*) into unmatched
+  from public.clock_tower_records v
+  where v.boss_id = 'void'
+    and not exists (
+      select 1
+      from public.clock_tower_records_void_archive_20261211 a
+      where a.id = v.id
+        and a.result = v.result
+        and a.maze_seconds = v.maze_seconds
+        and a.hp_left = v.hp_left
+        and a.created_at = v.created_at
+        and a.boss_id = v.boss_id
+    );
+  if unmatched > 0 then
+    raise exception '중단: 보관되지 않은 Void 행 %건(원본 %)', unmatched, live_void;
   end if;
 
-  select md5(string_agg(id::text || '|' || result || '|' || maze_seconds || '|' ||
-                        hp_left || '|' || created_at::text || '|' || boss_id,
-                        ',' order by id)) into live_md5
-  from public.clock_tower_records where boss_id = 'void';
-  select md5(string_agg(id::text || '|' || result || '|' || maze_seconds || '|' ||
-                        hp_left || '|' || created_at::text || '|' || boss_id,
-                        ',' order by id)) into arch_md5
-  from public.clock_tower_records_void_archive_20261211 where boss_id = 'void';
-  if live_md5 is distinct from arch_md5 then
-    raise exception '중단: Void 지문 불일치(live %, archive %)', live_md5, arch_md5;
-  end if;
-
-  raise notice '보관 확인 완료: %건, 지문 %', live_void, live_md5;
+  raise notice '보관 확인 완료: 원본 Void %건 전부 보관됨', live_void;
 end $$;
 
 -- ⑤ 검증을 통과한 경우에만 삭제 + 제약 복구
