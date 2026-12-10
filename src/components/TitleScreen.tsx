@@ -384,7 +384,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
         </button>
       </div>
 
-      <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />\n      <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
+      <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
+      <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
         Beta 3.13.0
