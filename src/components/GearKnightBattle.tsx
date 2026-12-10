@@ -158,6 +158,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const beginPlayerTurn = useCallback(() => {
     const s = stateRef.current;
     s.turn = 'player';
+    s.overlay = 'playerTurn';
     s.gk = createGearKnightState();
     setTurn('player');
     setOverlay('playerTurn');
@@ -169,6 +170,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   const startBossTurn = useCallback((sequence: GearAttackKind[]) => {
     const s = stateRef.current;
     s.turn = 'boss';
+    s.overlay = 'bossTurn';
     s.gk = createGearKnightState();
     s.attackSequence = sequence;
     s.attackIndex = 0;
@@ -209,6 +211,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     setBossHits(s.bossHits);
     if (s.bossHits >= BOSS_HITS_TO_WIN) {
       s.boss.hp = 0;
+      s.overlay = 'victory';
       setOverlay('victory');
       setMessage('기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
       if (!isPractice && !savedRef.current) {
@@ -224,14 +227,17 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
-    if (s.player.invuln > 0) return;
-    s.player.hp -= amount;
+    // 패배가 확정된 뒤의 같은 프레임/후속 충돌에서 추가 피해가 처리되지 않게 한다.
+    if (s.player.hp <= 0 || s.overlay === 'defeat' || s.player.invuln > 0) return;
+    s.player.hp = Math.max(0, s.player.hp - amount);
+    s.playerHp = s.player.hp;
     s.player.invuln = 90;
     setPlayerHp(s.player.hp);
     spawnBurst(s.player.x, s.player.y, '#f43f5e', 16, s.particles);
     s.floats.push({ x: s.player.x, y: s.player.y - 20, text: amount > 1 ? '큰 피해!' : '피해!', life: 40, color: '#f43f5e' });
     if (s.player.hp <= 0) {
-      s.player.hp = 0;
+      s.overlay = 'defeat';
+      s.boss.attackTimer = undefined;
       setOverlay('defeat');
       setMessage('기어의 톱니 사이에 갇혔다... 다시 도전하자.');
       if (!isPractice && !savedRef.current) {
@@ -294,9 +300,23 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
     startedAtRef.current = Date.now();
     stateRef.current.player = { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 };
     stateRef.current.boss.hp = BOSS_MAX_HP;
+    stateRef.current.boss.attackTimer = undefined;
+    stateRef.current.boss.patternTick = 0;
     stateRef.current.bossHits = 0;
     stateRef.current.playerHp = PLAYER_MAX_HP;
+    stateRef.current.overlay = 'intro';
+    stateRef.current.turn = 'boss';
     stateRef.current.gk = createGearKnightState();
+    stateRef.current.particles = [];
+    stateRef.current.floats = [];
+    stateRef.current.keys.clear();
+    stateRef.current.joystick = { x: 0, y: 0 };
+    stateRef.current.throwCooldown = 0;
+    stateRef.current.throwWavesRemaining = 0;
+    stateRef.current.enhancedThrow = false;
+    stateRef.current.enhancedSlash = false;
+    stateRef.current.enhancedSlashSecondWaveStarted = false;
+    stateRef.current.hurtFlash = 0;
     stateRef.current.tick = 0;
     setGameKey((k) => k + 1);
   };
@@ -452,7 +472,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
             const s = stateRef.current;
             if (s.overlay === 'intro') {
               startedAtRef.current = Date.now();
-              startBossTurnRef.current(['throw']);
+              startBossTurnRef.current([practicePattern ?? 'throw']);
             } else if (s.overlay === 'playerTurn') {
               attackBoss();
             }
@@ -493,7 +513,7 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
             <button
               onClick={() => {
                 startedAtRef.current = Date.now();
-                startBossTurnRef.current(['throw']);
+                startBossTurnRef.current([practicePattern ?? 'throw']);
               }}
               className="px-8 py-3 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
             >
