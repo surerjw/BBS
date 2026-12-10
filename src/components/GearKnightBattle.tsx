@@ -443,15 +443,6 @@ export default function GearKnightBattle({ onExit, difficulty = 'normal', practi
   }, []);
   const startRampageRef = useRef(startRampage);
   startRampageRef.current = startRampage;
-  // TEMP QA: 라이브에서 최종 폭주 연출을 확인하기 위한 훅 (검증 후 제거)
-  useEffect(() => {
-    (window as unknown as Record<string, unknown>).__qaRampage = () => {
-      const s = stateRef.current;
-      s.stageNo = 4;
-      setStageNo(4);
-      startRampageRef.current();
-    };
-  }, []);
 
   const advanceEndless = useCallback(() => {
     const s = stateRef.current;
