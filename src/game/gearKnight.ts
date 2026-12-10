@@ -140,7 +140,7 @@ export function startGearAttack(
         const candidate = vertical
           ? Math.min(maxPos, Math.max(minPos, target + rand(-150, 150)))
           : rand(minPos, maxPos);
-        if (usedPositions.every((previous) => Math.abs(previous - candidate) >= 65)) {
+        if (usedPositions.every((previous) => Math.abs(previous - candidate) >= (enhanced ? 85 : 65))) {
           pos = candidate;
           break;
         }
