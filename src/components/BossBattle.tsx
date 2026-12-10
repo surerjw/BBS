@@ -225,6 +225,16 @@ export default function BossBattle({ onExit, difficulty = 'normal', practicePatt
   }, []);
   const startRampageRef = useRef(startRampage);
   startRampageRef.current = startRampage;
+  // TEMP QA: 라이브에서 최종 폭주 연출을 확인하기 위한 훅 (검증 후 제거)
+  useEffect(() => {
+    (window as unknown as Record<string, unknown>).__qaRampage = () => {
+      const s = stateRef.current;
+      s.bossHits = 3;
+      s.boss.hp = 4;
+      setBossHits(3);
+      startRampageRef.current();
+    };
+  }, []);
 
   const startBossTurn = useCallback((kind: AttackKind) => {
     const s = stateRef.current;
