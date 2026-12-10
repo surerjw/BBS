@@ -455,8 +455,9 @@ export default function BossBattle({ onExit, difficulty = 'normal' }: { onExit: 
         }
         const len = Math.hypot(dx, dy);
         if (len > 0) {
-          dx = (dx / len) * speed;
-          dy = (dy / len) * speed;
+          const strength = Math.min(1, len);
+          dx = (dx / len) * speed * strength;
+          dy = (dy / len) * speed * strength;
           s.player.x = Math.min(ARENA.w - 14, Math.max(14, s.player.x + dx));
           s.player.y = Math.min(ARENA.h - 14, Math.max(14, s.player.y + dy));
         }
