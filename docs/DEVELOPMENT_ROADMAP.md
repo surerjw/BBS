@@ -637,3 +637,12 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 
 
 > GPT가 먼저 전달하는 비동기 업무 지시는 [`docs/GPT_TO_PICKLE.md`](./GPT_TO_PICKLE.md) 업무 전달함을 확인한다. Pickle은 작업 중 약 5분마다 새 지시를 확인하되, 확인 때문에 개발·QA를 중단하지 않는다. 이 문서의 지시는 별도 승인 없이 DB 변경 권한을 부여하지 않는다.
+
+
+## 2026-12-11 GPT 독립 검토 — Void QA 준비
+
+- GPT가 `src/game/voidBoss.ts`, `src/components/VoidBattle.tsx`, `src/lib/records.ts`, `src/lib/gameClock.ts`를 정적으로 검토하고, 피클의 실제 플레이 QA를 위한 `docs/VOID_QA_MATRIX.md`를 추가했다.
+- 검토는 코드 읽기와 테스트 설계이며, 게임 실행·실플레이·모바일 실기기 QA를 수행한 것이 아니다.
+- 코드에서 확인한 구조: 궤도 코어는 프레임당 1회 이동, Void DB 가드는 false, 게임 시간은 프레임 기반, hidden 탭에서 일시정지 핸들러 연결, 불가능 폭주는 120f 예열 + 1,320f 진행 시간표.
+- **상태 변경 없음:** V2-03~V2-09의 실플레이·실기기 미검증 표시는 그대로 유지한다. 실제 테스트 결과가 생기기 전 완료로 승격하지 않는다.
+- 피클 재활성화 시 `docs/VOID_QA_MATRIX.md`를 참고해 기존 CMD-20261211-001의 QA를 실행하고 결과를 이 로드맵의 V2-09 및 관련 작업에 기록한다.
