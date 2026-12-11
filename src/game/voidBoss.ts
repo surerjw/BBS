@@ -21,10 +21,19 @@ export type VoidEvent =
   | 'collapseBlast'
   | 'flipWarn'
   | 'flipStart'
+  | 'orbitWarn'
   | 'orbitWave'
   | 'compressStart'
   | 'compressEnd'
   | 'pullLoop';
+
+/** 정리된 궤도 파동의 시각 잔상(피해 판정 없음). */
+export interface VoidDissolve {
+  x: number;
+  y: number;
+  r: number;
+  life: number;
+}
 
 export interface VoidOrbitCore {
   x: number;
@@ -55,6 +64,8 @@ export interface VoidBullet {
     /** 남은 회전 라디안 */
     left: number;
     release: number;
+    /** 파동 소속 번호(동시 파동 상한에서 가장 오래된 파동을 정리하는 데 쓴다). */
+    wave?: number;
   };
   seed: number;
 }
@@ -112,7 +123,24 @@ export interface VoidEngine {
   patterns: VoidPattern[];
   collapse: VoidCollapse;
   flip: VoidFlip;
-  orbit: { core: VoidOrbitCore | null; waveTimer: number };
+  orbit: {
+    core: VoidOrbitCore | null;
+    waveTimer: number;
+    /** 파동 생성 예고 남은 프레임(0이면 예고 없음). */
+    warnTimer: number;
+    /** 예고 중인 파동이 만들 탄환 수. */
+    pending: number;
+    /** 예고 중인 파동의 회전 속도 크기(부호는 홀짝으로 갈린다). */
+    pendingSpin: number;
+    /** 예고를 건 프레임의 tick(같은 프레임에 카운터를 깎지 않아 예고가 항상 30f 보인다). */
+    warnSetTick: number;
+    /** 다음 파동 번호. */
+    nextWave: number;
+    /** 지금 살아 있는 파동 번호(생성 순서). */
+    activeWaves: number[];
+    /** 정리된 파동의 잔상. */
+    dissolve: VoidDissolve[];
+  };
   compress: VoidCompress;
   mods: VoidMods;
   /** 패턴별 다음 발동까지 남은 프레임 */
@@ -221,6 +249,25 @@ export function voidEndlessCompressDepth(cycle: number): number {
 /** 궤도 코어가 벽에서 반사되는 경계 여백(px). 코어 반경 76px 링이 화면 밖으로 나가지 않는 값. */
 export const VOID_ORBIT_MARGIN = 60;
 
+/**
+ * 궤도 파동 생성 **예고**(프레임). 공간 압축 F-4·Mirror W-2와 같은 **30f(0.5초)** 기준이다
+ * (CMD-20261211-026, GPT 승인). 예전에는 파동이 예고 없이 한 프레임에 생성되어
+ * 링 위에 서 있던 플레이어가 반응 프레임 0으로 맞았다(3파동째 링 점유율 100%).
+ * 예고 도형은 **실제 생성 위치와 동일**해야 하므로, 렌더는 `predictOrbitWave()`로
+ * 예고가 끝나는 프레임의 코어 위치·탄환 좌표를 그대로 미리 그린다.
+ */
+export const VOID_ORBIT_WARN_FRAMES = 30;
+
+/**
+ * 동시에 살아 있는 궤도 파동 상한. 4번째 파동이 생기면 **가장 오래된 파동의 궤도탄**을 정리한다
+ * (CMD-20261211-026, GPT 조건부 승인 — "모두 지우는 방식은 채택하지 않는다").
+ * 이전에는 파동이 무한히 누적되어 3파동 66발·폭주 2구간 5파동 140발로 링이 100% 막혔다.
+ */
+export const VOID_ORBIT_MAX_WAVES = 3;
+
+/** 정리된 파동의 잔상 유지 프레임(피해 판정 없음 — 사라지는 순간의 시각적 혼란만 줄인다). */
+export const VOID_ORBIT_DISSOLVE_FRAMES = 12;
+
 export function createVoidEngine(): VoidEngine {
   return {
     tick: 0,
@@ -238,7 +285,7 @@ export function createVoidEngine(): VoidEngine {
       startRadius: 170,
     },
     flip: { phase: 'idle', dirX: 0, dirY: 0, timer: 0 },
-    orbit: { core: null, waveTimer: 0 },
+    orbit: { core: null, waveTimer: 0, warnTimer: 0, pending: 0, pendingSpin: 0, warnSetTick: -1, nextWave: 0, activeWaves: [], dissolve: [] },
     compress: { phase: 'idle', t: 0, depth: 0, halfW: ARENA.w / 2, halfH: ARENA.h / 2, baseHalfW: ARENA.w / 2, baseHalfH: ARENA.h / 2, outTimer: 0 },
     mods: {},
     timers: { collapse: 0, flip: 0, orbit: 0, compress: 0 },
@@ -406,9 +453,29 @@ function blastWave(engine: VoidEngine, count: number, speed: number, damage: 1 |
 function startOrbitWave(engine: VoidEngine, difficulty: Difficulty, mods: VoidMods, count: number): void {
   const base = voidBase(difficulty);
   const core = engine.orbit.core;
-  if (!core) return;
+  if (!core || count <= 0) return;
   const waves = 1 + Math.floor((base.bulletBonus + (mods.bulletBonus ?? 0)) / 6);
   const total = Math.min(28, count);
+  // 살아 있는 파동 번호를 정리한다(궤도탄이 하나도 남지 않은 파동은 빠진다).
+  const liveWaves = new Set<number>();
+  for (const b of engine.bullets) if (b.orbit && b.orbit.wave !== undefined) liveWaves.add(b.orbit.wave);
+  engine.orbit.activeWaves = engine.orbit.activeWaves.filter((id) => liveWaves.has(id));
+  // 상한을 넘으면 **가장 오래된 파동**의 궤도탄만 정리한다(방출된 탄환은 그대로 둔다).
+  while (engine.orbit.activeWaves.length >= VOID_ORBIT_MAX_WAVES) {
+    const oldest = engine.orbit.activeWaves.shift();
+    if (oldest === undefined) break;
+    const keep: typeof engine.bullets = [];
+    for (const b of engine.bullets) {
+      if (b.orbit && b.orbit.wave === oldest) {
+        engine.orbit.dissolve.push({ x: b.x, y: b.y, r: b.r, life: VOID_ORBIT_DISSOLVE_FRAMES });
+        continue;
+      }
+      keep.push(b);
+    }
+    engine.bullets = keep;
+  }
+  const waveId = engine.orbit.nextWave++;
+  engine.orbit.activeWaves.push(waveId);
   for (let i = 0; i < total; i++) {
     const angle = (i / total) * Math.PI * 2 + engine.tick * 0.01;
     const radius = core.radius + (i % 2 === 0 ? 0 : 22);
@@ -429,6 +496,7 @@ function startOrbitWave(engine: VoidEngine, difficulty: Difficulty, mods: VoidMo
         spin: (0.028 + 0.004 * waves) * (i % 2 === 0 ? 1 : -1) * (difficulty === 'easy' ? 0.8 : 1),
         left: Math.PI * 2 * waves,
         release: 1.6 * speedMul(difficulty, mods),
+        wave: waveId,
       },
     });
   }
@@ -500,9 +568,16 @@ export function startVoidPattern(
           radius: 76,
         };
       }
-      startOrbitWave(engine, difficulty, mods, 12 + bullets);
+      // 파동은 30f 예고 뒤에 생성된다(예고 없이 생성되던 결함 수정, CMD-20261211-026).
+      // 재발동 타이머는 예고를 포함한 간격이라 파동 간 실제 간격은 이전과 같다.
+      engine.orbit.pending = 12 + bullets;
+      engine.orbit.pendingSpin = (0.028 + 0.004 * (1 + Math.floor(bullets / 6))) * (difficulty === 'easy' ? 0.8 : 1);
+      engine.orbit.warnTimer = VOID_ORBIT_WARN_FRAMES;
+      // 이번 프레임에 stepVoid가 tick을 +1 하므로, 그 tick에서는 카운터를 깎지 않는다.
+      // 그래야 패턴 재발동 프레임에도 예고가 정확히 30프레임 보인 뒤 생성된다.
+      engine.orbit.warnSetTick = engine.tick + 1;
       engine.orbit.waveTimer = Math.round(150 * cadence);
-      events.push('orbitWave');
+      events.push('orbitWarn');
       engine.timers.orbit = Math.round(190 * cadence);
       break;
     }
@@ -651,11 +726,23 @@ export function stepVoid(
     if (o.core.life <= 0) {
       o.core = null;
       o.waveTimer = 0;
+      o.warnTimer = 0;
+      o.activeWaves = [];
     } else {
       stepOrbitCore(o.core);
       if (o.waveTimer > 0) o.waveTimer -= 1;
+      // 예고가 끝나는 프레임에 파동을 생성한다(예고 30f ↓ 생성).
+      if (o.warnTimer > 0 && engine.tick !== o.warnSetTick) {
+        o.warnTimer -= 1;
+        if (o.warnTimer <= 0) {
+          startOrbitWave(engine, difficulty, mods, o.pending);
+          events.push('orbitWave');
+        }
+      }
     }
   }
+  for (const d of o.dissolve) d.life -= 1;
+  if (o.dissolve.length > 0) o.dissolve = o.dissolve.filter((d) => d.life > 0);
 
   // ---- 공간 압축 ----
   const z = engine.compress;
@@ -773,6 +860,39 @@ export function voidSafeRect(engine: VoidEngine): { x: number; y: number; w: num
     w: z.halfW * 2,
     h: z.halfH * 2,
   };
+}
+
+/** 코어를 `frames`프레임 뒤까지 전개한 위치(코어 이동은 결정적이다 — 난수를 쓰지 않는다). */
+export function predictOrbitCore(core: VoidOrbitCore, frames: number): { x: number; y: number } {
+  const copy: VoidOrbitCore = { ...core };
+  for (let i = 0; i < frames; i++) stepOrbitCore(copy);
+  return { x: copy.x, y: copy.y };
+}
+
+/**
+ * 예고 중인 궤도 파동이 **실제로 생성될 위치**를 그대로 계산한다(렌더 전용).
+ * 예고 도형을 이 좌표로 그리면 예고가 끝나는 프레임의 탄환 위치와 정확히 일치한다.
+ * 코어 수명이 예고보다 짧거나 예고 중이 아니면 null(그리지 않는다).
+ */
+export function predictOrbitWave(
+  engine: VoidEngine,
+): { core: { x: number; y: number }; bullets: Array<{ x: number; y: number; r: number }> } | null {
+  const o = engine.orbit;
+  if (!o.core || o.warnTimer <= 0) return null;
+  if (o.core.life <= o.warnTimer) return null;
+  const core = predictOrbitCore(o.core, o.warnTimer);
+  const total = Math.min(28, o.pending);
+  if (total <= 0) return null;
+  const spawnTick = engine.tick + o.warnTimer;
+  const bullets: Array<{ x: number; y: number; r: number }> = [];
+  for (let i = 0; i < total; i++) {
+    // 생성 프레임에 stepBullets가 회전을 한 번 더한 뒤 화면에 그려지므로, 그 좌표를 예고로 보여 준다.
+    const spin = o.pendingSpin * (i % 2 === 0 ? 1 : -1);
+    const angle = (i / total) * Math.PI * 2 + spawnTick * 0.01 + spin;
+    const radius = o.core.radius + (i % 2 === 0 ? 0 : 22);
+    bullets.push({ x: core.x + Math.cos(angle) * radius, y: core.y + Math.sin(angle) * radius, r: 4.5 });
+  }
+  return { core, bullets };
 }
 
 // ------------------------------------------------------------------ 최종 폭주(V2-05)

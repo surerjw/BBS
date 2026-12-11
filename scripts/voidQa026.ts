@@ -355,6 +355,7 @@ interface OrbitWaveStat {
   label: string;
   waveIndex: number;
   tick: number;
+  warnTick: number;
   bullets: number;
   ring76: number;
   ring98: number;
@@ -372,6 +373,7 @@ function orbitWaves(label: string, difficulty: Difficulty, stage: number, mods: 
   const player = { x: ARENA.w / 2, y: ARENA.h - 60 };
   startVoidPattern(engine, 'orbit', difficulty, stage, player, mods);
   const stats: OrbitWaveStat[] = [];
+  let warnTick = 0;
   const record = (tick: number): void => {
     const core = engine.orbit.core;
     if (!core) return;
@@ -400,6 +402,7 @@ function orbitWaves(label: string, difficulty: Difficulty, stage: number, mods: 
       label,
       waveIndex: stats.length + 1,
       tick,
+      warnTick,
       bullets: fresh.length,
       ring76,
       ring98,
@@ -416,6 +419,7 @@ function orbitWaves(label: string, difficulty: Difficulty, stage: number, mods: 
     if (voidPatternDue(engine, 'orbit')) events.push(...startVoidPattern(engine, 'orbit', difficulty, stage, player, mods));
     const result = stepVoid(engine, difficulty, player, mods);
     events.push(...result.events);
+    if (events.includes('orbitWarn')) warnTick = f;
     if (events.includes('orbitWave')) record(f);
   }
   return stats;
@@ -426,10 +430,11 @@ function issue3(): void {
   say();
   say('궤도 패턴을 단독 실행하고, 파동이 생성되는 프레임마다 링 위 360개 표본 위치 중');
   say('생성 직후 피격 범위(탄환 반지름 4.5 + 플레이어 7 = 11.5px)에 드는 비율을 쟀다.');
-  say('파동에는 별도 예고가 없으므로(코어 링 그림만 상시 표시) 이 비율은 **그 순간 링 위에 서 있던 플레이어가 반응 프레임 0으로 맞는 확률**이다.');
+  say('파동은 **예고(VOID_ORBIT_WARN_FRAMES) 뒤에 생성**되며, 동시 파동은 `VOID_ORBIT_MAX_WAVES`로 제한된다.');
+  say('표의 `예고→생성`은 두 사건의 프레임 차이다(30이면 예고 규칙 준수).');
   say();
-  say('| 조건 | 파동 | tick | 생성 탄환 | r76 | r98 | 링76 점유 | 링87 점유 | 링98 점유 | 코어 위치 |');
-  say('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |');
+  say('| 조건 | 파동 | 예고→생성 | 생성 tick | 생성 탄환 | r76 | r98 | 링76 점유 | 링87 점유 | 링98 점유 | 코어 위치 |');
+  say('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |');
   const rows: OrbitWaveStat[] = [];
   const cases: Array<{ label: string; difficulty: Difficulty; stage: number; mods: VoidMods }> = [
     { label: '불가능 2단계', difficulty: 'impossible', stage: 2, mods: {} },
@@ -443,7 +448,7 @@ function issue3(): void {
     rows.push(...waves);
     for (const w of waves) {
       say(
-        `| ${w.label} | ${w.waveIndex} | ${w.tick} | ${w.bullets} | ${w.ring76} | ${w.ring98} | ${pct(Math.round(w.coverage76 * 360), 360)} | ${pct(Math.round(w.coverage87 * 360), 360)} | ${pct(Math.round(w.coverage98 * 360), 360)} | (${w.coreX}, ${w.coreY}) |`,
+        `| ${w.label} | ${w.waveIndex} | ${w.tick - w.warnTick} | ${w.tick} | ${w.bullets} | ${w.ring76} | ${w.ring98} | ${pct(Math.round(w.coverage76 * 360), 360)} | ${pct(Math.round(w.coverage87 * 360), 360)} | ${pct(Math.round(w.coverage98 * 360), 360)} | (${w.coreX}, ${w.coreY}) |`,
       );
     }
   }

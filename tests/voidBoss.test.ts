@@ -36,6 +36,10 @@ import {
   VOID_COMPRESS_SHRINK_FRAMES,
   VOID_COMPRESS_WARN_FRAMES,
   VOID_COMPRESS_EXPAND_FRAMES,
+  VOID_ORBIT_WARN_FRAMES,
+  VOID_ORBIT_MAX_WAVES,
+  VOID_ORBIT_DISSOLVE_FRAMES,
+  predictOrbitWave,
   VOID_RAMPAGE_PHASES,
   VOID_RAMPAGE_STARTS,
   VOID_RAMPAGE_DURATION,
@@ -901,6 +905,136 @@ function traceRampageCollapse(): CollapseTiming[] {
   }
   // 불가능 4단계 cadence 확인: 0.84 × 0.92 = 0.7728 → round(177.7) = 178f(하한 영향 없음).
   equal('불가능 4단계 cadence 원값', Math.round(230 * 0.84 * 0.92), 178);
+}
+
+// ── CMD-20261211-026: 궤도 파동 30f 예고 + 동시 파동 상한 3 ───────────────────
+{
+  equal('궤도 예고 30f(0.5초)', VOID_ORBIT_WARN_FRAMES, 30);
+  equal('동시 궤도 파동 상한 3', VOID_ORBIT_MAX_WAVES, 3);
+  equal('정리 잔상 12f', VOID_ORBIT_DISSOLVE_FRAMES, 12);
+}
+{
+  // 패턴 시작 시 즉시 생성되지 않고, 정확히 30f 뒤에 생성되어야 한다.
+  const engine = createVoidEngine();
+  const player = { x: 240, y: 380 };
+  const events = startVoidPattern(engine, 'orbit', 'impossible', 2, player, {});
+  check('궤도 시작 시 orbitWarn 이벤트', events.includes('orbitWarn'), events);
+  check('궤도 시작 시 orbitWave 이벤트 없음', !events.includes('orbitWave'), events);
+  check('궤도 시작 프레임에 궤도탄 0발(예고만)', engine.bullets.length === 0, engine.bullets.length);
+  equal('예고 타이머 30f', engine.orbit.warnTimer, 30);
+  const spawnTicks: number[] = [];
+  let prevOrbit = 0;
+  for (let f = 1; f <= 240; f++) {
+    const r = stepVoid(engine, 'impossible', player, {});
+    if (r.events.includes('orbitWave')) spawnTicks.push(f);
+    const orbiting = engine.bullets.filter((b) => b.orbit).length;
+    if (f === 29) check('예고 29f까지 궤도탄 0발', orbiting === 0, orbiting);
+    prevOrbit = orbiting;
+  }
+  check('첫 파동 생성 프레임 31f(패턴 시작 프레임은 그리지 않으므로 예고 30프레임 노출)', spawnTicks[0] === 31, spawnTicks);
+  check('파동 생성 시 탄환이 생겼다', prevOrbit > 0, prevOrbit);
+}
+{
+  // 예고 도형 좌표 = 실제 생성 좌표 (렌더가 predictOrbitWave로 그리는 값을 고정).
+  const engine = createVoidEngine();
+  const player = { x: 240, y: 380 };
+  startVoidPattern(engine, 'orbit', 'impossible', 2, player, {});
+  let predicted: ReturnType<typeof predictOrbitWave> = null;
+  let spawned: Array<{ x: number; y: number }> = [];
+  for (let f = 1; f <= 60; f++) {
+    if (engine.orbit.warnTimer === 1) predicted = predictOrbitWave(engine);
+    const before = new Set(engine.bullets);
+    const r = stepVoid(engine, 'impossible', player, {});
+    if (r.events.includes('orbitWave')) {
+      // 생성 직후 좌표를 스냅숏한다(탄환은 이후 프레임에서 회전하므로 객체를 그대로 비교하면 어긋난다).
+      spawned = engine.bullets.filter((b) => !before.has(b)).map((b) => ({ x: b.x, y: b.y }));
+    }
+  }
+  check('예고 프리뷰 계산됨', predicted !== null);
+  check('예고 탄환 수 = 생성 탄환 수', predicted?.bullets.length === spawned.length, {
+    preview: predicted?.bullets.length,
+    spawned: spawned.length,
+  });
+  let maxDiff = 0;
+  for (let i = 0; i < Math.min(predicted?.bullets.length ?? 0, spawned.length); i++) {
+    maxDiff = Math.max(maxDiff, Math.hypot(predicted!.bullets[i].x - spawned[i].x, predicted!.bullets[i].y - spawned[i].y));
+  }
+  check('예고 좌표와 생성 좌표 일치(오차 < 0.001px)', maxDiff < 0.001, maxDiff);
+}
+{
+  // 동시 파동 상한: 4번째 파동이 생기면 가장 오래된 파동의 궤도탄만 정리된다.
+  const engine = createVoidEngine();
+  const player = { x: 240, y: 380 };
+  const mods: VoidMods = { bulletBonus: 4, cadenceScale: 0.92 };
+  startVoidPattern(engine, 'orbit', 'impossible', 4, player, mods);
+  let waves = 0;
+  let maxWaveIds = 0;
+  let dissolveSeen = 0;
+  let lastWarnTick = -1;
+  const warnToSpawn: number[] = [];
+  for (let f = 1; f <= 900; f++) {
+    // 실제 컴포넌트의 maintainPatterns와 같은 순서로 재발동한다.
+    if (voidPatternDue(engine, 'orbit')) {
+      const ev = startVoidPattern(engine, 'orbit', 'impossible', 4, player, mods);
+      if (ev.includes('orbitWarn')) lastWarnTick = f;
+    }
+    const r = stepVoid(engine, 'impossible', player, mods);
+    if (r.events.includes('orbitWave')) {
+      waves += 1;
+      if (lastWarnTick >= 0) warnToSpawn.push(f - lastWarnTick);
+    }
+    maxWaveIds = Math.max(maxWaveIds, engine.orbit.activeWaves.length);
+    if (engine.orbit.dissolve.length > 0) dissolveSeen += 1;
+  }
+  check('파동이 4회 이상 생성됐다(상한 시험 전제)', waves >= 4, waves);
+  check('재발동 예고→생성 간격이 모두 30f', warnToSpawn.length >= 3 && warnToSpawn.every((d) => d === 30), warnToSpawn);
+  check('동시 활성 파동 ≤ 3', maxWaveIds <= 3, maxWaveIds);
+  check('정리 잔상이 발생했다', dissolveSeen > 0, dissolveSeen);
+  const orbitIds = new Set<number>();
+  for (const b of engine.bullets) if (b.orbit && b.orbit.wave !== undefined) orbitIds.add(b.orbit.wave);
+  check('궤도탄 파동 종류 ≤ 3', orbitIds.size <= 3, [...orbitIds]);
+}
+
+// 궤도 예고 렌더: 예고 중에는 예상 생성 위치에 점선 링·유령 탄환·"궤도 예고" 라벨이 그려진다.
+{
+  const player = { x: 240, y: 300 };
+  const engine = createVoidEngine();
+  startVoidPattern(engine, 'orbit', 'normal', 1, player, {});
+  for (let i = 0; i < 5; i += 1) stepVoid(engine, 'normal', player, {});
+  const predicted = predictOrbitWave(engine);
+  const arcs: Array<{ x: number; y: number; r: number }> = [];
+  const texts: string[] = [];
+  const proxy = new Proxy({} as Record<string, unknown>, {
+    get(target, key) {
+      if (key === 'arc') return (x: number, y: number, r: number) => { arcs.push({ x, y, r }); };
+      if (key === 'fillText') return (text: string) => { texts.push(text); };
+      if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => ({ addColorStop() {} });
+      if (key === 'measureText') return () => ({ width: 10 });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) { target[key as string] = value; return true; },
+  });
+  drawVoidStructures(proxy as unknown as CanvasRenderingContext2D, engine, engine.tick);
+  check('예고 중 "궤도 예고" 라벨', texts.includes('궤도 예고'), texts);
+  const atPreview = arcs.filter((a) => predicted && Math.abs(a.x - predicted.core.x) < 0.51 && Math.abs(a.y - predicted.core.y) < 0.51);
+  check('예고 링이 예상 생성 위치에 그려진다(76/98)', atPreview.some((a) => a.r === 76) && atPreview.some((a) => a.r === 98), atPreview);
+  check('유령 탄환이 예고 위치에 그려진다', arcs.filter((a) => a.r < 5 && predicted && Math.abs(Math.hypot(a.x - predicted.core.x, a.y - predicted.core.y) - 76) < 3).length > 0, arcs.filter((a) => a.r < 5).length);
+  // 예고가 끝난 뒤에는 라벨이 남지 않는다(상시 링 그림과 구분).
+  for (let i = 0; i < 30; i += 1) stepVoid(engine, 'normal', player, {});
+  const textsAfter: string[] = [];
+  const proxy2 = new Proxy({} as Record<string, unknown>, {
+    get(target, key) {
+      if (key === 'fillText') return (text: string) => { textsAfter.push(text); };
+      if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => ({ addColorStop() {} });
+      if (key === 'measureText') return () => ({ width: 10 });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) { target[key as string] = value; return true; },
+  });
+  drawVoidStructures(proxy2 as unknown as CanvasRenderingContext2D, engine, engine.tick);
+  equal('생성 뒤에는 예고 라벨 없음', textsAfter.includes('궤도 예고'), false);
 }
 
 // ── 결과 ──────────────────────────────────────────────────────────────────

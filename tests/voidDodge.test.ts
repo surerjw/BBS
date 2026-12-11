@@ -140,8 +140,9 @@ check(
   const p5 = result.phases.find((p) => p.key === '폭주 5구간');
   equal('폭주 1구간 탄환 26발(붕괴 폭발 1회 복구)', p1?.maxBullets, 26);
   equal('폭주 5구간 탄환 32발(마지막 붕괴 복구)', p5?.maxBullets, 32);
-  check('폭주 4구간 탄환 = 궤도 + 붕괴(84 → 100~120)', (p4?.maxBullets ?? 0) > 84 && (p4?.maxBullets ?? 0) <= 120, p4?.maxBullets);
-  equal('폭주 2구간 최대 탄환 112발(궤도 4파동, 불변)', p2?.maxBullets, 112);
+  check('폭주 4구간 탄환 = 궤도 + 붕괴(84 이상)', (p4?.maxBullets ?? 0) > 84 && (p4?.maxBullets ?? 0) <= 120, p4?.maxBullets);
+  // CMD-20261211-026: 동시 궤도 파동 상한 3 — 폭주 2구간은 5파동이 아니라 3파동(28×3)에서 멈춘다.
+  equal('폭주 2구간 최대 탄환 84발(궤도 3파동 상한)', p2?.maxBullets, 84);
   // 복구된 붕괴로도 폭주 단독은 무피격 완주한다(회피 가능성 회귀).
   equal('복구 후에도 폭주 단독 피격 0', result.hits.length, 0);
   equal('복구 후에도 폭주 완주', result.finishReason, 'rampage-clear');

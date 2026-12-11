@@ -8,7 +8,15 @@
 
 import { ARENA } from './types';
 import { fxEnabled } from './effects';
-import { voidSafeRect, COLLAPSE_GAP_HALF_RAD, VOID_COMPRESS_WARN_FRAMES, type VoidEngine } from './voidBoss';
+import {
+  voidSafeRect,
+  predictOrbitWave,
+  COLLAPSE_GAP_HALF_RAD,
+  VOID_COMPRESS_WARN_FRAMES,
+  VOID_ORBIT_WARN_FRAMES,
+  VOID_ORBIT_DISSOLVE_FRAMES,
+  type VoidEngine,
+} from './voidBoss';
 
 const TAU = Math.PI * 2;
 const CORE_RADIUS = 34;
@@ -344,15 +352,17 @@ function drawVoidCompressWarn(ctx: CanvasRenderingContext2D, engine: VoidEngine,
 /** 궤도 코어와 탄환, 공간 압축 안전 영역. */
 export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEngine, tick: number): void {
   const orbit = engine.orbit.core;
+  const warn = engine.orbit.warnTimer;
   if (orbit) {
     ctx.save();
+    const pulse = warn > 0 ? 0.55 + 0.45 * Math.sin(tick * 0.45) : 1;
     const glow = ctx.createRadialGradient(orbit.x, orbit.y, 4, orbit.x, orbit.y, orbit.radius * 1.6);
-    glow.addColorStop(0, 'rgba(14, 165, 233, 0.3)');
+    glow.addColorStop(0, `rgba(14, 165, 233, ${0.3 * pulse})`);
     glow.addColorStop(1, 'rgba(2, 6, 23, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(orbit.x - orbit.radius * 1.6, orbit.y - orbit.radius * 1.6, orbit.radius * 3.2, orbit.radius * 3.2);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = warn > 0 ? `rgba(103, 232, 249, ${0.35 + 0.5 * pulse})` : 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = warn > 0 ? 2.4 : 1.4;
     ctx.beginPath();
     ctx.arc(orbit.x, orbit.y, orbit.radius, 0, TAU);
     ctx.stroke();
@@ -365,6 +375,57 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
     ctx.beginPath();
     ctx.arc(orbit.x, orbit.y, 17, 0, TAU);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // 궤도 파동 예고: 예고가 끝나는 프레임의 **실제 생성 좌표**를 그대로 미리 그린다.
+  if (orbit && warn > 0) {
+    const preview = predictOrbitWave(engine);
+    if (preview) {
+      const remain = warn / VOID_ORBIT_WARN_FRAMES;
+      const blink = 0.45 + 0.55 * Math.abs(Math.sin(tick * 0.32));
+      ctx.save();
+      ctx.setLineDash([5, 7]);
+      ctx.strokeStyle = `rgba(103, 232, 249, ${0.5 * blink})`;
+      ctx.lineWidth = 1.4;
+      for (const radius of [orbit.radius, orbit.radius + 22]) {
+        ctx.beginPath();
+        ctx.arc(preview.core.x, preview.core.y, radius, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (const b of preview.bullets) {
+        ctx.fillStyle = `rgba(165, 243, 252, ${0.35 + 0.45 * blink})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * 0.9, 0, TAU);
+        ctx.fill();
+      }
+      // 남은 예고 시간을 코어 주변 호로 표시한다(숫자를 읽지 않아도 줄어드는 것이 보이게).
+      ctx.strokeStyle = `rgba(250, 204, 21, ${0.8 * blink})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(orbit.x, orbit.y, 24, -Math.PI / 2, -Math.PI / 2 + TAU * remain);
+      ctx.stroke();
+      // 새 공격이 시작된다는 것을 글자로도 알린다(상시 링 그림과 구분되게).
+      ctx.fillStyle = `rgba(250, 204, 21, ${0.85 * blink})`;
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('궤도 예고', orbit.x, orbit.y - 34);
+      ctx.restore();
+    }
+  }
+
+  // 정리된 파동의 잔상(피해 없음 — 갑자기 사라지는 시각적 혼란을 줄인다).
+  if (engine.orbit.dissolve.length > 0) {
+    ctx.save();
+    for (const d of engine.orbit.dissolve) {
+      const p = Math.max(0, d.life) / VOID_ORBIT_DISSOLVE_FRAMES;
+      ctx.strokeStyle = `rgba(103, 232, 249, ${0.55 * p})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r + (1 - p) * 12, 0, TAU);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
