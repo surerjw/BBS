@@ -388,7 +388,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         rampage: '폭주',
       };
       const label = endlessSpec.combo.map((part) => patternName[part]).join(' + ');
-      setMessage(`${s.cycle}사이클 ${s.stageNo}단계 — ${label}이(가) 몰아친다!`);
+      setMessage(`${s.cycle}사이클 ${s.stageNo}단계 — ${label} 공격이 몰아친다!`);
     } else {
       setMessage(msg[kind]);
     }
@@ -1154,7 +1154,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {mode === 'endless' && overlay !== 'intro' && (
-          <span className="text-xs shrink-0 text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">생존 {formatDuration(survivalMs)} · 도달 {progress.cycle}사이클 {progress.stageNo}단계 · 최고 {bestRecord ? `${formatDuration(bestRecord.survivalMs)} (${formatReach('chrono', bestRecord.cycle, bestRecord.stage, bestRecord.reachVersion)})` : '—'}</span>
+          <span className="text-xs shrink-0 text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">생존 {formatDuration(survivalMs)} · 최고 {bestRecord ? `${formatDuration(bestRecord.survivalMs)} (${formatReach('chrono', bestRecord.cycle, bestRecord.stage, bestRecord.reachVersion)})` : '—'}</span>
         )}
         {turn === 'boss' && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-cyan-300">{stateRef.current.timeReverseTimer > 0 ? '시간 역행 중...' : `회피 중... ${Math.ceil(stateRef.current.boss.attackTimer / 60)}s`}</span>
