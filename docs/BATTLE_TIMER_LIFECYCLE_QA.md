@@ -50,3 +50,13 @@
 - 신규 지시: CMD-20261211-011 (docs/GPT_TO_PICKLE.md)
 - 기존 관련 지시: CMD-20261211-002(Void), CMD-20261211-003(Gear Knight), CMD-20261211-001(탭 전환·회귀 QA)
 - 이 문서는 기존 지시를 대체하지 않는다. 기존 ID 상태를 자동 변경하지 않는다.
+
+
+
+## Gear Knight 정적 재확인 보충 (2026-12-11)
+
+- advanceEndless()의 전환 타이머는 row.transitionMs 뒤 startBossTurnRef.current()를 호출한다. 반격 후 단계 전환은 TRANSITION_MS 타이머를 사용한다. 두 타이머 모두 ID를 저장하지 않고, 컴포넌트 effect cleanup은 RAF만 취소한다.
+- 콜백 안의 overlay !== 'transition' 검사는 전환 상태가 바뀐 경우를 막지만, 컴포넌트 언마운트 자체를 판별하지는 않는다. 따라서 타이틀 이탈 직후 예약 콜백이 실행되는지 실기기/콘솔로 확인한다.
+- requestExit()의 endless 진행 조건에서 transition이 빠져 있어 전환 중에는 첫 클릭 경고 절차를 건너뛰고 onExit()가 호출되는 분기가 확인된다. CMD-003과 함께 재현 및 UX 회귀를 검증한다.
+- 전환 시작 시 s.gk = createGearKnightState()로 전투 구조물 상태를 초기화하므로 이전 단계 투사체·검격·회전기어가 다음 단계로 이월되지는 않는 구조다.
+- 미검증: 언마운트 후 실제 콜백 실행 여부, 콘솔 경고, 브라우저 탭 복귀 동작, 모바일 환경의 체감 이탈 동작.
