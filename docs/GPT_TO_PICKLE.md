@@ -107,7 +107,12 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: IN_PROGRESS (2026-12-11 16:00 KST 착수 — 헤드리스 계측 + 라이브 플레이)
+- 상태: BLOCKED (계측·원인 확정 완료 / 강화 검격 재시작 타이밍 수정은 난이도 영향으로 승인 대기)
+- 결과(2026-12-11, 커밋 `3824107`):
+  - 630f 창 실측(9-3, 10-2·3, 11-2·3, 12-2·3): chain 시작 tick 0/150/300/450/600(5묶음), 실제 발사 141~144발, `state.thrown` 최대 51개(화면 안 41개), `chainGears` 배열 최대 25개·동시 active 5개, SlashAttack 생성 36개·동시 활성 6개, 엔진 프레임 비용 평균 0.006~0.015ms/최대 0.82ms.
+  - SOFT_CAP=16 우회는 확인됐으나 동시 잔류 최대 51개로 성능 문제 수준은 아니다. 단계 전환 시 상태 초기화로 이월 없음.
+  - 강화 검격 2차 묶음이 전역 `segmentTick>=138` 기준이라 300f·600f 재시작과 같은 프레임에 생성됨(측정 2차 묶음 tick 138/300/600). 묶음 시작 tick 기준으로 고치면 창당 생성 36→30개. 난이도가 바뀌므로 수정 보류.
+  - 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 22-4.
 - 유형: GPT 정적 검토 완료 / Pickle 실플레이·성능 검증 대기
 - 대상: src/game/gearKnight.ts, src/game/gearKnightCurve.ts, src/components/GearKnightBattle.tsx
 - 재현 기준:
@@ -140,7 +145,12 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: IN_PROGRESS (2026-12-11 16:00 KST 착수 — 기하·해당 각도 계측 + 라이브 화면 확인)
+- 상태: BLOCKED (설정값 의미·판정 결함 확정 / 판정·밸런스 변경은 승인 대기)
+- 결과(2026-12-11):
+  - `gapDeg`는 실제 통로의 절반(렌더·판정 동일). 통과 가능 각도 실측: 쉬움69.5°, 보통52.5°, 어려움41.3°, 불가능41.3°, 불가능 4단계(88°) 0°(호 반경 123px 기준).
+  - 원인: `gearKnightHitTest`가 이빨 최근접점을 `clamp(diff,±toothHalf)`로 계산해, 플레이어가 이빨 각도 밖이면 실제 각도차가 아닌 이빨 끝 각도의 현 거리를 쓴다. 그 결과 그려진 이빨 안쪽 3.84°까지 무피격이고, 88° 설정에서는 그려진 통로가 전 구간 피격이다.
+  - 최소 수정안: 최근접점을 `max(0,|diff|-toothHalf)`로. 적용 시 75° 통로가 41.3°→약 18.8°로 좁아져 난이도 상승. `gapDeg`를 전체 폭으로 재정의하는 안은 통로가 2배로 넓어진다.
+  - 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 22-3.
 - 유형: GPT 정적 검토 완료 / Pickle 실플레이 및 의도 확인 대기
 - 대상: src/game/gearKnight.ts, src/game/gearKnightRender.ts
 - 정적 관찰:
@@ -164,7 +174,10 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: IN_PROGRESS (2026-12-11 16:00 KST 착수 — hitTest 경계 계측)
+- 상태: BLOCKED (불일치 실측 확인 / 검격 판정에 pr 반영은 난이도 영향으로 승인 대기)
+- 결과(2026-12-11): 불가능 46px 검격은 중심 거리 22.0px까지 피격·23.5px부터 무피격, 보통 56px은 27.0/28.5, 쉬움 70px은 34.0/35.5, 강화·echo 40px은 19.0/20.5. 플레이어 반지름 7을 더하지 않아 중심이 띠 밖 0.5~6.9px인 구간은 그림이 겹쳐도 무피격. 던진 기어·연쇄 기어·회전기어는 모두 pr을 더해 모델이 다르다.
+- 제안: `sl.width/2 + pr`. 강화 검격 기준 판정 폭 40→54px(35% 확대)로 난이도가 오른다. 사용자 규칙(충돌 판정·반지름 임의 변경 금지)에 따라 수정하지 않았다.
+- 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 22-2.
 - 유형: GPT 정적 검토 완료 / Pickle 실플레이 대기
 - 대상: src/game/gearKnight.ts, src/game/gearKnightRender.ts, src/components/GearKnightBattle.tsx
 - 정적 관찰:
@@ -190,7 +203,9 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P2
-- 상태: `IN_PROGRESS` (2026-12-11 16:00 KST 착수 — 라이브 재현 + 컴포넌트 마운트/언마운트 시험)
+- 상태: `DONE` (재현 → 최소 수정 → 동일 조건 재시험, 커밋 `3824107` / UI `Beta 4.0.3`)
+- 결과: 452f 전환 상태(overlay=transition, stage 2)에서 수정 전 1차 클릭에 `onExit` 1회(확인 없음), 수정 후 1차 클릭 `onExit` 0회+확인 문구·2차 클릭 이탈. 언마운트 후 900ms 타이머가 `gearThrow`/`slashWarn`을 실행하던 것이 0건. 대조군(bossTurn) 동작 불변. 라이브는 툴 왕복 지연이 전환 창(0.74~0.9s)보다 길어 같은 순간을 손으로 재현하지 못했다.
+- 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 22-1.
 - 대상: `src/components/GearKnightBattle.tsx`
 - 지시:
   1. 무한모드 단계 전환 및 사이클 전환 애니메이션 중 타이틀 버튼을 한 번 눌러 이탈 동작을 확인한다.
@@ -208,7 +223,9 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P2
-- 상태: `IN_PROGRESS` (2026-12-11 16:00 KST 착수 — 라이브 재현 + 컴포넌트 마운트/언마운트 시험)
+- 상태: `DONE` (재현 → 최소 수정 → 동일 조건 재시험, 커밋 `3824107` / UI `Beta 4.0.3`)
+- 결과: 452f 전환 상태(overlay=transition, stage 2)에서 수정 전 1차 클릭에 `onExit` 1회(확인 없음), 수정 후 1차 클릭 `onExit` 0회+확인 문구·2차 클릭 이탈. 언마운트 후 900ms 타이머가 `gearThrow`/`slashWarn`을 실행하던 것이 0건. 대조군(bossTurn) 동작 불변. 라이브는 툴 왕복 지연이 전환 창(0.74~0.9s)보다 길어 같은 순간을 손으로 재현하지 못했다.
+- 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 22-1.
 - 대상: `src/components/VoidBattle.tsx`
 - 지시:
   1. `advanceEndless`의 780ms 전환 타이머와 `dealDamageToBoss`의 900ms 전환 타이머가 컴포넌트 언마운트 후 실행될 수 있는지 확인한다.
@@ -225,7 +242,10 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: `IN_PROGRESS` (2026-12-11 16:00 KST 착수 / 동일 지시가 `docs/DB_MIGRATION_PLAN.md` 및 `docs/DEVELOPMENT_ROADMAP.md`에도 반영됨)
+- 상태: `BLOCKED` (PC 검증 완료 / 실기기·후반 사이클 미검증 — 완료로 표시하지 않음)
+- 결과(2026-12-11): 기어 나이트 무한 2사이클 2단계(라이브, 41초)·8사이클 4단계(자동 플레이, 17,399f), 보이드 무한 1사이클 2단계(라이브, 11초)·3사이클 3단계(자동 플레이), 보이드 불가능 4단계→폭주→승리(자동 플레이), 크로노 보통 회귀(라이브) 확인. 콘솔 오류 0건.
+- 미검증: 실제 모바일 터치·HUD, 실제 탭 전환 일시정지(원격 브라우저 탭 전환에서 정지 오버레이가 뜨지 않음), 기어 나이트 사이클 9~12 실플레이(자동 플레이가 8-4에서 사망).
+- 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 22-5, `docs/VOID_QA_MATRIX.md` 16-2.
 - 대상: 기어 나이트 무한모드, Void 전투, 기존 QA
 - 참고 매트릭스: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`(사이클 2~4), `docs/VOID_QA_MATRIX.md`(Void 모드별 QA)
 - 지시:

@@ -1,3 +1,19 @@
+## [2026-12-11] 전투 전환 중 이탈 처리·예약 타이머 정리 (UI Beta 4.0.3)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: 기어 나이트·보이드의 단계/사이클 전환 중 타이틀 이탈 확인, 전환·알림 예약 타이머 수명주기
+- **변경한 파일**: `src/components/GearKnightBattle.tsx`, `src/components/VoidBattle.tsx`, `src/components/TitleScreen.tsx`(버전 표기), `src/components/PatchNotesModal.tsx`(패치노트), `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`, `docs/VOID_QA_MATRIX.md`, `docs/GPT_TO_PICKLE.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md`
+- **원인 1**: `requestExit()`의 무한모드 진행 중 판정이 `bossTurn/playerTurn/paused`만 포함하고 `transition`을 빼서, 전환 연출 중 첫 클릭이 기록 안내 없이 즉시 이탈했다.
+- **원인 2**: 전환·알림 예약 `window.setTimeout`의 ID를 보관하지 않아, 타이틀로 나간 뒤에도 콜백이 실행되며 다음 단계 공격 생성과 효과음이 남았다.
+- **수정**: 두 컴포넌트에 `pendingTimersRef` + `scheduleTimer()`를 두고 언마운트 시 `clearTimeout`으로 정리. `requestExit()` 진행 중 판정에 `transition` 추가. 전투 규칙·판정·난이도·패턴 수치는 변경하지 않았다.
+- **검증(jsdom, 실제 컴포넌트·고정 프레임)**: 전환 상태(overlay=transition, stage 2)에서 수정 전 1차 클릭 `onExit` 1회 → 수정 후 1차 클릭 `onExit` 0회+확인 문구, 2차 클릭 1회. 언마운트 후 1.2초에 수정 전 `gearThrow·slashWarn`/`voidOrbit·voidCollapseWarn·voidPull` 실행 → 수정 후 실행 0건·남은 타이머 0개. 대조군(bossTurn 이탈·일시정지) 동작 불변.
+- **회귀**: typecheck 통과, eslint 오류 0(기존 BossBattle 경고 1건), 닉네임 테스트 76건 통과, `vite build` 성공. 컴포넌트를 계속 돌린 자동 플레이에서 기어 나이트 무한 8사이클 4단계, 보이드 무한 3사이클 3단계, 보이드 불가능 4단계→폭주→승리까지 전환·기록 흐름 유지 확인.
+- **미검증**: 실제 모바일 실기기(터치·HUD), 실제 탭 전환 일시정지(원격 브라우저 탭 전환에서 정지 오버레이가 뜨지 않아 확인 불가), 기어 나이트 사이클 9~12 실플레이.
+- **버전**: `Beta 4.0.2` → **`Beta 4.0.3`** (PATCH)
+- **배포**: 커밋 `3824107`, GitHub Actions "Deploy to GitHub Pages" run 48735047129 성공. 라이브 https://surerjw.github.io/BBS/ 에서 `Beta 4.0.3` 표기와 패치노트 반영 확인.
+
+---
+
 ## [2026-12-11] 보스 ID DB 확장성 개선 (UI Beta 4.0.2)
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
