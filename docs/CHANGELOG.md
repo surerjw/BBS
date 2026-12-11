@@ -439,3 +439,13 @@
 - pauseIfPlaying의 transition 누락과 전환/반격/돌파 알림 setTimeout cleanup 여부를 재현 검증 대상으로 정리했다.
 - docs/BATTLE_TIMER_LIFECYCLE_QA.md와 CMD-20261211-011(P1)을 추가하고 통합 업무 목록 및 로드맵에 반영했다.
 - 정적 위험 가설이며 확정 버그가 아니다. 앱 코드·버전·DB·기능 플래그·배포 변경은 없다.
+
+
+## [2026-12-11] Gear Knight 완료 게이트 및 Void 작업 순서 확정
+
+- 사용자 요청에 따라 개발 우선순위를 **Gear Knight 충분한 완성 → 완료 판정 → Void 본격 수정/QA** 순서로 명확히 했다.
+- 변경한 문서: docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 14장, docs/PICKLE_MASTER_TASKS.md 13장, docs/DEVELOPMENT_ROADMAP.md 1-12.
+- 완료 게이트에는 일반·불가능·최종 폭주, 무한 사이클 2~12 및 13+ 상한, 후반 투사체 누적·검격 중첩, 충돌 경계·회전기어 통로, 전환 타이머, PC/모바일 실기기, CMD-010 시각 연출 불변 검증, 수정 후 회귀·배포 확인을 포함했다.
+- 기존 Void 업무 지시와 QA 매트릭스는 삭제·취소하지 않고 Gear Knight 완료까지 대기시킨다.
+- 테스트/배포: 문서만 수정. 앱 코드·버전·DB·기능 플래그·배포 변경 없음. 실제 플레이 및 실기기 QA 미수행.
+- 상태: 완료 게이트 문서화 / Pickle 실증 검증 대기.
