@@ -546,3 +546,11 @@
 - 탄환 제외 반각 ±15°와 파란 예고 표시 ±16°가 달라, easy 18발/hard 24발의 15° 경계 탄환이 표시된 안전 통로 안에 생성될 수 있는 정적 문제를 확인했다.
 - CMD-20261211-013 및 `docs/VOID_QA_MATRIX.md` 15장에 Pickle 재현·수정·회귀 항목을 추가했다.
 - 문서 전용 변경. 게임 코드·버전·DB·배포 변경 없음.
+
+
+## [2026-12-11] Void DB boss_id 제약 확장 적용
+
+- 사용자 승인 후 Supabase migration `allow_void_boss_records_preserve_live_rows` 적용.
+- 기존 백업 139행과 스냅숏 이후 추가된 운영 기록 7행을 모두 보존한 채 CHECK 제약에 `void`를 추가했다.
+- 적용 후 read-only 검증: 운영 146행(chrono 82 / gearknight 64 / void 0), 백업 누락 0, 값 변경 0, 제약 `convalidated=true`.
+- Void 기록 INSERT 및 `VOID_DB_ENABLED=true` 전환·앱 배포는 아직 하지 않았다. 앱 기능 플래그는 false 유지.
