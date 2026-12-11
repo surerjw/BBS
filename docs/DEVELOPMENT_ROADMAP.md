@@ -668,3 +668,13 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 - `GearKnightBattle.tsx`의 무한모드 `requestExit`가 진행 중 상태로 `bossTurn/playerTurn/paused`만 검사하고 `transition`을 제외하는 점을 확인했다. `advanceEndless`는 단계·사이클 전환 동안 `transition` 상태를 사용한다.
 - 전환 중 타이틀 버튼을 첫 클릭했을 때 확인 없이 즉시 이탈할 가능성이 있어 `docs/GPT_TO_PICKLE.md`에 `CMD-20261211-003` 재현 테스트를 추가했다.
 - 아직 런타임 재현 전이며 코드 수정은 하지 않았다. 무한모드 QA 완료 판정 및 기존 상태는 변경하지 않는다.
+
+
+## GPT 독립 작업 및 Pickle 인수인계 경계 (2026-12-11)
+
+- 작업 분담 기준을 docs/GPT_PICKLE_WORK_SPLIT.md에 신설했다.
+- GPT 수행 가능: 저장소 문서 교차검토·갱신, 코드 정적 분석, 상태 전이/충돌식/렌더 정합성 검토, 테스트 설계, 명확한 국소 코드 수정(단, 실행·빌드 증거 없이는 완료로 표시하지 않음).
+- Pickle 수행 필요: 실제 게임 플레이, 패턴 회피 가능성·난이도·충돌 경계 체감, PC/모바일 조작감, 탭 전환·실기기 QA, 라이브 배포 UI/오디오 확인.
+- 승인 대기: DB migration/DDL/DML/COMMIT/RLS/권한/인증·기능 플래그 변경은 별도 사용자 최종 승인 전 금지.
+- Gear Knight 충돌 정적 검토: gearKnightHitTest에서 플레이어 반지름 7이 기어·회전기어에는 반영되지만 검격 띠에는 반영되지 않는 차이를 확인했다. 검격 경계에서 시각적 겹침과 피격 판정이 어긋날 가능성이 있어 docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 9장 및 CMD-20261211-004에 Pickle 재현·수정 판단을 요청했다.
+- 상태: 정적 분석/문서화만 완료. 실제 플레이·경계 피격·복합 패턴 회피·수정 후 회귀는 Pickle 실행 대기. Gear Knight의 무한모드 QA 완료 상태는 변경하지 않는다.
