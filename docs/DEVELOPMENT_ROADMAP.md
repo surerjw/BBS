@@ -653,3 +653,11 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 - `docs/VOID_QA_MATRIX.md` 10장에 Void 전투 화면 전환 중 타이틀 이탈 시 예약 타이머가 남을 수 있다는 **P2 후보 가설**을 기록했다.
 - `docs/GPT_TO_PICKLE.md`의 `CMD-20261211-002`로 실제 재현을 요청했다.
 - 아직 런타임 재현 전이므로 확정 버그로 세지 않으며, 코드 수정도 하지 않았다. 피클은 재현되는 경우에만 수정하고 동일 조건으로 재검증한다.
+
+
+## 2026-12-11 GPT 독립 검토 — Gear Knight QA 준비
+
+- `src/game/gearKnightCurve.ts`, `src/game/gearKnight.ts`, `src/components/GearKnightBattle.tsx`를 정적으로 확인하고, 최우선 미완료 QA인 무한모드 사이클 2~4용 `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`를 추가했다.
+- 사이클 2 교차 투척, 사이클 3 역방향 회전기어·검격 2연타, 사이클 4 교차 투척·곡선 귀환의 실제 발생 여부와 공정성 확인 항목을 정리했다.
+- 기존 `CMD-20261211-001`에 Gear Knight 및 Void QA 매트릭스 링크를 추가했다.
+- **상태 변경 없음:** 사이클 2~4 실플레이, G1-04~G1-09는 실제 플레이 증거가 없으므로 미완료로 유지한다.
