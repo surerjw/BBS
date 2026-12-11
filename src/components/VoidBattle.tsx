@@ -249,6 +249,20 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     bestRecordRef.current = bestRecord;
   }, [bestRecord]);
 
+  // 화면 전환·알림 예약 타이머. 타이틀로 나간 뒤에도 콜백이 실행되지 않게 모아서 정리한다(CMD-20261211-002).
+  const pendingTimersRef = useRef<number[]>([]);
+  const scheduleTimer = useCallback((callback: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== id);
+      callback();
+    }, ms);
+    pendingTimersRef.current.push(id);
+  }, []);
+  useEffect(() => () => {
+    for (const id of pendingTimersRef.current) window.clearTimeout(id);
+    pendingTimersRef.current = [];
+  }, []);
+
   const pauseIfPlaying = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
@@ -279,9 +293,10 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     setMessage('전투를 재개한다!');
   }, []);
 
+  // 전환 연출 중도 무한모드 진행 중이다. 여기서 빠지면 전환 중 첫 클릭이 확인 없이 바로 나간다(CMD-20261211-002).
   const requestExit = useCallback(() => {
     const s = stateRef.current;
-    const inProgress = mode === 'endless' && (s.overlay === 'bossTurn' || s.overlay === 'playerTurn' || s.overlay === 'paused');
+    const inProgress = mode === 'endless' && (s.overlay === 'bossTurn' || s.overlay === 'playerTurn' || s.overlay === 'transition' || s.overlay === 'paused');
     if (!inProgress || exitArmed) {
       onExit();
       return;
@@ -449,11 +464,11 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       sfx.voidPhase();
       setMessage(`${nextStage}단계 — 보이드의 공격이 이어진다!`);
     }
-    window.setTimeout(() => {
+    scheduleTimer(() => {
       if (stateRef.current.overlay !== 'transition') return;
       startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty, nextCycle), nextStage, nextCycle);
     }, 780);
-  }, [voidDifficulty]);
+  }, [voidDifficulty, scheduleTimer]);
   const advanceEndlessRef = useRef(advanceEndless);
   advanceEndlessRef.current = advanceEndless;
 
@@ -517,11 +532,11 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     setTurn('boss');
     setStageNo(nextStage);
     setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 보이드의 공허가 흔들린다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
-    window.setTimeout(() => {
+    scheduleTimer(() => {
       if (stateRef.current.overlay !== 'transition') return;
       startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty, s.cycle), nextStage);
     }, TRANSITION_MS);
-  }, [difficulty, mode, voidDifficulty]);
+  }, [difficulty, mode, voidDifficulty, scheduleTimer]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -892,7 +907,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         if (best && !surpassShownRef.current && ms > best.survivalMs) {
           surpassShownRef.current = true;
           setSurpassFlash(true);
-          window.setTimeout(() => setSurpassFlash(false), 3200);
+          scheduleTimer(() => setSurpassFlash(false), 3200);
         }
       }
 
@@ -901,7 +916,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey, isPractice, mode, practicePattern, voidDifficulty]);
+  }, [gameKey, isPractice, mode, practicePattern, voidDifficulty, scheduleTimer]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   const bestProgress = bestRecord && bestRecord.survivalMs > 0

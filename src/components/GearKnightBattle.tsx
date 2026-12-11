@@ -325,6 +325,20 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   }, [bestRecord]);
 
   // 탭이 백그라운드로 가면 게임 시간을 멈춘다(B-01). 복귀 후 직접 재개한다.
+  // 화면 전환·알림 예약 타이머. 타이틀로 나가 컴포넌트가 사라진 뒤에도 콜백이 실행되던 문제를 막는다.
+  const pendingTimersRef = useRef<number[]>([]);
+  const scheduleTimer = useCallback((callback: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== id);
+      callback();
+    }, ms);
+    pendingTimersRef.current.push(id);
+  }, []);
+  useEffect(() => () => {
+    for (const id of pendingTimersRef.current) window.clearTimeout(id);
+    pendingTimersRef.current = [];
+  }, []);
+
   const pauseIfPlaying = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
@@ -356,9 +370,10 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   }, []);
 
   // 무한모드 진행 중 이탈은 기록되지 않는다(R8). 한 번 더 눌러야 나간다.
+  // 전환 연출 중도 진행 중이다. 여기서 빠지면 전환 중 첫 클릭이 확인 없이 바로 나간다(CMD-20261211-003).
   const requestExit = useCallback(() => {
     const s = stateRef.current;
-    const inProgress = mode === 'endless' && (s.overlay === 'bossTurn' || s.overlay === 'playerTurn' || s.overlay === 'paused');
+    const inProgress = mode === 'endless' && (s.overlay === 'bossTurn' || s.overlay === 'playerTurn' || s.overlay === 'transition' || s.overlay === 'paused');
     if (!inProgress || exitArmed) {
       onExit();
       return;
@@ -542,11 +557,11 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       sfx.gearPhase();
       setMessage(`${nextStage}단계 — 기어 나이트의 공격이 이어진다!`);
     }
-    window.setTimeout(() => {
+    scheduleTimer(() => {
       if (stateRef.current.overlay !== 'transition') return;
       startBossTurnRef.current(endlessSequence(nextStage, nextCycle), nextStage, nextCycle);
     }, row.transitionMs);
-  }, []);
+  }, [scheduleTimer]);
   const advanceEndlessRef = useRef(advanceEndless);
   advanceEndlessRef.current = advanceEndless;
 
@@ -598,12 +613,12 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       setTurn('boss');
       setStageNo(nextStage);
       setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
-      window.setTimeout(() => {
+      scheduleTimer(() => {
         if (stateRef.current.overlay !== 'transition') return;
         startBossTurnRef.current(pickGearSequence(nextStage, gearDifficulty), nextStage);
       }, TRANSITION_MS);
     }
-  }, [gearDifficulty, isPractice, mode]);
+  }, [gearDifficulty, isPractice, mode, scheduleTimer]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -1033,7 +1048,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         if (best && !surpassShownRef.current && ms > best.survivalMs) {
           surpassShownRef.current = true;
           setSurpassFlash(true);
-          window.setTimeout(() => setSurpassFlash(false), 3200);
+          scheduleTimer(() => setSurpassFlash(false), 3200);
         }
       }
 
@@ -1042,7 +1057,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey, gearDifficulty, isPractice, mode, practicePattern]);
+  }, [gameKey, gearDifficulty, isPractice, mode, practicePattern, scheduleTimer]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   // G1-06: 현재 생존 시간이 최고 기록의 어디쯤인지 같은 숫자 규칙으로 보여 준다.
