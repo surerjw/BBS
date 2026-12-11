@@ -9,17 +9,19 @@
  * - slashEcho: 적용 사이클/단계, 54f 뒤 두 번째 발사, 같은 위치·폭, 판정 공백 9f.
  * - 검격 예고/판정: 화면에 그리는 띠(폭 `width`, 위치 `pos`)와 실제 판정(`width/2 + 7`)의 경계 일치.
  * - 회전기어: 통로 폭 45° = 96.6px, 역방향 이동, 최대 동시 1개, 안전 영역이 사라지지 않는지(격자 표본).
- * - 투척/회수: SOFT_CAP 16 유지, 회수 도달, 곡선 귀환의 측면 이탈.
- * - chain: 맞물림 간격 18f, 기어 수·탄환 수.
- * - 관측된 현재 동작(설계 확인 필요): 톱니 탄환이 SOFT_CAP을 차지해 복합 단계의 투척이 굶는 현상.
+ * - 투척/회수: SOFT_CAP 16은 **실제 투척 기어만** 센다(톱니 탄환 제외, Beta 4.2.7), 회수 도달, 곡선 귀환의 측면 이탈.
+ * - chain: 맞물림 간격 18f, 기어 수·탄환 수, 탄환 생성 경로 불변(r=9, outFrames 9999).
  *
  * 주의: 이 파일의 통과는 "사람이 실제로 피할 수 있다"는 증거가 아니다. 엔진 계측·기하 검증이다.
  */
 import { ARENA } from '../src/game/types';
 import {
+  CHAIN_BULLET_RADIUS,
+  countThrownGears,
   createGearKnightState,
   gearKnightHitTest,
   rotorAngles,
+  spawnThrowWave,
   startGearAttack,
   stepGearKnight,
   type GearAttackKind,
@@ -313,12 +315,64 @@ for (const cycle of [2, 3, 4]) {
   check('4-3 톱니 탄환이 화면에 40개 이상 쌓인다', result.maxChainBullets >= 40, result.maxChainBullets);
 }
 
-/* ─────── 관측된 현재 동작(설계 확인 필요 — 회귀 감지용) ─────── */
+/* ─────── Beta 4.2.7 회귀 — 톱니 탄환은 투척 SOFT_CAP을 잠식하지 않는다 ─────── */
 {
-  // 톱니 탄환도 state.thrown에 쌓이므로 SOFT_CAP 16을 먼저 채워 투척 웨이브가 굶는다.
-  const result = runGearCase({ cycle: 2, stage: 2, seed: 1 });
-  check('2-2(투척+톱니)는 투척 웨이브가 대부분 억제된다(현재 동작)', result.stats.throwSuppressed >= 3, { attempts: result.stats.throwAttempts, gears: result.stats.gears, suppressed: result.stats.throwSuppressed });
-  check('2-2 최대 동시 개체는 톱니 탄환이 차지한다', result.maxChainBullets >= 30, result.maxChainBullets);
+  // 톱니 탄환 30발이 화면에 있어도 투척 웨이브는 정상 생성되어야 한다(수정 전에는 room=0으로 전부 억제).
+  const state = createGearKnightState();
+  for (let i = 0; i < 30; i += 1) {
+    state.thrown.push({
+      x: 100 + i, y: 120, originX: 100 + i, originY: 120, vx: 1.8, vy: 0,
+      r: CHAIN_BULLET_RADIUS, spin: 0, spinSpeed: 0.2,
+      outFrames: 9999, age: 8, returning: false, hitCooldown: 0,
+    });
+  }
+  check('countThrownGears는 톱니 탄환을 세지 않는다', countThrownGears(state.thrown) === 0, countThrownGears(state.thrown));
+  spawnThrowWave(state, 'impossible', 1, ARENA.w / 2, 110, 240, 300, false, 0, {});
+  const thrownAfter = countThrownGears(state.thrown);
+  check('톱니 탄환 30발이 있어도 투척 웨이브가 생성된다', thrownAfter === 4, { thrownGears: thrownAfter, total: state.thrown.length });
+  check('투척 기어는 반지름 12로 구분된다', state.thrown.filter((g) => g.r !== CHAIN_BULLET_RADIUS).every((g) => g.r === 12));
+  check('톱니 탄환은 같은 배열에 그대로 남는다', state.thrown.filter((g) => g.r === CHAIN_BULLET_RADIUS).length === 30);
+}
+{
+  // 투척 기어가 상한을 채우면 여전히 억제된다(상한 동작 자체는 유지).
+  const state = createGearKnightState();
+  for (let i = 0; i < 16; i += 1) {
+    state.thrown.push({
+      x: 100 + i * 5, y: 120, originX: 100 + i * 5, originY: 120, vx: 3.8, vy: 0,
+      r: 12, spin: 0, spinSpeed: 0.15,
+      outFrames: 60, age: 3, returning: false, hitCooldown: 0,
+    });
+  }
+  const before16 = state.thrown.length;
+  spawnThrowWave(state, 'impossible', 1, ARENA.w / 2, 110, 240, 300, false, 0, {});
+  check('투척 기어가 16개면 웨이브가 억제된다', state.thrown.length === before16, { before: before16, after: state.thrown.length });
+
+  // 15개면 room 1만큼만 생성된다.
+  state.thrown.pop();
+  spawnThrowWave(state, 'impossible', 1, ARENA.w / 2, 110, 240, 300, false, 0, {});
+  check('투척 기어 15개에서는 room 1개만 생성', countThrownGears(state.thrown) === 16, countThrownGears(state.thrown));
+}
+{
+  // 톱니 탄환 생성 경로 불변: 반지름 9, outFrames 9999, 발사 속도 1.8, 회수 없음.
+  const state = createGearKnightState();
+  startGearAttack(state, 'chain', 'impossible', 1, 240, false, undefined, {});
+  for (let i = 0; i < 200; i += 1) stepGearKnight(state, 'impossible');
+  const bullets = state.thrown.filter((g) => g.r === CHAIN_BULLET_RADIUS);
+  check('톱니 탄환이 실제로 발사된다', bullets.length > 0, bullets.length);
+  check('톱니 탄환 반지름 9 · outFrames 9999 · 회수 없음', bullets.every((b) => b.r === 9 && b.outFrames === 9999 && b.returning === false));
+  check('톱니 탄환 속도 1.8px/f', bullets.every((b) => Math.abs(Math.hypot(b.vx, b.vy) - 1.8) < 1e-9));
+}
+{
+  // 복합 단계(2-2·2-3·3-1·3-3·3-4·4-3)에서 투척 억제가 해소되고 투척 기어가 설계대로 나온다.
+  const cases: Array<[number, number, number]> = [[2, 2, 24], [2, 3, 24], [3, 1, 30], [3, 3, 30], [3, 4, 12], [4, 3, 40]];
+  for (const [cycle, stage, expectedGears] of cases) {
+    const result = runGearCase({ cycle, stage, seed: 1 });
+    check(`${cycle}-${stage} 투척 억제 0회(톱니 탄환은 상한에서 제외)`, result.stats.throwSuppressed === 0, { attempts: result.stats.throwAttempts, gears: result.stats.gears, suppressed: result.stats.throwSuppressed });
+    near(`${cycle}-${stage} 창당 투척 기어 ${expectedGears}개`, result.stats.gears, expectedGears);
+  }
+  const composite = runGearCase({ cycle: 2, stage: 2, seed: 1 });
+  check('2-2 최대 동시 개체는 여전히 톱니 탄환이 차지한다', composite.maxChainBullets >= 30, composite.maxChainBullets);
+  near('2-2 최대 동시 투척 기어 12(상한 도달)', composite.maxThrownGears, 12);
 }
 
 /* ───────────────────── 사이클 창 길이 ───────────────────── */

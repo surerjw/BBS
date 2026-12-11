@@ -292,18 +292,18 @@ say();
 
 say('## 6. 기어 투척·회수·겹침');
 say();
-say('| 사이클-단계 | 투척 시도/실제/억제(회) | 최대 동시 기어 | 회수 건수 | 회수 소요(평균 f) | 곡선 귀환 | 겹침 쌍 최대 |');
+say('| 사이클-단계 | 투척 시도/실제/억제(회) | 최대 동시 기어(전체/톱니 제외) | 회수 건수 | 회수 소요(평균 f) | 곡선 귀환 | 겹침 쌍 최대 |');
 say('| --- | --- | --- | --- | --- | --- | --- |');
 for (const cycle of CYCLES) {
   for (const stage of STAGES) {
     const plans = groupOf(cycle, stage);
     const returns = plans.flatMap((r) => r.gearReturns);
     const curved = plans[0].mods.curvedReturn === true;
-    say(`| ${cycle}-${stage} | ${avg(plans.map((r) => r.stats.throwAttempts)).toFixed(1)} / ${avg(plans.map((r) => r.stats.gears)).toFixed(1)} / ${avg(plans.map((r) => r.stats.throwSuppressed)).toFixed(1)} | ${Math.max(...plans.map((r) => r.maxThrown))} | ${returns.length} | ${returns.length ? avg(returns.map((x) => x.endTick - x.turnTick)).toFixed(1) : '—'} | ${curved ? 'O' : '—'} | ${Math.max(...plans.map((r) => r.maxOverlapPairs))} |`);
+    say(`| ${cycle}-${stage} | ${avg(plans.map((r) => r.stats.throwAttempts)).toFixed(1)} / ${avg(plans.map((r) => r.stats.gears)).toFixed(1)} / ${avg(plans.map((r) => r.stats.throwSuppressed)).toFixed(1)} | ${Math.max(...plans.map((r) => r.maxThrown))} / ${Math.max(...plans.map((r) => r.maxThrownGears))} | ${returns.length} | ${returns.length ? avg(returns.map((x) => x.endTick - x.turnTick)).toFixed(1) : '—'} | ${curved ? 'O' : '—'} | ${Math.max(...plans.map((r) => r.maxOverlapPairs))} |`);
   }
 }
 say();
-say(`- 억제 = \`spawnThrowWave\`의 SOFT_CAP(16) 때문에 웨이브는 호출됐지만 기어가 하나도 안 나온 경우. chain 탄환도 \`state.thrown\`에 쌓이므로 복합 단계에서는 투척이 굶는다.`);
+say(`- 억제 = \`spawnThrowWave\`의 SOFT_CAP(16) 때문에 웨이브는 호출됐지만 기어가 하나도 안 나온 경우. 상한은 **Beta 4.2.7부터 실제 투척 기어만** 센다(그 이전에는 같은 \`state.thrown\`에 쌓이는 톱니 탄환까지 세어 복합 단계 투척이 굶었다).`);
 const capExceeded = sum(results.map((r) => r.stats.capExceeded));
 say(`- SOFT_CAP(16) 초과: 관측 ${capExceeded}건. 정적으로는 \`twinThrow\` 분기가 \`room\`을 무시하고 \`perSide\`(2~3) × 2개를 내므로 room이 1~3일 때 최대 21개까지 넘길 수 있다(이번 사이클 2~4에서는 발생하지 않음).`);
 const returnsAll = results.flatMap((r) => r.gearReturns);

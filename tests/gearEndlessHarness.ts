@@ -15,6 +15,8 @@
  */
 import { ARENA, type Difficulty } from '../src/game/types';
 import {
+  CHAIN_BULLET_RADIUS,
+  countThrownGears,
   createGearKnightState,
   gearKnightHitTest,
   rotorAngles,
@@ -36,7 +38,7 @@ export const PLAYER_MAX_HP = 5;
 export const INVULN_FRAMES = 90;
 /** 컴포넌트의 `s.restartInterval` (무한모드·불가능 공통 150). */
 export const RESTART_INTERVAL = 150;
-/** `spawnThrowWave` 안의 SOFT_CAP. */
+/** `spawnThrowWave` 안의 SOFT_CAP. 일반 투척 기어만 센다. */
 export const THROW_SOFT_CAP = 16;
 /** 무한모드는 `gearDifficulty = 'impossible'`로 고정된다(컴포넌트 분기). */
 export const GEAR_ENDLESS_DIFFICULTY: Difficulty = 'impossible';
@@ -98,7 +100,7 @@ export interface SpawnStat {
   chainShots: number;
   /** 회전기어 생성 수 */
   rotors: number;
-  /** SOFT_CAP(16)을 넘긴 채로 끝난 투척 웨이브 수(twinThrow는 room을 무시하고 4~6개를 낸다) */
+  /** SOFT_CAP(16)을 넘긴 채로 끝난 투척 웨이브 수(투척 기어 기준, twinThrow는 room을 무시하고 4~6개를 낸다) */
   capExceeded: number;
 }
 
@@ -157,6 +159,8 @@ export interface GearFrameRecord {
   hp: number;
   invuln: number;
   thrown: number;
+  /** 화면에 남은 실제 투척 기어 수(state.thrown에서 톱니 탄환 제외) */
+  thrownGears: number;
   chainBullets: number;
   chainActive: number;
   rotors: number;
@@ -311,9 +315,11 @@ function spawnThrowWaveTracked(sim: GearSim, angleOffset: number, enhanced: bool
     sim.frameEvents.push({ tick: sim.tick, kind: 'throwSuppressed' });
   } else {
     sim.stats.gears += added;
-    if (sim.gk.thrown.length > THROW_SOFT_CAP) {
+    // 상한 초과 판정도 실제 투척 기어만 센다(톱니 탄환은 별도 패턴).
+    const gearsOnScreen = countThrownGears(sim.gk.thrown);
+    if (gearsOnScreen > THROW_SOFT_CAP) {
       sim.stats.capExceeded += 1;
-      sim.frameEvents.push({ tick: sim.tick, kind: 'throw', detail: `cap:${sim.gk.thrown.length}` });
+      sim.frameEvents.push({ tick: sim.tick, kind: 'throw', detail: `cap:${gearsOnScreen}` });
     } else {
       sim.frameEvents.push({ tick: sim.tick, kind: 'throw', detail: `${added}` });
     }
@@ -513,7 +519,7 @@ export function stepGearSim(sim: GearSim, input: { x: number; y: number }): Step
 
   sim.tick += 1;
 
-  const chainBullets = sim.gk.thrown.filter((g) => g.r === 9).length;
+  const chainBullets = sim.gk.thrown.filter((g) => g.r === CHAIN_BULLET_RADIUS).length;
   const record: GearFrameRecord = {
     tick: sim.tick,
     cycle: sim.cycle,
@@ -521,6 +527,7 @@ export function stepGearSim(sim: GearSim, input: { x: number; y: number }): Step
     hp: sim.player.hp,
     invuln: sim.player.invuln,
     thrown: sim.gk.thrown.length,
+    thrownGears: countThrownGears(sim.gk.thrown),
     chainBullets,
     chainActive: sim.gk.chainGears.filter((g) => g.active).length,
     rotors: sim.gk.rotors.length,
@@ -548,7 +555,7 @@ function collectSpawns(sim: GearSim, beforeThrown: Set<ThrownGear>): void {
     }
   }
   for (const g of sim.gk.thrown) {
-    if (g.r === 9 && !beforeThrown.has(g)) sim.stats.chainShots += 1;
+    if (g.r === CHAIN_BULLET_RADIUS && !beforeThrown.has(g)) sim.stats.chainShots += 1;
     if (!sim.seenThrown.has(g)) {
       sim.seenThrown.add(g);
     }
@@ -822,6 +829,9 @@ export interface GearCaseResult {
   frameEvents: GearFrameEvent[];
   maxThrown: number;
   maxThrownTick: number;
+  /** 최대 동시 실제 투척 기어 수(톱니 탄환 제외) */
+  maxThrownGears: number;
+  maxThrownGearsTick: number;
   maxChainBullets: number;
   maxChainActive: number;
   maxRotors: number;
@@ -855,6 +865,8 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
   const hits: GearHitRecord[] = [];
   let maxThrown = 0;
   let maxThrownTick = -1;
+  let maxThrownGears = 0;
+  let maxThrownGearsTick = -1;
   let maxChainBullets = 0;
   let maxChainActive = 0;
   let maxRotors = 0;
@@ -877,6 +889,10 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
       maxThrown = out.record.thrown;
       maxThrownTick = out.record.tick;
     }
+    if (out.record.thrownGears > maxThrownGears) {
+      maxThrownGears = out.record.thrownGears;
+      maxThrownGearsTick = out.record.tick;
+    }
     maxChainBullets = Math.max(maxChainBullets, out.record.chainBullets);
     maxChainActive = Math.max(maxChainActive, out.record.chainActive);
     maxRotors = Math.max(maxRotors, out.record.rotors);
@@ -891,7 +907,7 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
     // 겹침: 같은 웨이브로 보스 위치에서 함께 태어난 기어는 초기 몇 프레임 항상 겹친다.
     // 회수하는 기어가 보스로 모이는 것도 정상 동작이므로, 보스 주변 80px 안의 쌍은 제외하고
     // 경기장 안에서 두 기어가 붙어 다니는 경우(age>8)만 센다.
-    const gears = sim.gk.thrown.filter((g) => g.r !== 9 && g.age > 8
+    const gears = sim.gk.thrown.filter((g) => g.r !== CHAIN_BULLET_RADIUS && g.age > 8
       && Math.hypot(g.x - ARENA.w / 2, g.y - 110) > 80);
     let pairs = 0;
     for (let i = 0; i < gears.length; i += 1) {
@@ -936,6 +952,8 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
     frameEvents: sim.frameEvents,
     maxThrown,
     maxThrownTick,
+    maxThrownGears,
+    maxThrownGearsTick,
     maxChainBullets,
     maxChainActive,
     maxRotors,

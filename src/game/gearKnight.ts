@@ -5,6 +5,15 @@ const TAU = Math.PI * 2;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export type GearAttackKind = 'throw' | 'rotor' | 'slash' | 'chain';
+
+/**
+ * 톱니(chain) 패턴이 발사하는 탄환의 반지름.
+ *
+ * 톱니 탄환은 일반 투척 기어(반지름 12)와 **같은 `state.thrown` 배열**에 쌓인다.
+ * 두 패턴은 생성·이동·충돌·피해 경로가 다르므로, 투척 상한(SOFT_CAP)을 셀 때는
+ * 반드시 이 값으로 걸러 실제 투척 기어만 세야 한다(Beta 4.2.7).
+ */
+export const CHAIN_BULLET_RADIUS = 9;
 export type PracticeTier = 'basic' | 'enhanced';
 
 /** 사운드 트리거용 구조물 이벤트. 게임 로직에는 영향을 주지 않는다. */
@@ -258,6 +267,18 @@ export function startGearAttack(
   }
 }
 
+/**
+ * `state.thrown` 안에서 **실제 투척 기어**의 수를 센다(톱니 탄환 제외).
+ * `spawnThrowWave`의 SOFT_CAP 판정과 계측 도구가 같은 기준을 쓰도록 export한다.
+ */
+export function countThrownGears(thrown: readonly ThrownGear[]): number {
+  let count = 0;
+  for (const g of thrown) {
+    if (g.r !== CHAIN_BULLET_RADIUS) count += 1;
+  }
+  return count;
+}
+
 /** Spawn a wave of thrown gears aimed at or around the player. */
 export function spawnThrowWave(
   state: GearKnightState,
@@ -276,7 +297,10 @@ export function spawnThrowWave(
   const baseCount = enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4;
   // 화면에 남은 기어가 너무 많으면 회피 공간이 사라진다. 상한까지만 채운다(G1-03 상한 점검).
   const SOFT_CAP = 16;
-  const room = Math.max(0, SOFT_CAP - state.thrown.length);
+  // 상한은 "화면에 남은 실제 투척 기어"만 센다. 톱니(chain) 탄환도 `state.thrown`에 쌓이지만
+  // 별도 패턴의 탄환이므로 투척 상한을 잠식하지 않는다. 예전에는 이 배열 길이를 그대로 세서
+  // 톱니 한 묶음(25~30발)만으로 상한이 차 투척 웨이브가 통째로 굶었다(Beta 4.2.7 버그 수정).
+  const room = Math.max(0, SOFT_CAP - countThrownGears(state.thrown));
   if (room === 0) return;
   const n = Math.min(room, Math.max(1, Math.min(6, mods.forceThrows ?? baseCount + (mods.extraThrows ?? 0))));
   const spread = enhanced ? 0.62 : difficulty === 'easy' ? 0.5 : difficulty === 'normal' ? 0.7 : 0.9;
@@ -431,7 +455,7 @@ export function stepGearKnight(
         x: g.x, y: g.y,
         originX: g.x, originY: g.y,
         vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8,
-        r: 9, spin: 0, spinSpeed: 0.2,
+        r: CHAIN_BULLET_RADIUS, spin: 0, spinSpeed: 0.2,
         outFrames: 9999, age: 0, returning: false, hitCooldown: 0,
       });
     }

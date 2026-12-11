@@ -43,6 +43,22 @@
 
 ## 5. 업무 지시 목록
 
+### CMD-20261211-018 — Gear Knight SOFT_CAP 버그 수정 (Beta 4.2.7)
+
+- 등록: 2026-12-11 (KST) — GPT 결정 "Gear Knight 2~4사이클 QA 검수, 다음 작업: SOFT_CAP 수정"
+- 우선순위: P1
+- 상태: `DONE` (2026-12-11, 게임 로직 수정·재계측·회귀 테스트·문서·버전·배포)
+- 유형: 게임 로직 버그 수정(PATCH) / 이슈 1(검격 배치)과 분리된 별도 작업
+- 기준선: 수정 전 `7266500`(게임 `e5a061e`, 배포 `Beta 4.2.6`)
+- 변경: `src/game/gearKnight.ts` — `CHAIN_BULLET_RADIUS = 9` 상수, `countThrownGears(thrown)` 헬퍼, `spawnThrowWave`의 SOFT_CAP 판정을 `countThrownGears(state.thrown)`으로 교체(1줄). 톱니 탄환 생성 줄은 `r: CHAIN_BULLET_RADIUS` 상수 참조로만 교체.
+- 결과
+  - 같은 하네스·시드 1~3으로 36케이스 재계측: 투척 시도 208(불변) / 실제 생성 기어 **465 → 867** / SOFT_CAP 억제 웨이브 **93 → 0** / 최대 동시 투척 기어 16 → 17 / chain 발사 탄환 1,920(불변).
+  - 사이클-단계별 창당 기어: 2-2 4→24, 2-3 4→24, 3-1 5→30, 3-3 5→30, 3-4 2→12, 4-3 6→40. 톱니 없는 단계(2-1·2-4·4-1·4-2·4-4)는 불변.
+  - 불변 확인: 톱니 생성·발사 수·속도·수명·판정, 검격 배치·판정 폭·발사 순서·예고, 회전기어, 난이도 표, DB·인증·저장 구조(`src/` diff는 위 3부분뿐).
+  - 부작용: 복합 단계 압박이 설계값으로 복귀해 자동 정책 피격 20→22회, 평균 피해 0.86→1.00 HP. 이슈 4-4(`twinThrow`가 `room` 무시)가 4-3에서 **1건** 관측(동시 투척 기어 17, 상한 16 초과 1) — 범위 밖이라 미수정.
+- 검증: `test:gear-endless` **205건**(+21) · 전체 **1,456건** · typecheck · `eslint src` 오류 0 · build 405.24kB. 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 29장, `docs/GEAR_KNIGHT_ENDLESS_QA_2_4.md` 4-2, `docs/CHANGELOG.md`, `docs/DEVELOPMENT_ROADMAP.md`.
+- 미검증: 사람 체감 난이도(2-3·3-3 복합), 지속 라이브 플레이, 모바일 실기기·HUD, 콘솔 오류 0건.
+
 ### CMD-20261211-015 — Void 자동 회피·계측 하네스 구축과 불가능·폭주 실측
 
 - 등록: 2026-12-11 (KST) — VOID_QA_MATRIX 27-8 결정에 따른 착수
