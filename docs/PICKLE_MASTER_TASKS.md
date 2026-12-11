@@ -357,3 +357,11 @@ Pickle은 `docs/VOID_QA_MATRIX.md` 13장에 따라 실제 브라우저/모바일
 - easy 18발과 hard 24발 구성에서 gap 중심과 정확히 15° 차이인 탄환이 생성될 수 있어, 표시된 안전 통로 안에 탄환이 놓일 가능성이 있다.
 - Pickle은 재현 후 렌더·판정 공통 각도 상수 사용을 검토하고 모든 난이도/탄환 수/4방향을 회귀한다.
 - 상세: `docs/VOID_QA_MATRIX.md` 15장 및 CMD-20261211-013.
+
+
+## DB migration 상태 갱신 (2026-12-11)
+- Supabase migration `allow_void_boss_records_preserve_live_rows` 적용 완료.
+- CHECK 제약은 chrono/gearknight/void를 허용하며 검증 완료 상태다.
+- 운영 기록 146행 유지(chrono 82, gearknight 64, void 0); 백업 139행 전부 보존, 추가 7행도 유지.
+- Void 실제 INSERT와 앱 기능 플래그 활성화는 아직 하지 않았다. `VOID_DB_ENABLED=false` 유지.
+- 기존 QA 작업 상태는 Pickle의 실제 진행 보고 전까지 임의로 변경하지 않는다.
