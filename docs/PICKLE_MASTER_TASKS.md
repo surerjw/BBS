@@ -293,3 +293,10 @@ Gear Knight 완료 전 Pickle이 마무리해야 할 핵심 검증:
 - GPT는 정적 분석과 수치 산출만 수행했다. 배율/절대값의 설계 의도가 불명확하므로 공식을 임의 수정하지 않았다.
 - Pickle은 실제 적용값 계측, 설계 의도 확인, 공식 제안, 사용자 확인이 필요한 밸런스 보고, 회귀 테스트 및 실플레이를 수행한다.
 - 이 발견은 런타임 성능/회피 가능성 검증을 대체하지 않는다.
+
+ 
+## 13. Void 전환 수명주기 보강 (기존 CMD-20261211-002)
+
+정적 확인상 `pauseIfPlaying()` 및 무한모드 `requestExit()`의 진행 중 판정 모두 `transition` 상태를 제외한다. 전환 중 탭 비활성 시 pause가 걸리지 않고, 타이틀 버튼 첫 클릭이 확인 없이 이탈로 연결될 가능성이 있다. 780ms/900ms timeout ID도 cleanup에서 취소하지 않는다.
+
+Pickle은 `docs/VOID_QA_MATRIX.md` 13장에 따라 실제 브라우저/모바일에서 재현하고, 타이머 cleanup·mounted guard·transition pause/exit UX 수정 여부를 결정한 뒤 동일 조건 회귀한다. 기존 CMD-20261211-002에 포함하며 새 중복 task는 생성하지 않는다.
