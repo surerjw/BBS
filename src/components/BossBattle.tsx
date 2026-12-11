@@ -1139,6 +1139,10 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const infiniteStageLabel = mode === 'endless'
     ? `${progress.cycle}사이클 · ${progress.stageNo}단계`
     : `${stage}단계 패턴`;
+  // MH-04: 생존·최고 타이머를 CYCLE 패널로 옮기면서 남은 시간 대비 진행률을 같은 규칙으로 보여 준다.
+  const bestProgress = bestRecord && bestRecord.survivalMs > 0
+    ? Math.max(0, Math.min(100, (survivalMs / bestRecord.survivalMs) * 100))
+    : 0;
 
   return (
     <div
@@ -1210,11 +1214,49 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         </div>
       )}
 
+      {mode === 'endless' && (
+        <div className="w-full max-w-[520px] rounded-lg border border-amber-400/25 bg-slate-900/80 px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-black tracking-wide text-amber-200">
+              CYCLE {progress.cycle}
+              <span className="flex gap-0.5" aria-hidden>
+                {[1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={`inline-block h-1.5 w-3 rounded-sm ${n <= progress.stageNo ? 'bg-amber-300' : 'bg-slate-700'}`}
+                  />
+                ))}
+              </span>
+              <span className="font-semibold text-amber-100/70">{progress.stageNo}단계</span>
+            </span>
+            <span className="shrink-0 text-xs text-amber-300" title="게임 진행 프레임 기준(60fps 환산)">
+              생존 {formatDuration(survivalMs)} <span className="text-amber-100/30">/</span> 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}
+            </span>
+          </div>
+          {bestRecord && (
+            <div className="flex items-center gap-2">
+              <span className="shrink-0 text-[10px] text-amber-100/40">최고 대비</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-300 to-cyan-200"
+                  style={{ width: `${bestProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-amber-100/60">도달 {formatReach('chrono', progress.cycle, progress.stageNo)}</span>
+            <span className={bestRecord ? 'text-amber-100/60' : 'text-amber-100/40'}>
+              {bestRecord
+                ? `최고 ${formatReach('chrono', bestRecord.cycle, bestRecord.stage, bestRecord.reachVersion)}`
+                : '첫 기록에 도전 중'}
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
-        <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
-        {mode === 'endless' && overlay !== 'intro' && (
-          <span className="text-xs shrink-0 text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">생존 {formatDuration(survivalMs)} · 최고 {bestRecord ? `${formatDuration(bestRecord.survivalMs)} (${formatReach('chrono', bestRecord.cycle, bestRecord.stage, bestRecord.reachVersion)})` : '—'}</span>
-        )}
+        <p className="min-w-0 flex-1 text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {turn === 'boss' && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-cyan-300">{stateRef.current.timeReverseTimer > 0 ? '시간 역행 중...' : `회피 중... ${Math.ceil(stateRef.current.boss.attackTimer / 60)}s`}</span>
         )}
