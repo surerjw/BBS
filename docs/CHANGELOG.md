@@ -554,3 +554,11 @@
 - 기존 백업 139행과 스냅숏 이후 추가된 운영 기록 7행을 모두 보존한 채 CHECK 제약에 `void`를 추가했다.
 - 적용 후 read-only 검증: 운영 146행(chrono 82 / gearknight 64 / void 0), 백업 누락 0, 값 변경 0, 제약 `convalidated=true`.
 - Void 기록 INSERT 및 `VOID_DB_ENABLED=true` 전환·앱 배포는 아직 하지 않았다. 앱 기능 플래그는 false 유지.
+
+
+## [2026-12-11] Void DB 저장 기능 활성화
+
+- `VOID_DB_ENABLED`를 true로 전환해 Void 일반/불가능 승리 및 비연습 패배 기록의 DB 저장 호출을 활성화했다.
+- GitHub Actions run 368에서 Typecheck, Build, GitHub Pages Deploy 모두 성공.
+- 연습 모드 미저장 및 무한모드 로컬 기록 정책은 유지했다.
+- 운영 DB에 QA용 임의 행을 넣지 않았으며, 실플레이 기반 저장 검증은 Pickle의 CMD-20261211-014로 남겼다.
