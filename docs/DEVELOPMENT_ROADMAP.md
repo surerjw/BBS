@@ -678,3 +678,11 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 - 승인 대기: DB migration/DDL/DML/COMMIT/RLS/권한/인증·기능 플래그 변경은 별도 사용자 최종 승인 전 금지.
 - Gear Knight 충돌 정적 검토: gearKnightHitTest에서 플레이어 반지름 7이 기어·회전기어에는 반영되지만 검격 띠에는 반영되지 않는 차이를 확인했다. 검격 경계에서 시각적 겹침과 피격 판정이 어긋날 가능성이 있어 docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 9장 및 CMD-20261211-004에 Pickle 재현·수정 판단을 요청했다.
 - 상태: 정적 분석/문서화만 완료. 실제 플레이·경계 피격·복합 패턴 회피·수정 후 회귀는 Pickle 실행 대기. Gear Knight의 무한모드 QA 완료 상태는 변경하지 않는다.
+
+
+### Gear Knight 회전기어 안전 통로 정적 검토 (2026-12-11)
+
+- src/game/gearKnight.ts 및 src/game/gearKnightRender.ts의 gapDeg 계산을 확인했다. 주석상 안전 통로 폭인 gapDeg가 gapHalf와 toothHalf 계산에서 두 번 절반으로 적용되어, 인접 이빨 사이 실제 각도 폭은 gapDeg / 2가 된다.
+- 예: 어려움 63° → 약 31.5°, 불가능 75° → 약 37.5°. 렌더링과 hitTest는 동일한 절반 폭을 사용하므로 표시-판정 불일치는 아니다.
+- 설정값의 의미가 전체 폭인지 반각인지 확인이 필요해 docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 11장과 CMD-20261211-005에 Pickle의 설계 의도 확인·실플레이를 요청했다.
+- 상태: GPT 정적 계산 완료, 실제 화면·실플레이 및 의도 확인 대기. 코드 수정 없음, Gear Knight QA 완료 상태 변경 없음.
