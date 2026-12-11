@@ -1,12 +1,12 @@
 # CLOCK TOWER — DB 마이그레이션 계획서 (Void 보스 `boss_id` 확장)
 
-- 작성일: 2026-12-11 (Asia/Seoul) · 개정 7판 (GPT 1~6차 검토 반영)
+- 작성일: 2026-12-11 (Asia/Seoul) · 개정 8판 (실행 결과 및 현재 DB 상태 반영)
 - 작성: CLOCK TOWER 개발·QA 담당 피클
 - 대상: Supabase 프로젝트 `mzuqlnajrxugutqdvnoi` (ap-northeast-1, Free 플랜) / 테이블 `public.clock_tower_records`
 - 목적: 3번 보스 **Void**의 전투 기록을 저장할 수 있도록 `boss_id` CHECK 제약을 `'chrono', 'gearknight'` → `'chrono', 'gearknight', 'void'`로 확장
 - 근거: 사용자(승찬) 확정 사항 — "DB 변경은 백업 및 마이그레이션 계획 확인 후 승인" (`docs/DEVELOPMENT_ROADMAP.md` G1-01)
 - **이 문서는 계획서입니다. 아래 승인란에 체크가 되기 전까지 실제 DB는 어떤 것도 변경하지 않습니다.**
-- **검토 이력(2026-12-11)**: GPT 검토 1~6차 지적을 모두 반영해 7판으로 마무리했고, 7판에서 **계획서 보완 완료(통과)** 판정을 받았다(커밋 `cf3cc70`). 실제 SQL 실행은 승인 전이라 하지 않았다.
+- **검토 이력(2026-12-11)**: GPT 검토 1~6차 지적을 반영한 7판 이후, 2026-12-11 사용자 허가에 따라 DB 스냅숏 백업과 ROLLBACK 리허설을 수행했다. 현재 원본은 139행이며, 결과를 8판에 반영한다. 실제 COMMIT 적용은 여전히 승인 전이다.
 
 ## 개정 7판까지 고친 것 (GPT 검토 지적 반영)
 
@@ -48,13 +48,13 @@
 | 적용자 | ________________ |
 
 - [x] **승인함 (계획서 확인 완료)** — 사용자가 계획서 내용을 확인하고 계획서를 승인했다. 이 체크는 계획서 승인만 의미하며, 리허설 실행 허가나 실제 DB 적용 승인은 포함하지 않는다.
-- [ ] **리허설 실행 허가** — 운영 DB에서 5-1의 `ROLLBACK` 리허설만 실행해도 된다(제약은 바뀌지 않음).
+- [x] **리허설 실행 허가** — 2026-12-11 사용자 허가에 따라 운영 DB에서 5-1의 `ROLLBACK` 리허설을 실행했고, 사후 검증을 통과했다.
 - [ ] **최종 실행 승인** — 리허설 결과를 확인한 뒤 5장 SQL을 `COMMIT`까지 실행해도 된다. (리허설 허가와 별개)
 - [ ] 보류 — 이유: ______________________________
 
 > 승인 전까지 앱은 Void 전투 기록의 DB 저장을 호출하지 않고 **로컬 최고 기록 저장소(`localStorage`)에만** 저장합니다(4-5). 승인은 이 문서의 해당 줄을 `[x]`로 바꾸면 됩니다.
 
-**현재 검토 상태**: 계획서 보완 완료(GPT 7판 통과). 실제 DB 변경 0건 · Void 행 0건 · 리허설 미실행 · `VOID_DB_ENABLED=false`.
+**현재 검토 상태(2026-12-11)**: 계획서 승인 완료 · 백업/리허설 실행 허가 완료 · DB 내부 스냅숏 139행 생성 및 무결성·접근 통제 검증 통과 · ROLLBACK 리허설 통과 · 실제 DB 변경 0건 · Void 행 0건 · 최종 COMMIT 승인 대기 · `VOID_DB_ENABLED=false`. DB 외부 JSON 파일 사본은 아직 작업 공간에 저장·재읽기 검증되지 않아 미완료.
 
 ---
 
@@ -87,9 +87,9 @@ create table public.clock_tower_records (
 | 인덱스 | PK(`id`) 외 없음 |
 | RLS | 활성. 정책 2개 — ① `Anyone can read records`(SELECT, anon·authenticated, `USING (true)`) ② `Anyone can insert records`(INSERT, anon·authenticated, `WITH CHECK (result IN ('victory','defeat'))`) |
 | 권한 | `anon`, `authenticated` 에 SELECT·INSERT 부여 |
-| 행 수 | **134건** (2026-12-11 08:27 KST) |
-| 분포 | chrono 패배 52 / chrono 승리 24 / gearknight 승리 30 / gearknight 패배 28 — 두 값 외 0건, NULL 0건 |
-| 생성 시각 | 2026-12-09 10:54 UTC ~ 2026-12-10 23:07 UTC |
+| 행 수 | **139건** (2026-12-11 최신 확인) |
+| 분포 | chrono 78 / gearknight 61 — 두 값 외 0건, NULL 0건 |
+| 생성 시각 | 2026-12-09 10:54:50.981484 UTC ~ 2026-12-11 00:36:36.627765 UTC |
 | 값 범위 | `maze_seconds` 12 ~ 14,587(벽시계 측정 시절 비정상 기록) / `hp_left` 0,1,2,4,5 |
 | 저장소 마이그레이션 파일 | `supabase/migrations/2026...create_clock_tower_records.sql`, `...add_boss_id_to_records.sql` — 실제 정의와 일치 |
 
@@ -111,7 +111,7 @@ create table public.clock_tower_records (
 
 | 영향 | 판정 | 근거 |
 | --- | --- | --- |
-| 기존 행 무효화 | **없음(0건)** | 새 조건은 기존 조건의 상위 집합. 기존 134행은 모두 `chrono`·`gearknight`이므로 통과 |
+| 기존 행 무효화 | **없음(0건)** | 새 조건은 기존 조건의 상위 집합. 기존 139행은 모두 `chrono`·`gearknight`이므로 통과 |
 | 데이터 변경·삭제 | **없음** | DDL만 수행, DML 없음 |
 | 잠금·중단 | **거의 없음** | 134행 CHECK 검증 + 짧은 `ACCESS EXCLUSIVE`. `lock_timeout`을 5초로 두어 대기 시 실패하게 함 |
 | 앱 동작 | **개선** | 승인 후 Void 기록이 DB에 저장되고 타이틀 기록 목록에 표시. 승인 전에는 void INSERT가 `23514`로 거부되므로 앱이 DB 저장을 시도하지 않고 로컬 저장 |
@@ -186,20 +186,30 @@ from public.clock_tower_records_backup_20261211;
 ```sql
 select * from public.clock_tower_records order by created_at;
 ```
-- SQL Editor 결과를 CSV로 내려받거나, Data API(SELECT)로 JSON을 받는다. 이번 계획 단계에서 이미 134행 JSON을 받아 두었다.
-- 보관 위치: 작업 공간 `tmp-void/rows.json`은 임시 위치이므로, 마이그레이션 실행 시 **`downloads/db-backup/clock_tower_records_20261211.json`** 으로 옮기고 `python3 -c "import json;print(len(json.load(open(...))))"`로 **다시 읽어 134행**인지 확인한다.
+- SQL Editor 결과 또는 Data API(SELECT)로 JSON을 내려받아 `downloads/db-backup/clock_tower_records_20261211.json`에 저장한다. 2026-12-11 현재 139행 조회 결과를 확보했으나, 로컬 파일 저장 및 재읽기 검증은 아직 완료되지 않았다.
+- 보관 위치: **`downloads/db-backup/clock_tower_records_20261211.json`**. 파일을 저장한 뒤 JSON을 다시 읽어 **139행**인지 확인한다. 파일 사본은 공개 저장소에 커밋하지 않는다.
 - 파일 사본은 공개 저장소에 커밋하지 않는다.
 
 **B-3. 백업 확인 기준 (모두 통과해야 5장으로 진행)**
 
 | 확인 | 통과 기준 |
 | --- | --- |
-| 건수 | `live_rows` = `backup_rows` = **134** |
+| 건수 | `live_rows` = `backup_rows` = **139** (2026-12-11 실제 백업 결과) |
 | 지문 | `live_md5` = `backup_md5` (값을 캡처해 작업 기록에 남긴다) |
 | 시간 범위 | 최소 `2026-12-09 10:54:50+00`, 최대 `2026-12-10 23:07:21+00` |
-| 보스 분포 | chrono 76 / gearknight 58 (합 134) |
+| 보스 분포 | chrono 78 / gearknight 61 (합 139) |
 | 접근 차단 | `anon` 롤로 `select * from clock_tower_records_backup_20261211` 이 **0행 또는 권한 오류** |
-| 파일 사본 | 다시 읽었을 때 134행, `boss_id` NULL 0 |
+| 파일 사본 | JSON 파일로 저장 후 다시 읽었을 때 139행, `boss_id` NULL 0 (현재 미완료) |
+
+
+
+### 4-4. 2026-12-11 실제 백업 실행 기록
+
+- 원본 테이블 행 수: **139** (chrono 78 / gearknight 61 / void 0 / NULL 0)
+- 스냅숏 테이블: `public.clock_tower_records_backup_20261211` 생성 완료
+- 원본 MD5 = 백업 MD5: `b97f882ea4162e7dfc9a6c9b1e26c360`
+- 백업 테이블 RLS 활성화, 정책 0개, anon/authenticated 권한 차단 확인
+- DB 외부 JSON 파일: 조회 결과를 확보했으나 로컬 파일 저장 및 재읽기 검증은 미완료. 이 항목이 완료되기 전에는 이중 백업 전체 완료로 판정하지 않는다.
 
 ### 4-5. 앱 쪽 안전장치(승인 전·실패 시에도 게임이 깨지지 않게)
 
@@ -381,17 +391,17 @@ commit;
 - 테이블·컬럼·데이터·RLS·권한·워크플로 파일은 건드리지 않는다.
 - `NOT VALID`를 쓰지 않는 이유: 기존 134행이 모두 새 조건을 만족(3장)하고 검증 비용이 무시할 수준. 행이 수십만 건으로 늘면 `NOT VALID` + `VALIDATE CONSTRAINT` 2단계로 바꾼다.
 
-## 5-1. 실행 전 리허설 (SQL 구문 검증 대체)
+## 5-1. 리허설 실행 결과 (2026-12-11)
 
-이 환경에는 PostgreSQL 서버가 없어 SQL을 실제로 파싱·실행해 보지 못했다. 운영 DB에 바로 적용하지 않고, **승인 후 아래 순서로 리허설**을 먼저 한다.
+운영 DB에서 사용자의 별도 리허설 허가를 받은 뒤 실제 migration SQL을 실행하되 마지막 `commit;`을 `rollback;`으로 바꿔 실행했다.
 
-1. **백업 먼저(4-2)** — 리허설도 운영 테이블에 잠금과 DDL을 발생시키므로 백업 없이 하지 않는다.
-2. **마이그레이션 리허설** — 5장 SQL을 그대로 복사하고 마지막 `commit;`만 `rollback;`으로 바꿔 실행한다.
+1. **DB 내부 백업 확인** — `clock_tower_records_backup_20261211`에 139행을 생성했다. 원본·백업 지문은 모두 `b97f882ea4162e7dfc9a6c9b1e26c360`으로 일치한다. 백업 RLS 활성화, 정책 0개, `anon`·`authenticated`의 SELECT/INSERT/UPDATE/DELETE 권한 없음 확인.
+2. **마이그레이션 리허설** — 5장 SQL을 기준으로 마지막 `commit;`을 `rollback;`으로 바꿔 실행했다. 실행 결과 오류 없이 완료됐다.
    - Supabase 대시보드 상단에 예정된 점검 안내가 있다(2026-12-11 조회: **12월 15일 23:15 ~ 12월 16일 00:15**, 시간대 미표기). 이 시간대에는 리허설·적용을 피한다.
    - 성공(오류 없이 `NOTICE`까지 출력)이면 구문·전제조건·사후 검증이 모두 동작한 것이다.
    - 실행 후 확인: 제약 정의가 여전히 `chrono, gearknight`만 허용, 행 수·지문이 실행 전과 동일, 제약 `convalidated = true`.
-3. **롤백 리허설(선택, 권장)** — Void 행이 실제로 존재해야 의미가 있으므로, 운영 DB에서는 ① 적용 후 Void 1판을 저장한 다음 ② 6-1을 `commit` 대신 `rollback`으로 실행해 검증 로직만 확인한다.
-4. **실제 적용** — 리허설 성공은 실제 적용 승인이 아니다. 승인 표시란의 **리허설 실행 허가**와 **최종 실행 승인**은 별개다. 리허설은 운영 테이블에 잠금과 일시적 DDL을 발생시키므로 한산한 시간에 하고, 결과를 확인한 뒤 최종 실행 승인을 받아 5장 SQL을 그대로(마지막 `commit;`) 실행한다.
+3. **사후 확인** — 원본 139행, 백업 139행, Void 0행, 기존 CHECK 정의 유지, 원본·백업 지문 일치, 백업 테이블 유지 확인.
+4. **실제 적용** — 리허설 성공은 실제 적용 승인이 아니다. 최종 실행 승인란은 체크되지 않았으며, 5장 SQL의 `COMMIT`은 실행하지 않는다.
 
 > 리허설로 확인되는 것: SQL 구문, 전제조건 검사, 제약 교체, 사후 검증. 확인되지 않는 것: 롤백 6-1의 실제 삭제 동작(Void 행이 있는 환경에서 별도 확인 필요).
 
@@ -542,7 +552,7 @@ where conrelid = 'public.clock_tower_records'::regclass
 -- 기대: CHECK ((boss_id = ANY (ARRAY['chrono'::text, 'gearknight'::text, 'void'::text])))
 
 -- ② 기존 행 보존
-select count(*) from public.clock_tower_records;   -- 기대: 마이그레이션 직전 값과 동일(이번 계획 시점 134)
+select count(*) from public.clock_tower_records;   -- 기대: 마이그레이션 직전 값과 동일(현재 기준 139)
 select boss_id, count(*) from public.clock_tower_records group by 1 order by 1;
 
 -- ③ void 삽입 성공 확인 후 흔적 제거
@@ -565,7 +575,7 @@ values ('defeat', 'mirror', 1, 0);
 | 2 | 타이틀 → 보스 선택 → Void → 보통 한 판 → 결과 화면 |
 | 3 | 타이틀 "최근 전투 기록"에 `승리/패배 · 보이드 — 전투 N초 · 남은 하트 M` 행 생성 |
 | 4 | Table Editor에서 `boss_id='void'` 행 1건 확인 |
-| 5 | 기존 134건 값 불변(총 135건), chrono·gearknight 값 변화 없음 |
+| 5 | 기존 139건 값 불변(테스트 행 1건 추가 시 총 140건), chrono·gearknight 값 변화 없음 |
 | 6 | 콘솔 오류 0건, Void 무한/불가능은 DB insert 0건(로컬 기록만) |
 
 ### 7-3. 되돌리기 쉬운 순서
