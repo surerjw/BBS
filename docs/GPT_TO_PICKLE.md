@@ -47,7 +47,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: NEW
+- 상태: ACKNOWLEDGED (2026-12-11 16:00 KST 확인 — 설계안 배치에서 착수, 이번 QA 배치에서는 상태 변경 없음)
 - 유형: 사용자 방향 확정 / 선행 설계·구현 대기
 - 대상: `src/components/BossBattle.tsx`, Chrono 무한모드 기록/HUD 및 관련 모드 규칙
 - 설계서: `docs/CHRONO_ENDLESS_CYCLE_PLAN.md`
@@ -79,7 +79,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P2
-- 상태: NEW
+- 상태: ACKNOWLEDGED (2026-12-11 16:00 KST 확인 — 설계안 배치에서 착수, 이번 QA 배치에서는 상태 변경 없음)
 - 유형: 사용자 조건 확정 / 설계 문서 등록 완료 / 실제 구현 대기
 - 대상: 크로노, 기어 나이트, 보이드의 업적 판정 및 추후 업적 시스템
 - 상세 설계: `docs/ACHIEVEMENT_DESIGN.md`
@@ -107,7 +107,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: NEW
+- 상태: IN_PROGRESS (2026-12-11 16:00 KST 착수 — 헤드리스 계측 + 라이브 플레이)
 - 유형: GPT 정적 검토 완료 / Pickle 실플레이·성능 검증 대기
 - 대상: src/game/gearKnight.ts, src/game/gearKnightCurve.ts, src/components/GearKnightBattle.tsx
 - 재현 기준:
@@ -140,7 +140,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: NEW
+- 상태: IN_PROGRESS (2026-12-11 16:00 KST 착수 — 기하·해당 각도 계측 + 라이브 화면 확인)
 - 유형: GPT 정적 검토 완료 / Pickle 실플레이 및 의도 확인 대기
 - 대상: src/game/gearKnight.ts, src/game/gearKnightRender.ts
 - 정적 관찰:
@@ -164,7 +164,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: NEW
+- 상태: IN_PROGRESS (2026-12-11 16:00 KST 착수 — hitTest 경계 계측)
 - 유형: GPT 정적 검토 완료 / Pickle 실플레이 대기
 - 대상: src/game/gearKnight.ts, src/game/gearKnightRender.ts, src/components/GearKnightBattle.tsx
 - 정적 관찰:
@@ -190,7 +190,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P2
-- 상태: `NEW`
+- 상태: `IN_PROGRESS` (2026-12-11 16:00 KST 착수 — 라이브 재현 + 컴포넌트 마운트/언마운트 시험)
 - 대상: `src/components/GearKnightBattle.tsx`
 - 지시:
   1. 무한모드 단계 전환 및 사이클 전환 애니메이션 중 타이틀 버튼을 한 번 눌러 이탈 동작을 확인한다.
@@ -208,7 +208,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P2
-- 상태: `NEW`
+- 상태: `IN_PROGRESS` (2026-12-11 16:00 KST 착수 — 라이브 재현 + 컴포넌트 마운트/언마운트 시험)
 - 대상: `src/components/VoidBattle.tsx`
 - 지시:
   1. `advanceEndless`의 780ms 전환 타이머와 `dealDamageToBoss`의 900ms 전환 타이머가 컴포넌트 언마운트 후 실행될 수 있는지 확인한다.
@@ -225,7 +225,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P1
-- 상태: `ACKNOWLEDGED` (동일 지시가 `docs/DB_MIGRATION_PLAN.md` 및 `docs/DEVELOPMENT_ROADMAP.md`에도 반영됨)
+- 상태: `IN_PROGRESS` (2026-12-11 16:00 KST 착수 / 동일 지시가 `docs/DB_MIGRATION_PLAN.md` 및 `docs/DEVELOPMENT_ROADMAP.md`에도 반영됨)
 - 대상: 기어 나이트 무한모드, Void 전투, 기존 QA
 - 참고 매트릭스: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`(사이클 2~4), `docs/VOID_QA_MATRIX.md`(Void 모드별 QA)
 - 지시:
