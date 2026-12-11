@@ -102,6 +102,50 @@ export interface SpawnStat {
   rotors: number;
   /** SOFT_CAP(16)을 넘긴 채로 끝난 투척 웨이브 수(투척 기어 기준, twinThrow는 room을 무시하고 4~6개를 낸다) */
   capExceeded: number;
+  /** twinThrow(2방향 교차 투척) 분기로 나간 웨이브 수 (room 0으로 억제된 웨이브 포함) */
+  twinWaves: number;
+  /** twinThrow 웨이브가 실제로 만든 기어 수 합 */
+  twinGears: number;
+  /** twinThrow 웨이브가 room을 넘겨 만든 초과 기어 수 합(초과분만) */
+  twinOverRoom: number;
+}
+
+/**
+ * 투척 웨이브 1회의 정밀 기록(CMD-20261211-019, 8~12사이클 재계측).
+ * `spawnThrowWave`를 호출하기 전후의 상한 상태와, 게임 코드가 계산하는 `room`·`n`·`perSide`를
+ * 같은 식으로 다시 계산해 실제 생성량과 대조한다.
+ */
+export interface ThrowWaveRecord {
+  tick: number;
+  cycle: number;
+  stage: number;
+  /** 이 케이스(창) 안에서 몇 번째 투척 웨이브인지(1부터). 초기 웨이브 포함. */
+  waveIndex: number;
+  /** 웨이브를 만든 경로: 창 시작 시 초기 생성 / `throwInterval` 주기 재발동 */
+  trigger: 'start' | 'interval';
+  /** 호출 전 화면에 남은 실제 투척 기어 수(톱니 탄환 제외) */
+  gearsBefore: number;
+  /** 게임 코드의 `room = max(0, SOFT_CAP - countThrownGears)` */
+  room: number;
+  /** 게임 코드의 `n`(상한·room으로 잘린 목표 개수) */
+  n: number;
+  twin: boolean;
+  extraThrows: number;
+  forceThrows?: number;
+  /** twinThrow일 때 좌/우 한쪽당 기어 수 */
+  perSide?: number;
+  /** 실제로 만들어진 기어 수 */
+  added: number;
+  gearsAfter: number;
+  /** 게임 코드가 이 웨이브에서 만들 것으로 계산되는 수(twin이면 perSide×2, 아니면 n) */
+  expectedAdded: number;
+  /** `added - room`(양수면 room을 넘겨 생성 = 상한 초과 원인) */
+  overRoom: number;
+  suppressed: boolean;
+  /** 웨이브 종료 시점의 실제 투척 기어가 SOFT_CAP(16)을 넘었는가 */
+  capExceeded: boolean;
+  /** 상한 초과분(gearsAfter - SOFT_CAP, 음수면 여유) */
+  overCap: number;
 }
 
 export interface GearSim {
@@ -139,6 +183,8 @@ export interface GearSim {
   gearReturns: Array<{ turnTick: number; endTick: number; straight: number; curved: boolean; reached: boolean; maxDev: number }>;
   /** 투척 기어의 회수 시작 시각(객체 → tick) */
   turnTicks: Map<ThrownGear, { tick: number; x: number; y: number; maxDev: number }>;
+  /** 이 창에서 발생한 모든 투척 웨이브 기록(twinThrow 초과 추적) */
+  throwWaves: ThrowWaveRecord[];
   chainEngages: Array<{ tick: number; x: number; y: number; shots: number }>;
   /** 회전기어별 등장/퇴장 tick */
   rotorLifetimes: Array<{ id: number; born: number; died: number | null }>;
@@ -244,11 +290,12 @@ export function createGearSim(opts: GearCaseOptions): GearSim {
     rotorLifetimes: [],
     rotorIds: new Map(),
     nextRotorId: 1,
+    throwWaves: [],
   };
 }
 
 function emptyStats(): SpawnStat {
-  return { groups: 0, slashes: 0, echoSlashes: 0, throwAttempts: 0, gears: 0, throwSuppressed: 0, chainGears: 0, chainShots: 0, rotors: 0, capExceeded: 0 };
+  return { groups: 0, slashes: 0, echoSlashes: 0, throwAttempts: 0, gears: 0, throwSuppressed: 0, chainGears: 0, chainShots: 0, rotors: 0, capExceeded: 0, twinWaves: 0, twinGears: 0, twinOverRoom: 0 };
 }
 
 /** 룩어헤드용 복제. 표본 수집 필드는 새로 만든다(게임 상태만 복제). */
@@ -271,6 +318,7 @@ function cloneSim(sim: GearSim): GearSim {
     rotorLifetimes: [],
     rotorIds: new Map(),
     nextRotorId: 1,
+    throwWaves: [],
   };
   return copy;
 }
@@ -300,26 +348,67 @@ export function startGearStage(sim: GearSim): void {
     }
     if (kind === 'throw') {
       // 무한모드의 enhancedThrow는 항상 false다(연습 모드 전용).
-      spawnThrowWaveTracked(sim, 0, false);
+      spawnThrowWaveTracked(sim, 0, false, 'start');
     }
   }
 }
 
-function spawnThrowWaveTracked(sim: GearSim, angleOffset: number, enhanced: boolean): void {
+function spawnThrowWaveTracked(
+  sim: GearSim,
+  angleOffset: number,
+  enhanced: boolean,
+  trigger: 'start' | 'interval' = 'start',
+): void {
   const before = sim.gk.thrown.length;
+  const gearsBefore = countThrownGears(sim.gk.thrown);
   sim.stats.throwAttempts += 1;
+  // 게임 코드와 같은 식(`spawnThrowWave`)으로 room·n·perSide를 다시 계산해 실제 생성량과 대조한다.
+  const baseCount = enhanced ? 3 : sim.difficulty === 'easy' ? 2 : sim.difficulty === 'normal' ? 3 : 4;
+  const room = Math.max(0, THROW_SOFT_CAP - gearsBefore);
+  const n = Math.min(room, Math.max(1, Math.min(6, sim.mods.forceThrows ?? baseCount + (sim.mods.extraThrows ?? 0))));
+  const twin = sim.mods.twinThrow === true;
+  const perSide = twin ? Math.max(2, Math.min(3, Math.ceil(n / 2))) : undefined;
+  const expectedAdded = room === 0 ? 0 : twin ? (perSide as number) * 2 : n;
+
   spawnThrowWave(sim.gk, sim.difficulty, sim.stage, ARENA.w / 2, 110, sim.player.x, sim.player.y, enhanced, angleOffset, sim.mods);
   const added = sim.gk.thrown.length - before;
+  const gearsAfter = countThrownGears(sim.gk.thrown);
+  const record: ThrowWaveRecord = {
+    tick: sim.tick,
+    cycle: sim.cycle,
+    stage: sim.stage,
+    waveIndex: sim.throwWaves.length + 1,
+    trigger,
+    gearsBefore,
+    room,
+    n,
+    twin,
+    extraThrows: sim.mods.extraThrows ?? 0,
+    forceThrows: sim.mods.forceThrows,
+    perSide,
+    added,
+    gearsAfter,
+    expectedAdded,
+    overRoom: added - room,
+    suppressed: added <= 0,
+    capExceeded: gearsAfter > THROW_SOFT_CAP,
+    overCap: gearsAfter - THROW_SOFT_CAP,
+  };
+  sim.throwWaves.push(record);
+  if (twin) {
+    sim.stats.twinWaves += 1;
+    sim.stats.twinGears += added;
+    if (record.overRoom > 0) sim.stats.twinOverRoom += record.overRoom;
+  }
+
   if (added <= 0) {
     sim.stats.throwSuppressed += 1;
     sim.frameEvents.push({ tick: sim.tick, kind: 'throwSuppressed' });
   } else {
     sim.stats.gears += added;
-    // 상한 초과 판정도 실제 투척 기어만 센다(톱니 탄환은 별도 패턴).
-    const gearsOnScreen = countThrownGears(sim.gk.thrown);
-    if (gearsOnScreen > THROW_SOFT_CAP) {
+    if (gearsAfter > THROW_SOFT_CAP) {
       sim.stats.capExceeded += 1;
-      sim.frameEvents.push({ tick: sim.tick, kind: 'throw', detail: `cap:${gearsOnScreen}` });
+      sim.frameEvents.push({ tick: sim.tick, kind: 'throw', detail: `cap:${gearsAfter}` });
     } else {
       sim.frameEvents.push({ tick: sim.tick, kind: 'throw', detail: `${added}` });
     }
@@ -331,7 +420,7 @@ export function maintainPatterns(sim: GearSim): void {
   if (sim.sequence.includes('throw')) {
     // 컴포넌트의 enhancedThrow(0.8초 교차 투척)는 연습 모드 전용이라 무한모드에서는 쓰이지 않는다.
     if (sim.segmentTick > 0 && sim.segmentTick % sim.throwInterval === 0) {
-      spawnThrowWaveTracked(sim, 0, false);
+      spawnThrowWaveTracked(sim, 0, false, 'interval');
     }
   }
   if (sim.segmentTick > 0 && sim.segmentTick % sim.restartInterval === 0) {
@@ -844,6 +933,8 @@ export interface GearCaseResult {
   maxOverlapTick: number;
   corridor: CorridorFrame[] | null;
   finished: 'window-end' | 'defeat';
+  /** 투척 웨이브별 정밀 기록(twinThrow room 추적) */
+  throwWaves: ThrowWaveRecord[];
 }
 
 export function runGearCase(opts: GearCaseOptions, agent: GearAgentConfig = DEFAULT_GEAR_AGENT): GearCaseResult {
@@ -965,6 +1056,7 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
     maxOverlapTick,
     corridor: corridor ? corridor.frames : null,
     finished,
+    throwWaves: sim.throwWaves,
   };
 }
 
