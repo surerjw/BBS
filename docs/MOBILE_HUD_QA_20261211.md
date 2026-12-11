@@ -6,6 +6,7 @@
 - 근거: `docs/GPT_TO_PICKLE.md` **CMD-20261211-021** 1순위(모바일 HUD 좁은 화면 QA 착수 승인), 스레드 `https://chatgpt.com/c/6b1be9b7-7458-83ee-8033-55e6f289c4ef`
 - 재현: `node scripts/mobileHudQa.mjs` (준비 `npm i --no-save playwright && npx playwright install chromium`) → `results.json` + 뷰포트 스크린숍. 원시 계측값 `docs/data/mobile-hud-20261211/measurements-20261211.json`
 - 스크린숍 16장: `docs/data/mobile-hud-20261211/*.png`
+- **후속**: 이 QA에서 나온 MH-01~06을 `Beta 4.2.10`에서 수정했다 — 결과·전후 비교는 `docs/MOBILE_HUD_FIXES_4_2_10.md`.
 
 ## 1. 결론 요약
 
