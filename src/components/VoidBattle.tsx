@@ -12,6 +12,7 @@ import {
   startVoidPattern,
   stepVoid,
   voidHitTest,
+  voidPatternDue,
   voidStagePatterns,
   voidWindow,
   voidCycleRow,
@@ -768,7 +769,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     const maintainPatterns = () => {
       const events: VoidEvent[] = [];
       for (const pattern of s.patterns) {
-        if (s.engine.timers[pattern] > 0) continue;
+        if (!voidPatternDue(s.engine, pattern)) continue;
         events.push(...startVoidPattern(s.engine, pattern, voidDifficulty, s.stageNo, s.player, s.mods));
       }
       playEvents(events);

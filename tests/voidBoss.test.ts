@@ -25,8 +25,13 @@ import {
   voidCycleProgress,
   voidPullMax,
   voidBase,
+  voidPatternDue,
+  voidStagePatterns,
+  VOID_COMPRESS_CYCLE_FRAMES,
+  VOID_COMPRESS_REST_FRAMES,
   type VoidBullet,
   type VoidMods,
+  type VoidPattern,
 } from '../src/game/voidBoss';
 import { drawVoidCollapse } from '../src/game/voidRender';
 import type { Difficulty } from '../src/game/types';
@@ -213,6 +218,241 @@ equal('사이클 진행도 30사이클', voidCycleProgress(30), 1);
 for (const cycle of [1, 4, 8, 12]) {
   const row = voidCycleRow(cycle);
   check(`표 compressDepth = 공식 (${cycle}사이클)`, Math.abs(row.compressDepth - voidEndlessCompressDepth(cycle)) < 1e-12, row.compressDepth);
+}
+
+// ── Beta 4.2.3 · CMD-20261211 후보 C: 공간 압축 재발동 규칙 회귀 ────────────
+//
+// F-1(재발동 타이머 < 패턴 길이 384f → expand 도중 재발동, halfW 1프레임 143px 점프)의
+// 재발 방지 검사다. `VoidBattle.tsx`가 매 프레임 쓰는 호출 순서
+// (패턴 유지 → `stepVoid`)와 `voidPatternDue` 게이트를 그대로 재현한다.
+equal('압축 재발동 주기 상수 420f(192+120+72+36)', VOID_COMPRESS_CYCLE_FRAMES, 420);
+equal('압축 휴지 36f', VOID_COMPRESS_REST_FRAMES, 36);
+
+/** 압축 1주기 = 수축 192f + 유지 120f + 확장 72f */
+const COMPRESS_PATTERN_FRAMES = 192 + 120 + 72;
+
+function expectedCompressDepth(difficulty: Difficulty, stage: number, mods: VoidMods): number {
+  return Math.min(0.6, (voidBase(difficulty).compressDepth + (mods.compressDepth ?? 0)) * (1 + stage * 0.03));
+}
+
+function expectedCompressInterval(difficulty: Difficulty, mods: VoidMods): number {
+  const cadence = voidBase(difficulty).cadenceScale * (mods.cadenceScale ?? 1);
+  return Math.max(Math.round(420 * cadence), VOID_COMPRESS_CYCLE_FRAMES);
+}
+
+type CompressTrace = {
+  patterns: VoidPattern[];
+  starts: number[];
+  expandRuns: number[];
+  maxJump: number;
+  maxJumpFrame: number;
+  maxJumpFrom: number;
+  maxJumpTo: number;
+  minHalfW: number;
+  finalHalfW: number;
+};
+
+/**
+ * 공격 창 1회를 실제 루프 순서로 돌린다.
+ * 플레이어는 안전 영역 중앙에 고정(회피 계산이 아니라 압축 타이밍만 본다).
+ */
+function traceCompress(
+  difficulty: Difficulty,
+  stage: number,
+  mods: VoidMods,
+  cycle: number,
+  frames: number,
+  patternsOverride?: VoidPattern[],
+): CompressTrace {
+  const patterns = patternsOverride ?? voidStagePatterns(stage, difficulty, cycle);
+  const engine = createVoidEngine();
+  const player = { x: 240, y: 240 };
+  const trace: CompressTrace = {
+    patterns,
+    starts: [],
+    expandRuns: [],
+    maxJump: 0,
+    maxJumpFrame: 0,
+    maxJumpFrom: 0,
+    maxJumpTo: 0,
+    minHalfW: Number.POSITIVE_INFINITY,
+    finalHalfW: engine.compress.halfW,
+  };
+  let expandRun = 0;
+  for (let f = 1; f <= frames; f += 1) {
+    for (const pattern of patterns) {
+      if (!voidPatternDue(engine, pattern)) continue;
+      const events = startVoidPattern(engine, pattern, difficulty, stage, player, mods);
+      if (events.includes('compressStart')) trace.starts.push(f);
+    }
+    const before = engine.compress.halfW;
+    stepVoid(engine, difficulty, player, mods);
+    const after = engine.compress.halfW;
+    const jump = Math.abs(after - before);
+    if (jump > trace.maxJump) {
+      trace.maxJump = jump;
+      trace.maxJumpFrame = f;
+      trace.maxJumpFrom = before;
+      trace.maxJumpTo = after;
+    }
+    if (after < trace.minHalfW) trace.minHalfW = after;
+    trace.finalHalfW = after;
+    if (engine.compress.phase === 'expand') {
+      expandRun += 1;
+    } else if (expandRun > 0) {
+      trace.expandRuns.push(expandRun);
+      expandRun = 0;
+    }
+  }
+  return trace;
+}
+
+function checkCompressTrace(
+  label: string,
+  difficulty: Difficulty,
+  stage: number,
+  mods: VoidMods,
+  frames: number,
+  trace: CompressTrace,
+): void {
+  const interval = expectedCompressInterval(difficulty, mods);
+  const dil = { difficulty, stage, mods };
+  check(`${label} 압축 패턴 포함`, trace.patterns.includes('compress'), trace.patterns);
+  check(`${label} 압축 1회 이상 발동`, trace.starts.length >= 1, trace.starts.slice(0, 4));
+
+  const gaps = trace.starts.slice(1).map((f, i) => f - trace.starts[i]);
+  check(
+    `${label} 재발동 간격 ≥ 420f`,
+    gaps.every((g) => g >= 420),
+    { gaps, ...dil },
+  );
+  check(
+    `${label} 재발동 간격 = max(420×cadence, 420) = ${interval}f`,
+    gaps.every((g) => g === interval),
+    { gaps, interval, ...dil },
+  );
+  check(
+    `${label} expand 매 주기 72f 완주`,
+    trace.expandRuns.length >= 1 && trace.expandRuns.every((run) => run === 72),
+    { expandRuns: trace.expandRuns.slice(0, 6), ...dil },
+  );
+  check(
+    `${label} 프레임당 halfW 변화 ≤ 2.5px`,
+    trace.maxJump <= 2.5,
+    { maxJump: trace.maxJump, frame: trace.maxJumpFrame, from: trace.maxJumpFrom, to: trace.maxJumpTo, ...dil },
+  );
+  check(
+    `${label} 프레임당 halfW 점프 0건(143px 튐 없음)`,
+    !(trace.maxJump > 100),
+    { maxJump: trace.maxJump, frame: trace.maxJumpFrame, ...dil },
+  );
+  const depth = expectedCompressDepth(difficulty, stage, mods);
+  const expectedHalfW = 240 * (1 - depth);
+  check(
+    `${label} 최소 halfW ${expectedHalfW.toFixed(2)}px(깊이 불변)`,
+    Math.abs(trace.minHalfW - expectedHalfW) < 1e-9,
+    { actual: trace.minHalfW, expected: expectedHalfW, depth, ...dil },
+  );
+  const cycles = Math.floor(frames / COMPRESS_PATTERN_FRAMES);
+  check(
+    `${label} expand 완주 횟수 ≥ ${Math.min(cycles, Math.ceil(frames / 420) - 1)}`,
+    trace.expandRuns.length >= Math.min(cycles, Math.ceil(frames / 420) - 1),
+    { expandRuns: trace.expandRuns.length, frames, ...dil },
+  );
+}
+
+// (1) 압축 종료 후 휴지 36f: expand가 끝난 프레임부터 정확히 36프레임 뒤에 재발동.
+{
+  const player = { x: 240, y: 240 };
+  const engine = createVoidEngine();
+  startVoidPattern(engine, 'compress', 'impossible', 4, player, {});
+  for (let i = 0; i < COMPRESS_PATTERN_FRAMES; i += 1) stepVoid(engine, 'impossible', player, {});
+  equal('expand 384f 후 phase idle', engine.compress.phase, 'idle');
+  check('expand 완료 직후에는 재발동 불가(게이트)', !voidPatternDue(engine, 'compress'), engine.timers.compress);
+  let rest = 0;
+  while (!voidPatternDue(engine, 'compress') && rest < 200) {
+    rest += 1;
+    stepVoid(engine, 'impossible', player, {});
+  }
+  equal('압축 종료 후 휴지 정확히 36f', rest, VOID_COMPRESS_REST_FRAMES);
+}
+
+// (2) expand 중에는 게이트가 재발동을 막는다(쿨다운이 0으로 떨어진 뒤에도).
+{
+  const player = { x: 240, y: 240 };
+  const engine = createVoidEngine();
+  // 쿨다운 353f인 불가능 3단계: expand(313~384f) 중 354f에 타이머가 0이 된다.
+  startVoidPattern(engine, 'compress', 'impossible', 3, player, {});
+  for (let i = 0; i < 354; i += 1) stepVoid(engine, 'impossible', player, {});
+  equal('354f(불가능 3단계) expand 중', engine.compress.phase, 'expand');
+  equal('354f에 남은 쿨다운 0', engine.timers.compress, 0);
+  check('쿨다운 0이어도 expand 중에는 재발동 불가', !voidPatternDue(engine, 'compress'), engine.compress.phase);
+}
+
+// (3) 불가능 3·4단계 — F-1이 보고된 핵심 시나리오.
+{
+  const cases: { label: string; stage: number; mods: VoidMods }[] = [
+    { label: '불가능 3단계', stage: 3, mods: {} },
+    { label: '불가능 4단계', stage: 4, mods: { bulletBonus: 4, cadenceScale: 0.92 } },
+  ];
+  for (const c of cases) {
+    const trace = traceCompress('impossible', c.stage, c.mods, 1, 2000);
+    checkCompressTrace(c.label, 'impossible', c.stage, c.mods, 2000, trace);
+    // F-1 회귀 확인용: 예전 구현에서는 353f/325f 간격에 60.1px/117.3px가 났다.
+    check(`${c.label} 재발동이 420f 주기로 4회 이상`, trace.starts.length >= 4, trace.starts);
+  }
+}
+
+// (4) 최종 폭주 3구간(압축+반전, 360f 창) — 창 안에서 재발동이 없어야 한다.
+{
+  const mods: VoidMods = { compressDepth: 0.56, pullScale: 1.05, cadenceScale: 0.7 };
+  const window = traceCompress('impossible', 4, mods, 1, 360, ['compress', 'flip']);
+  equal('폭주 3구간 360f 창 안 압축 발동 1회', window.starts.length, 1);
+  check('폭주 3구간 360f 창 안 재발동 없음', window.starts.length <= 1, window.starts);
+  check('폭주 3구간 프레임당 halfW 변화 ≤ 2.5px', window.maxJump <= 2.5, {
+    maxJump: window.maxJump,
+    frame: window.maxJumpFrame,
+  });
+  equal('폭주 3구간 최소 halfW 96px', window.minHalfW, 96);
+  // 창이 끝난 뒤에도 같은 조건으로 계속 돌리면 420f 주기와 expand 72f가 성립한다.
+  const long = traceCompress('impossible', 4, mods, 1, 1600, ['compress', 'flip']);
+  checkCompressTrace('폭주 3구간(연장 실행)', 'impossible', 4, mods, 1600, long);
+}
+
+// (5) 무한모드 1~13사이클 3·4단계 — 전 사이클에서 주기·확장 완주·튐 없음.
+{
+  const failuresBefore = failures.length;
+  for (let cycle = 1; cycle <= 13; cycle += 1) {
+    const mods = modsForCycle(cycle);
+    for (const stage of [3, 4]) {
+      const frames = 2000;
+      const trace = traceCompress('impossible', stage, mods, cycle, frames);
+      checkCompressTrace(`무한 ${cycle}사이클 ${stage}단계`, 'impossible', stage, mods, frames, trace);
+    }
+  }
+  check('무한 1~13사이클 3·4단계 검사 26건', failures.length === failuresBefore, failures.slice(failuresBefore));
+}
+
+// (6) 4난이도 × 4단계(사이클 1) — 압축이 들어가는 모든 조합.
+{
+  for (const difficulty of ['easy', 'normal', 'hard', 'impossible'] as Difficulty[]) {
+    for (const stage of [1, 2, 3, 4]) {
+      const patterns = voidStagePatterns(stage, difficulty, 1);
+      if (!patterns.includes('compress')) continue;
+      const mods: VoidMods = difficulty === 'impossible' && stage === 4 ? { bulletBonus: 4, cadenceScale: 0.92 } : {};
+      const trace = traceCompress(difficulty, stage, mods, 1, 1000);
+      checkCompressTrace(`${difficulty} ${stage}단계`, difficulty, stage, mods, 1000, trace);
+    }
+  }
+}
+
+// (7) 연습(공간 압축·기본) 대조군 — 변경 전과 같은 420f 주기·146px 깊이.
+{
+  const trace = traceCompress('normal', 1, {}, 1, 1000, ['compress']);
+  checkCompressTrace('연습(공간 압축·기본)', 'normal', 1, {}, 1000, trace);
+  const gaps = trace.starts.slice(1).map((f, i) => f - trace.starts[i]);
+  check('연습 재발동 간격 420f(변화 0)', gaps.every((g) => g === 420), gaps);
+  check('연습 최소 halfW 146.1px(변화 0)', Math.abs(trace.minHalfW - 240 * (1 - 0.38 * 1.03)) < 1e-9, trace.minHalfW);
 }
 
 // ── 결과 ──────────────────────────────────────────────────────────────────

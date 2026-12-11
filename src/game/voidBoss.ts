@@ -146,6 +146,15 @@ export const COLLAPSE_GAP_HALF_DEG = 15;
 export const COLLAPSE_GAP_HALF_RAD = (COLLAPSE_GAP_HALF_DEG * Math.PI) / 180;
 
 /**
+ * 공간 압축의 재발동 간격(프레임).
+ * 수축 192 + 유지 120 + 확장 72 + **휴지 36** = 420f(7.0초).
+ * `420 × cadence`는 4단계(0.92)·불가능(0.84)·폭주(0.7)에서 247~325f까지 짧아지므로,
+ * 쿨다운만으로는 패턴 길이(384f)조차 채우지 못한다(Beta 4.2.3, CMD-20261211 후보 C).
+ */
+export const VOID_COMPRESS_REST_FRAMES = 36;
+export const VOID_COMPRESS_CYCLE_FRAMES = 192 + 120 + 72 + VOID_COMPRESS_REST_FRAMES;
+
+/**
  * 무한모드 사이클 진행도. 1사이클 0 → 12사이클 1, 13사이클 이후는 1(12사이클 수치 재사용).
  * 표(1~12)와 13+ 상한 재사용 규칙을 한 곳에서 정의한다(CMD-20261211-012).
  */
@@ -390,6 +399,20 @@ function startOrbitWave(engine: VoidEngine, difficulty: Difficulty, mods: VoidMo
   }
 }
 
+/**
+ * 패턴을 지금 다시 시작해도 되는지. `maintainPatterns()`가 매 프레임 이 판정만 보고 발동한다.
+ *
+ * 압축(`compress`)은 **phase가 idle일 때만** 재발동한다. 예전에는 남은 타이머만 봤기 때문에
+ * 쿨다운(420 × cadence = 247~353f)이 패턴 길이(192+120+72 = 384f)보다 짧은 난이도에서는
+ * **expand 도중에** 다시 시작했고, 그 프레임에 halfW가 96 → 239로 되돌아가 안전 영역이
+ * 한 프레임에 최대 143px 열렸다. 깊이·판정·피해·탄환은 그대로 두고 이 규칙만 고친다.
+ */
+export function voidPatternDue(engine: VoidEngine, pattern: VoidPattern): boolean {
+  if (engine.timers[pattern] > 0) return false;
+  if (pattern === 'compress' && engine.compress.phase !== 'idle') return false;
+  return true;
+}
+
 export function startVoidPattern(
   engine: VoidEngine,
   pattern: VoidPattern,
@@ -621,6 +644,9 @@ export function stepVoid(
     if (p >= 1) {
       z.phase = 'idle';
       events.push('compressEnd');
+      // 휴지 보정: expand가 끝나는 이 프레임의 끝에서도 아래 타이머 감소가 한 번 돌기 때문에
+      // +1을 더해 두면 다음 프레임 기준 정확히 36f가 남아 재발동 간격이 420f가 된다.
+      engine.timers.compress = Math.max(engine.timers.compress, VOID_COMPRESS_REST_FRAMES + 1);
     }
   }
 
