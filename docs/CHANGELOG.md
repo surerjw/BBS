@@ -204,3 +204,32 @@
 - **배포 여부**: 완료 — GitHub Actions Typecheck → Build → Pages Deploy success, 라이브 버전 `Beta 4.0.0`
 - **DB**: 스키마·데이터 변경 없음. `clock_tower_records` 134건 유지. Void 기록은 승인 전까지 로컬 저장만(`VOID_DB_ENABLED=false`), 계획서 승인 후 마이그레이션·전환
 
+## [2026-12-11] 목표 3 준비 — 닉네임 규칙·인증 준비 모듈·DB 계획서 (버전 표기 유지)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: 목표 3(닉네임 설정 및 로그인)의 1차 준비 — 인증 설계 확정, 승인용 DB 계획서, DB 비의존 닉네임 규칙·검증, 설정 창의 닉네임 미리보기
+- **버전**: **변경 없음(`Beta 4.0.0` 유지)** — 같은 시각에 궤도 탄막 코어 이동 수정 배치가 진행 중이어서 버전 표기·패치노트는 그 배치에 맡겼다. 이번 커밋은 게임 규칙·콘텐츠·기존 흐름을 바꾸지 않는다
+- **변경한 파일**:
+  - `src/lib/nickname.ts` (신규) — 2~16자, 한글·영문·숫자만, 앞뒤 공백 제거, NFKC 정규화, 대소문자 무시 비교키, 금칙어(서버 `is_reserved_nickname`과 같은 목록), 오류 문구
+  - `src/lib/auth.ts` (신규) — 익명 로그인·프로필·닉네임 저장·최고 기록 동기화 준비 모듈. `AUTH_ENABLED=false`, `BEST_SYNC_ENABLED=false`라 **현재 네트워크 호출 0건**
+  - `src/components/NicknamePreviewModal.tsx` (신규) — 닉네임 입력·실시간 검증·정규화 결과 미리보기. 서버 저장 없이 이 브라우저에만 임시 저장
+  - `src/components/SettingsModal.tsx` — 「계정」 항목과 닉네임 미리보기 진입 버튼 추가
+  - `tests/nickname.test.ts` (신규), `package.json`, `.gitignore` — `npm run test:nickname` 단위 테스트(esbuild 번들 + node 실행, `.tmp-test` 무시)
+  - `docs/DB_MIGRATION_PLAN_AUTH.md` (신규) — 목표 3 승인용 DB 계획서(개정 4판). GPT 검토 1~3차 P0 14건 반영
+  - `docs/DEVELOPMENT_ROADMAP.md` — 4-1 기록, N3-01~03 상태, 코드 구조, 다음 착수 작업
+- **수정 이유**: 목표 3의 인증 방식을 먼저 확정하고, DB 승인 전에 안전하게 준비할 수 있는 클라이언트 부분(규칙·검증·UI)을 먼저 갖추기 위해. 실제 DB 스키마·데이터는 승인 전이라 **한 건도 변경하지 않았다**
+- **설계 확정(GPT 협의, 스레드 “인증 연동 설계 확정”)**:
+  - Supabase 익명 로그인(`signInAnonymously`) + `profiles` 테이블. 게임은 로그인 없이 바로 시작하고, 닉네임은 인증이 아니라 프로필 정보
+  - 익명 세션은 브라우저에 묶이므로 PC·휴대폰은 서로 다른 계정 → 기기 간 공유는 이메일 계정 연결(후속 N3-04), 자동 병합은 N3-05
+  - 닉네임: 2~16자·한글/영문/숫자, 대소문자 무시(`lower(normalize(NFKC))` UNIQUE), 금칙어는 서버 CHECK로도 검증
+  - 기존 134건은 `user_id NULL` 레거시로 보존하고 “공용”으로 표시. 개인 기록은 본인만 조회
+  - 로컬 최고 기록은 기존 `syncId`·`synced` 구조 그대로 업로드, 서버 비교는 로컬 `isBetter()`와 같은 순서(생존=길수록, 클리어타임=짧을수록, 동률은 cycle→stage / hpLeft)
+- **DB 계획서 요약**(`docs/DB_MIGRATION_PLAN_AUTH.md`, 승인 대기): 3단계 승인(대시보드 익명 로그인 / A단계 구조·정책 / B단계 open INSERT 제거), `profiles`·`clock_tower_best_records`·`clock_tower_best_sync_receipts`·`public_profiles` 뷰, `submit_best_record()` RPC(advisory lock·sync_id 멱등·입력 검증), RESTRICTIVE INSERT 보호 정책, 134행 지문 백업·잠금 기반 롤백·리허설·검증 7항목
+- **테스트 결과**:
+  - `npm run typecheck` 통과, `npx eslint src` 오류 0(기존 `BossBattle.tsx` 경고 1건 유지), `npm run build` 통과
+  - `npm run test:nickname` **76건 통과** — 길이 경계(1·2·16·17자), 공백·특수문자·이모지 거부, 전각/호환 문자 NFKC, 자모 합성, 대소문자 무시 키, 금칙어 완전 일치(`피클맛`은 허용), 빈 값·입력 중 안내
+  - 미검증: 설정 창 닉네임 미리보기의 모바일 화면 배치, 익명 로그인·서버 저장·최고 기록 동기화(기능이 꺼져 있어 실제 동작 없음)
+- **배포 여부**: 이 커밋의 GitHub Actions Typecheck → Build → Pages Deploy 결과로 확인 (아래 “배포 확인” 참고)
+- **DB**: **스키마·데이터 변경 0건.** `clock_tower_records` 134건 유지, `user_id` 컬럼 없음, `VOID_DB_ENABLED=false` 유지, 익명 로그인 미활성. 계획서 승인 전에는 어떤 SQL도 실행하지 않는다
+- **발생한 문제·남은 것**: 같은 날 실플레이에서 “Void 궤도 탄막 중심점이 벽에 튕기며 이동하는 속도가 비정상적으로 빠르다”는 피드백이 있어 다음 작업 후보로 로드맵 7장에 기록했다(이번 커밋에서 수정하지 않음)
+

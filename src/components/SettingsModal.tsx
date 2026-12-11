@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Settings, X, Volume2, Music, Gamepad2, Sparkles } from 'lucide-react';
+import { Settings, X, Volume2, Music, Gamepad2, Sparkles, UserRound } from 'lucide-react';
 import { sfx, sound } from '../game/sound';
 import { useSoundSettings } from '../lib/useSoundSettings';
 import { useGameSettings, updateGameSettings, type JoystickMode } from '../lib/settings';
+import NicknamePreviewModal from './NicknamePreviewModal';
 
 type SettingsModalProps = {
   open: boolean;
@@ -123,6 +124,7 @@ const JOYSTICK_OPTIONS: { value: JoystickMode; label: string; hint: string }[] =
 export default function SettingsModal({ open, onRequestClose }: SettingsModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [nicknameOpen, setNicknameOpen] = useState(false);
   const { muted, sfxEnabled, volume, bgmEnabled, bgmVolume } = useSoundSettings();
   const { joystickMode, screenEffects } = useGameSettings();
 
@@ -274,7 +276,25 @@ export default function SettingsModal({ open, onRequestClose }: SettingsModalPro
             onChange={(next) => updateGameSettings({ screenEffects: next })}
           />
         </Section>
+
+        <Section icon={UserRound} title="계정">
+          <div>
+            <p className="text-sm font-bold text-amber-100">게스트</p>
+            <p className="mt-0.5 text-xs leading-snug text-slate-400">
+              지금은 기록이 이 브라우저에만 저장됩니다. 닉네임과 서버 기록은 DB 승인 후 켜집니다.
+            </p>
+            <button
+              type="button"
+              onClick={() => setNicknameOpen(true)}
+              className="mt-2.5 w-full rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 transition-colors hover:border-amber-500/40 hover:text-amber-200"
+            >
+              닉네임 미리보기
+            </button>
+          </div>
+        </Section>
       </div>
+
+      <NicknamePreviewModal open={nicknameOpen} onRequestClose={() => setNicknameOpen(false)} />
 
       <div className="sticky bottom-0 border-t border-amber-500/15 bg-slate-900/95 px-5 py-3 text-[11px] text-slate-500 backdrop-blur">
         설정은 이 기기에 자동으로 저장됩니다 · ESC로 닫기
