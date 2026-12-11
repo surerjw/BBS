@@ -515,3 +515,20 @@ Pickle 측정 요구:
 - `boss_id` CHECK가 chrono/gearknight/void를 허용하고 `convalidated=true`임을 확인.
 - Void 기록 INSERT, `VOID_DB_ENABLED=true`, 앱 배포 및 실기기 QA는 미실행. 기능 플래그는 false 유지.
 - GPT는 DB 스키마 migration 및 read-only 검증을 완료했으며, 앱 기능 활성화는 별도 단계다.
+
+
+## CMD-20261211-014 — Void DB 저장 활성화 후 실제 흐름 QA
+
+- 등록: 2026-12-11 (KST)
+- 우선순위: P1
+- 상태: NEW
+- 대상: `src/lib/records.ts`, `src/components/VoidBattle.tsx`, Supabase `public.clock_tower_records`
+- 선행 완료: DB CHECK 확장 migration `20261211054932`; `VOID_DB_ENABLED=true`; GitHub Pages 배포 run `48723975107` 성공.
+- 작업:
+  1. 현재 배포본에서 Void 일반/불가능 모드의 승리 및 비연습 패배 저장 호출 경로를 검토한다.
+  2. 실제 플레이 가능한 환경에서 UI/결과 흐름과 Supabase 연결 오류를 확인한다. 가능한 경우 자연스럽게 발생한 게임 결과의 DB 반영 여부를 read-only로 확인한다.
+  3. 연습 모드와 무한모드가 기존 정책(연습 미저장, 무한모드 로컬 기록)을 유지하는지 확인한다.
+  4. 실패 시 원인과 오류 로그를 기록하고, 기존 레코드에는 손대지 않는다.
+- 안전 제한: 운영 DB에 QA용 임의 행을 INSERT하지 않는다. 기존 행 UPDATE/DELETE 금지. RLS/권한/정책 변경 금지. 별도 승인 없이 새로운 DML 테스트를 하지 않는다.
+- 완료 조건: 실행 환경·모드·결과별 저장 호출 증거, 자연 발생 기록의 read-only 확인(가능한 경우), 로컬 기록 회귀 결과, typecheck/build 상태 보고.
+- GPT는 코드 플래그 변경과 배포를 완료했다. 실제 실플레이/DB 저장 확인은 아직 미완료.
