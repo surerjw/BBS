@@ -1217,7 +1217,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         </div>
       )}
 
-      <div ref={arenaWrapRef} className="flex min-h-0 w-full max-w-[520px] flex-1 items-center justify-center">
+      <div ref={arenaWrapRef} className="flex min-h-0 w-full max-w-[520px] flex-1 items-center justify-center" style={{ maxHeight: ARENA.w }}>
         <div className="relative shrink-0" style={{ width: arenaPx, height: arenaPx }}>
           <canvas
             ref={canvasRef}
