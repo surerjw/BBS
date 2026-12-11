@@ -8,8 +8,9 @@
  * - CMD-20261211-013: 특이점 붕괴의 **탄환 생성 제외 각도**와 **예고 렌더 안전 통로 각도**가
  *   같은 상수(COLLAPSE_GAP_HALF_RAD = 15°)를 쓰는지. 화면에 안전하다고 그려진 구간에
  *   탄환이 생성되지 않아야 한다.
- * - CMD-20261211-012: 무한모드 흡인 최대치·공간 압축 깊이의 **현재 실제 적용값**을 고정한다.
- *   (1사이클부터 상한 포화 — 표 곡선 복원 여부는 사용자 승인 대기라 값을 바꾸지 않았다.)
+ * - CMD-20261211-012: 무한모드 흡인 최대치·공간 압축 깊이가 1→12사이클에서 점진 상승하고
+ *   12사이클에 상한(1.2 / 0.6)에 도달하며 13사이클 이후는 12사이클 값을 재사용하는지.
+ *   1사이클은 불가능 단독과 같은 값(흡인 1.05, 압축 1단계 0.5562)에서 시작한다.
  */
 import {
   COLLAPSE_GAP_HALF_DEG,
@@ -19,6 +20,9 @@ import {
   startVoidPattern,
   stepVoid,
   voidCycleRow,
+  voidEndlessCompressDepth,
+  voidEndlessPullMax,
+  voidCycleProgress,
   voidPullMax,
   voidBase,
   type VoidBullet,
@@ -142,18 +146,16 @@ for (const [i, arc] of wedgeArcs.entries()) {
   check(`예고 ${i + 1}번 통로 반각 = 탄환 제외 반각`, Math.abs(half - COLLAPSE_GAP_HALF_RAD) < 1e-9, { half, expected: COLLAPSE_GAP_HALF_RAD });
 }
 
-// ── CMD-20261211-012: 현재 실제 적용값 고정(승인 대기) ─────────────────────
+// ── CMD-20261211-012: 1→12사이클 점진 상승, 12사이클 상한, 13+ 상한 재사용 ─────
 equal('VOID_PULL_CAP', VOID_PULL_CAP, 1.2);
-for (const cycle of [1, 6, 12, 13]) {
-  const mods = modsForCycle(cycle);
-  equal(`무한 ${cycle}사이클 흡인 최대치(상한 포화)`, voidPullMax('impossible', mods), VOID_PULL_CAP);
-  for (const stage of [1, 2, 3, 4] as const) {
-    const c = createVoidEngine();
-    startVoidPattern(c, 'compress', 'impossible', stage, { x: 240, y: 380 }, mods);
-    equal(`무한 ${cycle}사이클 ${stage}단계 압축 깊이(상한 포화)`, c.compress.depth, 0.6);
-  }
-}
-// 대조군: 불가능 단독은 1단계에서 아직 상한 전이다(무한 1사이클이 더 깊다).
+
+// 진행도: 1사이클 0, 12사이클 1, 13사이클 이후 1 고정.
+equal('사이클 진행도 1사이클', voidCycleProgress(1), 0);
+equal('사이클 진행도 12사이클', voidCycleProgress(12), 1);
+equal('사이클 진행도 13사이클', voidCycleProgress(13), 1);
+equal('사이클 진행도 30사이클', voidCycleProgress(30), 1);
+
+// 1사이클 = 불가능 단독과 같은 값에서 시작한다.
 {
   const c1 = createVoidEngine();
   startVoidPattern(c1, 'compress', 'impossible', 1, { x: 240, y: 380 }, {});
@@ -162,16 +164,55 @@ for (const cycle of [1, 6, 12, 13]) {
   startVoidPattern(c4, 'compress', 'impossible', 4, { x: 240, y: 380 }, {});
   equal('불가능 단독 4단계 압축 0.6', c4.compress.depth, 0.6);
 }
-// 표는 값이 증가하지만 실제 적용값은 1사이클부터 동일하다(곡선 미작동 확인).
+
+// 1·6·12사이클 흡인 적용값: 1.05 / 1.1182 / 1.20, 13사이클은 12사이클 재사용.
 {
-  const values = [1, 3, 6, 9, 12].map((cycle) => voidPullMax('impossible', modsForCycle(cycle)));
-  check('무한 1~12사이클 흡인 적용값이 모두 같다', new Set(values).size === 1, values);
-  const depths = [1, 3, 6, 9, 12].map((cycle) => {
+  const expected: Record<number, number> = { 1: 1.05, 6: 1.1181818181818182, 12: VOID_PULL_CAP, 13: VOID_PULL_CAP };
+  for (const cycle of [1, 6, 12, 13]) {
+    const actual = voidPullMax('impossible', modsForCycle(cycle));
+    check(`무한 ${cycle}사이클 흡인 ${expected[cycle].toFixed(4)}`, Math.abs(actual - expected[cycle]) < 1e-9, { actual, expected: expected[cycle] });
+  }
+  check('voidEndlessPullMax도 같은 값', Math.abs(voidEndlessPullMax(12) - VOID_PULL_CAP) < 1e-12, voidEndlessPullMax(12));
+}
+
+// 1단계 압축: 1사이클 0.5562 → 6사이클 ≈0.5761 → 12사이클 0.6000 상한, 13사이클 재사용.
+{
+  const expected: Record<number, number> = { 1: 0.5562, 6: 0.5761090909090909, 12: 0.6, 13: 0.6 };
+  for (const cycle of [1, 6, 12, 13]) {
     const c = createVoidEngine();
     startVoidPattern(c, 'compress', 'impossible', 1, { x: 240, y: 380 }, modsForCycle(cycle));
+    check(`무한 ${cycle}사이클 1단계 압축 ${expected[cycle].toFixed(4)}`, Math.abs(c.compress.depth - expected[cycle]) < 1e-9, { actual: c.compress.depth, expected: expected[cycle] });
+  }
+}
+
+// 1~12사이클 단조 증가 + 13·20사이클은 12사이클 값 그대로(상한 재사용).
+{
+  const pull = Array.from({ length: 12 }, (_, i) => voidPullMax('impossible', modsForCycle(i + 1)));
+  check('흡인 1~12사이클 단조 증가', pull.every((v, i) => i === 0 || v > pull[i - 1]), pull);
+  check('흡인 12사이클 상한 도달', Math.abs(pull[11] - VOID_PULL_CAP) < 1e-9, pull[11]);
+  equal('흡인 13사이클 = 12사이클', voidPullMax('impossible', modsForCycle(13)), pull[11]);
+  equal('흡인 20사이클 = 12사이클', voidPullMax('impossible', modsForCycle(20)), pull[11]);
+
+  const depth1 = Array.from({ length: 12 }, (_, i) => {
+    const c = createVoidEngine();
+    startVoidPattern(c, 'compress', 'impossible', 1, { x: 240, y: 380 }, modsForCycle(i + 1));
     return c.compress.depth;
   });
-  check('무한 1~12사이클 압축 적용값이 모두 같다', new Set(depths).size === 1, depths);
+  check('압축 1~12사이클 단조 증가', depth1.every((v, i) => i === 0 || v > depth1[i - 1]), depth1);
+  check('압축 12사이클 상한 도달', Math.abs(depth1[11] - 0.6) < 1e-9, depth1[11]);
+
+  // 4단계는 단계 배율(×1.12) 때문에 1~12사이클 모두 상한 0.6이다(문서에 명시).
+  for (const cycle of [1, 6, 12] as const) {
+    const c = createVoidEngine();
+    startVoidPattern(c, 'compress', 'impossible', 4, { x: 240, y: 380 }, modsForCycle(cycle));
+    equal(`무한 ${cycle}사이클 4단계 압축 0.6(단계 배율로 상한)`, c.compress.depth, 0.6);
+  }
+}
+
+// 표 대신 공식이 단일 출처임을 고정한다.
+for (const cycle of [1, 4, 8, 12]) {
+  const row = voidCycleRow(cycle);
+  check(`표 compressDepth = 공식 (${cycle}사이클)`, Math.abs(row.compressDepth - voidEndlessCompressDepth(cycle)) < 1e-12, row.compressDepth);
 }
 
 // ── 결과 ──────────────────────────────────────────────────────────────────

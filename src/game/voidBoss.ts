@@ -145,6 +145,35 @@ export const VOID_PULL_CAP = 1.2;
 export const COLLAPSE_GAP_HALF_DEG = 15;
 export const COLLAPSE_GAP_HALF_RAD = (COLLAPSE_GAP_HALF_DEG * Math.PI) / 180;
 
+/**
+ * 무한모드 사이클 진행도. 1사이클 0 → 12사이클 1, 13사이클 이후는 1(12사이클 수치 재사용).
+ * 표(1~12)와 13+ 상한 재사용 규칙을 한 곳에서 정의한다(CMD-20261211-012).
+ */
+export function voidCycleProgress(cycle: number): number {
+  return Math.min(1, Math.max(0, (cycle - 1) / 11));
+}
+
+/**
+ * 무한모드에서 실제로 적용되는 흡인 최대치(px/frame).
+ * 1사이클 = 불가능 기본값 1.05 → 12사이클 = VOID_PULL_CAP 1.20, 13사이클 이후는 1.20 재사용.
+ * 예전 표는 1.0→1.06 배율이라 1사이클부터 1.26(→상한 1.2)에 붙어 곡선이 사라졌다.
+ */
+export function voidEndlessPullMax(cycle: number): number {
+  const s = voidCycleProgress(cycle);
+  return Math.min(VOID_PULL_CAP, voidBase('impossible').pullMax * (1 + s / 7));
+}
+
+/**
+ * 무한모드 압축 깊이 가산값(`VoidMods.compressDepth`).
+ * 12사이클 1단계에서 정확히 상한(0.6)에 닿도록 역산한 계수다.
+ * k = 0.6 / 1.03 - 0.54 ≈ 0.0425 (1단계 배율 1.03 기준).
+ * 4단계는 단계 배율(×1.12) 때문에 모든 사이클에서 이미 0.6 상한이다(문서 참고).
+ */
+export const VOID_COMPRESS_RAMP = 0.6 / 1.03 - 0.54;
+export function voidEndlessCompressDepth(cycle: number): number {
+  return VOID_COMPRESS_RAMP * voidCycleProgress(cycle);
+}
+
 /** 궤도 코어가 벽에서 반사되는 경계 여백(px). 코어 반경 76px 링이 화면 밖으로 나가지 않는 값. */
 export const VOID_ORBIT_MARGIN = 60;
 
@@ -201,11 +230,11 @@ export function voidWindow(mode: 'normal' | 'impossible' | 'endless' | 'practice
 /**
  * 무한모드 사이클 곡선(1~12 표, 13+는 12행 재사용 — 기어 나이트 G1-03 방식).
  *
- * 주의(CMD-20261211-012 실측, 2026-12-11): 아래 `pullScale`·`compressDepth`는 지금 공식에서
- * 1사이클부터 상한(VOID_PULL_CAP=1.2, 압축 0.6)에 닿아 **사이클별 상승 곡선으로 작동하지 않는다**.
- * 런타임 실측: 무한 1·6·12사이클 모두 pullMax 1.2000, compress.depth 0.6000.
- * 실제로 증가하는 항목은 공격 시간·탄환 보정·속도 배율·패턴 간격이다.
- * 공식을 바꾸는 것은 1사이클 난이도를 크게 바꾸는 밸런스 변경이라 사용자 승인 전에는 건드리지 않는다.
+ * `pullScale`·`compressDepth`는 표에 직접 적지 않고 `voidEndlessPullMax`·`voidEndlessCompressDepth`
+ * 에서 계산해 채운다(CMD-20261211-012, 2026-12-11 사용자 위임 반영).
+ * - 흡인: 1사이클 1.05 → 12사이클 1.20(상한), 13+ 상한 재사용. 예전에는 1사이클부터 1.26이라 잘렸다.
+ * - 압축: 1단계 1사이클 0.5562 → 12사이클 0.6000(상한). 4단계는 단계 배율 때문에 1~12사이클 모두 0.6이다.
+ * - 나머지 항목(공격 시간·탄환 보정·속도 배율·패턴 간격)은 기존 표 값을 그대로 쓴다.
  *
  * 탄환 수에 관한 과거 서술: 예전에는 "화면당 90발"을 상한 근거로 적었지만,
  * 코드에 전체 탄환 수 상한은 없고 실측 최대 동시 탄환은 168발(7-2), 12-4 155~160발이었다.
@@ -223,20 +252,31 @@ export interface VoidCycleRow {
   label: string;
 }
 
-const VOID_CYCLE_TABLE: VoidCycleRow[] = [
-  { attackDuration: 450, pullScale: 1.0, bulletBonus: 0, speedScale: 1.0, compressDepth: 0.34, cadenceScale: 1.0, label: '균열' },
-  { attackDuration: 456, pullScale: 1.005, bulletBonus: 1, speedScale: 1.01, compressDepth: 0.36, cadenceScale: 0.99, label: '수축' },
-  { attackDuration: 462, pullScale: 1.01, bulletBonus: 2, speedScale: 1.02, compressDepth: 0.38, cadenceScale: 0.98, label: '진공' },
-  { attackDuration: 470, pullScale: 1.015, bulletBonus: 2, speedScale: 1.03, compressDepth: 0.4, cadenceScale: 0.96, label: '압착' },
-  { attackDuration: 480, pullScale: 1.02, bulletBonus: 3, speedScale: 1.04, compressDepth: 0.42, cadenceScale: 0.95, label: '특이점' },
-  { attackDuration: 492, pullScale: 1.025, bulletBonus: 3, speedScale: 1.05, compressDepth: 0.44, cadenceScale: 0.93, label: '왜곡' },
-  { attackDuration: 506, pullScale: 1.03, bulletBonus: 4, speedScale: 1.06, compressDepth: 0.45, cadenceScale: 0.91, label: '역류' },
-  { attackDuration: 522, pullScale: 1.035, bulletBonus: 4, speedScale: 1.06, compressDepth: 0.46, cadenceScale: 0.9, label: '붕괴' },
-  { attackDuration: 538, pullScale: 1.04, bulletBonus: 4, speedScale: 1.07, compressDepth: 0.47, cadenceScale: 0.88, label: '용해' },
-  { attackDuration: 556, pullScale: 1.045, bulletBonus: 4, speedScale: 1.08, compressDepth: 0.48, cadenceScale: 0.87, label: '무중력' },
-  { attackDuration: 574, pullScale: 1.05, bulletBonus: 4, speedScale: 1.09, compressDepth: 0.49, cadenceScale: 0.86, label: '공동' },
-  { attackDuration: 594, pullScale: 1.06, bulletBonus: 4, speedScale: 1.1, compressDepth: 0.5, cadenceScale: 0.85, label: '소멸' },
+/** 표에 직접 적는 값. 흡인·압축은 아래에서 공식으로 채운다. */
+type VoidCycleSpec = Omit<VoidCycleRow, 'pullScale' | 'compressDepth'> & { cycle: number };
+
+const VOID_CYCLE_SPEC: VoidCycleSpec[] = [
+  { cycle: 1, attackDuration: 450, bulletBonus: 0, speedScale: 1.0, cadenceScale: 1.0, label: '균열' },
+  { cycle: 2, attackDuration: 456, bulletBonus: 1, speedScale: 1.01, cadenceScale: 0.99, label: '수축' },
+  { cycle: 3, attackDuration: 462, bulletBonus: 2, speedScale: 1.02, cadenceScale: 0.98, label: '진공' },
+  { cycle: 4, attackDuration: 470, bulletBonus: 2, speedScale: 1.03, cadenceScale: 0.96, label: '압착' },
+  { cycle: 5, attackDuration: 480, bulletBonus: 3, speedScale: 1.04, cadenceScale: 0.95, label: '특이점' },
+  { cycle: 6, attackDuration: 492, bulletBonus: 3, speedScale: 1.05, cadenceScale: 0.93, label: '왜곡' },
+  { cycle: 7, attackDuration: 506, bulletBonus: 4, speedScale: 1.06, cadenceScale: 0.91, label: '역류' },
+  { cycle: 8, attackDuration: 522, bulletBonus: 4, speedScale: 1.06, cadenceScale: 0.9, label: '붕괴' },
+  { cycle: 9, attackDuration: 538, bulletBonus: 4, speedScale: 1.07, cadenceScale: 0.88, label: '용해' },
+  { cycle: 10, attackDuration: 556, bulletBonus: 4, speedScale: 1.08, cadenceScale: 0.87, label: '무중력' },
+  { cycle: 11, attackDuration: 574, bulletBonus: 4, speedScale: 1.09, cadenceScale: 0.86, label: '공동' },
+  { cycle: 12, attackDuration: 594, bulletBonus: 4, speedScale: 1.1, cadenceScale: 0.85, label: '소멸' },
 ];
+
+const VOID_CYCLE_TABLE: VoidCycleRow[] = VOID_CYCLE_SPEC.map(({ cycle, ...spec }) => ({
+  ...spec,
+  // 모드의 pullScale은 `voidPullMax`가 기본값(1.05 × 1.2)에 다시 곱하는 배율이다.
+  // 그래야 1사이클 흡인이 1.05, 12사이클이 정확히 상한 1.20이 된다.
+  pullScale: voidEndlessPullMax(cycle) / (voidBase('impossible').pullMax * voidBase('impossible').pullScale),
+  compressDepth: voidEndlessCompressDepth(cycle),
+}));
 
 export function voidCycleRow(cycle: number): VoidCycleRow {
   const index = Math.min(Math.max(cycle, 1), VOID_CYCLE_TABLE.length) - 1;

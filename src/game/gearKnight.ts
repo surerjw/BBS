@@ -74,7 +74,11 @@ export interface Rotor {
   teeth: number;
   angle: number;
   spinSpeed: number;
-  // safe corridor width measured at the rim, in degrees
+  /**
+   * 안전 통로의 **전체 폭**(도). 이빨 하나의 각도 주기에서 이 값만큼이 통로다.
+   * 그리기(`drawRotor` wedge)와 충돌 판정(`gearKnightHitTest`)이 같은 값을 같은 의미로 쓴다.
+   * (예전에는 이 값을 통로의 절반으로 계산해 그려진 통로가 설정값의 절반이었다 — CMD-20261211-005)
+   */
   gapDeg: number;
   armWidth: number;
   danger: boolean;
@@ -172,7 +176,8 @@ export function startGearAttack(
         // Slower rotation leaves enough time to read the safe gaps, especially when patterns overlap.
         // 불가능에서는 회전·이동을 조금 늦추고 안전 통로를 넓혀 다른 패턴과 겹쳐도 피할 수 있게 한다.
         spinSpeed: spinBase * (mods.rotorSpinScale ?? 1) * spinDirection,
-        gapDeg: mods.rotorGapDeg ?? (difficulty === 'easy' ? 75 : difficulty === 'normal' ? 69 : difficulty === 'impossible' ? 75 : 63),
+        // 전체 통로 폭(도). 6이빨은 이빨 주기 60°라 60 미만이어야 이빨이 남는다.
+        gapDeg: mods.rotorGapDeg ?? (difficulty === 'easy' ? 60 : difficulty === 'normal' ? 50 : difficulty === 'impossible' ? 45 : 39),
         armWidth: difficulty === 'easy' ? 22 : difficulty === 'normal' ? 24 : 26,
         danger: true,
       });
@@ -205,7 +210,9 @@ export function startGearAttack(
       slashAttacks.push({
         orientation: vertical ? 'v' : 'h',
         pos,
-        width: enhanced ? 40 : difficulty === 'easy' ? 70 : difficulty === 'normal' ? 56 : 46,
+        // 표시 띠 두께 = 판정 폭. 판정은 `width/2 + 플레이어 반지름`을 쓰므로
+        // 띠 폭에서 7px를 빼 체감 판정 증가를 +3.5px로 묶었다(CMD-20261211-004).
+        width: enhanced ? 33 : difficulty === 'easy' ? 63 : difficulty === 'normal' ? 49 : 39,
         windup: 24,
         residue: 40,
         fired: false,
@@ -451,6 +458,17 @@ export function gearRotorInterior(state: GearKnightState, px: number, py: number
   return gearRotorAt(state, px, py, pr) !== null;
 }
 
+/**
+ * 회전기어의 각도 기하. 그리기(`drawRotor`)와 판정(`gearKnightHitTest`)이 **같은 함수**를 써서
+ * 화면에 그려진 통로와 실제 안전 통로가 어긋나지 않게 한다(CMD-20261211-005).
+ * `gapHalf`는 이빨과 이빨 사이 통로의 전체 각도(라디안)다.
+ */
+export function rotorAngles(rotor: Pick<Rotor, 'teeth' | 'gapDeg'>): { toothSweep: number; gapHalf: number; toothHalf: number } {
+  const toothSweep = TAU / rotor.teeth;
+  const gapHalf = (rotor.gapDeg * Math.PI) / 180;
+  return { toothSweep, gapHalf, toothHalf: toothSweep / 2 - gapHalf / 2 };
+}
+
 /** Collision tests for player (px, py) with pr. Returns damage amount, 0 if none. */
 export function gearKnightHitTest(
   state: GearKnightState,
@@ -483,18 +501,19 @@ export function gearKnightHitTest(
     const collisionRadius = pr + r.armWidth / 2;
     if (dist > arcRadius + collisionRadius || dist < arcRadius - collisionRadius) continue;
     const angleToPlayer = Math.atan2(dy, dx);
-    const toothSweep = TAU / r.teeth;
-    const gapHalf = ((r.gapDeg * Math.PI) / 180) / 2;
-    const toothHalf = toothSweep / 2 - gapHalf / 2;
+    const { toothSweep, toothHalf } = rotorAngles(r);
     for (let t = 0; t < r.teeth; t++) {
       const toothAngle = r.angle + t * toothSweep;
       let diff = angleToPlayer - toothAngle;
       while (diff > Math.PI) diff -= TAU;
       while (diff < -Math.PI) diff += TAU;
-      // Distance to the nearest point on the rendered circular tooth arc.
-      const clampedDiff = Math.max(-toothHalf, Math.min(toothHalf, diff));
-      const nearestX = arcRadius * Math.cos(clampedDiff);
-      const nearestY = arcRadius * Math.sin(clampedDiff);
+      // 이빨 호에서 플레이어 방향으로 가장 가까운 점까지의 각도 오프셋.
+      // 이빨 밖(|diff| > toothHalf)에서는 실제 각도차만큼 떨어져야 한다.
+      // 예전 `clamp(diff, ±toothHalf)`는 이빨 밖에서도 이빨 끝의 현(chord) 거리를 써서
+      // 그려진 이빨 안쪽이 무피격이 되고, 통로가 넓을수록 판정이 뒤집혔다(CMD-20261211-005).
+      const angularOffset = Math.max(0, Math.abs(diff) - toothHalf);
+      const nearestX = arcRadius * Math.cos(angularOffset);
+      const nearestY = arcRadius * Math.sin(angularOffset);
       const playerLocalX = dist;
       const distanceToArc = Math.hypot(playerLocalX - nearestX, nearestY);
       if (distanceToArc <= collisionRadius) {
@@ -513,7 +532,8 @@ export function gearKnightHitTest(
 
   for (const sl of state.slashes) {
     if (!sl.fired || sl.residue <= 0) continue;
-    const half = sl.width / 2;
+    // 검격도 플레이어 반지름을 더한다. 다른 패턴(기어 r+pr, 회전기어 armWidth/2+pr)과 같은 모델이다.
+    const half = sl.width / 2 + pr;
     if (sl.orientation === 'h' ? Math.abs(py - sl.pos) < half : Math.abs(px - sl.pos) < half) {
       dmg = Math.max(dmg, 2);
     }

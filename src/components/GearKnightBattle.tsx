@@ -272,6 +272,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     enhancedThrow: boolean;
     enhancedSlash: boolean;
     enhancedSlashSecondWaveStarted: boolean;
+    /** 강화 검격 묶음이 시작된 segmentTick. 2차 묶음은 이 값 + 138에 시작한다. */
+    slashStartTick: number;
     enhancedSlashSecondOrientation: 'h' | 'v';
     rampageActive: boolean;
     rampageStarted: boolean;
@@ -307,6 +309,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     enhancedThrow: false,
     enhancedSlash: false,
     enhancedSlashSecondWaveStarted: false,
+    slashStartTick: 0,
     enhancedSlashSecondOrientation: 'h',
     rampageActive: false,
     rampageStarted: false,
@@ -466,7 +469,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     s.mods = mode === 'endless'
       ? endlessMods(currentCycle, sequence)
       : mode === 'impossible' && stage === 4
-        ? { forceThrows: 3, rotorGapDeg: 88 }
+        ? { forceThrows: 3, rotorGapDeg: 50 }
         : {};
     s.throwInterval = mode === 'endless'
       ? endlessCycleRow(currentCycle).throwInterval
@@ -476,6 +479,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     s.enhancedSlash = isPractice && practicePattern === 'slash' && practiceTier === 'enhanced'
       || (mode === 'endless' && endlessCycleRow(currentCycle).enhancedSlash && sequence.includes('slash'));
     s.enhancedSlashSecondWaveStarted = false;
+    s.slashStartTick = 0;
     s.attackDuration = isPractice ? ATTACK_DURATION : attackDurationFor(mode, currentCycle);
     s.boss.attackTimer = s.attackDuration;
     s.boss.patternTick = 0;
@@ -829,6 +833,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     stateRef.current.enhancedThrow = false;
     stateRef.current.enhancedSlash = false;
     stateRef.current.enhancedSlashSecondWaveStarted = false;
+    stateRef.current.slashStartTick = 0;
     stateRef.current.rampageActive = false;
     stateRef.current.rampageStarted = false;
     stateRef.current.rampagePhase = -1;
@@ -881,13 +886,16 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
             if (kind === 'slash') sfx.slashWarn();
             if (kind === 'slash' && s.enhancedSlash) {
               s.enhancedSlashSecondWaveStarted = false;
+              // 재시작한 묶음의 2차 검격은 이 시점부터 138f 뒤에 나온다(같은 프레임 중복 생성 방지).
+              s.slashStartTick = s.segmentTick;
               s.enhancedSlashSecondOrientation = s.gk.slashes[0]?.orientation === 'h' ? 'v' : 'h';
             }
           }
         }
       }
       // 강화 검격은 첫 3연격과 두 번째 3연격 사이에 더 긴 회피 시간을 둔다.
-      if (s.enhancedSlash && !s.enhancedSlashSecondWaveStarted && s.segmentTick >= 138) {
+      // 2차 묶음 기준은 전역 segmentTick이 아니라 **묶음 시작 tick + 138f**다(CMD-20261211-006).
+      if (s.enhancedSlash && !s.enhancedSlashSecondWaveStarted && s.segmentTick >= s.slashStartTick + 138) {
         startGearAttack(s.gk, 'slash', gearDifficulty, stage, s.player.x, true, s.enhancedSlashSecondOrientation, s.mods);
         s.enhancedSlashSecondWaveStarted = true;
         sfx.slashWarn();
@@ -948,6 +956,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         s.attackSequence = phase.patterns;
         s.enhancedSlash = Boolean(phase.enhancedSlash);
         s.enhancedSlashSecondWaveStarted = false;
+        s.slashStartTick = s.segmentTick;
         s.throwInterval = 70;
         s.restartInterval = 240;
         s.mods = phase.mods ?? {};

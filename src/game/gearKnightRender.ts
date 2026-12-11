@@ -1,4 +1,5 @@
 import { ARENA } from './types';
+import { rotorAngles } from './gearKnight';
 import type { ChainGear, GearKnightState, Rotor, SlashAttack, ThrownGear } from './gearKnight';
 
 const TAU = Math.PI * 2;
@@ -709,9 +710,7 @@ function drawRotor(ctx: CanvasRenderingContext2D, rotor: Rotor, tick: number): v
   const arcRadius = outerR - armWidth / 2;
   const innerEdge = arcRadius - armWidth / 2;
   const outerEdge = arcRadius + armWidth / 2;
-  const toothSweep = TAU / teeth;
-  const gapHalf = ((rotor.gapDeg * Math.PI) / 180) / 2;
-  const toothHalf = toothSweep / 2 - gapHalf / 2;
+  const { toothSweep, gapHalf, toothHalf } = rotorAngles(rotor);
   // gearKnightHitTest의 centerSafeRadius(28 + 플레이어 반지름) 중 중심부
   const safeCore = 28;
 
@@ -954,7 +953,9 @@ function drawUprightGearRow(
   alpha: number,
   spinBase: number,
 ): void {
-  const r = Math.max(6, half * 0.72);
+  // 그리기 반경만 0.9배로 줄여 판정 경계선(±half)과 여유를 둔다.
+  // 이동 거리·회전 속도·발사 타이밍·판정은 그대로다(CMD-20261211-010 후속 PATCH).
+  const r = Math.max(6, half * 0.72 * 0.9);
   const gap = r * 2.3;
   const count = Math.ceil(length / gap) + 2;
   const span = length + gap * 2;
