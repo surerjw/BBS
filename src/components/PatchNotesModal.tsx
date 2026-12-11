@@ -25,10 +25,10 @@ const PATCHES: PatchEntry[] = [
     ],
   },
   {
-    version: 'Beta 4.0.2',
+    version: 'Beta 4.0.1',
     date: '2026.12.11',
     title: '보이드 궤도 탄막 속도 수정',
-    tag: '최신 업데이트',
+    tag: '버그 수정',
     icon: Wrench,
     changes: [
       '궤도 탄막의 중심점이 비정상적으로 빠르게 튕겨 다니던 문제를 고쳤습니다.',
