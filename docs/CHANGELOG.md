@@ -508,3 +508,12 @@
 - Pickle 후속 업무: CMD-20261211-012. 설계 의도 확인, 실제 적용값 계측, 수치 공식 제안, 사용자 확인, 수정 후 회귀·실플레이 검증.
 - 테스트 결과: GitHub 소스 정적 분석과 수치 계산만 수행. typecheck/test/build/실플레이/배포 미수행.
 - 배포 여부: 문서 전용 변경. 앱 코드·버전·DB·기능 플래그 변경 없음.
+
+ 
+## [2026-12-11] Void DB 백업 CSV 독립 대조 검증
+
+- 사용자 업로드 `clock_tower_records_rows.csv` 139행을 직접 읽어 컬럼·필수값·중복·기본 데이터 범위를 검사했다.
+- Supabase 내부 스냅숏 139행과 canonical MD5 `16595083dafdbd4408a11c40024a73d3`가 정확히 일치해 전체 필드 데이터 일치를 확인했다.
+- 현재 원본 146행 중 스냅숏 139행 누락/변경 없음, 스냅숏 이후 신규 기록 7행 확인 및 보존.
+- 변경 파일: `docs/DB_MIGRATION_PLAN.md`, `docs/GPT_TO_PICKLE.md`, `docs/PICKLE_MASTER_TASKS.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md`.
+- DB는 read-only 조회만 수행. DB 변경·COMMIT·RLS/권한·기능 플래그 변경 없음. 앱 버전/배포 변경 없음.
