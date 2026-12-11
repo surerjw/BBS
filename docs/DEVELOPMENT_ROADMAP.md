@@ -1438,3 +1438,4 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 ### 검증
 - `npm run typecheck` 통과 · `npx eslint src` 오류 0(경고 1, 기존 `BossBattle.tsx`) · 전체 테스트 **1,456건**(nickname 76 · chrono 404 · achievements 51 · void 523 · gear 42 · gear-endless 205 · void-dodge 51 · void-endless 104) · `npm run build` 성공(405.24kB / gzip 118.11kB).
 - 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_2_4.md` 4-2(수정 완료 표시), `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 29장, `docs/CHANGELOG.md`.
+- **GPT 검수(2026-12-11, 같은 스레드)**: SOFT_CAP 수정을 완료로 판정, **`Beta 4.2.7`을 새 기준선으로 확정**. 다만 자동 회피 피격 20→22회는 사람 실플레이 전까지 난이도 판정을 확정하지 않는다. 다음 작업은 **검격 4웨이브 배치 개선(별도 작업, 착수 승인)**, twinThrow 상한 초과는 **8~12사이클 재계측 후 별도 수정**으로 보류. 상세: `docs/GPT_TO_PICKLE.md` "GPT 결정 — Beta 4.2.7 검수" 절.
