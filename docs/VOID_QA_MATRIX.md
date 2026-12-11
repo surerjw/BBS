@@ -196,3 +196,13 @@ DB 확인은 읽기 전용으로만 수행한다. 이 체크리스트는 DB 실�
 - [ ] typecheck/test/build 및 PC·가능한 모바일 실플레이 결과 기록
 
 **상태**: GPT 정적 계산 완료 / 설계 의도 확인·수정·실측은 Pickle 대기. 런타임 계측 전에는 실제 플레이 결과로 표현하지 않는다. 업무 지시 CMD-20261211-012.
+
+ 
+## 13. 전환 상태 탭 비활성 처리의 정적 확인 (기존 CMD-20261211-002 보강)
+
+- `pauseIfPlaying()`는 overlay가 `bossTurn` 또는 `playerTurn`일 때만 일시정지한다. `transition`은 제외되어 있다.
+- 따라서 780ms 단계/사이클 전환 또는 900ms 반격 전환 중 탭이 hidden이 되면, 현재 코드상 `paused` overlay로 전환하거나 game clock을 pause하지 않는다.
+- 전환 예약 `setTimeout`도 별도 timer ID로 추적/취소하지 않는다. 탭 비활성 중 콜백이 실행되는 시점은 브라우저의 타이머 throttling 정책에 영향을 받으므로 실제 브라우저에서 확인해야 한다.
+- `requestExit()`의 endless 진행 중 판정도 `transition`을 포함하지 않아 전환 중 타이틀 버튼 첫 클릭이 확인 없이 바로 `onExit()`로 이어질 수 있다.
+- Pickle은 CMD-20261211-002에 따라 PC·모바일 브라우저에서 전환 중 탭 숨김/복귀, 전환 중 타이틀 이탈, 언마운트 후 timeout 콜백, 콘솔 오류를 재현한다. 수정 시 timer ID cleanup, mounted guard, transition pause/exit UX를 함께 검토하고 동일 조건 회귀한다.
+- 상태: 정적 코드 확인 완료 / 런타임 재현·수정·검증 대기. 새 지시를 만들지 않고 CMD-20261211-002를 보강한다.
