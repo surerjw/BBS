@@ -431,6 +431,26 @@ export function stepGearKnight(
   }
 }
 
+/**
+ * 플레이어가 회전기어의 **내부 원반**(이빨 고리 안쪽, 피해 불가 영역)에 있으면 그 회전기어를 돌려준다.
+ *
+ * `gearKnightHitTest`가 피해를 주지 않는 안쪽 경계와 정확히 같은 식을 쓴다:
+ * `outerR - armWidth - pr` (= 불가능·어려움 103px). 기존 hitTest·상수는 한 줄도 바꾸지 않는다.
+ * 히든 업적 「완벽한 톱니바퀴」의 유효 체류 판정 전용이다.
+ */
+export function gearRotorAt(state: GearKnightState, px: number, py: number, pr: number): Rotor | null {
+  for (const r of state.rotors) {
+    const innerLimit = r.outerR - r.armWidth - pr;
+    if (Math.hypot(px - r.cx, py - r.cy) < innerLimit) return r;
+  }
+  return null;
+}
+
+/** 내부 원반 안에 있는가(불리언 편의 함수). */
+export function gearRotorInterior(state: GearKnightState, px: number, py: number, pr: number): boolean {
+  return gearRotorAt(state, px, py, pr) !== null;
+}
+
 /** Collision tests for player (px, py) with pr. Returns damage amount, 0 if none. */
 export function gearKnightHitTest(
   state: GearKnightState,

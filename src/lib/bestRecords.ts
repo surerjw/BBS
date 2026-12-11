@@ -28,6 +28,8 @@ export interface BestEntry {
   survivalSeconds: number;
   cycle: number;
   stage: 1 | 2 | 3 | 4;
+  /** 도달 표기 규칙. 1(또는 없음) = 크로노 구 `반복 N` 기준, 2 = 사이클/단계 기준 */
+  reachVersion: 1 | 2;
   hpLeft: number;
   outcome: 'victory' | 'defeat';
   achievedAt: string;
@@ -59,6 +61,8 @@ export interface RunResult {
   hpLeft: number;
   cycle: number;
   stage: 1 | 2 | 3 | 4;
+  /** 크로노 무한모드 사이클 구조(CMD-008)로 저장된 기록은 2. 없으면 1 */
+  reachVersion?: 1 | 2;
   achievedAt?: string;
 }
 
@@ -150,6 +154,7 @@ function normalizeEntry(value: BestEntry): BestEntry {
     survivalSeconds: Math.floor(survivalMs / 1000),
     cycle: Math.max(1, Math.round(Number(value.cycle) || 1)),
     stage: clampStage(value.stage),
+    reachVersion: value.reachVersion === 2 ? 2 : 1,
     hpLeft: Math.min(5, Math.max(0, Math.round(Number(value.hpLeft) || 0))),
     outcome: value.outcome === 'victory' ? 'victory' : 'defeat',
     achievedAt,
@@ -312,6 +317,7 @@ export function submitRun(result: RunResult): SubmitResult {
     survivalSeconds: Math.floor(survivalMs / 1000),
     cycle: Math.max(1, Math.round(result.cycle)),
     stage: clampStage(result.stage),
+    reachVersion: result.reachVersion === 2 ? 2 : 1,
     hpLeft: Math.min(5, Math.max(0, Math.round(result.hpLeft))),
     outcome: result.outcome,
     achievedAt,

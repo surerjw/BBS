@@ -86,7 +86,17 @@ export function formatDuration(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-/** 도달 지점 표기: `2사이클 3단계`(기어) / `반복 2`(크로노). */
-export function formatReach(bossId: BossId, cycle: number, stage: number): string {
-  return bossId === 'chrono' ? `반복 ${Math.max(1, cycle)}` : `${Math.max(1, cycle)}사이클 ${stage}단계`;
+/**
+ * 도달 지점 표기: `2사이클 3단계`(기어·보이드) / `2사이클 1단계`(크로노 신 기준) / `2사이클 4단계 · 구 기준`(크로노 구 기록).
+ *
+ * `reachVersion`
+ * - 2: CMD-20261211-008 이후 사이클/단계 구조로 저장된 크로노 기록
+ * - 1(기본): 그 이전의 `반복 N` 기록. 구 기록의 stage는 N≥2에서 항상 4다.
+ */
+export function formatReach(bossId: BossId, cycle: number, stage: number, reachVersion: 1 | 2 = 1): string {
+  const safeCycle = Math.max(1, cycle);
+  const safeStage = Math.max(1, Math.min(4, stage));
+  if (bossId !== 'chrono') return `${safeCycle}사이클 ${safeStage}단계`;
+  if (reachVersion === 2) return `${safeCycle}사이클 ${safeStage}단계`;
+  return safeCycle === 1 ? `1사이클 ${safeStage}단계` : `${safeCycle}사이클 4단계 · 구 기준`;
 }

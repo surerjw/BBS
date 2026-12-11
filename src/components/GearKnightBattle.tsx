@@ -13,6 +13,7 @@ import {
   spawnThrowWave,
   stepGearKnight,
   gearKnightHitTest,
+  gearRotorAt,
   type GearAttackKind,
   type GearMods,
 } from '../game/gearKnight';
@@ -43,6 +44,8 @@ import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/coun
 import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '../game/modes';
+import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
+import { achievementName, grantAchievement } from '../lib/achievements';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
@@ -226,6 +229,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   // 최고 기록을 실제로 넘어선 순간에만 잠깐 뜨는 알림(GPT 검수 P2: 상시 표시 금지)
   const [surpassFlash, setSurpassFlash] = useState(false);
   const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
+  // 이번 판에서 해금한 히든 업적 이름(결과 화면 한 줄 표시용)
+  const [unlockedHidden, setUnlockedHidden] = useState<string[]>([]);
   const [exitArmed, setExitArmed] = useState(false);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('기계 탑의 수호자 기어 나이트가 나타났다!');
@@ -233,6 +238,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const bestRecordRef = useRef<BestEntry | null>(null);
   const surpassShownRef = useRef(false);
   const clockRef = useRef(createGameClock());
+  const rotorTrackerRef = useRef(createRotorTracker());
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
   const announcedStageRef = useRef(1);
   const { joystickMode } = useGameSettings();
@@ -470,6 +476,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     clockRef.current.start();
     setSurvivalMs(0);
     setRunOutcome(null);
+    setUnlockedHidden([]);
+    rotorTrackerRef.current = createRotorTracker();
     surpassShownRef.current = false;
     setSurpassFlash(false);
     const first = isPractice
@@ -596,6 +604,24 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       setMessage(mode === 'impossible'
         ? '폭주까지 견디고 기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!'
         : '기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
+      // 히든 업적 「완벽한 톱니바퀴」: 불가능 · 회전기어 내부 유효 누적 10초 · 이번 전투 클리어
+      const rotorResult = rotorTrackerRef.current.result();
+      if (evaluateGearRotorAchievement({ isPractice, outcome: 'victory', difficulty: gearDifficulty }, rotorResult.insideMs)) {
+        const granted = grantAchievement({
+          id: 'gear.rotorPerfect',
+          bossId: 'gearknight',
+          difficulty: gearDifficulty,
+          metric: {
+            key: 'rotorInsideMs',
+            value: rotorResult.insideMs,
+            threshold: ACHIEVEMENT_THRESHOLDS.gearRotorInsideMs,
+          },
+          run: { survivalMs: clockRef.current.elapsedMs(), cycle: 1, stage: 4, outcome: 'victory' },
+        });
+        if (granted.granted) {
+          setUnlockedHidden((prev) => [...prev, achievementName('gear.rotorPerfect')]);
+        }
+      }
       if (!isPractice && (mode === 'normal' || mode === 'impossible') && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'victory', boss_id: 'gearknight', maze_seconds: Math.floor(clockRef.current.elapsedMs() / 1000), hp_left: s.playerHp }).catch(() => {});
@@ -721,6 +747,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     sound.init();
     savedRef.current = false;
     announcedStageRef.current = 1;
+    rotorTrackerRef.current = createRotorTracker();
+    setUnlockedHidden([]);
     setPlayerHp(PLAYER_MAX_HP);
     setBossHits(0);
     setStageNo(1);
@@ -899,6 +927,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
 
     const loop = () => {
       s.tick += 1;
+      // 프레임 시작 시점 HP. 히든 업적 판정에서 "이번 프레임 피해"를 구분하는 기준이다.
+      const hpBefore = s.playerHp;
       const fx = s.fx;
       stepFx(fx);
       const frozen = fx.freeze > 0;
@@ -954,6 +984,16 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         if (s.player.invuln > 0) s.player.invuln -= 1;
         if (s.hurtFlash > 0) s.hurtFlash -= 1;
       }
+
+      // 히든 업적 「완벽한 톱니바퀴」: 이동이 끝난 프레임 좌표로 실제 회전기어 내부 체류만 누적한다.
+      // 회전기어 객체 자체를 구간 식별자로 넘기면, 피해 무효 범위가 "그 회전기어 구간"으로 한정된다.
+      const insideRotor = gearRotorAt(s.gk, s.player.x, s.player.y, 7);
+      rotorTrackerRef.current.step({
+        inside: insideRotor !== null,
+        active: s.overlay === 'bossTurn' && !frozen,
+        segmentKey: insideRotor ?? (s.gk.rotors.length === 1 ? s.gk.rotors[0] : null),
+        hpLostThisFrame: s.playerHp < hpBefore,
+      });
 
       if (s.counterFlash > 0) s.counterFlash -= 1;
       stepParticles(s.particles);
@@ -1266,6 +1306,11 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
                   </p>
                 )}
               </div>
+            )}
+            {unlockedHidden.length > 0 && (
+              <p className="text-sm font-bold text-amber-300 break-keep">
+                히든 업적 · {unlockedHidden.join(' · ')}
+              </p>
             )}
             <div className="flex gap-3 justify-center">
               <button

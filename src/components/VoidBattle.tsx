@@ -55,6 +55,8 @@ import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/coun
 import { saveRecord, VOID_DB_ENABLED } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
+import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
+import { achievementName, grantAchievement } from '../lib/achievements';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
@@ -169,6 +171,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
   const [surpassFlash, setSurpassFlash] = useState(false);
   const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
+  // 이번 판에서 해금한 히든 업적 이름(결과 화면 한 줄 표시용)
+  const [unlockedHidden, setUnlockedHidden] = useState<string[]>([]);
   const [exitArmed, setExitArmed] = useState(false);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('공허의 지배자 보이드가 모습을 드러냈다!');
@@ -176,6 +180,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const bestRecordRef = useRef<BestEntry | null>(null);
   const surpassShownRef = useRef(false);
   const clockRef = useRef(createGameClock());
+  const bandTrackerRef = useRef(createVoidBandTracker());
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
   const announcedStageRef = useRef(1);
   const { joystickMode } = useGameSettings();
@@ -388,6 +393,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     clockRef.current.start();
     setSurvivalMs(0);
     setRunOutcome(null);
+    setUnlockedHidden([]);
+    bandTrackerRef.current = createVoidBandTracker();
     surpassShownRef.current = false;
     setSurpassFlash(false);
     const first = isPractice
@@ -501,6 +508,24 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       setMessage(mode === 'impossible'
         ? '폭주까지 견디고 공허의 지배자 보이드를 쓰러뜨렸다!'
         : '공허의 지배자 보이드를 쓰러뜨렸다!');
+      // 히든 업적 「사건의 지평선」: 어려움 전용 · 밴드 7.5초 연속 · 무피격 클리어
+      const bandResult = bandTrackerRef.current.result();
+      if (evaluateVoidAchievement({ isPractice, outcome: 'victory', difficulty }, bandResult.bestHoldMs, bandResult.everDamaged)) {
+        const granted = grantAchievement({
+          id: 'void.eventHorizon',
+          bossId: 'void',
+          difficulty,
+          metric: {
+            key: 'voidBandHoldMs',
+            value: bandResult.bestHoldMs,
+            threshold: ACHIEVEMENT_THRESHOLDS.voidBandHoldMs,
+          },
+          run: { survivalMs: clockRef.current.elapsedMs(), cycle: 1, stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4, outcome: 'victory' },
+        });
+        if (granted.granted) {
+          setUnlockedHidden((prev) => [...prev, achievementName('void.eventHorizon')]);
+        }
+      }
       if ((mode === 'normal' || mode === 'impossible') && !savedRef.current) {
         savedRef.current = true;
         const survivalMs = clockRef.current.elapsedMs();
@@ -536,7 +561,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       if (stateRef.current.overlay !== 'transition') return;
       startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty, s.cycle), nextStage);
     }, TRANSITION_MS);
-  }, [difficulty, mode, voidDifficulty, scheduleTimer]);
+  }, [difficulty, isPractice, mode, voidDifficulty, scheduleTimer]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -644,6 +669,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     sound.init();
     savedRef.current = false;
     announcedStageRef.current = 1;
+    bandTrackerRef.current = createVoidBandTracker();
+    setUnlockedHidden([]);
     setPlayerHp(PLAYER_MAX_HP);
     setBossHits(0);
     setStageNo(1);
@@ -760,6 +787,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
 
     const loop = () => {
       s.tick += 1;
+      // 프레임 시작 시점 HP. 히든 업적의 무피격 판정 기준이다.
+      const hpBefore = s.playerHp;
       const fx = s.fx;
       stepFx(fx);
       const frozen = fx.freeze > 0;
@@ -813,6 +842,18 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         s.player.y = Math.min(ARENA.h - 14, Math.max(14, s.player.y + dy + gravity.y));
         if (s.player.invuln > 0) s.player.invuln -= 1;
         if (s.hurtFlash > 0) s.hurtFlash -= 1;
+      }
+
+      // 히든 업적 「사건의 지평선」: 플레이어 이동이 끝난 좌표와 이번 프레임 코어로 거리를 잰다.
+      // 반격 창(엔진 정지)·일시정지·히트스톱은 누적하지 않는다.
+      {
+        const dx = s.player.x - s.engine.core.x;
+        const dy = s.player.y - s.engine.core.y;
+        bandTrackerRef.current.step({
+          inBand: isVoidBandDistance(Math.hypot(dx, dy)),
+          active: s.overlay === 'bossTurn' && !frozen,
+          damaged: s.playerHp < hpBefore,
+        });
       }
 
       if (s.counterFlash > 0) s.counterFlash -= 1;
@@ -1121,6 +1162,11 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
                   </p>
                 )}
               </div>
+            )}
+            {unlockedHidden.length > 0 && (
+              <p className="text-sm font-bold text-amber-300 break-keep">
+                히든 업적 · {unlockedHidden.join(' · ')}
+              </p>
             )}
             <div className="flex gap-3 justify-center">
               <button

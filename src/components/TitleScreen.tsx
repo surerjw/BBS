@@ -16,6 +16,7 @@ import {
   type DifficultyOption,
 } from '../game/modes';
 import { getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
+import { achievementName, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
 
 const GEAR_PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
   { value: 'throw', label: '기어 던지기', desc: '던지고 되돌아오는 기어' },
@@ -100,6 +101,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const [bestVoid, setBestVoid] = useState<BestEntry | null>(null);
   const [localVoid, setLocalVoid] = useState<BestEntry[]>([]);
   const [bestNotice, setBestNotice] = useState<string | null>(null);
+  // 해금된 히든 업적(획득 전에는 아무것도 노출하지 않는다)
+  const [hiddenUnlocks, setHiddenUnlocks] = useState<AchievementUnlock[]>([]);
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPatchNotes, setShowPatchNotes] = useState(false);
@@ -131,6 +134,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
 
   // 최고 생존 기록은 localStorage에서 읽는다(무한모드 전용, 서버 기록과 분리).
   const refreshBest = useCallback(() => {
+    setHiddenUnlocks(unlockedAchievements());
     setBestChrono(getBestRecord('chrono', 'endless', 'impossible'));
     setBestGear(getBestRecord('gearknight', 'endless', 'impossible'));
     setBestVoid(getBestRecord('void', 'endless', 'impossible'));
@@ -262,7 +266,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                   <p className="mt-1 text-sm text-slate-400">{BOSSES[id].description}</p>
                   <p className="mt-2 text-xs text-cyan-300/80">
                     {bestFor(id)
-                      ? `최고 생존 ${formatDuration(bestFor(id)!.survivalMs)} · ${formatReach(id, bestFor(id)!.cycle, bestFor(id)!.stage)}`
+                      ? `최고 생존 ${formatDuration(bestFor(id)!.survivalMs)} · ${formatReach(id, bestFor(id)!.cycle, bestFor(id)!.stage, bestFor(id)!.reachVersion)}`
                       : '무한모드 기록 없음'}
                   </p>
                   <div className="mt-4 flex items-center justify-between text-xs text-amber-300">
@@ -407,7 +411,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                       <p className="text-xs font-bold text-cyan-200">{BOSSES[id].name}</p>
                       {best ? (
                         <p className="text-xs text-amber-100/70">
-                          {formatDuration(best.survivalMs)} · {formatReach(id, best.cycle, best.stage)}
+                          {formatDuration(best.survivalMs)} · {formatReach(id, best.cycle, best.stage, best.reachVersion)}
                         </p>
                       ) : (
                         <p className="text-xs text-slate-500">무한모드 기록 없음</p>
@@ -418,6 +422,25 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               </div>
               {bestNotice && <p className="mt-1 text-[11px] text-amber-300/70">{bestNotice}</p>}
             </div>
+
+            {hiddenUnlocks.length > 0 && (
+              <div className="w-full text-left">
+                <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
+                  <Cog className="w-4 h-4" /> 히든 업적 {hiddenUnlocks.length}/4
+                </h2>
+                <ul className="flex flex-wrap gap-2">
+                  {hiddenUnlocks.map((unlock) => (
+                    <li
+                      key={unlock.id}
+                      className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-200"
+                    >
+                      {achievementName(unlock.id)}
+                      <span className="ml-1 font-normal text-amber-200/50">· {BOSSES[unlock.bossId].name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="text-[11px] text-slate-500 leading-relaxed">
               방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다
@@ -453,7 +476,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 4.0.3
+        Beta 4.1.0
       </span>
     </div>
   );

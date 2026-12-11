@@ -9,7 +9,10 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs"
+    "test": "npm run test:nickname && npm run test:chrono && npm run test:achievements",
+    "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
+    "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
+    "test:achievements": "esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

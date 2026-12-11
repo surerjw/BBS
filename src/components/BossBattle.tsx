@@ -30,6 +30,23 @@ import {
   drawParticles,
   drawFloats,
 } from '../game/render';
+import { drawCycleBanner, type CycleBanner } from '../game/gearKnightRender';
+import { cycleAccent } from '../game/gearKnightCurve';
+import {
+  chronoCycleHeadline,
+  chronoStageSpec,
+  initialChronoProgress,
+  onAttackWindowEnd,
+  onCounterResolved,
+  onReversalEnd,
+  type ChronoStageSpec,
+} from '../game/chronoCurve';
+import {
+  ACHIEVEMENT_THRESHOLDS,
+  createChronoRampageTracker,
+  evaluateChronoAchievement,
+} from '../game/achievementTrackers';
+import { achievementName, grantAchievement } from '../lib/achievements';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import {
   addFlash,
@@ -107,11 +124,17 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
   const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
   const [bossHits, setBossHits] = useState(0);
+  // 크로노 무한모드 진행 표시용(사이클/단계). 실제 판정 값은 stateRef가 갖는다.
+  const [progress, setProgress] = useState<{ cycle: number; stageNo: 1 | 2 | 3 | 4 }>({ cycle: 1, stageNo: 1 });
+  // 이번 판에서 해금한 히든 업적 이름(결과 화면 한 줄 표시용)
+  const [unlockedHidden, setUnlockedHidden] = useState<string[]>([]);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('시계탑의 관리자 크로노가 나타났다!');
   const savedRef = useRef(false);
   const [exitArmed, setExitArmed] = useState(false);
   const clockRef = useRef(createGameClock());
+  const chronoTrackerRef = useRef(createChronoRampageTracker());
+  const cycle12ClearedRef = useRef(false);
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
   const announcedStageRef = useRef(1);
   const { joystickMode } = useGameSettings();
@@ -135,12 +158,18 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     overlay: string;
     counterTimer: number;
     counterFlash: number;
+    /** 반격 결과 연출 후 다음 공격 창까지의 프레임 잠금(일시정지·탭 비활성에서 자연히 멈춘다) */
+    counterHold: number;
     lastAttackTick: number;
     rampageActive: boolean;
     rampageStarted: boolean;
     attackDuration: number;
-    infiniteLoop: number;
     timeReverseTimer: number;
+    /** 무한모드 사이클/단계 명시 상태(CMD-20261211-008) */
+    cycle: number;
+    stageNo: 1 | 2 | 3 | 4;
+    reversalArmed: boolean;
+    cycleBanner: CycleBanner | null;
     fx: FxState;
     counterSpin: number;
   }>({
@@ -174,12 +203,16 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     overlay: 'intro',
     counterTimer: 0,
     counterFlash: 0,
+    counterHold: 0,
     lastAttackTick: 0,
     rampageActive: false,
     rampageStarted: false,
     attackDuration: ATTACK_DURATION,
-    infiniteLoop: 0,
     timeReverseTimer: 0,
+    cycle: 1,
+    stageNo: 1,
+    reversalArmed: false,
+    cycleBanner: null,
     fx: createFx(),
     counterSpin: 0,
   });
@@ -268,6 +301,8 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     s.turn = 'boss';
     s.rampageActive = true;
     s.rampageStarted = true;
+    // 히든 업적 「시간의 틈새」: 폭주 진입 시점의 HP를 정확히 1회만 캡처한다.
+    chronoTrackerRef.current.onRampageEntry(s.player.hp);
     s.bullets = [];
     s.boss.blades = [];
     s.boss.attackKind = 'rampage';
@@ -289,10 +324,17 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     const s = stateRef.current;
     s.turn = 'boss';
     s.boss.attackKind = kind;
-    const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
-    const attackDuration = mode === 'endless'
-      ? (stage === 4 ? Math.min(20 + 2 * s.infiniteLoop, 28) * 60 : (10 + stage * 2) * 60)
+    // 무한모드는 HP 파생이 아니라 명시 상태(`stageNo`)가 단계의 유일한 출처다.
+    const stage = mode === 'endless' ? s.stageNo : hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+    const endlessSpec: ChronoStageSpec | null = mode === 'endless' ? chronoStageSpec(s.cycle, s.stageNo) : null;
+    const attackDuration = endlessSpec
+      ? endlessSpec.duration
       : mode === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION : ATTACK_DURATION;
+    if (endlessSpec) {
+      // 보스 그림은 HP에서 단계를 다시 파생하므로, 단계와 HP를 항상 같이 맞춘다(표시 전용).
+      s.boss.hp = Math.max(4, BOSS_MAX_HP - (s.stageNo - 1) * 4);
+      setProgress({ cycle: s.cycle, stageNo: s.stageNo });
+    }
     s.boss.attackDuration = attackDuration;
     s.boss.attackTimer = attackDuration;
     s.timeReverseTimer = 0;
@@ -336,12 +378,133 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         '마지막 고리다. 이 시련을 넘어서 보아라!',
       ];
       setMessage(impossibleLines[stage - 1]);
+    } else if (mode === 'endless' && endlessSpec) {
+      const patternName: Record<AttackKind, string> = {
+        hands: '시곗바늘',
+        radial: '방사형',
+        hourglass: '모래시계',
+        blades: '검격',
+        mixed: '복합',
+        rampage: '폭주',
+      };
+      const label = endlessSpec.combo.map((part) => patternName[part]).join(' + ');
+      setMessage(`${s.cycle}사이클 ${s.stageNo}단계 — ${label}이(가) 몰아친다!`);
     } else {
       setMessage(msg[kind]);
     }
   }, [mode]);
   const startBossTurnRef = useRef(startBossTurn);
   startBossTurnRef.current = startBossTurn;
+
+  /**
+   * 4단계 공격 창 종료 → 시간 역행 예약. 사이클 증가는 **역행 종료(`completeReversal`) 한 곳에서만** 일어난다.
+   * 12사이클 4단계를 넘긴 순간(13진입 직전)이 12클리어 기준이다(D5).
+   */
+  const endCycle = useCallback(() => {
+    const s = stateRef.current;
+    const transition = onAttackWindowEnd({ cycle: s.cycle, stageNo: s.stageNo, reversalArmed: s.reversalArmed });
+    if (transition.kind !== 'endCycle') return;
+    s.reversalArmed = transition.progress.reversalArmed;
+    s.timeReverseTimer = INFINITE_REVERSAL_DURATION;
+    s.boss.attackTimer = INFINITE_REVERSAL_DURATION;
+    s.boss.patternTick = 0;
+    s.bullets = [];
+    s.boss.blades = [];
+    sfx.timeReverse();
+    if (transition.cycle12Cleared && !cycle12ClearedRef.current) {
+      cycle12ClearedRef.current = true;
+      const survivalMs = clockRef.current.elapsedMs();
+      const granted = grantAchievement({
+        id: 'chrono.cycle12.cleared',
+        bossId: 'chrono',
+        difficulty,
+        metric: { key: 'cycle12SurvivalMs', value: survivalMs, threshold: 12 },
+        run: { survivalMs, cycle: 12, stage: 4, outcome: 'victory' },
+      });
+      if (granted.granted) {
+        setUnlockedHidden((prev) => [...prev, achievementName('chrono.cycle12.cleared')]);
+        sfx.victory();
+      }
+      setMessage('12사이클을 넘어섰다! 시계탑은 멈추지 않는다 — 히든 업적 · 영원의 지배자');
+    } else {
+      setMessage('시간이 한 바퀴 돌아간다… 다음 고리로.');
+    }
+  }, [difficulty]);
+  const endCycleRef = useRef(endCycle);
+  endCycleRef.current = endCycle;
+
+  /** 역행 연출 종료 → 다음 사이클 1단계. `reversalArmed` 잠금으로 정확히 1회만 진행한다. */
+  const completeReversal = useCallback(() => {
+    const s = stateRef.current;
+    if (!s.reversalArmed) return;
+    const next = onReversalEnd({ cycle: s.cycle, stageNo: s.stageNo, reversalArmed: s.reversalArmed });
+    s.cycle = next.cycle;
+    s.stageNo = next.stageNo;
+    s.reversalArmed = next.reversalArmed;
+    s.bossHits = 0;
+    s.boss.hp = BOSS_MAX_HP;
+    s.rampageActive = false;
+    s.rampageStarted = false;
+    setBossHits(0);
+    announcedStageRef.current = 1;
+    const accent = cycleAccent(next.cycle);
+    s.cycleBanner = {
+      text: `CYCLE ${next.cycle}`,
+      sub: `${next.cycle}사이클 · ${chronoCycleHeadline(next.cycle)}`,
+      life: 78,
+      maxLife: 78,
+      accent: accent.main,
+      soft: accent.soft,
+    };
+    chronoPhaseBurst(s.fx, s.boss.x, s.boss.y);
+    sfx.chronoPhase();
+    setProgress({ cycle: next.cycle, stageNo: next.stageNo });
+    setMessage(next.cycle === 12
+      ? '마지막 고리다. 시계탑이 멈추지 않는다.'
+      : `시간이 한 바퀴 돌아 ${next.cycle}번째 고리로 간다!`);
+    startBossTurnRef.current('mixed');
+  }, []);
+  const completeReversalRef = useRef(completeReversal);
+  completeReversalRef.current = completeReversal;
+
+  /**
+   * 무한모드 사이클당 1회 반격(D1 C안)의 결과 처리.
+   * 반격 성공·실패는 보스 HP가 아니라 연출·문구·효과음으로만 피드백한다.
+   */
+  const resolveEndlessCounter = useCallback((perfect: boolean) => {
+    const s = stateRef.current;
+    s.hurtFlash = perfect ? 34 : 24;
+    if (perfect) {
+      s.counterFlash = 16;
+      s.counterSpin = 20;
+      addFreeze(s.fx, 7);
+      addFlash(s.fx, 7, 'rgba(254, 240, 138, 1)', 0.32);
+      addShake(s.fx, 10, 3.6);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 18, r1: 170, life: 22, color: 'rgba(253, 230, 138, 0.95)', width: 5 });
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fde68a', 46, s.particles);
+      s.floats.push({ x: s.boss.x, y: s.boss.y - 88, text: '완벽한 반격!', life: 60, color: '#fde68a' });
+    } else {
+      s.counterSpin = 10;
+      addShake(s.fx, 6, 2);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 14, r1: 98, life: 18, color: 'rgba(251, 191, 36, 0.8)', width: 3 });
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    }
+    s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
+    if (perfect) sfx.perfectCounter();
+    else sfx.counterHit();
+    const next = onCounterResolved({ cycle: s.cycle, stageNo: s.stageNo, reversalArmed: s.reversalArmed });
+    s.stageNo = next.stageNo;
+    setProgress({ cycle: next.cycle, stageNo: next.stageNo });
+    // 다음 공격 창이 열릴 때까지는 "반격 연출" 상태로 둔다.
+    // 보스 턴으로 바꾸면 즉시 4단계 종료 판정(attackTimer<=0)이 다시 돌기 때문이다.
+    s.turn = 'boss';
+    s.counterTimer = 0;
+    s.counterHold = 54;
+    setTurn('boss');
+    setMessage(perfect ? '완벽한 반격! 마지막 4단계로 넘어간다.' : '반격 성공! 마지막 4단계로 넘어간다.');
+  }, []);
+  const resolveEndlessCounterRef = useRef(resolveEndlessCounter);
+  resolveEndlessCounterRef.current = resolveEndlessCounter;
 
   // 전투 시작: 게임 시간 계측을 0으로 되돌리고 첫 공격을 연다.
   const beginRun = useCallback(() => {
@@ -350,6 +513,28 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     clockRef.current.start();
     setSurvivalMs(0);
     setRunOutcome(null);
+    setUnlockedHidden([]);
+    chronoTrackerRef.current = createChronoRampageTracker();
+    cycle12ClearedRef.current = false;
+    if (mode === 'endless') {
+      const start = initialChronoProgress();
+      const s = stateRef.current;
+      s.cycle = start.cycle;
+      s.stageNo = start.stageNo;
+      s.reversalArmed = start.reversalArmed;
+      s.bossHits = 0;
+      s.boss.hp = BOSS_MAX_HP;
+      s.cycleBanner = {
+        text: 'CYCLE 1',
+        sub: `1사이클 · ${chronoCycleHeadline(1)}`,
+        life: 66,
+        maxLife: 66,
+        accent: cycleAccent(1).main,
+        soft: cycleAccent(1).soft,
+      };
+      setBossHits(0);
+      setProgress({ cycle: start.cycle, stageNo: start.stageNo });
+    }
     startBossTurnRef.current(practicePattern ?? (mode === 'endless' || mode === 'impossible' ? 'mixed' : 'hands'));
   }, [mode, practicePattern]);
   const beginRunRef = useRef(beginRun);
@@ -385,6 +570,24 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       setOverlay('victory');
       setMessage('시계탑의 관리자 크로노를 쓰러뜨렸다!');
       sfx.victory();
+      // 히든 업적 「시간의 틈새」: 불가능 · 폭주 진입 HP 1 · 이번 전투 클리어
+      const hpAtRampageEntry = chronoTrackerRef.current.result().hpAtRampageEntry;
+      if (evaluateChronoAchievement({ isPractice, outcome: 'victory', difficulty }, hpAtRampageEntry)) {
+        const granted = grantAchievement({
+          id: 'chrono.hp1RampageClear',
+          bossId: 'chrono',
+          difficulty,
+          metric: {
+            key: 'hpAtRampageEntry',
+            value: hpAtRampageEntry ?? 0,
+            threshold: ACHIEVEMENT_THRESHOLDS.chronoHpAtRampageEntry,
+          },
+          run: { survivalMs: clockRef.current.elapsedMs(), cycle: 1, stage: 4, outcome: 'victory' },
+        });
+        if (granted.granted) {
+          setUnlockedHidden((prev) => [...prev, achievementName('chrono.hp1RampageClear')]);
+        }
+      }
       if (!isPractice && (mode === 'normal' || mode === 'impossible') && !savedRef.current) {
         savedRef.current = true;
         saveRecord({ result: 'victory', boss_id: 'chrono', maze_seconds: Math.floor(clockRef.current.elapsedMs() / 1000), hp_left: s.playerHp }).catch(() => {});
@@ -417,12 +620,12 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       setSurvivalMs(survivalMs);
       if (mode === 'endless') {
         // 무한모드는 승리가 없다. 생존 기록만 최고 기록 저장소에 남긴다(전투 기록 테이블에는 쓰지 않음).
-        const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
-        const cycle = s.infiniteLoop + 1;
-        const submitted = submitRun({ bossId: 'chrono', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
+        const stage = s.stageNo;
+        const cycle = s.cycle;
+        const submitted = submitRun({ bossId: 'chrono', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage, reachVersion: 2 });
         setBestRecord(submitted.best);
         setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
-        setMessage(`크로노의 시간 속에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('chrono', cycle, stage)}`);
+        setMessage(`크로노의 시간 속에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('chrono', cycle, stage, 2)}`);
       } else {
         setMessage('크로노의 시간 속에 갇혔다... 다시 도전하자.');
         if (!isPractice && !savedRef.current) {
@@ -437,21 +640,40 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
     sound.init();
+    if (mode === 'endless') {
+      // 무한모드의 반격은 사이클당 1회이며 보스 HP·승리 판정에 쓰지 않는다.
+      resolveEndlessCounterRef.current(isPerfectTiming(s.counterTimer));
+      return;
+    }
     dealDamageToBoss(isPerfectTiming(s.counterTimer));
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
     s.boss.attackTimer = ATTACK_DURATION;
     setOverlay('bossTurn');
     setTurn('boss');
-  }, [dealDamageToBoss]);
+  }, [dealDamageToBoss, mode]);
 
   // 반격 제한 시간을 넘기면 공격 기회를 놓치고 보스가 다시 공격해 온다.
   const missCounter = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    if (mode === 'endless') {
+      // 놓쳐도 3단계를 반복하지 않고 곧바로 4단계로 넘어간다(사이클 길이 예측 가능성).
+      s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
+      sfx.miss();
+      const next = onCounterResolved({ cycle: s.cycle, stageNo: s.stageNo, reversalArmed: s.reversalArmed });
+      s.stageNo = next.stageNo;
+      setProgress({ cycle: next.cycle, stageNo: next.stageNo });
+      s.turn = 'boss';
+      s.counterTimer = 0;
+      s.counterHold = 42;
+      setTurn('boss');
+      setMessage('반격 타이밍을 놓쳤다! 그래도 마지막 4단계로 넘어간다.');
+      return;
+    }
     const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
     s.overlay = 'bossTurn';
     s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
-    startBossTurn(pickAttack(s.boss.attackKind, stage, mode === 'endless' ? 'hard' : difficulty));
+    startBossTurn(pickAttack(s.boss.attackKind, stage, difficulty));
     setMessage('반격 타이밍을 놓쳤다! 크로노가 다시 공격해 온다.');
     sfx.miss();
   }, [difficulty, mode, pickAttack, startBossTurn]);
@@ -506,6 +728,11 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     clockRef.current.reset();
     setSurvivalMs(0);
     setRunOutcome(null);
+    setUnlockedHidden([]);
+    setProgress({ cycle: 1, stageNo: 1 });
+    chronoTrackerRef.current = createChronoRampageTracker();
+    cycle12ClearedRef.current = false;
+    announcedStageRef.current = 1;
     stateRef.current.player = { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 };
     stateRef.current.boss.hp = BOSS_MAX_HP;
     stateRef.current.boss.phase = 'intro';
@@ -516,10 +743,14 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     stateRef.current.rampageActive = false;
     stateRef.current.rampageStarted = false;
     stateRef.current.attackDuration = ATTACK_DURATION;
-    stateRef.current.infiniteLoop = 0;
+    stateRef.current.cycle = 1;
+    stateRef.current.stageNo = 1;
+    stateRef.current.reversalArmed = false;
+    stateRef.current.cycleBanner = null;
     stateRef.current.timeReverseTimer = 0;
     stateRef.current.counterTimer = 0;
     stateRef.current.counterFlash = 0;
+    stateRef.current.counterHold = 0;
     stateRef.current.counterSpin = 0;
     stateRef.current.fx = createFx();
     setSurvivalMs(0);
@@ -544,8 +775,10 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       stepFx(fx);
       const frozen = fx.freeze > 0;
       if (frozen) fx.freeze -= 1;
-      const stage = hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
-      const attackPatternStage = mode === 'endless' ? Math.min(stage, 3) : stage;
+      const stage = mode === 'endless' ? s.stageNo : hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
+      // 무한모드는 사이클 표가 강도·간격·조합을 지정한다(탄속 배율은 1.00 고정).
+      const chronoSpec: ChronoStageSpec | null = mode === 'endless' ? chronoStageSpec(s.cycle, s.stageNo) : null;
+      const attackPatternStage = chronoSpec ? chronoSpec.intensity : stage;
 
       // gears orbit
       for (const g of s.gears) g.angle += g.speed;
@@ -558,7 +791,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         if (s.timeReverseTimer > 0) {
           s.timeReverseTimer -= 1;
           s.boss.attackTimer = s.timeReverseTimer;
-          if (s.timeReverseTimer === 0) startBossTurnRef.current('mixed');
+          if (s.timeReverseTimer === 0) completeReversalRef.current();
         } else {
         s.boss.attackTimer -= 1;
         s.boss.patternTick += 1;
@@ -571,7 +804,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         }
         const interval = isRampage
           ? (rampageElapsed >= 1020 ? 110 : 105)
-          : Math.round(Math.max(96 - attackPatternStage * 8, 64) * (mode === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION / ATTACK_DURATION : mode === 'endless' ? (s.boss.attackDuration ?? ATTACK_DURATION) / ATTACK_DURATION : 1));
+          : chronoSpec
+            ? chronoSpec.waveInterval
+            : Math.round(Math.max(96 - attackPatternStage * 8, 64) * (mode === 'impossible' ? IMPOSSIBLE_ATTACK_DURATION / ATTACK_DURATION : 1));
         const shouldSpawn = !isRampage || rampageElapsed >= 0;
         if (shouldSpawn && s.boss.patternTick % interval === 1) {
           const progress = isRampage
@@ -587,19 +822,21 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
             attackPatternStage,
             progress,
             mode === 'endless' ? 'impossible' : difficulty,
+            chronoSpec && !isRampage ? chronoSpec.combo : undefined,
           );
           s.bullets.push(...bullets);
           s.boss.blades.push(...blades);
           // 탄환 하나하나가 아니라 공격 웨이브 단위로 소리를 낸다.
+          const cueKind: AttackKind = chronoSpec && !isRampage ? chronoSpec.combo[0] : s.boss.attackKind;
           if (isRampage) sfx.chronoRadial();
-          else if (s.boss.attackKind === 'hands') sfx.chronoHand(s.boss.patternTick % 4);
-          else if (s.boss.attackKind === 'radial') sfx.chronoRadial();
-          else if (s.boss.attackKind === 'hourglass') {
+          else if (cueKind === 'hands') sfx.chronoHand(s.boss.patternTick % 4);
+          else if (cueKind === 'radial') sfx.chronoRadial();
+          else if (cueKind === 'hourglass') {
             if (progress < 0.5) sfx.chronoHourglass();
             else sfx.hourglassFlip();
-          } else if (s.boss.attackKind === 'blades') sfx.chronoBladeWarn();
+          } else if (cueKind === 'blades') sfx.chronoBladeWarn();
           else sfx.chronoRadial();
-          if (!isRampage && s.boss.attackKind === 'radial') {
+          if (!isRampage && cueKind === 'radial') {
             addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 10, r1: 86, life: 16, color: 'rgba(99, 214, 194, 0.45)', width: 2 });
           }
         }
@@ -640,15 +877,19 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         if (s.boss.attackTimer <= 0 && s.player.hp > 0) {
           if (isPractice && practicePattern) {
             startBossTurnRef.current(practicePattern);
-          } else if (mode === 'endless' && stage === 4) {
-            s.infiniteLoop += 1;
-            s.timeReverseTimer = INFINITE_REVERSAL_DURATION;
-            s.boss.attackTimer = INFINITE_REVERSAL_DURATION;
-            s.boss.patternTick = 0;
-            s.bullets = [];
-            s.boss.blades = [];
-            sfx.timeReverse();
-            setMessage('시간이 역행한다… 시곗바늘이 되돌아간다!');
+          } else if (mode === 'endless') {
+            // 전이는 `chronoCurve`의 순수 함수가 결정한다. 사이클 증가는 endCycle→역행 종료 한 곳에서만.
+            const transition = onAttackWindowEnd({ cycle: s.cycle, stageNo: s.stageNo, reversalArmed: s.reversalArmed });
+            if (transition.kind === 'nextStage') {
+              s.stageNo = transition.progress.stageNo;
+              setProgress({ cycle: s.cycle, stageNo: s.stageNo });
+              startBossTurnRef.current('mixed');
+            } else if (transition.kind === 'counter') {
+              beginPlayerTurnRef.current();
+              setMessage('사이클의 마지막 반격 기회! 크로노의 시곗바늘을 되돌려라.');
+            } else {
+              endCycleRef.current();
+            }
           } else if (mode === 'impossible' && stage === 4 && !s.rampageStarted) {
             // Finish the ordinary fourth pattern first; then start the separate final phase.
             startRampageRef.current();
@@ -664,6 +905,11 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         if (s.overlay === 'playerTurn') {
           s.counterTimer -= 1;
           if (s.counterTimer <= 0) missCounterRef.current();
+        }
+        // 반격 결과 연출이 끝나면 다음 공격 창(4단계)을 연다. 프레임 기반이라 일시정지에서 안전하다.
+        if (s.counterHold > 0) {
+          s.counterHold -= 1;
+          if (s.counterHold === 0) startBossTurnRef.current('mixed');
         }
         // player movement (slower while boss attacks, focus move on arrows)
         const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
@@ -807,7 +1053,19 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         const angle = -Math.PI / 2 - (1 - s.timeReverseTimer / INFINITE_REVERSAL_DURATION) * Math.PI * 2;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle) * 82, cy + Math.sin(angle) * 82); ctx.stroke();
         ctx.fillStyle = '#a5f3fc'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('TIME REWIND', cx, cy + 132); ctx.restore();
+        ctx.fillText('TIME REWIND', cx, cy + 132);
+        if (mode === 'endless') {
+          ctx.font = 'bold 14px sans-serif';
+          ctx.fillStyle = 'rgba(165, 243, 252, 0.85)';
+          ctx.fillText('시간이 한 바퀴 돌아 다음 고리로', cx, cy + 158);
+        }
+        ctx.restore();
+      }
+      // 사이클 전환 배너는 화면 흔들림과 무관하게 고정 위치에 그린다(기어 나이트와 같은 컴포넌트).
+      if (s.cycleBanner) {
+        drawCycleBanner(ctx, s.cycleBanner);
+        s.cycleBanner.life -= 1;
+        if (s.cycleBanner.life <= 0) s.cycleBanner = null;
       }
       if (mode === 'endless' && s.overlay !== 'intro' && s.overlay !== 'defeat' && s.tick % 30 === 0) {
         setSurvivalMs(clockRef.current.elapsedMs());
@@ -822,8 +1080,8 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
-  const infiniteStageLabel = mode === 'endless' && stage === 4
-    ? `4단계 · 반복 ${stateRef.current.infiniteLoop + 1}`
+  const infiniteStageLabel = mode === 'endless'
+    ? `${progress.cycle}사이클 · ${progress.stageNo}단계`
     : `${stage}단계 패턴`;
 
   return (
@@ -896,7 +1154,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {mode === 'endless' && overlay !== 'intro' && (
-          <span className="text-xs shrink-0 text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">생존 {formatDuration(survivalMs)} · 최고 {bestRecord ? formatDuration(bestRecord.survivalMs) : '—'}</span>
+          <span className="text-xs shrink-0 text-cyan-300" title="게임 진행 프레임 기준(60fps 환산)">생존 {formatDuration(survivalMs)} · 도달 {progress.cycle}사이클 {progress.stageNo}단계 · 최고 {bestRecord ? `${formatDuration(bestRecord.survivalMs)} (${formatReach('chrono', bestRecord.cycle, bestRecord.stage, bestRecord.reachVersion)})` : '—'}</span>
         )}
         {turn === 'boss' && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-cyan-300">{stateRef.current.timeReverseTimer > 0 ? '시간 역행 중...' : `회피 중... ${Math.ceil(stateRef.current.boss.attackTimer / 60)}s`}</span>
@@ -919,7 +1177,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
             <p className="text-3xl font-bold text-amber-200">시계탑의 마지막 관리자</p>
             <h2 className="text-5xl font-black text-amber-400 tracking-widest">크로노</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              {isPractice ? `연습모드 · ${practicePattern === 'hands' ? '시곗바늘' : practicePattern === 'radial' ? '방사형 탄막' : practicePattern === 'hourglass' ? '모래시계' : '검격 레이저'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : mode === 'endless' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계는 공격 후 반격하고, 4단계는 시간 역행으로 반복됩니다. 승리 없이 생존 시간만 겨룹니다.' : '방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!'}
+              {isPractice ? `연습모드 · ${practicePattern === 'hands' ? '시곗바늘' : practicePattern === 'radial' ? '방사형 탄막' : practicePattern === 'hourglass' ? '모래시계' : '검격 레이저'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : mode === 'endless' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계를 버티고 반격한 뒤, 4단계를 넘기면 시간이 역행해 다음 사이클로 갑니다. 승리 없이 생존 시간만 겨룹니다.' : '방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!'}
             </p>
             <button
               onClick={() => {
@@ -965,11 +1223,16 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
             <p className="text-amber-100/80 text-sm">{message}</p>
             {runOutcome && (
               <div className="text-sm text-cyan-200 space-y-1">
-                <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('chrono', runOutcome.cycle, runOutcome.stage)}</p>
+                <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('chrono', runOutcome.cycle, runOutcome.stage, 2)}</p>
                 <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
                   {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
                 </p>
               </div>
+            )}
+            {unlockedHidden.length > 0 && (
+              <p className="text-sm font-bold text-amber-300 break-keep">
+                히든 업적 · {unlockedHidden.join(' · ')}
+              </p>
             )}
             <div className="flex gap-3 justify-center">
               <button

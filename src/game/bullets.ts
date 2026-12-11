@@ -14,6 +14,8 @@ export function spawnAttack(
   stage: number,
   progress = 0.5,
   difficulty: Difficulty = 'normal',
+  /** 크로노 무한모드 사이클 표가 지정한 명시 조합. `mixed`에서만 쓰이며, 없으면 기존 조합을 유지한다. */
+  combo?: AttackKind[],
 ): { bullets: Bullet[]; blades: WarningLine[] } {
   const sp = stageSpeed(stage) * difficultySpeed(difficulty);
   const bullets: Bullet[] = [];
@@ -254,6 +256,18 @@ export function spawnAttack(
       break;
     }
     case 'mixed': {
+      if (combo && combo.length > 0) {
+        // 무한모드 사이클 표(CMD-20261211-008)가 지정한 조합을 그대로 동시 발사한다.
+        for (const component of combo) {
+          const result = spawnAttack(
+            component, tick, bossX, bossY, playerX, playerY,
+            stage, progress, difficulty,
+          );
+          bullets.push(...result.bullets);
+          blades.push(...result.blades);
+        }
+        break;
+      }
       if (difficulty === 'impossible') {
         // Regular impossible stages stay separate from the final rampage.
         const combo: AttackKind[] = stage <= 1
