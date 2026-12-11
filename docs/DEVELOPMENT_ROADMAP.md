@@ -803,3 +803,12 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - advanceEndless()는 전환 시 createGearKnightState()로 상태를 교체해 이전 단계 구조물을 초기화한다. 단계 간 탄환 이월과 한 공격 창 내부 누적을 구분한다.
 - requestExit()의 endless 진행 판정에서 transition 누락을 확인했다. 전환 중 즉시 이탈 분기와 타이머 ID 미보관 문제를 CMD-003/CMD-011에 연결했다.
 - 코드·앱 버전·DB·기능 플래그·배포 변경 없음. 정적 검토 및 문서 수정만 수행했고, 빌드·실플레이·모바일 QA는 미수행이다.
+
+
+
+## 1-17. Gear Knight 사이클 10~12 복합 패턴 정적 구성 검토 (2026-12-11)
+
+- endlessSequence()와 endlessMods()를 확인했다. 10~12사이클 2·3단계는 throw+slash+chain이며 enhancedSlash와 slashEcho가 활성화된다. 한 공격 창에서 검격 일정은 최대 12개가 생성될 수 있다.
+- rotor+slash는 fairSequence()에서 slash를 제외하지만 chain+slash+throw는 허용된다. 따라서 후반 난이도 검증은 이 조합을 중심으로 진행한다.
+- 검격 예고·발사 순서, 연쇄 기어와 투척 탄환의 교차, 안전 공간, 모바일 조작 가능성을 CMD-006 QA 체크리스트에 추가했다.
+- 이는 정적 패턴 구성 확인이다. 실제 회피 가능성·무피격 완주·강제 피격 여부는 Pickle 실플레이 대기이며, 코드 수정·빌드·배포는 하지 않았다.
