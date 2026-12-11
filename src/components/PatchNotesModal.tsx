@@ -12,10 +12,22 @@ type PatchEntry = {
 
 const PATCHES: PatchEntry[] = [
   {
+    version: 'Beta 4.0.1',
+    date: '2026.12.11',
+    title: '보이드 궤도 탄막 속도 수정',
+    tag: '최신 업데이트',
+    icon: Wrench,
+    changes: [
+      '궤도 탄막의 중심점이 비정상적으로 빠르게 튕겨 다니던 문제를 고쳤습니다.',
+      '중심점 이동 속도와 벽 반사 속도를 정상 수치(초당 약 39px)로 되돌리고, 화면 밖으로 나가지 않게 했습니다.',
+      '탄막의 회전 속도와 풀려나는 방식, 피격 판정은 그대로입니다.',
+    ],
+  },
+  {
     version: 'Beta 4.0.0',
     date: '2026.12.11',
     title: '새 보스 「보이드」 등장',
-    tag: '최신 업데이트',
+    tag: '신규 보스',
     icon: Sparkles,
     changes: [
       '3번째 보스 「공허의 지배자 보이드」를 추가했습니다. 중력과 공간을 비트는 전투입니다.',
@@ -29,7 +41,7 @@ const PATCHES: PatchEntry[] = [
     version: 'Beta 3.13.0',
     date: '2026.12.11',
     title: '기어 나이트 무한모드 개선',
-    tag: '최신 업데이트',
+    tag: '전투 개선',
     icon: Sparkles,
     changes: [
       '무한모드에 사이클별 난이도 곡선과 단계별 효과를 적용했습니다.',

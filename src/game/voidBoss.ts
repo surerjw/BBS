@@ -136,6 +136,9 @@ export function voidBase(difficulty: Difficulty): Required<VoidMods> & { pullMax
 /** 최후의 안전장치: 어떤 배율에서도 중력 최대치는 플레이어 속도의 46%를 넘지 않는다. */
 export const VOID_PULL_CAP = 1.2;
 
+/** 궤도 코어가 벽에서 반사되는 경계 여백(px). 코어 반경 76px 링이 화면 밖으로 나가지 않는 값. */
+export const VOID_ORBIT_MARGIN = 60;
+
 export function createVoidEngine(): VoidEngine {
   return {
     tick: 0,
@@ -405,6 +408,35 @@ export function startVoidPattern(
   return events;
 }
 
+/**
+ * 궤도 코어 이동은 **프레임당 정확히 한 번**만 한다(Beta 4.0.1 수정).
+ * 이전에는 탄환 루프 안에서 코어를 움직여, 궤도 탄환 수(최대 25발)만큼 코어가
+ * 한 프레임에 이동했다 — 0.65px/frame이어야 할 코어가 최대 16.3px/frame(약 759px/s)로
+ * 튀고, 벽에서 프레임마다 여러 번 반사되며 방향까지 흔들렸다.
+ * 반사할 때는 위치를 경계 안으로 되돌려 넣어(클램프) 한 프레임에 두 번 반사되지 않게 하고,
+ * 속력은 |vx|·|vy|로만 뒤집어 크기가 누적되지 않게 한다.
+ */
+function stepOrbitCore(core: VoidOrbitCore): void {
+  core.x += core.vx;
+  core.y += core.vy;
+  const maxX = ARENA.w - VOID_ORBIT_MARGIN;
+  const maxY = ARENA.h - VOID_ORBIT_MARGIN;
+  if (core.x < VOID_ORBIT_MARGIN) {
+    core.x = VOID_ORBIT_MARGIN;
+    core.vx = Math.abs(core.vx);
+  } else if (core.x > maxX) {
+    core.x = maxX;
+    core.vx = -Math.abs(core.vx);
+  }
+  if (core.y < VOID_ORBIT_MARGIN) {
+    core.y = VOID_ORBIT_MARGIN;
+    core.vy = Math.abs(core.vy);
+  } else if (core.y > maxY) {
+    core.y = maxY;
+    core.vy = -Math.abs(core.vy);
+  }
+}
+
 function stepBullets(engine: VoidEngine, difficulty: Difficulty, mods: VoidMods): void {
   const pullMax = voidPullMax(difficulty, mods);
   const next: VoidBullet[] = [];
@@ -414,10 +446,7 @@ function stepBullets(engine: VoidEngine, difficulty: Difficulty, mods: VoidMods)
 
     if (b.orbit) {
       const o = b.orbit;
-      o.core.x += o.core.vx;
-      o.core.y += o.core.vy;
-      if (o.core.x < 60 || o.core.x > ARENA.w - 60) o.core.vx *= -1;
-      if (o.core.y < 60 || o.core.y > ARENA.h - 60) o.core.vy *= -1;
+      // 코어 이동·반사는 stepVoid에서 프레임당 한 번만 처리한다(여기서 하지 않는다).
       o.angle += o.spin;
       o.left -= Math.abs(o.spin);
       b.x = o.core.x + Math.cos(o.angle) * o.radius;
@@ -502,8 +531,9 @@ export function stepVoid(
     if (o.core.life <= 0) {
       o.core = null;
       o.waveTimer = 0;
-    } else if (o.waveTimer > 0) {
-      o.waveTimer -= 1;
+    } else {
+      stepOrbitCore(o.core);
+      if (o.waveTimer > 0) o.waveTimer -= 1;
     }
   }
 
