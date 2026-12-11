@@ -43,6 +43,39 @@
 
 ## 5. 업무 지시 목록
 
+### CMD-20261211-006 — Gear Knight 후반 사이클 투사체 누적·강화 검격 중첩 검증
+
+- 등록: 2026-12-11 (KST)
+- 우선순위: P1
+- 상태: NEW
+- 유형: GPT 정적 검토 완료 / Pickle 실플레이·성능 검증 대기
+- 대상: src/game/gearKnight.ts, src/game/gearKnightCurve.ts, src/components/GearKnightBattle.tsx
+- 재현 기준:
+  - 사이클 9의 3단계: sequence는 throw + slash + chain. row 값은 speedScale 1.20, extraThrows 3, extraChain 1, extraChainShots 2, enhancedSlash true, variants에 twinThrow와 slashEcho가 포함된다.
+  - 사이클 10~12의 2·3단계도 throw + slash + chain의 3패턴 구성이고 동일한 상한 수치·강화 검격·slashEcho가 적용된다.
+- 정적 관찰 A — 기어 톱니 탄환 상한:
+  - gearDifficulty는 endless에서 impossible로 설정된다.
+  - chain 생성 수는 기본 4 + extraChain 1 = 5개, 각 톱니 발사 수는 기본 5 + extraChainShots 2 = 7개다. 따라서 한 번의 chain 발사 묶음은 35개 탄환을 생성한다.
+  - stepGearKnight()의 chain 발사는 state.thrown.push()를 직접 반복하며 spawnThrowWave()의 SOFT_CAP=16 검사를 거치지 않는다.
+  - maintainPatterns()는 restartInterval 150프레임마다 chain이 모두 비활성화되었으면 다시 시작한다. 탄환은 화면 밖으로 나갈 때까지 state.thrown에 남으므로 여러 발사 묶음이 겹칠 수 있다. 630프레임 공격 창에서 반복 발생할 경우 누적량이 커질 가능성이 있다.
+  - 실제 최대 동시 수는 이동·화면 이탈·재시작 타이밍에 따라 달라지므로 정적 상한을 실제 동시 개수로 단정하지 않는다.
+- 정적 관찰 B — 강화 검격과 echo 중첩:
+  - 사이클 9의 3단계 및 사이클 10~12의 2·3단계에는 slash가 포함되고 enhancedSlash=true, slashEcho=true다.
+  - startGearAttack()의 강화 검격은 기본 3개 SlashAttack을 만들고 slashEcho가 켜져 있으면 각각의 echo 복제 3개를 추가한다.
+  - GearKnightBattle.tsx는 segmentTick >= 138일 때 강화 검격 두 번째 파도를 다시 startGearAttack()으로 시작하며 동일한 slashEcho 플래그를 전달한다.
+  - 따라서 한 공격 창에서 강화 검격 묶음이 2회 생성되고, 각 묶음에 echo가 붙어 최대 12개의 SlashAttack 일정이 만들어지는 구조다. 이것이 의도된 후반 압박인지, 검격 과밀인지 플레이로 확인해야 한다.
+- Pickle 지시:
+  1. 사이클 9 3단계와 사이클 10~12 2·3단계에서 실제 발생한 chain 톱니 수, 탄환 수, 동시 화면 잔류량을 관찰·기록한다.
+  2. 공격 창 내 chain 재시작 횟수, state.thrown 최대 길이(가능하면 로그), 프레임 저하·입력 지연·탄환 겹침을 확인한다.
+  3. 일반 투척의 SOFT_CAP=16이 chain 탄환에는 적용되지 않는 것이 의도인지 설계 의도를 확인한다. 필요하면 chain 전용 또는 공통 투사체 상한을 설계하되, 탄환 누락/패턴 깨짐을 피하도록 단순히 push를 자르지 않는다.
+  4. 강화 검격 12개 일정의 실제 경고선·발사·잔류 타이밍을 기록하고, 연속 경고가 읽히는지 및 다른 패턴과 함께 회피 가능한지 확인한다.
+  5. 과도하다고 확인되면 한 번에 한 요소만 조정(탄환 수/재시작 간격/echo/강화 두 번째 파도 중 하나)하고 동일 조건 재시험한다.
+  6. typecheck/build, 사이클 9~12의 패턴 회귀, PC 및 가능한 모바일 QA 결과를 기록한다.
+- 완료 조건: 실제 chain 발사/잔류량과 성능 기록, 강화 검격 경고·발사 횟수 및 회피 결과, 수정 여부·근거, typecheck/build 및 동일 조건 회귀 결과를 QA 매트릭스와 로드맵에 기록한다.
+- 제한: GPT는 정적 코드·수치 분석만 수행했다. 실제 프레임 성능·회피 가능성·체감 난이도는 검증하지 않았고, 현재 코드 수정도 하지 않았다.
+- 참고: docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 12장.
+
+
 ### CMD-20261211-005 — Gear Knight 회전기어 안전 통로 각도 설정 검증
 
 - 등록: 2026-12-11 (KST)
