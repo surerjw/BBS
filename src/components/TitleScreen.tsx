@@ -453,7 +453,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 4.0.1
+        Beta 4.0.2
       </span>
     </div>
   );
