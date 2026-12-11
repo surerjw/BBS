@@ -852,7 +852,7 @@ begin
     raise exception '실패: 새 제약이 boss_id 단일 컬럼에 적용되지 않았습니다: %', cols;
   end if;
 
-  select rows_before into rows_before from _void_migration_ctx;
+  select c.rows_before into rows_before from _void_migration_ctx as c;
   select count(*) into rows_after from public.clock_tower_records;
   if rows_after is distinct from rows_before then
     raise exception '실패: 행 수 변경(live before %, after %).', rows_before, rows_after;
