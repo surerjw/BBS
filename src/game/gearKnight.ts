@@ -16,6 +16,19 @@ export type GearAttackKind = 'throw' | 'rotor' | 'slash' | 'chain';
 export const CHAIN_BULLET_RADIUS = 9;
 export type PracticeTier = 'basic' | 'enhanced';
 
+/**
+ * 검격 웨이브 사이 최소 간격(px). 판정 반폭이 `width/2 + 플레이어 반지름`(어려움 26.5px)이라
+ * 중심 간격 65px면 두 위험 대역 사이에 최소 12px의 빈 구간이 남는다.
+ * 강화(3연격) 검격은 폭이 33으로 좁아 같은 여유를 더 넓게 두려고 85px를 쓴다.
+ */
+export const SLASH_WAVE_MIN_GAP = 65;
+export const SLASH_WAVE_ENHANCED_MIN_GAP = 85;
+/**
+ * 수직(플레이어 조준) 검격의 조준 창 폭(px). 예전 코드가 `playerX ± 150`으로 쓰던 폭과 같다.
+ * 창 폭 자체는 유지하고 그 **안에서** 구간을 나눠 최소 간격을 보장한다.
+ */
+export const SLASH_AIM_SPAN = 300;
+
 /** 사운드 트리거용 구조물 이벤트. 게임 로직에는 영향을 주지 않는다. */
 export type GearKnightEvent = 'gearReturn' | 'slashFire' | 'chainEngage';
 
@@ -149,6 +162,59 @@ function rotorCount(difficulty: Difficulty, stage: number, extra = 0): number {
   return Math.min(3, base + extra);
 }
 
+/**
+ * 검격 웨이브 위치 배치.
+ *
+ * 최소 간격을 **보장**하면서 배치가 지나치게 규칙적이지 않도록, 조준 창을 `waves + 1`개의
+ * 가변 구간(앞 여백 + 웨이브 사이 + 뒤 여백)으로 나누고 각 웨이브를 자기 구간 안에서 무작위로 고른다.
+ * 다음 구간은 항상 `pos + minGap`에서 시작하므로 이웃 웨이브 사이 간격은 `minGap` 이상이다.
+ *
+ * - 수평 검격: `[90, ARENA.h - 90]` 전체 높이를 나눈다(예전처럼 y를 고르게 퍼뜨린다).
+ * - 수직 검격: 플레이어를 조준하는 `SLASH_AIM_SPAN`(300px) 창을 쓴다. 창 중심은 플레이어 x를 따르되
+ *   (`[210, 270]`으로 제한), 플레이어가 벽 쪽이어도 창 폭이 줄지 않아 간격 규칙이 깨지지 않는다.
+ * - 표에 있는 최대 웨이브 수(4)는 창 폭 300 · 간격 65(필요 195) 안에 항상 들어간다.
+ *   들어가지 않는 조합이 생기면(현재 표에 없음) 간격을 창 폭에 맞춰 균등하게 줄인다.
+ *
+ * 이 함수는 위치만 정한다. 판정·폭·발사 순서(오름차순 `36 + 12i`)·예고 시간은 호출부 그대로다.
+ */
+export function planSlashPositions(waves: number, vertical: boolean, playerX: number, minGap: number): number[] {
+  const minPos = vertical ? 60 : 90;
+  const maxPos = vertical ? ARENA.w - 60 : ARENA.h - 90;
+  const count = Math.max(1, Math.round(waves));
+  let lo = minPos;
+  let hi = maxPos;
+  if (vertical) {
+    // 최소 간격을 담을 수 있는 창 폭을 먼저 보장하고, 그 창을 플레이어 쪽에 붙인다.
+    const span = Math.min(maxPos - minPos, Math.max(SLASH_AIM_SPAN, (count - 1) * minGap));
+    const center = Math.min(maxPos - span / 2, Math.max(minPos + span / 2, playerX));
+    lo = center - span / 2;
+    hi = center + span / 2;
+  }
+  const span = hi - lo;
+  if (count === 1) return [Math.min(hi, Math.max(lo, vertical ? playerX : (lo + hi) / 2))];
+  const fitGap = Math.min(minGap, span / (count - 1));
+  const slack = Math.max(0, span - (count - 1) * fitGap);
+  // 여유분을 count + 1조각(앞 여백 + 웨이브 사이 + 뒤 여백)으로 나눈다.
+  // 균등 셀에 고정 지터만 더하면 위치 편차가 10px 안쪽으로 줄어 배치가 외워지므로,
+  // 조각 폭을 **균등 심플렉스**로 뽑아 간격 패턴 자체를 판마다 바꿨다.
+  const weights: number[] = [];
+  let weightSum = 0;
+  for (let i = 0; i <= count; i++) {
+    const w = Math.random();
+    weights.push(w);
+    weightSum += w;
+  }
+  const divisor = weightSum > 0 ? weightSum : count + 1;
+  const positions: number[] = [];
+  let cursor = lo;
+  for (let i = 0; i < count; i++) {
+    const segmentWidth = (weights[i] / divisor) * slack;
+    positions.push(cursor + Math.random() * segmentWidth);
+    cursor = positions[i] + fitGap;
+  }
+  return positions.sort((a, b) => a - b);
+}
+
 export function startGearAttack(
   state: GearKnightState,
   kind: GearAttackKind,
@@ -198,24 +264,14 @@ export function startGearAttack(
     // 강화형은 같은 방향의 3연격 후, 일정 간격을 두고 수직 방향 3연격을 추가한다.
     const waves = (enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4) + (mods.extraSlashWaves ?? 0);
     const vertical = slashOrientation ? slashOrientation === 'v' : Math.random() < 0.5;
-    const usedPositions: number[] = [];
+    const minGap = enhanced ? SLASH_WAVE_ENHANCED_MIN_GAP : SLASH_WAVE_MIN_GAP;
+    // 예전에는 후보를 12번 뽑아 65px 간격을 확인하고, 모두 실패하면 마지막 후보를 그대로 썼다.
+    // 그래서 절반 이상의 판에서 대역이 겹쳤다(수직은 플레이어가 벽 쪽일 때 85%).
+    // 이제는 조준 창을 **최소 간격을 담을 수 있는 구간들로 나눠** 웨이브를 하나씩 배치한다.
+    const positions = planSlashPositions(waves, vertical, playerX, minGap);
     const slashAttacks: SlashAttack[] = [];
-    for (let i = 0; i < waves; i++) {
-      const minPos = vertical ? 60 : 90;
-      const maxPos = vertical ? ARENA.w - 60 : ARENA.h - 90;
-      const target = vertical ? playerX : rand(minPos, maxPos);
-      let pos = target;
-      for (let attempt = 0; attempt < 12; attempt++) {
-        const candidate = vertical
-          ? Math.min(maxPos, Math.max(minPos, target + rand(-150, 150)))
-          : rand(minPos, maxPos);
-        if (usedPositions.every((previous) => Math.abs(previous - candidate) >= (enhanced ? 85 : 65))) {
-          pos = candidate;
-          break;
-        }
-        pos = candidate;
-      }
-      usedPositions.push(pos);
+    for (let i = 0; i < positions.length; i++) {
+      const pos = positions[i];
       slashAttacks.push({
         orientation: vertical ? 'v' : 'h',
         pos,

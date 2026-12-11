@@ -260,6 +260,114 @@ function simulateEnhancedSlashWindow(duration = 630): { bundleTicks: number[]; c
   check('310f까지 묶음 0/138/300', JSON.stringify(bundleTicks) === JSON.stringify([0, 138, 300]), bundleTicks);
 }
 
+/* ────────────────────────── CMD-20261211-018: 검격 4웨이브 배치 ────────────────────────── */
+
+/**
+ * `Beta 4.2.8` 검격 배치: 65px(강화 85px) 최소 간격 보장, 조준 창 유지, 발사 순서 불변.
+ * 배치 코드가 `Math.random`을 쓰므로 5,000~20,000회 반복해 **한 번도 깨지지 않는지** 확인한다.
+ */
+function slashPositions(difficulty: Difficulty, enhanced: boolean, orientation: 'h' | 'v', playerX = 240): number[] {
+  const state = createGearKnightState();
+  startGearAttack(state, 'slash', difficulty, 1, playerX, enhanced, orientation, {});
+  return state.slashes.map((sl) => sl.pos);
+}
+
+const minSeparation = (positions: number[]): number => {
+  const sorted = [...positions].sort((a, b) => a - b);
+  let min = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < sorted.length; i += 1) min = Math.min(min, sorted[i] - sorted[i - 1]);
+  return min;
+};
+
+for (const [label, difficulty, enhanced, orientation, gap, lo, hi] of [
+  ['수평 4웨이브(불가능)', 'impossible', false, 'h', 65, 90, 390],
+  ['수직 4웨이브(불가능)', 'impossible', false, 'v', 65, 90, 390],
+  ['수평 3웨이브(보통)', 'normal', false, 'h', 65, 90, 390],
+  ['수평 2웨이브(쉬움)', 'easy', false, 'h', 65, 90, 390],
+  ['수평 3웨이브(강화)', 'hard', true, 'h', 85, 90, 390],
+  ['수직 3웨이브(강화)', 'hard', true, 'v', 85, 90, 390],
+] as Array<[string, Difficulty, boolean, 'h' | 'v', number, number, number]>) {
+  let worstGap = Number.POSITIVE_INFINITY;
+  let worstLo = Number.POSITIVE_INFINITY;
+  let worstHi = Number.NEGATIVE_INFINITY;
+  let countOk = true;
+  for (let i = 0; i < 5000; i += 1) {
+    const positions = slashPositions(difficulty, enhanced, orientation);
+    if (positions.length !== (enhanced ? 3 : difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : 4)) countOk = false;
+    worstGap = Math.min(worstGap, minSeparation(positions));
+    worstLo = Math.min(worstLo, ...positions);
+    worstHi = Math.max(worstHi, ...positions);
+  }
+  check(`${label}: 웨이브 수 유지`, countOk);
+  check(`${label}: 최소 간격 ${gap}px 이상 (5,000회)`, worstGap >= gap - 1e-9, worstGap);
+  check(`${label}: 조준 창 [${lo}, ${hi}] 안`, worstLo >= lo - 1e-9 && worstHi <= hi + 1e-9, { worstLo, worstHi });
+}
+
+// 플레이어가 벽에 붙었을 때도 창이 줄지 않아 간격이 지켜진다(수정 전에는 벽 쪽에서 85%가 65px 미만).
+for (const playerX of [7, 14, 60, 240, 420, 466]) {
+  let worstGap = Number.POSITIVE_INFINITY;
+  let worstLo = Number.POSITIVE_INFINITY;
+  let worstHi = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < 3000; i += 1) {
+    const positions = slashPositions('impossible', false, 'v', playerX);
+    worstGap = Math.min(worstGap, minSeparation(positions));
+    worstLo = Math.min(worstLo, ...positions);
+    worstHi = Math.max(worstHi, ...positions);
+  }
+  check(`수직(플레이어 x=${playerX}): 최소 간격 65px 이상`, worstGap >= 65 - 1e-9, worstGap);
+  check(`수직(플레이어 x=${playerX}): 화면 범위 [60, 420] 안`, worstLo >= 60 - 1e-9 && worstHi <= 420 + 1e-9, { worstLo, worstHi });
+}
+
+// 수직 검격은 계속 플레이어를 조준한다: 가장 가까운 웨이브가 조준 창(150px) 안에 있다.
+{
+  let worstNearest = 0;
+  for (let i = 0; i < 3000; i += 1) {
+    const playerX = 14 + Math.random() * 452;
+    const positions = slashPositions('impossible', false, 'v', playerX);
+    const nearest = Math.min(...positions.map((pos) => Math.abs(pos - playerX)));
+    worstNearest = Math.max(worstNearest, nearest);
+  }
+  check('수직 검격: 가장 가까운 웨이브가 플레이어 150px 이내', worstNearest <= 150 + 1e-9, worstNearest);
+}
+
+// 발사 순서는 위치 오름차순 · 36 + 12i (불변).
+{
+  const state = createGearKnightState();
+  startGearAttack(state, 'slash', 'impossible', 1, 240, false, 'h', {});
+  const posAsc = state.slashes.map((sl) => sl.pos);
+  check('검격 발사 순서: 위치 오름차순', posAsc.every((pos, i) => i === 0 || pos >= posAsc[i - 1]), posAsc);
+  check('검격 예고: 36 + 12i', JSON.stringify(state.slashes.map((sl) => sl.windup)) === JSON.stringify([36, 48, 60, 72]), state.slashes.map((sl) => sl.windup));
+}
+
+// 배치가 고정 격자로 굳지 않았는지(패턴 암기 부작용) — 위치 편차와 간격 패턴 가짓수.
+function placementDiversity(orientation: 'h' | 'v'): { sigmaMean: number; signatures: number; maxPatternShare: number } {
+  const slots: number[][] = [[], [], [], []];
+  const patterns = new Map<string, number>();
+  const trials = 2000;
+  for (let i = 0; i < trials; i += 1) {
+    const sorted = [...slashPositions('impossible', false, orientation)].sort((a, b) => a - b);
+    sorted.forEach((pos, k) => slots[k].push(pos));
+    const pattern = sorted.slice(1).map((pos, k) => Math.round((pos - sorted[k]) / 10)).join('/');
+    patterns.set(pattern, (patterns.get(pattern) ?? 0) + 1);
+  }
+  const sigma = slots.map((values) => {
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    return Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length);
+  });
+  const signatures = new Set(slots[0].map((_, i) => slots.map((values) => Math.round(values[i] / 25)).join('/'))).size;
+  return {
+    sigmaMean: sigma.reduce((a, b) => a + b, 0) / sigma.length,
+    signatures,
+    maxPatternShare: Math.max(...patterns.values()) / trials,
+  };
+}
+for (const orientation of ['h', 'v'] as const) {
+  const div = placementDiversity(orientation);
+  check(`배치 다양성(${orientation}): 슬롯별 위치 σ 평균 ≥ 8px`, div.sigmaMean >= 8, div.sigmaMean);
+  check(`배치 다양성(${orientation}): 25px 서명 2,000회 중 30가지 이상`, div.signatures >= 30, div.signatures);
+  check(`배치 다양성(${orientation}): 같은 간격 패턴이 20%를 넘지 않음`, div.maxPatternShare <= 0.2, div.maxPatternShare);
+}
+
 /* ────────────────────────── 결과 ────────────────────────── */
 if (failures.length > 0) {
   console.error(`✗ ${failures.length}건 실패 / ${passed}건 통과`);

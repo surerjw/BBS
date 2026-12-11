@@ -205,13 +205,13 @@ for (const orientation of ['h', 'v'] as const) {
 }
 
 /*
- * 현재 동작 기록(설계 확인 필요): 4웨이브 위치 간격 65px 규칙은 항상 지켜지지 않는다.
- * 후보를 무작위로 12번 뽑고, 모두 실패하면 마지막 후보를 그대로 쓴다. 300px 범위에 4개를
- * 65px씩 띄우면 네 번째 후보의 허용 구간이 25px 남짓이라 실패가 흔하다.
- * 이 검사는 "지금은 규칙이 절반 이상 깨진다"를 고정해, 나중에 배치 로직이 바뀌면 알려 준다.
+ * 검격 4웨이브 위치 간격: `Beta 4.2.8`부터 구간 분할로 **항상** 65px 이상이 보장된다.
+ * (수정 전에는 후보 12회 실패 시 마지막 후보를 썼고, 표본 52~53%에서 65px 미만이었다.)
+ * 이 검사는 그 보장이 다시 깨지면 알려 준다.
  */
 {
   let under65 = 0;
+  let worst = Number.POSITIVE_INFINITY;
   const samples = 400;
   for (let i = 0; i < samples; i += 1) {
     const state = createGearKnightState();
@@ -220,9 +220,9 @@ for (const orientation of ['h', 'v'] as const) {
     let min = Number.POSITIVE_INFINITY;
     for (let k = 1; k < pos.length; k += 1) min = Math.min(min, pos[k] - pos[k - 1]);
     if (min < 65) under65 += 1;
+    worst = Math.min(worst, min);
   }
-  const rate = under65 / samples;
-  check('검격 위치 간격 65px 규칙은 절반 이상에서 지켜지지 않는다(현재 동작)', rate > 0.35 && rate < 0.75, { rate });
+  check('검격 위치 간격 65px 규칙이 항상 지켜진다(400회)', under65 === 0, { under65, worst });
 }
 
 /* ───────────────────── 회전기어 ───────────────────── */
@@ -364,7 +364,10 @@ for (const cycle of [2, 3, 4]) {
 }
 {
   // 복합 단계(2-2·2-3·3-1·3-3·3-4·4-3)에서 투척 억제가 해소되고 투척 기어가 설계대로 나온다.
-  const cases: Array<[number, number, number]> = [[2, 2, 24], [2, 3, 24], [3, 1, 30], [3, 3, 30], [3, 4, 12], [4, 3, 40]];
+  // 창당 기어 수는 시드 1의 **난수열 스냅샷**이다. 검격 배치가 바뀌면 같은 시드라도 소비되는 난수 개수가
+  // 달라져 기어 각도·비행 시간·상한 점유가 갈린다(Beta 4.2.8: 3-3 30→20, 4-3 40→38).
+  // 그래서 이 검사는 "억제 0회"와 시드 1 스냅샷을 함께 본다. 3-4는 `forceThrows 3`으로 창당 12개가 설계값이다.
+  const cases: Array<[number, number, number]> = [[2, 2, 24], [2, 3, 24], [3, 1, 30], [3, 3, 20], [3, 4, 12], [4, 3, 38]];
   for (const [cycle, stage, expectedGears] of cases) {
     const result = runGearCase({ cycle, stage, seed: 1 });
     check(`${cycle}-${stage} 투척 억제 0회(톱니 탄환은 상한에서 제외)`, result.stats.throwSuppressed === 0, { attempts: result.stats.throwAttempts, gears: result.stats.gears, suppressed: result.stats.throwSuppressed });

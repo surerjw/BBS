@@ -19,6 +19,7 @@
     "test:void-dodge": "esbuild tests/voidDodge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodge.test.mjs && node .tmp-test/voidDodge.test.mjs",
     "test:void-endless": "esbuild tests/voidEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndless.test.mjs && node .tmp-test/voidEndless.test.mjs",
     "report:gear-endless": "esbuild scripts/gearEndlessReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndlessReport.mjs && node .tmp-test/gearEndlessReport.mjs",
+    "report:slash-placement": "esbuild scripts/slashPlacementReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/slashPlacementReport.mjs && node .tmp-test/slashPlacementReport.mjs",
     "report:void-dodge": "esbuild scripts/voidDodgeReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodgeReport.mjs && node .tmp-test/voidDodgeReport.mjs",
     "report:void-endless": "esbuild scripts/voidEndlessReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndlessReport.mjs && node .tmp-test/voidEndlessReport.mjs --collect 1,6 && node .tmp-test/voidEndlessReport.mjs --collect 9,10 && node .tmp-test/voidEndlessReport.mjs --collect 11,12 && node .tmp-test/voidEndlessReport.mjs --collect 13,14 && node .tmp-test/voidEndlessReport.mjs --report"
   },
