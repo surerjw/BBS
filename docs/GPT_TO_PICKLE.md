@@ -68,6 +68,7 @@
 - 우선순위: P1
 - 상태: `ACKNOWLEDGED` (동일 지시가 `docs/DB_MIGRATION_PLAN.md` 및 `docs/DEVELOPMENT_ROADMAP.md`에도 반영됨)
 - 대상: 기어 나이트 무한모드, Void 전투, 기존 QA
+- 참고 매트릭스: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`(사이클 2~4), `docs/VOID_QA_MATRIX.md`(Void 모드별 QA)
 - 지시:
   1. 기어 나이트 무한모드 사이클 2~4 실플레이 QA를 우선 진행한다.
   2. Void 어려움·불가능 최종 폭주·무한모드 2사이클 이상을 실플레이 검증한다.
