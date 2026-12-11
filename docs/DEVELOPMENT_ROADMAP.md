@@ -3,7 +3,7 @@
 - 작성일: 2026-12-11 (Asia/Seoul) · 목표 3 1차 준비(N3-01~03) 반영 갱신
 - 작성: CLOCK TOWER 개발·QA 담당 피클
 - 저장소: `surerjw/BBS` (2026-12-11 `BBS_chrono` → `BBS` 이름 변경, 공개)
-- 기준선: 2026-12-11 보스 ID DB 확장성 개선 반영 커밋 `6702633`(UI `Beta 4.0.2`). 현재 앱 UI 버전은 `Beta 4.0.2`이며, 이후 문서 전용 커밋은 앱 버전을 바꾸지 않는다.
+- 기준선: 2026-12-11 보스 ID DB 확장성 개선 반영 커밋 `b8a7487`(UI `Beta 4.0.2`). 현재 앱 UI 버전은 `Beta 4.0.2`이며, 이후 문서 전용 커밋은 앱 버전을 바꾸지 않는다.
 - 문서 목적: 최우선 목표 1·2·3을 세부 작업으로 나누고, 선행 관계·테스트 항목·현재 상태를 한 곳에서 관리한다.
 
 ## 0. 진행 상태 표기
@@ -26,11 +26,11 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 | --- | --- | --- |
 | MAJOR(첫째) | 신규 보스 제작 | 3.x.x → **4.0.0**(Void) |
 | MINOR(둘째) | 난이도 추가·난이도별 밸런스 조정 등 주요 콘텐츠 패치 | 4.1.0 |
-| PATCH(셋째) | 자잘한 수정·버그 수정·UI 개선 | 4.0.1 |
+| PATCH(셋째) | 자잘한 수정·버그 수정·UI·시스템 호환성 개선 | 4.0.1 → 4.0.2 |
 
 - MAJOR가 오르면 MINOR·PATCH는 0으로 초기화하고, MINOR가 오르면 PATCH를 0으로 초기화한다.
 - 버전을 올릴 때 `CHANGELOG.md`·이 로드맵·타이틀 표기·패치노트 모달의 버전을 함께 맞춘다.
-- 이번 Void 배포는 신규 보스이므로 `Beta 3.13.1` → **`Beta 4.0.0`**. 2026-12-11 DB 보스 ID 확장성 개선은 PATCH 변경으로 `Beta 4.0.1` → **`Beta 4.0.2`**.
+- 이번 Void 배포는 신규 보스이므로 `Beta 3.13.1` → **`Beta 4.0.0`**. 2026-12-11 궤도 탄막 수정은 `Beta 4.0.1`, DB 보스 ID 확장성 개선은 PATCH 변경으로 **`Beta 4.0.2`**.
 
 ---
 
@@ -71,7 +71,7 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 | 인증 준비 | `src/lib/auth.ts` | 익명 로그인·프로필·최고 기록 동기화 준비 모듈. `AUTH_ENABLED=false`·`BEST_SYNC_ENABLED=false`로 현재 호출 없음 |
 | 닉네임 UI | `src/components/NicknamePreviewModal.tsx` | 설정 창의 닉네임 미리보기(로컬 임시 저장만, 서버 저장 없음) |
 | 닉네임 테스트 | `tests/nickname.test.ts` | `npm run test:nickname`으로 실행하는 단위 테스트(76건) |
-| DB | `supabase/migrations/*.sql` (3개) | `clock_tower_records` 생성, `boss_id` 컬럼 추가, `void` 확장(**승인 대기**) |
+| DB | Supabase migrations | `clock_tower_records` 생성, `boss_id` 확장 및 공통 ID 형식 검증(적용 완료) |
 
 ### 1-3. 이미 구현된 기능 (확인됨)
 
