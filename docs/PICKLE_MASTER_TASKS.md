@@ -365,3 +365,11 @@ Pickle은 `docs/VOID_QA_MATRIX.md` 13장에 따라 실제 브라우저/모바일
 - 운영 기록 146행 유지(chrono 82, gearknight 64, void 0); 백업 139행 전부 보존, 추가 7행도 유지.
 - Void 실제 INSERT와 앱 기능 플래그 활성화는 아직 하지 않았다. `VOID_DB_ENABLED=false` 유지.
 - 기존 QA 작업 상태는 Pickle의 실제 진행 보고 전까지 임의로 변경하지 않는다.
+
+
+### CMD-20261211-014 — Void DB 저장 활성화 후 실플레이 QA
+- 상태: NEW / P1
+- DB CHECK 확장 및 `VOID_DB_ENABLED=true` 활성화, GitHub Pages 배포는 완료.
+- Pickle은 Void 일반/불가능 승리·비연습 패배 저장 경로와 연습/무한 로컬 기록 정책을 실환경에서 확인한다.
+- 자연 발생한 실제 플레이 기록은 read-only로 반영 여부를 확인한다. QA용 임의 INSERT, 기존 데이터 UPDATE/DELETE, RLS/권한/정책 변경은 별도 승인 전 금지.
+- 완료 조건 및 범위는 `docs/GPT_TO_PICKLE.md` CMD-20261211-014 참조.
