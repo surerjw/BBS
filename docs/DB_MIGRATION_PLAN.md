@@ -880,3 +880,12 @@ commit;
 - 이번 DB 마이그레이션 승인에는 `VOID_DB_ENABLED=true` 코드 변경·커밋·배포가 포함되지 않는다.
 - DB 제약 변경 및 DB read-only 검증이 끝난 뒤 앱 코드 활성화와 라이브/실기기 저장 QA는 별도 단계로 진행한다.
 - 현재 `VOID_DB_ENABLED=false`를 유지한다.
+
+
+### 10-5. 실제 적용 결과 (2026-12-11)
+- 사용자 승인 후 수정된 10-2 SQL을 Supabase migration `allow_void_boss_records_preserve_live_rows`로 적용했다. Supabase migration 기록 버전: `20261211054932`.
+- 적용 직후 read-only 검증: 운영 146행, 백업 139행, chrono 82행, gearknight 64행, void 0행.
+- 백업에 없는 운영 추가 7행 유지. 백업 행 누락 0, 기존 행 값 변경 0.
+- CHECK 정의: `CHECK ((boss_id = ANY (ARRAY['chrono'::text, 'gearknight'::text, 'void'::text])))`; `convalidated=true`.
+- 따라서 DB 스키마 변경은 완료됐으며 기존 기록은 그대로 보존됐다. Void 실제 기록 INSERT는 아직 수행하지 않았다.
+- `src/lib/records.ts` 재조회 결과 `VOID_DB_ENABLED = false` 유지. 앱 코드·커밋·배포·RLS·권한·정책은 변경하지 않았다.
