@@ -1,3 +1,18 @@
+## [2026-12-11] 기어 나이트 검격 연출 재설계 — 직선 참격 흔적 (UI Beta 4.2.1)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: 사용자·GPT 확정 검격 연출 재설계(칼 본체 제거 → 세워진 검이 지나간 직선 참격 흔적, 2연타 후속타는 세워진 톱니가 검흔을 따라 진행). 렌더링 전용.
+- **변경한 파일**: `src/game/gearKnightRender.ts`, `src/components/TitleScreen.tsx`(버전), `src/components/PatchNotesModal.tsx`(패치노트), `docs/GPT_TO_PICKLE.md`, `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`(26장), `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md`
+- **제거**: 검신 그라디언트·날 경계·풀러(홈)·금장 척추·금속 반사선·칼자루 가드·기어 문장과 `giantBladePath`·`drawBladeGearMark` 함수. 화면에 칼 오브젝트가 남지 않는다.
+- **추가**: `drawSlashTrace()`. 판정 띠 중심축(y=0) 위에 은백색 중심 참격선(2.6px)+흰 심(1px), 중심선 ±3~7px의 절제된 청백 잔광, 발동 4프레임 섬광, 14프레임 입자 잔상. 예고는 지나갈 참격선과 참격선 위 진행 금지표(26px 간격)만 보여 준다.
+- **유지**: 위험 띠 채움(alpha 0.42→0.31로 낮춰 중심선 가독성 확보)과 ±`width/2` 경계선은 실제 피격 폭을 보여 주는 장치라 그대로. 2연타 후속타의 세워진 톱니 행렬과 CMD-010의 10% 축소도 유지.
+- **불변 검증**: 이번 커밋 변경 파일은 위 3개 소스뿐. `gearKnight.ts`(판정식·폭·좌표)·`GearKnightBattle.tsx`(공격 개수·간격)·`voidBoss.ts` 0줄 — 공격 방향·위치·폭·판정·타이밍·개수·피해량 불변.
+- **검증**: `npm run typecheck` 통과, `npx eslint src` 오류 0(기존 BossBattle 경고 1건), 전체 637건 통과, `npm run build` 성공.
+- **라이브 확인(원격 Chrome, `https://surerjw.github.io/BBS/?v=7`)**: `Beta 4.2.1` 표기, 기어 나이트 검격 연습(기본형) 예고 — 금빛 위험 띠 위 은백색 참격선·진행 금지표, 발사 — 참격선이 띠 축을 따라 유지되고 칼 실루엣 없음, 콘솔 오류 0건.
+- **미검증**: `slashEcho` 2연타 후속타의 라이브 화면(무한 3사이클 이상 필요, 렌더 경로는 기본 검격과 같은 함수), 실제 모바일 실기기, "세워진 검이 지나간" 체감(사용자 플레이 판단). 검격 연출 on/off 설정은 게임에 없어 해당 없음.
+- **버전**: `Beta 4.2.0` → **`Beta 4.2.1`** (PATCH: 렌더링 전용)
+- **배포**: 커밋 `40d79aa`(본 구현) run `48744849955`, `2cf1d30`(대비 조정) run `48745164540` Typecheck·Build·Pages Deploy 성공.
+
 ## [2026-12-11] 판정 경계 정합 · 회전기어 통로 · 무한모드 곡선 (UI Beta 4.2.0)
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)

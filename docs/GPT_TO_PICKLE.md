@@ -643,3 +643,4 @@ Pickle 측정 요구:
 - 렌더링 전용. 공격 개수, 톱니 크기(기존 CMD-010 10% 축소 적용값 유지), 간격, 이동/회전 속도, 생성·발사 타이밍, 공격 간격, 충돌 판정, 피해량은 변경하지 않는다.
 - 광채·잔상이 실제 hitbox보다 넓은 위험 영역으로 보이지 않게 한다. 기존 공격 순서·타격 간격을 유지하고, 화면 캡처와 충돌/공격 타이밍 회귀 결과를 남긴다.
 - 상세 기준 및 QA 항목: docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 24-1절. 기존 검격 연출 재설계 24절과 함께 적용한다.
+- **구현 결과(2026-12-11, `Beta 4.2.1` DONE)**: 렌더 전용. 칼 본체(검신·가드·금장 척추·기어 문장) 제거하고 `drawSlashTrace()`(은백 중심선+청백 잔광+섬광+입자)로 대체. 예고는 지나갈 참격선+진행 금지표만. 위험 띠 채움·±half 경계선 유지. 2연타 후속타는 세워진 톱니가 검흔 축을 따라 진행(10% 축소 유지). 변경 파일 `gearKnightRender.ts`·`TitleScreen.tsx`·`PatchNotesModal.tsx`뿐(`gearKnight.ts`·`GearKnightBattle.tsx` 0줄). 라이브 검격 연습 예고/발사 스크린숏·콘솔 오류 0건. `slashEcho` 라이브 화면·모바일 실기기는 미검증. 상세: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 26장.
