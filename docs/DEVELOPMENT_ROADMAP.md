@@ -749,3 +749,21 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 - 재현 테스트와 완료 기준은 docs/BATTLE_TIMER_LIFECYCLE_QA.md TL-01~TL-07에 기록했다.
 - Pickle 업무 지시 CMD-20261211-011(P1, NEW)을 추가했다. 기존 CMD-002(Void), CMD-003(Gear Knight), CMD-001(탭 전환 QA)을 대체하지 않는다.
 - GPT는 정적 검토만 수행했으며 코드 수정·빌드·실플레이·배포는 하지 않았다. 확정 버그로 분류하지 않는다.
+
+
+## 1-12. Gear Knight 완료 판정 및 Void 착수 게이트 (2026-12-11)
+
+사용자 확정 작업 순서: **Gear Knight를 먼저 충분히 완성한 뒤 Void로 이동한다.** 기존 Void 구현과 QA 계획은 유지하되 Gear Knight 완료 전에는 본격적인 Void 수정 배치로 넘어가지 않는다.
+
+Gear Knight 완료에는 코드 구현뿐 아니라 다음 실증이 포함된다.
+- 일반 난이도 및 불가능 난이도 전체 단계·복합 패턴·최종 폭주 플레이 검증
+- 무한모드 사이클 2~4, 변형 패턴, 후반 9~12사이클, 13+ 상한 재사용 검증
+- 후반 chain 탄환 누적량·SOFT_CAP 우회·프레임 성능·강화 검격/echo 중첩의 실제 회피 가능성 확인
+- 검격 충돌 경계·회전기어 안전 통로·전환 중 이탈·타이머 수명주기 확인
+- HUD와 PC/실제 모바일 조작·성능 검증
+- CMD-010의 참격/톱니 시각 연출이 기존 충돌 판정·공격 타이밍을 바꾸지 않았는지 확인
+- typecheck/test/build, 수정 후 동일 조건 회귀, 배포본 확인 및 기록 보존
+
+세부 체크리스트는 docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 14장, 통합 인수인계는 docs/PICKLE_MASTER_TASKS.md 13장을 기준으로 한다. 실플레이 증거가 없는 항목은 미완료로 유지한다.
+
+**Void 전환 게이트**: Gear Knight 필수 항목 통과 또는 잔여 미검증 항목에 대한 명시적 사용자 승인 전에는 Void 본격 수정 작업으로 넘어가지 않는다. Void 관련 기존 CMD와 docs/VOID_QA_MATRIX.md는 취소하지 않고 대기시킨다.
