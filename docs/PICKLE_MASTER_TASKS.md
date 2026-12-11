@@ -239,3 +239,13 @@ Gear Knight 완료 전 Pickle이 마무리해야 할 핵심 검증:
 상세 체크리스트와 체크 기준은 docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md 14장을 따른다. 모든 필수 항목은 실제 증거가 있어야 통과로 처리한다. 정적 분석·단위 테스트·빌드만으로 실플레이 항목을 완료 처리하지 않는다.
 
 **Void 착수 조건**: Gear Knight 완료 보고에서 미검증 항목이 남지 않았거나, 남은 항목·차단 이유를 사용자에게 보고하고 사용자가 순서 변경을 명시적으로 승인한 뒤에만 Void의 본격 수정·QA로 전환한다. 그 전까지 Void는 기존 업무 지시를 보존한 대기 단계다.
+
+
+### CMD-20261211-006 추가 계측 — chain 재시작·잔류 객체
+
+- 후반 endlessMods: extraChain=1, extraChainShots=2, speedScale=1.20. chain은 기본 4+1=5개 기어, 기어당 5+2=7발이므로 묶음당 최대 35발.
+- 실제 이동 속도는 gearDifficulty 기준 기본 속도(hard 5.5 또는 impossible 5.0)에 1.20을 곱한다. Pickle은 실제 gearDifficulty를 로그에 남긴다.
+- 기어 초기 x=-30/65/160/255/350, engageAt=18/36/54/72/90. 630프레임 공격 창, 150프레임 restartInterval에서 최초 포함 최대 5묶음·175발이 가능한 조건부 정적 상한이다. 확정 실측값이나 동시 잔류량이 아니다.
+- chain 탄환은 1.8px/frame, outFrames=9999, returning=false로 thrown에 들어가며 화면 경계를 벗어나면 제거된다. 묶음 간 탄환 잔류 중첩 여부를 측정한다.
+- 비활성 chainGear는 배열에서 즉시 제거되지 않는다. chainGears.length와 active 개수, 다음 공격 상태 초기화 후 정리 여부를 함께 측정한다. 성능 결함으로 단정하지 않는다.
+- Pickle은 시작 tick, 묶음별/전체 생성량, thrown 최대 길이, 화면 내/밖 잔류량, chainGears 배열 길이/active 수, 프레임·입력 지연, 무피격 회피 가능성을 기록한다. 실측 후에만 개선 여부를 판단한다.
