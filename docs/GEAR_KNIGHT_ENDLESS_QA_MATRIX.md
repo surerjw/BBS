@@ -301,7 +301,7 @@ Pickle 체크:
 - 사이클 10~12 2단계: throw + slash + chain
 - 사이클 10~12 3단계: throw + slash + chain
 - 해당 사이클은 enhancedSlash 및 slashEcho를 사용한다.
-- 강화 검격 1회 호출당 기본 3개 + echo 3개 일정이 생성되며, segmentTick 138 이후 두 번째 강화 검격 호출이 추가되어 공격 창 안에 최대 12개 SlashAttack 일정이 존재할 수 있다.
+- 강화 검격 1회 호출당 기본 3개 + echo 3개 일정이 생성되며, segmentTick 138 이후 두 번째 강화 검격 호출이 추가되어 공격 창 전체에서 최대 12개의 SlashAttack 일정이 생성될 수 있다. 이는 누적 생성 개수이며, 동시 활성 개수는 windup/residue 시간에 따라 달라지므로 별도로 계측한다.
 - rotor가 포함된 sequence는 fairSequence()가 slash를 제거하므로 rotor+slash는 의도된 동시 조합이 아니다. chain+slash+throw는 허용된 조합이다.
 
 실플레이 체크:
