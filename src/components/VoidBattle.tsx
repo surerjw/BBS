@@ -501,7 +501,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
           stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
         });
         if (VOID_DB_ENABLED) {
-          saveRecord({ result: 'victory', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: s.playerHp })\n            .catch((error: unknown) => console.error('[Void DB] 승리 기록 저장 실패:', error));
+          saveRecord({ result: 'victory', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: s.playerHp })
+            .catch((error: unknown) => console.error('[Void DB] 승리 기록 저장 실패:', error));
         }
       }
       return;
@@ -562,7 +563,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
             stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
           });
           if (VOID_DB_ENABLED) {
-            saveRecord({ result: 'defeat', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: 0 })\n              .catch((error: unknown) => console.error('[Void DB] 패배 기록 저장 실패:', error));
+            saveRecord({ result: 'defeat', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: 0 })
+              .catch((error: unknown) => console.error('[Void DB] 패배 기록 저장 실패:', error));
           }
         }
       }
