@@ -168,6 +168,7 @@ Pickle 업무:
 - 업적 설계: `docs/ACHIEVEMENT_DESIGN.md`
 - Chrono 무한 사이클 계획: `docs/CHRONO_ENDLESS_CYCLE_PLAN.md`
 - Void QA: `docs/VOID_QA_MATRIX.md`
+- 전투 타이머 수명주기 QA: `docs/BATTLE_TIMER_LIFECYCLE_QA.md`
 - Gear Knight 무한 QA: `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`
 - Void DB 계획: `docs/DB_MIGRATION_PLAN.md`
 - 인증 DB 계획: `docs/DB_MIGRATION_PLAN_AUTH.md`
@@ -208,3 +209,14 @@ Pickle 업무:
 - PC와 모바일에서 이펙트가 잘리지 않고 플레이어·탄환·경고 표시를 가리지 않는지 확인한다.
 - typecheck/test/build 후 실제 플레이로 검증한다. 시각적 개선이 완료되어도 충돌 판정 불변 검증과 실플레이가 끝나기 전에는 완료 처리하지 않는다.
 - 상세 업무 지시: `CMD-20261211-010` (`docs/GPT_TO_PICKLE.md`).
+
+
+## 13. 전투 타이머 수명주기·탭 전환 안전성
+
+- 대상: Chrono(BossBattle.tsx), Gear Knight(GearKnightBattle.tsx), Void(VoidBattle.tsx).
+- 정적 검토에서 세 컴포넌트의 pauseIfPlaying이 bossTurn/playerTurn만 처리하고 transition을 제외하는 점을 확인했다. 전환/반격 후 공격 시작 setTimeout과 일부 3200ms 돌파 알림 타이머도 언마운트 cleanup 대상으로 명시적으로 관리되는 구조가 아닌 것으로 확인했다.
+- 전환 중 탭을 숨기거나 타이틀로 이탈할 때 예약 콜백이 실행되면 게임 시계·전투 상태·기록이 어긋날 가능성이 있다. 다만 이는 정적 위험 가설이며 확정 버그가 아니다.
+- Pickle은 docs/BATTLE_TIMER_LIFECYCLE_QA.md의 TL-01~TL-07을 재현하고 결과를 기록한다. 재현 전 임의 수정하지 않는다.
+- 재현 시 타이머 cleanup, 중복 콜백 방지, transition pause/resume 정책을 최소 범위로 제안·수정하고 typecheck/test/build 및 동일 조건 재시험을 수행한다.
+- 기존 CMD-20261211-002(Void)와 CMD-20261211-003(Gear Knight)의 이탈 UX 검증을 대체하지 않는다. 신규 통합 지시 CMD-20261211-011을 추가했다.
+- 상태: GPT 정적 코드 검토만 완료 / Pickle 런타임 검증 대기. 앱 코드·버전·DB·기능 플래그·배포 변경 없음.
