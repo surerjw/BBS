@@ -1,6 +1,7 @@
 export type Vec = { x: number; y: number };
 
 /** 보스 식별자. 화면 전환·기록 저장이 모두 이 값을 쓴다. */
+/** 앱에서 허용하는 보스 ID 목록. DB는 개별 ID가 아니라 공통 형식만 검사한다. */
 export type BossId = 'chrono' | 'gearknight' | 'void';
 
 export interface Bullet {
