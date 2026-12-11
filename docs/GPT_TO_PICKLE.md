@@ -506,3 +506,12 @@ Pickle 측정 요구:
   5. typecheck/test/build와 PC·가능한 모바일 실플레이 결과를 기록한다.
 - 완료 조건: 재현 증거, 공통 각도 기준, 모든 난이도 경계 테스트, 예고-판정 일치, 빌드/실플레이 기록.
 - 제한: GPT 정적 분석만 수행. 코드 수정·실플레이 미수행.
+
+
+## DB migration 완료 보고 (2026-12-11)
+- 사용자 승인에 따라 Supabase migration `allow_void_boss_records_preserve_live_rows` 적용 완료(버전 `20261211054932`).
+- 기존 139행 백업은 운영 DB에 전부 동일하게 존재하며, 스냅숏 이후 추가된 7행도 보존됨.
+- 적용 후 read-only 결과: 총 146행(chrono 82 / gearknight 64 / void 0), 백업 누락 0, 값 변경 0, 운영 추가 행 7.
+- `boss_id` CHECK가 chrono/gearknight/void를 허용하고 `convalidated=true`임을 확인.
+- Void 기록 INSERT, `VOID_DB_ENABLED=true`, 앱 배포 및 실기기 QA는 미실행. 기능 플래그는 false 유지.
+- GPT는 DB 스키마 migration 및 read-only 검증을 완료했으며, 앱 기능 활성화는 별도 단계다.
