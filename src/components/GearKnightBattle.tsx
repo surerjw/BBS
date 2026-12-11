@@ -1046,7 +1046,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       ctx.save();
       ctx.translate(shake.x, shake.y);
 
-      drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash, rageLevel);
+      drawGearKnightBoss(ctx, s.boss.x, s.boss.y, s.tick, s.hurtFlash, rageLevel, s.gk.slashes);
       drawGearStructures(ctx, s.gk, s.tick);
 
       drawPlayer(ctx, s.player.x, s.player.y, s.player.invuln);

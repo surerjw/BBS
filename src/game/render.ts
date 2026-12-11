@@ -814,116 +814,226 @@ export function drawBoss(
   ctx.restore();
 }
 
+// ---------------------------------------------------------------------------
+// 탄환 일러스트 (CMD-20261211-010)
+// 피해 판정은 `bullets.ts`의 `hitsPlayer`가 `(b.x, b.y, b.r)` 원 하나로 계산한다.
+// 여기서는 그 원의 최대 반경(기존 실루엣과 같은 r+3.5)을 넘지 않는 도형만 그리고,
+// 빛은 반투명 후광으로 표현한다. 탄환마다 gradient·shadowBlur를 만들지 않으므로
+// 200발이 겹쳐도 탄환 1발당 비용이 일정하다(개별 radial gradient·shadowBlur 제거).
+// 위치·크기 기준·이동·속도·충돌 반경·피해·생성/소멸 타이밍은 건드리지 않는다.
+// ---------------------------------------------------------------------------
+
+/** 어두운 배경 위에서도 실루엣이 읽히도록, 몸통 뒤에 옅은 빛무리와 어두운 테를 깐다. */
+function bulletHalo(ctx: CanvasRenderingContext2D, r: number, hue: string): void {
+  ctx.fillStyle = hue;
+  ctx.globalAlpha = 0.14;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.55, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = '#050a14';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.06, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/** 시곗바늘 탄: 진행 방향으로 뻗은 금빛 침 + 둥근 축. */
+function drawHandBullet(ctx: CanvasRenderingContext2D, b: Bullet): void {
+  const r = b.r;
+  ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2);
+  bulletHalo(ctx, r, b.hue);
+
+  // 지나온 자리의 짧은 꼬리
+  ctx.globalAlpha = 0.24;
+  ctx.fillStyle = b.hue;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.42, r * 0.55);
+  ctx.lineTo(0, r * 2.5);
+  ctx.lineTo(r * 0.42, r * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // 바늘: 좁고 긴 시곗바늘 몸통(어두운 금장 테두리 위에 금빛 날).
+  ctx.fillStyle = '#7c2d12';
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.5);
+  ctx.lineTo(r * 0.58, r * 0.86);
+  ctx.quadraticCurveTo(0, r * 1.05, -r * 0.58, r * 0.86);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = b.hue;
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.34);
+  ctx.lineTo(r * 0.36, r * 0.76);
+  ctx.quadraticCurveTo(0, r * 0.94, -r * 0.36, r * 0.76);
+  ctx.closePath();
+  ctx.fill();
+
+  // 침 끝의 흰 하이라이트와 중심선
+  ctx.fillStyle = '#fffbeb';
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.26);
+  ctx.lineTo(r * 0.13, -r * 0.2);
+  ctx.lineTo(-r * 0.13, -r * 0.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 251, 235, 0.65)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.1);
+  ctx.lineTo(0, r * 0.72);
+  ctx.stroke();
+
+  // 축(중심 핀): 바늘의 회전축
+  ctx.fillStyle = 'rgba(255, 251, 235, 0.92)';
+  ctx.beginPath();
+  ctx.arc(0, r * 0.46, r * 0.24, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#7c2d12';
+  ctx.beginPath();
+  ctx.arc(0, r * 0.46, r * 0.1, 0, TAU);
+  ctx.fill();
+}
+
+/** 방사형 기어 탄: 청록·적·금 세 고리를 색으로 구분하는 톱니 원판. */
+function drawGearBullet(ctx: CanvasRenderingContext2D, b: Bullet): void {
+  const r = b.r;
+  ctx.rotate((b.x + b.y) * 0.05);
+  bulletHalo(ctx, r, b.hue);
+
+  // 톱니: 실루엣 최대 반경은 기존과 같은 r+3.5.
+  ctx.strokeStyle = b.hue;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * TAU;
+    ctx.moveTo(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7);
+    ctx.lineTo(Math.cos(a) * (r + 3.5), Math.sin(a) * (r + 3.5));
+  }
+  ctx.stroke();
+
+  // 판: 어두운 몸통 + 색 고리
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.92, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = b.hue;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.9, 0, TAU);
+  ctx.stroke();
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.58, 0, TAU);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 축
+  ctx.fillStyle = b.hue;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.3, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.12, 0, TAU);
+  ctx.fill();
+}
+
+/** 추적 중탄: 진홍 구슬과 회전하는 표적 고리. */
+function drawHeavyBullet(ctx: CanvasRenderingContext2D, b: Bullet): void {
+  const r = b.r;
+  ctx.rotate((b.x + b.y) * 0.03);
+  bulletHalo(ctx, r, b.hue);
+
+  // 표적 고리(회전)
+  ctx.strokeStyle = b.hue;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.88, 0, TAU);
+  ctx.stroke();
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * TAU;
+    ctx.moveTo(Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9);
+    ctx.lineTo(Math.cos(a) * r * 1.04, Math.sin(a) * r * 1.04);
+  }
+  ctx.stroke();
+
+  // 몸통과 심
+  ctx.fillStyle = 'rgba(76, 5, 25, 0.92)';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.84, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = b.hue;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.58, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#fff1f2';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.26, 0, TAU);
+  ctx.fill();
+}
+
+/** 모래시계 알갱이: 떨어지는 방향으로 뾰족한 보랏빛 결정 + 흩어지는 모래. */
+function drawSandBullet(ctx: CanvasRenderingContext2D, b: Bullet): void {
+  const r = b.r;
+  ctx.rotate(Math.atan2(b.vy, b.vx));
+  bulletHalo(ctx, r, b.hue);
+
+  // 뒤로 흘린 모래 알갱이(실루엣에 붙어 흐려지는 꼬리)
+  ctx.fillStyle = b.hue;
+  ctx.globalAlpha = 0.3;
+  for (const [dx, dy, size] of [[-1.3, -0.3, 0.15], [-1.55, 0.24, 0.11], [-1.78, -0.04, 0.08]] as const) {
+    ctx.beginPath();
+    ctx.arc(dx * r, dy * r, size * r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 결정: 모래알 결정(마름모) — 흐르는 방향으로 뾰족하다.
+  ctx.fillStyle = '#4c1d95';
+  ctx.beginPath();
+  ctx.moveTo(r * 1.02, 0);
+  ctx.lineTo(0, -r * 0.72);
+  ctx.lineTo(-r * 0.92, 0);
+  ctx.lineTo(0, r * 0.72);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = b.hue;
+  ctx.beginPath();
+  ctx.moveTo(r * 0.8, 0);
+  ctx.lineTo(0, -r * 0.5);
+  ctx.lineTo(-r * 0.7, 0);
+  ctx.lineTo(0, r * 0.5);
+  ctx.closePath();
+  ctx.fill();
+
+  // 결정 중심의 밝은 결
+  ctx.strokeStyle = 'rgba(237, 233, 254, 0.92)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(r * 0.52, 0);
+  ctx.lineTo(-r * 0.4, 0);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+  ctx.beginPath();
+  ctx.arc(r * 0.06, 0, r * 0.17, 0, TAU);
+  ctx.fill();
+}
+
 export function drawBullets(ctx: CanvasRenderingContext2D, bullets: Bullet[]): void {
   for (const b of bullets) {
     ctx.save();
     ctx.translate(b.x, b.y);
-    if (b.kind === 'hand') {
-      const angle = Math.atan2(b.vy, b.vx) + Math.PI / 2;
-      // 시간의 잔상
-      for (let ghost = 3; ghost >= 1; ghost -= 1) {
-        ctx.save();
-        ctx.rotate(angle);
-        ctx.globalAlpha = 0.1 + (3 - ghost) * 0.09;
-        ctx.fillStyle = b.hue;
-        ctx.beginPath();
-        ctx.moveTo(-b.vx * ghost * 2.4, -b.vy * ghost * 2.4 - b.r * 1.4);
-        ctx.lineTo(b.vx * ghost * 2.4 + b.r * 0.7, -b.vy * ghost * 2.4 + b.r);
-        ctx.lineTo(b.vx * ghost * 2.4 - b.r * 0.7, -b.vy * ghost * 2.4 + b.r);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.rotate(angle);
-      ctx.shadowColor = b.hue;
-      ctx.shadowBlur = 10;
-      const grad = ctx.createLinearGradient(0, -b.r * 1.4, 0, b.r);
-      grad.addColorStop(0, '#fffbeb');
-      grad.addColorStop(1, b.hue);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(0, -b.r * 1.5);
-      ctx.lineTo(b.r * 0.72, b.r);
-      ctx.lineTo(-b.r * 0.72, b.r);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 251, 235, 0.8)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    } else if (b.kind === 'gear') {
-      ctx.rotate((b.x + b.y) * 0.05);
-      ctx.shadowColor = b.hue;
-      ctx.shadowBlur = 12;
-      ctx.strokeStyle = b.hue;
-      ctx.fillStyle = 'rgba(13, 148, 136, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r, 0, TAU);
-      ctx.fill();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      for (let i = 0; i < 8; i += 1) {
-        const a = (i / 8) * TAU;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * b.r, Math.sin(a) * b.r);
-        ctx.lineTo(Math.cos(a) * (b.r + 3.5), Math.sin(a) * (b.r + 3.5));
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r * 0.34, 0, TAU);
-      ctx.stroke();
-    } else if (b.kind === 'heavy') {
-      ctx.shadowColor = b.hue;
-      ctx.shadowBlur = 18;
-      const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, b.r);
-      grad.addColorStop(0, '#fff1f2');
-      grad.addColorStop(0.45, b.hue);
-      grad.addColorStop(1, 'rgba(190, 18, 60, 0.35)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r, 0, TAU);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(255, 228, 230, 0.9)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r * 0.75, 0, TAU);
-      ctx.stroke();
-    } else {
-      // sand
-      const dir = Math.atan2(b.vy, b.vx);
-      // 흘러내린 모래 잔상
-      for (let ghost = 2; ghost >= 1; ghost -= 1) {
-        ctx.save();
-        ctx.rotate(dir);
-        ctx.globalAlpha = 0.12 + (2 - ghost) * 0.1;
-        ctx.fillStyle = b.hue;
-        ctx.beginPath();
-        ctx.moveTo(-b.vx * ghost * 2 - b.r, -b.vy * ghost * 2 - b.r * 0.6);
-        ctx.lineTo(-b.vx * ghost * 2 + b.r, -b.vy * ghost * 2 - b.r * 0.6);
-        ctx.lineTo(-b.vx * ghost * 2, -b.vy * ghost * 2 + b.r);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.rotate(dir);
-      ctx.shadowColor = b.hue;
-      ctx.shadowBlur = 12;
-      const grad = ctx.createLinearGradient(-b.r, 0, b.r, 0);
-      grad.addColorStop(0, '#ede9fe');
-      grad.addColorStop(1, b.hue);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(-b.r, -b.r * 0.62);
-      ctx.lineTo(b.r, -b.r * 0.62);
-      ctx.lineTo(0, b.r);
-      ctx.closePath();
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-    }
+    if (b.kind === 'hand') drawHandBullet(ctx, b);
+    else if (b.kind === 'gear') drawGearBullet(ctx, b);
+    else if (b.kind === 'heavy') drawHeavyBullet(ctx, b);
+    else drawSandBullet(ctx, b);
     ctx.restore();
   }
 }
