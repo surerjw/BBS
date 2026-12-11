@@ -27,11 +27,12 @@ export default function TouchJoystick({ onMove }: TouchJoystickProps) {
     onMove(0, 0);
   };
 
+  // MH-02: 세로 공간을 112px로 유지하려고 라벨을 조이스틱 아래가 아니라 오른쪽에 둔다(기존 132.5px → 112px).
   return (
-    <div className="flex flex-col items-center gap-1 select-none">
+    <div className="flex select-none items-center gap-2">
       <div
         ref={baseRef}
-        className="relative h-28 w-28 rounded-full border-2 border-slate-500/70 bg-slate-800/75 shadow-inner"
+        className="relative h-28 w-28 shrink-0 rounded-full border-2 border-slate-500/70 bg-slate-800/75 shadow-inner"
         style={{ touchAction: 'none' }}
         onPointerDown={(event) => {
           event.preventDefault();

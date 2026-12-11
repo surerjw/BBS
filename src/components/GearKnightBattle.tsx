@@ -1195,9 +1195,25 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         ? '4단계를 모두 넘기면 기어의 심장이 폭주합니다. 최종 폭주 22초를 버티면 마지막 반격 기회가 열립니다.'
         : '방향키로 하트를 움직여 기어 공격을 피하세요. 반격 기회에 금빛 구간을 노려 기어 나이트를 4번 맞히면 승리!';
 
+  // MH-02: 세로 여백이 모자란 화면에서도 하단 HUD가 화면 밖으로 나가지 않도록 아레나를 남는 높이에 맞춘다.
+  const arenaWrapRef = useRef<HTMLDivElement | null>(null);
+  const [arenaPx, setArenaPx] = useState(ARENA.w);
+  useEffect(() => {
+    const el = arenaWrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const fit = () => {
+      const rect = el.getBoundingClientRect();
+      setArenaPx(Math.max(160, Math.min(ARENA.w, Math.floor(Math.min(rect.width, rect.height)))));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
-      className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-4 gap-3"
+      className="flex min-h-[100dvh] flex-col items-center justify-center gap-1.5 bg-slate-950 px-4 py-2 text-amber-50 [@media(max-height:760px)]:h-[100dvh]"
       onPointerDownCapture={(event) => {
         sound.init();
         if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
@@ -1208,7 +1224,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={requestExit}
-            className="whitespace-nowrap text-amber-200/80 hover:text-amber-100 text-sm underline underline-offset-4"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap text-sm text-amber-200/80 underline underline-offset-4 hover:text-amber-100"
           >
             {exitArmed ? '기록 없이 나가기' : '타이틀로'}
           </button>
@@ -1229,30 +1245,33 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         </div>
       </div>}
 
-      <div className="relative">
-        <canvas
-          ref={canvasRef}
-          width={ARENA.w}
-          height={ARENA.h}
-          className="rounded-lg shadow-[0_0_40px_rgba(148,163,184,0.2)] max-w-full"
-          onPointerDown={(event) => {
-            event.preventDefault();
-            sound.init();
-            const s = stateRef.current;
-            if (s.overlay === 'intro') {
-              startBattleRef.current();
-            } else if (s.overlay === 'playerTurn') {
-              attackBoss();
-            }
-          }}
-        />
+      <div ref={arenaWrapRef} className="flex min-h-0 w-full max-w-[520px] flex-1 items-center justify-center">
+        <div className="relative shrink-0" style={{ width: arenaPx, height: arenaPx }}>
+          <canvas
+            ref={canvasRef}
+            width={ARENA.w}
+            height={ARENA.h}
+            style={{ width: arenaPx, height: arenaPx }}
+            className="rounded-lg shadow-[0_0_40px_rgba(148,163,184,0.2)]"
+            onPointerDown={(event) => {
+              event.preventDefault();
+              sound.init();
+              const s = stateRef.current;
+              if (s.overlay === 'intro') {
+                startBattleRef.current();
+              } else if (s.overlay === 'playerTurn') {
+                attackBoss();
+              }
+            }}
+          />
 
-        <div className="absolute bottom-2 left-2 flex gap-1">
-          {Array.from({ length: PLAYER_MAX_HP }).map((_, i) => (
-            <span key={i} className={i < playerHp ? 'text-rose-500' : 'text-slate-600'}>
-              ♥
-            </span>
-          ))}
+          <div className="absolute bottom-2 left-2 flex gap-1">
+            {Array.from({ length: PLAYER_MAX_HP }).map((_, i) => (
+              <span key={i} className={i < playerHp ? 'text-rose-500' : 'text-slate-600'}>
+                ♥
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1263,7 +1282,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       )}
 
       {mode === 'endless' && (
-        <div className="w-full max-w-[520px] rounded-lg border border-cyan-400/25 bg-slate-900/80 px-3 py-2 space-y-1.5">
+        <div className="w-full max-w-[520px] space-y-1 rounded-lg border border-cyan-400/25 bg-slate-900/80 px-3 py-1">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-black tracking-wide text-cyan-200">
               CYCLE {cycle}
@@ -1305,8 +1324,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         </div>
       )}
 
-      <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-4 py-2">
-        <p className="text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
+      <div className="w-full max-w-[520px] min-h-[44px] flex items-center justify-between gap-3 bg-slate-900/80 border border-amber-500/20 rounded-lg px-3 py-1">
+        <p className="min-w-0 flex-1 text-sm text-amber-100/90 break-keep leading-snug">{message}</p>
         {mode === 'impossible' && rampageOn && overlay === 'bossTurn' && (
           <span className="text-xs shrink-0 text-rose-300">폭주 {Math.ceil(Math.max(0, stateRef.current.boss.attackTimer ?? 0) / 60)}s</span>
         )}
@@ -1317,7 +1336,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
           <button
             type="button"
             onPointerDown={(event) => { event.preventDefault(); attackBoss(); }}
-            className="shrink-0 rounded-full bg-slate-200 px-4 py-1.5 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(148,163,184,0.35)] transition-transform hover:bg-white active:scale-95"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-slate-200 px-4 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(148,163,184,0.35)] transition-transform hover:bg-white active:scale-95"
           >
             공격!
           </button>

@@ -28,7 +28,7 @@ export default function SoundControls({ compact = false }: { compact?: boolean }
         aria-label={label}
         title={label}
         className={`inline-flex items-center justify-center rounded-lg border transition-colors ${
-          compact ? 'h-7 w-7' : 'h-8 w-8'
+          compact ? 'h-11 w-11' : 'h-8 w-8'
         } ${
           silent
             ? 'border-slate-700 bg-slate-900/80 text-slate-500 hover:text-slate-300'

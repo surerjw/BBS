@@ -1,16 +1,17 @@
 /**
- * 모바일 HUD QA — 뷰포트 4종 계측 하네스 (2026-12-11, Beta 4.2.9)
+ * 모바일 HUD QA — 뷰포트 4종 × 조이스틱 3모드 계측 하네스 (2026-12-11, Beta 4.2.10)
  *
- * 게임 코드를 건드리지 않고, 라이브 배포본을 Playwright(Chromium) 뷰포트 에뮬레이션으로 열어
- * HUD 요소의 bounding box·겹침·상자 밖 넘침·글자 크기/대비·탭 영역을 측정하고 스크린숍을 남긴다.
+ * 게임 코드를 건드리지 않고, 배포본을 Playwright(Chromium) 뷰포트 에뮬레이션으로 열어
+ * HUD 요소의 bounding box·겹침·상자 밖 넘침·글자 크기/대비·탭 영역·가로 안내 화면을 측정하고 스크린숍을 남긴다.
  *
  * 준비(저장소 의존성에는 넣지 않는다 — CI 빌드에 영향 없음):
  *   npm i --no-save playwright && npx playwright install chromium
  *
  * 실행:
  *   node scripts/mobileHudQa.mjs
- *   QA_VIEWPORTS=360x640 node scripts/mobileHudQa.mjs        # 일부만
- *   QA_OUT=./tmp/mobile-hud-qa node scripts/mobileHudQa.mjs  # 출력 폴더
+ *   QA_VIEWPORTS=360x640 node scripts/mobileHudQa.mjs              # 일부 뷰포트만
+ *   QA_MODES=auto node scripts/mobileHudQa.mjs                     # 일부 조이스틱 모드만
+ *   QA_URL=https://surerjw.github.io/BBS/ QA_OUT=./tmp/qa node scripts/mobileHudQa.mjs
  *
  * 결과: $QA_OUT/results.json, $QA_OUT/*.png
  */
@@ -100,15 +101,16 @@ function MEASURE() {
   const h1 = document.querySelector('h1');
   const btn = (re) => deepest((el) => el.tagName === 'BUTTON' && re.test(txt(el)));
   const back = btn(/^(타이틀로|기록 없이 나가기)$/);
-  // 전투 화면의 헤더 3분할 행(뒤로 / 제목 / 사운드+단계). 타이틀 화면에는 없다.
+  // 전투 화면의 헤더 1행(나가기 / 사운드). 타이틀 화면에는 없다.
   const headerRow = back ? back.parentElement : null;
-  const headerLabel = deepest((el) => el.tagName === 'SPAN' && /^(사이클 \d+ · \d+단계|\d+단계 · 불가능|\d+단계 패턴|연습모드|최종 폭주)$/.test(txt(el)));
+  const headerRow2 = h1 && h1.parentElement !== headerRow ? h1.parentElement : null;
+  const headerLabel = deepest((el) => el.tagName === 'SPAN' && /^(사이클 \d+ · \d+단계|\d+사이클 · \d+단계|\d+단계 · 불가능|\d+단계 패턴|연습모드|최종 폭주)$/.test(txt(el)));
   const soundBtn = headerRow ? [...headerRow.querySelectorAll('button')].find((b) => b !== back) : null;
   const hpOuter = deepest((el) => (el.className || '').toString().includes('h-4 bg-slate-800 rounded-full'));
   const heartsWrap = deepest((el) => (el.className || '').toString().includes('absolute bottom-2'));
   const joystick = deepest((el) => (el.className || '').toString().includes('h-28 w-28'));
   const joystickLabel = deepest((el) => el.tagName === 'SPAN' && txt(el) === '이동 조이스틱');
-  const msgP = deepest((el) => el.tagName === 'P' && el.parentElement && /min-h-\[48px\]/.test((el.parentElement.className || '').toString()));
+  const msgP = deepest((el) => el.tagName === 'P' && el.parentElement && /min-h-\[(48|44)px\]/.test((el.parentElement.className || '').toString()));
   const msgBox = msgP ? msgP.parentElement : null;
   const timer = deepest((el) => el.tagName === 'SPAN' && /^생존 \d/.test(txt(el)));
   const turn = deepest((el) => el.tagName === 'SPAN' && /^(회피 중\.\.\.|폭주 \d|폭주 준비|시간 역행 중)/.test(txt(el)));
@@ -123,23 +125,28 @@ function MEASURE() {
   const patchBtn = btn(/^패치노트$/);
   const settingsBtn = btn(/^설정$/);
   const version = deepest((el) => el.tagName === 'SPAN' && /^Beta \d/.test(txt(el)));
+  const notice = document.querySelector('[role="alertdialog"][aria-label="세로 화면 안내"]');
+  const noticeText = notice ? deepest((el) => el.tagName === 'P' && notice.contains(el)) : null;
+  const arenaWrap = canvas ? canvas.parentElement : null;
 
   const rects = {
-    headerRow: R(headerRow), back: R(back), h1: R(h1), headerLabel: R(headerLabel), soundBtn: R(soundBtn),
+    headerRow: R(headerRow), headerRow2: R(headerRow2), back: R(back), h1: R(h1), headerLabel: R(headerLabel), soundBtn: R(soundBtn),
     hpBar: R(hpOuter), canvas: R(canvas), hearts: R(heartsWrap), joystick: R(joystick), joystickLabel: R(joystickLabel),
     cyclePanel: R(cyclePanel), cycleRow: R(cycleRow), dots: R(dots), stage: R(stageSpan), timer: R(timer),
     bestBarRow: R(bestBarRow), reachWrap: R(reachWrap),
     msgBox: R(msgBox), msgP: R(msgP), turn: R(turn), attack: R(attackBtn), patchBtn: R(patchBtn), settingsBtn: R(settingsBtn), version: R(version),
+    notice: R(notice),
   };
 
   const gap = (a, b) => (a && b ? +(b.x - a.right).toFixed(1) : null);
   const inter = (a, b) => (a && b ? { w: +(Math.min(a.right, b.right) - Math.max(a.x, b.x)).toFixed(1), h: +(Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y)).toFixed(1) } : null);
 
-  // 헤더 3분할 간격 (뒤로 / 제목 / 사운드+단계 라벨)
-  const headerKids = headerRow ? [...headerRow.children].map((el) => ({ tag: el.tagName, text: txt(el).slice(0, 24), rect: R(el) })) : null;
-  const headerGaps = headerKids && headerKids.length >= 2
-    ? headerKids.slice(0, -1).map((k, i) => +(headerKids[i + 1].rect.x - k.rect.right).toFixed(1))
-    : null;
+  // 헤더 행 내부 간격(1행: 나가기↔사운드, 2행: 제목↔라벨)
+  const kidGaps = (row) => {
+    if (!row) return null;
+    const kids = [...row.children].map((el) => ({ text: txt(el).slice(0, 24), rect: R(el) }));
+    return kids.length >= 2 ? kids.slice(0, -1).map((k, i) => +(kids[i + 1].rect.x - k.rect.right).toFixed(1)) : [];
+  };
 
   // 부모 패딩 박스 밖으로 넘친 자식만 계산(부모-자식 포함관계 무시)
   const boxOut = (parent, child, name) => {
@@ -158,7 +165,7 @@ function MEASURE() {
   // 서로 다른 HUD 조각 사이의 실제 겹침(부모-자식 쌍은 제외)
   const overlapEls = {
     back, h1, headerLabel, soundBtn, hpBar: hpOuter, canvas, hearts: heartsWrap, joystick,
-    cyclePanel, cycleRow, timer, msgBox, msgP, turn, attack: attackBtn, patchBtn, settingsBtn, heartsRow: heartsWrap,
+    cyclePanel, cycleRow, timer, msgBox, msgP, turn, attack: attackBtn, patchBtn, settingsBtn,
   };
   const overlapKeys = ['back', 'h1', 'headerLabel', 'soundBtn', 'hpBar', 'canvas', 'hearts', 'joystick', 'cyclePanel', 'cycleRow', 'timer', 'msgBox', 'msgP', 'turn', 'attack', 'patchBtn', 'settingsBtn'];
   const overlaps = [];
@@ -208,16 +215,22 @@ function MEASURE() {
   }
 
   const tap = ['back', 'soundBtn', 'patchBtn', 'settingsBtn', 'attack'].map((k) => (rects[k] ? { name: k, w: rects[k].w, h: rects[k].h, meets44: rects[k].w >= 44 && rects[k].h >= 44 } : null)).filter(Boolean);
+  const tapAll = [...document.querySelectorAll('button')]
+    .filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+    .map((b) => { const r = b.getBoundingClientRect(); return { text: txt(b).slice(0, 20), w: +r.width.toFixed(1), h: +r.height.toFixed(1), meets44: r.width >= 44 && r.height >= 44 }; });
 
   return {
     url: location.href,
     version: version ? txt(version) : null,
     viewport: { W, H, dpr: devicePixelRatio, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight, scrollY, vScroll: document.documentElement.scrollHeight - H, hScroll: document.documentElement.scrollWidth - W },
     rects,
-    headerKids, headerGaps: headerRow ? headerGaps : null,
+    headerKids: headerRow ? [...headerRow.children].map((el) => ({ tag: el.tagName, text: txt(el).slice(0, 24), rect: R(el) })) : null,
+    headerKids2: headerRow2 ? [...headerRow2.children].map((el) => ({ tag: el.tagName, text: txt(el).slice(0, 24), rect: R(el) })) : null,
+    headerGaps: kidGaps(headerRow),
+    headerGaps2: kidGaps(headerRow2),
     gaps: {
-      headerBackToTitle: gap(rects.back, rects.h1),
-      headerTitleToLabel: gap(rects.h1, headerLabel ? rects.headerLabel : rects.soundBtn),
+      headerRowToRow2: headerRow && headerRow2 ? +(rects.headerRow2.y - rects.headerRow.bottom).toFixed(1) : null,
+      titleToLabel: rects.h1 && rects.headerLabel ? +(rects.headerLabel.x - rects.h1.right).toFixed(1) : null,
       cycleRowToTimer: gap(rects.cycleRow, rects.timer),
       dotsToStage: gap(rects.dots, rects.stage),
     },
@@ -225,6 +238,7 @@ function MEASURE() {
       cssW: rects.canvas.w, cssH: rects.canvas.h, attrW: canvas.width, attrH: canvas.height,
       aspectErrPct: +(((rects.canvas.w / rects.canvas.h) / (canvas.width / canvas.height) - 1) * 100).toFixed(2),
       widthRatioOfViewport: +(rects.canvas.w / W).toFixed(3),
+      wrap: arenaWrap ? { w: +(arenaWrap.getBoundingClientRect().width).toFixed(1), h: +(arenaWrap.getBoundingClientRect().height).toFixed(1) } : null,
       visibleH: +Math.max(0, Math.min(rects.canvas.bottom, H) - Math.max(rects.canvas.y, 0)).toFixed(1),
       fullyInViewport: rects.canvas.y >= -0.5 && rects.canvas.bottom <= H + 0.5,
     } : null,
@@ -240,11 +254,21 @@ function MEASURE() {
       boxOut(msgBox, msgP, 'msgP'), boxOut(msgBox, timer, 'timer'), boxOut(msgBox, turn, 'turn'), boxOut(msgBox, attackBtn, 'attack'),
       boxOut(cyclePanel, cycleRow, 'cycleRow'), boxOut(cyclePanel, timer, 'timerInPanel'), boxOut(cyclePanel, bestBarRow, 'bestBarRow'), boxOut(cyclePanel, reachWrap, 'reachWrap'),
     ].filter(Boolean),
-    styles: { h1: style(h1), headerLabel: style(headerLabel), cycle: style(cycleRow), timer: style(timer), turn: style(turn), message: style(msgP), reach: style(reachRow), back: style(back), joystickLabel: style(joystickLabel), version: style(version), patchBtn: style(patchBtn) },
+    styles: { h1: style(h1), headerLabel: style(headerLabel), cycle: style(cycleRow), timer: style(timer), turn: style(turn), message: style(msgP), reach: style(reachRow), back: style(back), joystickLabel: style(joystickLabel), version: style(version), patchBtn: style(patchBtn), notice: style(notice) },
     overlaps,
     clippedText: clipped.slice(0, 12),
     tap,
+    tapAll,
     worstCaseCycle,
+    notice: notice ? {
+      text: txt(notice),
+      rect: rects.notice,
+      fitsViewport: rects.notice.x >= -0.5 && rects.notice.y >= -0.5 && rects.notice.right <= W + 0.5 && rects.notice.bottom <= H + 0.5,
+      noScroll: notice.scrollHeight <= notice.clientHeight && notice.scrollWidth <= notice.clientWidth,
+      bodyRect: R(noticeText),
+    } : null,
+    joystickMode: (() => { try { return JSON.parse(localStorage.getItem('clocktower.settings.v1') || '{}').joystickMode || 'auto'; } catch { return 'auto'; } })(),
+    coarsePointer: matchMedia('(pointer: coarse)').matches,
   };
 }
 
@@ -253,7 +277,14 @@ async function exitToTitle(page) {
   for (let i = 0; i < 3; i += 1) {
     const b = page.getByRole('button', { name: /^(타이틀로|기록 없이 나가기)$/ });
     if (!(await b.count())) break;
-    await b.first().click();
+    try {
+      await b.first().click({ timeout: 1500 });
+    } catch {
+      // 가로 안내 화면이 클릭을 막는 경우 → 새로고침으로 타이틀 복귀
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForTimeout(400);
+      return;
+    }
     await page.waitForTimeout(450);
     if (await page.getByRole('button', { name: /보스 변경/ }).count()) return;
   }
@@ -268,8 +299,11 @@ async function enterBattle(page, bossLabel, difficulty) {
   await page.getByRole('button', { name: /보스전 도전/ }).click();
   await page.waitForTimeout(900);
   const start = page.getByRole('button', { name: /전투 시작/ });
-  if (await start.count()) await start.first().click();
-  await page.waitForTimeout(2400);
+  if (await start.count()) {
+    // 가로·저높이 화면에서는 세로 안내가 클릭을 막는다(설계된 동작). 그때는 시작하지 않는다.
+    try { await start.first().click({ timeout: 1200 }); } catch { /* notice blocking */ }
+  }
+  await page.waitForTimeout(1800);
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForTimeout(200);
 }
@@ -280,105 +314,101 @@ const VIEWPORTS = [
   { id: '390x844', width: 390, height: 844, dpr: 3, ua: UA_IPHONE },
   { id: '640x360', width: 640, height: 360, dpr: 2, ua: UA_ANDROID },
 ].filter((v) => !process.env.QA_VIEWPORTS || process.env.QA_VIEWPORTS.split(',').includes(v.id));
+const MODES = ['auto', 'always', 'off'].filter((m) => !process.env.QA_MODES || process.env.QA_MODES.split(',').includes(m));
 
 const results = {};
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'] });
 
 for (const vp of VIEWPORTS) {
-  const ctx = await browser.newContext({
-    viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr,
-    isMobile: true, hasTouch: true, userAgent: vp.ua,
-  });
-  await ctx.addInitScript((seed) => {
-    try { if (!localStorage.getItem('clocktower.records.best.v1')) localStorage.setItem('clocktower.records.best.v1', JSON.stringify(seed)); } catch { /* noop */ }
-  }, SEED);
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); });
-  page.on('pageerror', (e) => errors.push(`PAGEERROR ${e.message.slice(0, 160)}`));
+  for (const mode of MODES) {
+    const key = (s) => `${vp.id}/${mode}/${s}`;
+    const ctx = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr,
+      isMobile: true, hasTouch: true, userAgent: vp.ua,
+    });
+    await ctx.addInitScript((seed) => {
+      try { if (!localStorage.getItem('clocktower.records.best.v1')) localStorage.setItem('clocktower.records.best.v1', JSON.stringify(seed)); } catch { /* noop */ }
+    }, SEED);
+    if (mode !== 'auto') {
+      await ctx.addInitScript((m) => {
+        try { localStorage.setItem('clocktower.settings.v1', JSON.stringify({ joystickMode: m, screenEffects: true })); } catch { /* noop */ }
+      }, mode);
+    }
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); });
+    page.on('pageerror', (e) => errors.push(`PAGEERROR ${e.message.slice(0, 160)}`));
 
-  await page.goto(URL_, { waitUntil: 'networkidle', timeout: 60000 });
-  await page.waitForTimeout(700);
-  results[`${vp.id}/title`] = await page.evaluate(MEASURE);
-  await page.screenshot({ path: path.join(OUT, `${vp.id}-01-title.png`) });
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: path.join(OUT, `${vp.id}-01b-title-bottom.png`) });
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(200);
-
-  for (const [key, label, difficulty, slug] of [
-    ['gear-endless', /기어 나이트/, '무한', '02-gear-endless'],
-    ['chrono-endless', /크로노/, '무한', '03-chrono-endless'],
-    ['void-endless', /보이드/, '무한', '04-void-endless'],
-  ]) {
-    await enterBattle(page, label, difficulty);
-    results[`${vp.id}/${key}`] = await page.evaluate(MEASURE);
-    await page.screenshot({ path: path.join(OUT, `${vp.id}-${slug}-top.png`) });
+    await page.goto(URL_, { waitUntil: 'networkidle', timeout: 60000 });
+    await page.waitForTimeout(700);
+    results[key('title')] = await page.evaluate(MEASURE);
+    await page.screenshot({ path: path.join(OUT, `${vp.id}-${mode}-01-title.png`) });
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT, `${vp.id}-${slug}-bottom.png`) });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT, `${vp.id}-${mode}-01b-title-bottom.png`) });
     await page.evaluate(() => scrollTo(0, 0));
-    await page.waitForTimeout(150);
-    if (key === 'gear-endless') {
-      // 나가기 1단계('기록 없이 나가기' 라벨) 상태의 헤더도 측정
-      await page.getByRole('button', { name: /^타이틀로$/ }).first().click();
-      await page.waitForTimeout(350);
-      results[`${vp.id}/gear-exit-armed`] = await page.evaluate(MEASURE);
-      await page.screenshot({ path: path.join(OUT, `${vp.id}-02b-gear-exit-armed.png`) });
-      await page.getByRole('button', { name: /^기록 없이 나가기$/ }).first().click();
-      await page.waitForTimeout(800);
+    await page.waitForTimeout(200);
+
+    for (const [state, label, difficulty, slug] of [
+      ['gear-endless', /기어 나이트/, '무한', '02-gear-endless'],
+      ['chrono-endless', /크로노/, '무한', '03-chrono-endless'],
+      ['void-endless', /보이드/, '무한', '04-void-endless'],
+    ]) {
+      await enterBattle(page, label, difficulty);
+      results[key(state)] = await page.evaluate(MEASURE);
+      await page.screenshot({ path: path.join(OUT, `${vp.id}-${mode}-${slug}-top.png`) });
+      if (!results[key(state)].notice) {
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForTimeout(250);
+        await page.screenshot({ path: path.join(OUT, `${vp.id}-${mode}-${slug}-bottom.png`) });
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(150);
+      }
+      if (state === 'gear-endless') {
+        // 나가기 1단계('기록 없이 나가기' 라벨) 상태의 헤더도 측정
+        if (!results[key(state)].notice) {
+          try {
+            await page.getByRole('button', { name: /^타이틀로$/ }).first().click({ timeout: 1500 });
+            await page.waitForTimeout(350);
+            results[key('gear-exit-armed')] = await page.evaluate(MEASURE);
+            await page.screenshot({ path: path.join(OUT, `${vp.id}-${mode}-02b-gear-exit-armed.png`) });
+            await page.getByRole('button', { name: /^기록 없이 나가기$/ }).first().click({ timeout: 3000 });
+            await page.waitForTimeout(800);
+          } catch { /* noop */ }
+        }
+      }
+      await exitToTitle(page);
     }
-    await exitToTitle(page);
+
+    // 일반(보통) 모드 — 보스 체력바와 '공격!' 버튼 포함
+    for (const [state, label, slug] of [['gear-normal', /기어 나이트/, '05-gear-normal'], ['chrono-normal', /크로노/, '06-chrono-normal']]) {
+      await enterBattle(page, label, '보통');
+      results[key(`${state}-boss-turn`)] = await page.evaluate(MEASURE);
+      await page.screenshot({ path: path.join(OUT, `${vp.id}-${mode}-${slug}-boss.png`) });
+      let playerTurn = false;
+      // 가로·저높이 화면은 세로 안내로 전투가 시작되지 않는다(설계). 그때는 공격 턴을 기다리지 않는다.
+      const turned = results[key(`${state}-boss-turn`)].notice;
+      for (let i = 0; i < (turned ? 0 : 25); i += 1) {
+        if (await page.getByRole('button', { name: /^공격!$/ }).count()) { playerTurn = true; break; }
+        await page.waitForTimeout(1000);
+      }
+      if (playerTurn) {
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(200);
+        results[key(`${state}-player-turn`)] = await page.evaluate(MEASURE);
+        await page.screenshot({ path: path.join(OUT, `${vp.id}-${mode}-${slug}-player.png`) });
+      } else {
+        results[key(`${state}-player-turn`)] = turned ? { notice: true, skipped: '가로 안내 화면으로 전투 미시작' } : { error: '25초 안에 공격! 버튼이 나타나지 않음' };
+      }
+      await exitToTitle(page);
+    }
+
+    results[key('consoleErrors')] = errors.slice(0, 8);
+    await ctx.close();
+    console.log(`done ${vp.id} / ${mode}`);
   }
-
-  // 일반(보통) 모드 — 보스 체력바와 '공격!' 버튼 포함
-  for (const [key, label, slug] of [['gear-normal', /기어 나이트/, '05-gear-normal'], ['chrono-normal', /크로노/, '06-chrono-normal']]) {
-    await enterBattle(page, label, '보통');
-    results[`${vp.id}/${key}-boss-turn`] = await page.evaluate(MEASURE);
-    await page.screenshot({ path: path.join(OUT, `${vp.id}-${slug}-boss.png`) });
-    let playerTurn = false;
-    for (let i = 0; i < 30; i += 1) {
-      if (await page.getByRole('button', { name: /^공격!$/ }).count()) { playerTurn = true; break; }
-      await page.waitForTimeout(1000);
-    }
-    if (playerTurn) {
-      await page.evaluate(() => scrollTo(0, 0));
-      await page.waitForTimeout(200);
-      results[`${vp.id}/${key}-player-turn`] = await page.evaluate(MEASURE);
-      await page.screenshot({ path: path.join(OUT, `${vp.id}-${slug}-player.png`) });
-    } else {
-      results[`${vp.id}/${key}-player-turn`] = { error: '30초 안에 공격! 버튼이 나타나지 않음' };
-    }
-    await exitToTitle(page);
-  }
-
-  results[`${vp.id}/consoleErrors`] = errors.slice(0, 8);
-  await ctx.close();
-  console.log(`done ${vp.id}`);
-}
-
-// 조이스틱 설정 강제(세밀 포인터 데스크톱) — always / off
-for (const mode of ['always', 'off']) {
-  const vp = { id: `desktop360-joystick-${mode}`, width: 360, height: 640, dpr: 2 };
-  if (process.env.QA_VIEWPORTS && !process.env.QA_VIEWPORTS.includes('desktop')) continue;
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr });
-  await ctx.addInitScript((seed) => {
-    try { localStorage.setItem('clocktower.records.best.v1', JSON.stringify(seed)); } catch { /* noop */ }
-  }, SEED);
-  await ctx.addInitScript((m) => {
-    try { localStorage.setItem('clocktower.settings.v1', JSON.stringify({ joystickMode: m, screenEffects: true })); } catch { /* noop */ }
-  }, mode);
-  const page = await ctx.newPage();
-  await page.goto(URL_, { waitUntil: 'networkidle', timeout: 60000 });
-  await page.waitForTimeout(600);
-  await enterBattle(page, /기어 나이트/, '무한');
-  results[`${vp.id}`] = await page.evaluate(MEASURE);
-  await page.screenshot({ path: path.join(OUT, `${vp.id}.png`) });
-  await ctx.close();
-  console.log(`done ${vp.id}`);
 }
 
 await browser.close();
 fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 2));
-console.log(`wrote ${path.join(OUT, 'results.json')}`);
+console.log(`wrote ${path.join(OUT, 'results.json')} (${Object.keys(results).length} states)`);

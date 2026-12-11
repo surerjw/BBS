@@ -177,6 +177,29 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <div className="absolute -bottom-52 -left-52 w-[560px] h-[560px] rounded-full border-[20px] border-teal-500/10 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center gap-6 max-w-2xl w-full text-center">
+        {/* MH-06: 화면에 고정해 초상 일부를 가리던 버튼을 본문 첫 줄로 옮겨 겹침을 없앴다(터치 영역 44px). */}
+        <div className="flex w-full items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setShowPatchNotes(true)}
+            aria-label="패치노트 열기"
+            title="패치노트"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 text-xs font-bold text-amber-200 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-amber-400 hover:text-amber-100"
+          >
+            <History className="h-4 w-4" />
+            패치노트
+          </button>
+          <button
+            type="button"
+            onClick={() => { sound.init(); setShowSettings(true); }}
+            aria-label="설정 열기"
+            title="설정"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 text-xs font-bold text-amber-200 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-amber-400 hover:text-amber-100"
+          >
+            <SettingsIcon className="h-4 w-4" />
+            설정
+          </button>
+        </div>
         {showPracticeSelect ? (
           <>
             <div className="w-full flex items-center justify-between">
@@ -299,7 +322,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 <BossPortrait boss={selectedBoss} width={260} height={184} scale={0.8} className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]" />
               </div>
               <p className="text-amber-200/70 text-sm tracking-[0.3em] uppercase">Clock Tower</p>
-              <h1 className="text-4xl font-black tracking-wide">
+              <h1 className="text-3xl font-black tracking-wide break-keep sm:text-4xl">
                 {boss.title} <span className="text-amber-400">{boss.name}</span>
               </h1>
               <p className="text-sm text-amber-100/60 leading-relaxed break-keep">
@@ -449,34 +472,11 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
         )}
       </div>
 
-      <div className="fixed right-3 top-3 z-20 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setShowPatchNotes(true)}
-          aria-label="패치노트 열기"
-          title="패치노트"
-          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 py-2 text-xs font-bold text-amber-200 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-amber-400 hover:text-amber-100"
-        >
-          <History className="h-4 w-4" />
-          패치노트
-        </button>
-        <button
-          type="button"
-          onClick={() => { sound.init(); setShowSettings(true); }}
-          aria-label="설정 열기"
-          title="설정"
-          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 py-2 text-xs font-bold text-amber-200 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-amber-400 hover:text-amber-100"
-        >
-          <SettingsIcon className="h-4 w-4" />
-          설정
-        </button>
-      </div>
-
       <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
       <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
-      <span className="absolute bottom-3 right-4 z-10 text-[10px] text-slate-500/80 tracking-wider">
-        Beta 4.2.9
+      <span className="absolute bottom-3 right-4 z-10 text-[11px] tracking-wider text-slate-400">
+        Beta 4.2.10
       </span>
     </div>
   );
