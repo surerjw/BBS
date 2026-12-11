@@ -1,3 +1,15 @@
+## [2026-12-11] Gear Knight 후반 사이클 투사체 누적·강화 검격 정적 검토
+
+- 수정 날짜: 2026-12-11 (Asia/Seoul)
+- 수정한 기능: Gear Knight 무한모드 후반 사이클의 chain 탄환 생성 상한 우회 가능성과 강화 검격·echo 중첩 구조를 정적으로 검토하고 Pickle QA 지시 등록
+- 변경한 파일: docs/GPT_TO_PICKLE.md, docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md, docs/DEVELOPMENT_ROADMAP.md, docs/CHANGELOG.md
+- 정적 검토 결과: 사이클 9 3단계 및 사이클 10~12 2·3단계에서 chain은 톱니 5개 × 7발 = 35개 탄환 묶음을 만든다. chain 탄환은 SOFT_CAP=16이 적용되는 spawnThrowWave 경로를 우회한다. 강화 검격과 slashEcho 조합은 두 차례 호출에서 최대 12개 SlashAttack 일정을 생성한다.
+- 테스트 결과: 저장소 코드 정적 분석만 수행. 실제 동시 잔류량·프레임 성능·가독성·회피 가능성·typecheck/build 미수행. 확정 버그로 단정하지 않고 CMD-20261211-006으로 Pickle 검증 요청.
+- 배포 여부: 문서 전용 변경. 앱 코드·버전·DB·기능 플래그 변경 없음. 앱 배포 없음.
+- 남은 작업: Pickle이 사이클 9~12의 실제 탄환 잔류량·프레임·강화 검격 타이밍을 확인하고 필요 시 한 요소씩 조정 후 동일 조건 재시험.
+
+---
+
 ## [2026-12-11] Gear Knight 회전기어 안전 통로 각도 정적 검토
 
 - 수정 날짜: 2026-12-11 (Asia/Seoul)
