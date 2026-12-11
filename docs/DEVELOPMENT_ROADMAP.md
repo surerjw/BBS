@@ -896,3 +896,10 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - 승인 후 `allow_void_boss_records_preserve_live_rows` 적용: `boss_id` CHECK에 void 허용.
 - 운영 146행(chrono 82 / gearknight 64 / void 0), 백업 139행, 추가 7행 보존. 백업 누락/기존 값 변경 0.
 - `convalidated=true` 확인. Void INSERT 및 앱 기능 활성화는 별도 단계이며 `VOID_DB_ENABLED=false` 유지.
+
+
+## G1-01 후속 — Void DB 저장 기능 활성화
+- DB CHECK 제약에 void 허용 완료, 기존 운영 146행 및 백업 139행 보존 검증 완료.
+- `src/lib/records.ts`의 `VOID_DB_ENABLED=true` 활성화 완료. GitHub Actions Typecheck/Build/Deploy 성공(run 368).
+- Void 일반/불가능 승리 및 비연습 패배 저장 호출을 활성화했다. 연습/무한모드 정책은 기존대로 유지.
+- 실플레이를 통한 실제 DB 저장/조회 검증은 Pickle 후속 QA(CMD-20261211-014)로 남아 있다. 운영 QA용 임의 INSERT 및 기존 기록 변경/삭제는 별도 승인 전 금지.
