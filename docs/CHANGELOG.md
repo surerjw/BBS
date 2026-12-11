@@ -481,3 +481,11 @@
 - 단계 전환 시 createGearKnightState() 호출로 이전 공격 구조물이 초기화되는 점을 확인했다.
 - 전환 중 requestExit() 분기와 미보관 timeout 수명주기를 CMD-003/CMD-011의 QA 항목에 구체화했다.
 - 문서만 변경. 게임 코드·버전·DB·배포 변경 및 실제 플레이 검증 없음.
+
+
+
+## [2026-12-11] Gear Knight 후반 복합 패턴 QA 범위 보강
+
+- 사이클 10~12의 2·3단계 throw+slash+chain 조합과 최대 12개 검격 일정 가능성을 정적으로 확인했다.
+- rotor+slash는 fairSequence()에서 차단되지만 chain+slash+throw는 허용됨을 확인하고, 해당 조합의 예고·회피 공간·모바일 조작 검증을 CMD-006에 추가했다.
+- 문서만 변경. 코드·앱 버전·DB·배포 변경 및 실제 플레이 검증 없음.
