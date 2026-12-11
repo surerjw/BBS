@@ -29,6 +29,10 @@ import {
   voidStagePatterns,
   VOID_COMPRESS_CYCLE_FRAMES,
   VOID_COMPRESS_REST_FRAMES,
+  VOID_RAMPAGE_PHASES,
+  VOID_RAMPAGE_STARTS,
+  VOID_RAMPAGE_DURATION,
+  VOID_RAMPAGE_WARNING,
   type VoidBullet,
   type VoidMods,
   type VoidPattern,
@@ -403,17 +407,18 @@ function checkCompressTrace(
   }
 }
 
-// (4) 최종 폭주 3구간(압축+반전, 360f 창) — 창 안에서 재발동이 없어야 한다.
+// (4) 최종 폭주 3구간(압축+반전, Beta 4.2.4부터 384f 창) — 창 안에서 재발동이 없어야 한다.
 {
   const mods: VoidMods = { compressDepth: 0.56, pullScale: 1.05, cadenceScale: 0.7 };
-  const window = traceCompress('impossible', 4, mods, 1, 360, ['compress', 'flip']);
-  equal('폭주 3구간 360f 창 안 압축 발동 1회', window.starts.length, 1);
-  check('폭주 3구간 360f 창 안 재발동 없음', window.starts.length <= 1, window.starts);
+  const window = traceCompress('impossible', 4, mods, 1, 384, ['compress', 'flip']);
+  equal('폭주 3구간 384f 창 안 압축 발동 1회', window.starts.length, 1);
+  check('폭주 3구간 384f 창 안 재발동 없음', window.starts.length <= 1, window.starts);
   check('폭주 3구간 프레임당 halfW 변화 ≤ 2.5px', window.maxJump <= 2.5, {
     maxJump: window.maxJump,
     frame: window.maxJumpFrame,
   });
   equal('폭주 3구간 최소 halfW 96px', window.minHalfW, 96);
+  equal('폭주 3구간 384f 끝에 halfW 240 복귀(확장 완주)', window.finalHalfW, 240);
   // 창이 끝난 뒤에도 같은 조건으로 계속 돌리면 420f 주기와 expand 72f가 성립한다.
   const long = traceCompress('impossible', 4, mods, 1, 1600, ['compress', 'flip']);
   checkCompressTrace('폭주 3구간(연장 실행)', 'impossible', 4, mods, 1600, long);
@@ -453,6 +458,178 @@ function checkCompressTrace(
   const gaps = trace.starts.slice(1).map((f, i) => f - trace.starts[i]);
   check('연습 재발동 간격 420f(변화 0)', gaps.every((g) => g === 420), gaps);
   check('연습 최소 halfW 146.1px(변화 0)', Math.abs(trace.minHalfW - 240 * (1 - 0.38 * 1.03)) < 1e-9, trace.minHalfW);
+}
+
+// ── Beta 4.2.4 · A안: 폭주 3구간 384f 완결, 구간 경계 점프 0 ────────────────
+//
+// 360f 창에서는 확장이 49f에서 잘려 다음 구간 엔진이 halfW 240으로 시작할 때 48px 점프가 났다.
+// 3구간을 384f(수축 192 + 유지 120 + 확장 72)로 늘려 시간표 자체를 고친다.
+// `VoidBattle.tsx`의 stepRampage() 호출 순서(구간 전환 시 새 엔진 + 패턴 시작 → maintainPatterns
+// → stepVoid)를 그대로 재현해 매 프레임 halfW를 잰다.
+equal('폭주 총 길이 1,344f(22.4초)', VOID_RAMPAGE_DURATION, 1344);
+{
+  const durations = VOID_RAMPAGE_PHASES.map((phase) => phase.duration);
+  const sum = durations.reduce((acc, d) => acc + d, 0);
+  equal('폭주 총 길이 = 구간 duration 합', VOID_RAMPAGE_DURATION, sum);
+  check(
+    '폭주 5구간 시작 프레임 [0, 240, 600, 984, 1164]',
+    JSON.stringify(VOID_RAMPAGE_STARTS) === JSON.stringify([0, 240, 600, 984, 1164]),
+    VOID_RAMPAGE_STARTS,
+  );
+  check(
+    '폭주 구간 duration [240, 360, 384, 180, 180]',
+    JSON.stringify(durations) === JSON.stringify([240, 360, 384, 180, 180]),
+    durations,
+  );
+  equal('폭주 3구간 384f(수축 192 + 유지 120 + 확장 72)', durations[2], COMPRESS_PATTERN_FRAMES);
+  check(
+    '폭주 구간 경계 연속(겹침·빈틈 0)',
+    VOID_RAMPAGE_STARTS.every((start, i) => (i === 0 ? start === 0 : start === VOID_RAMPAGE_STARTS[i - 1] + durations[i - 1])),
+    VOID_RAMPAGE_STARTS,
+  );
+  equal(
+    '마지막 구간 끝 = 폭주 총 길이',
+    VOID_RAMPAGE_STARTS[VOID_RAMPAGE_STARTS.length - 1] + durations[durations.length - 1],
+    VOID_RAMPAGE_DURATION,
+  );
+  equal('예고 120f 유지', VOID_RAMPAGE_WARNING, 120);
+}
+
+type RampageFrame = { tick: number; run: number; phase: number; compressPhase: string; halfW: number };
+
+/** 폭주 1회(예고 120f + 1,344f)를 실제 루프 순서로 돌린다. 플레이어는 안전 영역 중앙 고정. */
+function traceRampage(): {
+  frames: RampageFrame[];
+  phasesSeen: number[];
+  maxJump: number;
+  maxJumpRun: number;
+  maxJumpPhase: number;
+  boundaryJump: (run: number) => number | null;
+  halfWAt: (run: number) => number | null;
+} {
+  const player = { x: 240, y: 240 };
+  let engine = createVoidEngine();
+  let patterns: VoidPattern[] = [];
+  let mods: VoidMods = {};
+  let phaseIndex = -1;
+  const frames: RampageFrame[] = [];
+  const phasesSeen: number[] = [];
+  const jumps = new Map<number, number>();
+  let maxJump = 0;
+  let maxJumpRun = -1;
+  let maxJumpPhase = -1;
+  let prevHalfW = engine.compress.halfW;
+  let tick = 0;
+  for (;;) {
+    tick += 1;
+    // 예열 구간도 컴포넌트는 stepVoid를 돌린다(패턴 없음 → halfW 240 유지).
+    if (tick < VOID_RAMPAGE_WARNING) {
+      stepVoid(engine, 'impossible', player, mods);
+      const halfW = engine.compress.halfW;
+      const jump = Math.abs(halfW - prevHalfW);
+      if (jump > maxJump) {
+        maxJump = jump;
+        maxJumpRun = -1;
+        maxJumpPhase = phaseIndex;
+      }
+      frames.push({ tick, run: -1, phase: phaseIndex, compressPhase: engine.compress.phase, halfW });
+      prevHalfW = halfW;
+      continue;
+    }
+    const run = tick - VOID_RAMPAGE_WARNING;
+    if (run >= VOID_RAMPAGE_DURATION) break;
+    const next = VOID_RAMPAGE_PHASES.findIndex(
+      (phase, index) => run >= VOID_RAMPAGE_STARTS[index] && run < VOID_RAMPAGE_STARTS[index] + phase.duration,
+    );
+    if (next >= 0 && next !== phaseIndex) {
+      phaseIndex = next;
+      engine = createVoidEngine();
+      const phase = VOID_RAMPAGE_PHASES[next];
+      patterns = phase.patterns;
+      mods = phase.mods;
+      phasesSeen.push(next);
+      for (const pattern of patterns) {
+        startVoidPattern(engine, pattern, 'impossible', 4, player, mods);
+      }
+    }
+    for (const pattern of patterns) {
+      if (!voidPatternDue(engine, pattern)) continue;
+      startVoidPattern(engine, pattern, 'impossible', 4, player, mods);
+    }
+    const compressPhase = engine.compress.phase;
+    stepVoid(engine, 'impossible', player, mods);
+    const halfW = engine.compress.halfW;
+    const jump = Math.abs(halfW - prevHalfW);
+    if (jump > maxJump) {
+      maxJump = jump;
+      maxJumpRun = run;
+      maxJumpPhase = phaseIndex;
+    }
+    jumps.set(run, jump);
+    frames.push({ tick, run, phase: phaseIndex, compressPhase, halfW });
+    prevHalfW = halfW;
+  }
+  return {
+    frames,
+    phasesSeen,
+    maxJump,
+    maxJumpRun,
+    maxJumpPhase,
+    boundaryJump: (run: number) => (jumps.has(run) ? jumps.get(run)! : null),
+    halfWAt: (run: number) => {
+      const frame = frames.find((f) => f.run === run);
+      return frame ? frame.halfW : null;
+    },
+  };
+}
+
+{
+  const trace = traceRampage();
+  const attacks = trace.frames.filter((f) => f.run >= 0);
+  equal('폭주 공격 1,344f 진행', attacks.length, VOID_RAMPAGE_DURATION);
+  check('폭주 5구간 순서대로 진입', JSON.stringify(trace.phasesSeen) === JSON.stringify([0, 1, 2, 3, 4]), trace.phasesSeen);
+
+  // 3구간(600~984f)의 압축 단계 분포 — 프레임 시작 시점 phase 기준.
+  const p3 = attacks.filter((f) => f.run >= VOID_RAMPAGE_STARTS[2] && f.run < VOID_RAMPAGE_STARTS[2] + VOID_RAMPAGE_PHASES[2].duration);
+  const count = (phase: string) => p3.filter((f) => f.compressPhase === phase).length;
+  equal('폭주 3구간 창 384f', p3.length, 384);
+  equal('폭주 3구간 수축 192f', count('shrink'), 192);
+  equal('폭주 3구간 유지 120f', count('hold'), 120);
+  equal('폭주 3구간 확장 72f(창 안 완주)', count('expand'), 72);
+  equal('폭주 3구간 idle 0f(쉬는 틈 없이 압박)', count('idle'), 0);
+  const p3Min = Math.min(...p3.map((f) => f.halfW));
+  equal('폭주 3구간 최소 halfW 96px(깊이 0.6 불변)', p3Min, 96);
+  const p3Last = p3[p3.length - 1].halfW;
+  equal('폭주 3구간 마지막 프레임 halfW 240(전체 열림)', p3Last, 240);
+
+  // 구간 경계: 새 엔진이 halfW 240으로 시작하므로 직전 프레임과의 차가 곧 경계 점프다.
+  // 600f는 3구간 수축 첫 프레임이라 정상 수축 속도(0.75px/f)만큼만 움직인다.
+  for (const start of [240, 600, 984, 1164]) {
+    const jump = trace.boundaryJump(start) ?? Number.NaN;
+    check(
+      `폭주 ${VOID_RAMPAGE_STARTS.indexOf(start) + 1}구간 경계(${start}f) halfW 변화 ≤ 2.5px`,
+      jump <= 2.5,
+      { jump, halfW: trace.halfWAt(start) },
+    );
+  }
+  equal('폭주 3구간 경계(984f) 점프 0px — 48px 튐 제거', trace.boundaryJump(984), 0);
+  equal('폭주 2구간 경계(240f) 점프 0px', trace.boundaryJump(240), 0);
+  equal('폭주 5구간 경계(1164f) 점프 0px', trace.boundaryJump(1164), 0);
+  equal('4구간 진입 halfW 240', trace.halfWAt(984), 240);
+  equal('5구간 진입 halfW 240', trace.halfWAt(1164), 240);
+
+  check(
+    '폭주 전 구간 경계 포함 프레임당 halfW 변화 ≤ 2.5px',
+    trace.maxJump <= 2.5,
+    { maxJump: trace.maxJump, run: trace.maxJumpRun, phase: trace.maxJumpPhase },
+  );
+  check(
+    '폭주 프레임당 halfW 100px 초과 점프 0건',
+    !(trace.maxJump > 100),
+    { maxJump: trace.maxJump, run: trace.maxJumpRun },
+  );
+  // 이론값: 수축 240×0.6/192 = 0.75px/f, 확장 240×0.6/72 = 2.0px/f.
+  check('폭주 최대 halfW 변화 = 확장 2.0px/f', Math.abs(trace.maxJump - 2) < 1e-9, trace.maxJump);
 }
 
 // ── 결과 ──────────────────────────────────────────────────────────────────

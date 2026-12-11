@@ -731,7 +731,6 @@ export function voidSafeRect(engine: VoidEngine): { x: number; y: number; w: num
 // ------------------------------------------------------------------ 최종 폭주(V2-05)
 
 export const VOID_RAMPAGE_WARNING = 120;
-export const VOID_RAMPAGE_DURATION = 22 * 60;
 
 export interface VoidRampagePhase {
   duration: number;
@@ -741,9 +740,13 @@ export interface VoidRampagePhase {
 }
 
 /**
- * 22초 폭주 시간표.
- * 0~4초 붕괴 연쇄 → 4~10초 궤도 폭풍 → 10~16초 압축+반전 →
- * 16~19초 전 패턴 → 19~22초 마지막 붕괴. 각 구간은 예고 시간을 줄이지 않고 개수만 늘린다.
+ * 22.4초 폭주 시간표.
+ * 0~4초 붕괴 연쇄 → 4~10초 궤도 폭풍 → 10~16.4초 압축+반전 →
+ * 16.4~19.4초 전 패턴 → 19.4~22.4초 마지막 붕괴. 각 구간은 예고 시간을 줄이지 않고 개수만 늘린다.
+ *
+ * 3구간(압축+반전)은 384f로, 압축 한 주기(수축 192 + 유지 120 + 확장 72)를 구간 안에서
+ * 온전히 마친다(Beta 4.2.4, A안). 예전 360f에서는 확장이 48f에서 잘려 구간 경계에서
+ * `halfW`가 192 → 240으로 48px 점프했다.
  */
 export const VOID_RAMPAGE_PHASES: VoidRampagePhase[] = [
   {
@@ -759,7 +762,7 @@ export const VOID_RAMPAGE_PHASES: VoidRampagePhase[] = [
     message: '궤도 탄막이 사방으로 풀려난다!',
   },
   {
-    duration: 360,
+    duration: 384,
     patterns: ['compress', 'flip'],
     mods: { compressDepth: 0.56, pullScale: 1.05, cadenceScale: 0.7 },
     message: '공간이 짓눌린다! 안전 영역을 사수하라!',
@@ -777,6 +780,12 @@ export const VOID_RAMPAGE_PHASES: VoidRampagePhase[] = [
     message: '마지막 붕괴다! 전부 피해라!',
   },
 ];
+
+/** 폭주 총 길이(프레임). 구간 duration의 합에서 산출한다(1,344f = 22.4초). */
+export const VOID_RAMPAGE_DURATION = VOID_RAMPAGE_PHASES.reduce(
+  (sum, phase) => sum + phase.duration,
+  0,
+);
 
 export const VOID_RAMPAGE_STARTS: number[] = VOID_RAMPAGE_PHASES.map((_, index) =>
   VOID_RAMPAGE_PHASES.slice(0, index).reduce((sum, phase) => sum + phase.duration, 0),
