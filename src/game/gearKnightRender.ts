@@ -877,11 +877,11 @@ function drawDangerBand(
   pale: string,
   strength: number,
 ): void {
-  ctx.fillStyle = `rgba(${main}, ${0.1 + 0.2 * strength})`;
+  ctx.fillStyle = `rgba(${main}, ${0.06 + 0.13 * strength})`;
   ctx.fillRect(0, -half, length, half * 2);
   // 경계선은 residue가 끝날 때까지 사라지지 않게 최소 밝기를 둔다.
-  ctx.strokeStyle = `rgba(${pale}, ${0.55 + 0.4 * strength})`;
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = `rgba(${pale}, ${0.45 + 0.35 * strength})`;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(0, -half);
   ctx.lineTo(length, -half);
@@ -1079,8 +1079,8 @@ function drawSlashStrike(
   const intensity = Math.max(0.35, Math.min(1, sl.residue / Math.max(1, total * 0.6)));
   const swept = length * reveal;
 
-  // 1) 판정 폭 전체를 먼저 채운다(칼날이 아직 지나지 않은 곳도 위험하다).
-  ctx.fillStyle = `rgba(${main}, ${0.18 + 0.24 * intensity})`;
+  // 1) 판정 폭 전체를 먼저 채운다(참격선이 아직 지나지 않은 곳도 위험하다).
+  ctx.fillStyle = `rgba(${main}, ${0.13 + 0.18 * intensity})`;
   ctx.fillRect(0, -half, length, half * 2);
 
   if (!echo) {
@@ -1088,14 +1088,14 @@ function drawSlashStrike(
     const flash = age < 4 ? 1 - age / 4 : 0;
     drawSlashTrace(ctx, swept, half, (0.55 + 0.45 * fade) * (0.75 + 0.25 * intensity), flash);
     // 짧은 입자 잔상: 중심선 주변에만 남아 위험 폭보다 넓게 보이지 않는다.
-    if (age < 16) {
-      const life = 1 - age / 16;
-      ctx.fillStyle = `rgba(226, 232, 240, ${0.6 * life})`;
-      for (let i = 0; i < 12; i += 1) {
-        const x = (length / 12) * (i + 0.5) + Math.sin(i * 2.1 + age * 0.2) * 8;
+    if (age < 14) {
+      const life = 1 - age / 14;
+      ctx.fillStyle = `rgba(226, 232, 240, ${0.45 * life})`;
+      for (let i = 0; i < 8; i += 1) {
+        const x = (length / 8) * (i + 0.5) + Math.sin(i * 2.1 + age * 0.2) * 10;
         if (x > swept) break;
-        const off = Math.sin(i * 1.7 + age * 0.35) * Math.max(2, half * 0.32);
-        ctx.fillRect(x, off - 0.8, 3.4 * life + 1, 1.6);
+        const off = Math.sin(i * 1.7 + age * 0.35) * Math.max(2, half * 0.34);
+        ctx.fillRect(x, off - 1, 2.4 * life + 1, 1.4);
       }
     }
   } else {
