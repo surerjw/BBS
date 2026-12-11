@@ -699,3 +699,10 @@ from public.clock_tower_records;
 - 계획서 4-4에 기록된 외부 JSON 백업 저장·재읽기 검증은 기존 Pickle 실행 기록으로 유지한다.
 - 이번 사용자 업로드는 JSON이 아니라 CSV 행 내보내기 파일이다. 이 CSV를 내부 스냅숏과 독립적으로 대조해 정확 일치를 추가 확인한 것이다. CSV 검증을 JSON 파일 자체의 재읽기 검증으로 바꾸어 표현하지 않는다.
 - 결론: 내부 DB 스냅숏 139행과 사용자 제공 CSV 139행은 내용까지 일치하며, 현재 원본의 스냅숏 이후 추가된 7행도 보존되어 있다. 실제 DB 마이그레이션/COMMIT 최종 승인은 여전히 별도 사용자 승인 대기다.
+
+ 
+### 9-5. 백업 접근 통제 및 기능 플래그 재확인
+- `public.clock_tower_records_backup_20261211`: RLS 활성화, 정책 0개, `anon` SELECT false, `authenticated` SELECT false. 내부 백업 테이블의 기본 거부 상태를 read-only SQL로 재확인했다.
+- `src/lib/records.ts` 현재 GitHub 파일에서 `VOID_DB_ENABLED = false` 확인.
+- 현재 원본 `boss_id` CHECK는 `chrono/gearknight`만 허용. Void 행 0건.
+- 위 항목은 조회 및 소스 확인만 수행했다. 권한·정책·제약·기능 플래그는 변경하지 않았다.
