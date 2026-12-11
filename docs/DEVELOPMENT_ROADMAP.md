@@ -890,3 +890,9 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - easy 18발 및 hard 24발 구성에서 정확히 15° 경계 탄환이 제외되지 않고 생성되면서 시각적 안전 영역 안쪽에 나타날 수 있다.
 - Pickle이 실제 재현 후 렌더/판정 공통 각도 상수 적용안을 검토하고 난이도별 회귀 및 모바일 가독성을 확인한다.
 - GPT는 정적 분석만 수행했고 코드 변경/실플레이는 하지 않았다.
+
+
+## DB 마이그레이션 완료 (2026-12-11)
+- 승인 후 `allow_void_boss_records_preserve_live_rows` 적용: `boss_id` CHECK에 void 허용.
+- 운영 146행(chrono 82 / gearknight 64 / void 0), 백업 139행, 추가 7행 보존. 백업 누락/기존 값 변경 0.
+- `convalidated=true` 확인. Void INSERT 및 앱 기능 활성화는 별도 단계이며 `VOID_DB_ENABLED=false` 유지.
