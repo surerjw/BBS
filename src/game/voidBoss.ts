@@ -80,7 +80,7 @@ export interface VoidFlip {
 }
 
 export interface VoidCompress {
-  phase: 'idle' | 'shrink' | 'hold' | 'expand';
+  phase: 'idle' | 'warn' | 'shrink' | 'hold' | 'expand';
   t: number;
   depth: number;
   /** 안전 영역(중앙 기준 반폭/반높이) */
@@ -146,13 +146,28 @@ export const COLLAPSE_GAP_HALF_DEG = 15;
 export const COLLAPSE_GAP_HALF_RAD = (COLLAPSE_GAP_HALF_DEG * Math.PI) / 180;
 
 /**
- * 공간 압축의 재발동 간격(프레임).
- * 수축 192 + 유지 120 + 확장 72 + **휴지 36** = 420f(7.0초).
- * `420 × cadence`는 4단계(0.92)·불가능(0.84)·폭주(0.7)에서 247~325f까지 짧아지므로,
- * 쿨다운만으로는 패턴 길이(384f)조차 채우지 못한다(Beta 4.2.3, CMD-20261211 후보 C).
+ * 공간 압축 한 번의 길이(프레임).
+ * **예고 30**(0.5초) + 수축 192(3.2초) + 유지 120(2.0초) + 확장 72(1.2초) = 414f(6.9초).
+ *
+ * 예고(`warn`)는 Beta 4.2.5에서 추가한 단계다(F-4). 예고 동안 `halfW`는 240px 그대로이고
+ * 압축 피해(영역 밖 판정)·벽 이동이 없으며, 예고가 끝난 다음 프레임부터 기존 수축이 시작된다.
+ * 재발동 게이트(`voidPatternDue`)는 phase가 idle일 때만 통과하므로 예고 중 재발동은 없다.
+ */
+export const VOID_COMPRESS_WARN_FRAMES = 30;
+export const VOID_COMPRESS_SHRINK_FRAMES = 192;
+export const VOID_COMPRESS_HOLD_FRAMES = 120;
+export const VOID_COMPRESS_EXPAND_FRAMES = 72;
+export const VOID_COMPRESS_PATTERN_FRAMES =
+  VOID_COMPRESS_WARN_FRAMES + VOID_COMPRESS_SHRINK_FRAMES + VOID_COMPRESS_HOLD_FRAMES + VOID_COMPRESS_EXPAND_FRAMES;
+
+/**
+ * 압축 종료 후 휴지 36f(0.6초).
+ * 재발동 쿨다운 `420 × cadence`는 4단계(0.92)·불가능(0.84)·폭주(0.7)에서 247~353f까지 짧아지므로,
+ * 쿨다운만으로는 패턴 길이(414f)를 채우지 못한다. 휴지는 게이트와 함께 주기를 만든다.
+ * 예고 30f가 늘어난 만큼 재발동 주기는 414 + 36 = **450f(7.5초)**다(Beta 4.2.5).
  */
 export const VOID_COMPRESS_REST_FRAMES = 36;
-export const VOID_COMPRESS_CYCLE_FRAMES = 192 + 120 + 72 + VOID_COMPRESS_REST_FRAMES;
+export const VOID_COMPRESS_CYCLE_FRAMES = VOID_COMPRESS_PATTERN_FRAMES + VOID_COMPRESS_REST_FRAMES;
 
 /**
  * 무한모드 사이클 진행도. 1사이클 0 → 12사이클 1, 13사이클 이후는 1(12사이클 수치 재사용).
@@ -472,7 +487,8 @@ export function startVoidPattern(
     }
     case 'compress': {
       const c = engine.compress;
-      c.phase = 'shrink';
+      // 예고 먼저. 이 단계에서는 halfW/halfH가 240px 그대로이고 피해 판정도 없다.
+      c.phase = 'warn';
       c.t = 0;
       c.depth = Math.min(0.6, (base.compressDepth + (mods.compressDepth ?? 0)) * (1 + stage * 0.03));
       c.baseHalfW = ARENA.w / 2;
@@ -481,6 +497,7 @@ export function startVoidPattern(
       c.halfH = c.baseHalfH;
       c.outTimer = 0;
       events.push('compressStart');
+      // 쿨다운 상한(420 × cadence). 실제 재발동 간격은 패턴 414f + 휴지 36f = 450f가 하한이 된다.
       engine.timers.compress = Math.round(420 * cadence);
       break;
     }
@@ -621,9 +638,18 @@ export function stepVoid(
 
   // ---- 공간 압축 ----
   const z = engine.compress;
-  if (z.phase === 'shrink') {
+  if (z.phase === 'warn') {
+    // 예고: 벽·안전 영역·피해가 모두 그대로다. 시각 예고만 진행한다(렌더는 voidRender.ts).
     z.t += 1;
-    const p = Math.min(1, z.t / 192);
+    if (z.t >= VOID_COMPRESS_WARN_FRAMES) {
+      z.phase = 'shrink';
+      z.t = 0;
+      z.halfW = z.baseHalfW;
+      z.halfH = z.baseHalfH;
+    }
+  } else if (z.phase === 'shrink') {
+    z.t += 1;
+    const p = Math.min(1, z.t / VOID_COMPRESS_SHRINK_FRAMES);
     z.halfW = z.baseHalfW * (1 - z.depth * p);
     z.halfH = z.baseHalfH * (1 - z.depth * p);
     if (p >= 1) {
@@ -632,13 +658,13 @@ export function stepVoid(
     }
   } else if (z.phase === 'hold') {
     z.t += 1;
-    if (z.t >= 120) {
+    if (z.t >= VOID_COMPRESS_HOLD_FRAMES) {
       z.phase = 'expand';
       z.t = 0;
     }
   } else if (z.phase === 'expand') {
     z.t += 1;
-    const p = Math.min(1, z.t / 72);
+    const p = Math.min(1, z.t / VOID_COMPRESS_EXPAND_FRAMES);
     z.halfW = z.baseHalfW * (1 - z.depth * (1 - p));
     z.halfH = z.baseHalfH * (1 - z.depth * (1 - p));
     if (p >= 1) {
@@ -740,13 +766,13 @@ export interface VoidRampagePhase {
 }
 
 /**
- * 22.4초 폭주 시간표.
- * 0~4초 붕괴 연쇄 → 4~10초 궤도 폭풍 → 10~16.4초 압축+반전 →
- * 16.4~19.4초 전 패턴 → 19.4~22.4초 마지막 붕괴. 각 구간은 예고 시간을 줄이지 않고 개수만 늘린다.
+ * 22.9초 폭주 시간표.
+ * 0~4초 붕괴 연쇄 → 4~10초 궤도 폭풍 → 10~16.9초 압축+반전 →
+ * 16.9~19.9초 전 패턴 → 19.9~22.9초 마지막 붕괴. 각 구간은 예고 시간을 줄이지 않고 개수만 늘린다.
  *
- * 3구간(압축+반전)은 384f로, 압축 한 주기(수축 192 + 유지 120 + 확장 72)를 구간 안에서
- * 온전히 마친다(Beta 4.2.4, A안). 예전 360f에서는 확장이 48f에서 잘려 구간 경계에서
- * `halfW`가 192 → 240으로 48px 점프했다.
+ * 3구간(압축+반전)은 414f로, 압축 한 주기(예고 30 + 수축 192 + 유지 120 + 확장 72)를 구간 안에서
+ * 온전히 마치고 240px로 돌아간 채 끝난다(Beta 4.2.5, F-4). 384f였던 Beta 4.2.4에서는 예고 단계가
+ * 아예 없어 창 시작과 동시에 벽이 다가왔다.
  */
 export const VOID_RAMPAGE_PHASES: VoidRampagePhase[] = [
   {
@@ -762,7 +788,7 @@ export const VOID_RAMPAGE_PHASES: VoidRampagePhase[] = [
     message: '궤도 탄막이 사방으로 풀려난다!',
   },
   {
-    duration: 384,
+    duration: 414,
     patterns: ['compress', 'flip'],
     mods: { compressDepth: 0.56, pullScale: 1.05, cadenceScale: 0.7 },
     message: '공간이 짓눌린다! 안전 영역을 사수하라!',
@@ -781,7 +807,7 @@ export const VOID_RAMPAGE_PHASES: VoidRampagePhase[] = [
   },
 ];
 
-/** 폭주 총 길이(프레임). 구간 duration의 합에서 산출한다(1,344f = 22.4초). */
+/** 폭주 총 길이(프레임). 구간 duration의 합에서 산출한다(1,374f = 22.9초). */
 export const VOID_RAMPAGE_DURATION = VOID_RAMPAGE_PHASES.reduce(
   (sum, phase) => sum + phase.duration,
   0,

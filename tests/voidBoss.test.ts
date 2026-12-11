@@ -28,16 +28,22 @@ import {
   voidPatternDue,
   voidStagePatterns,
   VOID_COMPRESS_CYCLE_FRAMES,
+  VOID_COMPRESS_HOLD_FRAMES,
+  VOID_COMPRESS_PATTERN_FRAMES,
   VOID_COMPRESS_REST_FRAMES,
+  VOID_COMPRESS_SHRINK_FRAMES,
+  VOID_COMPRESS_WARN_FRAMES,
+  VOID_COMPRESS_EXPAND_FRAMES,
   VOID_RAMPAGE_PHASES,
   VOID_RAMPAGE_STARTS,
   VOID_RAMPAGE_DURATION,
   VOID_RAMPAGE_WARNING,
   type VoidBullet,
+  type VoidEngine,
   type VoidMods,
   type VoidPattern,
 } from '../src/game/voidBoss';
-import { drawVoidCollapse } from '../src/game/voidRender';
+import { drawVoidCollapse, drawVoidStructures } from '../src/game/voidRender';
 import type { Difficulty } from '../src/game/types';
 
 let passed = 0;
@@ -229,11 +235,13 @@ for (const cycle of [1, 4, 8, 12]) {
 // F-1(재발동 타이머 < 패턴 길이 384f → expand 도중 재발동, halfW 1프레임 143px 점프)의
 // 재발 방지 검사다. `VoidBattle.tsx`가 매 프레임 쓰는 호출 순서
 // (패턴 유지 → `stepVoid`)와 `voidPatternDue` 게이트를 그대로 재현한다.
-equal('압축 재발동 주기 상수 420f(192+120+72+36)', VOID_COMPRESS_CYCLE_FRAMES, 420);
+equal('압축 재발동 주기 상수 450f(예고 30+192+120+72+휴지 36)', VOID_COMPRESS_CYCLE_FRAMES, 450);
+equal('압축 1회 414f(예고 30 + 수축 192 + 유지 120 + 확장 72)', VOID_COMPRESS_PATTERN_FRAMES, 414);
+equal('압축 예고 30f(0.5초)', VOID_COMPRESS_WARN_FRAMES, 30);
 equal('압축 휴지 36f', VOID_COMPRESS_REST_FRAMES, 36);
 
-/** 압축 1주기 = 수축 192f + 유지 120f + 확장 72f */
-const COMPRESS_PATTERN_FRAMES = 192 + 120 + 72;
+/** 압축 1회 = 예고 30f + 수축 192f + 유지 120f + 확장 72f */
+const COMPRESS_PATTERN_FRAMES = VOID_COMPRESS_PATTERN_FRAMES;
 
 function expectedCompressDepth(difficulty: Difficulty, stage: number, mods: VoidMods): number {
   return Math.min(0.6, (voidBase(difficulty).compressDepth + (mods.compressDepth ?? 0)) * (1 + stage * 0.03));
@@ -331,7 +339,7 @@ function checkCompressTrace(
     { gaps, ...dil },
   );
   check(
-    `${label} 재발동 간격 = max(420×cadence, 420) = ${interval}f`,
+    `${label} 재발동 간격 = max(420×cadence, 450) = ${interval}f`,
     gaps.every((g) => g === interval),
     { gaps, interval, ...dil },
   );
@@ -371,7 +379,7 @@ function checkCompressTrace(
   const engine = createVoidEngine();
   startVoidPattern(engine, 'compress', 'impossible', 4, player, {});
   for (let i = 0; i < COMPRESS_PATTERN_FRAMES; i += 1) stepVoid(engine, 'impossible', player, {});
-  equal('expand 384f 후 phase idle', engine.compress.phase, 'idle');
+  equal('expand 414f 후 phase idle', engine.compress.phase, 'idle');
   check('expand 완료 직후에는 재발동 불가(게이트)', !voidPatternDue(engine, 'compress'), engine.timers.compress);
   let rest = 0;
   while (!voidPatternDue(engine, 'compress') && rest < 200) {
@@ -385,7 +393,7 @@ function checkCompressTrace(
 {
   const player = { x: 240, y: 240 };
   const engine = createVoidEngine();
-  // 쿨다운 353f인 불가능 3단계: expand(313~384f) 중 354f에 타이머가 0이 된다.
+  // 쿨다운 353f인 불가능 3단계: expand(343~414f) 중 354f에 타이머가 0이 된다.
   startVoidPattern(engine, 'compress', 'impossible', 3, player, {});
   for (let i = 0; i < 354; i += 1) stepVoid(engine, 'impossible', player, {});
   equal('354f(불가능 3단계) expand 중', engine.compress.phase, 'expand');
@@ -407,18 +415,18 @@ function checkCompressTrace(
   }
 }
 
-// (4) 최종 폭주 3구간(압축+반전, Beta 4.2.4부터 384f 창) — 창 안에서 재발동이 없어야 한다.
+// (4) 최종 폭주 3구간(압축+반전, Beta 4.2.5부터 414f 창) — 창 안에서 재발동이 없어야 한다.
 {
   const mods: VoidMods = { compressDepth: 0.56, pullScale: 1.05, cadenceScale: 0.7 };
-  const window = traceCompress('impossible', 4, mods, 1, 384, ['compress', 'flip']);
-  equal('폭주 3구간 384f 창 안 압축 발동 1회', window.starts.length, 1);
-  check('폭주 3구간 384f 창 안 재발동 없음', window.starts.length <= 1, window.starts);
+  const window = traceCompress('impossible', 4, mods, 1, 414, ['compress', 'flip']);
+  equal('폭주 3구간 414f 창 안 압축 발동 1회', window.starts.length, 1);
+  check('폭주 3구간 414f 창 안 재발동 없음', window.starts.length <= 1, window.starts);
   check('폭주 3구간 프레임당 halfW 변화 ≤ 2.5px', window.maxJump <= 2.5, {
     maxJump: window.maxJump,
     frame: window.maxJumpFrame,
   });
   equal('폭주 3구간 최소 halfW 96px', window.minHalfW, 96);
-  equal('폭주 3구간 384f 끝에 halfW 240 복귀(확장 완주)', window.finalHalfW, 240);
+  equal('폭주 3구간 414f 끝에 halfW 240 복귀(확장 완주)', window.finalHalfW, 240);
   // 창이 끝난 뒤에도 같은 조건으로 계속 돌리면 420f 주기와 expand 72f가 성립한다.
   const long = traceCompress('impossible', 4, mods, 1, 1600, ['compress', 'flip']);
   checkCompressTrace('폭주 3구간(연장 실행)', 'impossible', 4, mods, 1600, long);
@@ -451,37 +459,148 @@ function checkCompressTrace(
   }
 }
 
-// (7) 연습(공간 압축·기본) 대조군 — 변경 전과 같은 420f 주기·146px 깊이.
+// (7) 연습(공간 압축·기본) 대조군 — 예고 30f가 더해져 주기는 450f(7.5초), 깊이는 그대로.
 {
   const trace = traceCompress('normal', 1, {}, 1, 1000, ['compress']);
   checkCompressTrace('연습(공간 압축·기본)', 'normal', 1, {}, 1000, trace);
   const gaps = trace.starts.slice(1).map((f, i) => f - trace.starts[i]);
-  check('연습 재발동 간격 420f(변화 0)', gaps.every((g) => g === 420), gaps);
+  check('연습 재발동 간격 450f(예고 30f 포함)', gaps.every((g) => g === 450), gaps);
   check('연습 최소 halfW 146.1px(변화 0)', Math.abs(trace.minHalfW - 240 * (1 - 0.38 * 1.03)) < 1e-9, trace.minHalfW);
 }
 
-// ── Beta 4.2.4 · A안: 폭주 3구간 384f 완결, 구간 경계 점프 0 ────────────────
+// ── Beta 4.2.5 · F-4: 압축 30f 예고 — halfW·피해 불변, 패턴 414f ─────────────────
+//
+// 예고 동안 안전 영역은 240px 그대로여야 하고, 영역 밖에 서 있어도 피해가 들어가면 안 된다.
+// 예고 종료 다음 프레임부터 기존 수축(0.75px/f)이 시작되는지 프레임 단위로 본다.
+{
+  const player = { x: 240, y: 240 };
+  const engine = createVoidEngine();
+  const events = startVoidPattern(engine, 'compress', 'impossible', 4, player, {});
+  check('압축 시작 시 compressStart 이벤트', events.includes('compressStart'), events);
+  equal('압축 시작 phase = warn', engine.compress.phase, 'warn');
+  equal('예고 시작 halfW 240', engine.compress.halfW, 240);
+
+  let warnFrames = 0;
+  let halfWChanged = 0;
+  for (let i = 0; i < 29; i += 1) {
+    stepVoid(engine, 'impossible', player, {});
+    warnFrames += 1;
+    if (engine.compress.halfW !== 240) halfWChanged += 1;
+  }
+  equal('예고 29f 시점 phase warn 유지', engine.compress.phase, 'warn');
+  equal('예고 중 halfW 변화 0건', halfWChanged, 0);
+  stepVoid(engine, 'impossible', player, {});
+  equal('예고 정확히 30f 후 phase shrink', engine.compress.phase, 'shrink');
+  equal('예고 종료 프레임 halfW 240 유지', engine.compress.halfW, 240);
+  stepVoid(engine, 'impossible', player, {});
+  equal('수축 첫 프레임 halfW 239.25(0.75px 감소)', engine.compress.halfW, 240 * (1 - 0.6 / 192));
+  check('예고 중 프레임 수 30', warnFrames + 1 === VOID_COMPRESS_WARN_FRAMES, warnFrames + 1);
+}
+
+// 예고 중에는 플레이어가 영역 밖에 있어도 피해·유예가 시작되지 않는다.
+{
+  const corner = { x: 466, y: 466 };
+  const engine = createVoidEngine();
+  startVoidPattern(engine, 'compress', 'impossible', 4, corner, {});
+  let damage = 0;
+  for (let i = 0; i < VOID_COMPRESS_WARN_FRAMES; i += 1) {
+    damage += stepVoid(engine, 'impossible', corner, {}).damage;
+  }
+  equal('예고 중 압축 피해 0', damage, 0);
+  equal('예고 중 outTimer 0', engine.compress.outTimer, 0);
+  equal('예고 종료 후에도 halfW 240', engine.compress.halfW, 240);
+}
+
+// 1주기 414f의 단계 분포: warn 30 / shrink 192 / hold 120 / expand 72.
+{
+  const player = { x: 240, y: 240 };
+  const engine = createVoidEngine();
+  startVoidPattern(engine, 'compress', 'impossible', 4, player, {});
+  const counts: Record<string, number> = { warn: 0, shrink: 0, hold: 0, expand: 0, idle: 0 };
+  let minHalfW = Number.POSITIVE_INFINITY;
+  for (let i = 1; i <= VOID_COMPRESS_PATTERN_FRAMES; i += 1) {
+    const before = engine.compress.phase;
+    stepVoid(engine, 'impossible', player, {});
+    counts[before] = (counts[before] ?? 0) + 1;
+    minHalfW = Math.min(minHalfW, engine.compress.halfW);
+  }
+  equal(`압축 1주기 ${VOID_COMPRESS_PATTERN_FRAMES}f`, VOID_COMPRESS_PATTERN_FRAMES, 414);
+  equal('예고 30f', counts.warn, VOID_COMPRESS_WARN_FRAMES);
+  equal('수축 192f', counts.shrink, VOID_COMPRESS_SHRINK_FRAMES);
+  equal('유지 120f', counts.hold, VOID_COMPRESS_HOLD_FRAMES);
+  equal('확장 72f', counts.expand, VOID_COMPRESS_EXPAND_FRAMES);
+  equal('1주기 후 phase idle', engine.compress.phase, 'idle');
+  equal('최소 halfW 96px(깊이 0.6 불변)', minHalfW, 96);
+}
+
+// 예고 렌더: 전체 아레나 테두리 + "공간 압축 예고" 라벨, 수축과 다른 그림이어야 한다.
+type RenderCapture = { strokeRects: { x: number; y: number; w: number; h: number }[]; texts: string[]; fills: number };
+function captureRender(engine: VoidEngine): RenderCapture {
+  const capture: RenderCapture = { strokeRects: [], texts: [], fills: 0 };
+  const proxy = new Proxy({} as Record<string, unknown>, {
+    get(target, key) {
+      if (key === 'strokeRect') return (x: number, y: number, w: number, h: number) => { capture.strokeRects.push({ x, y, w, h }); };
+      if (key === 'fillText') return (text: string) => { capture.texts.push(text); };
+      if (key === 'fillRect') return () => { capture.fills += 1; };
+      if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => ({ addColorStop() {} });
+      if (/^create.*Gradient$/.test(String(key))) return () => ({ addColorStop() {} });
+      if (key === 'measureText') return () => ({ width: 10 });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) { target[key as string] = value; return true; },
+  });
+  drawVoidStructures(proxy as unknown as CanvasRenderingContext2D, engine, 12);
+  return capture;
+}
+
+{
+  const player = { x: 240, y: 240 };
+  const engine = createVoidEngine();
+  startVoidPattern(engine, 'compress', 'impossible', 4, player, {});
+  stepVoid(engine, 'impossible', player, {});
+  const warnView = captureRender(engine);
+  check('예고 화면에 "공간 압축 예고" 라벨', warnView.texts.includes('공간 압축 예고'), warnView.texts);
+  check(
+    '예고 테두리가 전체 아레나(480×480)',
+    warnView.strokeRects.some((r) => r.w === 474 && r.h === 474),
+    warnView.strokeRects.slice(0, 3),
+  );
+  equal('예고 중에는 바깥 어둠 오버레이 없음', warnView.fills, 0);
+
+  for (let i = 0; i < 200; i += 1) stepVoid(engine, 'impossible', player, {});
+  equal('200f 후 수축/유지 중', ['shrink', 'hold'].includes(engine.compress.phase), true);
+  const shrinkView = captureRender(engine);
+  check('수축 화면에는 예고 라벨 없음', !shrinkView.texts.includes('공간 압축 예고'), shrinkView.texts);
+  check(
+    '수축 테두리는 안전 영역 크기(<474)',
+    shrinkView.strokeRects.some((r) => r.w < 400),
+    shrinkView.strokeRects.slice(0, 3),
+  );
+}
+
+// ── Beta 4.2.4 · A안: 폭주 3구간 완결, 구간 경계 점프 0 (Beta 4.2.5: 414f) ───────
 //
 // 360f 창에서는 확장이 49f에서 잘려 다음 구간 엔진이 halfW 240으로 시작할 때 48px 점프가 났다.
-// 3구간을 384f(수축 192 + 유지 120 + 확장 72)로 늘려 시간표 자체를 고친다.
+// 3구간을 384f로 늘려 시간표 자체를 고쳤고(4.2.4), F-4 예고 30f를 더해 414f가 됐다(4.2.5).
 // `VoidBattle.tsx`의 stepRampage() 호출 순서(구간 전환 시 새 엔진 + 패턴 시작 → maintainPatterns
 // → stepVoid)를 그대로 재현해 매 프레임 halfW를 잰다.
-equal('폭주 총 길이 1,344f(22.4초)', VOID_RAMPAGE_DURATION, 1344);
+equal('폭주 총 길이 1,374f(22.9초)', VOID_RAMPAGE_DURATION, 1374);
 {
   const durations = VOID_RAMPAGE_PHASES.map((phase) => phase.duration);
   const sum = durations.reduce((acc, d) => acc + d, 0);
   equal('폭주 총 길이 = 구간 duration 합', VOID_RAMPAGE_DURATION, sum);
   check(
-    '폭주 5구간 시작 프레임 [0, 240, 600, 984, 1164]',
-    JSON.stringify(VOID_RAMPAGE_STARTS) === JSON.stringify([0, 240, 600, 984, 1164]),
+    '폭주 5구간 시작 프레임 [0, 240, 600, 1014, 1194]',
+    JSON.stringify(VOID_RAMPAGE_STARTS) === JSON.stringify([0, 240, 600, 1014, 1194]),
     VOID_RAMPAGE_STARTS,
   );
   check(
-    '폭주 구간 duration [240, 360, 384, 180, 180]',
-    JSON.stringify(durations) === JSON.stringify([240, 360, 384, 180, 180]),
+    '폭주 구간 duration [240, 360, 414, 180, 180]',
+    JSON.stringify(durations) === JSON.stringify([240, 360, 414, 180, 180]),
     durations,
   );
-  equal('폭주 3구간 384f(수축 192 + 유지 120 + 확장 72)', durations[2], COMPRESS_PATTERN_FRAMES);
+  equal('폭주 3구간 414f(예고 30 + 수축 192 + 유지 120 + 확장 72)', durations[2], COMPRESS_PATTERN_FRAMES);
   check(
     '폭주 구간 경계 연속(겹침·빈틈 0)',
     VOID_RAMPAGE_STARTS.every((start, i) => (i === 0 ? start === 0 : start === VOID_RAMPAGE_STARTS[i - 1] + durations[i - 1])),
@@ -497,7 +616,7 @@ equal('폭주 총 길이 1,344f(22.4초)', VOID_RAMPAGE_DURATION, 1344);
 
 type RampageFrame = { tick: number; run: number; phase: number; compressPhase: string; halfW: number };
 
-/** 폭주 1회(예고 120f + 1,344f)를 실제 루프 순서로 돌린다. 플레이어는 안전 영역 중앙 고정. */
+/** 폭주 1회(예고 120f + 1,374f)를 실제 루프 순서로 돌린다. 플레이어는 안전 영역 중앙 고정. */
 function traceRampage(): {
   frames: RampageFrame[];
   phasesSeen: number[];
@@ -586,25 +705,29 @@ function traceRampage(): {
 {
   const trace = traceRampage();
   const attacks = trace.frames.filter((f) => f.run >= 0);
-  equal('폭주 공격 1,344f 진행', attacks.length, VOID_RAMPAGE_DURATION);
+  equal('폭주 공격 1,374f 진행', attacks.length, VOID_RAMPAGE_DURATION);
   check('폭주 5구간 순서대로 진입', JSON.stringify(trace.phasesSeen) === JSON.stringify([0, 1, 2, 3, 4]), trace.phasesSeen);
 
-  // 3구간(600~984f)의 압축 단계 분포 — 프레임 시작 시점 phase 기준.
+  // 3구간(600~1014f)의 압축 단계 분포 — 프레임 시작 시점 phase 기준.
   const p3 = attacks.filter((f) => f.run >= VOID_RAMPAGE_STARTS[2] && f.run < VOID_RAMPAGE_STARTS[2] + VOID_RAMPAGE_PHASES[2].duration);
   const count = (phase: string) => p3.filter((f) => f.compressPhase === phase).length;
-  equal('폭주 3구간 창 384f', p3.length, 384);
+  equal('폭주 3구간 창 414f', p3.length, 414);
+  equal('폭주 3구간 예고 30f(수축 전 0.5초)', count('warn'), 30);
   equal('폭주 3구간 수축 192f', count('shrink'), 192);
   equal('폭주 3구간 유지 120f', count('hold'), 120);
   equal('폭주 3구간 확장 72f(창 안 완주)', count('expand'), 72);
   equal('폭주 3구간 idle 0f(쉬는 틈 없이 압박)', count('idle'), 0);
+  // 예고 30f는 halfW 240을 유지해야 한다.
+  const warnFrames = p3.filter((f) => f.compressPhase === 'warn');
+  check('폭주 3구간 예고 중 halfW 240 불변', warnFrames.every((f) => f.halfW === 240), warnFrames.map((f) => f.halfW).slice(0, 5));
   const p3Min = Math.min(...p3.map((f) => f.halfW));
   equal('폭주 3구간 최소 halfW 96px(깊이 0.6 불변)', p3Min, 96);
   const p3Last = p3[p3.length - 1].halfW;
   equal('폭주 3구간 마지막 프레임 halfW 240(전체 열림)', p3Last, 240);
 
   // 구간 경계: 새 엔진이 halfW 240으로 시작하므로 직전 프레임과의 차가 곧 경계 점프다.
-  // 600f는 3구간 수축 첫 프레임이라 정상 수축 속도(0.75px/f)만큼만 움직인다.
-  for (const start of [240, 600, 984, 1164]) {
+  // 600f는 3구간 예고 첫 프레임이라 벽이 아예 움직이지 않는다(점프 0).
+  for (const start of [240, 600, 1014, 1194]) {
     const jump = trace.boundaryJump(start) ?? Number.NaN;
     check(
       `폭주 ${VOID_RAMPAGE_STARTS.indexOf(start) + 1}구간 경계(${start}f) halfW 변화 ≤ 2.5px`,
@@ -612,11 +735,11 @@ function traceRampage(): {
       { jump, halfW: trace.halfWAt(start) },
     );
   }
-  equal('폭주 3구간 경계(984f) 점프 0px — 48px 튐 제거', trace.boundaryJump(984), 0);
+  equal('폭주 3구간 경계(1014f) 점프 0px — 48px 튐 제거', trace.boundaryJump(1014), 0);
   equal('폭주 2구간 경계(240f) 점프 0px', trace.boundaryJump(240), 0);
-  equal('폭주 5구간 경계(1164f) 점프 0px', trace.boundaryJump(1164), 0);
-  equal('4구간 진입 halfW 240', trace.halfWAt(984), 240);
-  equal('5구간 진입 halfW 240', trace.halfWAt(1164), 240);
+  equal('폭주 5구간 경계(1194f) 점프 0px', trace.boundaryJump(1194), 0);
+  equal('4구간 진입 halfW 240', trace.halfWAt(1014), 240);
+  equal('5구간 진입 halfW 240', trace.halfWAt(1194), 240);
 
   check(
     '폭주 전 구간 경계 포함 프레임당 halfW 변화 ≤ 2.5px',

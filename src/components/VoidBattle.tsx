@@ -1017,8 +1017,12 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     : mode === 'endless'
       ? '반격 없이 이어지는 중력·공간 공격을 버티며 생존 시간을 기록합니다. 4단계를 마치면 사이클이 오르며 공허가 거세집니다.'
       : mode === 'impossible'
-        ? '4단계를 모두 넘기면 특이점이 폭주합니다. 22.4초를 버티면 마지막 반격 기회가 열립니다.'
+        ? `4단계를 모두 넘기면 특이점이 폭주합니다. 2초 예고 뒤 ${(VOID_RAMPAGE_DURATION / 60).toFixed(1)}초 공격을 버티면 마지막 반격 기회가 열립니다.`
         : '방향키로 하트를 움직여 중력과 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 보이드를 4번 맞히면 승리!';
+  // 폭주 HUD: 예열 120f(2초, 공격 없음)와 공격 1,374f(22.9초)를 라벨로 구분한다.
+  const rampageWarmupLeft = VOID_RAMPAGE_WARNING - Math.min(stateRef.current.rampageTick, VOID_RAMPAGE_WARNING);
+  const rampageRun = Math.max(0, stateRef.current.rampageTick - VOID_RAMPAGE_WARNING);
+  const rampageAttackLeft = Math.max(0, VOID_RAMPAGE_DURATION - rampageRun);
 
   return (
     <div
@@ -1129,7 +1133,21 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       <div className="w-full max-w-[520px] min-h-[48px] flex items-center justify-between gap-3 bg-slate-950/80 border border-violet-500/20 rounded-lg px-4 py-2">
         <p className="text-sm text-violet-100/90 break-keep leading-snug">{message}</p>
         {mode === 'impossible' && rampageOn && overlay === 'bossTurn' && (
-          <span className="text-xs shrink-0 text-rose-300">폭주 {Math.ceil(Math.max(0, stateRef.current.attackTimer) / 60)}s</span>
+          rampageWarmupLeft > 0 ? (
+            <span
+              className="text-xs shrink-0 text-amber-300"
+              title="폭주 예고 2초 — 아직 공격이 시작되지 않았습니다"
+            >
+              폭주 준비 {Math.ceil(rampageWarmupLeft / 60)}s
+            </span>
+          ) : (
+            <span
+              className="text-xs shrink-0 text-rose-300"
+              title={`공격 ${(VOID_RAMPAGE_DURATION / 60).toFixed(1)}초 중 남은 시간`}
+            >
+              폭주 {Math.ceil(rampageAttackLeft / 60)}s
+            </span>
+          )
         )}
         {turn === 'boss' && overlay === 'bossTurn' && !(mode === 'impossible' && rampageOn) && (
           <span className="text-xs shrink-0 text-violet-300">회피 중... {Math.ceil(Math.max(0, stateRef.current.attackTimer) / 60)}s</span>

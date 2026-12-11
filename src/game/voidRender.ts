@@ -8,7 +8,7 @@
 
 import { ARENA } from './types';
 import { fxEnabled } from './effects';
-import { voidSafeRect, COLLAPSE_GAP_HALF_RAD, type VoidEngine } from './voidBoss';
+import { voidSafeRect, COLLAPSE_GAP_HALF_RAD, VOID_COMPRESS_WARN_FRAMES, type VoidEngine } from './voidBoss';
 
 const TAU = Math.PI * 2;
 const CORE_RADIUS = 34;
@@ -283,6 +283,62 @@ export function drawVoidCollapse(ctx: CanvasRenderingContext2D, engine: VoidEngi
   }
 }
 
+/**
+ * 공간 압축 예고(30f) 전용 연출.  
+ * 실제 수축 전 **0.5초** 동안 벽이 다가올 방향을 보여 준다. 이 단계의 안전 영역·판정은
+ * 240px 그대로이고, 여기서 그리는 것은 전부 렌더링뿐이다(판정·피해·벽 이동 없음).
+ * 수축 중 테두리(보라 점선)와 혼동되지 않게 **호박색 경고**를 쓴다.
+ */
+function drawVoidCompressWarn(ctx: CanvasRenderingContext2D, engine: VoidEngine, tick: number): void {
+  const z = engine.compress;
+  const rect = voidSafeRect(engine); // 예고 중 = 240px 전체 아레나
+  const p = Math.min(1, Math.max(0, z.t) / VOID_COMPRESS_WARN_FRAMES);
+  const strobe = 0.5 + 0.5 * Math.sin(tick * 0.9);
+  ctx.save();
+
+  // 1) 아레나 가장자리를 따라 안쪽으로 말려드는 호박색 점선 (진행도만큼 오프셋을 당긴다)
+  ctx.globalAlpha = 0.55 + 0.4 * strobe * (0.4 + p * 0.6);
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 5;
+  ctx.setLineDash([16, 10]);
+  ctx.lineDashOffset = -p * 26;
+  ctx.strokeRect(rect.x + 3, rect.y + 3, rect.w - 6, rect.h - 6);
+  ctx.setLineDash([]);
+
+  // 2) 네 방향에서 안쪽으로 밀려 들어오는 화살표 — 어느 쪽이 조여지는지 즉시 보이는다.
+  const travel = 8 + p * 22;
+  ctx.globalAlpha = 0.55 + 0.45 * p;
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 3.2;
+  const cx = ARENA.w / 2;
+  const cy = ARENA.h / 2;
+  const arms: [number, number, number, number][] = [
+    [0, 1, cx, rect.y + travel],
+    [0, -1, cx, rect.y + rect.h - travel],
+    [1, 0, rect.x + travel, cy],
+    [-1, 0, rect.x + rect.w - travel, cy],
+  ];
+  for (const [dx, dy, x, y] of arms) {
+    for (let i = 0; i < 2; i += 1) {
+      const ax = x + dx * i * 14;
+      const ay = y + dy * i * 14;
+      ctx.beginPath();
+      ctx.moveTo(ax - dx * 14 + dy * 11, ay - dy * 14 - dx * 11);
+      ctx.lineTo(ax, ay);
+      ctx.lineTo(ax - dx * 14 - dy * 11, ay - dy * 14 + dx * 11);
+      ctx.stroke();
+    }
+  }
+
+  // 3) 상단 라벨 + 남은 예고 표시(3칸, 10f마다 하나씩) — 색으로 단계가 잰매 보이게 한다.
+  ctx.globalAlpha = 0.75 + 0.25 * strobe;
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 15px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('공간 압축 예고', cx, 34);
+  ctx.restore();
+}
+
 /** 궤도 코어와 탄환, 공간 압축 안전 영역. */
 export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEngine, tick: number): void {
   const orbit = engine.orbit.core;
@@ -311,7 +367,9 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
   }
 
   const z = engine.compress;
-  if (z.phase !== 'idle') {
+  if (z.phase === 'warn') {
+    drawVoidCompressWarn(ctx, engine, tick);
+  } else if (z.phase !== 'idle') {
     const rect = voidSafeRect(engine);
     ctx.save();
     // 영역 밖을 어둡게 덮는다(판정은 0.9초 유예 후 피해).
