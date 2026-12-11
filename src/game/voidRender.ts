@@ -305,7 +305,8 @@ function drawVoidCompressWarn(ctx: CanvasRenderingContext2D, engine: VoidEngine,
   ctx.strokeRect(rect.x + 3, rect.y + 3, rect.w - 6, rect.h - 6);
   ctx.setLineDash([]);
 
-  // 2) 네 방향에서 안쪽으로 밀려 들어오는 화살표 — 어느 쪽이 조여지는지 즉시 보이는다.
+  // 2) 네 방향에서 안쪽으로 밀려 들어오는 화살표 — 어느 쪽이 조여지는지 즉시 보인다.
+  //    위쪽은 가운데 라벨과 겹치지 않게 좌우로 비켜 둔다.
   const travel = 8 + p * 22;
   ctx.globalAlpha = 0.55 + 0.45 * p;
   ctx.strokeStyle = '#fde68a';
@@ -313,7 +314,8 @@ function drawVoidCompressWarn(ctx: CanvasRenderingContext2D, engine: VoidEngine,
   const cx = ARENA.w / 2;
   const cy = ARENA.h / 2;
   const arms: [number, number, number, number][] = [
-    [0, 1, cx, rect.y + travel],
+    [0, 1, cx - 96, rect.y + travel],
+    [0, 1, cx + 96, rect.y + travel],
     [0, -1, cx, rect.y + rect.h - travel],
     [1, 0, rect.x + travel, cy],
     [-1, 0, rect.x + rect.w - travel, cy],
