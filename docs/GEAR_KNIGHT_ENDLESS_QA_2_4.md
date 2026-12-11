@@ -266,7 +266,11 @@
 - `npm run typecheck` 통과 · `npx eslint src` 오류 0(경고 1, 기존 `BossBattle.tsx`) · `npm run build` 성공(405.17kB / gzip 118.08kB)
 - 버전·패치노트·배포: 프로덕션 번들에 변화가 없어 올리지 않았다(`Beta 4.2.6` 유지).
 
-## 7. 다음 작업 후보
+## 7. 다음 작업 후보와 GPT 결정
+
+**GPT 결정(2026-12-11, 새 스레드 https://chatgpt.com/c/6b1be9b7-7458-83ee-8033-55e6f289c4ef)**: "버그 수정(2번)을 우선, 단 이슈 2와 이슈 1은 **분리 작업**". 1순위로 **SOFT_CAP 수정(PATCH)** 즉시 착수, 2순위 검격 배치 개선은 별도 커밋·별도 QA. 3순위 모바일 HUD QA, 4순위 Mirror 설계 문서(구현 금지), 5순위 8~12사이클 재계측. 이후 큰 순서는 Gear Knight 마무리 → Void 실플레이 QA·밸런스 → Mirror. 상세는 `docs/GPT_TO_PICKLE.md` "GPT 결정 — Gear Knight 2~4사이클 QA 검수" 절.
+
+아래는 제안했던 후보 목록(결정 전 기록):
 
 1. **모바일 HUD 좁은 화면 QA** — 4.2.6 기준, CYCLE 칩·단계 표시·생존/최고 기록이 작은 화면에서 겹치는지. 실기기 필요 항목은 미검증으로 분리.
 2. **발견 버그 수정** — 4-2(SOFT_CAP에 톱니 탄환 포함)를 우선 후보로. 수정 시 MINOR/PATCH 판단과 2~4사이클 재계측이 필요하다.
