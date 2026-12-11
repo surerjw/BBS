@@ -423,3 +423,11 @@ Pickle 측정 요구:
 - 기존 Void 실플레이 업무 CMD-20261211-001 및 전환 타이머 업무 CMD-20261211-002는 취소하지 않는다.
 - 완료 조건: 의도 확인, 수치 계산표, 수정 여부와 근거, 회귀 테스트, 빌드 및 실플레이 증거.
 - 제한: GPT는 정적 분석과 문서화만 수행했다. 게임 실행·실측·코드 수정·빌드·배포는 수행하지 않았다.
+
+ 
+#### CMD-20261211-002 보강 — Void transition 탭 비활성·이탈 경로
+
+- 추가 정적 확인: `pauseIfPlaying()`는 `bossTurn/playerTurn`만 일시정지하고 `transition`은 제외한다. 따라서 전환 중 탭 hidden 시 게임 시계를 pause하지 않는다.
+- `requestExit()`의 endless `inProgress`도 `transition`을 제외하므로 전환 중 타이틀 첫 클릭이 확인 없이 `onExit()`로 이어질 수 있다.
+- 전환 타이머는 780ms/900ms `setTimeout`이며 ID cleanup이 없다. 브라우저 throttling과 언마운트 이후 실행 여부는 Pickle이 실환경에서 확인한다.
+- Pickle은 Void QA 매트릭스 13장과 기존 CMD-20261211-002를 기준으로 탭 숨김/복귀, 전환 중 이탈, timeout cleanup 및 회귀를 검증한다. 새 중복 지시는 만들지 않는다.
