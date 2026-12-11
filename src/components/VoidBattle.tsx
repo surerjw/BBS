@@ -1032,17 +1032,20 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
       }}
     >
-      <div className="w-full max-w-[520px] flex items-center justify-between">
-        <button
-          onClick={requestExit}
-          className="text-violet-200/80 hover:text-violet-100 text-sm underline underline-offset-4"
-        >
-          {exitArmed ? '기록 없이 나가기' : '타이틀로'}
-        </button>
-        <h1 className="font-bold tracking-wide text-violet-200">공허의 지배자 보이드</h1>
-        <div className="flex items-center gap-2">
+      {/* MH-03: 1행은 나가기·사운드, 2행은 제목·사이클 라벨로 분리해 좁은 화면에서도 서로 붙지 않는다. */}
+      <div className="w-full max-w-[520px] flex flex-col gap-0.5">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            onClick={requestExit}
+            className="whitespace-nowrap text-violet-200/80 hover:text-violet-100 text-sm underline underline-offset-4"
+          >
+            {exitArmed ? '기록 없이 나가기' : '타이틀로'}
+          </button>
           <SoundControls compact />
-          <span className="text-xs text-violet-200/60">{headerLabel}</span>
+        </div>
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="min-w-0 flex-1 truncate font-bold tracking-wide text-violet-200">공허의 지배자 보이드</h1>
+          <span className="shrink-0 whitespace-nowrap text-xs text-violet-200/60">{headerLabel}</span>
         </div>
       </div>
 

@@ -1148,17 +1148,20 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
       }}
     >
-      <div className="w-full max-w-[520px] flex items-center justify-between">
-        <button
-          onClick={requestExit}
-          className="text-amber-200/80 hover:text-amber-100 text-sm underline underline-offset-4"
-        >
-          {exitArmed ? '기록 없이 나가기' : '타이틀로'}
-        </button>
-        <h1 className="font-bold tracking-wide text-amber-200">시계탑의 관리자 크로노</h1>
-        <div className="flex items-center gap-2">
+      {/* MH-03: 1행은 나가기·사운드, 2행은 제목·단계 라벨로 분리해 좁은 화면에서도 서로 붙지 않는다. */}
+      <div className="w-full max-w-[520px] flex flex-col gap-0.5">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            onClick={requestExit}
+            className="whitespace-nowrap text-amber-200/80 hover:text-amber-100 text-sm underline underline-offset-4"
+          >
+            {exitArmed ? '기록 없이 나가기' : '타이틀로'}
+          </button>
           <SoundControls compact />
-          <span className="text-xs text-amber-200/60">{isPractice ? '연습모드' : infiniteStageLabel}</span>
+        </div>
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="min-w-0 flex-1 truncate font-bold tracking-wide text-amber-200">시계탑의 관리자 크로노</h1>
+          <span className="shrink-0 whitespace-nowrap text-xs text-amber-200/60">{isPractice ? '연습모드' : infiniteStageLabel}</span>
         </div>
       </div>
 
