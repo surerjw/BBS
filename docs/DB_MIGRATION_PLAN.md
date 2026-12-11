@@ -60,7 +60,7 @@
 
 ## 1. 현재 DB 구조 (실제 확인)
 
-확인 방법: Supabase 대시보드 → Table Editor → `clock_tower_records` → **Definition** (2026-12-11 08:27 KST 조회), 같은 테이블 Data 화면(총 **134 records**), Data API 읽기 조회.
+확인 방법: Supabase 대시보드 → Table Editor → `clock_tower_records` → **Definition** (2026-12-11 08:27 KST 조회), 같은 테이블 Data 화면(08:27 KST 당시 **134 records**), Data API 읽기 조회(2026-12-11 10:03 KST **139건**). 아래 표의 139건이 최신 값이다.
 
 ```sql
 create table public.clock_tower_records (
@@ -391,7 +391,9 @@ commit;
 - 테이블·컬럼·데이터·RLS·권한·워크플로 파일은 건드리지 않는다.
 - `NOT VALID`를 쓰지 않는 이유: 현재 기존 139행이 모두 새 조건을 만족(3장)하고 검증 비용이 무시할 수준. 행이 수십만 건으로 늘면 `NOT VALID` + `VALIDATE CONSTRAINT` 2단계로 바꾼다.
 
-## 5-1. 리허설 실행 결과 (2026-12-11)
+## 5-1. 리허설 실행 결과 (요약)
+
+> 이 절은 요약이고, 가장 최근에 직접 실행해 캐처한 상세 기록은 **5-1-1**에 있다.
 
 운영 DB에서 사용자의 별도 리허설 허가를 받은 뒤 실제 migration SQL을 실행하되 마지막 `commit;`을 `rollback;`으로 바꿔 실행했다.
 
@@ -417,6 +419,7 @@ Supabase 대시보드 SQL Editor(postgres 롤)에서 5장 SQL을 그대로 두�
 - 에디터가 "destructive operation / RLS 없는 테이블 생성" 경고를 띄웠다. 지적 대상은 트랜잭션 안에서만 쓰이고 `on commit drop`으로 사라지는 임시 테이블 `_void_migration_ctx`라서 "Run without RLS"로 진행했다(실제 테이블이 아니고 남지 않는다).
 - DB 밖 파일 백업(B-2)도 같은 시각에 끝냈다: Data API로 139행을 받아 `downloads/db-backup/clock_tower_records_20261211T1003.json`으로 저장하고 다시 읽어 139행·NULL 0건을 확인했으며, 그 행으로 재계산한 지문이 DB 값과 일치했다.
 - 증거 스크린숏(사후 상태 쿼리 결과): `browser/supabase-post-rehearsal-state-2026-12-11-100249.png`.
+- **GPT 검수(2026-12-11, 스레드 `chatgpt.com/c/6b1b465d-e078-83ee-b9d2-235ca03af2f6`)**: **리허설 통과 확정**. 핵심 근거는 트랜잭션 내부 제약 교체·`convalidated=true`·`ROLLBACK` 복구·139행 지문 불변·내부/외부 백업 모두 일치. 단 "실제 DB 변경 승인이나 COMMIT 승인은 아니며, 최종 실행 승인 미체크와 `VOID_DB_ENABLED=false`를 유지해야 한다"고 명시. 권고 반영: ① 6-1에 되돌린 CHECK 정의 정확 일치 검사 추가 ② 7-1의 잘못된 값(`mirror`) 거부 시험을 `check_violation`을 잡는 DO 블록으로 바꾸고 시험 후 Void 0건 재확인 ③ 7-2에 실기기 항목 추가 ④ 1·5-1/5-1-1·7-3 문구 역할 구분.
 
 > 리허설로 확인되는 것: SQL 구문, 전제조건 검사, 제약 교체, 사후 검증. 확인되지 않는 것: 롤백 6-1의 실제 삭제 동작(Void 행이 있는 환경에서 별도 확인 필요).
 
@@ -515,14 +518,30 @@ alter table public.clock_tower_records
   add constraint clock_tower_records_boss_id_check
   check (boss_id in ('chrono', 'gearknight'));
 
--- ⑥ 되돌린 제약이 검증 완료 상태인지 확인
+-- ⑥ 되돌린 제약이 검증 완료 상태이고 정의가 정확히 원래대로인지 확인
 do $$
+declare
+  def text;
+  normalized text;
 begin
+  select pg_get_constraintdef(oid),
+         lower(regexp_replace(pg_get_constraintdef(oid), '[[:space:]]', '', 'g'))
+    into def, normalized
+  from pg_constraint
+  where conrelid = 'public.clock_tower_records'::regclass
+    and conname = 'clock_tower_records_boss_id_check';
+  if def is null then
+    raise exception '실패: 되돌린 제약이 없습니다.';
+  end if;
   if not (select convalidated from pg_constraint
           where conrelid = 'public.clock_tower_records'::regclass
             and conname = 'clock_tower_records_boss_id_check') then
     raise exception '실패: 되돌린 제약이 NOT VALID 상태입니다.';
   end if;
+  if normalized is distinct from 'check((boss_id=any(array[''chrono''::text,''gearknight''::text])))' then
+    raise exception '실패: 되돌린 제약 정의가 원래와 다릅니다(실제 %)', def;
+  end if;
+  raise notice '롤백 완료: 제약이 원래 정의로 복구됨 / %', def;
 end $$;
 
 commit;
@@ -577,9 +596,24 @@ values ('defeat', 'void', 1, 0);
 select boss_id, count(*) from public.clock_tower_records where boss_id = 'void';  -- 기대: 1
 rollback;
 
--- ④ 잘못된 값은 여전히 거부(23514 기대)
-insert into public.clock_tower_records (result, boss_id, maze_seconds, hp_left)
-values ('defeat', 'mirror', 1, 0);
+-- ④ 잘못된 값은 여전히 거부(23514 기대) — 예상된 실패를 검증 결과로 처리
+--    (별도 문장으로 그냥 실행하면 에러로 끝나므로, DO 블록 안에서 check_violation 만 잡는다)
+do $$
+begin
+  begin
+    insert into public.clock_tower_records (result, boss_id, maze_seconds, hp_left)
+    values ('defeat', 'mirror', 1, 0);
+  exception when check_violation then
+    raise notice '정상: boss_id=mirror 는 SQLSTATE 23514 로 거부됨';
+    return;
+  end;
+  raise exception '실패: boss_id=mirror 가 거부되지 않았습니다.';
+end $$;
+
+-- ⑤ 검증 뒤 테스트 INSERT 흔적이 남지 않았는지 확인(기대: void 0건, 총원 이전과 동일)
+select count(*) filter (where boss_id = 'void') as void_rows_after_tests,
+       count(*) as total_rows
+from public.clock_tower_records;
 ```
 
 ### 7-2. 앱 검증 (라이브 `https://surerjw.github.io/BBS/`)
@@ -592,12 +626,15 @@ values ('defeat', 'mirror', 1, 0);
 | 4 | Table Editor에서 `boss_id='void'` 행 1건 확인 |
 | 5 | 기존 139건 값 불변(테스트 행 1건 추가 시 총 140건), chrono·gearknight 값 변화 없음 |
 | 6 | 콘솔 오류 0건, Void 무한/불가능은 DB insert 0건(로컬 기록만) |
+| 7 | **실기기(휴대폰)** 에서 같은 플레이: 조이스틱 조작·결과 화면·타이틀 기록 저장이 PC와 동일하게 동작 |
 
 ### 7-3. 되돌리기 쉬운 순서
 
-1. DB 마이그레이션(5장) → 7-1
-2. 코드 `VOID_DB_ENABLED = true` 커밋·배포 → 7-2
-3. 문제 시 코드만 `false`로 되돌리면 즉시 승인 전 상태(DB는 그대로여도 앱은 정상)
+1. **최종 실행 직전 사전 확인** — 최종 실행 승인 체크 확인 · 원본 행 수·분포·지문 재확인 · 백업 테이블과 외부 JSON(`downloads/db-backup/clock_tower_records_20261211T1003.json`) 보존 확인 · 원본과 백업의 건수·지문이 다르면 중단 · 실행할 SQL이 5장과 동일한지 확인
+2. DB 마이그레이션(5장) 실행 → 7-1 검증 통과(제약 정의·`convalidated`·139건 보존·Void 시험 INSERT 후 0건·`mirror` 23514 거부)
+3. 7-1 통과를 확인한 뒤 코드 `VOID_DB_ENABLED = true` 커밋·배포 → 7-2(PC·실기기 라이브 저장 검증)
+4. 기존 기능 회귀 확인 — chrono·gearknight 기록 표시·저장 정상, Void 무한·불가능은 DB insert 0건
+5. 문제 시 코드만 `false`로 되돌리면 즉시 승인 전 상태(DB는 그대로여도 앱은 정상)
 
 ---
 

@@ -13,6 +13,7 @@
   - 백업: 스냅숏 테이블 `clock_tower_records_backup_20261211` 139행·동일 지문·RLS on·정책 0개·`anon`/`authenticated` 권한 0 확인. DB 밖 사본은 Data API로 139행을 `downloads/db-backup/clock_tower_records_20261211T1003.json`에 저장하고 재읽기(139행, NULL 0)와 지문 재계산 일치까지 확인
   - 증거: `browser/supabase-post-rehearsal-state-2026-12-11-100249.png`(사후 상태 쿼리 결과)
 - **배포 여부**: 해당 없음 — 기록·문서 변경만이며 앱 코드는 바뀌지 않았다. `VOID_DB_ENABLED=false` 유지
+- **GPT 검수**: **리허설 통과 확정**(스레드 `chatgpt.com/c/6b1b465d-e078-83ee-b9d2-235ca03af2f6`, 원 계획서 스레드 `6b1b34d2-...`는 컨텍스트가 차서 이어지는 스레드에 보고). 근거: 트랜잭션 내부 제약 교체·`convalidated=true`·ROLLBACK 복구·139행 지문 불변·내부/외부 백업 일치. 단 "최종 COMMIT 승인은 아니며 승인 전까지 DB는 그대로 둔다"고 명시. 권고를 계획서에 반영: 6-1에 되돌린 CHECK 정의 정확 검사, 7-1의 `mirror` 거부 시험을 `check_violation`을 잡는 DO 블록으로 교체 + 시험 후 Void 0건 재확인, 7-2에 실기기 항목, 1장·5-1/5-1-1·7-3 문구 역할 구분
 - **발생한 문제·남은 것**:
   - 리허설 중 SQL Editor가 "destructive operation / RLS 없는 테이블 생성" 경고를 띄웠다. 지적 대상은 트랜잭션 안에서만 쓰고 `on commit drop`으로 사라지는 임시 테이블 `_void_migration_ctx`여서 "Run without RLS"로 진행했다
   - **미검증**: 6-1 롤백 SQL의 실제 삭제 동작(Void 행이 있어야 의미가 있어 최종 적용 후 별도 확인), 실제 `COMMIT` 적용(최종 실행 승인 대기), 7-2 앱·실기기 라이브 저장 검증
