@@ -31,7 +31,8 @@
     "report:void-dodge": "esbuild scripts/voidDodgeReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodgeReport.mjs && node .tmp-test/voidDodgeReport.mjs",
     "report:void-endless": "esbuild scripts/voidEndlessReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndlessReport.mjs && node .tmp-test/voidEndlessReport.mjs --collect 1,6 && node .tmp-test/voidEndlessReport.mjs --collect 9,10 && node .tmp-test/voidEndlessReport.mjs --collect 11,12 && node .tmp-test/voidEndlessReport.mjs --collect 13,14 && node .tmp-test/voidEndlessReport.mjs --report",
     "report:void-qa-026": "esbuild scripts/voidQa026.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa026.mjs && node .tmp-test/voidQa026.mjs",
-    "report:void-qa-027": "esbuild scripts/voidQa027.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa027.mjs && node .tmp-test/voidQa027.mjs"
+    "report:void-qa-027": "esbuild scripts/voidQa027.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa027.mjs && node .tmp-test/voidQa027.mjs",
+    "report:void-qa-028": "esbuild scripts/voidQa028.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa028.mjs && node .tmp-test/voidQa028.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
