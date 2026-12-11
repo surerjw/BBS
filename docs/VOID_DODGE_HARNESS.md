@@ -1,13 +1,13 @@
 # Void 자동 회피·계측 하네스
 
 - 작성: 2026-12-11 (Pickle/Luna)
-- 기준: 커밋 `9efdf29` · UI `Beta 4.2.5` · 게임 코드·프로덕션 번들·DB **무변경**
-- 관련: `docs/VOID_QA_MATRIX.md` 28장, `docs/GPT_TO_PICKLE.md` CMD-20261211-015
+- 기준지: 초기 구축 커밋 `9efdf29`(UI `Beta 4.2.5`) → 무한모드 확장 게임 커밋 `e5a061e`(UI `Beta 4.2.6`) · 게임 코드·프로덕션 번들·DB **무변경**
+- 관련: `docs/VOID_QA_MATRIX.md` 28장·31장, `docs/VOID_ENDLESS_CYCLES_9_14_20261211.md`, `docs/GPT_TO_PICKLE.md` CMD-20261211-015·016
 - **이 문서의 모든 수치는 시뮬레이션 근거다.** 실제 브라우저 실플레이·실기기 검증이 아니다.
 
 ## 1. 목적
 
-GPT 결정(VOID_QA_MATRIX 27-8)에 따라, 불가능 난이도 4단계와 최종 폭주에서
+GPT 결정(VOID_QA_MATRIX 27-8)에 따라, 불가능 난이도 4단계와 최종 폭주에서 아래 두 가지를 분리해 계측한다. 무한모드 확장(31장)으로 1·6·9~14사이클 × 1~4단계도 같은 하네스로 잰다.
 
 1. **회피 가능 경로가 존재하는지** — 탐색 에이전트의 생존율·피격·최소 여유 거리
 2. **이론상 회피 불가 프레임이 있는지** — 그 프레임의 탄환 배치에 대해 "맞지 않는 위치"가 없는 경우(0px 여유)
@@ -18,9 +18,11 @@ GPT 결정(VOID_QA_MATRIX 27-8)에 따라, 불가능 난이도 4단계와 최종
 
 | 경로 | 역할 |
 | --- | --- |
-| `tests/voidDodgeHarness.ts` | 하네스 본체 — 엔진 구동, 프레임 순서 재현, 에이전트, 0px 여유 판정, 집계 |
-| `tests/voidDodge.test.ts` | 회귀 테스트 49건 (`npm run test:void-dodge`) |
-| `scripts/voidDodgeReport.ts` | 실측 리포트 생성기 (`npm run report:void-dodge`) |
+| `tests/voidDodgeHarness.ts` | 하네스 본체 — 엔진 구동, 프레임 순서 재현, 에이전트, 0px 여유 판정, 집계. **무한모드(`scenario:'endless'` + `cycle`·`stage`·`singleStage`)와 탄환 생성시점 종류별 집계·패턴 발동 계수 포함** |
+| `tests/voidDodge.test.ts` | 회귀 테스트 51건 (`npm run test:void-dodge`) |
+| `tests/voidEndless.test.ts` | 무한모드 사이클 계측 회귀 104건 (`npm run test:void-endless`) |
+| `scripts/voidDodgeReport.ts` | 불가능·폭주 실측 리포트 생성기 (`npm run report:void-dodge`) |
+| `scripts/voidEndlessReport.ts` | 무한모드 1·6·9~14사이클 리포트 생성기 (`npm run report:void-endless`, 수집 4회 + 출력) |
 
 게임 코드(`src/`)는 한 줄도 바꾸지 않았다. 하네스는 `src/game/voidBoss.ts`가 export하는
 `createVoidEngine` · `startVoidPattern` · `stepVoid` · `voidHitTest` · `voidPatternDue` ·
@@ -96,11 +98,13 @@ GPT 결정(VOID_QA_MATRIX 27-8)에 따라, 불가능 난이도 4단계와 최종
 ## 8. 실행
 
 ```bash
-npm run test:void-dodge      # 회귀 49건 (약 20초)
-npm run report:void-dodge    # 실측 리포트(markdown) → stdout (약 4분)
+npm run test:void-dodge      # 불가능·폭주 회귀 51건 (약 20초)
+npm run test:void-endless    # 무한모드 사이클·창·분류·결정론 회귀 104건 (약 6초)
+npm run report:void-dodge    # 불가능·폭주 실측 리포트(markdown) → stdout (약 4분)
+npm run report:void-endless  # 무한 1·6·9~14사이클 리포트(markdown) → stdout (약 6~7분)
 ```
 
-전체 테스트(`npm test`)에 `test:void-dodge`가 포함되어 있다.
+전체 테스트(`npm test`)에 두 테스트가 모두 포함되어 있다.
 
 ## 9. 실측 요약 (2026-12-11, `9efdf29`)
 
@@ -119,6 +123,14 @@ npm run report:void-dodge    # 실측 리포트(markdown) → stdout (약 4분)
 
 기준선 비교(시드 1~6 합계, 1단계 피격): 정지 21 · 탐욕 1 · 룩어헤드(예고 미인지) 4 ·
 룩어헤드(예고 인지) **0**.
+
+## 9-1. 무한모드 확장 계측 요약 (2026-12-11, `Beta 4.2.6` 유지)
+
+- 원자료: `docs/VOID_ENDLESS_CYCLES_9_14_20261211.md`, 해설: `docs/VOID_QA_MATRIX.md` 31장.
+- 192케이스(1·6·9·10·11·12·13·14사이클 × 1~4단계 × 시드 1~6), 총 105,408f, `analyzeEvery=1`.
+- 각 케이스는 그 사이클·단계의 **공격 창 하나**를 격리 실행한다. 무한모드 mods는 `VoidBattle.modsFor`의 무한 분기와 같이 `voidCycleRow()`에서 만들어지고, 창 길이는 `voidWindow('endless', cycle)`이다.
+- 요약: 9~12사이클은 평탄(12-4 최대 143발 = 9-4 143발), 상승은 1→6에 집중, 0px 여유·강제 이탈 0건, 13·14는 파라미터가 12행과 동일하고 2·3단계 패턴만 추가된다. 같은 프레임 생성탄 피격이 9~12 피격의 42%다.
+- 탄환 종류는 **생성 시점 기준**으로 센다. 궤도 탄환은 수명이 끝나면 엔진 내부에서 `kind`가 `wave`로 바뀌지만(접선 방출), 집계는 WeakMap에 기억한 생성 종류를 쓴다.
 
 ## 10. 계측에서 확인된 결함 (수정 안 함)
 
@@ -143,3 +155,5 @@ npm run report:void-dodge    # 실측 리포트(markdown) → stdout (약 4분)
 7. 0px 여유는 8px 격자 표본이다. 안전 표본이 나오면 존재 증명이지만, 0px 판정은 1px로 보강했다.
 8. **실제 브라우저·실기기 실플레이가 아니다.** 폭주 3구간 예고의 실플레이 캡처, 모바일
    시인성, 22.9초 체감, 콘솔 오류 0건은 여전히 미검증이다.
+9. **무한모드 케이스는 공격 창 하나를 격리 실행**한다. 반격 창·780ms 전환·HP 이월·반격 실패로 인한 같은 단계 반복이 모델에 없다(케이스마다 HP 5).
+10. 발동 횟수는 단계 시작(`startStage`)의 패턴 발동을 포함한다(`pendingEvents`). 이 계수가 빠지면 "폭발 > 차지" 같은 불가능한 값이 나오므로 회귀 테스트로 고정했다.

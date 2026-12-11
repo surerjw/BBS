@@ -9,14 +9,16 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:gear && npm run test:void-dodge",
+    "test": "npm run test:nickname && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:gear && npm run test:void-dodge && npm run test:void-endless",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
     "test:achievements": "esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs",
     "test:void": "esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs",
     "test:gear": "esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs",
     "test:void-dodge": "esbuild tests/voidDodge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodge.test.mjs && node .tmp-test/voidDodge.test.mjs",
-    "report:void-dodge": "esbuild scripts/voidDodgeReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodgeReport.mjs && node .tmp-test/voidDodgeReport.mjs"
+    "test:void-endless": "esbuild tests/voidEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndless.test.mjs && node .tmp-test/voidEndless.test.mjs",
+    "report:void-dodge": "esbuild scripts/voidDodgeReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodgeReport.mjs && node .tmp-test/voidDodgeReport.mjs",
+    "report:void-endless": "esbuild scripts/voidEndlessReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndlessReport.mjs && node .tmp-test/voidEndlessReport.mjs --collect 1,6 && node .tmp-test/voidEndlessReport.mjs --collect 9,10 && node .tmp-test/voidEndlessReport.mjs --collect 11,12 && node .tmp-test/voidEndlessReport.mjs --collect 13,14 && node .tmp-test/voidEndlessReport.mjs --report"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

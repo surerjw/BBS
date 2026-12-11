@@ -22,7 +22,7 @@
  * 게임 코드·프로덕션 번들·DB에 아무것도 쓰지 않는다.
  */
 
-import { ARENA } from '../src/game/types';
+import { ARENA, type Difficulty } from '../src/game/types';
 import {
   COLLAPSE_GAP_HALF_RAD,
   VOID_RAMPAGE_DURATION,
@@ -32,10 +32,14 @@ import {
   createVoidEngine,
   startVoidPattern,
   stepVoid,
+  voidBase,
+  voidCycleRow,
   voidHitTest,
   voidPatternDue,
   voidPlayerGravity,
+  voidPullMax,
   voidStagePatterns,
+  voidWindow,
   type VoidBullet,
   type VoidEngine,
   type VoidEvent,
@@ -95,7 +99,7 @@ export function installSeededRandom(): () => void {
 }
 
 // ── 시뮬레이션 상태 ─────────────────────────────────────────────────────────
-export type ScenarioKind = 'impossible' | 'stage4' | 'rampage';
+export type ScenarioKind = 'impossible' | 'stage4' | 'rampage' | 'endless';
 
 export interface DodgePlayer {
   x: number;
@@ -105,6 +109,8 @@ export interface DodgePlayer {
 }
 
 export interface DodgeSim {
+  scenario: ScenarioKind;
+  difficulty: Difficulty;
   player: DodgePlayer;
   engine: VoidEngine;
   patterns: VoidPattern[];
@@ -120,32 +126,61 @@ export interface DodgeSim {
   rampagePhase: number;
   hits: number;
   finished: boolean;
-  finishReason: 'rampage-clear' | 'defeat' | 'frame-limit';
+  finishReason: 'rampage-clear' | 'defeat' | 'frame-limit' | 'stage-end';
+  /** true면 한 단계의 공격 창이 끝나면 판을 끝낸다(무한모드 사이클 매트릭스 계측용). */
+  singleStage: boolean;
+  /**
+   * 단계 시작(`startStage`)에서 발동한 패턴 이벤트. 프레임 이벤트와 합쳐 세기 위해 모아 둔다.
+   * 하네스 전용이며 게임 코드에는 없다.
+   */
+  pendingEvents: VoidEvent[];
 }
 
 export interface DodgeOptions {
   scenario: ScenarioKind;
   hp?: number;
   startPos?: { x: number; y: number };
+  /** 무한모드 사이클(1~). scenario 'endless'에서만 쓴다. */
+  cycle?: number;
+  /** 무한모드 단계(1~4). 기본 1. */
+  stage?: number;
+  /** 한 단계만 실행하고 끝낸다(기본 true — 사이클 매트릭스 계측). false면 4단계 뒤 다음 사이클로 이어진다. */
+  singleStage?: boolean;
 }
 
 /**
  * `VoidBattle.modsFor`의 불가능 모드 분기와 같은 값.
- * (무한모드는 다른 함수에서 mods를 만들지만 이번 하네스 범위는 불가능 단독 + 폭주다.)
  */
 export function impossibleMods(stage: number): VoidMods {
   return stage === 4 ? { bulletBonus: 4, cadenceScale: 0.92 } : {};
 }
 
+/**
+ * `VoidBattle.modsFor`의 무한모드 분기와 같은 값(사이클 표 행 그대로).
+ */
+export function endlessMods(cycle: number): VoidMods {
+  const row = voidCycleRow(cycle);
+  return {
+    pullScale: row.pullScale,
+    bulletBonus: row.bulletBonus,
+    speedScale: row.speedScale,
+    compressDepth: row.compressDepth,
+    cadenceScale: row.cadenceScale,
+  };
+}
+
 export function createDodgeSim(opts: DodgeOptions): DodgeSim {
   const start = opts.startPos ?? { x: ARENA.w / 2, y: ARENA.h - 84 };
+  const endless = opts.scenario === 'endless';
   const sim: DodgeSim = {
+    scenario: opts.scenario,
+    difficulty: 'impossible',
     player: { x: start.x, y: start.y, hp: opts.hp ?? PLAYER_MAX_HP, invuln: 0 },
     engine: createVoidEngine(),
     patterns: [],
     mods: {},
     stageNo: 1,
-    cycle: 1,
+    cycle: opts.cycle ?? 1,
     tick: 0,
     attackTimer: IMPOSSIBLE_WINDOW,
     attackDuration: IMPOSSIBLE_WINDOW,
@@ -156,6 +191,8 @@ export function createDodgeSim(opts: DodgeOptions): DodgeSim {
     hits: 0,
     finished: false,
     finishReason: 'frame-limit',
+    singleStage: endless ? (opts.singleStage ?? true) : false,
+    pendingEvents: [],
   };
   if (opts.scenario === 'rampage') {
     // startRampage()와 같은 초기 상태. 불가능 4단계를 이미 통과했다고 가정한 격리 실행이다.
@@ -170,7 +207,7 @@ export function createDodgeSim(opts: DodgeOptions): DodgeSim {
     // 4단계 창(540f)만 격리 실행. 앞 단계에서 쌓인 피해/피격 상태를 배제한다.
     startStage(sim, 4);
   } else {
-    startStage(sim, 1);
+    startStage(sim, endless ? (opts.stage ?? 1) : 1);
   }
   return sim;
 }
@@ -179,12 +216,12 @@ export function createDodgeSim(opts: DodgeOptions): DodgeSim {
 export function startStage(sim: DodgeSim, stage: number): void {
   sim.engine = createVoidEngine();
   sim.stageNo = stage;
-  sim.patterns = voidStagePatterns(stage, 'impossible', sim.cycle);
-  sim.mods = impossibleMods(stage);
-  sim.attackDuration = IMPOSSIBLE_WINDOW;
-  sim.attackTimer = IMPOSSIBLE_WINDOW;
+  sim.patterns = voidStagePatterns(stage, sim.difficulty, sim.cycle);
+  sim.mods = sim.scenario === 'endless' ? endlessMods(sim.cycle) : impossibleMods(stage);
+  sim.attackDuration = sim.scenario === 'endless' ? voidWindow('endless', sim.cycle) : IMPOSSIBLE_WINDOW;
+  sim.attackTimer = sim.attackDuration;
   for (const pattern of sim.patterns) {
-    startVoidPattern(sim.engine, pattern, 'impossible', stage, sim.player, sim.mods);
+    sim.pendingEvents.push(...startVoidPattern(sim.engine, pattern, sim.difficulty, stage, sim.player, sim.mods));
   }
 }
 
@@ -202,7 +239,7 @@ function maintainPatterns(sim: DodgeSim, anchor: { x: number; y: number }): Void
   const events: VoidEvent[] = [];
   for (const pattern of sim.patterns) {
     if (!voidPatternDue(sim.engine, pattern)) continue;
-    events.push(...startVoidPattern(sim.engine, pattern, 'impossible', sim.stageNo, anchor, sim.mods));
+    events.push(...startVoidPattern(sim.engine, pattern, sim.difficulty, sim.stageNo, anchor, sim.mods));
   }
   return events;
 }
@@ -210,8 +247,19 @@ function maintainPatterns(sim: DodgeSim, anchor: { x: number; y: number }): Void
 /**
  * `endAttackWindow()`. 하네스는 플레이어가 반격에 성공했다고 가정하고 다음 단계를 바로 연다
  * (반격 창·900ms 전환 연출은 공격이 없으므로 회피 계측에 영향을 주지 않는다).
+ * 무한모드는 단계 4 뒤에 다음 사이클 1단계로 넘어간다(`advanceEndless`).
  */
 function endAttackWindow(sim: DodgeSim): void {
+  if (sim.scenario === 'endless') {
+    if (sim.singleStage) {
+      sim.finished = true;
+      sim.finishReason = 'stage-end';
+      return;
+    }
+    if (sim.stageNo >= 4) sim.cycle += 1;
+    startStage(sim, sim.stageNo >= 4 ? 1 : sim.stageNo + 1);
+    return;
+  }
   if (sim.stageNo === 4 && !sim.rampageStarted) {
     startRampage(sim);
     return;
@@ -285,7 +333,7 @@ function advanceStep(
     sim.attackTimer -= 1;
     if (sim.attackTimer <= 0 && sim.player.hp > 0) endAttackWindow(sim);
   }
-  const result = stepVoid(sim.engine, 'impossible', movePlayer ? sim.player : anchor, sim.mods);
+  const result = stepVoid(sim.engine, sim.difficulty, movePlayer ? sim.player : anchor, sim.mods);
   events = events.concat(result.events);
   // ③ 피격 판정은 이동 **전** 좌표로 한다(컴포넌트와 같은 순서).
   const bulletHit = voidHitTest(sim.engine, sim.player.x, sim.player.y, PLAYER_RADIUS);
@@ -303,7 +351,7 @@ function advanceStep(
     }
   }
   // ⑤ 중력 + 입력 이동(컴포넌트와 같은 식).
-  const gravity = voidPlayerGravity(sim.engine, sim.player, 'impossible', sim.mods);
+  const gravity = voidPlayerGravity(sim.engine, sim.player, sim.difficulty, sim.mods);
   let dx = input.x;
   let dy = input.y;
   const len = Math.hypot(dx, dy);
@@ -341,6 +389,39 @@ export interface HitRecord {
   invulnBefore: number;
 }
 
+export const BULLET_KINDS = ['orbital', 'wave', 'shard'] as const;
+export type BulletKindCounts = Record<(typeof BULLET_KINDS)[number], number>;
+
+/**
+ * 탄환의 **생성 시점 종류**를 기억한다. 궤도 탄환은 수명이 끝나면 `kind`가 'wave'로
+ * 바뀌므로(접선으로 풀려남), 나중 `kind`만 세면 궤도탄이 붕괴 파동으로 섞인다.
+ * 이 표는 하네스(도구 계층)에만 있고 게임 코드에는 아무 영향이 없다.
+ */
+let bulletKind = new WeakMap<VoidBullet, VoidBullet['kind']>();
+
+export function resetBulletKindTracking(): void {
+  bulletKind = new WeakMap();
+}
+
+function countBulletsByOrigin(engine: VoidEngine): { live: BulletKindCounts; spawned: BulletKindCounts } {
+  const live: BulletKindCounts = { orbital: 0, wave: 0, shard: 0 };
+  const spawned: BulletKindCounts = { orbital: 0, wave: 0, shard: 0 };
+  for (const b of engine.bullets) {
+    let kind = bulletKind.get(b);
+    if (!kind) {
+      kind = b.kind;
+      bulletKind.set(b, kind);
+      spawned[kind] += 1;
+    }
+    live[kind] += 1;
+  }
+  return { live, spawned };
+}
+
+export function bulletOrigin(b: VoidBullet): VoidBullet['kind'] {
+  return bulletKind.get(b) ?? b.kind;
+}
+
 export interface FrameRecord {
   tick: number;
   stageNo: number;
@@ -354,7 +435,13 @@ export interface FrameRecord {
   collapseCharge: number;
   flipPhase: string;
   bullets: number;
+  /** 생성 시점 종류별 현재 탄환 수(궤도탄은 방출 뒤에도 'orbital'로 센다). */
+  byKind: BulletKindCounts;
+  /** 이번 프레임 새로 생성된 탄환의 종류별 수. */
+  spawnedByKind: BulletKindCounts;
   spawned: number;
+  /** 압축 깊이(단계 배율·상한 적용 뒤 엔진 값). 압축이 idle이면 직전 값. */
+  compressDepth: number;
   margin: number;
   gravityX: number;
   gravityY: number;
@@ -374,6 +461,7 @@ export function stepDodgeSim(sim: DodgeSim, input: { x: number; y: number }): {
 } {
   const invulnBefore = sim.player.invuln;
   const state = advanceStep(sim, sim.player, input, true);
+  const kindLive = countBulletsByOrigin(sim.engine);
   let hit: HitRecord | null = null;
   const damage = Math.max(state.compressDamage, state.bulletHit);
   if ((state.compressDamage > 0 || state.bulletHit > 0) && sim.player.hp > 0 && invulnBefore <= 0) {
@@ -413,7 +501,10 @@ export function stepDodgeSim(sim: DodgeSim, input: { x: number; y: number }): {
     collapseCharge: sim.engine.collapse.charge,
     flipPhase: sim.engine.flip.phase,
     bullets: sim.engine.bullets.length,
+    byKind: kindLive.live,
+    spawnedByKind: kindLive.spawned,
     spawned: state.spawned,
+    compressDepth: sim.engine.compress.depth,
     margin: state.margin,
     gravityX: state.gravity.x,
     gravityY: state.gravity.y,
@@ -462,7 +553,7 @@ export function collapseWarningMargin(
   engine: VoidEngine,
   x: number,
   y: number,
-  opts: { cap: number; weight: number },
+  opts: { cap: number; weight: number; speedMul?: number },
 ): number {
   const c = engine.collapse;
   if (c.phase !== 'charge' && c.phase !== 'blast') return opts.cap;
@@ -476,7 +567,7 @@ export function collapseWarningMargin(
   for (const gap of c.gaps) outside = Math.min(outside, angleDelta(angle, gap) - COLLAPSE_GAP_HALF_RAD);
   if (outside <= 0) return opts.cap; // 통로 안
   const lateral = d * Math.sin(Math.min(Math.PI / 2, outside));
-  const ringArrival = Math.max(0, d - 30) / (1.9 * speedMulImpossible()); // 파동 도달 프레임
+  const ringArrival = Math.max(0, d - 30) / (1.9 * (opts.speedMul ?? 1.18)); // 파동 도달 프레임
   const need = lateral / PLAYER_SPEED; // 통로까지 가로 이동 프레임
   const slack = blastIn + ringArrival - need;
   // 통로까지 갈 시간이 남은 만큼 여유를 돌려준다. slack 0 이하면 음수(위험).
@@ -484,9 +575,9 @@ export function collapseWarningMargin(
   return Math.max(-opts.cap, (slack / WARN_RAMP_FRAMES) * opts.cap);
 }
 
-/** 불가능 기본 탄환 속도 배율(파동 도달 시간 추정용). */
-function speedMulImpossible(): number {
-  return 1.18;
+/** 기본 탄환 속도 배율(파동 도달 시간 추정용). 난이도·사이클 mods를 반영한다. */
+function speedMulFor(difficulty: Difficulty, mods: VoidMods): number {
+  return voidBase(difficulty).speedScale * (mods.speedScale ?? 1);
 }
 
 /** 예고 여유를 깎기 시작하는 잔여 프레임(약 1초). */
@@ -729,6 +820,7 @@ export function chooseInput(sim: DodgeSim, cfg: AgentConfig = DEFAULT_AGENT): { 
   const savedRandom = randomState();
   const anchor = { x: sim.player.x, y: sim.player.y };
   const probe: DodgeSim = structuredClone(sim);
+  const speedMul = speedMulFor(sim.difficulty, sim.mods);
   let beam: BeamState[] = [
     { x: sim.player.x, y: sim.player.y, first: [0, 0], minMargin: Number.POSITIVE_INFINITY, score: 0, root: true },
   ];
@@ -743,7 +835,7 @@ export function chooseInput(sim: DodgeSim, cfg: AgentConfig = DEFAULT_AGENT): { 
         // 이 프레임의 실제 피격 판정: 이동 전 좌표 vs stepVoid 이후 탄환.
         let margin = index.clearanceAt(state.x, state.y, cfg.cap);
         if (cfg.readWarnings) {
-          margin = Math.min(margin, collapseWarningMargin(probe.engine, state.x, state.y, { cap: cfg.cap, weight: 24 }));
+          margin = Math.min(margin, collapseWarningMargin(probe.engine, state.x, state.y, { cap: cfg.cap, weight: 24, speedMul }));
           margin = Math.min(margin, orbitRingMargin(probe.engine, probe.patterns, state.x, state.y, { cap: cfg.cap, weight: 0.6 }));
         }
         if (restricting) {
@@ -752,7 +844,7 @@ export function chooseInput(sim: DodgeSim, cfg: AgentConfig = DEFAULT_AGENT): { 
         }
         const minMargin = Math.min(state.minMargin, margin);
         // 중력은 실제 함수로 계산한다(반전·붕괴 예고 부스트 포함).
-        const gravity = voidPlayerGravity(probe.engine, state, 'impossible', probe.mods);
+        const gravity = voidPlayerGravity(probe.engine, state, probe.difficulty, probe.mods);
         for (const [dx, dy] of DIRS) {
           const nx = Math.min(ARENA.w - PLAYER_CLAMP, Math.max(PLAYER_CLAMP, state.x + dx * PLAYER_SPEED + gravity.x));
           const ny = Math.min(ARENA.h - PLAYER_CLAMP, Math.max(PLAYER_CLAMP, state.y + dy * PLAYER_SPEED + gravity.y));
@@ -760,7 +852,7 @@ export function chooseInput(sim: DodgeSim, cfg: AgentConfig = DEFAULT_AGENT): { 
           const predictedBullet = Math.min(index.clearanceAt(nx, ny, cfg.cap), cfg.cap);
           const predictedWarn = cfg.readWarnings
             ? Math.min(
-                collapseWarningMargin(probe.engine, nx, ny, { cap: cfg.cap, weight: 24 }),
+                collapseWarningMargin(probe.engine, nx, ny, { cap: cfg.cap, weight: 24, speedMul }),
                 orbitRingMargin(probe.engine, probe.patterns, nx, ny, { cap: cfg.cap, weight: 0.6 }),
               )
             : cfg.cap;
@@ -798,6 +890,12 @@ export interface RunOptions {
   agent?: AgentConfig;
   hp?: number;
   startPos?: { x: number; y: number };
+  /** 무한모드 사이클(1~). scenario 'endless'에서만 쓴다. */
+  cycle?: number;
+  /** 무한모드 단계(1~4). 기본 1. */
+  stage?: number;
+  /** 무한모드에서 한 단계만 실행하고 끝낼지(기본 true). */
+  singleStage?: boolean;
   /** 프레임별 안전 분석(0px 여유)을 수행할지. */
   analyze?: boolean;
   /** 분석 주기(기본 1 = 매 프레임). */
@@ -820,6 +918,31 @@ export interface PhaseStat {
   minFreeRatio: number | null;
 }
 
+export interface AppliedParams {
+  difficulty: Difficulty;
+  cycle: number;
+  stageNo: number;
+  attackWindow: number;
+  /** 사이클 표/모드가 넘긴 흡인 배율 원시값. */
+  pullScaleRaw: number;
+  /** 사이클 표가 넘긴 압축 깊이 가산 원시값. */
+  compressDepthRaw: number;
+  /** 실제 적용 흡인 상한(px/frame). */
+  pullMax: number;
+  /** clamp(0.6) 전 계산값: (base 0.54 + raw) × (1 + stage×0.03). */
+  compressDepthPreClamp: number;
+  /** 실제 적용 압축 깊이(엔진이 쓴 값). 압축 패턴이 없으면 null. */
+  compressDepthApplied: number | null;
+  speedMul: number;
+  bulletBonusTotal: number;
+}
+
+export interface AnalysisInfo {
+  analyzeEvery: number;
+  analyzedFrames: number;
+  frames: number;
+}
+
 export interface RunResult {
   scenario: ScenarioKind;
   seed: number;
@@ -830,6 +953,19 @@ export interface RunResult {
   hpLeft: number;
   finished: boolean;
   finishReason: DodgeSim['finishReason'];
+  /** 실행한 사이클·단계(무한모드 매트릭스 계측용). */
+  cycle: number;
+  stageNo: number;
+  attackWindow: number;
+  patterns: VoidPattern[];
+  /** 패턴 발동 이벤트 횟수(전체 프레임 합). */
+  eventCounts: Record<string, number>;
+  maxByKind: BulletKindCounts;
+  maxByKindTick: BulletKindCounts;
+  spawnedByKind: BulletKindCounts;
+  removedByKind: BulletKindCounts;
+  applied: AppliedParams;
+  analysis: AnalysisInfo;
   minMargin: number;
   minMarginTick: number;
   minSafety: number;
@@ -862,18 +998,43 @@ function phaseKey(rec: FrameRecord): string {
   return `불가능 ${rec.stageNo}단계`;
 }
 
+export interface RunOptionsEndless {
+  /** 무한모드 사이클. */
+  cycle: number;
+  /** 무한모드 단계(기본 1). */
+  stage?: number;
+  /** 한 단계만 실행하고 종료(기본 true). */
+  singleStage?: boolean;
+}
+
 export function runDodge(opts: RunOptions): RunResult {
   const agent = opts.agent ?? DEFAULT_AGENT;
   // 시드는 시뮬레이션 생성 전에 설치한다(첫 패턴 발동이 난수를 쓰기 때문).
   seedRandom(opts.seed);
   const restore = installSeededRandom();
-  const sim = createDodgeSim({ scenario: opts.scenario, hp: opts.hp, startPos: opts.startPos });
+  resetBulletKindTracking();
+  const sim = createDodgeSim({
+    scenario: opts.scenario,
+    hp: opts.hp,
+    startPos: opts.startPos,
+    cycle: opts.cycle,
+    stage: opts.stage,
+    singleStage: opts.singleStage,
+  });
   const records: FrameRecord[] = [];
   const hits: HitRecord[] = [];
   const phases = new Map<string, PhaseStat>();
   const impossibleFrames: RunResult['impossibleFrames'] = [];
   const forcedOutsideFrames: RunResult['forcedOutsideFrames'] = [];
   const analyzeEvery = Math.max(1, opts.analyzeEvery ?? 1);
+  const eventCounts: Record<string, number> = {};
+  const maxByKind: BulletKindCounts = { orbital: 0, wave: 0, shard: 0 };
+  const maxByKindTick: BulletKindCounts = { orbital: 0, wave: 0, shard: 0 };
+  const spawnedByKind: BulletKindCounts = { orbital: 0, wave: 0, shard: 0 };
+  const removedByKind: BulletKindCounts = { orbital: 0, wave: 0, shard: 0 };
+  let prevBullets = new Set<VoidBullet>();
+  let compressDepthApplied: number | null = null;
+  let analyzedFrames = 0;
   let minMargin = Number.POSITIVE_INFINITY;
   let minMarginTick = 0;
   let minSafety = Number.POSITIVE_INFINITY;
@@ -887,9 +1048,34 @@ export function runDodge(opts: RunOptions): RunResult {
   const maxFrames = opts.maxFrames ?? 100_000;
 
   try {
+    // 단계 시작에서 발동한 패턴도 발동 횟수에 포함한다(스폰 시점의 이벤트).
+    const drain = (): VoidEvent[] => {
+      const pending = sim.pendingEvents;
+      sim.pendingEvents = [];
+      return pending;
+    };
+    for (const event of drain()) eventCounts[event] = (eventCounts[event] ?? 0) + 1;
     while (!sim.finished && sim.tick < maxFrames) {
       const input = chooseInput(sim, agent);
-      const { record, hit } = stepDodgeSim(sim, input);
+      const step = stepDodgeSim(sim, input);
+      const { record, hit } = step;
+      const events = [...drain(), ...step.events];
+      for (const event of events) eventCounts[event] = (eventCounts[event] ?? 0) + 1;
+      for (const kind of BULLET_KINDS) {
+        if (record.byKind[kind] > maxByKind[kind]) {
+          maxByKind[kind] = record.byKind[kind];
+          maxByKindTick[kind] = record.tick;
+        }
+        spawnedByKind[kind] += record.spawnedByKind[kind];
+      }
+      const current = new Set(sim.engine.bullets);
+      for (const b of prevBullets) {
+        if (!current.has(b)) removedByKind[bulletOrigin(b)] += 1;
+      }
+      prevBullets = current;
+      if (compressDepthApplied === null && record.compressPhase !== 'idle') {
+        compressDepthApplied = record.compressDepth;
+      }
       const key = phaseKey(record);
       const stat = phases.get(key) ?? { key, frames: 0, hits: 0, minMargin: Number.POSITIVE_INFINITY, maxBullets: 0, minHalfW: Number.POSITIVE_INFINITY, minInsideClearance: null, minFreeRatio: null };
       stat.frames += 1;
@@ -913,6 +1099,7 @@ export function runDodge(opts: RunOptions): RunResult {
       if (opts.analyze && record.tick % analyzeEvery === 0) {
         const safety = analyzeFrameSafety(sim.engine, { step: 8, cap: 60 });
         safetySamples += 1;
+        analyzedFrames += 1;
         if (safety.maxClearance < minSafety) {
           minSafety = safety.maxClearance;
           minSafetyTick = record.tick;
@@ -962,6 +1149,30 @@ export function runDodge(opts: RunOptions): RunResult {
     hpLeft: sim.player.hp,
     finished: sim.finished,
     finishReason: sim.finishReason,
+    cycle: sim.cycle,
+    stageNo: sim.stageNo,
+    attackWindow: sim.attackDuration,
+    patterns: sim.patterns,
+    eventCounts,
+    maxByKind,
+    maxByKindTick,
+    spawnedByKind,
+    removedByKind,
+    applied: {
+      difficulty: sim.difficulty,
+      cycle: sim.cycle,
+      stageNo: sim.stageNo,
+      attackWindow: sim.attackDuration,
+      pullScaleRaw: sim.mods.pullScale ?? 1,
+      compressDepthRaw: sim.mods.compressDepth ?? 0,
+      pullMax: voidPullMax(sim.difficulty, sim.mods),
+      compressDepthPreClamp:
+        (voidBase(sim.difficulty).compressDepth + (sim.mods.compressDepth ?? 0)) * (1 + sim.stageNo * 0.03),
+      compressDepthApplied,
+      speedMul: speedMulFor(sim.difficulty, sim.mods),
+      bulletBonusTotal: voidBase(sim.difficulty).bulletBonus + (sim.mods.bulletBonus ?? 0),
+    },
+    analysis: { analyzeEvery: opts.analyze ? analyzeEvery : 0, analyzedFrames, frames: sim.tick },
     minMargin,
     minMarginTick,
     minSafety,
