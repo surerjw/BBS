@@ -431,3 +431,14 @@ Pickle 측정 요구:
 - `requestExit()`의 endless `inProgress`도 `transition`을 제외하므로 전환 중 타이틀 첫 클릭이 확인 없이 `onExit()`로 이어질 수 있다.
 - 전환 타이머는 780ms/900ms `setTimeout`이며 ID cleanup이 없다. 브라우저 throttling과 언마운트 이후 실행 여부는 Pickle이 실환경에서 확인한다.
 - Pickle은 Void QA 매트릭스 13장과 기존 CMD-20261211-002를 기준으로 탭 숨김/복귀, 전환 중 이탈, timeout cleanup 및 회귀를 검증한다. 새 중복 지시는 만들지 않는다.
+
+ 
+#### CMD-20261211-009 보강 — 사용자 업로드 CSV 139행 대조 완료 (2026-12-11)
+
+- 사용자가 `clock_tower_records_rows.csv`를 업로드해 GPT가 실제 파일을 읽고 검사했다.
+- CSV 139행, 6개 컬럼(`id,result,maze_seconds,hp_left,created_at,boss_id`), NULL 0, 중복 ID/행 0, 날짜 오류 0.
+- CSV canonical MD5와 Supabase 내부 스냅숏 `public.clock_tower_records_backup_20261211` canonical MD5가 모두 `16595083dafdbd4408a11c40024a73d3`로 일치. 필드별 전체 레코드 내용이 정확히 일치한다.
+- 현재 원본 146행과 대조: 스냅숏 행 누락 0, 변경 0, 스냅숏 이후 추가된 chrono/gearknight 7행. 추가 행은 보존하며 백업에 합치거나 원본을 139행으로 되돌리지 않는다.
+- 이번 업로드는 CSV이며 JSON 파일 자체가 아니다. 계획서 4-4의 Pickle JSON 저장·재읽기 기록은 별도 기존 증거로 유지한다.
+- GPT는 Supabase read-only SELECT만 실행했다. DB 쓰기·DDL·COMMIT·RLS/권한 변경 없음. 최종 마이그레이션 승인은 여전히 대기.
+- 상세: `docs/DB_MIGRATION_PLAN.md` 9장.
