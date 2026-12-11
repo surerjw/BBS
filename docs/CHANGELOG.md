@@ -1,3 +1,15 @@
+## [2026-12-11] Gear Knight 회전기어 안전 통로 각도 정적 검토
+
+- 수정 날짜: 2026-12-11 (Asia/Seoul)
+- 수정한 기능: 회전기어 안전 통로 각도 설정과 실제 렌더·충돌 계산의 정적 일관성 검토
+- 변경한 파일: docs/GPT_TO_PICKLE.md, docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md, docs/DEVELOPMENT_ROADMAP.md, docs/CHANGELOG.md
+- 정적 검토 결과: gapDeg 설정값의 절반이 인접 이빨 사이 실제 각도 폭으로 사용됨. 어려움 63°는 약 31.5°, 불가능 75°는 약 37.5°. 렌더와 hitTest는 서로 일치하나 주석상 의미와 차이가 있을 수 있음.
+- 테스트 결과: 코드 정적 계산만 수행. 실플레이·설계 의도 확인·typecheck/build 미수행. 확정 버그가 아니며 CMD-20261211-005로 Pickle 검증을 요청.
+- 배포 여부: 문서 전용 변경. 앱 코드·DB·기능 플래그·버전 변경 없음. 앱 배포 없음.
+- 남은 작업: Pickle이 설정 의도와 실제 통로를 확인하고, 필요할 때만 양쪽 계산을 함께 수정한 뒤 동일 조건 회귀 테스트.
+
+---
+
 ## [2026-12-11] GPT·Pickle 작업 분담 및 Gear Knight 충돌 경계 검토
 
 - 수정 날짜: 2026-12-11 (Asia/Seoul)
