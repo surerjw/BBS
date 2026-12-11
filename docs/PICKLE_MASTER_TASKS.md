@@ -209,6 +209,7 @@ Pickle 업무:
 - PC와 모바일에서 이펙트가 잘리지 않고 플레이어·탄환·경고 표시를 가리지 않는지 확인한다.
 - typecheck/test/build 후 실제 플레이로 검증한다. 시각적 개선이 완료되어도 충돌 판정 불변 검증과 실플레이가 끝나기 전에는 완료 처리하지 않는다.
 - 상세 업무 지시: `CMD-20261211-010` (`docs/GPT_TO_PICKLE.md`).
+- **상태(2026-12-11, UI `Beta 4.1.1`)**: 세 항목 모두 DONE. 커밋 `536842d`, Actions run 48739534182. `git diff`에서 판정·이동·타이밍 파일(`bullets.ts`/`gearKnight.ts`/`types.ts`/`gearKnightCurve.ts`/`chronoCurve.ts`) 변경 0줄·blob 해시 동일. 12-3의 두 번째 공격은 세워진 톱니 행렬로 구현. 남은 미검증은 `slashEcho` 2연타 라이브 스크린숏(무한모드 5사이클 이후)과 실제 모바일 실기기.
 
 
 ## 13. 전투 타이머 수명주기·탭 전환 안전성

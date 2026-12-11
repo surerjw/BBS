@@ -18,6 +18,28 @@
 - **라이브 확인(원격 Chrome, `https://surerjw.github.io/BBS/?v=4`)**: `Beta 4.1.2` 표기, 패치노트에 4.1.2가 4.1.1보다 위에 표시. 보이드 일반 전투에서 특이점 붕괴 예고 링과 4개 안전 통로가 정상 표시되고 회피 카운트다운이 진행됨(중도 타이틀 복귀 → 기록 생성 없음). 크로노 보통에서 1단계 → 반격 창 → 공격 성공 → **900ms 뒤 2단계 패턴 시작**(새 타이머 경로 실동작) 확인 후 중도 이탈. 화면 오류 표시·동작 이상 없음(브라우저 콘솔 자체는 수집하지 않았다).
 - **버전**: `Beta 4.1.1`(CMD-010 연출, 동시 배포) → **`Beta 4.1.2`** (PATCH)
 - **배포**: 커밋 `1917def`(본 수정) Actions run `48739669439` Typecheck·Build·Pages Deploy 성공, 패치노트 순서 정리 커밋 `01559c2` run `48739833922` 성공.
+## [2026-12-11] 크로노 탄환 · 기어 나이트 검격 연출 개선 (UI Beta 4.1.1)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: CMD-20261211-010 — Chrono 탄환 일러스트 / Gear Knight 기본·강화(2연) 검격 시각 연출
+- **변경한 파일**: `src/game/render.ts`, `src/game/gearKnightRender.ts`, `src/components/GearKnightBattle.tsx`(렌더 호출 1줄), `src/components/TitleScreen.tsx`(버전), `src/components/PatchNotesModal.tsx`(패치노트), `docs/CHANGELOG.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/GPT_TO_PICKLE.md`, `docs/PICKLE_MASTER_TASKS.md`
+- **불변 검증**: `git diff 207d823 536842d`에서 `src/game/bullets.ts`·`src/game/gearKnight.ts`·`src/game/types.ts`·`gearKnightCurve.ts`·`chronoCurve.ts`·`BossBattle.tsx`·`VoidBattle.tsx` **변경 0줄**. `bullets.ts`(md5 `6f4a1616…`)·`gearKnight.ts`(md5 `03516aaf…`)는 배포본과 파일 해시까지 동일하다. 즉 이동·속도·충돌 반경·`gearKnightHitTest`·피해량·공격 시간표·패턴 수치는 한 줄도 바뀌지 않았다.
+- **Chrono 탄환**: 4종을 서로 구분되는 실루엣으로 다시 그렸다.
+  - `hand`: 좁고 긴 금빛 시곗바늘 + 축 핀 + 짧은 꼬리(실루엣 최대 반경은 기존과 같은 `1.5r`).
+  - `gear`: 색(`hue`)을 그대로 쓰는 톱니 원판 — 이빨 최대 `r+3.5`(기존과 동일), 판·테·허브 3단.
+  - `heavy`: 진홍 구슬 + 회전 표적 고리(최대 `1.04r`).
+  - `sand`: 진행 방향으로 뾰족한 보랏빛 결정 + 흐려지는 모래 꼬리(최대 `1.02r`).
+  - 탄환마다 어두운 테(`1.06r`, alpha 0.55)와 옅은 빛무리(`1.55r`, alpha 0.14)를 깔아 밝은 경계·다른 탄환과 겹칠 때도 실루엣이 읽힌다.
+  - 판정(`hitsPlayer`: `dist < b.r + 7`)은 그대로이며, 그린 도형의 최대 반경은 이전 실루엣 범위를 넘지 않는다.
+  - 탄환별 gradient·`shadowBlur`를 모두 제거(개별 발광 → 반투명 후광). 소프트웨어 렌더러 실측: 60발 4.348→3.181ms(-26.8%), 200발 13.889→11.319ms(-18.5%).
+- **Gear Knight 기본 검격**: 판정 폭(`sl.width`)과 **같은 두께**의 칼날을 띠 안에 그린다(예고 = 빛의 검, 발사 = 강철 날). 예고에서 띠 전체와 위·아래 경계선을 그대로 보여 주고, 발사 순간 5프레임 동안 시작단→끝단으로 쓸고 지나간 뒤 `residue`가 끝날 때까지 전폭 발광과 경계선을 유지한다. 기사 스프라이트도 windup 마지막 24프레임에 검을 들어 올리고 발사에 내리친다(렌더 전용 각도 오프셋 + 금빛 궤적, `drawGearKnightBoss`의 선택 인자).
+- **Gear Knight 강화 검격(2연)**: 두 번째(`echo`) 공격은 칼이 아니라 **세워진 톱니** 행렬이 칼자국을 따라 굴러 지나가는 연출로 바꿨다. 눕힌 타원 없이 정면 원판 + 이빨이며, 톱니가 띠 폭을 가득 채우고 띠 자체 발광은 유지해 대역 전체가 위험함을 계속 보여 준다. 첫 검격이 끝나는 시점(`windup<=54`)부터 톱니가 깨어나 밝아진다.
+- **깊이 순서**: 같은 자리에 겹치는 검격은 (예고 칼 → 예고 톱니 → 발사 칼 → 발사 톱니) 순으로 그려 두 번째 연출이 위에 남는다.
+- **GPT 상의**(`chatgpt.com` 「게임 연출 설계 조언 (9)」, "나는 CLOCK TOWER 프로젝트의 개발 및 QA 담당 루나야."로 시작): 세 방향 모두 승인. ① 2타 톱니 행렬은 띠 전체 밝은 경계선·톱니 사이 발광 유지, 이동은 장식 ② 예고에서 전체 폭·위치를 먼저 보여 주고 애니메이션이 판정을 바꾸지 않게 ③ 탄환별 gradient·`shadowBlur` 제거 권장 → 그대로 반영.
+- **검증**: `npm run typecheck` 통과, `npx eslint src` 오류 0(기존 BossBattle 경고 1건 유지), `test:nickname` 76건·`test:chrono` 404건·`test:achievements` 51건 통과, `npm run build` 성공. 라이브 `https://surerjw.github.io/BBS/`(`Beta 4.1.1`)에서 크로노 시곗바늘/방사형 탄, 기어 나이트 검격 예고·발사, 강화형 예고·발사 스크린숏 확인.
+- **미검증**: ① 무한모드 5사이클 이후에만 나오는 `slashEcho` 2연타의 **라이브** 스크린숏(5사이클 생존 필요) — 실제 코드 경로를 같은 상태로 오프라인 렌더해 확인 ② 실제 모바일 실기기 ③ 실기기 발열·프레임(측정은 데스크톱 원격 Chrome/소프트웨어 렌더러 기준).
+- **버전**: `Beta 4.1.0` → **`Beta 4.1.1`** (PATCH: 연출·UI 개선)
+- **배포**: 커밋 `536842d`, Actions run 48739534182 Typecheck·Build·Pages Deploy success.
 
 ---
 

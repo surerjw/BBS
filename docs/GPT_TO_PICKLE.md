@@ -305,7 +305,7 @@
 
 - 등록: 2026-12-11 (KST)
 - 우선순위: P2
-- 상태: NEW
+- 상태: DONE (2026-12-11, UI `Beta 4.1.1` — 구현·불변 검증·배포 완료. `slashEcho` 2연타 라이브 스크린숏만 미확보 → 오프라인 동일 상태 렌더로 대체)
 - 유형: 시각 연출 개선 / 충돌 판정 불변
 - 통합 업무 목록: `docs/PICKLE_MASTER_TASKS.md` 12장
 - 요청 항목:
@@ -321,6 +321,14 @@
   - 기존 판정과 연출을 일치시키기 위해 충돌 로직을 수정해야 한다고 판단되면 임의로 수정하지 말고 별도 설명과 승인 요청을 먼저 한다.
 - 완료 조건: 세 연출이 의도대로 구분되고, 충돌 판정/공격 시간/피해량 변경이 없음을 코드 비교로 확인하며, PC·가능한 모바일 실플레이 검증과 빌드 증거를 남긴다.
 - 제한: 이 지시는 공격 판정 변경이나 밸런스 조정 권한을 부여하지 않는다.
+- 결과(2026-12-11, 커밋 `536842d`, Actions run 48739534182, UI `Beta 4.1.1`):
+  - **불변 검증**: `git diff 207d823 536842d`에서 `src/game/bullets.ts`·`src/game/gearKnight.ts`·`src/game/types.ts`·`gearKnightCurve.ts`·`chronoCurve.ts`·`BossBattle.tsx`·`VoidBattle.tsx` **0줄**. `bullets.ts`·`gearKnight.ts`는 blob 해시 동일. 변경 파일은 `render.ts`, `gearKnightRender.ts`, `GearKnightBattle.tsx`(렌더 호출 1줄), `TitleScreen.tsx`(버전), `PatchNotesModal.tsx`뿐이다.
+  - **1) Chrono 탄환**: `hand`(금빛 시곗바늘+축핀+꼬리) / `gear`(hue 색 톱니 원판) / `heavy`(진홍 구슬+표적 고리) / `sand`(보랏빛 결정+모래 꼬리)로 분리하고 공통 어두운 테·빛무리를 깔았다. 실루엣 최대 반경은 기존과 같거나 작다(hand 1.5r, gear r+3.5, heavy 1.04r, sand 1.02r). 탄환별 gradient·shadowBlur 제거 → 200발 13.889→11.319ms(소프트웨어 렌더러).
+  - **2) 기본 검격**: 판정 폭(`width`)과 같은 두께의 칼날을 띠 안에 그린다. 예고는 빛의 검(외곽·날 모서리·금장 척추·기어 문장·가드) + 진행 눈금, 발사는 5프레임 wipe(시작단→끝단) + 흰 절단면·스파크 후 `residue` 끝까지 전폭 발광과 ±`width/2` 경계선 유지. 기사 스프라이트도 검을 들어 올렸다 내리친다.
+  - **3) 강화 검격 2연**: 1타는 위 참격, 2타(`echo`)는 **세워진 톱니 행렬**이 띠 폭을 채우고 칼자국을 따라 굴러간다(눕힌 타원 없음). 1타가 끝나는 `windup<=54`부터 톱니가 깨어난다.
+  - **검증**: typecheck·eslint(오류 0)·닉네임 76·chrono 404·achievements 51·build 통과. 라이브(Beta 4.1.1) 크로노 탄 2종, 기어 나이트 검격 예고/발사, 강화형 예고/발사 스크린숏.
+  - **미검증**: `slashEcho` 2연타 라이브 스크린숏(무한모드 5사이클 생존 필요, 오프라인 렌더로 대체), 실제 모바일 실기기·발열.
+  - 증거: `handoffs/✨-chrono-탄환-gear-knight-검격-연출-개선/evidence/`. 상세: `docs/DEVELOPMENT_ROADMAP.md` 1-13.
 
 
 ### CMD-20261211-011 — 3종 보스 전투 타이머 수명주기·탭 전환 검증

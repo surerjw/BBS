@@ -3,7 +3,7 @@
 - 작성일: 2026-12-11 (Asia/Seoul) · 목표 3 1차 준비(N3-01~03) 반영 갱신
 - 작성: CLOCK TOWER 개발·QA 담당 피클
 - 저장소: `surerjw/BBS` (2026-12-11 `BBS_chrono` → `BBS` 이름 변경, 공개)
-- 기준선: 2026-12-11 크로노 무한모드 사이클·히든 업적 반영 커밋 `bb2bfd4`(UI `Beta 4.1.0`). 직전 기준선은 전환 이탈·타이머 수정 `3824107`(UI `Beta 4.0.3`). 이후 문서 전용 커밋은 앱 버전을 바꾸지 않는다.
+- 기준선: 2026-12-11 전투 전환 일시정지·Void 안전 통로 정합 `1917def`/문서 `8917d76`(UI `Beta 4.1.2`). 직전 기준선은 CMD-010 탄환·검격 연출 `536842d`(UI `Beta 4.1.1`), 그 이전은 크로노 무한모드 사이클·히든 업적 `bb2bfd4`/문서 `207d823`(UI `Beta 4.1.0`), 전환 이탈·타이머 수정 `3824107`(UI `Beta 4.0.3`). 이후 문서 전용 커밋은 앱 버전을 바꾸지 않는다.
 - 문서 목적: 최우선 목표 1·2·3을 세부 작업으로 나누고, 선행 관계·테스트 항목·현재 상태를 한 곳에서 관리한다.
 
 ## 0. 진행 상태 표기
@@ -30,7 +30,7 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 
 - MAJOR가 오르면 MINOR·PATCH는 0으로 초기화하고, MINOR가 오르면 PATCH를 0으로 초기화한다.
 - 버전을 올릴 때 `CHANGELOG.md`·이 로드맵·타이틀 표기·패치노트 모달의 버전을 함께 맞춘다.
-- 이번 Void 배포는 신규 보스이므로 `Beta 3.13.1` → **`Beta 4.0.0`**. 2026-12-11 궤도 탄막 수정은 `Beta 4.0.1`, DB 보스 ID 확장성 개선은 **`Beta 4.0.2`**, 전환 이탈·타이머 정리는 **`Beta 4.0.3`**, 크로노 무한모드 사이클·히든 업적은 MINOR로 **`Beta 4.1.0`**.
+- 이번 Void 배포는 신규 보스이므로 `Beta 3.13.1` → **`Beta 4.0.0`**. 2026-12-11 궤도 탄막 수정은 `Beta 4.0.1`, DB 보스 ID 확장성 개선은 **`Beta 4.0.2`**, 전환 이탈·타이머 정리는 **`Beta 4.0.3`**, 크로노 무한모드 사이클·히든 업적은 MINOR로 **`Beta 4.1.0`**, 탄환·검격 연출은 PATCH로 **`Beta 4.1.1`**, 전투 전환 일시정지·Void 안전 통로 정합은 **`Beta 4.1.2`**.
 
 ---
 
@@ -223,6 +223,19 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 - **GPT 검수(2026-12-11)**: 4단계 사이클 구조·반격 1회·탄속 1.00 유지 승인. 웨이브 78프레임은 실플레이 후 필요 시 84로 완화(12사이클 4단계만), 업적 임계값 10.0/7.5초는 유지 후 실획득 확인, 구 기록 표기 유지. 후속으로 12클리어 업적의 결과 유형(`victory` → `milestone` 분리) 정리 권장.
 
 ---
+
+### 1-13. Chrono 탄환 · Gear Knight 검격 연출 기록 (2026-12-11, UI `Beta 4.1.1`)
+
+- 지시: `CMD-20261211-010`(렌더링/시각 연출 전용). 공격 판정·hitbox·공격 시간표·피해량·밸런스 변경 금지.
+- 구현 커밋 `536842d`, Actions run 48739534182(Typecheck·Build·Pages Deploy success). 라이브 `Beta 4.1.1`.
+- **불변 검증**: `git diff 207d823 536842d`에서 `bullets.ts`·`gearKnight.ts`·`types.ts`·`gearKnightCurve.ts`·`chronoCurve.ts`·`BossBattle.tsx`·`VoidBattle.tsx` 변경 0줄. `bullets.ts`·`gearKnight.ts`는 blob 해시까지 동일.
+- **Chrono 탄환**(`src/game/render.ts` `drawBullets`): kind별 도형을 분리(`drawHandBullet`/`drawGearBullet`/`drawHeavyBullet`/`drawSandBullet`)하고 공통 `bulletHalo`를 둔다. 실루엣 최대 반경은 기존과 같거나 작게 유지(hand 1.5r, gear r+3.5, heavy 1.04r, sand 1.02r). 탄환별 gradient·shadowBlur 제거 → 200발 기준 소프트웨어 렌더러 13.889→11.319ms.
+- **검격 연출**(`src/game/gearKnightRender.ts`): `SlashAttack` 폭(`width`)과 같은 두께의 칼날을 띠 안에 그린다. 예고는 빛의 검(외곽·첫날 모서리·금장 척추·기어 문장·가드), 발사는 강철 날 + 5프레임 wipe + 쓸고 간 앞단의 흰 절단면·스파크. `residue`가 끝날 때까지 전폭 발광과 ±`width/2` 경계선을 유지한다(경계선이 사라지지 않음).
+- **2연타 구분**: `echo` 검격은 칼 대신 세워진 톱니 행렬(`drawUprightGearRow`)이 띠 폭을 채우고 칼자국을 따라 굴러간다. 첫 검격이 끝나는 `windup<=54`부터 밝아진다. `drawGearStructures`는 (예고 칼→예고 톱니→발사 칼→발사 톱니) 순으로 그린다.
+- **기사 자세**: `drawGearKnightBoss`에 선택 인자 `slashes`를 추가해 windup 마지막 24프레임에 검을 들어 올리고 발사 후 18프레임에 내리친다(금빛 궤적 포함). `BossPortrait` 호출은 인자를 넘기지 않아 기존과 동일.
+- **GPT 상의**(「게임 연출 설계 조언 (9)」): 세 방향 승인, 지적 사항(전폭 경계 유지·이동은 장식·gradient/shadow 제거)을 그대로 반영.
+- **미검증**: `slashEcho` 2연타의 라이브 스크린숏(무한모드 5사이클 이후에만 등장 — 오프라인 동일 상태 렌더로 대체), 실제 모바일 실기기·발열.
+- 증거: `handoffs/✨-chrono-탄환-gear-knight-검격-연출-개선/evidence/`(before-after, 프레임별 렌더, 라이브 스크린숏).
 
 ## 2. 목표 1 — Gear Knight 무한모드 완성
 
