@@ -1022,73 +1022,212 @@ function drawSlashWarningLine(
 }
 
 /**
- * 두 번째 검격(강화 2연)을 따라오는 '세워진 톱니' 행렬.
- * 눕힌 타원이 아니라 정면을 보는 원판+이빨로 그려, 띠 폭을 가득 채운다.
- * 톱니 사이와 지나간 자리도 띠 자체 발광으로 계속 위험하게 보이도록 한다.
+ * 바닥에 **세워진** 톱니바퀴. 진행축(x)으로 좁은 타원이 바퀴의 옆면이고,
+ * 테두리를 따라 선 이빨이 돌아간다 — 위에서 본 눕힌 원판이 아니라 세워진 바퀴로 읽힌다.
+ * 크기·회전만 받아 그리며 판정·타이밍에는 관여하지 않는다.
  */
-function drawUprightGearRow(
+function drawStandingGear(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  teeth: number,
+  spin: number,
+  alpha: number,
+): void {
+  if (alpha <= 0.02 || ry < 1.2) return;
+  const tooth = Math.max(1.9, ry * 0.34);
+  const rim = Math.max(1, ry * 0.16);
+
+  // 1) 뒤쪽 옆면: 살짝 밀어 그려 바퀴의 두께를 만든다.
+  ctx.fillStyle = `rgba(26, 13, 6, ${0.85 * alpha})`;
+  ctx.beginPath();
+  ctx.ellipse(cx + rx * 0.95, cy, rx, ry, 0, 0, TAU);
+  ctx.fill();
+
+  // 2) 바퀴 몸통: 세워진 바퀴의 옆면. 위·아래 가장자리에만 빛이 걸린다.
+  const body = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
+  body.addColorStop(0, `rgba(214, 150, 66, ${0.95 * alpha})`);
+  body.addColorStop(0.16, `rgba(96, 56, 18, ${0.95 * alpha})`);
+  body.addColorStop(0.5, `rgba(48, 24, 7, ${0.95 * alpha})`);
+  body.addColorStop(0.84, `rgba(96, 56, 18, ${0.95 * alpha})`);
+  body.addColorStop(1, `rgba(196, 128, 52, ${0.95 * alpha})`);
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+  ctx.fill();
+
+  // 2-1) 회전하는 테두리 홈: 바퀴가 구르는 결을 보여 준다.
+  ctx.strokeStyle = `rgba(24, 12, 4, ${0.55 * alpha})`;
+  ctx.lineWidth = Math.max(0.8, ry * 0.07);
+  ctx.beginPath();
+  for (let i = 0; i < teeth * 2; i += 1) {
+    const a = spin * 1.3 + (i / (teeth * 2)) * TAU;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    ctx.moveTo(cx + c * rx * 0.86, cy + s * ry * 0.9);
+    ctx.lineTo(cx + c * rx * 0.86, cy + s * ry * 0.99);
+  }
+  ctx.stroke();
+
+  // 3) 이빨: 타원 테두리에서 바깥 법선 방향으로 뻗는다.
+  ctx.strokeStyle = `rgba(245, 158, 11, ${0.98 * alpha})`;
+  ctx.lineWidth = Math.max(1.4, rim * 0.95);
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i += 1) {
+    const a = spin + (i / teeth) * TAU;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const px = cx + c * rx;
+    const py = cy + s * ry;
+    const nx = c / rx;
+    const ny = s / ry;
+    const nl = Math.hypot(nx, ny) || 1;
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + (nx / nl) * tooth, py + (ny / nl) * tooth);
+  }
+  ctx.stroke();
+
+  // 4) 금속 테두리와 안쪽 테
+  ctx.strokeStyle = `rgba(254, 243, 199, ${0.9 * alpha})`;
+  ctx.lineWidth = rim;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = `rgba(120, 72, 24, ${0.9 * alpha})`;
+  ctx.lineWidth = Math.max(0.9, rim * 0.9);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx * 0.58, ry * 0.58, 0, 0, TAU);
+  ctx.stroke();
+
+  // 5) 스포크
+  ctx.strokeStyle = `rgba(254, 243, 199, ${0.55 * alpha})`;
+  ctx.lineWidth = Math.max(0.8, rim * 0.8);
+  ctx.beginPath();
+  for (let k = 0; k < 4; k += 1) {
+    const a = spin * 0.5 + (k / 4) * TAU + Math.PI / 4;
+    ctx.moveTo(cx + Math.cos(a) * rx * 0.16, cy + Math.sin(a) * ry * 0.16);
+    ctx.lineTo(cx + Math.cos(a) * rx * 0.54, cy + Math.sin(a) * ry * 0.54);
+  }
+  ctx.stroke();
+
+  // 6) 축
+  ctx.fillStyle = `rgba(254, 240, 138, ${0.95 * alpha})`;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(1, rx * 0.22), Math.max(1, ry * 0.22), 0, 0, TAU);
+  ctx.fill();
+
+  // 7) 앞쪽 가장자리 하이라이트: 세워진 바퀴의 날이 서 있는 쪽.
+  ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 * alpha})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(cx - rx * 0.28, cy, rx * 0.62, ry * 0.86, 0, Math.PI * 0.62, Math.PI * 1.38);
+  ctx.stroke();
+}
+
+/**
+ * 2연타 후속타 — 첫 검격이 지나간 축 위로 세운 톱니들이 유성처럼 밀려온다.
+ * 선두에는 큰 톱니가 촘촘히 몰려 있고, 뒤로 갈수록 간격·크기·밝기가 줄어들며
+ * 빛의 꼬리가 길게 이어진다. 그리기 반경은 0.9배(CMD-010)를 유지하고
+ * 모든 요소는 띠 반폭 ±half 안쪽에 머문다. 이동·회전·판정에는 관여하지 않는다.
+ */
+function drawEchoGearComet(
   ctx: CanvasRenderingContext2D,
   length: number,
   half: number,
-  phase: number,
+  age: number,
   alpha: number,
   spinBase: number,
 ): void {
-  // 그리기 반경만 0.9배로 줄여 판정 경계선(±half)과 여유를 둔다.
-  // 이동 거리·회전 속도·발사 타이밍·판정은 그대로다(CMD-20261211-010 후속 PATCH).
-  const r = Math.max(6, half * 0.72 * 0.9);
-  const gap = r * 2.3;
-  const count = Math.ceil(length / gap) + 2;
-  const span = length + gap * 2;
-  const toothOuter = r + Math.max(2, r * 0.24);
-  // 변환(save/translate/rotate) 없이 좌표만 계산해 그린다 — 톱니 수십 개가 겹쳐도 비용이 낮다.
-  const xs: number[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const x = ((i * gap + phase) % span) - gap;
-    if (x >= -r * 1.2 && x <= length + r * 1.2) xs.push(x);
-  }
-  // 판
-  ctx.fillStyle = `rgba(69, 26, 3, ${0.55 * alpha})`;
+  if (alpha <= 0.02) return;
+  const ry = Math.max(5, half * 0.76 * 0.9);
+  // 선두는 화면을 가로지르는 속도로 달리고, 지나간 뒤에는 꼬리가 남는다.
+  const headX = age * 21;
+  const tailLen = length * 0.8;
+  if (headX < -tailLen) return;
+
+  // 1) 꼬리 빛줄기: 선두에서 뒤로 길게 사라지는 유성 꼬리(가는 심 + 넓은 잔광).
+  const tail = ctx.createLinearGradient(headX, 0, headX - tailLen, 0);
+  tail.addColorStop(0, `rgba(255, 236, 238, ${0.85 * alpha})`);
+  tail.addColorStop(0.12, `rgba(255, 205, 211, ${0.5 * alpha})`);
+  tail.addColorStop(0.45, `rgba(244, 63, 94, ${0.24 * alpha})`);
+  tail.addColorStop(1, 'rgba(244, 63, 94, 0)');
+  ctx.fillStyle = tail;
   ctx.beginPath();
-  for (const x of xs) {
-    ctx.moveTo(x + r * 0.82, 0);
-    ctx.arc(x, 0, r * 0.82, 0, TAU);
-  }
+  ctx.moveTo(headX, -ry * 0.88);
+  ctx.quadraticCurveTo(headX - tailLen * 0.34, -ry * 0.42, headX - tailLen, 0);
+  ctx.quadraticCurveTo(headX - tailLen * 0.34, ry * 0.42, headX, ry * 0.88);
+  ctx.closePath();
   ctx.fill();
-  // 이빨
-  ctx.strokeStyle = `rgba(245, 158, 11, ${0.9 * alpha})`;
-  ctx.lineWidth = Math.max(1.2, r * 0.16);
+
+  // 선두 불꽃: 유성의 핵.
+  const flare = ctx.createRadialGradient(headX, 0, 1, headX, 0, ry * 1.05);
+  flare.addColorStop(0, `rgba(255, 255, 255, ${0.9 * alpha})`);
+  flare.addColorStop(0.35, `rgba(255, 228, 230, ${0.45 * alpha})`);
+  flare.addColorStop(1, 'rgba(244, 63, 94, 0)');
+  ctx.fillStyle = flare;
   ctx.beginPath();
-  for (const x of xs) {
-    const spin = x / r + spinBase;
-    for (let t = 0; t < 10; t += 1) {
-      const a = spin + (t / 10) * TAU;
-      ctx.moveTo(x + Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82);
-      ctx.lineTo(x + Math.cos(a) * toothOuter, Math.sin(a) * toothOuter);
-    }
-  }
-  ctx.stroke();
-  // 테와 허브·스포크
-  ctx.strokeStyle = `rgba(254, 243, 199, ${0.75 * alpha})`;
-  ctx.lineWidth = 1.3;
+  ctx.ellipse(headX, 0, ry * 1.05, ry * 0.95, 0, 0, TAU);
+  ctx.fill();
+  // 유성의 심: 선두에서 앞쪽 절반만 남는 고휘도 줄기.
+  const core = ctx.createLinearGradient(headX, 0, headX - tailLen * 0.55, 0);
+  core.addColorStop(0, `rgba(255, 255, 255, ${0.85 * alpha})`);
+  core.addColorStop(0.35, `rgba(255, 228, 230, ${0.4 * alpha})`);
+  core.addColorStop(1, 'rgba(255, 228, 230, 0)');
+  ctx.strokeStyle = core;
+  ctx.lineWidth = Math.max(1.2, ry * 0.16);
   ctx.beginPath();
-  for (const x of xs) {
-    ctx.moveTo(x + r * 0.8, 0);
-    ctx.arc(x, 0, r * 0.8, 0, TAU);
-    ctx.moveTo(x + r * 0.3, 0);
-    ctx.arc(x, 0, r * 0.3, 0, TAU);
-  }
+  ctx.moveTo(headX, 0);
+  ctx.lineTo(headX - tailLen * 0.55, 0);
   ctx.stroke();
-  ctx.beginPath();
-  for (const x of xs) {
-    const spin = x / r + spinBase;
-    for (let k = 0; k < 4; k += 1) {
-      const a = spin + (k / 4) * TAU + Math.PI / 4;
-      ctx.moveTo(x + Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.32);
-      ctx.lineTo(x + Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6);
-    }
+
+  // 2) 꼬리 스파크: 뒤로 갈수록 작고 흐려지며 양옆으로 흩어진다.
+  ctx.fillStyle = `rgba(255, 241, 242, ${0.8 * alpha})`;
+  for (let i = 0; i < 34; i += 1) {
+    const t = i / 33;
+    const x = headX - tailLen * Math.pow(t, 0.8);
+    const off = Math.sin(i * 2.7 + spinBase * 3) * ry * 0.55 * (0.4 + 0.6 * t);
+    const size = (3 - 2.1 * t) * (1 + 0.35 * Math.sin(i * 1.9));
+    ctx.globalAlpha = (1 - t) * (1 - t) * alpha;
+    ctx.fillRect(x, off - size / 2, size, size);
   }
-  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 3) 세운 톱니: 선두에 촘촘히, 뒤로 갈수록 간격·크기·밝기가 줄어든다.
+  const count = 12;
+  for (let i = 0; i < count; i += 1) {
+    const t = i / (count - 1);
+    const back = i === 0 ? 0 : 4 + Math.pow(i, 1.9) * 3.4;
+    const x = headX - back;
+    if (x < -ry * 2 || x > length + ry * 2) continue;
+    const scale = 1 - 0.52 * t;
+    const a = alpha * (1 - 0.72 * t);
+    const rx = Math.max(1.4, ry * 0.36 * scale);
+    const rry = ry * scale;
+    // 바퀴 뒤로 짧게 끌리는 잔상: 꼬리가 이어져 보이게 한다.
+    const smear = ctx.createLinearGradient(x, 0, x - rry * 2.6, 0);
+    smear.addColorStop(0, `rgba(255, 228, 230, ${0.35 * a})`);
+    smear.addColorStop(1, 'rgba(244, 63, 94, 0)');
+    ctx.fillStyle = smear;
+    ctx.beginPath();
+    ctx.moveTo(x, -rry * 0.5);
+    ctx.lineTo(x - rry * 2.6, 0);
+    ctx.lineTo(x, rry * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    drawStandingGear(ctx, x, 0, rx, rry, 9, spinBase + x / Math.max(4, rry) * 2, a);
+  }
+
+  // 4) 선두 절단면: 바퀴가 검흔을 가르고 나가는 지점.
+  if (headX > 0 && headX < length + ry) {
+    ctx.strokeStyle = `rgba(255, 245, 245, ${0.55 * alpha})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(headX, -half * 0.72);
+    ctx.lineTo(headX, half * 0.72);
+    ctx.stroke();
+  }
 }
 
 /** 예고: 들어 올린 칼(또는 따라올 톱니)을 보여 주고, 판정 폭 전체를 미리 깔아 둔다. */
@@ -1097,7 +1236,6 @@ function drawSlashWindup(
   sl: SlashAttack,
   length: number,
   half: number,
-  tick: number,
 ): void {
   const echo = sl.echo === true;
   const progress = slashWindupProgress(sl);
@@ -1111,15 +1249,9 @@ function drawSlashWindup(
   // 판정 폭 전체를 먼저 보여 준다. 칼이 아직 내려오지 않았어도 이 띠는 위험하다.
   drawDangerBand(ctx, length, half, main, pale, strength);
 
-  if (echo) {
-    // 두 번째 공격은 첫 검격이 끝나는 시점(windup<=54)부터 톱니가 깨어나 따라온다.
-    const wake = sl.fired ? 1 : Math.min(1, Math.max(0, (54 - sl.windup) / 18));
-    drawUprightGearRow(ctx, length, half, progress * half * 3, 0.28 + 0.6 * wake, tick * 0.02);
-  } else {
-    // 예고: 칼을 그리지 않는다. 띠 중심축 위에 “지나갈 참격선”만 미리 보여 준다.
-    // 띠 경계선이 판정 폭을 계속 보여 주므로 미리 보는 구역과 피격 구역이 같다.
-    drawSlashWarningLine(ctx, length, 0.55 + progress * 0.45, pale);
-  }
+  // 예고: 칼도 톱니도 그리지 않는다. 아직 발사 전임이 읽히도록 얇은 점선만 깔아 둔다.
+  // 2연타 후속 톱니는 1타 검격이 지나간 뒤(발사 단계)에만 나타난다.
+  drawSlashWarningLine(ctx, length, 0.55 + progress * 0.45, pale);
 
   // 남은 시간 눈금: 참격선 위의 짧은 금지표처럼 켜진다.
   const stepPx = 26;
@@ -1231,9 +1363,9 @@ function drawSlashStrike(
       ctx.stroke();
     }
   } else {
-    // 6) 두 번째 검격: 첫 검흔의 발광이 남은 축 위로 세워진 톱니가 밀려온다.
-    drawSlashCut(ctx, length, length, half, volume * 0.6, 0.45 * (0.4 + 0.6 * fade), true);
-    drawUprightGearRow(ctx, length, half, age * 34, Math.min(1, 0.55 + age * 0.1) * (0.45 + 0.55 * fade), age * 0.35);
+    // 6) 두 번째 검격: 첫 검흔의 발광이 남은 축 위로 세운 톱니들이 유성처럼 밀려온다.
+    drawSlashCut(ctx, length, length, half, volume * 0.38, 0.34 * (0.4 + 0.6 * fade), true);
+    drawEchoGearComet(ctx, length, half, age, Math.min(1, 0.6 + age * 0.12) * (0.45 + 0.55 * fade), age * 0.12);
   }
 
   // 7) 판정 경계는 residue 끝까지 유지한다. 이 두 선이 곧 실제 피격 폭이다.
@@ -1261,7 +1393,7 @@ function drawSlashStrike(
   }
 }
 
-function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack, tick: number): void {
+function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack): void {
   const half = sl.width / 2;
   const horizontal = sl.orientation === 'h';
 
@@ -1273,7 +1405,7 @@ function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack, tick: n
   }
   const length = horizontal ? ARENA.w : ARENA.h;
 
-  if (!sl.fired) drawSlashWindup(ctx, sl, length, half, tick);
+  if (!sl.fired) drawSlashWindup(ctx, sl, length, half);
   else drawSlashStrike(ctx, sl, length, half);
 
   ctx.restore();
@@ -1393,10 +1525,10 @@ export function drawGearStructures(
   // 1) 검격 예고는 바닥 레이어에 깔아 위험 구역을 먼저 읽게 한다.
   //    같은 자리에 겹치는 강화 2연은 뒤에 오는 톱니(echo) 경고를 위에 그려 구분한다.
   for (const sl of state.slashes) {
-    if (!sl.fired && !sl.echo) drawSlashAttack(ctx, sl, tick);
+    if (!sl.fired && !sl.echo) drawSlashAttack(ctx, sl);
   }
   for (const sl of state.slashes) {
-    if (!sl.fired && sl.echo) drawSlashAttack(ctx, sl, tick);
+    if (!sl.fired && sl.echo) drawSlashAttack(ctx, sl);
   }
 
   // 2) 회전기어
@@ -1412,10 +1544,10 @@ export function drawGearStructures(
 
   // 5) 발사된 검격은 가장 위에서 잔광을 남긴다. 톱니(echo)는 칼자국 위에 남는다.
   for (const sl of state.slashes) {
-    if (sl.fired && !sl.echo) drawSlashAttack(ctx, sl, tick);
+    if (sl.fired && !sl.echo) drawSlashAttack(ctx, sl);
   }
   for (const sl of state.slashes) {
-    if (sl.fired && sl.echo) drawSlashAttack(ctx, sl, tick);
+    if (sl.fired && sl.echo) drawSlashAttack(ctx, sl);
   }
 }
 
