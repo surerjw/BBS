@@ -1,3 +1,23 @@
+## [2026-12-11] 크로노 무한모드 사이클 · 히든 업적 3종 (UI Beta 4.1.0)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: CMD-20261211-008(크로노 무한모드 4단계 사이클 전환), CMD-20261211-007(구현 보스 3종 히든 업적)
+- **변경한 파일**: `src/game/chronoCurve.ts`(신규), `src/game/achievementTrackers.ts`(신규), `src/lib/achievements.ts`(신규), `src/components/BossBattle.tsx`, `src/components/GearKnightBattle.tsx`, `src/components/VoidBattle.tsx`, `src/components/TitleScreen.tsx`, `src/components/PatchNotesModal.tsx`, `src/game/gearKnight.ts`, `src/game/bullets.ts`, `src/game/modes.ts`, `src/lib/bestRecords.ts`, `tests/chronoCurve.test.ts`(신규), `tests/achievements.test.ts`(신규), `package.json`, `docs/CHRONO_ENDLESS_CYCLE_DESIGN_20261211.md`(신규), `docs/ACHIEVEMENT_NUMERIC_PROPOSAL_20261211.md`(신규), `docs/GPT_TO_PICKLE.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md`
+- **CMD-008 구현**: 승인안 D1~D6 그대로 적용.
+  - `chronoCurve.ts`: 1~12사이클 × 4단계 표(조합·창 450/480/510/540/570/600/630프레임·강도 1~4·웨이브 간격 96~78)와 13사이클 이후 12사이클 수치 재사용 + 단계 구성 회전, 순수 전이 함수(`onAttackWindowEnd`/`onCounterResolved`/`onReversalEnd`).
+  - `BossBattle.tsx`: `stateRef`에 `cycle/stageNo/reversalArmed/cycleBanner` 명시 상태 추가, 무한모드에서 `hpToStage` 의존 제거, 공격 창 종료 전이는 `chronoCurve` 순수 함수가 결정, 사이클 증가는 역행 종료(`completeReversal`) 한 곳에서만(`reversalArmed` 잠금), 사이클당 반격 1회(3단계 후, C안)와 `counterHold` 프레임 잠금(일시정지·탭 비활성에서 안전), CYCLE N 배너(기어 나이트 `drawCycleBanner`/`cycleAccent` 재사용), 무한모드 승리 판정 제거.
+  - 반격 성공/실패는 보스 HP가 아니라 연출·문구·효과음으로만 피드백하며, 놓쳐도 3단계를 반복하지 않고 곧바로 4단계로 간다.
+  - 12사이클 4단계 창 종료 직후(13진입 직전) `chrono.cycle12.cleared` 업적 이벤트를 1회 발행.
+- **CMD-007 구현**: 승인 수치(A1~A6) 적용. 회전기어 내부 판정은 기존 hitTest의 안전 반경식(`outerR-armWidth-pr`)과 동일한 `gearRotorAt()`으로 분리(기존 hitTest·상수 불변), 피해 프레임부터 그 회전기어 구간만 무효, 보이드 120~170px·7.5초·어려움 전용·무피격 복구 불가, 크로노 폭주 진입 HP 1회 캡처. 저장은 신규 localStorage 키 `clocktower.achievements.v1`만 사용(DB·기존 전투 기록·최고 기록 무접촉, 손상 시 `.backup` 보관). 결과 화면과 타이틀에 해금된 업적만 표시.
+- **기록 호환**: `BestEntry.reachVersion` 추가(기본 1). 새 크로노 기록은 2로 저장되어 `N사이클 M단계`, 구 기록은 `1사이클 S단계` / `N사이클 4단계 · 구 기준`으로 표시하며 생존 시간·등수 기준은 그대로다.
+- **테스트**: `npm run test:chrono` 404건, `npm run test:achievements` 51건, 기존 닉네임 76건 통과. `npm run typecheck` 통과, `npx eslint src` 오류 0(기존 BossBattle 경고 1건), `npm run build` 성공.
+- **라이브 실플레이(원격 Chrome, 라이브 `https://surerjw.github.io/BBS/`)**: CYCLE 1 배너(`1사이클 · 첫 고리`), 1→2→3단계 전환, 3단계 후 반격 창(2.6초 잔여 표시), 반격 후 4단계 창(9초), 시간 역행 연출과 `시간 역행 중...`, `2사이클 · 1단계` 진입과 배너, 패배 결과 `생존 42초 · 2사이클 1단계`·최고 기록 갱신까지 확인. 콘솔 오류·미처리 예외 0건.
+- **미검증**: 11→12·12→13 라이브 전환과 12사이클 풀런(약 8.9분), 12클리어 업적 실획득, 세 히든 업적의 실제 획득 연출·타이틀 목록 표시(획득 데이터를 실플레이로 만들지 못해 단위 테스트로만 확인), 실제 모바일 실기기.
+- **버전**: `Beta 4.0.3` → **`Beta 4.1.0`** (MINOR: 주요 콘텐츠 패치)
+- **배포**: 커밋 `a7e4a6f`(본 구현) Actions run 48735477772 Typecheck·Build·Pages Deploy 성공, 후속 문구·HUD 정리 커밋 `bb2bfd4` run 48736192780. 라이브에서 `Beta 4.1.0` 표기·새 무한모드 확인.
+
+---
+
 ## [2026-12-11] 전투 전환 중 이탈 처리·예약 타이머 정리 (UI Beta 4.0.3)
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
