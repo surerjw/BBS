@@ -9,12 +9,14 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:gear",
+    "test": "npm run test:nickname && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:gear && npm run test:void-dodge",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
     "test:achievements": "esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs",
     "test:void": "esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs",
-    "test:gear": "esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs"
+    "test:gear": "esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs",
+    "test:void-dodge": "esbuild tests/voidDodge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodge.test.mjs && node .tmp-test/voidDodge.test.mjs",
+    "report:void-dodge": "esbuild scripts/voidDodgeReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodgeReport.mjs && node .tmp-test/voidDodgeReport.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
