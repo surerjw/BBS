@@ -15,6 +15,8 @@
 import {
   COLLAPSE_GAP_HALF_DEG,
   COLLAPSE_GAP_HALF_RAD,
+  VOID_COLLAPSE_CHARGE_FRAMES,
+  VOID_COLLAPSE_MIN_INTERVAL_FRAMES,
   VOID_PULL_CAP,
   createVoidEngine,
   startVoidPattern,
@@ -40,6 +42,7 @@ import {
   VOID_RAMPAGE_WARNING,
   type VoidBullet,
   type VoidEngine,
+  type VoidEvent,
   type VoidMods,
   type VoidPattern,
 } from '../src/game/voidBoss';
@@ -753,6 +756,151 @@ function traceRampage(): {
   );
   // 이론값: 수축 240×0.6/192 = 0.75px/f, 확장 240×0.6/72 = 2.0px/f.
   check('폭주 최대 halfW 변화 = 확장 2.0px/f', Math.abs(trace.maxJump - 2) < 1e-9, trace.maxJump);
+}
+
+// ── Beta 4.2.6 · 붕괴 재발동 하한: 폭주 1·4·5구간 폭발 복구 ──────────────────
+//
+// Beta 4.2.5까지 폭주 1·4·5구간은 cadence(0.55/0.55/0.5) 때문에 붕괴 재발동 간격이
+// 106·106·97f로 차지(120f)보다 짧아, 차지가 끝나기 전에 다시 시작돼 `collapseBlast`가 0회였다.
+// 하한 121f를 두어 폭발이 먼저 나도록 고쳤고, 불가능 1~4단계(178~193f)는 영향이 없어야 한다.
+equal('붕괴 차지 120f 불변', VOID_COLLAPSE_CHARGE_FRAMES, 120);
+equal('붕괴 재발동 하한 = 차지 + 1 = 121f', VOID_COLLAPSE_MIN_INTERVAL_FRAMES, 121);
+check(
+  '붕괴 재발동 하한 > 차지(폭발 전 리셋 금지)',
+  VOID_COLLAPSE_MIN_INTERVAL_FRAMES > VOID_COLLAPSE_CHARGE_FRAMES,
+  { min: VOID_COLLAPSE_MIN_INTERVAL_FRAMES, charge: VOID_COLLAPSE_CHARGE_FRAMES },
+);
+
+type CollapseTiming = { charge: number[]; blast: number[] };
+
+function emptyTiming(): CollapseTiming {
+  return { charge: [], blast: [] };
+}
+
+function collectCollapse(timing: CollapseTiming, events: VoidEvent[], frame: number): void {
+  if (events.includes('collapseCharge')) timing.charge.push(frame);
+  if (events.includes('collapseBlast')) timing.blast.push(frame);
+}
+
+/** 불가능 단계 창을 실제 루프 순서(maintainPatterns → stepVoid)로 돌려 붕괴 발동 프레임을 모은다. */
+function traceStageCollapse(difficulty: Difficulty, stage: number, patterns: VoidPattern[], mods: VoidMods, frames = 540): CollapseTiming {
+  const player = { x: 240, y: 240 };
+  const engine = createVoidEngine();
+  const timing = emptyTiming();
+  const first: VoidEvent[] = [];
+  for (const pattern of patterns) first.push(...startVoidPattern(engine, pattern, difficulty, stage, player, mods));
+  const res = stepVoid(engine, difficulty, player, mods);
+  collectCollapse(timing, first.concat(res.events), 0);
+  for (let frame = 1; frame < frames; frame++) {
+    const events: VoidEvent[] = [];
+    for (const pattern of patterns) {
+      if (!voidPatternDue(engine, pattern)) continue;
+      events.push(...startVoidPattern(engine, pattern, difficulty, stage, player, mods));
+    }
+    const step = stepVoid(engine, difficulty, player, mods);
+    collectCollapse(timing, events.concat(step.events), frame);
+  }
+  return timing;
+}
+
+/** 폭주 1회를 실제 루프 순서로 돌려 구간별 붕괴 발동 프레임(폭주 시작=0)을 모은다. */
+function traceRampageCollapse(): CollapseTiming[] {
+  const player = { x: 240, y: 240 };
+  let engine = createVoidEngine();
+  let patterns: VoidPattern[] = [];
+  let mods: VoidMods = {};
+  let phaseIndex = -1;
+  const out = VOID_RAMPAGE_PHASES.map(() => emptyTiming());
+  for (let tick = 1; ; tick++) {
+    if (tick < VOID_RAMPAGE_WARNING) {
+      stepVoid(engine, 'impossible', player, mods);
+      continue;
+    }
+    const run = tick - VOID_RAMPAGE_WARNING;
+    if (run >= VOID_RAMPAGE_DURATION) break;
+    const next = VOID_RAMPAGE_PHASES.findIndex(
+      (phase, index) => run >= VOID_RAMPAGE_STARTS[index] && run < VOID_RAMPAGE_STARTS[index] + phase.duration,
+    );
+    const events: VoidEvent[] = [];
+    if (next >= 0 && next !== phaseIndex) {
+      phaseIndex = next;
+      engine = createVoidEngine();
+      const phase = VOID_RAMPAGE_PHASES[next];
+      patterns = phase.patterns;
+      mods = phase.mods;
+      for (const pattern of patterns) {
+        events.push(...startVoidPattern(engine, pattern, 'impossible', 4, player, mods));
+      }
+    }
+    for (const pattern of patterns) {
+      if (!voidPatternDue(engine, pattern)) continue;
+      events.push(...startVoidPattern(engine, pattern, 'impossible', 4, player, mods));
+    }
+    const step = stepVoid(engine, 'impossible', player, mods);
+    collectCollapse(out[phaseIndex], events.concat(step.events), run);
+  }
+  return out;
+}
+
+{
+  const rampage = traceRampageCollapse();
+  for (const index of [0, 3, 4]) {
+    const start = VOID_RAMPAGE_STARTS[index];
+    const timing = rampage[index];
+    const local = (frames: number[]) => frames.map((run) => run - start);
+    equal(`폭주 ${index + 1}구간 붕괴 차지(구간 시작=0) [0, 121]`, JSON.stringify(local(timing.charge)), '[0,121]');
+    equal(`폭주 ${index + 1}구간 붕괴 폭발(구간 시작=0) [119]`, JSON.stringify(local(timing.blast)), '[119]');
+    check(
+      `폭주 ${index + 1}구간 폭발이 다음 차지보다 먼저(간격 하한 동작)`,
+      timing.blast.length === 1 && timing.charge.length > 1 && timing.blast[0] < timing.charge[1],
+      timing,
+    );
+  }
+  check('폭주 2구간은 붕괴 패턴이 없다(궤도 전용)', rampage[1].charge.length === 0 && rampage[1].blast.length === 0, rampage[1]);
+  check('폭주 3구간은 붕괴 패턴이 없다(압축+반전)', rampage[2].charge.length === 0 && rampage[2].blast.length === 0, rampage[2]);
+  // 폭발은 차지 시작 + 119f에 나고, 재발동은 +121f다(실측 프레임 순서).
+  equal('붕괴 차지→폭발 119f(전 난이도 공통)', rampage[0].blast[0] - rampage[0].charge[0], 119);
+}
+
+{
+  // 불가능 1~4단계는 하한(121f)보다 간격이 길어 타이밍이 그대로여야 한다.
+  const stage1 = traceStageCollapse('impossible', 1, ['collapse', 'flip'], {});
+  equal('불가능 1단계 차지 프레임 불변 [0, 193, 386]', JSON.stringify(stage1.charge), '[0,193,386]');
+  equal('불가능 1단계 폭발 프레임 불변 [119, 312, 505]', JSON.stringify(stage1.blast), '[119,312,505]');
+  const stage2 = traceStageCollapse('impossible', 2, ['orbit', 'collapse'], {});
+  equal('불가능 2단계 차지 프레임 불변 [0, 193, 386]', JSON.stringify(stage2.charge), '[0,193,386]');
+  equal('불가능 2단계 폭발 프레임 불변 [119, 312, 505]', JSON.stringify(stage2.blast), '[119,312,505]');
+  const stage4 = traceStageCollapse('impossible', 4, ['collapse', 'orbit', 'compress', 'flip'], { bulletBonus: 4, cadenceScale: 0.92 });
+  equal('불가능 4단계 차지 프레임 불변 [0, 178, 356, 534]', JSON.stringify(stage4.charge), '[0,178,356,534]');
+  equal('불가능 4단계 폭발 프레임 불변 [119, 297, 475]', JSON.stringify(stage4.blast), '[119,297,475]');
+  check('불가능 단계는 매 차지가 폭발로 이어진다', stage1.blast.length === stage1.charge.length && stage4.blast.length === 3, {
+    stage1: stage1.blast.length,
+    stage4: stage4.blast.length,
+  });
+}
+
+{
+  // 재발동 타이머 = max(round(230 × cadence), 121). 하한에 걸리는 곳은 폭주 1·4·5구간뿐이다.
+  const timerCases: Array<{ label: string; difficulty: Difficulty; stage: number; mods: VoidMods; expected: number }> = [
+    { label: '쉬움(쿨다운 지배)', difficulty: 'easy', stage: 1, mods: {}, expected: 288 },
+    { label: '보통', difficulty: 'normal', stage: 1, mods: {}, expected: 230 },
+    { label: '어려움', difficulty: 'hard', stage: 1, mods: {}, expected: 212 },
+    { label: '불가능 1~3단계', difficulty: 'impossible', stage: 1, mods: {}, expected: 193 },
+    { label: '불가능 4단계', difficulty: 'impossible', stage: 4, mods: { bulletBonus: 4, cadenceScale: 0.92 }, expected: 178 },
+    // 무한모드는 단계 수치를 더하지 않고 사이클 행 값만 쓴다(cadence 0.84 × 0.85 = 0.714 → 164f).
+    { label: '무한 12사이클', difficulty: 'impossible', stage: 4, mods: { cadenceScale: 0.85, bulletBonus: 4, speedScale: 1.1, compressDepth: 0, pullScale: 1 }, expected: 164 },
+    { label: '폭주 1구간(하한)', difficulty: 'impossible', stage: 4, mods: VOID_RAMPAGE_PHASES[0].mods, expected: 121 },
+    { label: '폭주 4구간(하한)', difficulty: 'impossible', stage: 4, mods: VOID_RAMPAGE_PHASES[3].mods, expected: 121 },
+    { label: '폭주 5구간(하한)', difficulty: 'impossible', stage: 4, mods: VOID_RAMPAGE_PHASES[4].mods, expected: 121 },
+  ];
+  for (const item of timerCases) {
+    const engine = createVoidEngine();
+    startVoidPattern(engine, 'collapse', item.difficulty, item.stage, { x: 240, y: 300 }, item.mods);
+    equal(`붕괴 재발동 타이머 — ${item.label}`, engine.timers.collapse, item.expected);
+    check(`붕괴 재발동 타이머 > 차지 — ${item.label}`, engine.timers.collapse > VOID_COLLAPSE_CHARGE_FRAMES, engine.timers.collapse);
+  }
+  // 불가능 4단계 cadence 확인: 0.84 × 0.92 = 0.7728 → round(177.7) = 178f(하한 영향 없음).
+  equal('불가능 4단계 cadence 원값', Math.round(230 * 0.84 * 0.92), 178);
 }
 
 // ── 결과 ──────────────────────────────────────────────────────────────────

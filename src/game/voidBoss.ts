@@ -146,6 +146,26 @@ export const COLLAPSE_GAP_HALF_DEG = 15;
 export const COLLAPSE_GAP_HALF_RAD = (COLLAPSE_GAP_HALF_DEG * Math.PI) / 180;
 
 /**
+ * 특이점 붕괴의 차지 시간(프레임). 예고 링이 줄어드는 2초이며 게임 시작 시 `charge`에 들어간다.
+ * 폭주 구간에서도 이 값은 줄이지 않는다(예고·반응 시간 보존).
+ */
+export const VOID_COLLAPSE_CHARGE_FRAMES = 120;
+
+/**
+ * 붕괴 재발동 간격의 하한(프레임). **차지(120f)보다 반드시 길어야 한다.**
+ *
+ * 재발동 간격은 `round(230 × cadenceScale)`이다. 폭주 1·4·5구간은 `cadenceScale`이 0.55/0.55/0.5라
+ * 106·106·97f로 줄어들어 **차지가 끝나기 전에 같은 패턴이 다시 시작**했고, `collapseBlast`가
+ * 한 번도 나지 않았다(폭주 5구간 "마지막 붕괴"에 공격이 0발, Beta 4.2.5 하네스 실측).
+ * 실측 프레임 순서(`maintainPatterns` → `stepVoid`)에서 차지는 차지 시작 프레임을 0으로 두고
+ * **119프레임째에 폭발**하고, 재발동은 `간격`번째 프레임에 일어난다. 간격 121f면 폭발 뒤
+ * 2프레임 뒤에 다음 차지가 시작되므로, 폭발이 리셋되지 않는다(간격 120f는 첫 폭발 직후 재시작).
+ * 불가능 1~4단계(178~193f)·무한모드(164~193f)·보통(230f)·어려움(212f)·쉬움(288f)은
+ * 모두 하한보다 길어 이 보정의 영향을 받지 않는다.
+ */
+export const VOID_COLLAPSE_MIN_INTERVAL_FRAMES = VOID_COLLAPSE_CHARGE_FRAMES + 1;
+
+/**
  * 공간 압축 한 번의 길이(프레임).
  * **예고 30**(0.5초) + 수축 192(3.2초) + 유지 120(2.0초) + 확장 72(1.2초) = 414f(6.9초).
  *
@@ -446,14 +466,15 @@ export function startVoidPattern(
     case 'collapse': {
       const c = engine.collapse;
       c.phase = 'charge';
-      c.charge = 120;
+      c.charge = VOID_COLLAPSE_CHARGE_FRAMES;
       c.startRadius = 170;
       // 쉬움·보통은 보스 위치, 어려움·불가능은 플레이어 머리 위(예고로 위치를 먼저 알린다).
       const aimed = difficulty === 'hard' || difficulty === 'impossible';
       c.x = aimed ? Math.min(ARENA.w - 80, Math.max(80, player.x)) : engine.core.x;
       c.y = aimed ? Math.min(ARENA.h - 80, Math.max(80, player.y - 40)) : engine.core.y;
       events.push('collapseCharge');
-      engine.timers.collapse = Math.round(230 * cadence);
+      // 차지가 끝나 폭발이 나기 전에 다시 시작하지 않도록 하한을 둔다(폭주 1·4·5구간).
+      engine.timers.collapse = Math.max(Math.round(230 * cadence), VOID_COLLAPSE_MIN_INTERVAL_FRAMES);
       break;
     }
     case 'flip': {
@@ -723,7 +744,7 @@ export function voidPlayerGravity(
   }
   // 붕괴 예고 중에는 흡인이 강해진다(벡터 크기 기준으로 상한 유지).
   if (engine.collapse.phase === 'charge') {
-    const boost = 1 + 0.35 * (1 - Math.max(0, engine.collapse.charge) / 120);
+    const boost = 1 + 0.35 * (1 - Math.max(0, engine.collapse.charge) / VOID_COLLAPSE_CHARGE_FRAMES);
     const mag = Math.hypot(g.x, g.y) * boost;
     const scale = mag > VOID_PULL_CAP ? VOID_PULL_CAP / mag : boost;
     return { x: g.x * scale, y: g.y * scale };

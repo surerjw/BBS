@@ -128,19 +128,23 @@ check(
   equal('폭주 5구간 180f', result.phases.find((p) => p.key === '폭주 5구간')?.frames, 180);
 }
 
-// ── 5. 현재 코드의 폭주 붕괴 미발동(문서 28장 근거) ───────────────────────
-// cadence(0.55/0.5) 때문에 붕괴 재발동 간격 97~106f가 차지(120f)보다 짧아,
-// 붕괴가 폭발 전에 계속 다시 시작된다 → 폭주 1·4·5구간 탄환 0발.
+// ── 5. 폭주 붕괴 복구(Beta 4.2.6): 1·4·5구간에 실제 폭발 탄환이 생긴다 ──────
+// 4.2.5까지는 cadence(0.55/0.55/0.5)로 재발동 간격이 106·106·97f라 차지(120f) 전에 다시 시작돼
+// 세 구간 모두 붕괴 폭발이 0회, 구간 탄환이 0발(4구간은 궤도만)이었다.
+// 하한 121f 적용 후: 폭주 시작 119f에 각 구간 첫 폭발이 나고, 2번째 차지는 121f에 시작한다.
 {
   const result = runDodge({ scenario: 'rampage', seed: 3, agent: FAST_AGENT });
   const p1 = result.phases.find((p) => p.key === '폭주 1구간');
+  const p2 = result.phases.find((p) => p.key === '폭주 2구간');
   const p4 = result.phases.find((p) => p.key === '폭주 4구간');
   const p5 = result.phases.find((p) => p.key === '폭주 5구간');
-  equal('폭주 1구간 탄환 0발(붕괴 미발동)', p1?.maxBullets, 0);
-  equal('폭주 5구간 탄환 0발(붕괴 미발동)', p5?.maxBullets, 0);
-  // 4구간은 궤도 탄막만 나온다(붕괴는 미발동).
-  check('폭주 4구간 탄환은 궤도 파동뿐(최대 112발 이하)', (p4?.maxBullets ?? 0) > 0 && (p4?.maxBullets ?? 0) <= 112, p4?.maxBullets);
-  equal('폭주 2구간 최대 탄환 112발(궤도 4파동)', result.phases.find((p) => p.key === '폭주 2구간')?.maxBullets, 112);
+  equal('폭주 1구간 탄환 26발(붕괴 폭발 1회 복구)', p1?.maxBullets, 26);
+  equal('폭주 5구간 탄환 32발(마지막 붕괴 복구)', p5?.maxBullets, 32);
+  check('폭주 4구간 탄환 = 궤도 + 붕괴(84 → 100~120)', (p4?.maxBullets ?? 0) > 84 && (p4?.maxBullets ?? 0) <= 120, p4?.maxBullets);
+  equal('폭주 2구간 최대 탄환 112발(궤도 4파동, 불변)', p2?.maxBullets, 112);
+  // 복구된 붕괴로도 폭주 단독은 무피격 완주한다(회피 가능성 회귀).
+  equal('복구 후에도 폭주 단독 피격 0', result.hits.length, 0);
+  equal('복구 후에도 폭주 완주', result.finishReason, 'rampage-clear');
 }
 
 // ── 6. 0px 여유 판정기 ────────────────────────────────────────────────────
