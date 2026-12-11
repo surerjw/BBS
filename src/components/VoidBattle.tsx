@@ -489,7 +489,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       if ((mode === 'normal' || mode === 'impossible') && !savedRef.current) {
         savedRef.current = true;
         const survivalMs = clockRef.current.elapsedMs();
-        // 승인 전에는 DB에 쓰지 않는다. 대신 로컬 최고 기록으로 남긴다(4-5 graceful fallback).
+        // 개인 최고 기록은 로컬에 먼저 반영하고, DB 저장은 별도 호출로 시도한다.
         submitRun({
           bossId: 'void',
           mode,
@@ -501,7 +501,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
           stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
         });
         if (VOID_DB_ENABLED) {
-          saveRecord({ result: 'victory', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: s.playerHp }).catch(() => {});
+          saveRecord({ result: 'victory', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: s.playerHp })\n            .catch((error: unknown) => console.error('[Void DB] 승리 기록 저장 실패:', error));
         }
       }
       return;
@@ -562,7 +562,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
             stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
           });
           if (VOID_DB_ENABLED) {
-            saveRecord({ result: 'defeat', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: 0 }).catch(() => {});
+            saveRecord({ result: 'defeat', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: 0 })\n              .catch((error: unknown) => console.error('[Void DB] 패배 기록 저장 실패:', error));
           }
         }
       }
