@@ -891,48 +891,134 @@ function drawDangerBand(
 }
 
 /**
- * 직선 참격 흔적. 판정 띠의 중심축(y=0) 위에만 그린다 — 칼날 물체는 그리지 않는다.
- * `reach`까지 은백색 중심선과 절제된 청백 잔광을 그리고, `flash`는 발동 순간 섬광 강도다.
+ * 검흔 두께 프로파일(0~1). 아레나 중앙 쪽(u≈0.42)이 가장 두껍고, 양 끝은 날카롭게 0으로 빠진다.
+ * 실제 두께는 부르는 쪽에서 half(판정 띠 반폭)를 곱해 정한다 — 띠 밖으로 넘기지 않는다.
  */
-function drawSlashTrace(
+function slashCutProfile(u: number): number {
+  const t = Math.max(0, Math.min(1, u));
+  const peak = 0.42;
+  const rise = t < peak ? t / peak : (1 - t) / (1 - peak);
+  return Math.pow(Math.max(0, rise), 0.55);
+}
+
+/** 두께 프로파일을 따라 0~front 구간을 잇는 렌즈 모양 경로(중심축 대칭). */
+function slashCutLens(
   ctx: CanvasRenderingContext2D,
-  reach: number,
-  half: number,
-  alpha: number,
-  flash = 0,
+  front: number,
+  length: number,
+  halfPeak: number,
 ): void {
-  if (reach <= 0 || alpha <= 0) return;
-  const glow = Math.max(3, Math.min(7, half * 0.42));
-  // 1) 외곽 잔광: 중심선을 따라가는 절제된 청백색. 띠 경계까지 넓히지 않아 위험 폭으로 오인되지 않는다.
-  const halo = ctx.createLinearGradient(0, -glow, 0, glow);
-  halo.addColorStop(0, 'rgba(186, 230, 253, 0)');
-  halo.addColorStop(0.5, `rgba(186, 230, 253, ${0.34 * alpha})`);
-  halo.addColorStop(1, 'rgba(186, 230, 253, 0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, -glow, reach, glow * 2);
-  // 2) 중심 은백색 참격선.
-  ctx.strokeStyle = `rgba(226, 232, 240, ${0.85 * alpha})`;
-  ctx.lineWidth = 2.6;
+  const steps = Math.max(6, Math.min(40, Math.ceil(front / 12)));
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i += 1) {
+    const x = (front * i) / steps;
+    const y = halfPeak * slashCutProfile(x / length);
+    if (i === 0) ctx.moveTo(x, -y);
+    else ctx.lineTo(x, -y);
+  }
+  for (let i = steps; i >= 0; i -= 1) {
+    const x = (front * i) / steps;
+    ctx.lineTo(x, halfPeak * slashCutProfile(x / length));
+  }
+  ctx.closePath();
+}
+
+/**
+ * 발사된 검흔. 세워진 검이 화면을 베고 지나간 듯한 '두께'를 여러 겹으로 쌓는다.
+ * 넓은 청백 광륜 → 은백 본체 → 고휘도 심 → 평행 발광 띠 순서다.
+ * 모든 두께는 띠 반폭 half 안쪽에서 끝나, 위험 구역이 실제보다 넓어 보이지 않는다.
+ * front는 칼날이 지나간 끝단이다.
+ */
+function drawSlashCut(
+  ctx: CanvasRenderingContext2D,
+  length: number,
+  front: number,
+  half: number,
+  volume: number,
+  alpha: number,
+  echo: boolean,
+): void {
+  if (front <= 0.5 || alpha <= 0 || volume <= 0) return;
+  const tint = echo ? '254, 205, 211' : '226, 232, 240';
+  const cool = echo ? '244, 63, 94' : '186, 230, 253';
+  const wide = Math.min(half, half * (0.72 + 0.26 * volume));
+  const body = Math.min(half, half * 0.9 * volume);
+
+  // 1) 넓은 광륜: 띠 경계(±half)에서 투명해져 판정 폭을 넘지 않는다.
+  const bloom = ctx.createLinearGradient(0, -wide, 0, wide);
+  bloom.addColorStop(0, `rgba(${cool}, 0)`);
+  bloom.addColorStop(0.5, `rgba(${cool}, ${0.34 * alpha})`);
+  bloom.addColorStop(1, `rgba(${cool}, 0)`);
+  slashCutLens(ctx, front, length, wide);
+  ctx.fillStyle = bloom;
+  ctx.fill();
+
+  if (body <= 0.3) return;
+
+  // 2) 은백 본체: 중앙이 밝고 가장자리로 부드럽게 사라지는 볼륨.
+  const grad = ctx.createLinearGradient(0, -body, 0, body);
+  grad.addColorStop(0, `rgba(${tint}, 0)`);
+  grad.addColorStop(0.1, `rgba(${tint}, ${0.3 * alpha})`);
+  grad.addColorStop(0.3, `rgba(${tint}, ${0.62 * alpha})`);
+  grad.addColorStop(0.5, `rgba(255, 255, 255, ${0.7 * alpha})`);
+  grad.addColorStop(0.7, `rgba(${tint}, ${0.62 * alpha})`);
+  grad.addColorStop(0.9, `rgba(${tint}, ${0.3 * alpha})`);
+  grad.addColorStop(1, `rgba(${tint}, 0)`);
+  slashCutLens(ctx, front, length, body);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // 3) 청백 테: 본체 윤곽을 따라 얇게 둘러 빛의 두께를 읽게 한다(띠 경계 안쪽).
+  slashCutLens(ctx, front, length, body);
+  ctx.strokeStyle = `rgba(${cool}, ${0.55 * alpha})`;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // 4) 고휘도 심: 두께가 줄어도 끝까지 남아 '칼자국'으로 읽힌다.
+  const coreHalf = Math.max(0.9, half * 0.12 + body * 0.22);
+  const core = ctx.createLinearGradient(0, -coreHalf, 0, coreHalf);
+  core.addColorStop(0, `rgba(${tint}, 0)`);
+  core.addColorStop(0.5, `rgba(255, 255, 255, ${0.9 * alpha})`);
+  core.addColorStop(1, `rgba(${tint}, 0)`);
+  slashCutLens(ctx, front, length, coreHalf);
+  ctx.fillStyle = core;
+  ctx.fill();
+
+  // 5) 겹친 발광 띠: 본체 안쪽 두 줄이 레이어감을 만든다.
+  ctx.strokeStyle = `rgba(${cool}, ${0.45 * alpha})`;
+  ctx.lineWidth = 1;
+  for (const factor of [0.62, 0.95] as const) {
+    slashCutLens(ctx, front, length, body * factor);
+    ctx.stroke();
+  }
+}
+
+/**
+ * 예고 단계의 중심선. 아직 발사 전임이 분명히 읽히도록 얇은 점선만 쓴다.
+ * 발사 순간의 두꺼운 은백 검흔과 대비시켜 타격감을 살린다.
+ */
+function drawSlashWarningLine(
+  ctx: CanvasRenderingContext2D,
+  length: number,
+  alpha: number,
+  pale: string,
+): void {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.setLineDash([6, 9]);
+  ctx.strokeStyle = `rgba(${pale}, ${0.3 * alpha})`;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(reach, 0);
+  ctx.lineTo(length, 0);
   ctx.stroke();
-  // 3) 흰 심: 아주 압은 고휘도 선.
-  ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * alpha})`;
+  ctx.strokeStyle = `rgba(${pale}, ${0.7 * alpha})`;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(reach, 0);
+  ctx.lineTo(length, 0);
   ctx.stroke();
-  // 4) 발동 순간 섬광: 짧게 번지다 사라진다.
-  if (flash > 0) {
-    const bloom = ctx.createLinearGradient(0, -glow * 2.2, 0, glow * 2.2);
-    bloom.addColorStop(0, 'rgba(255, 255, 255, 0)');
-    bloom.addColorStop(0.5, `rgba(255, 255, 255, ${0.5 * flash})`);
-    bloom.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = bloom;
-    ctx.fillRect(0, -glow * 2.2, reach, glow * 4.4);
-  }
+  ctx.restore();
 }
 
 /**
@@ -1032,7 +1118,7 @@ function drawSlashWindup(
   } else {
     // 예고: 칼을 그리지 않는다. 띠 중심축 위에 “지나갈 참격선”만 미리 보여 준다.
     // 띠 경계선이 판정 폭을 계속 보여 주므로 미리 보는 구역과 피격 구역이 같다.
-    drawSlashTrace(ctx, length, half, 0.35 + progress * 0.45);
+    drawSlashWarningLine(ctx, length, 0.55 + progress * 0.45, pale);
   }
 
   // 남은 시간 눈금: 참격선 위의 짧은 금지표처럼 켜진다.
@@ -1060,7 +1146,7 @@ function drawSlashWindup(
   ctx.stroke();
 }
 
-/** 발사: 폭 전체가 즉시 위험해지고, 그 위로 칼(또는 톱니)이 쓸고 지나간다. */
+/** 발사: 폭 전체가 즉시 위험해지고, 그 위로 세워진 검이 굵은 검흔을 남기며 지나간다. */
 function drawSlashStrike(
   ctx: CanvasRenderingContext2D,
   sl: SlashAttack,
@@ -1074,36 +1160,83 @@ function drawSlashStrike(
   const fade = Math.min(1, sl.residue / 10);
   const main = echo ? '244, 63, 94' : '251, 191, 36';
   const pale = echo ? '254, 205, 211' : '254, 230, 138';
-  // 발사 직후 5프레임 동안 시작단→끝단으로 밝게 쓸고 지나간다(wipe).
-  const reveal = Math.min(1, age / 5);
   const intensity = Math.max(0.35, Math.min(1, sl.residue / Math.max(1, total * 0.6)));
-  const swept = length * reveal;
+  // 발사 직후 5프레임 동안 시작단→끝단으로 칼날이 쓸고 지나간다.
+  const swept = length * Math.min(1, age / 5);
 
-  // 1) 판정 폭 전체를 먼저 채운다(참격선이 아직 지나지 않은 곳도 위험하다).
-  ctx.fillStyle = `rgba(${main}, ${0.13 + 0.18 * intensity})`;
+  // 1) 판정 폭 전체를 먼저 채운다(칼날이 아직 지나지 않은 곳도 위험하다).
+  ctx.fillStyle = `rgba(${main}, ${0.1 + 0.16 * intensity})`;
   ctx.fillRect(0, -half, length, half * 2);
 
+  // 두께 곡선: 3프레임 만에 최대로 팽창 → 잠깐 유지 → residue 앞부분에서 빠르게 가늘어진다.
+  const inflate = Math.min(1, age / 3);
+  const deflate = age <= 7 ? 1 : Math.max(0, 1 - (age - 7) / Math.max(6, total * 0.62));
+  const volume = inflate * deflate;
+
   if (!echo) {
-    // 2) 참격 흔적: 발사 순간부터 시작단→끝단으로 은백색 직선이 지나간다. 칼날 물체는 없다.
-    const flash = age < 4 ? 1 - age / 4 : 0;
-    drawSlashTrace(ctx, swept, half, (0.55 + 0.45 * fade) * (0.75 + 0.25 * intensity), flash);
-    // 짧은 입자 잔상: 중심선 주변에만 남아 위험 폭보다 넓게 보이지 않는다.
+    // 2) 발동 순간 섬광: 띠 안쪽만 3프레임 하얗게 번쩍인다.
+    if (age < 3) {
+      const boom = ctx.createLinearGradient(0, -half, 0, half);
+      boom.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      boom.addColorStop(0.5, `rgba(255, 255, 255, ${0.5 * (1 - age / 3)})`);
+      boom.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = boom;
+      ctx.fillRect(0, -half, length, half * 2);
+    }
+    // 3) 굵게 팽창했다가 가늘어지는 검흔(다중 레이어 발광).
+    //    초반 몇 프레임은 뒤로 밀린 잔상 한 겹을 더 그어 베고 지나가는 속도를 만든다.
+    if (age < 8) {
+      ctx.save();
+      ctx.translate(-22 * (1 - age / 8), 0);
+      drawSlashCut(ctx, length, swept, half, volume * 0.8, 0.3 * (1 - age / 8), false);
+      ctx.restore();
+    }
+    drawSlashCut(
+      ctx,
+      length,
+      swept,
+      half,
+      volume,
+      (0.55 + 0.45 * fade) * (0.72 + 0.28 * intensity),
+      false,
+    );
+    // 4) 짧은 빛 입자: 중심축 근처에만 남아 위험 폭보다 넓게 보이지 않는다.
     if (age < 14) {
       const life = 1 - age / 14;
-      ctx.fillStyle = `rgba(226, 232, 240, ${0.45 * life})`;
-      for (let i = 0; i < 8; i += 1) {
-        const x = (length / 8) * (i + 0.5) + Math.sin(i * 2.1 + age * 0.2) * 10;
+      ctx.fillStyle = `rgba(226, 232, 240, ${0.5 * life})`;
+      for (let i = 0; i < 10; i += 1) {
+        const x = (length / 10) * (i + 0.5) + Math.sin(i * 2.1 + age * 0.2) * 10;
         if (x > swept) break;
-        const off = Math.sin(i * 1.7 + age * 0.35) * Math.max(2, half * 0.34);
-        ctx.fillRect(x, off - 1, 2.4 * life + 1, 1.4);
+        const off = Math.sin(i * 1.7 + age * 0.35) * half * 0.62;
+        ctx.fillRect(x, off - 1, 2.6 * life + 1, 1.6);
       }
     }
+    // 5) 쓸고 가는 앞단: 흰 절단면 + 스파크(띠 높이를 넘지 않는다).
+    if (swept < length) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(swept, -half);
+      ctx.lineTo(swept, half);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(${pale}, 0.85)`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < 7; i += 1) {
+        const y = -half + (i / 6) * half * 2;
+        const len = 6 + (i % 3) * 4;
+        ctx.moveTo(swept - len, y - 2);
+        ctx.lineTo(swept + 1, y + 2);
+      }
+      ctx.stroke();
+    }
   } else {
-    // 2') 두 번째 검격: 세워진 톱니가 칼자국을 따라 빠르게 굴러 지나간다.
+    // 6) 두 번째 검격: 첫 검흔의 발광이 남은 축 위로 세워진 톱니가 밀려온다.
+    drawSlashCut(ctx, length, length, half, volume * 0.6, 0.45 * (0.4 + 0.6 * fade), true);
     drawUprightGearRow(ctx, length, half, age * 34, Math.min(1, 0.55 + age * 0.1) * (0.45 + 0.55 * fade), age * 0.35);
   }
 
-  // 4) 판정 경계는 residue 끝까지 유지한다. 이 두 선이 곧 실제 피격 폭이다.
+  // 7) 판정 경계는 residue 끝까지 유지한다. 이 두 선이 곧 실제 피격 폭이다.
   ctx.strokeStyle = `rgba(${pale}, ${0.5 + 0.4 * fade})`;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -1113,45 +1246,19 @@ function drawSlashStrike(
   ctx.lineTo(length, half);
   ctx.stroke();
 
-  // 5) 쓸고 가는 앞단: 흰 절단면 + 스파크
-  if (reveal < 1) {
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(swept, -half);
-    ctx.lineTo(swept, half);
-    ctx.stroke();
-    ctx.strokeStyle = `rgba(${pale}, 0.85)`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i < 7; i += 1) {
-      const y = -half + (i / 6) * half * 2;
-      const len = 6 + (i % 3) * 4;
-      ctx.moveTo(swept - len, y - 2);
-      ctx.lineTo(swept + 1, y + 2);
-    }
-    ctx.stroke();
-  } else {
-    // 6) 남은 잔광: 참격선이 지나간 자리의 짧은 비산(칼자국 방향과 평행하게만 남긴다).
+  // 8) 남은 잔광: 칼자국 방향과 평행한 짧은 비산만 남긴다.
+  if (swept >= length) {
     ctx.strokeStyle = `rgba(203, 213, 225, ${0.22 * fade})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i < 10; i += 1) {
       const x = (length / 10) * (i + 0.5);
-      const off = Math.sin(i * 1.7 + age * 0.06) * Math.max(1.5, half * 0.22);
+      const off = Math.sin(i * 1.7 + age * 0.06) * Math.max(1.5, half * 0.34);
       ctx.moveTo(x - 10, off);
       ctx.lineTo(x + 12, off);
     }
     ctx.stroke();
   }
-
-  // 7) 남은 시간만큼의 중심 참격선(나머지 잔류 동안 은백하게 유지)
-  ctx.strokeStyle = `rgba(226, 232, 240, ${0.28 + 0.4 * fade})`;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(length, 0);
-  ctx.stroke();
 }
 
 function drawSlashAttack(ctx: CanvasRenderingContext2D, sl: SlashAttack, tick: number): void {
