@@ -134,7 +134,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
     setBestChrono(getBestRecord('chrono', 'endless', 'impossible'));
     setBestGear(getBestRecord('gearknight', 'endless', 'impossible'));
     setBestVoid(getBestRecord('void', 'endless', 'impossible'));
-    // Void 일반·불가능 기록은 DB 승인 전까지 이 기기에만 남는다(로컬 폴백).
+    // Void 일반·불가능 기록은 서버 전투 기록과 별개로 이 기기의 개인 최고 기록에도 남긴다.
     const file = loadBestRecords();
     setLocalVoid(
       file.records
@@ -369,10 +369,10 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               {localVoid.length > 0 && (
                 <div className="mt-3">
                   <h3 className="flex items-center gap-2 text-xs text-violet-200/80">
-                    <History className="w-3.5 h-3.5" /> 보이드 기록 · 이 기기
+                    <History className="w-3.5 h-3.5" /> 보이드 개인 기록 · 이 기기
                   </h3>
                   <p className="mt-0.5 mb-1 text-[11px] text-slate-500">
-                    DB 승인 전이라 보이드 기록은 이 기기에만 저장됩니다.
+                    개인 최고 기록은 이 기기에 저장되며, 서버의 최근 전투 기록과 별도로 표시됩니다.
                   </p>
                   <ul className="space-y-1.5">
                     {localVoid.map((r) => (
