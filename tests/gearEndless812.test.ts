@@ -4,8 +4,8 @@
  * 실행: npm run test:gear-endless-812
  *
  * 검증 범위 (게임 코드·표·버전 무변경, 계측 도구만 추가)
- * - `twinThrow`가 `room`을 무시하는 구조: room 0~16 전 구간에서 실제 `spawnThrowWave`가 만드는
- *   개수·상한 초과 여부를 게임 코드 직접 호출로 고정한다. 초과는 room 1·2·3·5에서만, 최대 19개.
+ * - `twinThrow`가 `room`을 지키는 구조(CMD-20261211-020): room 0~16 전 구간에서 실제 `spawnThrowWave`가
+ *   만드는 개수·좌우 배분·상한 초과 여부를 게임 코드 직접 호출로 고정한다. 총량은 `min(room, 6)`, 초과 0.
  * - 8~12사이클 표·구성: 패턴 순서, 회전기어 단계의 `twinThrow` 차단·`forceThrows`, 630f 창.
  * - 하네스 웨이브 기록 정합: `expectedAdded === added`, `overRoom = added - room`, 초과 조건 1:1.
  * - 실측 고정값: 8-1·12-2·9-2 (시드 1·2)의 웨이브 수·초과 횟수·최대 동시 기어.
@@ -18,6 +18,7 @@ import {
   CHAIN_BULLET_RADIUS,
   countThrownGears,
   createGearKnightState,
+  planTwinThrowWave,
   spawnThrowWave,
   type GearMods,
 } from '../src/game/gearKnight';
@@ -39,7 +40,7 @@ function eq(name: string, actual: number, expected: number): void {
   check(name, actual === expected, { actual, expected });
 }
 
-/* ─────────── 1. 게임 코드 직접 호출: twinThrow의 room 무시 구조 ─────────── */
+/* ─────────── 1. 게임 코드 직접 호출: twinThrow의 room 준수 ─────────── */
 
 /** `state.thrown`에 일반 투척 기어를 `count`개 채운다(r=12, 화면 밖). */
 function fillGears(state: ReturnType<typeof createGearKnightState>, count: number): void {
@@ -63,7 +64,7 @@ function fillGears(state: ReturnType<typeof createGearKnightState>, count: numbe
 }
 
 const TWIN_MODS: GearMods = { twinThrow: true, extraThrows: 3 };
-const OBSERVED_OVERS: number[] = [];
+const SIDE_SUM: number[] = [];
 
 for (let room = 0; room <= THROW_SOFT_CAP; room += 1) {
   const before = THROW_SOFT_CAP - room;
@@ -75,18 +76,29 @@ for (let room = 0; room <= THROW_SOFT_CAP; room += 1) {
     return state.thrown.length - count;
   })();
   const n = Math.min(room, 6);
-  const perSide = Math.max(2, Math.min(3, Math.ceil(n / 2)));
-  const expected = room === 0 ? 0 : perSide * 2;
+  const expected = room === 0 ? 0 : Math.min(room, Math.max(2, Math.min(3, Math.ceil(n / 2))) * 2);
   eq(`twinThrow room ${room}: 생성 ${expected}개`, added, expected);
   eq(`twinThrow room ${room}: 생성 후 기어`, countThrownGears(state.thrown), before + added);
-  const over = before + added - THROW_SOFT_CAP;
-  const overExpected = [1, 2, 3, 5].includes(room) ? { 1: 3, 2: 2, 3: 1, 5: 1 }[room] as number : 0;
-  eq(`twinThrow room ${room}: 상한 초과분`, Math.max(0, over), overExpected);
-  if (room > 0) check(`twinThrow room ${room}: 초과는 room 1·2·3·5에서만`, (over > 0) === [1, 2, 3, 5].includes(room), { room, over });
-  if (over > 0) OBSERVED_OVERS.push(over);
+  check(`twinThrow room ${room}: room을 넘지 않는다`, added <= room, { room, added });
+  check(`twinThrow room ${room}: 상한 16을 넘지 않는다`, countThrownGears(state.thrown) <= THROW_SOFT_CAP, { room, after: countThrownGears(state.thrown) });
+  if (room > 0) SIDE_SUM.push(added);
 }
-eq('twinThrow 이론 최대 생성 후 기어는 19(room 1)', THROW_SOFT_CAP - 1 + 4, 19);
-eq('twinThrow 최대 초과분은 +3', Math.max(...OBSERVED_OVERS), 3);
+eq('twinThrow 이론 최대 생성 후 기어는 16(room 16)', THROW_SOFT_CAP + 0, 16);
+eq('twinThrow 총량 상한은 6', Math.max(...SIDE_SUM), 6);
+
+// 좌우 배분: room 1은 플레이어 쪽 한 방향만, room 2~는 양방향, 남는 1개는 플레이어 쪽에 준다.
+for (const room of [1, 2, 3, 4, 5, 6, 16]) {
+  for (const playerOnRight of [true, false]) {
+    const n = Math.min(room, 6);
+    const plan = planTwinThrowWave(room, n, playerOnRight);
+    check(`좌우배분 room ${room}(${playerOnRight ? '오른쪽' : '왼쪽'}): 합계 room 준수`, plan.total <= room, plan);
+    eq(`좌우배분 room ${room}(${playerOnRight ? '오른쪽' : '왼쪽'}): left+right=total`, plan.left + plan.right, plan.total);
+    if (room === 1) check(`좌우배분 room 1: 플레이어 쪽 한 방향만`, playerOnRight ? plan.right === 1 && plan.left === 0 : plan.left === 1 && plan.right === 0, plan);
+    if (room >= 2 && room <= 6) check(`좌우배분 room ${room}: 최대-최소 차 1 이하`, Math.abs(plan.left - plan.right) <= 1, plan);
+    if (room >= 2) check(`좌우배분 room ${room}: 양방향 모두 생성`, plan.left > 0 && plan.right > 0, plan);
+    if (room >= 4) check(`좌우배분 room ${room}: 한쪽당 2~3개`, Math.min(plan.left, plan.right) >= 2 && Math.max(plan.left, plan.right) <= 3, plan);
+  }
+}
 
 // 대조: twinThrow가 아닌 웨이브는 room을 넘지 않는다(extraThrows 3 → 목표 6).
 for (let room = 0; room <= THROW_SOFT_CAP; room += 1) {
@@ -171,9 +183,10 @@ function waveChecks(label: string, waves: ThrowWaveRecord[]): void {
   for (const w of waves) {
     eq(`${label} t${w.tick} 웨이브 expectedAdded == added`, w.expectedAdded, w.added);
     eq(`${label} t${w.tick} overRoom = added - room`, w.overRoom, w.added - w.room);
-    check(`${label} t${w.tick} 초과는 room 1·2·3·5에서만`, w.capExceeded === [1, 2, 3, 5].includes(w.room), { room: w.room, capExceeded: w.capExceeded });
-    check(`${label} t${w.tick} 초과분은 +1~+3`, w.overCap <= 3, w.overCap);
-    if (w.twin) eq(`${label} t${w.tick} twin은 좌우 perSide×2`, w.added, w.suppressed ? 0 : (w.perSide as number) * 2);
+    check(`${label} t${w.tick} 웨이브는 room을 넘지 않는다`, w.added <= w.room, { room: w.room, added: w.added });
+    check(`${label} t${w.tick} 상한 16 초과 없음`, !w.capExceeded, { room: w.room, after: w.gearsAfter });
+    check(`${label} t${w.tick} 초과분 0`, w.overCap <= 0, w.overCap);
+    if (w.twin) eq(`${label} t${w.tick} twin은 좌+우 합계`, w.added, w.suppressed ? 0 : (w.twinLeft as number) + (w.twinRight as number));
     else check(`${label} t${w.tick} 일반 웨이브는 room 준수`, w.added <= w.room);
   }
 }
@@ -184,9 +197,9 @@ function waveChecks(label: string, waves: ThrowWaveRecord[]): void {
   eq('8-1-s1 첫 웨이브는 화면이 비어 room 16', r.throwWaves[0].room, 16);
   eq('8-1-s1 첫 웨이브 6개', r.throwWaves[0].added, 6);
   check('8-1-s1 모든 웨이브가 twinThrow', r.throwWaves.every((w) => w.twin));
-  eq('8-1-s1 상한 초과 웨이브 2회', r.throwWaves.filter((w) => w.capExceeded).length, 2);
-  eq('8-1-s1 최대 동시 투척 기어 17', r.maxThrownGears, 17);
-  eq('8-1-s1 창당 투척 기어 48', r.stats.gears, 48);
+  eq('8-1-s1 상한 초과 웨이브 0회', r.throwWaves.filter((w) => w.capExceeded).length, 0);
+  eq('8-1-s1 최대 동시 투척 기어 16', r.maxThrownGears, 16);
+  eq('8-1-s1 창당 투척 기어 47', r.stats.gears, 47);
   eq('8-1-s1 억제 0', r.stats.throwSuppressed, 0);
   waveChecks('8-1-s1', r.throwWaves);
 }
@@ -194,9 +207,9 @@ function waveChecks(label: string, waves: ThrowWaveRecord[]): void {
 {
   const r = runGearCase({ cycle: 12, stage: 2, seed: 2 });
   eq('12-2-s2 웨이브 9회', r.throwWaves.length, 9);
-  eq('12-2-s2 상한 초과 웨이브 2회', r.throwWaves.filter((w) => w.capExceeded).length, 2);
-  eq('12-2-s2 최대 동시 투척 기어는 16에서 멈춘다', r.maxThrownGears, 16);
-  eq('12-2-s2 초과분은 같은 프레임에 회수되어 0프레임', r.frames_records.filter((f) => f.thrownGears > THROW_SOFT_CAP).length, 0);
+  eq('12-2-s2 상한 초과 웨이브 0회', r.throwWaves.filter((w) => w.capExceeded).length, 0);
+  eq('12-2-s2 최대 동시 투척 기어 16', r.maxThrownGears, 16);
+  eq('12-2-s2 16 초과 프레임 0', r.frames_records.filter((f) => f.thrownGears > THROW_SOFT_CAP).length, 0);
   waveChecks('12-2-s2', r.throwWaves);
 }
 
@@ -222,8 +235,8 @@ function waveChecks(label: string, waves: ThrowWaveRecord[]): void {
   const b = runGearCase({ cycle: 8, stage: 3, seed: 3 });
   check('같은 시드는 같은 웨이브 기록을 낸다', JSON.stringify(a.throwWaves) === JSON.stringify(b.throwWaves));
   check('같은 시드는 같은 피격 기록을 낸다', JSON.stringify(a.hits) === JSON.stringify(b.hits));
-  eq('8-3-s3 최대 동시 투척 기어 17', a.maxThrownGears, 17);
-  eq('8-3-s3 상한 초과 웨이브 2회', a.throwWaves.filter((w) => w.capExceeded).length, 2);
+  eq('8-3-s3 최대 동시 투척 기어 16', a.maxThrownGears, 16);
+  eq('8-3-s3 상한 초과 웨이브 0회', a.throwWaves.filter((w) => w.capExceeded).length, 0);
 }
 
 {

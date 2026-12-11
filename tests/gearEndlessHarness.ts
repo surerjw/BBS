@@ -19,6 +19,7 @@ import {
   countThrownGears,
   createGearKnightState,
   gearKnightHitTest,
+  planTwinThrowWave,
   rotorAngles,
   spawnThrowWave,
   startGearAttack,
@@ -30,6 +31,7 @@ import {
   type ThrownGear,
 } from '../src/game/gearKnight';
 import { endlessCycleRow, endlessMods, endlessSequence } from '../src/game/gearKnightCurve';
+import { denseMetrics, rasterizeGears, type DenseMetrics, type RasterResult, type VisibilityGear } from './gearVisibility';
 
 export const PLAYER_RADIUS = 7;
 export const PLAYER_SPEED = 2.6;
@@ -132,8 +134,10 @@ export interface ThrowWaveRecord {
   twin: boolean;
   extraThrows: number;
   forceThrows?: number;
-  /** twinThrow일 때 좌/우 한쪽당 기어 수 */
-  perSide?: number;
+  /** twinThrow일 때 왼쪽 방향 생성 수 */
+  twinLeft?: number;
+  /** twinThrow일 때 오른쪽 방향 생성 수 */
+  twinRight?: number;
   /** 실제로 만들어진 기어 수 */
   added: number;
   gearsAfter: number;
@@ -241,6 +245,10 @@ export interface GearCaseOptions {
   corridor?: boolean;
   /** 안전 경로 격자 간격(px). 기본 8. */
   corridorStep?: number;
+  /** 시인성(밀집도) 표본을 모은다. 개체 수가 적은 프레임은 건너뛴다. */
+  visibility?: boolean;
+  /** 시인성 표본을 모을 최소 기어 개체 수(기본 10) */
+  visibilityMinObjects?: number;
 }
 
 /**
@@ -367,8 +375,9 @@ function spawnThrowWaveTracked(
   const room = Math.max(0, THROW_SOFT_CAP - gearsBefore);
   const n = Math.min(room, Math.max(1, Math.min(6, sim.mods.forceThrows ?? baseCount + (sim.mods.extraThrows ?? 0))));
   const twin = sim.mods.twinThrow === true;
-  const perSide = twin ? Math.max(2, Math.min(3, Math.ceil(n / 2))) : undefined;
-  const expectedAdded = room === 0 ? 0 : twin ? (perSide as number) * 2 : n;
+  // 게임 코드와 같은 함수(`planTwinThrowWave`)로 좌우 생성을 계산한다(room 준수 단일 출처).
+  const sides = twin ? planTwinThrowWave(room, n, sim.player.x >= ARENA.w / 2) : null;
+  const expectedAdded = room === 0 ? 0 : twin ? (sides as { total: number }).total : n;
 
   spawnThrowWave(sim.gk, sim.difficulty, sim.stage, ARENA.w / 2, 110, sim.player.x, sim.player.y, enhanced, angleOffset, sim.mods);
   const added = sim.gk.thrown.length - before;
@@ -385,7 +394,8 @@ function spawnThrowWaveTracked(
     twin,
     extraThrows: sim.mods.extraThrows ?? 0,
     forceThrows: sim.mods.forceThrows,
-    perSide,
+    twinLeft: sides?.left,
+    twinRight: sides?.right,
     added,
     gearsAfter,
     expectedAdded,
@@ -935,6 +945,39 @@ export interface GearCaseResult {
   finished: 'window-end' | 'defeat';
   /** 투척 웨이브별 정밀 기록(twinThrow room 추적) */
   throwWaves: ThrowWaveRecord[];
+  /** 시인성 표본(`opts.visibility`가 참일 때만). 밀집 프레임의 기하 지표 + 최밀집 프레임 래스터. */
+  density: CaseDensity | null;
+}
+
+/** 밀집 프레임 1개의 기하 지표. */
+export interface DensityFrame extends DenseMetrics {
+  tick: number;
+  /** 화면에 남은 실제 투척 기어 수(톱니 탄환 제외) */
+  thrownGears: number;
+  /** 톱니 탄환 수 */
+  chainBullets: number;
+}
+
+/** 한 케이스의 시인성 표본. */
+export interface CaseDensity {
+  /** 개체 수가 `visibilityMinObjects` 이상인 프레임만(모든 기어 개체) */
+  frames: DensityFrame[];
+  /** 투척 기어만 센 프레임(톱니 탄환 제외). `thrownGears >= visibilityMinObjects` */
+  thrownFrames: DensityFrame[];
+  /** 투척 기어가 가장 많았던 프레임(동률이면 개체 수가 많은 쪽)의 배치와 래스터 요약 */
+  peak: {
+    tick: number;
+    /** 그 프레임의 기록된 투척 기어 수(보스 앞 생성분 포함) */
+    thrownGears: number;
+    /** 보스 앞 80px을 뺀 "경기장 위" 투척 기어 수(시인성 기준) */
+    onFieldThrown: number;
+    metrics: DenseMetrics;
+    raster: Omit<RasterResult, 'grid'>;
+    /** 투척 기어만의 지표·래스터(수정 전 "17개 밀집" 비교 기준) */
+    thrownMetrics: DenseMetrics;
+    thrownRaster: Omit<RasterResult, 'grid'>;
+    objects: VisibilityGear[];
+  } | null;
 }
 
 export function runGearCase(opts: GearCaseOptions, agent: GearAgentConfig = DEFAULT_GEAR_AGENT): GearCaseResult {
@@ -969,6 +1012,18 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
   let maxOverlapTick = -1;
   let finished: GearCaseResult['finished'] = 'window-end';
   let frames = 0;
+  const densityFrames: DensityFrame[] = [];
+  const thrownDensityFrames: DensityFrame[] = [];
+  let peakObjects: VisibilityGear[] = [];
+  let peakTick = -1;
+  let peakThrown = -1;
+  let peakOnField = -1;
+  let peakCount = -1;
+  const visibilityMinObjects = opts.visibilityMinObjects ?? 10;
+  // 보스 앞에서 방금 태어나거나 회수되는 기어는 정상적으로 한 점에 겹친다.
+  // 기존 `maxOverlapPairs`와 같은 규칙(보스 주변 80px 제외)을 시인성 표본에도 쓴다.
+  const BOSS_X = ARENA.w / 2;
+  const BOSS_Y = 110;
 
   while (sim.attackTimer > 0 && sim.player.hp > 0) {
     const input = chooseInput(sim, agent);
@@ -994,6 +1049,39 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
     if (out.record.safety < minSafety) {
       minSafety = out.record.safety;
       minSafetyTick = out.record.tick;
+    }
+    if (opts.visibility) {
+      // 화면에 그려지는 기어 = 투척 기어(r=12) + 톱니 탄환(r=9). 둘 다 `drawThrownGear`로 그려진다.
+      const objs: VisibilityGear[] = sim.gk.thrown
+        .filter((g) => Math.hypot(g.x - BOSS_X, g.y - BOSS_Y) > 80)
+        .map((g) => ({ x: g.x, y: g.y, r: g.r }));
+      const thrownObjs = objs.filter((g) => g.r !== CHAIN_BULLET_RADIUS);
+      if (objs.length >= visibilityMinObjects) {
+        densityFrames.push({
+          tick: out.record.tick,
+          thrownGears: out.record.thrownGears,
+          chainBullets: out.record.chainBullets,
+          ...denseMetrics(objs),
+        });
+      }
+      if (thrownObjs.length >= visibilityMinObjects) {
+        thrownDensityFrames.push({
+          tick: out.record.tick,
+          thrownGears: out.record.thrownGears,
+          chainBullets: out.record.chainBullets,
+          ...denseMetrics(thrownObjs),
+        });
+      }
+      // "가장 밀집한 프레임" = 경기장 위(보스 앞 80px 제외) 투척 기어가 가장 많은 프레임.
+      // 동률이면 전체 개체 수가 많은 쪽. 보스 앞 생성분만 많은 프레임은 대표로 삼지 않는다.
+      if (thrownObjs.length > peakOnField
+        || (thrownObjs.length === peakOnField && objs.length > peakCount)) {
+        peakOnField = thrownObjs.length;
+        peakThrown = out.record.thrownGears;
+        peakCount = objs.length;
+        peakTick = out.record.tick;
+        peakObjects = objs;
+      }
     }
     // 겹침: 같은 웨이브로 보스 위치에서 함께 태어난 기어는 초기 몇 프레임 항상 겹친다.
     // 회수하는 기어가 보스로 모이는 것도 정상 동작이므로, 보스 주변 80px 안의 쌍은 제외하고
@@ -1057,6 +1145,33 @@ function runGearCaseInner(opts: GearCaseOptions, agent: GearAgentConfig): GearCa
     corridor: corridor ? corridor.frames : null,
     finished,
     throwWaves: sim.throwWaves,
+    density: opts.visibility
+      ? {
+        frames: densityFrames,
+        thrownFrames: thrownDensityFrames,
+        peak: peakObjects.length > 0
+          ? (() => {
+            const metrics = denseMetrics(peakObjects);
+            const raster = rasterizeGears(peakObjects, 2);
+            const thrownObjects = peakObjects.filter((g) => g.r !== CHAIN_BULLET_RADIUS);
+            const thrownMetrics = denseMetrics(thrownObjects);
+            const thrownRaster = rasterizeGears(thrownObjects, 2);
+            const { grid: _grid, ...rest } = raster;
+            const { grid: _tgrid, ...thrownRest } = thrownRaster;
+            return {
+              tick: peakTick,
+              thrownGears: peakThrown,
+              onFieldThrown: peakOnField,
+              metrics,
+              raster: rest,
+              thrownMetrics,
+              thrownRaster: thrownRest,
+              objects: peakObjects,
+            };
+          })()
+          : null,
+      }
+      : null,
   };
 }
 

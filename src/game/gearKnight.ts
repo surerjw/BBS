@@ -335,6 +335,22 @@ export function countThrownGears(thrown: readonly ThrownGear[]): number {
   return count;
 }
 
+/**
+ * `twinThrow`(2방향 교차 투척)의 좌/우 생성 수.
+ *
+ * 기존 규칙은 `perSide = max(2, min(3, ceil(n/2)))`로 좌우에 **같은 수**를 무조건 뿌려서,
+ * `room`(SOFT_CAP 여유)이 1~5일 때 상한을 넘겼다(최대 17~19개). 이제는 좌우 합계를 `room` 이하로
+ * 자르고, 남는 한 개는 플레이어가 있는 쪽에 준다(`room 1`이면 그 쪽 한 방향만).
+ * 반환값은 항상 `left + right <= room`이고 `left + right <= 6`이다.
+ */
+export function planTwinThrowWave(room: number, n: number, playerOnRight: boolean): { left: number; right: number; total: number } {
+  const wantPerSide = Math.max(2, Math.min(3, Math.ceil(n / 2)));
+  const total = Math.max(0, Math.min(room, wantPerSide * 2));
+  const left = Math.floor(total / 2);
+  const right = total - left;
+  return playerOnRight ? { left, right, total } : { left: right, right: left, total };
+}
+
 /** Spawn a wave of thrown gears aimed at or around the player. */
 export function spawnThrowWave(
   state: GearKnightState,
@@ -393,12 +409,14 @@ export function spawnThrowWave(
 
   if (mods.twinThrow) {
     // 2방향 교차 투척: 플레이어 쪽으로 향하는 두 갈래 부채를 좌우에 떨어뜨려
-    // 가운데가 아니라 옆으로 빠져나가게 만든다. 전체 수는 최대 6개로 묶어 둔다.
-    const perSide = Math.max(2, Math.min(3, Math.ceil(n / 2)));
+    // 가운데가 아니라 옆으로 빠져나가게 만든다.
+    // 좌우 합계는 `room`을 넘지 않는다(CMD-20261211-020). 한쪽에 몰릴 때는 그 쪽 부채 폭도 같이 좁힌다.
+    const sides = planTwinThrowWave(room, n, playerX >= bossX);
     const twinSpeed = 3.4 * (mods.speedScale ?? 1);
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < perSide; i++) {
-        const a = baseAngle + side * 0.52 + (i - (perSide - 1) / 2) * 0.17 + rand(-0.03, 0.03);
+    for (const side of [-1, 1] as const) {
+      const count = side === -1 ? sides.left : sides.right;
+      for (let i = 0; i < count; i++) {
+        const a = baseAngle + side * 0.52 + (i - (count - 1) / 2) * 0.17 + rand(-0.03, 0.03);
         pushGear(a, twinSpeed);
       }
     }

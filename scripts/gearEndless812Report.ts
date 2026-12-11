@@ -5,7 +5,9 @@
  *   (esbuild 번들 → node, Markdown을 stdout에 출력한다. `GEAR_OUT=<경로>`를 주면 JSON도 저장.)
  *
  * 대상: 무한모드 8·9·10·11·12사이클 × 1~4단계 × 고정 시드 1~3, 대조군 1·4사이클.
- * 초점: `twinThrow`가 `room`을 무시하고 좌우 `perSide`씩 내는 경로의 초과 발생 조건·빈도.
+ * 초점: `twinThrow`의 `room` 준수 여부와 초과 발생 조건·빈도.
+ *   `Beta 4.2.8`에서는 `twinThrow`가 `room`을 무시해 room 1·2·3·5에서 상한을 넘겼고,
+ *   `Beta 4.2.9`(CMD-20261211-020)에서 `planTwinThrowWave`로 고쳤다. 이 스크립트는 현재 트리 기준으로 다시 계산한다.
  * 이 스크립트는 게임 코드를 바꾸지 않고 실제 엔진 함수(`startGearAttack`·`spawnThrowWave`·
  * `stepGearKnight`·`gearKnightHitTest`)와 실제 표(`endlessCycleRow`·`endlessMods`·`endlessSequence`)만
  * 호출한다. 결과는 **엔진 계측**이며 사람 플레이·라이브 검증이 아니다.
@@ -16,6 +18,7 @@ import {
   CHAIN_BULLET_RADIUS,
   createGearKnightState,
   countThrownGears,
+  planTwinThrowWave,
   spawnThrowWave,
   startGearAttack,
   type GearMods,
@@ -84,16 +87,16 @@ const twinExceed = twinWaves.filter((w) => w.capExceeded);
 const modelMismatch = allWaves.filter((w) => w.added !== w.expectedAdded);
 
 /** room별 twin 생성량 정적 열거(게임 식 그대로). */
-function twinRoomTable(): Array<{ room: number; n: number; perSide: number; added: number; after: number; over: number; match: boolean }> {
+function twinRoomTable(): Array<{ room: number; n: number; left: number; right: number; added: number; after: number; over: number; match: boolean }> {
   const rows = [];
   for (let room = 0; room <= THROW_SOFT_CAP; room += 1) {
     const before = THROW_SOFT_CAP - room;
     // 8~12사이클의 twinThrow 단계는 extraThrows 3 → base 4 + 3 = 7 → clamp 6.
     const n = Math.min(room, Math.max(1, Math.min(6, 4 + 3)));
-    const perSide = Math.max(2, Math.min(3, Math.ceil(n / 2)));
-    const added = room === 0 ? 0 : perSide * 2;
-    const after = before + added;
-    rows.push({ room, n, perSide, added, after, over: after - THROW_SOFT_CAP, match: added <= room });
+    // Beta 4.2.9: 좌우 합계를 room 이하로 자른다(플레이어가 오른쪽인 경우).
+    const plan = planTwinThrowWave(room, n, true);
+    const after = before + plan.total;
+    rows.push({ room, n, left: plan.left, right: plan.right, added: plan.total, after, over: after - THROW_SOFT_CAP, match: plan.total <= room });
   }
   return rows;
 }
@@ -119,7 +122,9 @@ say(`| 최대 동시 투척 기어 | ${max(results.map((r) => r.maxThrownGears))
 say(`| 16 초과가 유지된 프레임 합 | ${sum(results.map((r) => overCapFrames(r).frames))}f / ${sum(results.map((r) => r.frames))}f (${pct(sum(results.map((r) => overCapFrames(r).frames)), sum(results.map((r) => r.frames)))}) |`);
 say(`| 하네스 모델-실제 생성량 불일치 | ${modelMismatch.length}건 |`);
 say();
-say(`- **결론**: twinThrow의 상한 무시는 예외가 아니라 **구조적**이다. twinThrow 분기는 \`room\`으로 자른 \`n\`에서 \`perSide = max(2, min(3, ceil(n/2)))\`를 만들어 **좌우 2벌(4~6개)을 무조건** 낸다. \`room\`이 1~5인 웨이브에서 넘치며, 8~12사이클 후반처럼 \`extraThrows 3\`으로 기본 목표가 6~7개인 구간에서는 room 부족이 상시 발생한다.`);
+say(exceedWaves.length === 0
+  ? '- **결론**: 이 트리에서는 `twinThrow`가 `room`을 지킨다(초과 0회). `Beta 4.2.8`에서는 좌우 `perSide`씩 무조건 내 room 1·2·3·5에서 넘쳤고, 그 기록은 `docs/GEAR_KNIGHT_ENDLESS_QA_8_12.md`에 남아 있다.'
+  : '- **결론**: 상한 초과 ' + exceedWaves.length + '건. `twinThrow`가 `room`을 넘겨 생성한 웨이브가 남아 있다.');
 say();
 
 // ── 1. 표·구성 ─────────────────────────────────────────────────────────────
@@ -183,19 +188,19 @@ say();
 say('### 4-1. 초과가 나는 조건 (게임 식 정적 열거)');
 say();
 say('`8~12사이클`의 twinThrow 단계는 `extraThrows 3`이라 기본 목표가 `4 + 3 = 7` → clamp 6이다. 게임 코드는');
-say('`n = min(room, clamp(...,6))`, `perSide = max(2, min(3, ceil(n/2)))`, 생성량 `= perSide × 2` 순서로 계산한다.');
+say('`n = min(room, clamp(...,6))` 뒤 `planTwinThrowWave(room, n, ...)`가 좌우 합계를 `min(room, 6)`으로 자른다(Beta 4.2.9).');
 say();
-say('| room | n | perSide | 생성 | 생성 후 기어(16-room+생성) | 상한 초과 | room 준수 |');
-say('| --- | --- | --- | --- | --- | --- | --- |');
+say('| room | n | 왼쪽 | 오른쪽 | 생성 | 생성 후 기어(16-room+생성) | 상한 초과 | room 준수 |');
+say('| --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const row of twinRoomTable()) {
-  say(`| ${row.room} | ${row.n} | ${row.perSide} | ${row.added} | ${row.after} | ${row.over > 0 ? `**+${row.over}**` : '—'} | ${row.match ? 'O' : '**X**'} |`);
+  say(`| ${row.room} | ${row.n} | ${row.left} | ${row.right} | ${row.added} | ${row.after} | ${row.over > 0 ? `**+${row.over}**` : '—'} | ${row.match ? 'O' : '**X**'} |`);
 }
 say();
 const badRooms = twinRoomTable().filter((r) => r.over > 0).map((r) => r.room);
 const violatingRooms = new Set(badRooms);
 const atRisk = twinWaves.filter((w) => violatingRooms.has(w.room));
 say(`- **초과는 room ∈ {${badRooms.join(', ')}}에서만 발생**한다. room 0은 twin 분기에 닿기 전에 반환되어 억제, room 4·6~16은 4~6개를 내도 16 이하로 끝난다.`);
-say('- 이론 최대치는 **19**(room 1에서 perSide 2 × 2 = 4개 → 15 + 4), 초과분 최대 **+3**. 이전 문서의 "이론 최대 21"은 `perSide`가 room 1에서도 3이 된다고 본 계산 오류다(`perSide = ceil(n/2)`, room 1 → n 1 → perSide 2).');
+say('- `Beta 4.2.8`의 이론 최대치는 19(room 1에서 perSide 2 × 2 = 4개 → 15 + 4), 초과분 최대 +3이었다. `Beta 4.2.9`는 좌우 합계를 `min(room, 6)`으로 잘라 최대 16을 넘지 않는다.');
 say('- 상한 초과는 **한 웨이브에서만** 생기고, 16을 넘긴 기어는 회수·화면 이탈로 곧 줄어든다. 누적 상한(예: 21까지 계속 증가)은 구조상 불가능하다.');
 say();
 say('### 4-2. 실측 초과 이벤트');
@@ -203,11 +208,11 @@ say();
 if (exceedWaves.length === 0) {
   say('- 관측 0건.');
 } else {
-  say('| 케이스 | tick | 웨이브# | 호출 전 | room | n | perSide | 생성 | 생성 후 | 초과분 |');
+  say('| 케이스 | tick | 웨이브# | 호출 전 | room | n | 왼쪽/오른쪽 | 생성 | 생성 후 | 초과분 |');
   say('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const r of results) {
     for (const w of r.throwWaves.filter((x) => x.capExceeded)) {
-      say(`| ${r.cycle}-${r.stage}-s${r.seed} | ${w.tick} | ${w.waveIndex} | ${w.gearsBefore} | ${w.room} | ${w.n} | ${w.perSide ?? '—'} | ${w.added} | ${w.gearsAfter} | +${w.overCap} |`);
+      say(`| ${r.cycle}-${r.stage}-s${r.seed} | ${w.tick} | ${w.waveIndex} | ${w.gearsBefore} | ${w.room} | ${w.n} | ${w.twinLeft ?? '—'}/${w.twinRight ?? '—'} | ${w.added} | ${w.gearsAfter} | +${w.overCap} |`);
     }
   }
 }
