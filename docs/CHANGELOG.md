@@ -1,3 +1,15 @@
+## [2026-12-11] GPT·Pickle 작업 분담 및 Gear Knight 충돌 경계 검토
+
+- 수정 날짜: 2026-12-11 (Asia/Seoul)
+- 수정한 기능: GPT가 수행할 정적 분석·문서 작업과 Pickle이 수행할 실플레이·실기기·배포 검증을 구분하는 인수인계 문서 추가. Gear Knight 충돌 판정의 패턴별 반지름 반영 차이를 정적으로 기록.
+- 변경한 파일: docs/GPT_PICKLE_WORK_SPLIT.md(신규), docs/GPT_TO_PICKLE.md, docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md, docs/DEVELOPMENT_ROADMAP.md, docs/CHANGELOG.md
+- 정적 검토 결과: gearKnightHitTest에서 기어·회전기어는 플레이어 반지름을 반영하지만 검격은 중심점 거리만 확인한다. 검격 경계에서 최대 플레이어 반지름만큼 판정 차이가 날 수 있는 후보로 분류.
+- 테스트 결과: 저장소 코드 정적 검토 및 문서 갱신만 수행. 실제 플레이·실기기 QA·typecheck/build는 수행하지 않음. 확정 버그로 단정하지 않고 CMD-20261211-004로 Pickle의 재현 및 수정 판단을 요청.
+- 배포 여부: 문서 전용 변경. 앱 코드·앱 버전·DB·기능 플래그 변경 없음. 앱 배포 없음.
+- 남은 작업: Pickle 복귀 후 CMD-004의 경계 테스트, 복합 패턴 회피 확인, 필요 시 최소 수정 및 typecheck/build·동일 조건 재시험.
+
+---
+
 ## [2026-12-11] Gear Knight 무한모드 전환 중 이탈 확인 검토
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
