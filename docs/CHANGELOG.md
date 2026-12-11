@@ -517,3 +517,11 @@
 - 현재 원본 146행 중 스냅숏 139행 누락/변경 없음, 스냅숏 이후 신규 기록 7행 확인 및 보존.
 - 변경 파일: `docs/DB_MIGRATION_PLAN.md`, `docs/GPT_TO_PICKLE.md`, `docs/PICKLE_MASTER_TASKS.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md`.
 - DB는 read-only 조회만 수행. DB 변경·COMMIT·RLS/권한·기능 플래그 변경 없음. 앱 버전/배포 변경 없음.
+
+ 
+## [2026-12-11] Void 무한모드 전체 탄환 상한 정적 검토
+
+- `voidCycleRow()` 주석에 명시된 90발 상한이 `pushBullet()`/ `stepBullets()`에 구현되어 있지 않은 점을 확인했다.
+- 사이클 12 4단계에서 궤도탄만 104발이 겹칠 수 있다는 조건부 정적 추정을 계산했다. 실제 런타임 최대치가 아니며 Pickle 계측 대기다.
+- CMD-20261211-012와 `docs/VOID_QA_MATRIX.md` 14장에 실측·성능·안전한 제거 정책 확인을 추가했다.
+- 문서 전용 변경. 게임 코드·버전·DB·배포 변경 없음.
