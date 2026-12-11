@@ -1,3 +1,17 @@
+## [2026-12-11] 보스 ID DB 확장성 개선 (UI Beta 4.0.2)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: 신규 보스 추가 시 DB CHECK 제약조건을 매번 수정해야 했던 구조를 공통 ID 형식 검증 방식으로 전환
+- **변경한 파일**: `supabase/migrations/20261211060512_allow_future_boss_ids_by_format.sql`(적용), `src/game/types.ts`, `src/components/TitleScreen.tsx`, `src/components/PatchNotesModal.tsx`, `docs/DB_MIGRATION_PLAN.md`, `docs/VOID_QA_MATRIX.md`, `docs/CHANGELOG.md`, `docs/DEVELOPMENT_ROADMAP.md`
+- **DB 변경**: 기존 `chrono/gearknight/void` 고정 목록 CHECK를 `^[a-z][a-z0-9_]{0,31}$` 형식 검사로 교체. 신규 보스 ID는 형식에 맞으면 DB 제약 수정 없이 저장 가능.
+- **데이터 보존**: 기존 기록 147건(chrono 82 / gearknight 64 / void 1) 유지, 형식 오류 0건. 기존 행 INSERT/UPDATE/DELETE 없음.
+- **보안 범위**: RLS 활성 상태 및 기존 2개 정책 유지. 이번 변경에서 정책·권한·인증은 수정하지 않음. DB 형식 검사는 앱의 보스 등록을 대체하지 않으며, 미등록 ID도 형식이 맞으면 DB 제약 자체는 허용함.
+- **버전**: UI `Beta 4.0.1` → `Beta 4.0.2` (PATCH 증가: 시스템·DB 호환성 개선).
+- **테스트 결과**: DB 제약 `convalidated=true`, 기존 행 수·보스별 건수·잘못된 ID 0건 확인. GitHub Actions run 383에서 Typecheck 및 Build 성공.
+- **배포 여부**: run 383의 Pages Deploy 단계 완료 여부는 별도 확인 필요. 배포 성공으로 간주하지 않음.
+
+---
+
 ## [2026-12-11] Chrono 무한모드 사이클 구조 전환 계획
 
 - 수정 날짜: 2026-12-11 (KST)
