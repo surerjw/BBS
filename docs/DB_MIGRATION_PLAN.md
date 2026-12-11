@@ -706,3 +706,177 @@ from public.clock_tower_records;
 - `src/lib/records.ts` 현재 GitHub 파일에서 `VOID_DB_ENABLED = false` 확인.
 - 현재 원본 `boss_id` CHECK는 `chrono/gearknight`만 허용. Void 행 0건.
 - 위 항목은 조회 및 소스 확인만 수행했다. 권한·정책·제약·기능 플래그는 변경하지 않았다.
+
+
+## 10. 2026-12-11 최종 적용안 — 백업 이후 추가 7행 보존
+
+### 10-1. 사전 확인 결과와 기존 5장 SQL의 변경 사유
+- 실제 운영 DB 재조회 결과: 원본 146행, 스냅숏 139행, Void 0행.
+- 스냅숏 139행 중 운영 테이블에서 누락된 행 0, 동일 ID의 필드 변경 0, 운영 테이블에만 존재하는 추가 행 7.
+- 운영 테이블 지문: `2f9f8993e943b4f237e3d16ccf8815ca`; 백업 지문: `b97f882ea4162e7dfc9a6c9b1e26c360`.
+- 기존 5장 SQL은 원본과 백업의 행 수·전체 지문이 같아야 한다고 요구하므로, 백업 이후 추가된 7행을 안전하게 보존하는 현재 상태에서는 의도적으로 중단된다.
+- 수정 원칙: 백업 스냅숏 139행이 운영 테이블에 ID와 모든 필드 값까지 정확히 존재하는지만 검증한다. 운영 테이블에만 있는 7행은 삭제·수정·백업 테이블로 이동하지 않는다. 잠금 후 기준 행 수 146을 기록하고, DDL 전후 총 행 수가 동일한지 검증한다.
+
+### 10-2. 최종 마이그레이션 SQL (운영 적용 승인 반영)
+아래 SQL은 기존 5장 SQL을 대체한다. 실행 전제조건을 만족하지 않으면 예외로 중단한다. 운영 테이블을 트랜잭션 안에서 잠근 뒤 백업의 모든 행을 필드별로 대조하며, 백업에 없는 운영 추가 행은 그대로 둔다.
+
+```sql
+begin;
+set local lock_timeout = '5s';
+lock table public.clock_tower_records in access exclusive mode;
+
+create temp table _void_migration_ctx (rows_before bigint) on commit drop;
+insert into _void_migration_ctx
+select count(*) from public.clock_tower_records;
+
+do $$
+declare
+  live_rows bigint;
+  backup_rows bigint;
+  missing_rows bigint;
+  changed_rows bigint;
+  void_rows bigint;
+  def text;
+  normalized text;
+  expected text;
+  validated boolean;
+  cols text[];
+begin
+  if to_regclass('public.clock_tower_records') is null then
+    raise exception '중단: clock_tower_records 테이블이 없습니다.';
+  end if;
+  if to_regclass('public.clock_tower_records_backup_20261211') is null then
+    raise exception '중단: 백업 테이블이 없습니다.';
+  end if;
+
+  select pg_get_constraintdef(oid), convalidated into def, validated
+  from pg_constraint
+  where conrelid = 'public.clock_tower_records'::regclass
+    and conname = 'clock_tower_records_boss_id_check';
+  if def is null or not validated then
+    raise exception '중단: 기존 boss_id CHECK가 없거나 검증되지 않았습니다. 정의: %', def;
+  end if;
+
+  normalized := lower(regexp_replace(def, '[[:space:]]', '', 'g'));
+  expected := 'check((boss_id=any(array[''chrono''::text,''gearknight''::text])))';
+  if normalized is distinct from expected then
+    raise exception '중단: 기존 제약 정의가 예상과 다릅니다. 실제: %', def;
+  end if;
+
+  select array_agg(a.attname order by a.attname) into cols
+  from pg_constraint c
+  cross join lateral unnest(c.conkey) as k(attnum)
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+  where c.conrelid = 'public.clock_tower_records'::regclass
+    and c.conname = 'clock_tower_records_boss_id_check';
+  if cols is distinct from array['boss_id']::text[] then
+    raise exception '중단: 기존 제약이 boss_id 단일 컬럼에 적용되지 않았습니다: %', cols;
+  end if;
+
+  select count(*) into void_rows
+  from public.clock_tower_records where boss_id = 'void';
+  if void_rows <> 0 then
+    raise exception '중단: 이미 Void 기록이 %건 있습니다.', void_rows;
+  end if;
+
+  select count(*) into live_rows from public.clock_tower_records;
+  select count(*) into backup_rows from public.clock_tower_records_backup_20261211;
+  if backup_rows <> 139 then
+    raise exception '중단: 백업 행 수가 확인된 스냅숏 139와 다릅니다: %', backup_rows;
+  end if;
+  if live_rows < backup_rows then
+    raise exception '중단: 운영 행 수가 백업보다 작습니다(live %, backup %).', live_rows, backup_rows;
+  end if;
+
+  select count(*) into missing_rows
+  from public.clock_tower_records_backup_20261211 b
+  where not exists (
+    select 1 from public.clock_tower_records l
+    where l.id = b.id
+  );
+  if missing_rows <> 0 then
+    raise exception '중단: 백업 행 중 운영 테이블에 없는 ID가 %건 있습니다.', missing_rows;
+  end if;
+
+  select count(*) into changed_rows
+  from public.clock_tower_records_backup_20261211 b
+  join public.clock_tower_records l using (id)
+  where (b.result, b.maze_seconds, b.hp_left, b.created_at, b.boss_id)
+    is distinct from
+        (l.result, l.maze_seconds, l.hp_left, l.created_at, l.boss_id);
+  if changed_rows <> 0 then
+    raise exception '중단: 백업과 값이 다른 기존 행이 %건 있습니다.', changed_rows;
+  end if;
+
+  raise notice '전제조건 통과: live %, backup %, live-only %, Void %',
+    live_rows, backup_rows, live_rows - backup_rows, void_rows;
+end $$;
+
+alter table public.clock_tower_records
+  drop constraint clock_tower_records_boss_id_check;
+
+alter table public.clock_tower_records
+  add constraint clock_tower_records_boss_id_check
+  check (boss_id in ('chrono', 'gearknight', 'void'));
+
+do $$
+declare
+  def text;
+  normalized text;
+  expected text;
+  validated boolean;
+  rows_before bigint;
+  rows_after bigint;
+  cols text[];
+begin
+  select pg_get_constraintdef(oid), convalidated into def, validated
+  from pg_constraint
+  where conrelid = 'public.clock_tower_records'::regclass
+    and conname = 'clock_tower_records_boss_id_check';
+  if def is null or not validated then
+    raise exception '실패: 새 제약이 없거나 검증되지 않았습니다. 정의: %', def;
+  end if;
+  normalized := lower(regexp_replace(def, '[[:space:]]', '', 'g'));
+  expected := 'check((boss_id=any(array[''chrono''::text,''gearknight''::text,''void''::text])))';
+  if normalized is distinct from expected then
+    raise exception '실패: 새 제약 정의가 예상과 다릅니다: %', def;
+  end if;
+
+  select array_agg(a.attname order by a.attname) into cols
+  from pg_constraint c
+  cross join lateral unnest(c.conkey) as k(attnum)
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+  where c.conrelid = 'public.clock_tower_records'::regclass
+    and c.conname = 'clock_tower_records_boss_id_check';
+  if cols is distinct from array['boss_id']::text[] then
+    raise exception '실패: 새 제약이 boss_id 단일 컬럼에 적용되지 않았습니다: %', cols;
+  end if;
+
+  select rows_before into rows_before from _void_migration_ctx;
+  select count(*) into rows_after from public.clock_tower_records;
+  if rows_after is distinct from rows_before then
+    raise exception '실패: 행 수 변경(live before %, after %).', rows_before, rows_after;
+  end if;
+  raise notice '적용 검증 통과: %, 전체 행 수 % 유지', def, rows_after;
+end $$;
+
+commit;
+```
+
+- 이 SQL의 적용 범위는 `clock_tower_records_boss_id_check` 제약 하나뿐이다.
+- 기존 139행과 추가 7행 모두 삭제·수정하지 않는다. RLS, 권한, 정책, 테이블/컬럼, 앱 기능 플래그는 변경하지 않는다.
+- 트랜잭션 안에서 오류가 발생하면 COMMIT하지 않고 전체 트랜잭션을 롤백한다. 실행 결과에서 사전 NOTICE 및 최종 NOTICE를 확인한다.
+- Supabase 마이그레이션 도구를 사용해 DDL을 적용하고, 적용 직후 read-only 조회로 총 146행, Void 0행, 기존 7개 추가 행 보존, 새 CHECK의 `convalidated=true`를 확인한다.
+
+### 10-3. DB 적용 후 데이터 무변경 검증
+마이그레이션 성공 후 별도 read-only 쿼리로 아래를 확인한다.
+- 총 행 수 146, `chrono=82`, `gearknight=64`, `void=0`.
+- 백업 스냅숏 139행 전부가 원본에 동일 필드 값으로 존재.
+- 운영 테이블의 백업 외 7행이 그대로 존재.
+- 새 CHECK가 `chrono/gearknight/void`를 허용하고 `convalidated=true`.
+- 테스트 INSERT는 아직 수행하지 않는다. 별도 승인·테스트 계획에 따라 트랜잭션 롤백 방식으로 수행한다.
+
+### 10-4. 앱 기능 플래그는 별도 단계
+- 이번 DB 마이그레이션 승인에는 `VOID_DB_ENABLED=true` 코드 변경·커밋·배포가 포함되지 않는다.
+- DB 제약 변경 및 DB read-only 검증이 끝난 뒤 앱 코드 활성화와 라이브/실기기 저장 QA는 별도 단계로 진행한다.
+- 현재 `VOID_DB_ENABLED=false`를 유지한다.
