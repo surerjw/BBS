@@ -69,6 +69,8 @@ import { useGameSettings } from '../lib/settings';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
 import SoundControls from './SoundControls';
+import { useLandscapeGate } from '../lib/useLandscapeGate';
+import RotateNotice from './RotateNotice';
 
 type Turn = 'boss' | 'player';
 
@@ -292,16 +294,19 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   }, [mode]);
 
   // 탭이 백그라운드로 가면 게임 시간을 멈춘다(B-01). 복귀 후 직접 재개한다.
-  const pauseIfPlaying = useCallback(() => {
+  const pauseIfPlaying = useCallback((reason: 'tab' | 'rotate' = 'tab') => {
     const s = stateRef.current;
-    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return false;
     pausedFromRef.current = s.overlay;
     // 일반·불가능 모드의 900ms 대기 중이면 예약을 보류한다(재개 시 남은 시간만 기다린다).
     holdNextAttack();
     clockRef.current.pause();
     s.overlay = 'paused';
     setOverlay('paused');
-    setMessage('일시정지 — 다른 탭에 다녀왔습니다. 계속하려면 아래 버튼을 누르세요.');
+    setMessage(reason === 'rotate'
+      ? '가로 화면 — 세로로 돌리면 멈춘 자리에서 이어집니다.'
+      : '일시정지 — 다른 탭에 다녀왔습니다. 계속하려면 아래 버튼을 누르세요.');
+    return true;
   }, [holdNextAttack]);
   const pauseIfPlayingRef = useRef(pauseIfPlaying);
   pauseIfPlayingRef.current = pauseIfPlaying;
@@ -326,6 +331,22 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     // 대기 중이던 다음 공격을 남은 시간으로 다시 예약한다.
     resumeNextAttack();
   }, [resumeNextAttack]);
+
+  // MH-01: 가로·저높이 화면에서는 전투를 멈추고 세로 전환 안내만 보여 준다.
+  // 세로로 돌아오면 같은 판을 그대로 이어 간다(재개 시 무적 90f).
+  const landscapeGate = useLandscapeGate();
+  const rotatedPauseRef = useRef(false);
+  useEffect(() => {
+    if (landscapeGate) {
+      if (pauseIfPlaying('rotate')) rotatedPauseRef.current = true;
+      return;
+    }
+    if (rotatedPauseRef.current) {
+      rotatedPauseRef.current = false;
+      resumeRun();
+      setMessage('세로 화면으로 돌아왔습니다. 전투를 이어갑니다.');
+    }
+  }, [landscapeGate, pauseIfPlaying, resumeRun]);
 
   // 무한모드 진행 중 이탈은 기록되지 않는다(R8). 한 번 더 눌러야 나간다.
   const requestExit = useCallback(() => {
@@ -1352,6 +1373,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
           </div>
         </div>
       )}
+
+      {/* MH-01: 가로·저높이 화면에서는 잘린 아레나 대신 세로 전환 안내만 보여 준다. */}
+      {landscapeGate && <RotateNotice />}
     </div>
   );
 }
