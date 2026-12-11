@@ -1533,3 +1533,31 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **8~12 실플레이 세션 설계 승인**(연습 모드 8·10·12사이클 진입, 설계·테스트 계획까지). **연습 모드 실제 변경은 별도 보고 후.**
 - 다음 순서 확정: ① 후보 A 수정 → ② 시인성 비교 → ③ 모바일 HUD QA → ④ 실플레이 세션 설계 → ⑤ Mirror 설계 문서(구현 금지). Gear Knight 마무리 후 Void QA는 유지.
 - 미검증 유지: 사람 체감 난이도(17개 밀집 시인성), 지속 라이브 플레이, 모바일 실기기·HUD, 콘솔 오류 0건, `slashEcho` 라이브 화면.
+
+## 2026-12-11 — Gear Knight `twinThrow` room 준수 수정 (Beta 4.2.9)
+
+| 항목 | 내용 |
+| --- | --- |
+| 기준선 | `Beta 4.2.8`(게임 `d371172`, 문서 `1ddbb48`) |
+| 근거 | `docs/GPT_TO_PICKLE.md` `CMD-20261211-020`(후보 A 승인) — CMD-019 8~12사이클 재계측 결과 |
+| 수정 | `src/game/gearKnight.ts` — `planTwinThrowWave(room, n, playerOnRight)` 신규, `spawnThrowWave`의 `twinThrow` 분기가 좌우 합계를 `min(room, perSide×2)`로 자름 |
+| 산출물 | `tests/gearVisibility.ts`(신규), `tests/gearTwinThrowRoom.test.ts`(신규 1,398건), `tests/gearEndless812.test.ts`(485건), `tests/gearEndlessHarness.ts`(시인성 표본·좌우 배분), `scripts/twinThrowVisibility.ts`·`twinThrowCompare.ts`·`twinPeakPng.ts`(신규), `docs/data/twinthrow-visibility-{before,after}.json`·`dense-17-vs-16.png` |
+| 재현 | `npm run report:twin-visibility` · `npm run report:twin-compare` · `npm run report:twin-peak-png` · `npm run test:gear-twin-room` · `npm run test:gear-endless-812` |
+
+### 수정 전후 (84케이스 = 8~12사이클 60 + 대조군 1·4사이클 24, 1~4단계 × 시드 1~3)
+
+| 항목 | `4.2.8` | `4.2.9` | 차이 |
+| --- | --- | --- | --- |
+| 상한(16) 초과 웨이브 | 66 | **0** | −66 |
+| 최대 동시 투척 기어 | 17 | **16** | −1 |
+| 16 초과 유지 프레임 | 85f / 49,680f | 0f | −85f |
+| twinThrow 생성 기어 | 2,412 | 2,393 | −19 (−0.8%) |
+| 전체 생성 기어 | 2,928 | 2,909 | −19 (−0.6%) |
+| 자동 정책 피격 / 잃은 HP | 48 / 68 | 35 / 55 | −13 / −13 |
+
+- **규칙**: `room = max(0, 16 - countThrownGears)` → `n = min(room, 목표)` → `planTwinThrowWave`가 `total = min(room, perSide×2)`를 좌우로 나눔(`room 1`은 플레이어 쪽 1개, 2~3은 room 안에서 분배, 4 이상은 양방향). `added = min(room, 6)`이므로 초과 구조적으로 0. 회전기어·톱니·검격·난이도 표·DB·인증 무변경, `SOFT_CAP = 16` 유지.
+- **GPT 예상과 차이**: 예상 2,346(−66)은 room 수열 고정 가정이다. 실제로는 덜 낸 1개가 다음 웨이브 room을 키워(room 3: 19→7, room 7: 15→32) 뒤 웨이브가 더 내므로 총량은 2,393(−19)로 수렴한다.
+- **시인성**: 기록 17개 케이스 10건 → 0건. 같은 시드 8-2-s3에서 24px 이내 겹침 쌍 8→5, 최소 중심 거리 1.59→12.22px, 실루엣 덩어리 10→12, 최대 덩어리 기어 5→3. 나머지 케이스(room ≥ 6)는 동일해 전역 밀도는 불변(투척 24px 쌍 합 41,099→39,953).
+- **검증**: typecheck · `eslint src` 오류 0(경고 1 기존) · 전체 테스트 **3,378건** · build 409.69kB / gzip 119.78kB.
+- **미검증**: 사람 체감(17개 밀집·상한 초과 1개의 시인성), 8~12 지속 라이브 플레이, 모바일 실기기·HUD, 콘솔 오류 0건.
+- **다음 순서(GPT 승인 대기)**: ① 모바일 HUD QA → ② 8~12 실플레이 세션 설계 → ③ Mirror 설계 문서.

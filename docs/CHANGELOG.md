@@ -1,3 +1,33 @@
+## [2026-12-11] Gear Knight `twinThrow` room 준수 수정 + 17개 밀집 시인성 비교 (UI Beta 4.2.9)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **배경**: `docs/GPT_TO_PICKLE.md` `CMD-20261211-020` — 8~12사이클 재계측(CMD-019)에서 확인된 구조적 결함("`twinThrow`가 `room`을 무시해 상한 16을 넘긴다")에 대한 GPT 후보 A 승인.
+- **버전**: `Beta 4.2.8` → **`Beta 4.2.9`** (PATCH: 상한 규칙 미준수 버그 수정)
+- **변경 파일**: `src/game/gearKnight.ts`(`planTwinThrowWave` 신규 + `spawnThrowWave`의 `twinThrow` 분기), `src/components/TitleScreen.tsx`·`src/components/PatchNotesModal.tsx`(버전·패치노트), `tests/gearVisibility.ts`(신규 시인성 계측), `tests/gearEndlessHarness.ts`(시인성 표본·좌우 배분 기록), `tests/gearTwinThrowRoom.test.ts`(신규 1,398건), `tests/gearEndless812.test.ts`(기존 66→0 기준으로 갱신 · 397→485건), `scripts/twinThrowVisibility.ts`·`scripts/twinThrowCompare.ts`·`scripts/twinPeakPng.ts`(신규), `scripts/gearEndless812Report.ts`(새 식으로 갱신), `package.json`(스크립트 3개), `docs/data/*`(계측 JSON·실루엣 PNG), 이 문서·로드맵·`docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md` 32장·`docs/GPT_TO_PICKLE.md`.
+- **수정 내용**: `spawnThrowWave`의 `twinThrow` 분기가 `perSide = max(2, min(3, ceil(n/2)))` × 좌우 2벌을 `room`과 무관하게 내던 것을, 좌우 합계를 `min(room, perSide×2)`로 자르도록 바꿨다. `room 1`은 플레이어가 있는 쪽 1개, `room 2~3`은 그 안에서 분배(남는 1개는 플레이어 쪽), `room ≥ 4`는 양방향 유지하되 합계 `room` 이하. `SOFT_CAP = 16`·회전기어·톱니(`chain`)·검격 배치·판정·난이도 표·DB·인증은 무변경.
+
+| 항목 | 수정 전 `4.2.8` | 수정 후 `4.2.9` | 차이 |
+| --- | --- | --- | --- |
+| 상한(16) 초과 웨이브 | 66 | **0** | −66 |
+| 초과분 합 | 66 | 0 | −66 |
+| 최대 동시 투척 기어 | 17 | **16** | −1 |
+| 16 초과 유지 프레임 | 85f / 49,680f | **0f** | −85f |
+| twinThrow 생성 기어 | 2,412 | 2,393 | −19 (−0.8%) |
+| 전체 생성 기어 | 2,928 | 2,909 | −19 (−0.6%) |
+| 하네스 모델-실제 불일치 | 66 | 0 | −66 |
+| 자동 정책 피격 / 잃은 HP | 48회 / 68 | 35회 / 55 | −13 / −13 |
+
+- **생성량 예상치와 다른 이유**: GPT 예상 2,346개(−66)는 **room 수열이 그대로일 때**의 값이다(초과 66웨이브가 각 1개씩 덜 냄). 실제로는 덜 낸 기어가 차지하던 자리가 다음 웨이브의 `room`을 키워(room 3: 19→7, room 7: 15→32) 뒤 웨이브가 그만큼 더 내므로 실측 총량은 2,393개(−19)로 수렴한다. 새 규칙에서 `added = min(room, 6)`이므로 초과분은 구조적으로 0이다.
+- **17개 밀집 시인성 비교 (개체 수 감소만으로 판정하지 않음)**
+  - 수정 전 최대 기록은 17개였지만 그중 1개는 보스 앞 생성 지점(80px) 안이라, 경기장 위 투척 기어는 최대 16개였다. 84케이스 중 기록 17개 케이스 10건 → 0건.
+  - **유일하게 기록이 17→16으로 바뀐 케이스 8-2-s3**(같은 시드): 최밀집 프레임에서 24px 이내 겹침 쌍 **8 → 5**, 최소 중심 거리 **1.59px → 12.22px**, 실루엣 덩어리 수 **10 → 12**, 한 덩어리로 붙은 기어 **6 → 4**, 최대 덩어리 기어 **5 → 3**, 덮은 면적 3.12% → 3.40%. 즉 겹쳐 한 덩어리로 보이던 기어가 분리됐다(실루엣이 커진 것은 겹침이 풀려 이빨이 드러난 결과). 이미지: `docs/data/dense-17-vs-16.png`(왼쪽 4.2.8 / 오른쪽 4.2.9).
+  - 나머지 케이스는 `room ≥ 6`이라 생성량·배치가 같아 시인성 수치도 동일하다(투척 24px 쌍 합 41,099→39,953, 프레임당 평균 1.88→1.89, 최대 14→13). **전역 밀도는 사실상 불변**이고, 개선은 상한을 넘긴 프레임(85f, 0.2%)에 국한된다.
+  - 래스터는 게임 캔버스가 아니라 `gearToothPath` 기하를 옮긴 2px 격자 근사 실루엣이다(색·발광·잔상 미반영).
+- **보고 4구분**: 엔진 검증 **실시**(84케이스 49,680f, 웨이브 603건, 모델-실제 불일치 0) / 자동 회피 검증 **실시**(84케이스 전부 630f·348f 완주, 피격 35회·패배 0) / 사람 플레이 검증 **미실시(미검증)** / 라이브 검증 **미실시(미검증, 배포 후 표기·패치노트만 확인)**.
+- **검증**: `npm run typecheck` 통과 · `npx eslint src` 오류 0(경고 1 기존 `BossBattle.tsx`) · 전체 테스트 **3,378건**(nickname 76 · chrono 404 · achievements 51 · void 523 · gear 81 · **gear-twin-room 1,398** · gear-endless 205 · gear-endless-812 **485** · void-dodge 51 · void-endless 104) · `npm run build` 성공(409.69kB / gzip 119.78kB).
+- **재현**: `npm run report:twin-visibility`(GEAR_LABEL·GEAR_OUT·GEAR_PNG) · `npm run report:twin-compare` · `npm run report:twin-peak-png` · `npm run test:gear-twin-room` · `npm run test:gear-endless-812`.
+- **미검증**: 사람 체감(상한 초과 1개가 실제로 보였는지), 8~12사이클 지속 라이브 플레이(약 8분), 모바일 실기기·HUD, 콘솔 오류 0건.
+
 ## [2026-12-11] Gear Knight 무한모드 8~12사이클 재계측·`twinThrow` 상한 추적 (문서·도구 전용, UI Beta 4.2.8 유지)
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
