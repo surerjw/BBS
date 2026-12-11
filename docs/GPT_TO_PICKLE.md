@@ -369,3 +369,13 @@ Pickle 측정 요구:
 - requestExit()는 endless 진행 중 여부에 bossTurn/playerTurn/paused만 포함하고 transition은 제외한다. 따라서 전환 중 첫 타이틀 클릭은 확인 문구 없이 onExit() 경로로 들어갈 수 있는 코드 분기가 확인된다. CMD-003에서 UI 동작 및 이탈 타이밍을 실플레이로 재현하고, 최소 수정 후 회귀 검증한다.
 - advanceEndless() 및 반격 후 단계 전환의 window.setTimeout은 ID를 보관하지 않으며 RAF cleanup은 cancelAnimationFrame만 수행한다. 타이틀 이탈/언마운트 이후 예약 콜백 실행 가능성을 CMD-011 TL-01/TL-06과 연계해 확인한다.
 - 문서·정적 검토만 수행. 코드 수정, 빌드, 실제 플레이 및 배포는 수행하지 않았다.
+
+
+
+### CMD-006 복합 패턴 겹침 검증 보충 (2026-12-11)
+
+- endlessSequence() 정적 확인: 사이클 10~12의 2단계는 throw+slash+chain, 3단계도 throw+slash+chain이다. enhancedSlash와 slashEcho가 켜져 있으므로 강화 검격 한 번의 호출에서 3개 기본 SlashAttack+3개 echo가 생성되고, segmentTick 138 이상에서 두 번째 강화 검격 호출이 추가되어 한 공격 창에 최대 12개 일정이 생성될 수 있다.
+- fairSequence()는 rotor가 포함된 조합에서 slash를 제거한다. 따라서 rotor+slash 동시 출현은 의도적으로 차단되어 있으나, chain+slash+throw 조합은 그대로 허용된다.
+- CMD-006 실플레이 검증은 사이클 10~12의 2·3단계를 우선 대상으로 한다. 검격 예고선과 chain gear/방사 탄환의 교차, 첫 검격과 두 번째 강화 검격의 간격, echo 예고 가독성, 이동 가능한 안전 공간을 각각 기록한다.
+- 플레이어가 맞았다는 사실만 기록하지 말고, 피격 직전 위치·입력·화면 내 공격 요소·예고선 시작 프레임·발사 프레임을 남겨 강제 피격인지 판단한다. 강제 피격이 재현되면 패턴 조합/충돌 판정을 수정하기 전에 재현 시드와 최소 사례를 확보한다.
+- 회전기어+검격이 같이 보이는 경우는 정상 조합으로 간주하지 말고, 실제 sequence와 state.attackSequence를 확인해 별도 버그로 보고한다.
