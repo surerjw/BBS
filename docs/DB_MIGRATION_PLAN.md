@@ -54,7 +54,7 @@
 
 > 승인 전까지 앱은 Void 전투 기록의 DB 저장을 호출하지 않고 **로컬 최고 기록 저장소(`localStorage`)에만** 저장합니다(4-5). 승인은 이 문서의 해당 줄을 `[x]`로 바꾸면 됩니다.
 
-**현재 검토 상태(2026-12-11)**: 계획서 승인 완료 · 백업/리허설 실행 허가 완료 · DB 내부 스냅숏 139행 생성 및 무결성·접근 통제 검증 통과 · ROLLBACK 리허설 통과 · 실제 DB 변경 0건 · Void 행 0건 · 최종 COMMIT 승인 대기 · `VOID_DB_ENABLED=false`. DB 외부 JSON 파일 사본은 아직 작업 공간에 저장·재읽기 검증되지 않아 미완료.
+**현재 검토 상태(2026-12-11 10:02 KST)**: 계획서 승인 완료 · 백업/리허설 실행 허가 완료 · DB 내부 스냅숏 139행 생성 및 무결성·접근 통제 검증 통과 · ROLLBACK 리허설 통과(트랜잭션 내부 상태까지 확인) · 실제 DB 변경 0건 · Void 행 0건 · DB 외부 JSON 사본 139행 저장·재읽기·지문 일치 완료 · 최종 COMMIT 승인 대기 · `VOID_DB_ENABLED=false`.
 
 ---
 
@@ -186,8 +186,8 @@ from public.clock_tower_records_backup_20261211;
 ```sql
 select * from public.clock_tower_records order by created_at;
 ```
-- SQL Editor 결과 또는 Data API(SELECT)로 JSON을 내려받아 `downloads/db-backup/clock_tower_records_20261211.json`에 저장한다. 2026-12-11 현재 139행 조회 결과를 확보했으나, 로컬 파일 저장 및 재읽기 검증은 아직 완료되지 않았다.
-- 보관 위치: **`downloads/db-backup/clock_tower_records_20261211.json`**. 파일을 저장한 뒤 JSON을 다시 읽어 **139행**인지 확인한다. 파일 사본은 공개 저장소에 커밋하지 않는다.
+- SQL Editor 결과 또는 Data API(SELECT)로 JSON을 내려받아 `downloads/db-backup/`에 저장한다. **2026-12-11 10:03 KST에 Data API로 139행을 내려받아 `downloads/db-backup/clock_tower_records_20261211T1003.json`으로 저장했고, 다시 읽어 139행·`boss_id` NULL 0건을 확인했다.** 같은 행으로 지문을 재계산해 DB 값과 일치하는 것도 확인했다(4-4).
+- 보관 위치: **`downloads/db-backup/clock_tower_records_20261211T1003.json`**(139행). 08:48에 받아 둔 `clock_tower_records_20261211.json`은 134행 시점의 이전 사본이라 지우지 않고 그대로 둔다. 파일 사본은 공개 저장소에 커밋하지 않는다.
 - 파일 사본은 공개 저장소에 커밋하지 않는다.
 
 **B-3. 백업 확인 기준 (모두 통과해야 5장으로 진행)**
@@ -196,10 +196,10 @@ select * from public.clock_tower_records order by created_at;
 | --- | --- |
 | 건수 | `live_rows` = `backup_rows` = **139** (2026-12-11 실제 백업 결과) |
 | 지문 | `live_md5` = `backup_md5` (값을 캡처해 작업 기록에 남긴다) |
-| 시간 범위 | 최소 `2026-12-09 10:54:50+00`, 최대 `2026-12-10 23:07:21+00` |
+| 시간 범위 | 최소 `2026-12-09 10:54:50+00`, 최대 `2026-12-11 00:36:36+00` |
 | 보스 분포 | chrono 78 / gearknight 61 (합 139) |
 | 접근 차단 | `anon` 롤로 `select * from clock_tower_records_backup_20261211` 이 **0행 또는 권한 오류** |
-| 파일 사본 | JSON 파일로 저장 후 다시 읽었을 때 139행, `boss_id` NULL 0 (현재 미완료) |
+| 파일 사본 | JSON 파일로 저장 후 다시 읽었을 때 139행, `boss_id` NULL 0 — **2026-12-11 10:03 KST 통과** |
 
 
 
@@ -209,7 +209,7 @@ select * from public.clock_tower_records order by created_at;
 - 스냅숏 테이블: `public.clock_tower_records_backup_20261211` 생성 완료
 - 원본 MD5 = 백업 MD5: `b97f882ea4162e7dfc9a6c9b1e26c360`
 - 백업 테이블 RLS 활성화, 정책 0개, anon/authenticated 권한 차단 확인
-- DB 외부 JSON 파일: 139행 Data API 조회 결과는 확보했으나, 현재 실행 환경의 외부 네트워크 DNS 접근이 실패해 로컬 파일로 저장하지 못했다. 따라서 재읽기 검증도 미완료이며, 이 항목이 완료되기 전에는 이중 백업 전체 완료로 판정하지 않는다.
+- DB 외부 JSON 파일: **완료** — 2026-12-11 10:03 KST에 Data API로 139행을 내려받아 `downloads/db-backup/clock_tower_records_20261211T1003.json`으로 저장하고, 다시 읽어 139행·`boss_id` NULL 0건을 확인했다. 내려받은 행으로 지문을 재계산한 값이 원본·백업 지문 `b97f882ea4162e7dfc9a6c9b1e26c360`과 일치해 이중 백업이 성립한다. (같은 항목을 10:00 KST 커밋에서 네트워크 DNS 실패로 미완료라고 적었으나, 이번 실행에서 저장·재읽기에 성공해 완료로 정정한다.)
 
 ### 4-5. 앱 쪽 안전장치(승인 전·실패 시에도 게임이 깨지지 않게)
 
@@ -402,6 +402,21 @@ commit;
    - 실행 후 확인: 제약 정의가 여전히 `chrono, gearknight`만 허용, 행 수·지문이 실행 전과 동일, 제약 `convalidated = true`.
 3. **사후 확인** — 원본 139행, 백업 139행, Void 0행, 기존 CHECK 정의 유지, 원본·백업 지문 일치, 백업 테이블 유지 확인.
 4. **실제 적용** — 리허설 성공은 실제 적용 승인이 아니다. 최종 실행 승인란은 체크되지 않았으며, 5장 SQL의 `COMMIT`은 실행하지 않는다.
+
+### 5-1-1. 2026-12-11 10:02 KST 재실행·검증 기록(개발·QA 담당 피클)
+
+Supabase 대시보드 SQL Editor(postgres 롤)에서 5장 SQL을 그대로 두고 마지막 `commit;`만 `rollback;`으로 바꿔 다시 실행하고, 트랜잭션 내부 상태까지 캡처해 확인했다. 실행 전 SQL의 마지막 줄이 `rollback;`인지 스크립트와 에디터 내용에서 **두 번** 확인했다(스크립트에 남은 `commit`은 `on commit drop`과 주석뿐).
+
+| 단계 | 확인값 |
+| --- | --- |
+| 사전(실행 직전) | 139행(chrono 78 / gearknight 61) · Void 0행 · 지문 `b97f882ea4162e7dfc9a6c9b1e26c360` · 제약 `CHECK ((boss_id = ANY (ARRAY['chrono'::text, 'gearknight'::text])))` · `convalidated = true` · 백업 테이블 139행·동일 지문·RLS on·정책 0개·`anon`/`authenticated` 4개 권한 모두 0 |
+| 트랜잭션 내부(rollback 직전) | 제약이 `CHECK ((boss_id = ANY (ARRAY['chrono'::text, 'gearknight'::text, 'void'::text])))`로 교체됨 · `convalidated = true` · 139행(rows_before 139와 동일) · Void 0행 · 지문 불변 `b97f882...` |
+| 사후(커밋된 상태) | 139행 · Void 0행 · 지문 `b97f882...` 동일 · 제약이 다시 `chrono`/`gearknight`만 허용 · `convalidated = true` · `result` CHECK 불변 · 예상 밖 `boss_id` 0건 · 백업 테이블 139행 유지 → **스키마·제약·데이터 변경 0건** |
+
+- 트랜잭션 안에서 ⓪ 잠금 → ①~④ 전제조건 DO 블록 → ⑤ 제약 교체 → ⑥ 사후 검증 DO 블록이 모두 예외 없이 통과한 다음, 확인용 `select` 결과를 남기고 `rollback;`으로 끝났다.
+- 에디터가 "destructive operation / RLS 없는 테이블 생성" 경고를 띄웠다. 지적 대상은 트랜잭션 안에서만 쓰이고 `on commit drop`으로 사라지는 임시 테이블 `_void_migration_ctx`라서 "Run without RLS"로 진행했다(실제 테이블이 아니고 남지 않는다).
+- DB 밖 파일 백업(B-2)도 같은 시각에 끝냈다: Data API로 139행을 받아 `downloads/db-backup/clock_tower_records_20261211T1003.json`으로 저장하고 다시 읽어 139행·NULL 0건을 확인했으며, 그 행으로 재계산한 지문이 DB 값과 일치했다.
+- 증거 스크린숏(사후 상태 쿼리 결과): `browser/supabase-post-rehearsal-state-2026-12-11-100249.png`.
 
 > 리허설로 확인되는 것: SQL 구문, 전제조건 검사, 제약 교체, 사후 검증. 확인되지 않는 것: 롤백 6-1의 실제 삭제 동작(Void 행이 있는 환경에서 별도 확인 필요).
 

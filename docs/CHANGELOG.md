@@ -1,3 +1,24 @@
+## [2026-12-11] Void DB 마이그레이션 ROLLBACK 리허설 실행·검증 (DB 변경 0건)
+
+- **수정 날짜**: 2026-12-11 10:02 KST (Asia/Seoul)
+- **수정한 기능**: 게임 코드 변경 없음 — `docs/DB_MIGRATION_PLAN.md` 5장 마이그레이션 SQL의 **ROLLBACK 리허설**과 4장 백업 검증
+- **변경한 파일**:
+  - `docs/DB_MIGRATION_PLAN.md` — 5-1-1(재실행·검증 기록), 4-4(백업 실행 기록), B-2/B-3(파일 사본 완료), 현재 검토 상태 갱신
+  - `docs/CHANGELOG.md` — 이 항목
+- **수정 이유**: 승찬님이 `리허설 실행 허가`를 체크해, 실제 `COMMIT` 없이 운영 DB에서 마이그레이션 SQL이 구문·전제조건·제약 교체·사후 검증까지 동작하는지 확인하고 제약조건이 그대로인지 검증하기 위해
+- **테스트 결과**:
+  - **리허설 통과·변경 0건.** 사전: 139행(chrono 78 / gearknight 61) · Void 0행 · 지문 `b97f882ea4162e7dfc9a6c9b1e26c360` · 제약 `CHECK ((boss_id = ANY (ARRAY['chrono'::text, 'gearknight'::text])))` · `convalidated=true`
+  - 트랜잭션 내부(rollback 직전): 제약이 `...'void'::text])))`로 교체되고 `convalidated=true`, 139행 유지(rows_before 139와 동일), Void 0행, 지문 불변 → ⑤·⑥ 단계까지 예외 없이 통과
+  - 사후(커밋된 상태): 139행 · Void 0행 · 지문 동일 · 제약 정의 원래대로 · `convalidated=true` · `result` CHECK 불변 · 예상 밖 `boss_id` 0건 · 백업 테이블 139행 유지 → **스키마·제약·데이터 변경 0건**
+  - 백업: 스냅숏 테이블 `clock_tower_records_backup_20261211` 139행·동일 지문·RLS on·정책 0개·`anon`/`authenticated` 권한 0 확인. DB 밖 사본은 Data API로 139행을 `downloads/db-backup/clock_tower_records_20261211T1003.json`에 저장하고 재읽기(139행, NULL 0)와 지문 재계산 일치까지 확인
+  - 증거: `browser/supabase-post-rehearsal-state-2026-12-11-100249.png`(사후 상태 쿼리 결과)
+- **배포 여부**: 해당 없음 — 기록·문서 변경만이며 앱 코드는 바뀌지 않았다. `VOID_DB_ENABLED=false` 유지
+- **발생한 문제·남은 것**:
+  - 리허설 중 SQL Editor가 "destructive operation / RLS 없는 테이블 생성" 경고를 띄웠다. 지적 대상은 트랜잭션 안에서만 쓰고 `on commit drop`으로 사라지는 임시 테이블 `_void_migration_ctx`여서 "Run without RLS"로 진행했다
+  - **미검증**: 6-1 롤백 SQL의 실제 삭제 동작(Void 행이 있어야 의미가 있어 최종 적용 후 별도 확인), 실제 `COMMIT` 적용(최종 실행 승인 대기), 7-2 앱·실기기 라이브 저장 검증
+
+---
+
 ## [2026-12-11] 게임 내 패치노트 창 추가
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
