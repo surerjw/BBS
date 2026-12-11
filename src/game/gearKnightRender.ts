@@ -890,54 +890,49 @@ function drawDangerBand(
   ctx.stroke();
 }
 
-/** 폭 전체를 덮는 검신 실루엣. 날의 폭이 곧 판정 폭이라 미리 보는 구역과 피격 구역이 같다. */
-function giantBladePath(ctx: CanvasRenderingContext2D, length: number, half: number): void {
-  ctx.beginPath();
-  ctx.moveTo(0, -half);
-  ctx.lineTo(Math.max(half, length - half), -half);
-  ctx.quadraticCurveTo(length - half * 0.15, -half * 0.42, length, 0);
-  ctx.quadraticCurveTo(length - half * 0.15, half * 0.42, Math.max(half, length - half), half);
-  ctx.lineTo(0, half);
-  ctx.closePath();
-}
-
-/** 날 위의 기어 문장: 기어 나이트의 검과 같은 표식이라 '그 칼'임을 읽게 한다. */
-function drawBladeGearMark(
+/**
+ * 직선 참격 흔적. 판정 띠의 중심축(y=0) 위에만 그린다 — 칼날 물체는 그리지 않는다.
+ * `reach`까지 은백색 중심선과 절제된 청백 잔광을 그리고, `flash`는 발동 순간 섬광 강도다.
+ */
+function drawSlashTrace(
   ctx: CanvasRenderingContext2D,
-  x: number,
+  reach: number,
   half: number,
-  spin: number,
-  echo: boolean,
+  alpha: number,
+  flash = 0,
 ): void {
-  const r = Math.min(half * 0.62, 11);
-  if (r < 3.5) return;
-  ctx.save();
-  ctx.translate(x, 0);
-  ctx.rotate(spin);
-  const rim = echo ? AMBER_LIGHT : '#f8fafc';
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 1.4;
+  if (reach <= 0 || alpha <= 0) return;
+  const glow = Math.max(3, Math.min(7, half * 0.42));
+  // 1) 외곽 잔광: 중심선을 따라가는 절제된 청백색. 띠 경계까지 넓히지 않아 위험 폭으로 오인되지 않는다.
+  const halo = ctx.createLinearGradient(0, -glow, 0, glow);
+  halo.addColorStop(0, 'rgba(186, 230, 253, 0)');
+  halo.addColorStop(0.5, `rgba(186, 230, 253, ${0.34 * alpha})`);
+  halo.addColorStop(1, 'rgba(186, 230, 253, 0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, -glow, reach, glow * 2);
+  // 2) 중심 은백색 참격선.
+  ctx.strokeStyle = `rgba(226, 232, 240, ${0.85 * alpha})`;
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  const teeth = 9;
-  for (let i = 0; i < teeth; i += 1) {
-    const a = (i / teeth) * TAU;
-    ctx.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
-    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  ctx.moveTo(0, 0);
+  ctx.lineTo(reach, 0);
+  ctx.stroke();
+  // 3) 흰 심: 아주 압은 고휘도 선.
+  ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * alpha})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(reach, 0);
+  ctx.stroke();
+  // 4) 발동 순간 섬광: 짧게 번지다 사라진다.
+  if (flash > 0) {
+    const bloom = ctx.createLinearGradient(0, -glow * 2.2, 0, glow * 2.2);
+    bloom.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    bloom.addColorStop(0.5, `rgba(255, 255, 255, ${0.5 * flash})`);
+    bloom.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = bloom;
+    ctx.fillRect(0, -glow * 2.2, reach, glow * 4.4);
   }
-  ctx.stroke();
-  ctx.fillStyle = echo ? 'rgba(127, 29, 29, 0.85)' : 'rgba(30, 41, 59, 0.85)';
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.66, 0, TAU);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(214, 168, 63, 0.95)';
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.42, 0, TAU);
-  ctx.stroke();
-  ctx.fillStyle = AMBER_LIGHT;
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.16, 0, TAU);
-  ctx.fill();
-  ctx.restore();
 }
 
 /**
@@ -1035,72 +1030,33 @@ function drawSlashWindup(
     const wake = sl.fired ? 1 : Math.min(1, Math.max(0, (54 - sl.windup) / 18));
     drawUprightGearRow(ctx, length, half, progress * half * 3, 0.28 + 0.6 * wake, tick * 0.02);
   } else {
-    // 예고: 이 띠 안에 칼날이 이미 놓여 있다. 띠 폭 = 날 폭이라 미리 보는 구역과
-    // 피격 구역이 같고, 여러 파도가 겹쳐도 띠끼리 겹치지 않는다.
-    ctx.save();
-    ctx.globalAlpha = 0.55 + progress * 0.4;
-    giantBladePath(ctx, length, half);
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
-    ctx.fill();
-    ctx.strokeStyle = `rgba(${pale}, ${0.5 + progress * 0.4})`;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    // 내려앉는 쪽 모서리(날)를 밝게 — 어느 쪽이 날인지 읽힌다.
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 + progress * 0.45})`;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, half);
-    ctx.lineTo(length - half, half);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.beginPath();
-    ctx.arc(length - half * 0.06, half * 0.06, 2.2, 0, TAU);
-    ctx.fill();
-    // 날의 금장 척추와 기어 문장 — 기어 나이트의 그 검
-    ctx.strokeStyle = `rgba(214, 168, 63, ${0.45 + progress * 0.4})`;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(14, 0);
-    ctx.lineTo(length - half * 0.6, 0);
-    ctx.stroke();
-    // 칼자루 쪽 가드: 이 띠가 '검'임을 바로 읽히게 한다.
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.strokeStyle = AMBER_PALE;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-2, -half * 1.04);
-    ctx.lineTo(10, -half * 0.96);
-    ctx.lineTo(10, half * 0.96);
-    ctx.lineTo(-2, half * 1.04);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    drawBladeGearMark(ctx, Math.max(half * 1.1, 18), half, tick * 0.03, false);
-    ctx.restore();
+    // 예고: 칼을 그리지 않는다. 띠 중심축 위에 “지나갈 참격선”만 미리 보여 준다.
+    // 띠 경계선이 판정 폭을 계속 보여 주므로 미리 보는 구역과 피격 구역이 같다.
+    drawSlashTrace(ctx, length, half, 0.35 + progress * 0.45);
   }
 
-  // 남은 시간 눈금: 진행도에 따라 켜진다.
+  // 남은 시간 눈금: 참격선 위의 짧은 금지표처럼 켜진다.
   const stepPx = 26;
   const count = Math.max(1, Math.floor(length / stepPx));
   for (let i = 0; i <= count; i += 1) {
     const t = i / count;
     const x = length * t;
     const lit = t <= progress;
-    ctx.strokeStyle = lit ? `rgba(${pale}, 0.9)` : `rgba(${main}, 0.18)`;
+    ctx.strokeStyle = lit ? `rgba(${pale}, 0.85)` : `rgba(${main}, 0.16)`;
     ctx.lineWidth = lit ? 2 : 1;
     ctx.beginPath();
-    ctx.moveTo(x, -half * 0.84);
-    ctx.lineTo(x, half * 0.84);
+    ctx.moveTo(x, -3.4);
+    ctx.lineTo(x, 3.4);
     ctx.stroke();
   }
 
-  // 밝아지는 앞단: 칼이 곧 닿을 자리
+  // 밝아지는 앞단: 참격선이 곧 뻗어 나갈 자리
   const headX = length * progress;
   ctx.strokeStyle = `rgba(${pale}, ${0.75 + (flash ? 0.2 : 0)})`;
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(headX, -half * 0.94);
-  ctx.lineTo(headX, half * 0.94);
+  ctx.moveTo(headX, -7);
+  ctx.lineTo(headX, 7);
   ctx.stroke();
 }
 
@@ -1128,67 +1084,28 @@ function drawSlashStrike(
   ctx.fillRect(0, -half, length, half * 2);
 
   if (!echo) {
-    // 2) 검신: 판정 폭과 정확히 같은 두께의 날. 금속 결이 읽히도록 가장자리만 밝게 둔다.
-    const steel = ctx.createLinearGradient(0, -half, 0, half);
-    steel.addColorStop(0, `rgba(100, 116, 139, ${0.5 + 0.3 * fade})`);
-    steel.addColorStop(0.1, `rgba(241, 245, 249, ${0.7 + 0.3 * fade})`);
-    steel.addColorStop(0.32, `rgba(148, 163, 184, ${0.45 + 0.35 * fade})`);
-    steel.addColorStop(0.5, `rgba(248, 250, 252, ${0.55 + 0.3 * fade})`);
-    steel.addColorStop(0.68, `rgba(148, 163, 184, ${0.45 + 0.35 * fade})`);
-    steel.addColorStop(0.9, `rgba(241, 245, 249, ${0.7 + 0.3 * fade})`);
-    steel.addColorStop(1, `rgba(100, 116, 139, ${0.5 + 0.3 * fade})`);
-    ctx.fillStyle = steel;
-    if (reveal < 1) {
-      // 쓸고 있는 중: 아직 쓸리지 않은 구간은 들려 있던 빛의 검으로 남는다.
-      ctx.fillRect(0, -half, swept, half * 2);
-      ctx.save();
-      ctx.globalAlpha = 0.45;
-      giantBladePath(ctx, length, half);
-      ctx.strokeStyle = `rgba(${pale}, 0.5)`;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-    } else {
-      giantBladePath(ctx, length, half);
-      ctx.fill();
-    }
-    // 풀러(날의 홈)와 금장 척추
-    ctx.strokeStyle = `rgba(15, 23, 42, ${0.22 * fade})`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -half * 0.3);
-    ctx.lineTo(swept - half * 0.8, -half * 0.3);
-    ctx.moveTo(0, half * 0.3);
-    ctx.lineTo(swept - half * 0.8, half * 0.3);
-    ctx.stroke();
-    ctx.strokeStyle = `rgba(214, 168, 63, ${0.6 * fade})`;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(swept - half * 0.6, 0);
-    ctx.stroke();
-    // 금속 반사선
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 * fade})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = 0; i < 7; i += 1) {
-      const x = (length / 7) * (i + 0.3);
-      if (x > swept) break;
-      ctx.moveTo(x, -half * 0.72);
-      ctx.lineTo(x + half * 1.4, half * 0.72);
-    }
-    ctx.stroke();
-    if (swept > 24) {
-      drawBladeGearMark(ctx, Math.max(half * 0.9, 12), half, age * 0.12, false);
+    // 2) 참격 흔적: 발사 순간부터 시작단→끝단으로 은백색 직선이 지나간다. 칼날 물체는 없다.
+    const flash = age < 4 ? 1 - age / 4 : 0;
+    drawSlashTrace(ctx, swept, half, (0.55 + 0.45 * fade) * (0.75 + 0.25 * intensity), flash);
+    // 짧은 입자 잔상: 중심선 주변에만 남아 위험 폭보다 넓게 보이지 않는다.
+    if (age < 16) {
+      const life = 1 - age / 16;
+      ctx.fillStyle = `rgba(226, 232, 240, ${0.6 * life})`;
+      for (let i = 0; i < 12; i += 1) {
+        const x = (length / 12) * (i + 0.5) + Math.sin(i * 2.1 + age * 0.2) * 8;
+        if (x > swept) break;
+        const off = Math.sin(i * 1.7 + age * 0.35) * Math.max(2, half * 0.32);
+        ctx.fillRect(x, off - 0.8, 3.4 * life + 1, 1.6);
+      }
     }
   } else {
     // 2') 두 번째 검격: 세워진 톱니가 칼자국을 따라 빠르게 굴러 지나간다.
     drawUprightGearRow(ctx, length, half, age * 34, Math.min(1, 0.55 + age * 0.1) * (0.45 + 0.55 * fade), age * 0.35);
   }
 
-  // 4) 판정 경계는 residue 끝까지 유지한다.
-  ctx.strokeStyle = `rgba(${pale}, ${0.55 + 0.4 * fade})`;
-  ctx.lineWidth = 2;
+  // 4) 판정 경계는 residue 끝까지 유지한다. 이 두 선이 곧 실제 피격 폭이다.
+  ctx.strokeStyle = `rgba(${pale}, ${0.5 + 0.4 * fade})`;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(0, -half);
   ctx.lineTo(length, -half);
@@ -1215,21 +1132,21 @@ function drawSlashStrike(
     }
     ctx.stroke();
   } else {
-    // 6) 남은 잔광: 날이 지나간 자리의 짧은 비산
-    ctx.strokeStyle = `rgba(${pale}, ${0.35 * fade})`;
-    ctx.lineWidth = 1.2;
+    // 6) 남은 잔광: 참격선이 지나간 자리의 짧은 비산(칼자국 방향과 평행하게만 남긴다).
+    ctx.strokeStyle = `rgba(203, 213, 225, ${0.22 * fade})`;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let i = 0; i < 8; i += 1) {
-      const x = (length / 8) * (i + 0.5);
-      const spread = half * (0.6 + 0.3 * Math.sin(i * 1.7 + age * 0.05));
-      ctx.moveTo(x - 9, -spread);
-      ctx.lineTo(x + 12, spread);
+    for (let i = 0; i < 10; i += 1) {
+      const x = (length / 10) * (i + 0.5);
+      const off = Math.sin(i * 1.7 + age * 0.06) * Math.max(1.5, half * 0.22);
+      ctx.moveTo(x - 10, off);
+      ctx.lineTo(x + 12, off);
     }
     ctx.stroke();
   }
 
-  // 7) 남은 시간만큼의 중심선(칼자국)
-  ctx.strokeStyle = `rgba(${main}, ${0.3 + 0.35 * fade})`;
+  // 7) 남은 시간만큼의 중심 참격선(나머지 잔류 동안 은백하게 유지)
+  ctx.strokeStyle = `rgba(226, 232, 240, ${0.28 + 0.4 * fade})`;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(0, 0);
