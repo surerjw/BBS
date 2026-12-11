@@ -300,3 +300,15 @@ Gear Knight 완료 전 Pickle이 마무리해야 할 핵심 검증:
 정적 확인상 `pauseIfPlaying()` 및 무한모드 `requestExit()`의 진행 중 판정 모두 `transition` 상태를 제외한다. 전환 중 탭 비활성 시 pause가 걸리지 않고, 타이틀 버튼 첫 클릭이 확인 없이 이탈로 연결될 가능성이 있다. 780ms/900ms timeout ID도 cleanup에서 취소하지 않는다.
 
 Pickle은 `docs/VOID_QA_MATRIX.md` 13장에 따라 실제 브라우저/모바일에서 재현하고, 타이머 cleanup·mounted guard·transition pause/exit UX 수정 여부를 결정한 뒤 동일 조건 회귀한다. 기존 CMD-20261211-002에 포함하며 새 중복 task는 생성하지 않는다.
+
+ 
+## 14. DB 백업 파일 대조 결과 추가 (2026-12-11)
+
+사용자 업로드 `clock_tower_records_rows.csv`를 GPT가 직접 읽고 Supabase 백업 테이블과 read-only 대조했다.
+
+- CSV 139행 / 내부 스냅숏 139행, 정규화 canonical MD5 양쪽 동일: `16595083dafdbd4408a11c40024a73d3`.
+- 필드 전체 일치, 누락/중복/NULL 0.
+- 현재 원본은 146행이며, 스냅숏 행 누락 0·변경 0·스냅숏 이후 신규 7행. 신규 7행을 삭제하거나 스냅숏에 섞지 않는다.
+- 업로드 파일은 CSV이며, DB 계획서에 기록된 JSON 파일과 동일한 파일 형식이라고 간주하지 않는다.
+- 기존 DB 적용 승인 경계 유지: DB 변경·COMMIT·RLS/권한 변경 금지, `VOID_DB_ENABLED=false`.
+- 상세 증거: `docs/DB_MIGRATION_PLAN.md` 9장. CMD-009의 전체 통합 업무 확인은 Pickle이 상태를 갱신하기 전까지 자동 완료 처리하지 않는다.
