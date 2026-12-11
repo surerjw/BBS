@@ -889,3 +889,12 @@ commit;
 - CHECK 정의: `CHECK ((boss_id = ANY (ARRAY['chrono'::text, 'gearknight'::text, 'void'::text])))`; `convalidated=true`.
 - 따라서 DB 스키마 변경은 완료됐으며 기존 기록은 그대로 보존됐다. Void 실제 기록 INSERT는 아직 수행하지 않았다.
 - `src/lib/records.ts` 재조회 결과 `VOID_DB_ENABLED = false` 유지. 앱 코드·커밋·배포·RLS·권한·정책은 변경하지 않았다.
+
+
+### 10-6. 앱 저장 기능 활성화 및 배포 결과 (2026-12-11)
+- 사용자 후속 승인에 따라 `src/lib/records.ts`의 `VOID_DB_ENABLED`를 `true`로 전환했다. 커밋: `a985b113eee84e7ca993b3e350d5f4d83106c55b`.
+- GitHub Actions 배포 실행 `48723975107` (run 368): Typecheck 성공, Build 성공, GitHub Pages Deploy 성공. 최종 workflow conclusion: `success`.
+- VoidBattle의 기존 저장 조건을 유지한다. 일반/불가능 난이도에서 승리 또는 비연습 패배 시 기록을 저장한다. 연습 모드는 저장하지 않고, 무한모드는 기존 로컬 bestRecords 흐름을 유지한다.
+- DB 제약과 앱 플래그 활성화는 완료했으나, 운영 DB에 인위적인 테스트 행을 INSERT하지 않았다. 실제 게임 결과에 따른 저장·조회 성공은 아직 실플레이로 확인하지 않았다.
+- 후속 QA는 Pickle이 자연스러운 실제 게임 결과를 통해 검증하되, 테스트 행 생성·기존 행 수정/삭제·RLS/권한 변경은 별도 승인 없이 하지 않는다.
+- 기존 DB 접근 정책은 변경하지 않았다. 현재 테이블은 RLS 활성화, INSERT 정책(anon/authenticated) 및 SELECT 정책이 존재함을 읽기 전용으로 확인했다. 이번 작업에서는 정책/권한을 수정하지 않았다.
