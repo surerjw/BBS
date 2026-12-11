@@ -280,3 +280,11 @@ Pickle 체크:
 - [ ] typecheck/test/build 및 PC·가능한 모바일 실플레이 기록
 
 **상태**: GPT 정적 확인 / Pickle 재현·수정·검증 대기. CMD-20261211-013.
+
+
+## 10. 보스 ID DB 확장 정책 (2026-12-11)
+
+- 현재 DB의 `clock_tower_records_boss_id_check`는 개별 보스 ID 목록이 아니라 `^[a-z][a-z0-9_]{0,31}$` 형식을 검사한다.
+- 따라서 새 보스마다 DB CHECK 마이그레이션을 반복하지 않는다.
+- 앱의 실제 지원 ID는 `src/game/types.ts`의 `BossId` 유니온으로 제한한다. 새 보스 추가 시 앱 타입·구현·UI·기록 QA는 필요하다.
+- 형식만 맞는 미등록 ID도 DB 제약 자체는 허용한다. 공개 INSERT 정책 변경이나 인증 도입은 이번 범위에 포함하지 않는다.
