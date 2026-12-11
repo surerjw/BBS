@@ -239,7 +239,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const surpassShownRef = useRef(false);
   const clockRef = useRef(createGameClock());
   const rotorTrackerRef = useRef(createRotorTracker());
-  const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
+  const pausedFromRef = useRef<'bossTurn' | 'playerTurn' | 'transition'>('bossTurn');
   const announcedStageRef = useRef(1);
   const { joystickMode } = useGameSettings();
   const showTouchControls = useTouchControls(joystickMode);
@@ -345,15 +345,59 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     pendingTimersRef.current = [];
   }, []);
 
+  useEffect(() => () => {
+    for (const id of pendingTimersRef.current) window.clearTimeout(id);
+    pendingTimersRef.current = [];
+  }, []);
+
+  // 전환(단계·사이클) 예약. 일시정지 중에는 발동하지 않고, 재개 시 남은 시간으로 다시 예약한다(CMD-20261211-011).
+  const transitionRef = useRef<{ run: () => void; remaining: number; dueAt: number; id: number | null } | null>(null);
+  useEffect(() => () => { transitionRef.current = null; }, []);
+  const scheduleTransition = useCallback((run: () => void, ms: number) => {
+    const prev = transitionRef.current;
+    if (prev?.id != null) {
+      window.clearTimeout(prev.id);
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== prev.id);
+    }
+    type TransitionEntry = { run: () => void; remaining: number; dueAt: number; id: number | null };
+    const entry: TransitionEntry = { run, remaining: ms, dueAt: Date.now() + ms, id: null };
+    const id = window.setTimeout(() => {
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== id);
+      if (transitionRef.current !== entry) return;
+      transitionRef.current = null;
+      run();
+    }, ms);
+    entry.id = id;
+    transitionRef.current = entry;
+    pendingTimersRef.current.push(id);
+  }, []);
+  const holdTransition = useCallback(() => {
+    const entry = transitionRef.current;
+    if (!entry) return;
+    if (entry.id != null) {
+      window.clearTimeout(entry.id);
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== entry.id);
+    }
+    entry.remaining = Math.max(0, entry.dueAt - Date.now());
+    entry.id = null;
+  }, []);
+  const resumeTransition = useCallback(() => {
+    const entry = transitionRef.current;
+    if (!entry || entry.id != null) return;
+    scheduleTransition(entry.run, entry.remaining);
+  }, [scheduleTransition]);
+
   const pauseIfPlaying = useCallback(() => {
     const s = stateRef.current;
-    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn' && s.overlay !== 'transition') return;
     pausedFromRef.current = s.overlay;
+    // 전환 대기 중이면 예약을 보류한다(재개 시 남은 시간만 기다린다).
+    if (s.overlay === 'transition') holdTransition();
     clockRef.current.pause();
     s.overlay = 'paused';
     setOverlay('paused');
     setMessage('일시정지 — 다른 탭에 다녀왔습니다. 계속하려면 아래 버튼을 누르세요.');
-  }, []);
+  }, [holdTransition]);
   const pauseIfPlayingRef = useRef(pauseIfPlaying);
   pauseIfPlayingRef.current = pauseIfPlaying;
 
@@ -373,7 +417,9 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     s.overlay = pausedFromRef.current;
     setOverlay(pausedFromRef.current);
     setMessage('전투를 재개한다!');
-  }, []);
+    // 전환 대기 중이던 예약을 남은 시간으로 다시 건다.
+    if (pausedFromRef.current === 'transition') resumeTransition();
+  }, [resumeTransition]);
 
   // 무한모드 진행 중 이탈은 기록되지 않는다(R8). 한 번 더 눌러야 나간다.
   // 전환 연출 중도 진행 중이다. 여기서 빠지면 전환 중 첫 클릭이 확인 없이 바로 나간다(CMD-20261211-003).
@@ -565,11 +611,11 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       sfx.gearPhase();
       setMessage(`${nextStage}단계 — 기어 나이트의 공격이 이어진다!`);
     }
-    scheduleTimer(() => {
+    scheduleTransition(() => {
       if (stateRef.current.overlay !== 'transition') return;
       startBossTurnRef.current(endlessSequence(nextStage, nextCycle), nextStage, nextCycle);
     }, row.transitionMs);
-  }, [scheduleTimer]);
+  }, [scheduleTransition]);
   const advanceEndlessRef = useRef(advanceEndless);
   advanceEndlessRef.current = advanceEndless;
 
@@ -639,12 +685,12 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       setTurn('boss');
       setStageNo(nextStage);
       setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 기어 나이트의 장갑이 벗겨졌다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
-      scheduleTimer(() => {
+      scheduleTransition(() => {
         if (stateRef.current.overlay !== 'transition') return;
         startBossTurnRef.current(pickGearSequence(nextStage, gearDifficulty), nextStage);
       }, TRANSITION_MS);
     }
-  }, [gearDifficulty, isPractice, mode, scheduleTimer]);
+  }, [gearDifficulty, isPractice, mode, scheduleTransition]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;

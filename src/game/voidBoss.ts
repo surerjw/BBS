@@ -136,6 +136,15 @@ export function voidBase(difficulty: Difficulty): Required<VoidMods> & { pullMax
 /** 최후의 안전장치: 어떤 배율에서도 중력 최대치는 플레이어 속도의 46%를 넘지 않는다. */
 export const VOID_PULL_CAP = 1.2;
 
+/**
+ * 특이점 붕괴 안전 통로의 반각(도).
+ * 탄환 생성 제외(`blastWave`)와 예고 렌더(`drawVoidCollapse`)가 **반드시 같은 값**을 써야 한다.
+ * 두 값이 어긋나면 화면에 안전하다고 그려진 구간에 탄환이 생길 수 있다(CMD-20261211-013).
+ * 값을 바꾸는 것은 실제 안전 폭을 바꾸는 밸런스 변경이므로 사용자 승인 없이 바꾸지 않는다.
+ */
+export const COLLAPSE_GAP_HALF_DEG = 15;
+export const COLLAPSE_GAP_HALF_RAD = (COLLAPSE_GAP_HALF_DEG * Math.PI) / 180;
+
 /** 궤도 코어가 벽에서 반사되는 경계 여백(px). 코어 반경 76px 링이 화면 밖으로 나가지 않는 값. */
 export const VOID_ORBIT_MARGIN = 60;
 
@@ -191,7 +200,17 @@ export function voidWindow(mode: 'normal' | 'impossible' | 'endless' | 'practice
 
 /**
  * 무한모드 사이클 곡선(1~12 표, 13+는 12행 재사용 — 기어 나이트 G1-03 방식).
- * 상한 근거: 흡인은 VOID_PULL_CAP(1.2)에서 멈추고, 탄환 수는 화면당 90발,
+ *
+ * 주의(CMD-20261211-012 실측, 2026-12-11): 아래 `pullScale`·`compressDepth`는 지금 공식에서
+ * 1사이클부터 상한(VOID_PULL_CAP=1.2, 압축 0.6)에 닿아 **사이클별 상승 곡선으로 작동하지 않는다**.
+ * 런타임 실측: 무한 1·6·12사이클 모두 pullMax 1.2000, compress.depth 0.6000.
+ * 실제로 증가하는 항목은 공격 시간·탄환 보정·속도 배율·패턴 간격이다.
+ * 공식을 바꾸는 것은 1사이클 난이도를 크게 바꾸는 밸런스 변경이라 사용자 승인 전에는 건드리지 않는다.
+ *
+ * 탄환 수에 관한 과거 서술: 예전에는 "화면당 90발"을 상한 근거로 적었지만,
+ * 코드에 전체 탄환 수 상한은 없고 실측 최대 동시 탄환은 168발(7-2), 12-4 155~160발이었다.
+ * 90발은 강제 상한이 아니라 과거 설계 목표치다(상한 구현·제거 정책은 승인 대기).
+ *
  * 압축은 안전 영역 반폭 96px(가로 192px)에서 멈춘다. 더 조이면 회피 공간이 사라진다.
  */
 export interface VoidCycleRow {
@@ -266,7 +285,7 @@ function pushBullet(engine: VoidEngine, bullet: Omit<VoidBullet, 'seed'> & { see
 /** 방사형 충격파: 4방향에 안전 통로(gap)를 남긴다. 예고 링에 같은 위치를 표시한다. */
 function blastWave(engine: VoidEngine, count: number, speed: number, damage: 1 | 2): void {
   const c = engine.collapse;
-  const gapHalf = (15 * Math.PI) / 180;
+  const gapHalf = COLLAPSE_GAP_HALF_RAD;
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * Math.PI * 2;
     const inGap = c.gaps.some((gap) => Math.abs(((angle - gap + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < gapHalf);

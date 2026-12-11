@@ -137,6 +137,58 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const cycle12ClearedRef = useRef(false);
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
   const announcedStageRef = useRef(1);
+
+  // 화면 전환 예약 타이머 수명주기(CMD-20261211-011).
+  // 일반·불가능 모드의 900ms 대기는 window 타이머를 쓰므로, 언마운트·일시정지 시 반드시 정리한다.
+  const pendingTimersRef = useRef<number[]>([]);
+  /** 다음 공격 예약. 일시정지 중에는 발동하지 않고, 재개 시 남은 시간으로 다시 예약한다. */
+  const nextAttackRef = useRef<{ kind: AttackKind; remaining: number; dueAt: number; id: number | null } | null>(null);
+
+  const scheduleNextAttack = useCallback((kind: AttackKind, ms: number) => {
+    const prev = nextAttackRef.current;
+    if (prev?.id != null) {
+      window.clearTimeout(prev.id);
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== prev.id);
+    }
+    const entry = { kind, remaining: ms, dueAt: Date.now() + ms, id: null as number | null };
+    const id = window.setTimeout(() => {
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== id);
+      if (nextAttackRef.current !== entry) return;
+      nextAttackRef.current = null;
+      // 발동 직전 상태 확인: 일시정지·종료 상태를 덮어쓰지 않는다.
+      const overlay = stateRef.current.overlay;
+      if (overlay !== 'bossTurn') return;
+      startBossTurnRef.current(kind);
+    }, ms);
+    entry.id = id;
+    nextAttackRef.current = entry;
+    pendingTimersRef.current.push(id);
+  }, []);
+
+  /** 일시정지: 예약된 다음 공격을 보류하고 남은 시간을 기억한다. */
+  const holdNextAttack = useCallback(() => {
+    const entry = nextAttackRef.current;
+    if (!entry) return;
+    if (entry.id != null) {
+      window.clearTimeout(entry.id);
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== entry.id);
+    }
+    entry.remaining = Math.max(0, entry.dueAt - Date.now());
+    entry.id = null;
+  }, []);
+
+  /** 재개: 보류된 다음 공격을 남은 시간으로 다시 예약한다(중복 예약 방지). */
+  const resumeNextAttack = useCallback(() => {
+    const entry = nextAttackRef.current;
+    if (!entry || entry.id != null) return;
+    scheduleNextAttack(entry.kind, entry.remaining);
+  }, [scheduleNextAttack]);
+
+  useEffect(() => () => {
+    for (const id of pendingTimersRef.current) window.clearTimeout(id);
+    pendingTimersRef.current = [];
+    nextAttackRef.current = null;
+  }, []);
   const { joystickMode } = useGameSettings();
   const showTouchControls = useTouchControls(joystickMode);
 
@@ -244,11 +296,13 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     const s = stateRef.current;
     if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
     pausedFromRef.current = s.overlay;
+    // 일반·불가능 모드의 900ms 대기 중이면 예약을 보류한다(재개 시 남은 시간만 기다린다).
+    holdNextAttack();
     clockRef.current.pause();
     s.overlay = 'paused';
     setOverlay('paused');
     setMessage('일시정지 — 다른 탭에 다녀왔습니다. 계속하려면 아래 버튼을 누르세요.');
-  }, []);
+  }, [holdNextAttack]);
   const pauseIfPlayingRef = useRef(pauseIfPlaying);
   pauseIfPlayingRef.current = pauseIfPlaying;
 
@@ -269,7 +323,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     s.overlay = pausedFromRef.current;
     setOverlay(pausedFromRef.current);
     setMessage('전투를 재개한다!');
-  }, []);
+    // 대기 중이던 다음 공격을 남은 시간으로 다시 예약한다.
+    resumeNextAttack();
+  }, [resumeNextAttack]);
 
   // 무한모드 진행 중 이탈은 기록되지 않는다(R8). 한 번 더 눌러야 나간다.
   const requestExit = useCallback(() => {
@@ -596,9 +652,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       const nextStage = hpToStage(BOSS_MAX_HP - s.bossHits * 4);
       setMessage(`${perfect ? '완벽한 반격!' : '유효타!'} 크로노에게 피해를 입혔다. (${s.bossHits}/${BOSS_HITS_TO_WIN})`);
       // brief pause then begin the next of four attack stages
-      window.setTimeout(() => startBossTurn(pickAttack(s.boss.attackKind, nextStage, mode === 'endless' ? 'hard' : difficulty)), 900);
+      scheduleNextAttack(pickAttack(s.boss.attackKind, nextStage, mode === 'endless' ? 'hard' : difficulty), 900);
     }
-  }, [difficulty, isPractice, mode, pickAttack, startBossTurn]);
+  }, [difficulty, isPractice, mode, pickAttack, scheduleNextAttack]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;

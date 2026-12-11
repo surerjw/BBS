@@ -9,10 +9,11 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:chrono && npm run test:achievements",
+    "test": "npm run test:nickname && npm run test:chrono && npm run test:achievements && npm run test:void",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
-    "test:achievements": "esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs"
+    "test:achievements": "esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs",
+    "test:void": "esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

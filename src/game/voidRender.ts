@@ -8,7 +8,7 @@
 
 import { ARENA } from './types';
 import { fxEnabled } from './effects';
-import { voidSafeRect, type VoidEngine } from './voidBoss';
+import { voidSafeRect, COLLAPSE_GAP_HALF_RAD, type VoidEngine } from './voidBoss';
 
 const TAU = Math.PI * 2;
 const CORE_RADIUS = 34;
@@ -247,12 +247,12 @@ export function drawVoidCollapse(ctx: CanvasRenderingContext2D, engine: VoidEngi
     ctx.beginPath();
     ctx.arc(c.x, c.y, radius, 0, TAU);
     ctx.stroke();
-    // 안전 통로 4곳을 밝게 표시
+    // 안전 통로 4곳을 밝게 표시. 반각은 탄환 생성 제외와 같은 상수(`COLLAPSE_GAP_HALF_RAD`)를 쓴다.
     ctx.strokeStyle = 'rgba(125, 211, 252, 0.95)';
     ctx.lineWidth = 6;
     for (const gap of c.gaps) {
       ctx.beginPath();
-      ctx.arc(c.x, c.y, radius, gap - (16 * Math.PI) / 180, gap + (16 * Math.PI) / 180);
+      ctx.arc(c.x, c.y, radius, gap - COLLAPSE_GAP_HALF_RAD, gap + COLLAPSE_GAP_HALF_RAD);
       ctx.stroke();
     }
     // 안쪽으로 빨려드는 점선

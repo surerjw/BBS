@@ -1,3 +1,25 @@
+## [2026-12-11] 전투 전환 일시정지·안전 통로 표시 정합 (UI Beta 4.1.2)
+
+- **수정 날짜**: 2026-12-11 (Asia/Seoul)
+- **수정한 기능**: CMD-20261211-011(3종 보스 전투 타이머 수명주기·탭 전환), CMD-20261211-013(특이점 붕괴 안전 통로 각도)
+- **변경한 파일**: `src/components/BossBattle.tsx`, `src/components/GearKnightBattle.tsx`, `src/components/VoidBattle.tsx`, `src/game/voidBoss.ts`, `src/game/voidRender.ts`, `src/components/TitleScreen.tsx`(버전), `src/components/PatchNotesModal.tsx`(패치노트), `tests/voidBoss.test.ts`(신규), `package.json`(test:void), `eslint.config.js`(.tmp-test 무시), `docs/GPT_TO_PICKLE.md`, `docs/BATTLE_TIMER_LIFECYCLE_QA.md`, `docs/VOID_QA_MATRIX.md`, `docs/GEAR_KNIGHT_ENDLESS_QA_MATRIX.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/CHANGELOG.md`
+- **원인 1(CMD-011)**: Chrono 일반·불가능 모드의 반격 후 900ms `window.setTimeout`이 ID 미보관이라, 대기 중 탭을 떠나면 일시정지 중에도 콜백이 다음 보스 턴을 시작해 정지 화면과 game clock이 어긋났다(생존 시간 손상). 타이틀 이탈 후 언마운트에서도 콜백이 실행됐다. Gear Knight·Void는 `pauseIfPlaying`이 `transition`을 제외해 전환 900/780ms 중 탭 숨김에 정지가 걸리지 않았고, 숨김 중 다음 공격이 시작됐다.
+- **원인 2(CMD-013)**: 붕괴 탄환 생성 제외 반각은 15°, 예고 렌더 안전 통로는 16°로 서로 달라, 화면에 안전하다고 그려진 1° 구간에 탄환이 생길 수 있는 구조였다(현재 count에서는 부동소수 오차로 우연히 발생하지 않음).
+- **수정**:
+  - 세 컴포넌트의 `pauseIfPlaying`이 `transition`을 포함한다. 일시정지 시 전환 예약 타이머를 취소하고 **continuation과 남은 시간을 ref에 보존**, 재개 시 남은 시간으로 재예약하며, 예약 세대 비교로 중복 발동을 막고 언마운트 시 모두 정리한다.
+  - Chrono는 `pendingTimersRef`·`scheduleNextAttack()`을 도입해 일시정지 중 발동을 보류하고 `resumeRun`에서 복원한다. 콜백은 발동 직전 `overlay === 'bossTurn'`을 확인한다. transition 오버레이 신설·900ms 템포 변경은 하지 않았다. 무한모드의 프레임 기반 전환(`counterHold`·시간 역행)은 그대로다.
+  - `voidBoss.ts`에 `COLLAPSE_GAP_HALF_DEG = 15`·`COLLAPSE_GAP_HALF_RAD`를 export하고 `blastWave()`와 `drawVoidCollapse()`가 같은 상수를 쓴다. **탄환 생성·충돌 판정·탄환 수·난이도는 불변**이고 표시만 정합화했다.
+  - 사이클 표 주석의 "화면당 90발"을 실측 최대 168발·상한 없음으로 정정(런타임 로직 불변).
+- **검증**: `npm run test:void` 60건 신규 추가(8개 난이도·사이클에서 통로 안쪽 탄환 0발, 렌더 4개 통로 중심·반각이 공통 상수와 일치, CMD-012 적용값 고정). 기존 닉네임 76건·chrono 404건·achievements 51건 통과. `typecheck` 통과, `eslint` 오류 0(기존 BossBattle 경고 1건), `npm run build` 성공.
+- **jsdom 재시험(실제 컴포넌트·고정 프레임)**: Chrono 일반 900ms 대기 중 숨김 → 다음 공격 미시작, 복귀 후 892ms만 대기, 3회 반복해도 공격 1회·타이머 누적 0. 언마운트 후 타이머 0개·사운드 0건. Gear Knight·Void 전환 숨김 → `paused`, 숨김 중 사운드 0건, 복귀 후 899ms 재예약 → 다음 공격 시작. Void 무한 5,000f에서 전환 10회(1-2→3-3)마다 숨김/복귀 반복에도 단계·사이클 중복 0건, 최대 예약 타이머 1개.
+- **Void DB 흐름(CMD-014)**: 저장 호출 경로 실측 — 일반·불가능 승리/패배는 `saveRecord` 호출, 무한 패배·연습 승/패는 미호출(로컬 기록만). 운영 DB read-only 147행(chrono 82 / gearknight 64 / void 1), void 1건은 실제 플레이 패배 기록(13초, 2026-12-11T06:02:01Z). 운영 DB 쓰기 0건.
+- **GPT 상의(2026-12-11, chatgpt.com)**: 011은 A안(타이머 취소 + 남은 시간 보존), 013은 15° 공통 상수 확정. 004(검격 `half+pr`)·005(회전기어 최근접점)·006(강화 검격 2차 묶음)·012(Void 흡인·압축 곡선)는 **실제 회피 공간·피격 범위·공격량·난이도를 바꾸므로 사용자 승인 전 적용 금지**로 확정, 실측표와 승인 요청 자료만 남겼다.
+- **미검증**: 실제 모바일 실기기 탭 전환·복귀, 실제 브라우저 탭 전환(원격 브라우저에서 정지 오버레이가 뜨지 않아 합성 이벤트로만 검증), Void 승리 기록의 자연 발생 DB 반영, 1° 각도 차이의 사람 눈 시인성.
+- **버전**: `Beta 4.1.1`(CMD-010 연출, 동시 배포) → **`Beta 4.1.2`** (PATCH)
+- **배포**: 아래 커밋으로 GitHub Actions Typecheck·Build·Pages Deploy.
+
+---
+
 ## [2026-12-11] 크로노 무한모드 사이클 · 히든 업적 3종 (UI Beta 4.1.0)
 
 - **수정 날짜**: 2026-12-11 (Asia/Seoul)
