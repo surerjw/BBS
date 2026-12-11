@@ -838,3 +838,13 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - Pickle은 1·6·12사이클 적용값 계측, 설계 의도 확인, 수치표·공식 제안, 사용자 확인, 회귀/실플레이 검증을 수행한다.
 - 기존 CMD-20261211-001/002 Void 실플레이·전환 타이머 QA를 유지한다.
 - **검증 상태**: GitHub 코드 정적 검토만 완료. 코드 수정·typecheck·test·build·실플레이·배포 없음.
+
+ 
+## 2026-12-11 — 사용자 업로드 DB 백업 CSV 대조 검증
+
+- `clock_tower_records_rows.csv` 139행을 실제 열어 검사: 6개 컬럼, 빈값·중복 ID·중복 행 없음.
+- CSV와 Supabase `clock_tower_records_backup_20261211`의 정규화 canonical MD5가 모두 `16595083dafdbd4408a11c40024a73d3`로 일치해 전체 행 필드 내용이 동일함을 확인했다.
+- 현재 원본 테이블 146행 중 백업 139행은 모두 보존되고 값 변경 0건, 스냅숏 이후 추가된 행 7건을 확인했다. 추가 행은 chrono/gearknight 기록이며 그대로 보존한다.
+- 현재 CHECK 제약은 여전히 chrono/gearknight만 허용하고 Void 행은 0건. DB 변경/COMMIT/기능 플래그 활성화 없음.
+- 업로드 파일은 CSV이며, 계획서에 기록된 JSON 사본과 동일 형식이라고 주장하지 않는다. 기존 JSON 저장·재읽기 기록은 DB 계획서 4-4에 별도로 유지한다.
+- 상세: `docs/DB_MIGRATION_PLAN.md` 9장.
