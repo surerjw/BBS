@@ -739,3 +739,13 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 - 기본 검격 및 강화 검격 2연의 첫 번째 공격은 칼 오브젝트 자체를 새로 만드는 것이 아니라, 칼을 휘둘러 베어내는 참격 궤적/잔상으로 표현한다.
 - 강화 검격 2연의 두 번째 공격에서 뒤따르는 톱니는 눕힌 자세가 아니라 세운 자세로 표현한다.
 - 충돌 판정·hitbox·공격 시점·범위·톱니의 실제 위치/속도·피해량은 변경하지 않는다. 문서 요구사항만 명확화했으며 코드·버전·배포 변경은 없다.
+
+
+## 전투 타이머 수명주기·탭 전환 정적 검토 (2026-12-11)
+
+- 검토 대상: src/components/BossBattle.tsx, GearKnightBattle.tsx, VoidBattle.tsx.
+- 세 컴포넌트의 pauseIfPlaying은 bossTurn/playerTurn만 처리하고 transition은 제외한다. Gear Knight/Void의 사이클 전환 타이머, 세 보스의 반격 후 전환 타이머, Gear Knight/Void의 3200ms 최고 기록 돌파 알림 타이머가 확인됐다. 확인한 타이머 ID는 언마운트 cleanup을 위해 별도 보관하지 않는다.
+- 전환 중 탭 비활성화 또는 타이틀 이탈 시 예약 콜백이 남을 수 있다는 위험 가설을 세웠다. 실제 재현 여부는 아직 확인하지 않았다.
+- 재현 테스트와 완료 기준은 docs/BATTLE_TIMER_LIFECYCLE_QA.md TL-01~TL-07에 기록했다.
+- Pickle 업무 지시 CMD-20261211-011(P1, NEW)을 추가했다. 기존 CMD-002(Void), CMD-003(Gear Knight), CMD-001(탭 전환 QA)을 대체하지 않는다.
+- GPT는 정적 검토만 수행했으며 코드 수정·빌드·실플레이·배포는 하지 않았다. 확정 버그로 분류하지 않는다.
