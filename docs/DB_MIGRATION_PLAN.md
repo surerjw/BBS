@@ -667,3 +667,35 @@ from public.clock_tower_records;
 - `profiles` 테이블·`user_id` 컬럼 — 목표 3
 - RLS 정책 강화(B-08) — 목표 3
 - 기존 134행 정리, 14,587초 비정상 행 수정 — 사용자 "일단 괜찮고" 판단(2026-12-10) 유지
+
+ 
+## 9. 사용자 업로드 CSV와 현재 DB 대조 검증 (2026-12-11)
+
+### 9-1. 업로드 파일 자체 검사
+- 파일: 사용자 업로드 `clock_tower_records_rows.csv`
+- 파일 크기: 12,434 bytes
+- CSV 행 수: 139, 헤더 제외
+- 컬럼 6개: `id, result, maze_seconds, hp_left, created_at, boss_id` — 백업 테이블 컬럼과 정확히 대응
+- NULL/빈 필드 0, 중복 ID 0, 중복 행 0, 날짜 파싱 오류 0
+- 허용 값 검사: result는 victory/defeat만, boss_id는 chrono/gearknight만. hp_left는 0~5, maze_seconds는 음수 없음. victory의 HP=0 및 defeat의 HP>0도 0건.
+- 원본 파일 MD5: `515b76abb6fe6df5301bb078ff676377`
+- 행을 ID순으로 정렬하고 타임스탬프를 UTC 마이크로초 형식으로 정규화한 canonical MD5: `16595083dafdbd4408a11c40024a73d3`
+
+### 9-2. 내부 백업 테이블과의 정확 일치
+- Supabase `public.clock_tower_records_backup_20261211`을 read-only SELECT로 재조회했다.
+- DB 백업 테이블 행 수 139, CSV 행 수 139.
+- 동일 정규화 규칙으로 DB 백업에서 계산한 canonical MD5도 `16595083dafdbd4408a11c40024a73d3`로 CSV와 일치.
+- 따라서 행 수뿐 아니라 ID·result·maze_seconds·hp_left·created_at·boss_id의 전체 레코드 내용이 동일함을 확인했다.
+- 양쪽 분포도 동일: chrono 78, gearknight 61, void 0.
+
+### 9-3. 현재 원본 테이블과 비교
+- 현재 `public.clock_tower_records`: 146행. 내부 백업 스냅숏: 139행.
+- Full outer join 대조 결과: 백업 행 중 원본에서 누락 0, 양쪽에 존재하지만 값이 변경된 행 0, 현재 원본에만 존재하는 행 7.
+- 추가 7행은 2026-12-11 02:05~05:32 UTC에 생성된 chrono/gearknight 기록이며 모두 스냅숏 이후 추가된 데이터다. 현재 원본의 146행을 139행으로 되돌리거나 추가 7행을 백업에 합치지 않는다.
+- 현재 원본 `boss_id` CHECK는 여전히 chrono/gearknight만 허용하고, 현재 Void 행은 0이다. `VOID_DB_ENABLED=false` 유지.
+- 본 검증은 read-only 조회만 수행했다. INSERT/UPDATE/DELETE/DDL/COMMIT 및 RLS/권한 변경 없음.
+
+### 9-4. 백업 상태 구분
+- 계획서 4-4에 기록된 외부 JSON 백업 저장·재읽기 검증은 기존 Pickle 실행 기록으로 유지한다.
+- 이번 사용자 업로드는 JSON이 아니라 CSV 행 내보내기 파일이다. 이 CSV를 내부 스냅숏과 독립적으로 대조해 정확 일치를 추가 확인한 것이다. CSV 검증을 JSON 파일 자체의 재읽기 검증으로 바꾸어 표현하지 않는다.
+- 결론: 내부 DB 스냅숏 139행과 사용자 제공 CSV 139행은 내용까지 일치하며, 현재 원본의 스냅숏 이후 추가된 7행도 보존되어 있다. 실제 DB 마이그레이션/COMMIT 최종 승인은 여전히 별도 사용자 승인 대기다.
