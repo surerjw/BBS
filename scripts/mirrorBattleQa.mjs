@@ -243,11 +243,83 @@ try {
         return 'parse-error';
       }
     });
+    // 기록 복원: 새로고침 뒤에도 같은 기록이 남아 있는가.
+    await page.reload({ waitUntil: 'networkidle' });
+    run.storedAfterReload = await page.evaluate(() => {
+      const raw = localStorage.getItem('clocktower.records.best.v1');
+      if (!raw) return null;
+      try {
+        const file = JSON.parse(raw);
+        return (file.records ?? []).filter((r) => r.bossId === 'mirror').map((r) => ({ mode: r.mode, outcome: r.outcome, stage: r.stage, hpLeft: r.hpLeft }));
+      } catch {
+        return 'parse-error';
+      }
+    });
     report.runs.push(run);
     await context.close();
   }
 
-  // ── 실행 1b: 가만히 서서 패배까지(피해·무적·패배·기록 경로) ─────────────
+  // ── 실행 1c: 일시정지(탭 전환)·가로 화면 게이트 ────────────────────────
+  {
+    const { context, page } = await newPage({ width: 390, height: 844 });
+    const run = { label: 'pause-landscape' };
+    await page.goto(`http://127.0.0.1:${PORT}/BBS/`, { waitUntil: 'networkidle' });
+    await page.getByText('Clock Tower', { exact: false }).first().waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: /보스 변경/ }).click();
+    await page.locator('button', { hasText: '미러' }).first().click();
+    await page.getByRole('button', { name: /보스전 도전/ }).click();
+    await page.getByRole('button', { name: '전투 시작' }).click();
+    await page.getByText(/회피 중/).first().waitFor({ timeout: 10000 });
+    // 일시정지 전 남은 시간(공격 창)을 기록한다.
+    const beforePause = await page.getByText(/회피 중/).first().textContent().catch(() => '');
+
+    // 탭 전환 재현: visibilityState를 hidden으로 덮고 visibilitychange를 발생시킨다.
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    run.pauseOverlay = await page.getByText('일시정지').first().isVisible().catch(() => false);
+    await shot(page, '11-paused');
+    // 정지 중 3초를 보낸다 — 이 시간이 공격 창에서 깎이면 안 된다.
+    await page.waitForTimeout(3000);
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.getByRole('button', { name: '계속하기' }).click();
+    run.resumed = await page.getByText(/회피 중/).first().isVisible().catch(() => false);
+    // 재개 직후 1.4초는 무적(90f) 구간이다 — 이 사이에 추가 피해가 들어가면 안 된다.
+    const heartsBeforeResume = await aliveHearts(page);
+    await page.waitForTimeout(1400);
+    const heartsAfterGuard = await aliveHearts(page);
+    run.resumeGuard = {
+      heartsBeforeResume,
+      heartsAfterGuard,
+      noExtraDamage: heartsAfterGuard >= heartsBeforeResume,
+    };
+    const afterResume = await page.getByText(/회피 중/).first().textContent().catch(() => '');
+    const toSeconds = (text) => Number((text ?? '').replace(/[^0-9]/g, '')) || 0;
+    run.attackTimer = {
+      beforePause,
+      afterResume,
+      // 3초를 멈춰 있었으므로 남은 시간은 같거나 1초만 줄어야 정상이다.
+      frozen: Math.abs(toSeconds(beforePause) - toSeconds(afterResume)) <= 1,
+    };
+
+    // 가로 화면: 세로 안내가 뜨고 전투가 멈추는가.
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(600);
+    run.landscapeGate = await page.getByText('세로 화면으로 돌려 주세요').isVisible().catch(() => false);
+    await shot(page, '12-landscape-gate');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(600);
+    run.landscapeCleared = await page.getByText('세로 화면으로 돌려 주세요').isVisible().catch(() => false);
+    run.backToBattle = await page.getByText(/회피 중/).first().isVisible().catch(() => false);
+    await shot(page, '13-resumed-after-landscape');
+    report.runs.push(run);
+    await context.close();
+  }
   {
     const { context, page } = await newPage({ width: 390, height: 844 });
     const run = { label: 'normal-mobile-idle-defeat', hearts: [] };
