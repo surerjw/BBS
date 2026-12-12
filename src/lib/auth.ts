@@ -1,20 +1,21 @@
 /**
  * 인증 준비 모듈 (목표 3 · N3-01 GPT 확정 설계).
  *
- * **운영 클라이언트에서 인증을 활성화하기 전에는 인증 네트워크 호출을 하지 않는다.**
- * `AUTH_ENABLED = false`인 동안 이 모듈의 함수는 세션을 만들지 않고 즉시 null/실패를 돌려준다.
- * 그래서 지금 라이브 게임은 예전과 똑같이 "게스트 + 로컬 기록"으로 동작한다.
+ * **기본값은 인증 비활성화다.** AUTH_ENABLED는 VITE_AUTH_ENABLED가 정확히
+ * "true"인 빌드에서만 활성화된다. 운영/일반 Preview에는 해당 변수가 없으므로
+ * 기본 게스트 + 로컬 기록 동작을 유지한다. 실제 인증 테스트는 Vercel의
+ * n3-client-integration-prep 브랜치 전용 Preview 변수로만 켠다.
  *
  * 켜는 순서(계획서 8장):
  *   1) Supabase 대시보드에서 익명 로그인 활성화
  *   2) A단계 마이그레이션 적용 (profiles · user_id · best_records)
- *   3) 이 파일의 AUTH_ENABLED를 true로 바꿔 배포
- *   4) 검증 후 BEST_SYNC_ENABLED를 true로 바꿔 최고 기록 업로드 시작
+ *   3) 테스트 브랜치 Preview에만 VITE_AUTH_ENABLED=true 설정
+ *   4) 검증 후 BEST_SYNC_ENABLED를 별도 승인으로 true로 바꿔 최고 기록 업로드 시작
  *
  * 클라이언트 규칙(확정 설계):
  * - 로그인은 게임 시작의 필수 조건이 아니다. 실패해도 게임은 그대로 시작한다.
  * - 닉네임은 인증 정보가 아니라 프로필 정보다.
- * - 기록 소유권은 언제나 `auth.uid()`로 판정하고, 클라이언트가 보낸 user_id를 신뢰하지 않는다.
+ * - 기록 소유권은 언제나 auth.uid()로 판정하고, 클라이언트가 보낸 user_id를 신뢰하지 않는다.
  */
 
 import type { Session, User } from '@supabase/supabase-js';
@@ -22,10 +23,11 @@ import { supabase } from './supabaseClient';
 import { pendingSyncEntries, markSynced } from './bestRecords';
 import { validateNickname, type NicknameErrorCode } from './nickname';
 
-/** 대시보드 익명 로그인 + A단계 마이그레이션 승인 전에는 false. */
-export const AUTH_ENABLED = false;
-/** `submit_best_record` RPC 배포·검증 전에는 false. */
+/** 브랜치 전용 Preview 변수로만 켠다. 미설정/오타/운영 환경은 모두 false. */
+export const AUTH_ENABLED = import.meta.env.VITE_AUTH_ENABLED === 'true';
+/** submit_best_record RPC 검증 및 별도 승인이 있기 전까지 항상 false. */
 export const BEST_SYNC_ENABLED = false;
+
 
 export type AuthState = 'disabled' | 'unavailable' | 'signed-out' | 'anonymous' | 'linked';
 
