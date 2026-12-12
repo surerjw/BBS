@@ -4,7 +4,7 @@ import { nicknameHint, validateNickname, NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGT
 import { AUTH_ENABLED, ensureSession, loadMyProfile, saveNickname } from '../lib/auth';
 
 /**
- * 닉네임 설정 UI 프로토타입 (목표 3 · N3-03 일부).
+ * 닉네임 설정 UI (목표 3 · N3-03).
  *
  * AUTH_ENABLED가 꺼져 있으면 기존처럼 입력값만 검증하고 이 브라우저에 임시 저장한다.
  * 플래그가 켜진 배포에서는 익명 세션을 확인한 뒤 profiles에 닉네임을 저장한다.
