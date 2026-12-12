@@ -1,3 +1,15 @@
+## [2026-12-12] Vercel Preview 흰 화면 대응 — 루트 base + Supabase 환경값 방어 (UI Beta 4.2.11 유지)
+
+- **수정 날짜**: 2026-12-12 17:2x~17:4x (Asia/Seoul)
+- **배경**: `n3-client-integration-prep` 브랜치 Preview가 흰 화면이었다. 원인은 두 가지 — ① `vite.config.ts`의 `base: '/BBS/'` 고정으로 Vercel 루트에서 모든 에셋 404 ② Vercel Preview 환경변수 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`(12-08 추가)에 실제 값 대신 문자열 `value`가 들어 있어 `createClient()`가 `Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL.`로 앱 진입 전에 죽었다.
+- **버전**: **변경 없음**(`Beta 4.2.11`). 게임 로직·밸런스·패턴·DB·`BEST_SYNC_ENABLED=false`·`main`·운영 Pages 무변경.
+- **변경 파일**: `vite.config.ts`(`base: process.env.VERCEL ? '/' : '/BBS/'`, 커밋 `1405aaf`), `src/lib/supabaseClient.ts`(값 `trim` + `http(s)` URL 검증 통과 시에만 `createClient()`, 실패 시 `supabase = null`로 게임은 그대로 시작 · 커밋 `7a0fa59`), `tests/supabaseClient.test.ts`·`tests/supabaseClientInvalidEnv.test.ts`(신규), `package.json`(`test:supabase-client`·`test:supabase-client-invalid-env` 추가·`test` 편입).
+- **검증**: `npm run typecheck` 통과 · `npx eslint src` 오류 0(기존 경고 1) · 전체 테스트 13개 스위트 통과(신규 23검사 포함) · `npm run build` = `/BBS/assets/...`(Pages) / `VERCEL=1 npm run build` = `/assets/...`(Vercel 루트) · 잘못된 URL 빌드에서 예외 없이 `null` 폴백 확인.
+- **Vercel 환경변수**: `VITE_SUPABASE_URL`(Preview)을 `https://mzuqlnajrxugutqdvnoi.supabase.co`, `VITE_SUPABASE_ANON_KEY`(Preview)를 publishable 키로 수정(둘 다 12-08 값이 `value`였음). 환경변수는 빌드 시 인라인되므로 재배포가 필요하다.
+- **라이브 Preview 확인(재배포 전 빌드 `d1d6xpmto`)**: 타이틀 화면 정상 렌더, 흰 화면 해소. 단 그 빌드에는 아직 잘못된 키가 인라인되어 `최근 전투 기록`이 `Invalid API key`로 실패 — 키 수정 반영은 다음 배포에서.
+- **동일 환경값 로컬 빌드 검증(실브라우저)**: `VERCEL=1` + 위 URL/키 + `VITE_AUTH_ENABLED=true`로 빌드해 로컬 서빙 → 타이틀 렌더, `clock_tower_records` 실제 기록 8건 표시, `설정 → 계정`에 "익명 계정으로 플레이 중"·"닉네임 설정" 표시, 익명 세션 생성(`sb-mzuqlnajrxugutqdvnoi-auth-token`), 콘솔·페이지 오류 0, 실패 요청 0.
+- **미검증**: Vercel Preview에서 수정된 키가 반영된 빌드의 라이브 확인(당일 Hobby 배포 한도 `api-deployments-free-per-day` 도달로 재배포 불가), 닉네임 저장(더미 데이터 방지를 위해 미실시), 실기기.
+
 ## [2026-12-12] 목표 3(N3) 정의·의존성 확정 + 인증 클라이언트 테스트 기반 (문서·테스트 전용, UI Beta 4.2.11 유지)
 
 - **수정 날짜**: 2026-12-12 오전 (Asia/Seoul)
