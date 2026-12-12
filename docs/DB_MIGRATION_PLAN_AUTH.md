@@ -1393,14 +1393,14 @@ A단계 COMMIT 후 운영 DB를 읽기 전용으로 점검했다. 이 절은 진
 
 ### 13-2. 검증과 실행 경계
 
-- 별도 브랜치 전용 `.github/workflows/n3-client-check.yml`을 추가했다. Typecheck·전체 테스트·Lint·Build만 실행하며 Pages 배포 단계는 포함하지 않는다.
-- 최초 CI run `48930090789`에서 Typecheck 통과. 전체 테스트 실행 중이며 Lint·Build는 아직 미실행이다(기록 시점 기준).
+- 별도 브랜치 전용 `.github/workflows/n3-client-check.yml`을 추가했다. Typecheck·전체 테스트·이번 통합 변경 파일 대상 ESLint·Build만 실행하며 Pages 배포 단계는 포함하지 않는다.
+- CI run `48930215921` (commit `17781e65`) 결과: Typecheck 통과, 전체 테스트 통과(닉네임 76건·인증 66건·기타 회귀 테스트 포함). 전체 저장소 `npm run lint`는 통합 변경과 무관한 기존 스크립트·테스트 파일의 미사용 변수 오류 26건으로 실패했고 Build는 실행되지 않았다. 이에 전체 저장소의 기존 린트 부채를 임의 수정하지 않고, 통합 변경 파일만 ESLint 검사하도록 워크플로를 조정했다. 조정된 워크플로의 새 CI에서 변경 파일 린트와 Build를 재검증한다.
 - `AUTH_ENABLED=false`, `BEST_SYNC_ENABLED=false` 유지. 앱 시작·설정 화면·닉네임 저장·기록 동기화의 실제 Supabase 호출은 하지 않았다.
 - 운영 DB DDL/DML 변경 0건, Auth 설정 변경 0건, 익명 로그인/사용자 생성 0건, 운영 배포 0건.
 
 ### 13-3. 남은 필수 검증
 
-1. 브랜치 CI 전체 테스트·Lint·Build 통과 확인 및 실패 시 수정.
+1. 조정된 브랜치 CI에서 통합 변경 파일 ESLint 및 Build 통과 확인.
 2. 실제 Supabase 호출을 하지 않는 상태에서 기존 게스트 흐름과 로컬 기록 보존 회귀 검증.
 3. `public_profiles` SECURITY DEFINER 뷰 Advisor ERROR 및 `is_reserved_nickname(text)` mutable search_path WARN은 운영 DB 변경 없이 별도 SQL 보강안·롤백·리허설 계획으로 정리한다. DB 수정은 별도 명시 승인 전 금지.
 4. 클라이언트 코드가 검증되더라도 main 병합·운영 배포·`AUTH_ENABLED` 활성화·`BEST_SYNC_ENABLED` 활성화는 각각 사전 검수와 별도 명시 승인을 거친다.
