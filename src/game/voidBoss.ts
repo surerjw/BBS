@@ -229,6 +229,19 @@ export function snapshotVoidCollapseCharge(engine: VoidEngine): VoidCollapseFade
 }
 
 /**
+ * 새 전환이 페이드를 덮어쓸지 결정한다.
+ * - 새 엔진이 차지 중이면 그 링으로 교체(타이머 12f 새로 시작).
+ * - 차지가 아니면 **진행 중인 페이드를 유지**한다(중간에 지워져 하드컷이 되는 것을 막는다).
+ * 렌더 전용 상태만 다루며 판정·타이머·탄환과 무관하다.
+ */
+export function nextCollapseFade(
+  current: VoidCollapseFade | null,
+  engine: VoidEngine,
+): VoidCollapseFade | null {
+  return snapshotVoidCollapseCharge(engine) ?? current;
+}
+
+/**
  * 공간 압축 한 번의 길이(프레임).
  * **예고 30**(0.5초) + 수축 192(3.2초) + 유지 120(2.0초) + 확장 72(1.2초) = 414f(6.9초).
  *

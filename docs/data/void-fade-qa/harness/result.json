@@ -1,0 +1,87 @@
+{
+  "url": "http://127.0.0.1:4190/BBS/scripts/voidFadeHarness.html",
+  "at": "2026-12-12T10:40:31.638Z",
+  "brightness": [
+    {
+      "i": 1,
+      "title": "charge (페이드 전, 실제 엔진 차지 링)",
+      "sum": 2245045,
+      "file": "docs/data/void-fade-qa/harness/01-charge.png"
+    },
+    {
+      "i": 2,
+      "title": "fade start (timer 12/12 = α 1.00)",
+      "sum": 2245045,
+      "file": "docs/data/void-fade-qa/harness/02-fade-start.png"
+    },
+    {
+      "i": 3,
+      "title": "fade mid (timer 6/12 = α 0.50)",
+      "sum": 2160548,
+      "file": "docs/data/void-fade-qa/harness/03-fade-mid.png"
+    },
+    {
+      "i": 4,
+      "title": "fade late (timer 2/12 = α 0.17)",
+      "sum": 2099650,
+      "file": "docs/data/void-fade-qa/harness/04-fade-late.png"
+    },
+    {
+      "i": 5,
+      "title": "fade end (timer 0/12 = α 0 — 아무것도 그리지 않음)",
+      "sum": 2070000,
+      "file": "docs/data/void-fade-qa/harness/05-fade-end.png"
+    }
+  ],
+  "errors": [],
+  "results": [
+    {
+      "name": "하네스 패널 5개 렌더",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "캔버스 5개",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "페이드 시작 프레임에 링이 그려짐(밝기 > 배경)",
+      "ok": true,
+      "detail": {
+        "start": 2245045,
+        "end": 2070000
+      }
+    },
+    {
+      "name": "중간(α 0.5)이 시작보다 어둡다",
+      "ok": true,
+      "detail": {
+        "start": 2245045,
+        "mid": 2160548
+      }
+    },
+    {
+      "name": "늦음(α 0.17)이 중간보다 어둡다",
+      "ok": true,
+      "detail": {
+        "start": 2245045,
+        "mid": 2160548,
+        "late": 2099650
+      }
+    },
+    {
+      "name": "종료(α 0)는 배경과 같다(잔여 링 없음)",
+      "ok": true,
+      "detail": {
+        "late": 2099650,
+        "end": 2070000
+      }
+    },
+    {
+      "name": "콘솔 오류 0",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

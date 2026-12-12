@@ -12,6 +12,7 @@
  */
 import {
   COLLAPSE_GAP_HALF_DEG,
+  nextCollapseFade,
   COLLAPSE_GAP_HALF_RAD,
   VOID_COLLAPSE_CHARGE_FRAMES,
   VOID_COLLAPSE_FADE_FRAMES,
@@ -103,6 +104,27 @@ eq('idle 엔진은 스냅숏 null', snapshotVoidCollapseCharge(createVoidEngine(
   check('차지 프레임·탄환 수 불변', engine.collapse.charge === JSON.parse(before).collapse.charge && engine.bullets.length === JSON.parse(before).bullets.length);
   if (snap) snap.timer = 0;
   check('스냅숏 타이머를 0으로 만들어도 엔진은 그대로', JSON.stringify(engine) === before);
+}
+
+/* ── 4-b. 중첩(덮어쓰기) 규칙 ─────────────────────────────── */
+{
+  // (a) 새 전환 시점에 새 엔진이 차지 중 → 새 링으로 교체되고 타이머가 12로 새로 시작한다.
+  const running = snapshotVoidCollapseCharge(chargeEngine(40))!;
+  const fading = { ...running, timer: 5 };
+  const charged = chargeEngine(70);
+  const replaced = nextCollapseFade(fading, charged);
+  check('새 차지가 있으면 새 페이드로 교체', replaced !== null && replaced !== fading);
+  if (replaced) {
+    eq('교체된 페이드 타이머는 12f', replaced.timer, VOID_COLLAPSE_FADE_FRAMES);
+    eq('교체된 반경은 새 엔진의 차지 반경', replaced.radius, snapshotVoidCollapseCharge(charged)!.radius);
+  }
+
+  // (b) 새 전환 시점에 새 엔진이 차지 아님 → 진행 중이던 페이드의 남은 시간이 보존된다.
+  const idle = createVoidEngine();
+  const kept = nextCollapseFade(fading, idle);
+  check('새 차지가 없으면 기존 페이드 유지(참조 동일)', kept === fading);
+  if (kept) eq('남은 시간 보존(5f)', kept.timer, 5);
+  eq('페이드가 없고 새 차지도 없으면 null', nextCollapseFade(null, idle), null);
 }
 
 /* ── 5. 12f 알파 감쇠·모양 ───────────────────────────────── */

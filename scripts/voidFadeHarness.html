@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Void 차지 링 페이드 하네스 (테스트 전용)</title>
+    <style>
+      body { margin: 0; background: #05030f; color: #cbd5e1; font-family: system-ui, sans-serif; }
+      .wrap { display: flex; gap: 12px; padding: 12px; flex-wrap: wrap; }
+      figure { margin: 0; background: #05030f; }
+      figcaption { font-size: 12px; padding: 4px; color: #94a3b8; }
+      canvas { display: block; border: 1px solid #1e293b; }
+    </style>
+  </head>
+  <body>
+    <!--
+      테스트 전용 하네스. 게임 진입(index.html)에는 포함되지 않는다.
+      실제 렌더 함수(`drawVoidCollapse`, `drawVoidCollapseFade`)와 실제 엔진 스냅숏을 그대로 쓴다.
+      vite dev 서버에서만 열린다: npx vite --host 127.0.0.1 --port 4190 → /scripts/voidFadeHarness.html
+    -->
+    <div class="wrap" id="panels"></div>
+    <script type="module" src="/scripts/voidFadeHarness.ts"></script>
+  </body>
+</html>

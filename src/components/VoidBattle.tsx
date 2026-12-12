@@ -22,7 +22,7 @@ import {
   VOID_RAMPAGE_STARTS,
   VOID_RAMPAGE_DURATION,
   VOID_RAMPAGE_WARNING,
-  snapshotVoidCollapseCharge,
+  nextCollapseFade,
   type VoidCollapseFade,
   type VoidEngine,
   type VoidMods,
@@ -263,7 +263,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
    * 판정·탄환·타이머는 건드리지 않는다.
    */
   const fadeCollapseCharge = (engine: VoidEngine) => {
-    stateRef.current.collapseFade = snapshotVoidCollapseCharge(engine);
+    // 새 차지가 없으면 진행 중인 페이드를 유지한다(중첩 시 하드컷 방지).
+    stateRef.current.collapseFade = nextCollapseFade(stateRef.current.collapseFade, engine);
   };
 
   useEffect(() => {
