@@ -243,28 +243,43 @@ export async function saveNickname(raw: string): Promise<SaveNicknameResult> {
  */
 export async function syncBestRecords(): Promise<SyncResult> {
   if (!BEST_SYNC_ENABLED || !isAuthAvailable() || !supabase) return { uploaded: 0, failed: 0 };
-  const user = await getCurrentUser();
-  if (!user) return { uploaded: 0, failed: 0 };
 
   const pending = pendingSyncEntries();
-  const attempts: SyncAttempt[] = [];
+  if (pending.length === 0) return { uploaded: 0, failed: 0 };
 
+  let user: User | null;
+  try {
+    user = await getCurrentUser();
+  } catch (error) {
+    console.warn('[auth] 동기화 계정 확인 실패', error);
+    return { uploaded: 0, failed: pending.length };
+  }
+  if (!user) return { uploaded: 0, failed: pending.length };
+
+  const attempts: SyncAttempt[] = [];
   for (const entry of pending) {
-    const { error } = await supabase.rpc('submit_best_record', {
-      p_boss_id: entry.bossId,
-      p_mode: entry.mode,
-      p_difficulty: entry.difficulty,
-      p_metric: entry.metric,
-      p_survival_ms: entry.survivalMs,
-      p_cycle: entry.cycle,
-      p_stage: entry.stage,
-      p_hp_left: entry.hpLeft,
-      p_outcome: entry.outcome,
-      p_achieved_at: entry.achievedAt,
-      p_sync_id: entry.syncId,
-      p_schema_version: entry.schemaVersion,
-    });
-    attempts.push({ syncId: entry.syncId, ok: !error, at: new Date().toISOString() });
+    let ok = false;
+    try {
+      const { error } = await supabase.rpc('submit_best_record', {
+        p_boss_id: entry.bossId,
+        p_mode: entry.mode,
+        p_difficulty: entry.difficulty,
+        p_metric: entry.metric,
+        p_survival_ms: entry.survivalMs,
+        p_cycle: entry.cycle,
+        p_stage: entry.stage,
+        p_hp_left: entry.hpLeft,
+        p_outcome: entry.outcome,
+        p_achieved_at: entry.achievedAt,
+        p_sync_id: entry.syncId,
+        p_schema_version: entry.schemaVersion,
+      });
+      ok = !error;
+      if (error) console.warn(`[auth] 최고 기록 업로드 실패 (${entry.syncId}): ${error.message}`);
+    } catch (error) {
+      console.warn(`[auth] 최고 기록 업로드 요청 실패 (${entry.syncId})`, error);
+    }
+    attempts.push({ syncId: entry.syncId, ok, at: new Date().toISOString() });
   }
 
   const { synced, failed } = partitionSyncAttempts(attempts);
