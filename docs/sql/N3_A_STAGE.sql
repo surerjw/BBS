@@ -346,7 +346,7 @@ declare
   v_fp text;
   v_owned int;
   v_policy_count int;
-  v_guard_permissive boolean;
+  v_guard_permissive text;
 begin
   -- 기존 134행 보존
   select count(*), md5(string_agg(id::text || '|' || result || '|' || maze_seconds || '|' ||
@@ -380,7 +380,7 @@ begin
   select permissive into v_guard_permissive from pg_policies
    where schemaname = 'public' and tablename = 'clock_tower_records'
      and policyname = 'records_insert_owner_guard';
-  if v_guard_permissive is not false then
+  if v_guard_permissive is distinct from 'RESTRICTIVE' then
     raise exception '실패: records_insert_owner_guard가 RESTRICTIVE가 아닙니다.';
   end if;
 
