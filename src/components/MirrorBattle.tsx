@@ -6,6 +6,8 @@ import {
   type FloatText,
 } from '../game/types';
 import {
+  MIRROR_RAMPAGE_WARMUP,
+  MIRROR_RAMPAGE_WINDOW,
   mirrorActivationIndex,
   mirrorHitTest,
   mirrorWarningStarts,
@@ -124,6 +126,8 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   const isPractice = mode === 'practice';
   const isEndless = mode === 'endless';
   const isImpossible = mode === 'impossible';
+  // 테스트 진입(?playtest=mirror-rampage): 폭주만 관찰한다. 기록·최고 기록에 반영하지 않는다.
+  const isPlaytestRampage = launch.playtest?.kind === 'mirror-rampage';
   // 연습 모드: 고른 패턴·단계·사이클만 반복한다(`mirrorPracticeProgramFor`, 기록 저장 없음).
   const practiceConfig: MirrorPracticeConfig | null = useMemo(
     () => (isPractice && launch.practice
@@ -257,6 +261,13 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       return;
     }
     commitFlow(next);
+    if (next.rampage === 'running') {
+      setMessage('거울이 깨진다 — 폭주를 견뎌라! 마지막 90f 뒤 반격 기회가 열린다.');
+      sfx.voidRampage();
+      addFlash(s.fx, 12, 'rgba(94, 234, 212, 1)', 0.32);
+      addShake(s.fx, 16, 4.5);
+      return;
+    }
     if (!isPractice && (next.stage > 1 || next.cycle > 1)) sfx.mirrorPhase();
     const stageLabel = next.mode === 'endless' ? `사이클 ${next.cycle}` : `${next.stage}단계`;
     setMessage(next.mode === 'endless'
@@ -277,13 +288,24 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     surpassShownRef.current = false;
     setSurpassFlash(false);
     const s = stateRef.current;
-    const start = mirrorFlowStart({
-      ...mirrorFlowReset(flowRef.current),
-      hp: MIRROR_PLAYER_MAX_HP,
-      hits: 0,
-      stage: 1,
-      cycle: 1,
-    });
+    const start = mirrorFlowStart(
+      isPlaytestRampage
+        ? {
+          ...mirrorFlowReset(flowRef.current),
+          hp: MIRROR_PLAYER_MAX_HP,
+          hits: MIRROR_HITS_TO_WIN - 1,
+          stage: 4 as const,
+          cycle: 1,
+          rampage: 'running' as const,
+        }
+        : {
+          ...mirrorFlowReset(flowRef.current),
+          hp: MIRROR_PLAYER_MAX_HP,
+          hits: 0,
+          stage: 1 as const,
+          cycle: 1,
+        },
+    );
     s.player = { x: ARENA.w / 2, y: ARENA.h - 84, hp: MIRROR_PLAYER_MAX_HP, invuln: 0 };
     s.particles = [];
     s.floats = [];
@@ -291,13 +313,13 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     s.counterFlash = 0;
     s.hurtFlash = 0;
     openAttackWindowRef.current(start.state);
-  }, []);
+  }, [isPlaytestRampage]);
   const startBattleRef = useRef(startBattle);
   startBattleRef.current = startBattle;
 
   /** 기록 — 일반·불가능은 localStorage, 무한은 생존 최고 기록. DB는 닫혀 있다. */
   const writeRecords = useCallback((current: MirrorFlowState, outcome: 'victory' | 'defeat') => {
-    if (isPractice || savedRef.current) return;
+    if (isPractice || isPlaytestRampage || savedRef.current) return;
     savedRef.current = true;
     const survivalMsValue = clockRef.current.elapsedMs();
     const reach = mirrorReach(current);
@@ -341,7 +363,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
         hp_left: current.hp,
       }).catch((error: unknown) => console.error('[Mirror DB] 기록 저장 실패:', error));
     }
-  }, [difficulty, isEndless, isPractice, mode]);
+  }, [difficulty, isEndless, isPractice, isPlaytestRampage, mode]);
   const writeRecordsRef = useRef(writeRecords);
   writeRecordsRef.current = writeRecords;
 
@@ -614,9 +636,13 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     /** 공격 창 종료 처리 — 반격/다음 사이클/연습 반복. */
     const endAttackWindow = () => {
       const current = flowRef.current;
-      const { state: next } = mirrorFlowWindowEnd(current);
+      const { state: next, action } = mirrorFlowWindowEnd(current);
       s.transitionFrames = TRANSITION_FRAMES;
       commitFlow(next);
+      if (action === 'rampage') {
+        setMessage('거울의 4단계가 끝났다… 폭주가 시작된다!');
+        return;
+      }
       if (next.overlay === 'playerTurn') {
         s.counterTimer = mirrorCounterWindow(next);
         s.counterFlash = 0;
@@ -795,9 +821,11 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     : isEndless
       ? `사이클 ${flow.cycle} · ${flow.stage}단계`
       : isImpossible
-        ? `${flow.stage}단계 · 불가능`
+        ? (flow.rampage === 'running' ? '최종 폭주 · 불가능' : flow.rampage === 'done' ? '마지막 반격 · 불가능' : `${flow.stage}단계 · 불가능`)
         : `${flow.stage}단계 패턴`;
-  const introText = isPractice
+  const introText = isPlaytestRampage
+    ? '불가능 4단계를 통과한 것으로 처리하지 않고 최종 폭주만 바로 시작합니다. 2초 예열 뒤 22초 폭주가 이어지고, 끝나면 마지막 반격 1회가 열립니다. 기록·업적·통계에 반영되지 않습니다.'
+    : isPractice
     ? `${practiceLabel} 연습 — 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.`
     : isEndless
       ? '반격 없이 이어지는 복제 공격을 버티며 생존 시간을 기록합니다. 한 사이클을 넘기면 거울이 더 겹칩니다.'
@@ -840,6 +868,11 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
         <div className="flex items-baseline justify-between gap-2">
           <h1 className="min-w-0 flex-1 truncate font-bold tracking-wide text-teal-200">거울의 수호자 미러</h1>
           <span className="shrink-0 whitespace-nowrap text-xs text-teal-200/60">{headerLabel}</span>
+          {isPlaytestRampage && (
+            <span className="shrink-0 rounded-sm border border-amber-400/70 bg-amber-400/15 px-1 py-0.5 text-[10px] font-black tracking-widest text-amber-300">
+              TEST
+            </span>
+          )}
         </div>
       </div>
 
@@ -931,7 +964,18 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
 
       <div className="flex min-h-[44px] w-full max-w-[520px] items-center justify-between gap-3 rounded-lg border border-teal-500/20 bg-slate-950/80 px-3 py-1">
         <p className="min-w-0 flex-1 text-sm leading-snug text-teal-100/90 break-keep">{message}</p>
-        {flow.overlay === 'bossTurn' && (
+        {flow.overlay === 'bossTurn' && flow.rampage === 'running' && (
+          stateRef.current.clock < MIRROR_RAMPAGE_WARMUP ? (
+            <span className="shrink-0 text-xs text-amber-300" title="폭주 예열 2초 — 아직 공격이 없습니다">
+              폭주 준비 {Math.max(1, Math.ceil((MIRROR_RAMPAGE_WARMUP - stateRef.current.clock) / 60))}s
+            </span>
+          ) : (
+            <span className="shrink-0 text-xs text-rose-300" title="폭주 본편 22초 중 남은 시간">
+              폭주 {Math.max(0, Math.ceil((MIRROR_RAMPAGE_WINDOW - stateRef.current.clock) / 60))}s
+            </span>
+          )
+        )}
+        {flow.overlay === 'bossTurn' && flow.rampage !== 'running' && (
           <span className="shrink-0 text-xs text-teal-300">
             회피 중... {Math.ceil(Math.max(0, stateRef.current.program.window - stateRef.current.clock) / 60)}s
           </span>

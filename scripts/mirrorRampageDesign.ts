@@ -26,6 +26,7 @@ import {
   makeB2,
   makeB3,
   mirrorB1BandPositions,
+  mirrorRampageProgram,
   resetMirrorUid,
   type MirrorEntityId,
   type MirrorProgram,
@@ -208,7 +209,8 @@ for (const [label, delta, cycle] of [
   ['A Δ18 (§11-3 문구 그대로)', 18, 4],
   ['B Δ24 (현행 필터 기준)', 24, 1],
 ] as Array<[string, number, number]>) {
-  const program = buildProgram(delta, cycle);
+  // B안은 이제 엔진 함수가 유일한 생성 경로다(설계 보고서의 수치와 구현이 같아야 한다).
+  const program = label.startsWith('B') ? mirrorRampageProgram({ x: PLAYER.x, y: PLAYER.y }) : buildProgram(delta, cycle);
   const fairness = mirrorFairnessFilter(program);
   const phases = buildPhases(delta);
   const perPhase = phases.map((phase) => {

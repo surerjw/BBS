@@ -1,3 +1,13 @@
+## [2026-12-13] Mirror S3-B — 불가능 최종 폭주 구현 (로컬 전용, Beta 4.2.11 유지)
+
+- **승인**: `CMD-20261213`(새 스레드 `6b1d7323…`) — B안(Δ24) 설계 채택 + S3-B 구현 승인, 순서 S3-B-1~5.
+- **구현**: `src/game/mirrorBoss.ts` `mirrorRampageProgram()`(예열 120f + 본편 1,320f = 1,440f, Δ24, B1~B3만 21유닛, 마지막 90f 새 예고 금지) · `mirrorBattleFlow.ts` `rampage: pending/running/done` 전이 · `MirrorBattle.tsx` 폭주 연출·HUD(폭주 준비/폭주 Ns)·`?playtest=mirror-rampage` 테스트 진입(TEST 배지, 기록 미저장).
+- **수정 중 발견**: 벽에 붙은 플레이어를 그대로 조준하면 실행 가능 경로가 **26px**까지 좁아짐 → 폭주 조준점만 벽에서 60px 안쪽 클램프(판정·시간표 불변) → 두 위치 × 4구간 모두 **40px 통로** 확보.
+- **검증**: `tests/mirrorRampage.test.ts` **85검사**(시간 구조·구성·결정론 바이트 동일·엔진 위반 0·공정성 12규칙·구간×위치 F-1·흐름 전이) · 공정성 지표 새 예고 24f·동시 예고 3·동시 공격 2 · 경계 1,338≤1,350 · 1,376≤1,440 · **Playwright**: `?playtest=mirror-rampage`에서 진입→예열→본편→일시정지(프레임 144→144)→마지막 반격→**승리**, 기록 0건, 콘솔 오류 0.
+- **회귀**: typecheck · eslint 오류 0(경고 1 기존) · 전체 **4,644건** · build **479.42kB / gzip 138.98kB**.
+- **미검증**: 사람 플레이(24초 폭주 체감·피로), 실기기, 일반 진입 전체 클리어, S2 사람·실기기(`post-check pending`).
+- 문서: `docs/MIRROR_S3B_IMPLEMENTATION.md`(신규), `docs/MIRROR_S3B_RAMPAGE_DESIGN.md`(검증 자료), 계획서·리뷰 가이드 갱신.
+
 ## [2026-12-13] Mirror S3 — 전투·타이틀 연동 (로컬 전용, 푸시·배포·DB 0건, UI Beta 4.2.11 유지)
 
 - **지시·승인**: 승찬님 *"나한테 말하지 말고 계속 만들면서 문서로 정리해놓고 내가 원할 때 볼 수 있게"* + *"작업을 멈추지 마라"* → GPT `CMD-20261212-051` **S3 착수 승인**(S3 중 `Beta 4.2.11` 유지, 이후 순서 S4-A → S4-B → S4-C → S4-D → 잔여 QA → S5).

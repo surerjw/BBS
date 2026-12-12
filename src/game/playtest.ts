@@ -3,9 +3,10 @@ import type { BattleLaunch } from './modes';
 /**
  * 플레이테스트 **관찰 전용** 테스트 진입.
  *
- * 지금 허용하는 값은 둘뿐이다.
+ * 지금 허용하는 값은 셋이다.
  * - `8`·`10`·`12`: Gear Knight 무한모드 해당 사이클 1단계 (H-02~H-04)
  * - `rampage`: Void 최종 폭주만 (H-02·H-06)
+ * - `mirror-rampage`: Mirror 불가능 최종 폭주만 (S3-B 검증용)
  * 근거: `docs/GEAR_KNIGHT_ENDLESS_PLAYTEST_DESIGN_8_12.md` §4, `docs/VOID_UNVERIFIED_ITEMS_CMD028.md` §3, GPT 승인(B → C).
  *
  * 계약 (두 종류 모두 같다)
@@ -20,6 +21,8 @@ export type GearPlaytestCycle = (typeof GEAR_PLAYTEST_CYCLES)[number];
 
 /** Void 최종 폭주만 관찰하는 테스트 진입 값. 유일한 허용 문자열이다. */
 export const VOID_RAMPAGE_PLAYTEST_VALUE = 'rampage';
+/** Mirror 최종 폭주만 관찰하는 테스트 진입 값. */
+export const MIRROR_RAMPAGE_PLAYTEST_VALUE = 'mirror-rampage';
 
 /** `?playtest=` 값 하나를 사이클로 해석한다. 허용 목록 밖이면 `null`. */
 export function parsePlaytestCycle(raw: string | null): GearPlaytestCycle | null {
@@ -44,6 +47,15 @@ export function parsePlaytestLaunch(search: string): BattleLaunch | null {
       mode: 'impossible',
       difficulty: 'impossible',
       playtest: { kind: 'void-rampage' },
+    };
+  }
+
+  if (raw === MIRROR_RAMPAGE_PLAYTEST_VALUE) {
+    return {
+      bossId: 'mirror',
+      mode: 'impossible',
+      difficulty: 'impossible',
+      playtest: { kind: 'mirror-rampage' },
     };
   }
 

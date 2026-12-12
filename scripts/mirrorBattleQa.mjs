@@ -381,6 +381,57 @@ try {
     await context.close();
   }
 
+  // ── 실행 1e: 불가능 최종 폭주(S3-B) — 테스트 진입에서 진입·판정·일시정지·마지막 반격 ──
+  {
+    const { context, page } = await newPage({ width: 390, height: 844 });
+    const run = { label: 'rampage-playtest' };
+    await page.goto(`http://127.0.0.1:${PORT}/BBS/?playtest=mirror-rampage`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '전투 시작' }).waitFor({ timeout: 15000 });
+    await shot(page, '21-rampage-intro');
+    await page.getByRole('button', { name: '전투 시작' }).click();
+    await page.getByText(/폭주 준비/).first().waitFor({ timeout: 10000 });
+    run.header = await page.getByText(/최종 폭주/).first().textContent().catch(() => '');
+    run.testBadge = await page.getByText('TEST', { exact: true }).count();
+    await shot(page, '22-rampage-warmup');
+    run.clockAtWarmup = await page.evaluate(() => window.__mirrorBattle?.read?.().clock ?? null);
+
+    // 예열 2초가 지나면 본편 표시로 바뀐다.
+    await page.getByText(/^폭주 \d+s$/).first().waitFor({ timeout: 8000 });
+    await shot(page, '23-rampage-running');
+    run.rampageWindow = await page.evaluate(() => window.__mirrorBattle?.read?.().window ?? null);
+
+    // 폭주 중 일시정지 → 프레임 정지 확인.
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    const before = await page.evaluate(() => window.__mirrorBattle?.read?.().clock ?? null);
+    await page.waitForTimeout(1500);
+    const during = await page.evaluate(() => window.__mirrorBattle?.read?.().clock ?? null);
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.getByRole('button', { name: '계속하기' }).click();
+    run.rampagePause = { before, during, frozen: before !== null && before === during };
+
+    // 폭주가 끝나면 마지막 반격 창이 열린다 → 공격 → 승리.
+    const attack = page.getByRole('button', { name: '공격!' });
+    await attack.waitFor({ timeout: 60000 });
+    await shot(page, '24-rampage-final-counter');
+    await attack.click();
+    await page.getByText('승리!').first().waitFor({ timeout: 15000 });
+    run.victory = true;
+    await shot(page, '25-rampage-victory');
+    run.records = await page.evaluate(() => {
+      const raw = localStorage.getItem('clocktower.records.best.v1');
+      if (!raw) return [];
+      return (JSON.parse(raw).records ?? []).filter((r) => r.bossId === 'mirror');
+    });
+    report.runs.push(run);
+    await context.close();
+  }
+
   // ── 실행 2: 무한모드 진입·사이클 HUD ──────────────────────────────────
   {
     const { context, page } = await newPage({ width: 390, height: 844 });

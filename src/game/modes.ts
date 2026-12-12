@@ -29,11 +29,13 @@ export interface PracticeConfig {
  * 정식 기록·최고 기록·업적·해금·통계에 **절대 반영하지 않는다.**
  * - `gearknight-cycle`: Gear Knight 8·10·12사이클 관찰(`?playtest=8|10|12`)
  * - `void-rampage`: Void 최종 폭주만 관찰(`?playtest=rampage`)
+ * - `mirror-rampage`: Mirror 불가능 최종 폭주만 관찰(`?playtest=mirror-rampage`)
  * URL 파싱은 `src/game/playtest.ts`가 맡고, 허용 목록 밖의 값은 `null`로 버린다.
  */
 export type PlaytestConfig =
   | { kind: 'gearknight-cycle'; startCycle: 8 | 10 | 12 }
-  | { kind: 'void-rampage' };
+  | { kind: 'void-rampage' }
+  | { kind: 'mirror-rampage' };
 
 /** 타이틀 → 전투로 넘기는 단일 실행 기술서. `'infinite'` 문자열 캐스팅(B-07)을 없앤다. */
 export interface BattleLaunch {

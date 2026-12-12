@@ -17,6 +17,9 @@
 import { hpToStage, type Difficulty } from './types';
 import {
   MIRROR_ATTACK_IDS,
+  MIRROR_RAMPAGE_WARMUP,
+  MIRROR_RAMPAGE_WINDOW,
+  mirrorRampageProgram,
   MIRROR_BODY,
   MIRROR_B2_CLONE_ANGLE_DEG,
   MIRROR_B5_CLONE_ANGLE_DEG,
@@ -79,6 +82,14 @@ export interface MirrorFlowState {
   hits: number;
   stage: 1 | 2 | 3 | 4;
   cycle: number;
+  /**
+   * 불가능 최종 폭주 상태.
+   * - `pending`: 4단계 공격 창까지만 하고 폭주를 아직 안 했다
+   * - `running`: 지금 폭주 프로그램이 돌고 있다
+   * - `done`: 폭주를 마쳤다(마지막 반격에서 실패하면 4단계 일반 공격으로 돌아간다)
+   * - `none`: 폭주가 없는 모드
+   */
+  rampage: 'none' | 'pending' | 'running' | 'done';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -104,6 +115,7 @@ export function createMirrorFlow(mode: RunMode, difficulty: Difficulty): MirrorF
     hits: 0,
     stage: 1,
     cycle: 1,
+    rampage: mode === 'impossible' ? 'pending' : 'none',
   };
 }
 
@@ -118,6 +130,7 @@ export function mirrorStageAfterHits(hits: number): 1 | 2 | 3 | 4 {
 
 /** 이번 공격 창의 프로그램. 모드별로 다른 생성 경로를 쓴다. */
 export function mirrorProgramFor(flow: MirrorFlowState, player: Vec2): MirrorProgram {
+  if (flow.rampage === 'running') return mirrorRampageProgram(player);
   if (flow.mode === 'endless') return mirrorEndlessProgram(flow.cycle, player);
   return mirrorProgram(flow.difficulty, flow.stage, player, flow.cycle);
 }
@@ -149,7 +162,7 @@ export function mirrorCounterAimValid(entity: MirrorEntityId): boolean {
 // 3. 상태 전이 — 화면이 부르는 유일한 경로
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type MirrorWindowEndAction = 'counter' | 'nextCycle' | 'repeat';
+export type MirrorWindowEndAction = 'counter' | 'nextCycle' | 'repeat' | 'rampage';
 
 /**
  * 공격 창이 끝났을 때(창 마지막 프레임 다음).
@@ -164,6 +177,20 @@ export function mirrorFlowWindowEnd(flow: MirrorFlowState): {
   if (flow.overlay === 'defeat' || flow.overlay === 'victory') return { state: flow, action: 'repeat' };
   if (flow.mode === 'practice') {
     return { state: { ...flow, overlay: 'transition', pausedFrom: 'transition' }, action: 'repeat' };
+  }
+  // 폭주가 방금 끝났다 → 마지막 반격 창.
+  if (flow.rampage === 'running') {
+    return {
+      state: { ...flow, rampage: 'done', overlay: 'playerTurn', pausedFrom: 'playerTurn' },
+      action: 'counter',
+    };
+  }
+  // 불가능 4단계 공격이 끝났고 아직 폭주를 안 했다 → 폭주로.
+  if (flow.mode === 'impossible' && flow.stage === 4 && flow.rampage === 'pending') {
+    return {
+      state: { ...flow, rampage: 'running', overlay: 'transition', pausedFrom: 'transition' },
+      action: 'rampage',
+    };
   }
   if (flow.mode === 'endless') {
     return {
@@ -255,6 +282,18 @@ export function mirrorFlowReset(flow: MirrorFlowState): MirrorFlowState {
 }
 
 /** 도달 표기용 값 — 무한은 사이클 진행, 일반은 단계 진행. */
+/** 폭주 남은 프레임 계산용 값(연출·HUD). 폭주가 아니면 null. */
+export function mirrorRampageClock(flow: MirrorFlowState, clock: number): { warming: boolean; remaining: number; warmup: number; window: number } | null {
+  if (flow.rampage !== 'running') return null;
+  const warming = clock < MIRROR_RAMPAGE_WARMUP;
+  return {
+    warming,
+    remaining: Math.max(0, MIRROR_RAMPAGE_WINDOW - clock),
+    warmup: MIRROR_RAMPAGE_WARMUP,
+    window: MIRROR_RAMPAGE_WINDOW,
+  };
+}
+
 export function mirrorReach(flow: MirrorFlowState): { cycle: number; stage: 1 | 2 | 3 | 4 } {
   return { cycle: Math.max(1, flow.cycle), stage: flow.stage };
 }

@@ -853,6 +853,136 @@ export function mirrorEndlessProgram(cycle: number, player: Vec2 = { x: 240, y: 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 6-1. 불가능 최종 폭주 (S3-B, 설계 §11-3 — B안 Δ24)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** 예열 — 공격·예고 없음(2초). */
+export const MIRROR_RAMPAGE_WARMUP = 120;
+/** 폭주 본편(22초). */
+export const MIRROR_RAMPAGE_RUNTIME = 1320;
+/** 폭주 전체 창 = 예열 + 본편(24초). */
+export const MIRROR_RAMPAGE_WINDOW = MIRROR_RAMPAGE_WARMUP + MIRROR_RAMPAGE_RUNTIME;
+/** 폭주 복제 지연 — 24f(B안. Δ18은 비무한 P2 24f와 충돌해 채택하지 않았다). */
+export const MIRROR_RAMPAGE_DELTA = 24;
+/** 마지막 반격 창을 위해 새 예고를 멈추는 구간(기존 반격 예약과 같은 90f). */
+export const MIRROR_RAMPAGE_RESERVE = 90;
+
+interface RampageBlock {
+  id: 'B1' | 'B2' | 'B3';
+  entities: MirrorEntityId[];
+  at: number;
+}
+
+/** 폭주 4구간 — 새 공격 없이 B1~B3만 재배열한다(B4·B5 제외, §19-1). */
+function rampagePhases(): Array<{ name: string; start: number; end: number; blocks: RampageBlock[] }> {
+  const w = MIRROR_RAMPAGE_WARMUP;
+  const d = MIRROR_RAMPAGE_DELTA;
+  return [
+    {
+      name: '1구간 단일 복제 연쇄',
+      start: w,
+      end: w + 240,
+      blocks: [
+        { id: 'B1', entities: ['body', 'clone1'], at: w },
+        { id: 'B1', entities: ['body', 'clone1'], at: w + 120 },
+      ],
+    },
+    {
+      name: '2구간 교차 복제',
+      start: w + 240,
+      end: w + 600,
+      blocks: [
+        { id: 'B2', entities: ['body'], at: w + 240 },
+        { id: 'B3', entities: ['clone1'], at: w + 360 },
+        { id: 'B2', entities: ['body'], at: w + 480 },
+        { id: 'B3', entities: ['clone1'], at: w + 600 - d },
+      ],
+    },
+    {
+      name: '3구간 3개체 압박',
+      start: w + 600,
+      end: w + 960,
+      blocks: [
+        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: w + 600 },
+        { id: 'B2', entities: ['body', 'clone1'], at: w + 720 },
+        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: w + 840 },
+      ],
+    },
+    {
+      name: '4구간 전 패턴 겹침',
+      start: w + 960,
+      end: MIRROR_RAMPAGE_WINDOW,
+      blocks: [
+        { id: 'B2', entities: ['body'], at: w + 960 },
+        { id: 'B3', entities: ['clone1'], at: w + 960 + d },
+        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE - 60 },
+      ],
+    },
+  ];
+}
+
+/** 폭주 구간 이름(연출·문서용). */
+export const MIRROR_RAMPAGE_PHASES = rampagePhases().map((phase) => ({ name: phase.name, start: phase.start, end: phase.end }));
+
+/**
+ * 불가능 최종 폭주 프로그램.
+ *
+ * - 4단계 공격 창이 끝난 뒤 반격 창 대신 들어온다(폭주 중 반격 없음).
+ * - 예열 120f + 본편 1,320f = 1,440f. 마지막 90f에는 새 예고를 시작하지 않는다.
+ * - 종료 후 **마지막 반격 1회**(성공하면 네 번째 반격으로 격파).
+ * - 공격은 B1~B3만. 결정론(`Math.random` 0) — 플레이어 위치는 조준각에만 쓰인다.
+ */
+export function mirrorRampageProgram(player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
+  resetMirrorUid();
+  const delta = MIRROR_RAMPAGE_DELTA;
+  // 벽에 붙은 플레이어를 그대로 조준하면 조준선이 벽을 스쳐 통로가 26px까지 좁아진다.
+  // 조준점만 벽에서 60px 안쪽으로 당겨 **벽 코너에서도 40px 통로**를 지킨다(판정·기하는 그대로).
+  const aimAt = { x: clamp(player.x, 80, MIRROR_ARENA.w - 80), y: clamp(player.y, 80, MIRROR_ARENA.h - 80) };
+  const cloneCount: 1 | 2 = 2;
+  const units: MirrorUnit[] = [];
+  let b1Index = 0;
+
+  for (const phase of rampagePhases()) {
+    for (const block of phase.blocks) {
+      // 한 묶음은 같은 축·같은 띠 위치를 공유한다(B1).
+      const orient: 'h' | 'v' = b1Index % 2 === 0 ? 'h' : 'v';
+      const bandPos = mirrorB1BandPositions(orient, orient === 'h' ? aimAt.y : aimAt.x);
+      if (block.id === 'B1' && block.entities.includes('body')) b1Index += 1;
+      for (const entity of block.entities) {
+        const index = entity === 'body' ? 0 : entity === 'clone1' ? 1 : 2;
+        const at = block.at + index * delta;
+        if (block.id === 'B1') {
+          const pos = entity === 'body' ? bandPos.body : entity === 'clone1' ? bandPos.cloneLeft : bandPos.cloneRight;
+          units.push(makeB1(entity, at, 'impossible', pos, orient));
+        } else if (block.id === 'B2') {
+          const angle = aimAngle({ ...MIRROR_BODY }, aimAt) + (entity === 'body' ? 0 : MIRROR_B2_CLONE_ANGLE_DEG * DEG);
+          units.push(makeB2(entity, at, 'impossible', cloneCount, aimAt, angle));
+        } else {
+          const cx = entity === 'body'
+            ? MIRROR_B3_CENTER.x
+            : MIRROR_B3_CENTER.x + (entity === 'clone2' ? MIRROR_B3_CLONE_OFFSET : -MIRROR_B3_CLONE_OFFSET);
+          units.push(makeB3(entity, at, 'impossible', { x: cx, y: MIRROR_B3_CENTER.y }, 0, delta));
+        }
+      }
+    }
+  }
+
+  units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
+  return {
+    difficulty: 'impossible',
+    stage: 4,
+    cycle: 1,
+    delta,
+    cloneCount,
+    window: MIRROR_RAMPAGE_WINDOW,
+    warnDeadline: MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE,
+    counter: MIRROR_COUNTER.impossible,
+    reversed: false,
+    units,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 7. 판정·계측
 // ─────────────────────────────────────────────────────────────────────────────
 

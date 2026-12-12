@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-12T16:11:01.903Z",
+  "startedAt": "2026-12-12T16:19:54.728Z",
   "baseUrl": "http://127.0.0.1:4193/BBS/",
   "runs": [
     {
@@ -75,7 +75,7 @@
       "pauseFrames": {
         "clockBeforePause": 1,
         "clockDuringPause": 1,
-        "clockAfterResume": 86,
+        "clockAfterResume": 85,
         "frozen": true,
         "resumedAfter": true
       },
@@ -107,14 +107,28 @@
       ]
     },
     {
+      "label": "rampage-playtest",
+      "header": "최종 폭주 · 불가능",
+      "testBadge": 1,
+      "clockAtWarmup": 3,
+      "rampageWindow": 1440,
+      "rampagePause": {
+        "before": 144,
+        "during": 144,
+        "frozen": true
+      },
+      "victory": true,
+      "records": []
+    },
+    {
       "label": "endless-mobile",
       "selected": {},
       "me10": {
         "frames": 179,
         "avgMs": 16.66,
         "p50Ms": 16.7,
-        "p95Ms": 16.9,
-        "maxMs": 17.3,
+        "p95Ms": 17,
+        "maxMs": 17.8,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
@@ -232,6 +246,26 @@
       "file": "docs/data/mirror-s3/10-defeat-idle.png"
     },
     {
+      "name": "21-rampage-intro",
+      "file": "docs/data/mirror-s3/21-rampage-intro.png"
+    },
+    {
+      "name": "22-rampage-warmup",
+      "file": "docs/data/mirror-s3/22-rampage-warmup.png"
+    },
+    {
+      "name": "23-rampage-running",
+      "file": "docs/data/mirror-s3/23-rampage-running.png"
+    },
+    {
+      "name": "24-rampage-final-counter",
+      "file": "docs/data/mirror-s3/24-rampage-final-counter.png"
+    },
+    {
+      "name": "25-rampage-victory",
+      "file": "docs/data/mirror-s3/25-rampage-victory.png"
+    },
+    {
       "name": "07-endless-hud",
       "file": "docs/data/mirror-s3/07-endless-hud.png"
     },
@@ -279,6 +313,7 @@
     "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3 → 200",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
