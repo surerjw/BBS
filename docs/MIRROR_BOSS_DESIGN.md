@@ -6,6 +6,7 @@
 - 판본: **개정 2판 (2026-12-11)** — 1판 제출 후 GPT 검수에서 지적된 개체 수 모순을 §2-5·§11-2에서 정정하고, 겹침 정의·올림 규칙을 바로잡았다(§18). **GPT 재검수로 개정 2판이 설계 기준으로 최종 확정**되었고, 구현·BGM·DB는 미승인 상태다.
 - 승인: `docs/GPT_TO_PICKLE.md` **CMD-20261211-024** — "E 설계가 완료됐으므로 이제 2순위인 Mirror 설계 문서로 넘어가도 좋아. … **구현은 금지**야." (스레드 `https://chatgpt.com/c/6b1c1e1d-fc58-83ee-8a37-b9280525d6d3`)
 - 관련: `docs/DEVELOPMENT_ROADMAP.md` §4(보스 로드맵)·§7, `docs/CHANGELOG.md`, `docs/GEAR_KNIGHT_ENDLESS_PLAYTEST_DESIGN_8_12.md`(관찰·기록 규칙), `docs/VOID_QA_MATRIX.md`, `docs/PICKLE_MASTER_TASKS.md` §7-2(Mirror 히든 업적은 패턴 완성 후)
+- **구상 단계(2026-12-12)**: 이 문서(규칙 헌법)는 **개정 2판 그대로 유지**한다. 그 아래층의 실제 공격·조합·연출·사양은 **`docs/MIRROR_BOSS_CONCEPT_20261212.md`(구상서 v0)** 가 다룬다. 구상서가 승인되면 그때 이 문서를 **개정 3판**으로 올린다(GPT 결정 — 구상안과 확정 규칙을 섞지 않는다).
 - 이 문서는 **Mirror를 어떤 규칙 위에서 만들 것인가**를 정한다. 실제 코드·에셋·DB는 하나도 만들지 않았다(§17).
 
 ---
