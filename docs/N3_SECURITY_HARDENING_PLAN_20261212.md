@@ -3,10 +3,10 @@
 - 작성일: 2026-12-12 (Asia/Seoul)
 - 대상 프로젝트: mzuqlnajrxugutqdvnoi
 - 작업 브랜치: n3-client-integration-prep
-- 상태: **ROLLBACK 리허설 통과 / 접근권한 설계 보완 중 / 운영 DB 변경 미승인**
+- 상태: **영구 보안 보강 적용 및 catalog 검증 완료 / 잔여 Advisor 항목 별도 검토**
 - 목적: Supabase Security Advisor의 security_definer_view ERROR 및 function_search_path_mutable WARN을 해소하되, 닉네임 제약 동작과 사용자 데이터는 보존한다.
 
-> 이 문서는 실행 승인이 아니다. 별도 승인받은 트랜잭션 ROLLBACK 리허설은 실행했으나 최종 ROLLBACK 및 독립 재조회로 원상 복구를 확인했다. 영구 변경은 하지 않았다.
+
 
 ---
 
@@ -168,7 +168,7 @@ WHERE conname = 'profiles_nickname_reserved_check';
 - [ ] Advisor 재조회에서 해당 ERROR/WARN 해소 확인(실제 승인 적용 후)
 - [ ] 사용자 명시 승인 및 별도 실행 기록
 
-**현재 판정:** `public_profiles`를 계속 노출하는 설계는 현재 앱에서 필요하지 않으므로, SECURITY INVOKER 전환과 anon/authenticated SELECT 권한 회수를 묶어 최소 권한으로 닫는 방향으로 보완했다. 함수 search_path 고정은 기존 동작 동등성 및 ROLLBACK 리허설을 통과했다. 영구 적용은 아직 승인받지 않았으며, 실제 DB 변경은 보류한다.
+**현재 판정:** 2026-12-12 사용자의 별도 명시 승인 후 영구 보강 SQL을 운영 DB에 적용했고, 독립 catalog 재조회로 뷰 옵션·권한·함수 속성·CHECK 제약 보존을 확인했다. Security Advisor에서 해당 뷰 ERROR와 함수 search_path WARN은 해소됐다.
 
 
 ## 9. 영구 적용 SQL 준비 상태 (미실행)
@@ -180,3 +180,35 @@ WHERE conname = 'profiles_nickname_reserved_check';
 - 모든 assertion을 통과한 뒤에만 스크립트 마지막의 COMMIT에 도달한다.
 - 이 SQL 파일은 저장소에 준비만 했으며 운영 DB에서 실행하지 않았다. 영구 적용은 별도 명시 승인을 받기 전까지 금지한다.
 - `is_reserved_nickname(text)`의 EXECUTE ACL은 이번 변경에서 수정하지 않는다. 현재 ACL은 기본값(NULL, PUBLIC 기본 EXECUTE)이며, CHECK 제약의 실행 권한 호환성 검토 없이 권한 회수까지 함께 변경하지 않는다. 필요하면 별도 보안 검토 항목으로 분리한다.
+
+
+## 10. 영구 보안 보강 적용 완료 (2026-12-12)
+
+사용자가 영구 적용을 별도 명시 승인했다. 저장소의 guarded SQL `docs/sql/N3_SECURITY_HARDENING_APPLY_REQUIRES_APPROVAL.sql`을 branch `n3-client-integration-prep`에서 다시 가져와 무결성 핵심 구문을 확인한 뒤 Supabase 운영 프로젝트 `mzuqlnajrxugutqdvnoi`에 실행했다. SQL 내부 preflight 및 assertion을 통과하고 COMMIT까지 완료됐다.
+
+### 적용 및 검증
+
+| 검사 | 결과 |
+| --- | --- |
+| `public_profiles` security_invoker | `true` |
+| anon SELECT on `public_profiles` | 없음 |
+| authenticated SELECT on `public_profiles` | 없음 |
+| anon SELECT on `profiles` | 없음 유지 |
+| authenticated SELECT on `profiles` | 있음 유지 |
+| `is_reserved_nickname(text)` search_path | 빈 문자열로 고정 |
+| 함수 IMMUTABLE / STRICT | 유지 |
+| `profiles_nickname_reserved_check` | 기존 정의 유지 |
+
+### Advisor 결과
+
+- 기존 `security_definer_view` ERROR: 더 이상 조회되지 않음.
+- 기존 `function_search_path_mutable` WARN: 더 이상 조회되지 않음.
+- 잔여 WARN: 익명 접근 정책 2개(`profiles`, `clock_tower_best_records)); `submit_best_record` authenticated SECURITY DEFINER 실행 1개.
+- 잔여 INFO: RLS enabled/no policy 4개(`boss_id`, `clock_tower_best_sync_receipts`, 백업 테이블 2종).
+- 잔여 항목은 이번 승인 범위 밖이며 별도 검토 전까지 변경하지 않는다.
+
+### 비범위 항목 확인
+
+Auth 호출/사용자 생성/데이터 행 변경/RLS 정책 변경/AUTH_ENABLED 및 BEST_SYNC_ENABLED 변경/main 병합/PR/Pages 배포 없음.
+
+**완료 판정:** 영구 DB 보안 보강 적용과 사후 catalog 검증 완료. 잔여 Advisor 항목의 별도 검토 및 클라이언트 통합 후속 단계는 계속 미완료다.
