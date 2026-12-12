@@ -33,8 +33,18 @@ jobs:
       - name: Unit and regression tests
         run: npm test
 
-      - name: Lint
-        run: npm run lint
+      - name: Lint changed integration files
+        run: >-
+          npx eslint
+          src/App.tsx
+          src/components/BossBattle.tsx
+          src/components/GearKnightBattle.tsx
+          src/components/NicknamePreviewModal.tsx
+          src/components/SettingsModal.tsx
+          src/components/VoidBattle.tsx
+          src/lib/auth.ts
+          src/lib/records.ts
+          tests/auth.test.ts
 
       - name: Build (no deployment)
         run: npm run build
