@@ -1,0 +1,3242 @@
+{
+  "generatedFor": "Mirror S0",
+  "player": {
+    "x": 240,
+    "y": 380
+  },
+  "rows": [
+    "| 난이도 | 단계 | Δ | 분신 | 개체 | 예고 상한(실측) | 동시 공격(실측) | 새 예고 최소 간격 | 마지막 판정 종료 | 공격 창 |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| easy | 1 | 60 | 1 | 2 | 1 | 1 | 60f | 298f | 450f |",
+    "| easy | 2 | 60 | 1 | 2 | 1 | 2 | 60f | 402f | 450f |",
+    "| easy | 3 | 60 | 1 | 2 | 1 | 2 | 60f | 332f | 450f |",
+    "| easy | 4 | 60 | 1 | 2 | 1 | 2 | 60f | 378f | 450f |",
+    "| normal | 1 | 42 | 1 | 2 | 1 | 2 | 42f | 336f | 450f |",
+    "| normal | 2 | 42 | 1 | 2 | 1 | 2 | 42f | 364f | 450f |",
+    "| normal | 3 | 42 | 1 | 2 | 1 | 2 | 42f | 340f | 450f |",
+    "| normal | 4 | 42 | 1 | 2 | 1 | 2 | 42f | 440f | 450f |",
+    "| hard | 1 | 30 | 1 | 2 | 2 | 2 | 30f | 406f | 450f |",
+    "| hard | 2 | 30 | 1 | 2 | 1 | 1 | 140f | 363f | 450f |",
+    "| hard | 3 | 30 | 2 | 3 | 1 | 1 | 150f | 362f | 450f |",
+    "| hard | 4 | 30 | 2 | 3 | 2 | 2 | 30f | 403f | 450f |",
+    "| impossible | 1 | 24 | 2 | 3 | 2 | 1 | 24f | 386f | 540f |",
+    "| impossible | 2 | 24 | 2 | 3 | 1 | 1 | 120f | 479f | 540f |",
+    "| impossible | 3 | 24 | 2 | 3 | 1 | 1 | 160f | 400f | 540f |",
+    "| impossible | 4 | 24 | 2 | 3 | 2 | 2 | 24f | 446f | 540f |"
+  ],
+  "violations": [],
+  "learning": {
+    "violations": [],
+    "firstAppearance": [
+      {
+        "difficulty": "easy",
+        "id": "B1",
+        "stage": 1,
+        "entity": "body",
+        "soloStage": true
+      },
+      {
+        "difficulty": "easy",
+        "id": "B2",
+        "stage": 2,
+        "entity": "body",
+        "soloStage": true
+      },
+      {
+        "difficulty": "normal",
+        "id": "B1",
+        "stage": 1,
+        "entity": "body",
+        "soloStage": false
+      },
+      {
+        "difficulty": "normal",
+        "id": "B2",
+        "stage": 1,
+        "entity": "body",
+        "soloStage": false
+      },
+      {
+        "difficulty": "normal",
+        "id": "B3",
+        "stage": 3,
+        "entity": "body",
+        "soloStage": true
+      },
+      {
+        "difficulty": "hard",
+        "id": "B1",
+        "stage": 1,
+        "entity": "body",
+        "soloStage": false
+      },
+      {
+        "difficulty": "hard",
+        "id": "B2",
+        "stage": 1,
+        "entity": "body",
+        "soloStage": false
+      },
+      {
+        "difficulty": "hard",
+        "id": "B3",
+        "stage": 1,
+        "entity": "body",
+        "soloStage": false
+      },
+      {
+        "difficulty": "hard",
+        "id": "B4",
+        "stage": 3,
+        "entity": "body",
+        "soloStage": true
+      },
+      {
+        "difficulty": "hard",
+        "id": "B5",
+        "stage": 2,
+        "entity": "body",
+        "soloStage": true
+      },
+      {
+        "difficulty": "impossible",
+        "id": "B1",
+        "stage": 1,
+        "entity": "body",
+        "soloStage": true
+      },
+      {
+        "difficulty": "impossible",
+        "id": "B2",
+        "stage": 4,
+        "entity": "body",
+        "soloStage": false
+      },
+      {
+        "difficulty": "impossible",
+        "id": "B3",
+        "stage": 4,
+        "entity": "body",
+        "soloStage": false
+      },
+      {
+        "difficulty": "impossible",
+        "id": "B4",
+        "stage": 3,
+        "entity": "body",
+        "soloStage": true
+      },
+      {
+        "difficulty": "impossible",
+        "id": "B5",
+        "stage": 2,
+        "entity": "body",
+        "soloStage": true
+      }
+    ]
+  },
+  "programs": [
+    {
+      "difficulty": "easy",
+      "stage": 1,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 40,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 100,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 190,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 230,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 250,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 290,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "stage": 2,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 38,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 98,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 200,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 238,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 260,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 298,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "stage": 3,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 40,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 100,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 130,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 168,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 190,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 228,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "stage": 4,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 40,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 100,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 120,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 158,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 180,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 218,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 270,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 310,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 6,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 330,
+          "warnFrames": 40,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 370,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "stage": 1,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 36,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 78,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 110,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 146,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 152,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 188,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 250,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 286,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 6,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 292,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 328,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "stage": 2,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 36,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 78,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 84,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 120,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 126,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 162,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 230,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 266,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 6,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 272,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 308,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 7,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 320,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 356,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "stage": 3,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 38,
+              "frames": 60,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 80,
+              "frames": 60,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 200,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 238,
+              "frames": 60,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 242,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 280,
+              "frames": 60,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "stage": 4,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 36,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 78,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 150,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 188,
+              "frames": 60,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 192,
+          "warnFrames": 38,
+          "warning": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0.84,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0.84,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 230,
+              "frames": 60,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 300,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 336,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "stage": 1,
+      "delta": 30,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 32,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 30,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 62,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 90,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 124,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone2",
+          "warnStart": 120,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 120,
+                "y": 120
+              },
+              {
+                "x": 42.00000000000003,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 120,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 154,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 280,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 316,
+              "frames": 60,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 6,
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 310,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 346,
+              "frames": 60,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "stage": 2,
+      "delta": 30,
+      "cloneCount": 1,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 36,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 140,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 176,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 280,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 316,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "stage": 3,
+      "delta": 30,
+      "cloneCount": 2,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "activations": [
+            {
+              "start": 36,
+              "frames": 8,
+              "damage": 2,
+              "segment": 0
+            },
+            {
+              "start": 54,
+              "frames": 8,
+              "damage": 1,
+              "segment": 1
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 150,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 384,
+                "y": 320
+              },
+              {
+                "x": 343.3536209429815,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 384,
+                "y": 320
+              },
+              {
+                "x": 343.3536209429815,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "activations": [
+            {
+              "start": 186,
+              "frames": 8,
+              "damage": 2,
+              "segment": 0
+            },
+            {
+              "start": 204,
+              "frames": 8,
+              "damage": 1,
+              "segment": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 300,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "activations": [
+            {
+              "start": 336,
+              "frames": 8,
+              "damage": 2,
+              "segment": 0
+            },
+            {
+              "start": 354,
+              "frames": 8,
+              "damage": 1,
+              "segment": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "stage": 4,
+      "delta": 30,
+      "cloneCount": 2,
+      "window": 450,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 32,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 30,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 62,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 80,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 114,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone2",
+          "warnStart": 110,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 360,
+                "y": 120
+              },
+              {
+                "x": 282,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 360,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 144,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 230,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 266,
+              "frames": 60,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 6,
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 260,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 296,
+              "frames": 60,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 7,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 290,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 326,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 8,
+          "id": "B5",
+          "entity": "clone2",
+          "warnStart": 320,
+          "warnFrames": 36,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 360,
+                "y": 120
+              },
+              {
+                "x": 296.6072607388951,
+                "y": 255.9461680554975
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 360,
+                "y": 120
+              },
+              {
+                "x": 296.6072607388951,
+                "y": 255.9461680554975
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 356,
+              "frames": 47,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 1,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 30,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 24,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 54,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B1",
+          "entity": "clone2",
+          "warnStart": 48,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 450,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 450,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 78,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 150,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 180,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 174,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 204,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 6,
+          "id": "B1",
+          "entity": "clone2",
+          "warnStart": 198,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 350,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 350,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 228,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 7,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 300,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 330,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 8,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 324,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 354,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 9,
+          "id": "B1",
+          "entity": "clone2",
+          "warnStart": 348,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 450,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 450,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 378,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 2,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 32,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 140,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 172,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 280,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 312,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 400,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 432,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 3,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "activations": [
+            {
+              "start": 34,
+              "frames": 8,
+              "damage": 2,
+              "segment": 0
+            },
+            {
+              "start": 52,
+              "frames": 8,
+              "damage": 1,
+              "segment": 1
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 180,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 384,
+                "y": 320
+              },
+              {
+                "x": 343.3536209429815,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 384,
+                "y": 320
+              },
+              {
+                "x": 343.3536209429815,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "activations": [
+            {
+              "start": 214,
+              "frames": 8,
+              "damage": 2,
+              "segment": 0
+            },
+            {
+              "start": 232,
+              "frames": 8,
+              "damage": 1,
+              "segment": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 340,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "activations": [
+            {
+              "start": 374,
+              "frames": 8,
+              "damage": 2,
+              "segment": 0
+            },
+            {
+              "start": 392,
+              "frames": 8,
+              "damage": 1,
+              "segment": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 4,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "units": [
+        {
+          "uid": 1,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 340,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 30,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 24,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "h",
+            "pos": 230,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 54,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 3,
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 120,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 276
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 240,
+            "y0": 120,
+            "angle": 1.5707963267948966,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 154,
+              "frames": 104,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 4,
+          "id": "B2",
+          "entity": "clone2",
+          "warnStart": 144,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 360,
+                "y": 120
+              },
+              {
+                "x": 282,
+                "y": 255.09996299037243
+              }
+            ],
+            "half": 12
+          },
+          "hit": {
+            "kind": "throw",
+            "x0": 360,
+            "y0": 120,
+            "angle": 2.0943951023931953,
+            "speed": 3,
+            "range": 156,
+            "radius": 12
+          },
+          "activations": [
+            {
+              "start": 178,
+              "frames": 104,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 5,
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 240,
+          "warnFrames": 34,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 96,
+                "y": 320
+              },
+              {
+                "x": 136.64637905701875,
+                "y": 480
+              }
+            ],
+            "half": 6
+          },
+          "activations": [
+            {
+              "start": 274,
+              "frames": 8,
+              "damage": 2,
+              "segment": 0
+            },
+            {
+              "start": 292,
+              "frames": 8,
+              "damage": 1,
+              "segment": 1
+            }
+          ]
+        },
+        {
+          "uid": 6,
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 266,
+          "warnFrames": 35,
+          "warning": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 240,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 301,
+              "frames": 60,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 7,
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 290,
+          "warnFrames": 35,
+          "warning": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "hit": {
+            "kind": "orbit",
+            "cx": 110,
+            "cy": 260,
+            "radius": 96,
+            "angle0": 0,
+            "spin": 0.02,
+            "coreR": 32
+          },
+          "activations": [
+            {
+              "start": 325,
+              "frames": 60,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 8,
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 330,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 240,
+                "y": 120
+              },
+              {
+                "x": 240,
+                "y": 270
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 362,
+              "frames": 47,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 9,
+          "id": "B5",
+          "entity": "clone2",
+          "warnStart": 354,
+          "warnFrames": 32,
+          "warning": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 360,
+                "y": 120
+              },
+              {
+                "x": 296.6072607388951,
+                "y": 255.9461680554975
+              }
+            ],
+            "half": 9
+          },
+          "hit": {
+            "kind": "poly",
+            "points": [
+              {
+                "x": 360,
+                "y": 120
+              },
+              {
+                "x": 296.6072607388951,
+                "y": 255.9461680554975
+              }
+            ],
+            "half": 9
+          },
+          "activations": [
+            {
+              "start": 386,
+              "frames": 47,
+              "damage": 1
+            }
+          ]
+        },
+        {
+          "uid": 10,
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 384,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 240,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 414,
+              "frames": 8,
+              "damage": 2
+            }
+          ]
+        },
+        {
+          "uid": 11,
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 408,
+          "warnFrames": 30,
+          "warning": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "hit": {
+            "kind": "band",
+            "orient": "v",
+            "pos": 130,
+            "half": 22
+          },
+          "activations": [
+            {
+              "start": 438,
+              "frames": 8,
+              "damage": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

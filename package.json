@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless",
+    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:auth": "esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\"}' && node .tmp-test/auth.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
@@ -39,7 +39,11 @@
     "qa:playtest": "node scripts/playtestQa.mjs",
     "qa:chrono-pause": "node scripts/chronoPauseQa.mjs",
     "qa:void-fade": "node scripts/voidFadeQa.mjs",
-    "report:slash-gap-audit": "esbuild scripts/slashGapAudit.ts --bundle --platform=node --format=esm --outfile=.tmp-test/slashGapAudit.mjs && node .tmp-test/slashGapAudit.mjs"
+    "report:slash-gap-audit": "esbuild scripts/slashGapAudit.ts --bundle --platform=node --format=esm --outfile=.tmp-test/slashGapAudit.mjs && node .tmp-test/slashGapAudit.mjs",
+    "test:mirror": "esbuild tests/mirrorBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBoss.test.mjs && node .tmp-test/mirrorBoss.test.mjs",
+    "report:mirror-program": "esbuild scripts/mirrorProgramReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorProgramReport.mjs && node .tmp-test/mirrorProgramReport.mjs",
+    "report:mirror-dodge": "esbuild scripts/mirrorDodgeReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorDodgeReport.mjs && node .tmp-test/mirrorDodgeReport.mjs",
+    "qa:mirror-frames": "node scripts/mirrorFramesQa.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
