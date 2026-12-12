@@ -134,6 +134,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const [mirrorStage, setMirrorStage] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [mirrorCycle, setMirrorCycle] = useState(0);
   const [mirrorCounterOnly, setMirrorCounterOnly] = useState(false);
+  const [mirrorRampagePractice, setMirrorRampagePractice] = useState(false);
   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
   const practicePatterns = selectedPracticeBoss === 'chrono'
     ? CHRONO_PRACTICE_PATTERNS
@@ -199,6 +200,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
           mirrorStage: mirrorStage === 0 ? undefined : mirrorStage,
           mirrorCycle: mirrorCycle === 0 ? undefined : mirrorCycle,
           mirrorCounterOnly: mirrorCounterOnly || undefined,
+          mirrorRampage: mirrorRampagePractice || undefined,
         }
         : { pattern: selectedPracticePattern, tier },
     });
@@ -300,12 +302,20 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                     ))}
                   </div>
                 </div>
-                <button
-                  onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); } }}
-                  className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
-                >
-                  반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
-                </button>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); setMirrorRampagePractice(false); } }}
+                    className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
+                  >
+                    반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
+                  </button>
+                  <button
+                    onClick={() => { setMirrorRampagePractice((prev) => !prev); if (!mirrorRampagePractice) { setMirrorStage(0); setMirrorCycle(0); setMirrorCounterOnly(false); } }}
+                    className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorRampagePractice ? 'border-rose-300 bg-rose-400/20 text-rose-100' : 'border-slate-600 text-slate-400'}`}
+                  >
+                    최종 폭주 연습 {mirrorRampagePractice ? '· 켜짐' : ''}
+                  </button>
+                </div>
               </div>
             )}
             <div className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-left">

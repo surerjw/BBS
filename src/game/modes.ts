@@ -21,6 +21,7 @@ export interface PracticeConfig {
   mirrorStage?: 1 | 2 | 3 | 4;
   mirrorCycle?: number;
   mirrorCounterOnly?: boolean;
+  mirrorRampage?: boolean;
 }
 
 /**

@@ -330,13 +330,16 @@ export interface MirrorPracticeConfig {
   cycle?: number;
   /** 반격 타이밍만 연습 — 공격 창 없이 반격 창만 반복한다. */
   counterOnly?: boolean;
+  /** 불가능 최종 폭주 연습(S3-B). */
+  rampage?: boolean;
 }
 
 /** 연습 모드 진입 종류 — 확장(추후 폭주 연습)을 위해 한 곳에서 정의한다. */
-export type MirrorPracticeKind = 'pattern' | 'stage' | 'cycle' | 'counter';
+export type MirrorPracticeKind = 'pattern' | 'stage' | 'cycle' | 'counter' | 'rampage';
 
 export function mirrorPracticeKind(config: MirrorPracticeConfig): MirrorPracticeKind {
   if (config.counterOnly) return 'counter';
+  if (config.rampage) return 'rampage';
   if (config.cycle) return 'cycle';
   if (config.stage) return 'stage';
   return 'pattern';
@@ -347,6 +350,7 @@ export function mirrorPracticeProgramFor(
   config: MirrorPracticeConfig,
   player: Vec2,
 ): MirrorProgram {
+  if (config.rampage) return mirrorRampageProgram(player);
   if (config.cycle) return mirrorEndlessProgram(config.cycle, player);
   if (config.stage) {
     const difficulty: Difficulty = config.tier === 'enhanced' ? 'hard' : 'normal';

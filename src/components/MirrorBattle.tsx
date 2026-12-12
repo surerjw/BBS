@@ -137,6 +137,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
         stage: launch.practice.mirrorStage,
         cycle: launch.practice.mirrorCycle,
         counterOnly: launch.practice.mirrorCounterOnly,
+        rampage: launch.practice.mirrorRampage,
       }
       : null),
     [isPractice, launch.practice],
@@ -144,7 +145,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   const practiceLabel = practiceConfig
     ? practiceConfig.counterOnly
       ? '반격 타이밍'
-      : practiceConfig.cycle
+      : practiceConfig.rampage
+        ? '최종 폭주'
+        : practiceConfig.cycle
         ? `무한 ${practiceConfig.cycle}사이클`
         : practiceConfig.stage
           ? `${practiceConfig.stage}단계`

@@ -364,6 +364,7 @@ const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
   equal('연습 종류 단계', mirrorPracticeKind({ ...base, stage: 3 }), 'stage');
   equal('연습 종류 무한', mirrorPracticeKind({ ...base, cycle: 6 }), 'cycle');
   equal('연습 종류 반격', mirrorPracticeKind({ ...base, counterOnly: true }), 'counter');
+  equal('연습 종류 폭주', mirrorPracticeKind({ ...base, rampage: true }), 'rampage');
   equal('반격이 단계보다 우선', mirrorPracticeKind({ ...base, stage: 2, counterOnly: true }), 'counter');
   equal('무한이 단계보다 우선', mirrorPracticeKind({ ...base, stage: 2, cycle: 4 }), 'cycle');
 
@@ -387,6 +388,11 @@ const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
   equal('6사이클은 역상', cycle6.reversed, true);
   equal('6사이클 분신 2', cycle6.cloneCount, 2);
   check('6사이클 프로그램 유닛 존재', cycle6.units.length > 0);
+
+  // 폭주 연습 — 엔진 폭주 프로그램 그대로(창 1440f)
+  const rampagePractice = mirrorPracticeProgramFor({ ...base, rampage: true }, PLAYER);
+  equal('폭주 연습 창 1440', rampagePractice.window, 1440);
+  check('폭주 연습은 B1~B3만', rampagePractice.units.every((u) => u.id !== 'B4' && u.id !== 'B5'));
 
   // 연습 프로그램도 공정성 규칙을 그대로 통과한다(별도 판정 로직 없음)
   for (const config of [

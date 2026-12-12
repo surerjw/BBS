@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-12T16:19:54.728Z",
+  "startedAt": "2026-12-12T16:26:15.144Z",
   "baseUrl": "http://127.0.0.1:4193/BBS/",
   "runs": [
     {
@@ -28,7 +28,7 @@
         "avgMs": 16.67,
         "p50Ms": 16.7,
         "p95Ms": 17,
-        "maxMs": 19.4,
+        "maxMs": 18.8,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
@@ -110,11 +110,11 @@
       "label": "rampage-playtest",
       "header": "최종 폭주 · 불가능",
       "testBadge": 1,
-      "clockAtWarmup": 3,
+      "clockAtWarmup": 4,
       "rampageWindow": 1440,
       "rampagePause": {
-        "before": 144,
-        "during": 144,
+        "before": 146,
+        "during": 146,
         "frozen": true
       },
       "victory": true,
@@ -125,10 +125,10 @@
       "selected": {},
       "me10": {
         "frames": 179,
-        "avgMs": 16.66,
-        "p50Ms": 16.7,
-        "p95Ms": 17,
-        "maxMs": 17.8,
+        "avgMs": 16.67,
+        "p50Ms": 16.6,
+        "p95Ms": 17.1,
+        "maxMs": 18.7,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
@@ -181,6 +181,10 @@
         {
           "kind": "counter",
           "attackButton": true
+        },
+        {
+          "kind": "rampage",
+          "header": "연습 · 최종 폭주"
         }
       ]
     },
@@ -298,6 +302,10 @@
       "file": "docs/data/mirror-s3/19-practice-counter.png"
     },
     {
+      "name": "26-practice-rampage",
+      "file": "docs/data/mirror-s3/26-practice-rampage.png"
+    },
+    {
       "name": "08-desktop-intro",
       "file": "docs/data/mirror-s3/08-desktop-intro.png"
     },
@@ -313,6 +321,7 @@
     "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3 → 200",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",

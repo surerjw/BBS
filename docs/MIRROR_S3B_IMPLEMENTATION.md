@@ -143,7 +143,7 @@ npm run build && npm run qa:mirror-battle   # 폭주 포함 8실행
 
 ## 8. 다음 작업 (스스로 선정, 계획서 기록)
 
-1. **폭주 연습 모드** — `MirrorPracticeKind`에 'rampage' 추가(승인 범위 확인 후).
+1. **폭주 연습 모드** — **완료**: `MirrorPracticeKind`에 `'rampage'` 추가, 타이틀 연습 화면 '최종 폭주 연습' 토글. QA에서 헤더 `연습 · 최종 폭주` 확인(`26-practice-rampage.png`). 연습은 폭주를 반복 재생하며 기록을 저장하지 않는다.
 2. **불가능 일반 진입 전체 판 클리어 실측** — 사람이 플레이해야 의미가 있다(승찬님).
 3. **S5 준비** — DB `boss_id` CHECK 확장 계획·리허설(승인 필요), 배포 계획.
 4. **S2 사람 판독·실기기** — `post-check pending` 유지.

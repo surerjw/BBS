@@ -570,6 +570,15 @@ try {
     run.entries.push({ kind: 'counter', attackButton: true });
     await shot(page, '19-practice-counter');
 
+    // 최종 폭주 연습(S3-B)
+    await openPractice();
+    await page.getByRole('button', { name: /최종 폭주 연습/ }).click();
+    await page.getByRole('button', { name: /기본형/ }).click();
+    await page.getByRole('button', { name: '연습 시작' }).click();
+    await page.getByText(/연습 · 최종 폭주/).first().waitFor({ timeout: 10000 });
+    run.entries.push({ kind: 'rampage', header: await page.getByText(/연습 · 최종 폭주/).first().textContent() });
+    await shot(page, '26-practice-rampage');
+
     report.runs.push(run);
     await context.close();
   }
