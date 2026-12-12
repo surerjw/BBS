@@ -1331,3 +1331,48 @@ rollback;
 | 7차 (2026-12-12) | **A단계 실제 COMMIT 완료** | 사용자 별도 승인 후 운영 DB 적용. 기존 147행 보존, 지문 일치, user_id NULL 147행, 정책 4개, RLS·권한·RPC 검증 통과. G2/B단계 미실행 | 실행 기록에 반영 |
 
 - 검토 스레드: https://chatgpt.com/c/6b1b3cbe-38c0-83ee-a812-60164f018a50
+
+
+## 12. A단계 적용 후 Supabase Advisor 점검 (2026-12-12)
+
+A단계 COMMIT 후 운영 DB를 읽기 전용으로 점검했다. 이 절은 진단 결과 기록이며, **이 점검에서 DB·Auth 설정·클라이언트 기능을 변경하지 않았다.**
+
+### 12-1. 데이터·기능 게이트 현재값
+
+| 항목 | 확인값 |
+| --- | ---: |
+| `clock_tower_records` 전체 | 147행 |
+| `user_id IS NULL` (레거시) | 147행 |
+| `user_id IS NOT NULL` (소유자) | 0행 |
+| `profiles` | 0행 |
+| `clock_tower_best_records` | 0행 |
+| `clock_tower_best_sync_receipts` | 0행 |
+| 클라이언트 플래그 | `AUTH_ENABLED=false`, `BEST_SYNC_ENABLED=false` |
+
+따라서 G2/B단계의 필수 선행 조건인 **소유자 기록 1건 이상**은 아직 충족되지 않았다. B단계 SQL은 실행하지 않는다.
+
+### 12-2. Security Advisor 결과
+
+| Advisor | 등급 | 대상 | 판정 및 조치 |
+| --- | --- | --- | --- |
+| `security_definer_view` | ERROR | `public.public_profiles` | 뷰 정의는 `SELECT nickname, nickname_key FROM profiles`뿐이며 공개 닉네임 중복 확인을 위해 만든 것이다. 다만 `security_invoker` 옵션이 없어 기본 동작으로 underlying RLS를 우회한다. 노출 컬럼은 의도한 공개 필드뿐임을 확인했지만, 클라이언트 활성화 전 권한 경계 재설계·검증이 필요하다. 별도 DB 변경 승인 전에는 수정하지 않는다. |
+| `function_search_path_mutable` | WARN | `public.is_reserved_nickname(text)` | 함수에 고정 `search_path`가 없다. 불변 함수의 동작을 유지하면서 빈 search_path와 명시적 `pg_catalog` 함수 참조를 사용하는 별도 보안 보강안을 준비한다. CHECK 제약이 참조하므로 사전 리허설·롤백을 포함한 별도 DB 승인 전에는 수정하지 않는다. |
+| `authenticated_security_definer_function_executable` | WARN | `public.submit_best_record(...)` | 의도된 RPC다. 읽기 전용 확인에서 `auth.uid()` NULL 거부, `search_path=''`, EXECUTE 권한은 authenticated=true / anon=false / PUBLIC=false를 확인했다. 경고는 authenticated 호출 가능성 자체를 알리는 것으로 기록하고, 소유권 검증 및 권한 회귀 테스트를 유지한다. |
+| `auth_allow_anonymous_sign_ins` | WARN | `profiles`, `clock_tower_best_records` | 관련 정책의 대상 역할은 `authenticated`다. Supabase 익명 Auth 사용자는 Postgres `anon`이 아니라 `authenticated` 역할을 사용하므로, 익명 계정도 본인 행에 접근할 수 있어야 하는 설계와 일치한다. `anon` 역할에 직접 권한을 추가한 것은 아니다. |
+| `rls_enabled_no_policy` | INFO | 백업 테이블, `clock_tower_best_sync_receipts` 등 | 백업 테이블은 정책 0개·클라이언트 권한 회수 상태가 의도된 보호 설정이다. 수신 기록 테이블도 RPC 전용이므로 직접 정책이 없는 것이 의도다. `public.boss_id`는 별도 확인 대상으로 남긴다. |
+
+### 12-3. Performance Advisor 결과
+
+- `clock_tower_records`의 INSERT permissive 정책 2개는 A단계에서 구버전 호환을 위해 공개 INSERT 정책을 임시 유지한 결과다. B단계에서 구버전 실기기 체크리스트와 소유자 기록 조건을 충족한 후 제거한다.
+- 최고 기록·수신 기록 테이블의 미사용 인덱스는 아직 실제 데이터가 0행인 초기 상태에서 나온 진단이므로 지금 삭제하지 않는다.
+- 백업 스냅숏에 PK가 없다는 INFO는 불변 복구용 복제본의 현재 설계와 관련된다. 백업을 변경하지 않고 유지한다.
+
+### 12-4. 클라이언트 연결 전 추가 검수 항목
+
+1. `public_profiles`의 공개 범위가 닉네임·중복 키에 한정되는지, RLS 우회가 의도된 최소 데이터에만 적용되는지 재검토한다.
+2. `is_reserved_nickname`의 고정 search_path 보강 SQL·롤백·CHECK 동작 리허설을 준비한다.
+3. 클라이언트에서 아직 호출되지 않는 `ensureSession`, `saveNickname`, `syncBestRecords`를 실제 화면·기록 저장 경로에 연결한다. 특히 A단계 이후 인증 세션의 전투 기록 INSERT에는 반드시 본인 `user_id`가 들어가야 한다.
+4. 익명 로그인 호출과 최고 기록 업로드는 각각 플래그를 유지한 상태에서 코드·테스트를 먼저 검증한다. 운영에서 `AUTH_ENABLED`를 켜는 일은 익명 사용자 생성 네트워크 요청을 발생시키므로 별도 명시 승인 후에만 수행한다. `BEST_SYNC_ENABLED`도 RPC 실검증 및 별도 승인 전에는 켜지 않는다.
+5. 새 클라이언트 배포·7-2 시나리오·7-0 실기기 체크리스트가 모두 통과하고 소유자 기록이 1건 이상 확인된 뒤에만 G2 승인 범위의 B단계 SQL을 실행한다.
+
+**이번 점검 결과:** Advisor 진단만 수행. SQL 변경 0건, Auth 설정 변경 0건, 익명 로그인·사용자 생성 0건, 클라이언트 플래그 변경 0건, 배포 0건.
