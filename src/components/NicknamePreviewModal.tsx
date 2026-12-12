@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { UserRound, X, Check, AlertCircle } from 'lucide-react';
 import { nicknameHint, validateNickname, NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH } from '../lib/nickname';
+import { AUTH_ENABLED, ensureSession, loadMyProfile, saveNickname } from '../lib/auth';
 
 /**
  * 닉네임 설정 UI 프로토타입 (목표 3 · N3-03 일부).
  *
- * DB 승인 전에는 서버에 아무것도 저장하지 않는다. 입력값 검증과 정규화 결과만 보여 주고,
- * 이름을 `localStorage`에 임시 보관한다(이 브라우저에만). 서버 저장은 DB 승인 후
- * `src/lib/auth.ts`의 `AUTH_ENABLED`를 켜고 이 화면을 실제 저장 흐름으로 바꾸면 된다.
+ * AUTH_ENABLED가 꺼져 있으면 기존처럼 입력값만 검증하고 이 브라우저에 임시 저장한다.
+ * 플래그가 켜진 배포에서는 익명 세션을 확인한 뒤 profiles에 닉네임을 저장한다.
+ * 서버 중복 판정은 DB UNIQUE 제약이 최종 책임을 지며 공개 프로필 뷰에 의존하지 않는다.
  */
 
 const DRAFT_KEY = 'clocktower.nickname.draft.v1';
@@ -39,6 +40,8 @@ export default function NicknamePreviewModal({ open, onRequestClose }: NicknameP
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [value, setValue] = useState(() => loadDraft());
   const [saved, setSaved] = useState(() => loadDraft());
+  const [busy, setBusy] = useState(false);
+  const [serverMessage, setServerMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -51,6 +54,34 @@ export default function NicknamePreviewModal({ open, onRequestClose }: NicknameP
     }
   }, [open]);
 
+  useEffect(() => {
+    if (!open || !AUTH_ENABLED) return;
+    let active = true;
+    setBusy(true);
+    setServerMessage(null);
+    void (async () => {
+      try {
+        const session = await ensureSession();
+        if (!session) throw new Error('계정 연결을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        const profile = await loadMyProfile();
+        if (!active) return;
+        if (profile) {
+          setValue(profile.nickname);
+          setSaved(profile.nickname);
+        } else {
+          setSaved('');
+        }
+      } catch (error) {
+        if (active) setServerMessage(error instanceof Error ? error.message : '프로필을 불러오지 못했어요.');
+      } finally {
+        if (active) setBusy(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [open]);
+
   const close = () => onRequestClose();
 
   const result = validateNickname(value);
@@ -58,10 +89,31 @@ export default function NicknamePreviewModal({ open, onRequestClose }: NicknameP
   const normalized = result.nickname;
   const changed = normalized !== saved;
 
-  const submit = () => {
-    if (!result.ok) return;
-    saveDraft(result.nickname);
-    setSaved(result.nickname);
+  const submit = async () => {
+    if (!result.ok || busy) return;
+    if (!AUTH_ENABLED) {
+      saveDraft(result.nickname);
+      setSaved(result.nickname);
+      setServerMessage('이 기기에 임시 저장했어요.');
+      return;
+    }
+
+    setBusy(true);
+    setServerMessage(null);
+    try {
+      const response = await saveNickname(result.nickname);
+      if (!response.ok) {
+        setServerMessage(response.message);
+        return;
+      }
+      setValue(response.profile.nickname);
+      setSaved(response.profile.nickname);
+      setServerMessage('닉네임을 서버에 저장했어요.');
+    } catch {
+      setServerMessage('저장에 실패했어요. 네트워크 상태를 확인하고 다시 시도해 주세요.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -149,33 +201,40 @@ export default function NicknamePreviewModal({ open, onRequestClose }: NicknameP
 
         <button
           type="button"
-          disabled={!result.ok || !changed}
-          onClick={submit}
+          disabled={!result.ok || !changed || busy}
+          onClick={() => void submit()}
           className={`w-full rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${
             !result.ok || !changed
               ? 'cursor-not-allowed border-slate-800 bg-slate-800/40 text-slate-500'
               : 'border-amber-500/50 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25'
           }`}
         >
-          이 브라우저에 임시 저장
+          {busy ? '저장 중…' : AUTH_ENABLED ? '서버에 닉네임 저장' : '이 브라우저에 임시 저장'}
         </button>
 
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-          <p className="text-xs font-bold text-amber-200">서버 저장은 아직 꺼져 있습니다</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-            닉네임·최고 기록의 서버 저장은 Supabase DB 변경(목표 3) 승인 후 켜집니다. 지금 저장하는 이름은 이
-            브라우저에만 남고, 게임 플레이와 기록에는 영향을 주지 않습니다.
+          <p className="text-xs font-bold text-amber-200">
+            {AUTH_ENABLED ? '서버 닉네임 저장' : '서버 저장은 아직 꺼져 있습니다'}
           </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            {AUTH_ENABLED
+              ? '닉네임은 서버에 저장되며, 중복 여부는 데이터베이스가 최종 확인합니다.'
+              : '지금 저장하는 이름은 이 브라우저에만 남고, 게임 플레이와 기록에는 영향을 주지 않습니다.'}
+          </p>
+          {serverMessage && (
+            <p role="status" className="mt-2 text-[11px] text-slate-300">{serverMessage}</p>
+          )}
           {saved && (
             <p className="mt-2 text-[11px] text-slate-300">
-              임시 저장된 이름: <span className="font-bold text-amber-100">{saved}</span>
+              {AUTH_ENABLED ? '저장된 닉네임:' : '임시 저장된 이름:'}{' '}
+              <span className="font-bold text-amber-100">{saved}</span>
             </p>
           )}
         </div>
       </div>
 
       <div className="sticky bottom-0 border-t border-amber-500/15 bg-slate-900/95 px-5 py-3 text-[11px] text-slate-500 backdrop-blur">
-        DB 승인 전 미리보기 화면입니다 · ESC로 닫기
+        {AUTH_ENABLED ? '서버 프로필 설정 · ESC로 닫기' : '로컬 미리보기 · ESC로 닫기'}
       </div>
     </dialog>
   );
