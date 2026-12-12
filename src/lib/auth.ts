@@ -80,6 +80,9 @@ const TAKEN_MESSAGE = '이미 사용 중인 닉네임이에요. 다른 이름을
 const UNAVAILABLE_MESSAGE = '닉네임을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 const INVALID_MESSAGE = '사용할 수 없는 닉네임이에요.';
 
+// App 시작·기록 저장·닉네임 저장이 동시에 세션을 요청해도 익명 계정을 중복 생성하지 않는다.
+let sessionPromise: Promise<Session | null> | null = null;
+
 /** 인증 기능을 실제로 쓸 수 있는 상태인지(플래그 + Supabase 설정). */
 export function isAuthAvailable(): boolean {
   return AUTH_ENABLED && supabase !== null;
@@ -120,18 +123,33 @@ export function authStateLabel(state: AuthState): string {
  */
 export async function ensureSession(): Promise<Session | null> {
   if (!isAuthAvailable() || !supabase) return null;
-  try {
-    const { data: current } = await supabase.auth.getSession();
-    if (current.session) return current.session;
-    const { data, error } = await supabase.auth.signInAnonymously();
-    if (error) {
-      console.warn(`[auth] 익명 로그인 실패: ${error.message}`);
+  if (sessionPromise) return sessionPromise;
+
+  sessionPromise = (async () => {
+    try {
+      const { data: current, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) {
+        console.warn(`[auth] 저장된 세션 확인 실패: ${sessionError.message}`);
+        return null;
+      }
+      if (current.session) return current.session;
+
+      const { data, error } = await supabase.auth.signInAnonymously();
+      if (error) {
+        console.warn(`[auth] 익명 로그인 실패: ${error.message}`);
+        return null;
+      }
+      return data.session;
+    } catch (error) {
+      console.warn('[auth] 세션 준비 실패', error);
       return null;
     }
-    return data.session;
-  } catch (error) {
-    console.warn('[auth] 세션 준비 실패', error);
-    return null;
+  })();
+
+  try {
+    return await sessionPromise;
+  } finally {
+    sessionPromise = null;
   }
 }
 
@@ -191,8 +209,12 @@ export async function saveNickname(raw: string): Promise<SaveNicknameResult> {
   if (!isAuthAvailable() || !supabase) {
     return { ok: false, code: 'unavailable', message: UNAVAILABLE_MESSAGE };
   }
+  const session = await ensureSession();
+  if (!session) return { ok: false, code: 'notSignedIn', message: '로그인 상태가 아니에요. 잠시 후 다시 시도해 주세요.' };
   const user = await getCurrentUser();
-  if (!user) return { ok: false, code: 'notSignedIn', message: '로그인 상태가 아니에요. 잠시 후 다시 시도해 주세요.' };
+  if (!user || user.id !== session.user.id) {
+    return { ok: false, code: 'notSignedIn', message: '로그인 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.' };
+  }
 
   const existing = await loadMyProfile();
   const query = existing
