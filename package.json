@@ -47,7 +47,8 @@
     "test:mirror-generator": "esbuild tests/mirrorGenerator.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorGenerator.test.mjs && node .tmp-test/mirrorGenerator.test.mjs",
     "report:mirror-generator": "esbuild scripts/mirrorGeneratorReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorGeneratorReport.mjs && node .tmp-test/mirrorGeneratorReport.mjs",
     "qa:mirror-s2": "node scripts/mirrorS2Qa.mjs",
-    "test:mirror-render": "esbuild tests/mirrorRender.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRender.test.mjs && node .tmp-test/mirrorRender.test.mjs"
+    "test:mirror-render": "esbuild tests/mirrorRender.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRender.test.mjs && node .tmp-test/mirrorRender.test.mjs",
+    "qa:mirror-s2-sheet": "node scripts/mirrorS2SheetQa.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
