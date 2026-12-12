@@ -89,3 +89,28 @@
 실기기 7-0 체크리스트는 실제 휴대폰/브라우저에서 사용자 조작이 필요하므로 자동 CI만으로 통과 처리하지 않는다. 인증·닉네임·기록 동기화 7-2는 해당 기능의 별도 승인 및 활성화 후에만 실행한다.
 
 **판정:** 운영 DB 보안 보강은 사후 조회로 확인 완료. N3 클라이언트는 비활성 기본값과 모의 네트워크 테스트 경계를 유지한 상태에서 정적 검토 완료. 실제 인증·동기화·실기기 검증 및 B단계는 대기 상태다.
+
+
+## 6. Stage 1 Preview 인증 활성화 준비 (2026-12-12 추가)
+
+- 테스트 전용 코드 커밋: `92d09274a486e400443116e482841fc70405e840`
+- `src/lib/auth.ts`의 인증 스위치를 `import.meta.env.VITE_AUTH_ENABLED === 'true'`로 변경했다.
+- 기본값은 계속 false이며, `VITE_AUTH_ENABLED`가 정확히 `true`인 빌드에서만 인증을 켠다.
+- `BEST_SYNC_ENABLED`는 코드 상수 false로 유지했다.
+- Vercel 프로젝트 `bbs-chrono`의 Preview 환경에만 `VITE_AUTH_ENABLED=true`를 생성하고, Git branch scope를 `n3-client-integration-prep`로 한정했다. Production/Development에는 적용하지 않았다.
+- 해당 커밋 Preview 배포: `dpl_5KV87PGVBx8UpN3TTgjcaEtQEgvg`, 상태 READY.
+- Preview URL: https://bbs-chrono-17hlka6uy-surerjw.vercel.app
+- 브랜치 별칭: https://bbs-chrono-git-n3-client-integration-prep-surerjw.vercel.app
+
+### 남은 차단 항목
+
+1. Supabase Management 도구에서 Auth URL Configuration / Redirect URL 설정을 읽거나 변경하는 기능이 제공되지 않아, Preview URL을 Supabase Redirect URL allowlist에 추가하지 못했다. Supabase Dashboard의 Authentication → URL Configuration에서 사용자가 직접 등록해야 한다.
+2. Vercel 프로젝트의 Preview 배포는 SSO 보호가 켜져 있어 팀 권한이 없는 브라우저에서는 접근할 수 없다. SSO 보호를 변경하지 않았다.
+3. 실제 브라우저에서 anonymous sign-in, profile insert/read, session persistence를 수행하지 않았다. 따라서 Auth user/profile row가 생성됐다고 보고하지 않는다.
+4. 코드/배포 완료는 실제 인증 테스트 완료를 의미하지 않는다. Supabase Redirect URL 등록과 사용자 브라우저 검증 후 Stage 1 테스트 결과를 추가해야 한다.
+
+### 현재 승인 경계 재확인
+
+- 허용: N3 Stage 1 인증 테스트용 Preview 전용 빌드 플래그 및 Preview 배포.
+- 금지 유지: `BEST_SYNC_ENABLED=true`, 기록 RPC 업로드, G2/B-stage SQL, main 병합, GitHub Pages/Production 배포.
+- Supabase Auth 설정 및 실계정 세션 생성은 이번 작업에서 실행하지 않았다.
