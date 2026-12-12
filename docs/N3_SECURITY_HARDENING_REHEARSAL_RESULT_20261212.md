@@ -74,3 +74,36 @@ ROLLBACK 이후 Advisor에서 기존 상태가 다시 관측됐다.
 - [ ] main 병합 및 Pages 배포 — 별도 승인 필요
 
 **현재 상태:** 리허설은 성공했다. 운영 DB는 리허설 전 상태로 유지된다. 다음 단계는 역할별 접근 검증 방법과 실제 보강 적용 SQL을 최종 검토해 별도 승인받는 것이며, 이번 승인으로 영구 적용까지 승인된 것은 아니다.
+
+
+## 2026-12-12 영구 적용 결과 (사용자 별도 승인 후)
+
+- 승인: 사용자가 영구 보강 SQL의 운영 DB 적용을 명시 승인했다.
+- 실행 파일: `docs/sql/N3_SECURITY_HARDENING_APPLY_REQUIRES_APPROVAL.sql`
+- 적용 프로젝트: `mzuqlnajrxugutqdvnoi`
+- 실행 결과: SQL transaction completed; 마지막 audit 결과에서 CHECK 제약 정의가 유지됨.
+- 별도 읽기 전용 catalog 재조회:
+  - `public_profiles.reloptions = {security_invoker=true}`
+  - anon SELECT on `public_profiles` = false
+  - authenticated SELECT on `public_profiles` = false
+  - anon SELECT on `profiles` = false (유지)
+  - authenticated SELECT on `profiles` = true (유지)
+  - `is_reserved_nickname(text).proconfig = {search_path=""}`
+  - 함수 IMMUTABLE / STRICT 유지
+  - `profiles_nickname_reserved_check` 정의 유지
+- 판정: **영구 보강 적용 및 catalog 검증 통과**.
+
+### 적용 후 Security Advisor
+
+최신 security issues 조회에서 기존 `security_definer_view` ERROR와 `function_search_path_mutable` WARN은 더 이상 반환되지 않았다. 남은 항목:
+- 익명 접근 정책 WARN 2개: `clock_tower_best_records`, `profiles` (익명 Auth 역할 모델과 연관; 이번 변경 범위 외)
+- authenticated SECURITY DEFINER 실행 WARN 1개: `submit_best_record` (별도 검토 대상)
+- RLS enabled/no policy INFO 4개: `boss_id`, `clock_tower_best_sync_receipts`, 기존 백업 테이블 2종 (현 보안 설계 검토 항목)
+
+이 결과는 Security Advisor 조회가 완료 상태로 반환한 현재 시점 결과다. 남은 경고의 의도성은 별도 검토가 필요하며 이번 승인 범위에서 추가 변경하지 않았다.
+
+### 범위 확인
+
+- DB 함수/뷰 메타데이터와 뷰 권한만 변경했다.
+- 사용자 데이터 행, Auth 사용자, RLS 정책, 인증 플래그, 기록 동기화 플래그는 변경하지 않았다.
+- Git main 병합, PR 생성, Pages 배포는 하지 않았다.
