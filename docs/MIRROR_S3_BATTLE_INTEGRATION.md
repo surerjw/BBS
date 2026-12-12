@@ -121,7 +121,18 @@ Playwright(Chromium headless)·390×844·로컬 정적 서버에서 실제 전�
 | 콘솔 오류·DB | 전 실행 | **0 · 0** |
 
 - 스크린숏: `11-paused.png`(일시정지), `12-landscape-gate.png`(가로 안내), `13-resumed-after-landscape.png`.
-- **미검증**: 실제 OS 탭 전환·백그라운드 스로틀링(속성 덮어쓰기로 재현), 실기기 가로 회전·발열. **연습 기록 분리**는 연습 UI(S4-A) 도입 후 검사한다.
+- **미검증**: 실제 OS 탭 전환·백그라운드 스로틀링(속성 덮어쓰기로 재현), 실기기 가로 회전·발열.
+
+### 4-2. 기록 분리 (일반·불가능·연습)
+
+| 실행 | 저장된 기록 | 판정 |
+| --- | --- | --- |
+| 일반(보통) 승리 | `{bossId:mirror, mode:normal, difficulty:normal, outcome:victory, stage:4}` | 일반 기록만 |
+| **불가능** 방치 패배 | `{bossId:mirror, mode:impossible, difficulty:impossible, outcome:defeat, stage:1}` | 불가능 기록이 **별도 키**로 저장 |
+| 연습 모드 | **0건** | 연습은 저장하지 않음 |
+| 새로고침 후 | 일반 기록 그대로 | 복원 확인 |
+
+- 세 모드가 서로 덮어쓰지 않는다(`bestKey = bossId:mode:difficulty:metric`). DB 쓰기 요청은 전 실행 **0건**. 스크린숏 `20-impossible-defeat.png`.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-12T15:57:04.217Z",
+  "startedAt": "2026-12-12T16:01:17.108Z",
   "baseUrl": "http://127.0.0.1:4193/BBS/",
   "runs": [
     {
@@ -27,8 +27,8 @@
         "frames": 299,
         "avgMs": 16.67,
         "p50Ms": 16.7,
-        "p95Ms": 17.2,
-        "maxMs": 22.9,
+        "p95Ms": 17.3,
+        "maxMs": 19.9,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
@@ -104,7 +104,7 @@
       "selected": {},
       "me10": {
         "frames": 179,
-        "avgMs": 16.66,
+        "avgMs": 16.67,
         "p50Ms": 16.7,
         "p95Ms": 16.9,
         "maxMs": 17.1,
@@ -113,6 +113,18 @@
         "fps": 60
       },
       "hudText": "타이틀로\n거울의 수호자 미러\n사이클 1 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 1\n1단계\n생존 5초 / 최고 —\n도달 1사이클 1단계\n첫 기록에 도전 중\n\n사이클 1 — 거울이 다시 겹친다.\n\n회피 중... 5s"
+    },
+    {
+      "label": "impossible-record",
+      "defeat": true,
+      "records": [
+        {
+          "mode": "impossible",
+          "difficulty": "impossible",
+          "outcome": "defeat",
+          "stage": 1
+        }
+      ]
     },
     {
       "label": "practice-pattern",
@@ -217,6 +229,10 @@
       "file": "docs/data/mirror-s3/07-endless-hud.png"
     },
     {
+      "name": "20-impossible-defeat",
+      "file": "docs/data/mirror-s3/20-impossible-defeat.png"
+    },
+    {
       "name": "14-practice-select",
       "file": "docs/data/mirror-s3/14-practice-select.png"
     },
@@ -256,6 +272,7 @@
     "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3 → 200",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",

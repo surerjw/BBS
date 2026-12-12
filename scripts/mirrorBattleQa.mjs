@@ -390,6 +390,35 @@ try {
     await context.close();
   }
 
+  // ── 실행 1d: 불가능 난이도 — 기록이 일반과 섞이지 않는지 ────────────────
+  {
+    const { context, page } = await newPage({ width: 390, height: 844 });
+    const run = { label: 'impossible-record' };
+    await page.goto(`http://127.0.0.1:${PORT}/BBS/`, { waitUntil: 'networkidle' });
+    await page.getByText('Clock Tower', { exact: false }).first().waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: /보스 변경/ }).click();
+    await page.locator('button', { hasText: '미러' }).first().click();
+    await page.getByRole('button', { name: /불가능/ }).first().click();
+    await page.getByRole('button', { name: /보스전 도전/ }).click();
+    await page.getByRole('button', { name: '전투 시작' }).click();
+    await page.getByText(/회피 중/).first().waitFor({ timeout: 10000 });
+    // 가만히 서서 패배까지(불가능은 창 540f·반격 270f).
+    for (let i = 0; i < 90; i += 1) {
+      if (await page.getByText('패배...').count()) break;
+      await page.waitForTimeout(1000);
+    }
+    run.defeat = (await page.getByText('패배...').count()) > 0;
+    run.records = await page.evaluate(() => {
+      const raw = localStorage.getItem('clocktower.records.best.v1');
+      if (!raw) return [];
+      const file = JSON.parse(raw);
+      return (file.records ?? []).filter((r) => r.bossId === 'mirror').map((r) => ({ mode: r.mode, difficulty: r.difficulty, outcome: r.outcome, stage: r.stage }));
+    });
+    await shot(page, '20-impossible-defeat');
+    report.runs.push(run);
+    await context.close();
+  }
+
   // ── 실행 2b: 연습 모드(S4-A) — 패턴·재시작·일시정지·프레임 관찰·기록 없음 ──
   {
     const { context, page } = await newPage({ width: 390, height: 844 });
