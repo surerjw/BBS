@@ -60,7 +60,7 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 계획서 검토 | ⬜ 검토 전 / ⬜ 검토함 (**4판**) |
+| 계획서 검토 | ⬜ 검토 전 / ⬜ 검토함 (**5판**) |
 | 1) 익명 로그인 켜기 | **☑ 사용자 확인 완료** (사용자 진술 기준, 독립 조회 미확인) |
 | 2) A단계 실행 | **⬜ 실제 COMMIT 승인 대기** (G1은 사전 준비·리허설 범위) |
 | 3) B단계 실행 | **⬜ G2 별도 승인 대기** |
@@ -892,7 +892,7 @@ declare
   v_fp text;
   v_owned int;
   v_policy_count int;
-  v_guard_permissive boolean;
+  v_guard_permissive text;
 begin
   -- 기존 147행 보존
   select count(*), md5(string_agg(id::text || '|' || result || '|' || maze_seconds || '|' ||
@@ -926,7 +926,7 @@ begin
   select permissive into v_guard_permissive from pg_policies
    where schemaname = 'public' and tablename = 'clock_tower_records'
      and policyname = 'records_insert_owner_guard';
-  if v_guard_permissive is not false then
+  if v_guard_permissive is distinct from 'RESTRICTIVE' then
     raise exception '실패: records_insert_owner_guard가 RESTRICTIVE가 아닙니다.';
   end if;
 
@@ -1151,7 +1151,7 @@ B단계는 “구버전 호환성 종료” 선언이므로, SQL 조건(소유�
 | 1 | `select count(*) from public.clock_tower_records;` | 실행 전과 동일(이번 계획 시점 147) |
 | 2 | `select count(*) from public.clock_tower_records where user_id is null;` | 1번과 동일 |
 | 3 | `select count(*) from public.clock_tower_records where user_id is not null;` | A단계 직후 0 |
-| 4 | `select policyname, cmd, permissive from pg_policies where tablename='clock_tower_records' order by policyname;` | 4행: `Anyone can insert records`(INSERT, true), `records_insert_owner`(INSERT, true), `records_insert_owner_guard`(INSERT, **false**), `records_select_legacy_or_owner`(SELECT, true) |
+| 4 | `select policyname, cmd, permissive from pg_policies where tablename='clock_tower_records' order by policyname;` | 4행: `Anyone can insert records`(INSERT, true), `records_insert_owner`(INSERT, true), `records_insert_owner_guard`(INSERT, **RESTRICTIVE**), `records_select_legacy_or_owner`(SELECT, true) |
 | 5 | `select relrowsecurity from pg_class where oid in ('public.profiles'::regclass,'public.clock_tower_best_records'::regclass,'public.clock_tower_best_sync_receipts'::regclass);` | 모두 `true` |
 | 6 | `select has_table_privilege('anon','public.clock_tower_best_sync_receipts','SELECT');` | `false` |
 | 7 | `select proname, prosecdef, proconfig from pg_proc where proname='submit_best_record';` | `prosecdef=true`, `proconfig={search_path=""}` |
@@ -1322,6 +1322,7 @@ rollback;
 | 1차 (2026-12-11, 1판) | **수정 필요(승인 보류)** | P0 9건: RESTRICTIVE 보호, RPC 동시성, search_path, syncId 멱등, isBetter 일치, FK 테스트, PostgREST 캐시, PUBLIC 권한, B단계 구버전 검증 | 2판에서 전부 반영 |
 | 2차 (2026-12-11, 2판) | **추가 수정 필요(통과 보류)** | P0 4건: 보호 정책의 인증 사용자 NULL 허용, 같은 sync_id의 항목 간 경쟁, `::regclass` 사전 검사 오류, 7-1 UPDATE 테스트 미검증. P1: 롤백 후 캐시 갱신 | 3판에서 전부 반영 |
 | 3차 (2026-12-11, 3판) | **P0 1건 남음** | 같은 sync_id가 다른 요청 내용으로 재사용되면 내용 일치 검증 없이 조용히 건너뜀 | 4판에서 반영 |
-| 4차 (2026-12-11, 4판) | **조건부 통과** — “수신 기록 네 컬럼이 모두 NOT NULL이면 4판 통과 가능, 아니면 `IS DISTINCT FROM` 사용 권장” | 비교를 `IS DISTINCT FROM`으로 바꿔 조건 없이 통과하도록 반영(컬럼은 NOT NULL). 남은 P0 없음 | 4판에 반영 완료 |
+| 4차 (2026-12-11, 4판) | **조건부 통과** — 수신 기록 비교 안전성 확인 | `IS DISTINCT FROM` 반영 | 4판에 반영 완료 |
+| 5차 (2026-12-12, 5판) | **운영 기준선·실행본 정합성 갱신** | 실제 147행·2026-12-12 백업·slug CHECK 반영, 전체 A단계 SQL 별도 파일화. 리허설 중 `pg_policies.permissive`가 Boolean이 아닌 `PERMISSIVE`/`RESTRICTIVE` 텍스트임을 확인해 검증 타입·기대값 수정 | 5판 반영 |
 
 - 검토 스레드: https://chatgpt.com/c/6b1b3cbe-38c0-83ee-a812-60164f018a50
