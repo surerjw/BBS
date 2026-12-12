@@ -104,7 +104,7 @@
 
 ### 남은 차단 항목
 
-1. Supabase Management 도구에서 Auth URL Configuration / Redirect URL 설정을 읽거나 변경하는 기능이 제공되지 않아, Preview URL을 Supabase Redirect URL allowlist에 추가하지 못했다. Supabase Dashboard의 Authentication → URL Configuration에서 사용자가 직접 등록해야 한다.
+1. 현재 Stage 1은 `signInAnonymously()` 기반이며 OAuth/이메일 링크의 redirect callback을 사용하지 않는다. 따라서 익명 로그인 자체를 위해 Preview URL을 Redirect URL allowlist에 추가할 필요는 없다. 추후 OAuth/이메일 링크 로그인을 추가할 때만 Supabase Dashboard의 Authentication → URL Configuration에 별도 redirect URL을 등록한다.
 2. Vercel 프로젝트의 Preview 배포는 SSO 보호가 켜져 있어 팀 권한이 없는 브라우저에서는 접근할 수 없다. SSO 보호를 변경하지 않았다.
 3. 실제 브라우저에서 anonymous sign-in, profile insert/read, session persistence를 수행하지 않았다. 따라서 Auth user/profile row가 생성됐다고 보고하지 않는다.
 4. 코드/배포 완료는 실제 인증 테스트 완료를 의미하지 않는다. Supabase Redirect URL 등록과 사용자 브라우저 검증 후 Stage 1 테스트 결과를 추가해야 한다.
