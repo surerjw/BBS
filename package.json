@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render",
+    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render && npm run test:mirror-battle",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:auth": "esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\"}' && node .tmp-test/auth.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
@@ -48,6 +48,8 @@
     "report:mirror-generator": "esbuild scripts/mirrorGeneratorReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorGeneratorReport.mjs && node .tmp-test/mirrorGeneratorReport.mjs",
     "qa:mirror-s2": "node scripts/mirrorS2Qa.mjs",
     "test:mirror-render": "esbuild tests/mirrorRender.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRender.test.mjs && node .tmp-test/mirrorRender.test.mjs",
+    "test:mirror-battle": "esbuild tests/mirrorBattle.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBattle.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\",\"BASE_URL\":\"/\"}' && node .tmp-test/mirrorBattle.test.mjs",
+    "qa:mirror-battle": "node scripts/mirrorBattleQa.mjs",
     "qa:mirror-s2-sheet": "node scripts/mirrorS2SheetQa.mjs"
   },
   "dependencies": {

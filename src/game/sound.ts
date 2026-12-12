@@ -83,7 +83,7 @@ type NoiseSpec = {
 
 type VoiceToken = { name: SfxName; released: boolean };
 
-export type BgmTrack = 'title' | 'chrono' | 'gearknight' | 'void';
+export type BgmTrack = 'title' | 'chrono' | 'gearknight' | 'void' | 'mirror';
 
 type SoundSettings = {
   /** 효과음과 배경음악을 함께 끄는 마스터 음소거 */
@@ -111,6 +111,17 @@ const BGM_URLS: Record<BgmTrack, string> = {
   chrono: `${BGM_BASE}chrono.mp3`,
   gearknight: `${BGM_BASE}gearknight.mp3`,
   void: `${BGM_BASE}void.mp3`,
+  mirror: `${BGM_BASE}mirror.mp3`,
+};
+/**
+ * 음원이 아직 없는 트랙의 **임시 폴백**.
+ *
+ * `mirror.mp3`(오리지널 2성부 캐논)는 S4-D에서 별도 승인 후 제작한다.
+ * 그 전까지 미러 전투는 같은 시계탑 홀의 크로노 트랙을 빌려 쓴다 —
+ * 파일이 없으면 `fetch`가 실패해 무음이 되므로, 폴백을 명시해 둔다.
+ */
+export const BGM_FALLBACK: Partial<Record<BgmTrack, BgmTrack>> = {
+  mirror: 'chrono',
 };
 /** 전역 동시 발음 상한 — 폭주 구간에서도 오디오 스레드가 포화되지 않게 한다. */
 const MAX_GLOBAL_VOICES = 14;
@@ -353,7 +364,10 @@ class SoundEngine {
       if (this.bgmLoading.has(track)) return;
       this.bgmLoading.add(track);
       try {
-        const response = await fetch(BGM_URLS[track]);
+        let response = await fetch(BGM_URLS[track]);
+        // 음원이 없는 트랙(예: S4-D 전의 mirror.mp3)은 폴백 트랙 파일로 대신한다.
+        const fallback = BGM_FALLBACK[track];
+        if (!response.ok && fallback) response = await fetch(BGM_URLS[fallback]);
         if (!response.ok) return;
         const data = await response.arrayBuffer();
         buffer = await ctx.decodeAudioData(data);

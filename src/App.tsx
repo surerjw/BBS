@@ -3,6 +3,7 @@ import TitleScreen from './components/TitleScreen';
 import BossBattle from './components/BossBattle';
 import GearKnightBattle from './components/GearKnightBattle';
 import VoidBattle from './components/VoidBattle';
+import MirrorBattle from './components/MirrorBattle';
 import { sound } from './game/sound';
 import type { BossId } from './game/types';
 import { toOption, type BattleLaunch, type DifficultyOption } from './game/modes';
@@ -22,7 +23,17 @@ function App() {
 
   // 화면마다 다른 BGM. 같은 곡이면 엔진이 무시하고, 곡이 바뀌면 크로스페이드한다.
   useEffect(() => {
-    sound.setBgm(screen === 'title' ? 'title' : screen === 'chrono' ? 'chrono' : screen === 'gearknight' ? 'gearknight' : 'void');
+    sound.setBgm(
+      screen === 'title'
+        ? 'title'
+        : screen === 'chrono'
+          ? 'chrono'
+          : screen === 'gearknight'
+            ? 'gearknight'
+            : screen === 'void'
+              ? 'void'
+              : 'mirror',
+    );
   }, [screen]);
 
   const start = (next: BattleLaunch) => {
@@ -37,8 +48,10 @@ function App() {
     <BossBattle onExit={() => setScreen('title')} launch={launch} />
   ) : screen === 'gearknight' ? (
     <GearKnightBattle onExit={() => setScreen('title')} launch={launch} />
-  ) : (
+  ) : screen === 'void' ? (
     <VoidBattle onExit={() => setScreen('title')} launch={launch} />
+  ) : (
+    <MirrorBattle onExit={() => setScreen('title')} launch={launch} />
   );
 }
 

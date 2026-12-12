@@ -54,6 +54,13 @@ export interface MirrorRenderOptions {
   fx?: boolean;
   /** 지금 프레임의 활성 판정(피해) 표시를 그린다. */
   showHazards?: boolean;
+  /**
+   * 예고 레이어를 그리지 않는다(전투 컴포넌트가 플레이어를 그린 뒤
+   * `drawMirrorWarnings`로 마지막에 그려 "예고가 최상위" 규칙 §7-3을 지킨다).
+   */
+  skipWarnings?: boolean;
+  /** 배경(아레나 바닥·아치)을 그린다. 초상처럼 투명 배경이 필요할 때 false. */
+  background?: boolean;
   /** 상단 HUD 한 줄(검증용). */
   caption?: string;
   /** 출력 배율(480 기준 좌표를 그대로 쓰고 캔버스만 축소). 304px 아레나 = 304/480. */
@@ -569,7 +576,7 @@ export function drawMirrorScene(
   ctx.save();
   const scale = opts.scale ?? 1;
   if (scale !== 1) ctx.scale(scale, scale);
-  drawBackground(ctx, t, { ...opts, program } as MirrorRenderOptions);
+  if (opts.background !== false) drawBackground(ctx, t, { ...opts, program } as MirrorRenderOptions);
   drawShards(ctx, opts);
   // 개체 레이어
   drawEntities(ctx, t, { ...opts, program } as MirrorRenderOptions);
@@ -577,7 +584,7 @@ export function drawMirrorScene(
   drawDashBody(ctx, program, t, opts);
   if (opts.showHazards !== false) drawHazards(ctx, program, t, opts);
   // 예고선은 최상위(레이어 규칙 §7-3)
-  const warnings = drawMirrorWarnings(ctx, program, t, opts);
+  const warnings = opts.skipWarnings ? [] : drawMirrorWarnings(ctx, program, t, opts);
   if (opts.caption) {
     ctx.font = '13px system-ui, sans-serif';
     ctx.fillStyle = color('#cbd5e1', 0.95, opts.monochrome);

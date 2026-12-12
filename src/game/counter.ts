@@ -8,13 +8,14 @@ export const PERFECT_FROM = 0.55;
 export const PERFECT_TO = 0.8;
 
 /** 남은 프레임을 게이지 진행도(0~1)로 바꾼다. */
-export function counterProgress(timer: number): number {
-  return Math.min(1, Math.max(0, 1 - timer / COUNTER_WINDOW));
+export function counterProgress(timer: number, window = COUNTER_WINDOW): number {
+  const span = window > 0 ? window : COUNTER_WINDOW;
+  return Math.min(1, Math.max(0, 1 - timer / span));
 }
 
 /** 완벽한 반격 구간 안에 있는지 확인한다. */
-export function isPerfectTiming(timer: number): boolean {
-  const progress = counterProgress(timer);
+export function isPerfectTiming(timer: number, window = COUNTER_WINDOW): boolean {
+  const progress = counterProgress(timer, window);
   return progress >= PERFECT_FROM && progress <= PERFECT_TO;
 }
 
@@ -56,11 +57,14 @@ export function drawCounterTiming(
     tick: number;
     target: { x: number; y: number; radius: number };
     accent: CounterAccent;
+    /** 반격 창 길이(프레임). 기본값은 기존 `COUNTER_WINDOW`(270). */
+    window?: number;
   },
 ): void {
   const { timer, tick, target, accent } = options;
-  const progress = counterProgress(timer);
-  const perfect = isPerfectTiming(timer);
+  const window = options.window && options.window > 0 ? options.window : COUNTER_WINDOW;
+  const progress = counterProgress(timer, window);
+  const perfect = isPerfectTiming(timer, window);
   const glow = perfect ? accent.perfect : accent.line;
 
   // ---- 보스 위 조준 표시 ----

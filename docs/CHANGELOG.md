@@ -1,3 +1,13 @@
+## [2026-12-13] Mirror S3 — 전투·타이틀 연동 (로컬 전용, 푸시·배포·DB 0건, UI Beta 4.2.11 유지)
+
+- **지시·승인**: 승찬님 *"나한테 말하지 말고 계속 만들면서 문서로 정리해놓고 내가 원할 때 볼 수 있게"* + *"작업을 멈추지 마라"* → GPT `CMD-20261212-051` **S3 착수 승인**(S3 중 `Beta 4.2.11` 유지, 이후 순서 S4-A → S4-B → S4-C → S4-D → 잔여 QA → S5).
+- **신규**: `src/components/MirrorBattle.tsx`(전투) · `src/game/mirrorBattleFlow.ts`(순수 흐름: 단계·반격·승패·기록 정책·연습 프로그램) · `tests/mirrorBattle.test.ts` **246검사** · `scripts/mirrorBattleQa.mjs`(정적 서버 + Playwright 4실행) · `docs/MIRROR_S3_BATTLE_INTEGRATION.md` · `docs/MIRROR_PLAYTEST_AND_REVIEW_GUIDE.md` · `docs/data/mirror-s3/`(스크린숏 14장·`result.json`).
+- **수정**: `types.ts`(`BossId+'mirror'`) · `modes.ts`(연습 패턴 타입) · `sound.ts`(`BgmTrack+'mirror'`·`BGM_FALLBACK.mirror='chrono'`) · `counter.ts`(반격 게이지 창 길이 선택 인자, 기본 270f 유지) · `mirrorRender.ts`(`skipWarnings`·`background` 옵션) · `lib/records.ts`(`MIRROR_DB_ENABLED=false`+이중 차단) · `lib/bestRecords.ts`(mirror 허용·상한 48) · `App.tsx` · `TitleScreen.tsx` · `BossPortrait.tsx` · `PatchNotesModal.tsx` · `package.json`.
+- **엔진·시간표·판정 0줄 변경**. 전투 값: 하트 5 · HP 16 · 유효 반격 4회 · 창 450f(불가능 540·무한 600) · 반격 창 300f(쉬움)/270f · 무적 90f · 피해 본체 2/분신 1 · 반격 본체만 · 단계 `hpToStage(16−4hits)`.
+- **실전투 검증(390×844·1280×900, headless Chromium)**: 보통 4단계→**승리**, 방치→하트 5→3→1→0 **패배**, 무한 CYCLE HUD, 데스크톱 레이아웃. **ME-10 평균 16.67ms·p95 16.9ms·33ms 초과 0(60fps)**. 콘솔 오류 0 · 실패 요청 0 · `clock_tower_records` 쓰기 **0**(가드) · localStorage에 `bossId:'mirror'` 승리·패배 기록 · BGM `mirror` 지정 + `mirror.mp3` 404→`chrono.mp3` 폴백 재생(`AudioContext running`).
+- **회귀**: typecheck 통과 · eslint 오류 0(경고 1 기존) · 전체 테스트 **4,559건**(직전 4,313 + 246) · build **466.35kB / gzip 135.47kB**(직전 424.87/124.74, +41.48kB/+10.73kB).
+- **미완료·미검증**: **불가능 최종 폭주(§11-3) 미구현**(불가능은 4단계·반격 4회로 끝남 — S3-B 후보) · 사람 플레이 **0판** · 실기기·세로 화면 · S2 사람 판독(사후 확인 대기) · `mirror.mp3` 없음 · 연습 모드 UI(S4-A) · DB 저장(S5).
+
 ## [2026-12-12] Void 차지 링 페이드 보완 — 중첩 시 하드컷 방지 + 시각 검증 하네스 (렌더 전용, UI Beta 4.2.11 유지)
 
 - **배경**: GPT 검수(스레드 `V4 조사 및 계측 (5)`) — A 조건부 승인. ① 테스트 전용 캔버스 하네스로 페이드 전/중/후 스크린숏 ② 단일 nullable 페이드 필드의 덮어쓰기(중첩) 동작 확인.

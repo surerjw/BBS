@@ -1,6 +1,7 @@
 import type { AttackKind, BossId, Difficulty } from './types';
 import type { GearAttackKind, PracticeTier } from './gearKnight';
 import type { VoidPattern } from './voidBoss';
+import type { MirrorAttackId } from './mirrorBoss';
 
 export type { BossId };
 
@@ -14,7 +15,7 @@ export type { BossId };
 export type RunMode = 'normal' | 'impossible' | 'endless' | 'practice';
 
 export interface PracticeConfig {
-  pattern: GearAttackKind | AttackKind | VoidPattern;
+  pattern: GearAttackKind | AttackKind | VoidPattern | MirrorAttackId;
   tier: PracticeTier;
 }
 

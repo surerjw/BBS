@@ -63,6 +63,12 @@ const VOID_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string;
   { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
+const MIRROR_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
+  ...DIFFICULTIES,
+  { value: 'impossible', label: '불가능', desc: '4단계 · 복제 겹침', icon: Flame },
+  { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
+];
+
 const BOSSES: Record<BossId, { title: string; name: string; en: string; description: string; difficulties: typeof DIFFICULTIES }> = {
   chrono: {
     title: '시계탑의 관리자',
@@ -85,6 +91,13 @@ const BOSSES: Record<BossId, { title: string; name: string; en: string; descript
     description: '중력과 공간을 비트는 특이점의 주인, 보이드.',
     difficulties: VOID_DIFFICULTIES,
   },
+  mirror: {
+    title: '거울의 수호자',
+    name: '미러',
+    en: 'Mirror',
+    description: '앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러.',
+    difficulties: MIRROR_DIFFICULTIES,
+  },
 };
 
 export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'normal', onStart }: {
@@ -99,6 +112,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const [bestChrono, setBestChrono] = useState<BestEntry | null>(null);
   const [bestGear, setBestGear] = useState<BestEntry | null>(null);
   const [bestVoid, setBestVoid] = useState<BestEntry | null>(null);
+  const [bestMirror, setBestMirror] = useState<BestEntry | null>(null);
   const [localVoid, setLocalVoid] = useState<BestEntry[]>([]);
   const [bestNotice, setBestNotice] = useState<string | null>(null);
   // 해금된 히든 업적(획득 전에는 아무것도 노출하지 않는다)
@@ -138,6 +152,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
     setBestChrono(getBestRecord('chrono', 'endless', 'impossible'));
     setBestGear(getBestRecord('gearknight', 'endless', 'impossible'));
     setBestVoid(getBestRecord('void', 'endless', 'impossible'));
+    setBestMirror(getBestRecord('mirror', 'endless', 'impossible'));
     // Void 일반·불가능 기록은 서버 전투 기록과 별개로 이 기기의 개인 최고 기록에도 남긴다.
     const file = loadBestRecords();
     setLocalVoid(
@@ -154,7 +169,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
     return subscribeBestRecords(() => refreshBest());
   }, [refreshBest]);
 
-  const bestFor = (id: BossId) => (id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : bestGear);
+  const bestFor = (id: BossId) =>
+    id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : id === 'mirror' ? bestMirror : bestGear;
 
   const startPractice = (tier: 'basic' | 'enhanced') => {
     sound.init();
@@ -266,7 +282,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               {([
                 { id: 'chrono' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
                 { id: 'gearknight' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
-                { id: 'void' as BossId, available: true, tag: '신규', tagClass: 'bg-violet-500/15 text-violet-300' },
+                { id: 'void' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-violet-500/15 text-violet-300' },
+                { id: 'mirror' as BossId, available: true, tag: '신규', tagClass: 'bg-teal-500/15 text-teal-300' },
               ]).map(({ id, available, tag, tagClass }) => (
                 <button
                   key={id}
@@ -386,7 +403,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                       className="flex items-center justify-between text-xs bg-slate-900/70 border border-amber-500/10 rounded-lg px-3 py-2"
                     >
                       <span className={r.result === 'victory' ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
-                        {r.result === 'victory' ? '승리' : '패배'} · {r.boss_id === 'gearknight' ? '기어 나이트' : r.boss_id === 'void' ? '보이드' : '크로노'}
+                        {r.result === 'victory' ? '승리' : '패배'} · {r.boss_id === 'gearknight' ? '기어 나이트' : r.boss_id === 'void' ? '보이드' : r.boss_id === 'mirror' ? '미러' : '크로노'}
                       </span>
                       <span className="text-amber-100/60">전투 {r.maze_seconds}초 · 남은 하트 {r.hp_left}</span>
                     </li>
@@ -427,7 +444,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               </h2>
               <p className="mb-2 text-[11px] text-slate-500">생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {(['gearknight', 'chrono', 'void'] as BossId[]).map((id) => {
+                {(['gearknight', 'chrono', 'void', 'mirror'] as BossId[]).map((id) => {
                   const best = bestFor(id);
                   return (
                     <div key={id} className="rounded-lg border border-cyan-500/20 bg-slate-900/70 px-3 py-2">

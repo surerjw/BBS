@@ -11,6 +11,16 @@ import type { BossId } from '../game/types';
  */
 export const VOID_DB_ENABLED = true;
 
+/**
+ * Mirror 기록의 DB 저장 스위치 — **S5 이전에는 영구히 꺼져 있다.**
+ *
+ * `clock_tower_records.boss_id` CHECK 제약에 `mirror`를 넣는 것은
+ * 운영 DB 변경이라 승찬님 명시 승인(S5)이 필요하다. 그 전까지 미러 기록은
+ * 브라우저 localStorage(`bestRecords`)에만 남기고, DB 저장 경로는 호출되지 않는다.
+ * `saveRecord()` 내부에도 이중 차단이 있다.
+ */
+export const MIRROR_DB_ENABLED = false;
+
 export interface TowerRecord {
   result: 'victory' | 'defeat';
   boss_id: BossId;
@@ -27,6 +37,8 @@ export async function saveRecord(record: {
 }): Promise<void> {
   // 이중 안전장치: Void 저장은 명시적으로 활성화된 경우에만 허용한다.
   if (record.boss_id === 'void' && !VOID_DB_ENABLED) return;
+  // Mirror는 DB CHECK 확장(S5) 전까지 어떤 경우에도 저장하지 않는다.
+  if (record.boss_id === 'mirror' && !MIRROR_DB_ENABLED) return;
   if (!supabase) throw new Error('Supabase environment variables are not configured.');
   const { error } = await supabase.from('clock_tower_records').insert(record);
   if (error) throw error;

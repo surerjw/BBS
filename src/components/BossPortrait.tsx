@@ -3,6 +3,8 @@ import type { BossId } from '../game/types';
 import { drawBoss } from '../game/render';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
 import { drawVoidCore } from '../game/voidRender';
+import { drawMirrorScene } from '../game/mirrorRender';
+import { mirrorProgram } from '../game/mirrorBoss';
 
 type BossPortraitProps = {
   boss: BossId;
@@ -43,6 +45,9 @@ export default function BossPortrait({
       { angle: 2.1, dist: 70, speed: -0.015, radius: 9 },
       { angle: 4.2, dist: 66, speed: 0.017, radius: 10 },
     ];
+    // 미러 초상은 아레나 장면(본체·분신·거울 조각)을 그대로 축소해 보여 준다.
+    // t = -5: 어떤 예고도 살아 있지 않은 프레임(초상에 공격 표시가 뜨지 않는다).
+    const mirrorScene = boss === 'mirror' ? mirrorProgram('normal', 1) : null;
     let raf = 0;
     let tick = 0;
 
@@ -50,6 +55,20 @@ export default function BossPortrait({
       tick += 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      if (boss === 'mirror' && mirrorScene) {
+        // 초상은 본체·분신1이 함께 보이는 영역으로 당겨 보여 준다(카드 96px에서도 형태가 읽힌다).
+        const s = Math.min(width / 210, height / 170);
+        ctx.save();
+        ctx.translate(width / 2 - 175 * s, height / 2 - 135 * s);
+        ctx.scale(s, s);
+        ctx.beginPath();
+        ctx.rect(0, 0, 480, 480);
+        ctx.clip();
+        drawMirrorScene(ctx, mirrorScene, -5, { background: false, showHazards: false, fx: true });
+        ctx.restore();
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       ctx.save();
       ctx.translate(width / 2, height / 2 + 2 * scale);
       ctx.scale(scale, scale);

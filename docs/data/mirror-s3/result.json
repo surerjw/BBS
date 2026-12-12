@@ -1,0 +1,163 @@
+{
+  "startedAt": "2026-12-12T15:36:20.706Z",
+  "baseUrl": "http://127.0.0.1:4193/BBS/",
+  "runs": [
+    {
+      "label": "normal-mobile",
+      "selected": {},
+      "stages": [
+        {
+          "stage": 1,
+          "heartsBefore": 3
+        },
+        {
+          "stage": 2,
+          "heartsBefore": 1
+        },
+        {
+          "stage": 3,
+          "heartsBefore": 1
+        },
+        {
+          "stage": 4,
+          "heartsBefore": 1
+        }
+      ],
+      "me10": {
+        "frames": 299,
+        "avgMs": 16.6,
+        "p50Ms": 16.7,
+        "p95Ms": 16.9,
+        "maxMs": 19.2,
+        "over33ms": 0,
+        "over50ms": 0,
+        "fps": 60.3
+      },
+      "victory": true,
+      "hearts": [],
+      "victoryText": "타이틀로\n거울의 수호자 미러\n4단계 패턴\n♥\n♥\n♥\n♥\n♥\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n승리!\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n다시 도전\n타이틀로",
+      "bgm": "mirror",
+      "audioState": "running",
+      "bgmFiles": {
+        "mirror": 404,
+        "chrono": 200
+      },
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "outcome": "victory",
+          "stage": 4,
+          "hpLeft": 1
+        }
+      ]
+    },
+    {
+      "label": "normal-mobile-idle-defeat",
+      "hearts": [
+        5,
+        3,
+        1,
+        0
+      ],
+      "defeat": true,
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "outcome": "defeat",
+          "stage": 1,
+          "hpLeft": 0
+        }
+      ]
+    },
+    {
+      "label": "endless-mobile",
+      "selected": {},
+      "me10": {
+        "frames": 179,
+        "avgMs": 16.67,
+        "p50Ms": 16.7,
+        "p95Ms": 16.9,
+        "maxMs": 21.6,
+        "over33ms": 0,
+        "over50ms": 0,
+        "fps": 60
+      },
+      "hudText": "타이틀로\n거울의 수호자 미러\n사이클 1 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 1\n1단계\n생존 5초 / 최고 —\n도달 1사이클 1단계\n첫 기록에 도전 중\n\n사이클 1 — 거울이 다시 겹친다.\n\n회피 중... 5s"
+    },
+    {
+      "label": "desktop-1280"
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-title",
+      "file": "docs/data/mirror-s3/01-title.png"
+    },
+    {
+      "name": "02-boss-select",
+      "file": "docs/data/mirror-s3/02-boss-select.png"
+    },
+    {
+      "name": "02b-boss-select-mirror",
+      "file": "docs/data/mirror-s3/02b-boss-select-mirror.png"
+    },
+    {
+      "name": "03-intro",
+      "file": "docs/data/mirror-s3/03-intro.png"
+    },
+    {
+      "name": "04-boss-turn-early",
+      "file": "docs/data/mirror-s3/04-boss-turn-early.png"
+    },
+    {
+      "name": "05-counter-1",
+      "file": "docs/data/mirror-s3/05-counter-1.png"
+    },
+    {
+      "name": "05-counter-2",
+      "file": "docs/data/mirror-s3/05-counter-2.png"
+    },
+    {
+      "name": "05-counter-3",
+      "file": "docs/data/mirror-s3/05-counter-3.png"
+    },
+    {
+      "name": "05-counter-4",
+      "file": "docs/data/mirror-s3/05-counter-4.png"
+    },
+    {
+      "name": "06-victory",
+      "file": "docs/data/mirror-s3/06-victory.png"
+    },
+    {
+      "name": "10-defeat-idle",
+      "file": "docs/data/mirror-s3/10-defeat-idle.png"
+    },
+    {
+      "name": "07-endless-hud",
+      "file": "docs/data/mirror-s3/07-endless-hud.png"
+    },
+    {
+      "name": "08-desktop-intro",
+      "file": "docs/data/mirror-s3/08-desktop-intro.png"
+    },
+    {
+      "name": "09-desktop-battle",
+      "file": "docs/data/mirror-s3/09-desktop-battle.png"
+    }
+  ],
+  "consoleErrors": [],
+  "expectedAudio404": [
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3",
+    "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3 → 200",
+    "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404"
+  ],
+  "failedRequests": [],
+  "dbWriteRequests": [],
+  "notes": []
+}
