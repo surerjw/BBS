@@ -1394,14 +1394,24 @@ A단계 COMMIT 후 운영 DB를 읽기 전용으로 점검했다. 이 절은 진
 ### 13-2. 검증과 실행 경계
 
 - 별도 브랜치 전용 `.github/workflows/n3-client-check.yml`을 추가했다. Typecheck·전체 테스트·이번 통합 변경 파일 대상 ESLint·Build만 실행하며 Pages 배포 단계는 포함하지 않는다.
-- CI run `48930215921` (commit `17781e65`) 결과: Typecheck 통과, 전체 테스트 통과(닉네임 76건·인증 66건·기타 회귀 테스트 포함). 전체 저장소 `npm run lint`는 통합 변경과 무관한 기존 스크립트·테스트 파일의 미사용 변수 오류 26건으로 실패했고 Build는 실행되지 않았다. 이에 전체 저장소의 기존 린트 부채를 임의 수정하지 않고, 통합 변경 파일만 ESLint 검사하도록 워크플로를 조정했다. 조정된 워크플로의 새 CI에서 변경 파일 린트와 Build를 재검증한다.
+- CI run `48930215921` (commit `17781e65`) 결과: Typecheck 통과, 전체 테스트 통과(닉네임 76건·인증 66건·기타 회귀 테스트 포함). 전체 저장소 `npm run lint`는 통합 변경과 무관한 기존 스크립트·테스트 파일의 미사용 변수 오류 26건으로 실패했고 Build는 실행되지 않았다. 이에 전체 저장소의 기존 린트 부채를 임의 수정하지 않고, 통합 변경 파일만 ESLint 검사하도록 워크플로를 조정했다.
+- 조정된 CI run `48930629577` (job `150491748047`) 결과: Typecheck·전체 테스트·통합 변경 파일 ESLint·Build 모두 성공. Pages 배포 단계는 없으며, 이 검증은 작업 브랜치에만 해당한다.
 - `AUTH_ENABLED=false`, `BEST_SYNC_ENABLED=false` 유지. 앱 시작·설정 화면·닉네임 저장·기록 동기화의 실제 Supabase 호출은 하지 않았다.
 - 운영 DB DDL/DML 변경 0건, Auth 설정 변경 0건, 익명 로그인/사용자 생성 0건, 운영 배포 0건.
 
 ### 13-3. 남은 필수 검증
 
-1. 조정된 브랜치 CI에서 통합 변경 파일 ESLint 및 Build 통과 확인.
+1. 완료: 조정된 브랜치 CI에서 통합 변경 파일 ESLint 및 Build 통과.
 2. 실제 Supabase 호출을 하지 않는 상태에서 기존 게스트 흐름과 로컬 기록 보존 회귀 검증.
 3. `public_profiles` SECURITY DEFINER 뷰 Advisor ERROR 및 `is_reserved_nickname(text)` mutable search_path WARN은 운영 DB 변경 없이 별도 SQL 보강안·롤백·리허설 계획으로 정리한다. DB 수정은 별도 명시 승인 전 금지.
 4. 클라이언트 코드가 검증되더라도 main 병합·운영 배포·`AUTH_ENABLED` 활성화·`BEST_SYNC_ENABLED` 활성화는 각각 사전 검수와 별도 명시 승인을 거친다.
 5. 배포 후 7-2·7-0 실기기 체크리스트를 완료하고 실제 소유자 기록 1건 이상 확인하기 전까지 G2/B단계 SQL을 실행하지 않는다.
+
+
+### 13-4. 보안 보강 계획 문서화
+
+- 읽기 전용 catalog 조회로 public_profiles 정의/권한, is_reserved_nickname 함수 속성, profiles CHECK 의존성을 다시 확인했다.
+- 최신 Security Advisor에서 security_definer_view ERROR와 function_search_path_mutable WARN이 여전히 확인되었다. submit_best_record의 authenticated 실행 WARN은 의도된 RPC로 별도 기록 유지.
+- 제안 SQL, 권한 경계, 예약어 회귀 기준, ROLLBACK 초안을 `docs/N3_SECURITY_HARDENING_PLAN_20261212.md`에 작성했다.
+- 이 작업에서 실행한 DB 쿼리는 SELECT뿐이다. ALTER/CREATE/COMMIT/ROLLBACK, Auth 호출, 사용자 생성, 프로필 저장, 플래그 변경, main 병합, 운영 배포는 0건.
+- 보강 SQL의 문법·역할별 권한·ROLLBACK 리허설은 아직 미실시이며, 별도 승인 전 운영 DB에 실행하지 않는다.
