@@ -43,16 +43,54 @@ export type SaveNicknameResult =
 
 export type SyncResult = { uploaded: number; failed: number };
 
+/** 닉네임 저장 실패 표시(순수 함수 결과). */
+export type NicknameSaveError = { code: NicknameErrorCode | 'taken' | 'unavailable' | 'unknown'; message: string };
+
+/** 동기화 1건의 시도 결과. `at`은 시도한 시각(성공 시 `syncedAt`으로 쓰인다). */
+export interface SyncAttempt {
+  syncId: string;
+  ok: boolean;
+  at: string;
+}
+
+/**
+ * DB 오류 코드 → 사용자 문구. 네트워크 없는 순수 함수다.
+ * 23505 = UNIQUE 위반(닉네임 중복), 23514 = CHECK 위반(길이·문자·금칙어).
+ * 그 밖의 코드는 null을 돌려주고 호출한 쪽이 일반 실패 문구로 처리한다.
+ */
+export function nicknameSaveError(code: string | undefined): NicknameSaveError | null {
+  if (code === '23505') return { code: 'taken', message: TAKEN_MESSAGE };
+  if (code === '23514') return { code: 'invalidChars', message: INVALID_MESSAGE };
+  return null;
+}
+
+/**
+ * 동기화 시도 결과를 성공 목록·실패 수로 나눈다. 순수 함수다.
+ * 성공한 항목만 `markSynced()`에 넘기고, 실패한 항목은 로컬에 그대로 남긴다.
+ */
+export function partitionSyncAttempts(attempts: SyncAttempt[]): {
+  synced: { syncId: string; syncedAt: string }[];
+  failed: number;
+} {
+  const synced = attempts.filter((attempt) => attempt.ok).map((attempt) => ({ syncId: attempt.syncId, syncedAt: attempt.at }));
+  return { synced, failed: attempts.length - synced.length };
+}
+
 const TAKEN_MESSAGE = '이미 사용 중인 닉네임이에요. 다른 이름을 선택해 주세요.';
 const UNAVAILABLE_MESSAGE = '닉네임을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const INVALID_MESSAGE = '사용할 수 없는 닉네임이에요.';
 
 /** 인증 기능을 실제로 쓸 수 있는 상태인지(플래그 + Supabase 설정). */
 export function isAuthAvailable(): boolean {
   return AUTH_ENABLED && supabase !== null;
 }
 
-export function authStateFrom(user: User | null | undefined): AuthState {
-  if (!AUTH_ENABLED) return 'disabled';
+/**
+ * 사용자 객체 → 화면 상태. `enabled`는 테스트에서 플래그를 주입하기 위한 인자이며
+ * 생략하면 실제 플래그(`AUTH_ENABLED`)를 쓴다(동작 동일). 순수 함수.
+ */
+export function authStateFrom(user: User | null | undefined, enabled: boolean = AUTH_ENABLED): AuthState {
+  if (!enabled) return 'disabled';
   if (!supabase) return 'unavailable';
   if (!user) return 'signed-out';
   return user.is_anonymous ? 'anonymous' : 'linked';
@@ -166,9 +204,8 @@ export async function saveNickname(raw: string): Promise<SaveNicknameResult> {
 
   const { error } = await query;
   if (error) {
-    // 23505 = UNIQUE 위반(닉네임 중복), 23514 = CHECK 위반(길이·문자·금칙어)
-    if (error.code === '23505') return { ok: false, code: 'taken', message: TAKEN_MESSAGE };
-    if (error.code === '23514') return { ok: false, code: 'invalidChars', message: '사용할 수 없는 닉네임이에요.' };
+    const mapped = nicknameSaveError(error.code);
+    if (mapped) return { ok: false, ...mapped };
     console.warn(`[auth] 닉네임 저장 실패: ${error.message}`);
     return { ok: false, code: 'unknown', message: UNAVAILABLE_MESSAGE };
   }
@@ -188,8 +225,7 @@ export async function syncBestRecords(): Promise<SyncResult> {
   if (!user) return { uploaded: 0, failed: 0 };
 
   const pending = pendingSyncEntries();
-  const synced: { syncId: string; syncedAt: string }[] = [];
-  let failed = 0;
+  const attempts: SyncAttempt[] = [];
 
   for (const entry of pending) {
     const { error } = await supabase.rpc('submit_best_record', {
@@ -206,13 +242,10 @@ export async function syncBestRecords(): Promise<SyncResult> {
       p_sync_id: entry.syncId,
       p_schema_version: entry.schemaVersion,
     });
-    if (error) {
-      failed += 1;
-      continue;
-    }
-    synced.push({ syncId: entry.syncId, syncedAt: new Date().toISOString() });
+    attempts.push({ syncId: entry.syncId, ok: !error, at: new Date().toISOString() });
   }
 
+  const { synced, failed } = partitionSyncAttempts(attempts);
   if (synced.length > 0) markSynced(synced);
   return { uploaded: synced.length, failed };
 }

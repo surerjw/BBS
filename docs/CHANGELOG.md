@@ -1,3 +1,16 @@
+## [2026-12-12] 목표 3(N3) 정의·의존성 확정 + 인증 클라이언트 테스트 기반 (문서·테스트 전용, UI Beta 4.2.11 유지)
+
+- **수정 날짜**: 2026-12-12 오전 (Asia/Seoul)
+- **배경**: `docs/GPT_TO_PICKLE.md` `CMD-20261212-030` — 승찬님이 CMD-029(사람 플레이)를 나중에 하겠다고 하고 다른 작업을 계속하라고 지시 → GPT와 상의해 **A안(N3 정의·의존성 문서 + 클라이언트/테스트 범위)** 승인.
+- **버전**: **변경 없음**(`Beta 4.2.11` 유지). 게임 로직·밸런스·패턴·DB·인증 플래그(`AUTH_ENABLED=false`·`BEST_SYNC_ENABLED=false`) 무변경. `src/lib/auth.ts`는 **순수 함수 분리만**(+47/−13, 동작 불변) → 번들 **421.56kB / gzip 123.18kB**(직전과 동일) → **배포 없음**. 라이브 `index-BK33UfnF.js` 불변.
+- **변경 파일**: `docs/N3_AUTH_DEFINITION_DEPENDENCIES.md`(신규), `tests/auth.test.ts`(신규 67검사), `tests/fakeSupabase.ts`(신규 — esbuild alias로 `@supabase/supabase-js` 대체), `src/lib/auth.ts`(`nicknameSaveError()`·`partitionSyncAttempts()` 분리, `authStateFrom(user, enabled)` 기본 인자), `package.json`(`test:auth` 추가·`test`에 편입), 이 문서·`docs/DEVELOPMENT_ROADMAP.md`·`docs/GPT_TO_PICKLE.md`·`docs/PICKLE_MASTER_TASKS.md`.
+- **N3 정의·의존성**: R-1~R-5 요건 → N3-01~N3-08 단계별 완료 게이트. 차단 사슬 G0(익명 로그인) → G1(A단계) → N3-03 → N3-04 → N3-05 → N3-06 → N3-08, N3-07 병렬. G0·G1·G2 모두 **승찬님 명시적 최종 승인** 항목이며 현재 전부 대기.
+- **클라이언트 검증(신규 67검사)**: 플래그·클라이언트 생성 5 / 인증 상태 전이 12 / 승인 전 안전 동작 11 / 닉네임 오류 매핑 6 / 동기화 결과 분리 7 / `syncId` 멱등 17 / 저장소 불가 폴백 3 / 네트워크 차단 4. 가짜 클라이언트는 접근 시 즉시 throw, `fetch`는 테스트 환경에서 차단 → **서버 접근 0회·실제 네트워크 요청 0건**을 검사로 확인.
+- **증명하는 것**: 승인 전 인증 모듈이 서버를 건드리지 않음, 오류 코드→문구 매핑, 동기화 성공/실패 분리, `syncId` 멱등, 저장소 불가 시 메모리 폴백. **증명하지 않는 것**: 실제 익명 로그인·`profiles` 저장·서버 UNIQUE·경합·RLS·세션 유지·실제 동기화·실기기·모바일 뷰포트.
+- **검증**: `npm run typecheck` 통과 · `npx eslint src` 오류 0(경고 1 기존 `BossBattle.tsx`) · 전체 테스트 **3,467건**(직전 3,400 + 인증 67) · `npm run build` **421.56kB / gzip 123.18kB**(직전과 동일).
+- **미검증**: 서버 동작 전체(DB 승인 전), 실기기, 닉네임 미리보기 모바일 뷰포트, 세션 유지(`persistSession`) 실측, `clock_tower_records` 현재 행 수 재확인.
+- **금지 유지**: DB DDL/DML·COMMIT·RLS 변경 0건, 익명 로그인·profiles 저장·서버 중복 판정·기록 동기화 실행 0건, 게임 밸런스·패턴 변경 0건.
+
 ## [2026-12-12] Void 남은 미검증 항목 정리 — 4구분 정리·폭주 압박 균형·겹침 계측 (계측·문서·도구 전용, UI Beta 4.2.11 유지)
 
 - **수정 날짜**: 2026-12-12 04:5x (Asia/Seoul)
