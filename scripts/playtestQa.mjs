@@ -124,6 +124,17 @@ try {
       record('결과 화면이 "TEST 모드 · 기록 미저장" 표시', defeated.includes('TEST 모드 · 기록 미저장'));
       record('결과 화면에 최고 기록 비교 없음', !defeated.includes('최고 기록 갱신!'));
       await shot(page, '03-playtest-8-defeat.png');
+
+      // 재도전도 같은 테스트 모드로 다시 시작해야 한다(일반 경로로 돌아가면 안 됨).
+      const retry = page.getByRole('button', { name: '다시 도전' });
+      if (await retry.isVisible().catch(() => false)) {
+        await retry.click();
+        await page.getByRole('button', { name: '전투 시작' }).click();
+        await page.waitForTimeout(900);
+        const again = await page.locator('body').innerText();
+        record('다시 도전도 같은 테스트 모드로 재시작(CYCLE 8·TEST)', again.includes('CYCLE 8') && again.includes('TEST'));
+        await shot(page, '03b-playtest-8-retry.png');
+      }
     } else {
       await shot(page, '03-playtest-8-timeout.png');
     }
@@ -160,10 +171,74 @@ try {
     await context.close();
   }
 
-  /* ── 3. 허용값 밖 → 기존 타이틀 ── */
+  /* ── 3. ?playtest=rampage — Void 폭주 테스트 진입 ── */
+  {
+    const { context, page, requests, consoleErrors } = await newPage(browser);
+    await page.goto(`${BASE}?playtest=rampage`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '전투 시작' }).waitFor({ timeout: 15000 });
+    const intro = await page.locator('body').innerText();
+    record('?playtest=rampage는 타이틀을 건너뛰고 Void 인트로', intro.includes('전투 시작') && !intro.includes('패턴 연습'));
+    record('인트로에 [TEST] 안내와 4단계 미통과 문구', intro.includes('[TEST]') && intro.includes('4단계를 통과한 것으로 처리하지 않고'));
+    record('인트로에 예고·폭주 길이 표기(2.0초·22.9초)', intro.includes('2.0초') && intro.includes('22.9초'));
+    await shot(page, '09-playtest-rampage-intro.png');
+
+    await page.getByRole('button', { name: '전투 시작' }).click();
+    await page.waitForTimeout(700);
+    const started = await page.locator('body').innerText();
+    record('시작 직후 헤더가 [TEST] 최종 폭주', started.includes('[TEST] 최종 폭주'));
+    record('폭주 시작 메시지(특이점이 임계를 넘었다)', started.includes('특이점이 임계를 넘었다'));
+    record('폭주 예열 카운트다운 표시', started.includes('폭주'));
+    await shot(page, '10-playtest-rampage-warning.png');
+
+    await page.waitForTimeout(4200); // 예고 2초 + 1구간 진입
+    await shot(page, '11-playtest-rampage-phase1.png');
+    const phase1 = await page.locator('body').innerText();
+    record('1구간(붕괴+반전) 화면에 진입', phase1.includes('[TEST] 최종 폭주'));
+
+    await page.waitForTimeout(6000); // 2구간(궤도 폭풍) 구간
+    await shot(page, '12-playtest-rampage-phase2.png');
+
+    // 서 있으면 폭주에 사망한다. 결과 화면까지 최대 60초.
+    await page.getByRole('heading', { name: '패배...' }).waitFor({ timeout: 60000 }).catch(() => {});
+    const defeatVisible = await page.getByRole('heading', { name: '패배...' }).isVisible().catch(() => false);
+    record('폭주 중 패배까지 도달(결과 경로 실행)', defeatVisible);
+    if (defeatVisible) {
+      const defeated = await page.locator('body').innerText();
+      record('결과 화면 TEST 모드 · 기록 미저장', defeated.includes('TEST 모드 · 기록 미저장'));
+      record('결과 화면에 최고 기록 비교 없음', !defeated.includes('최고 기록 갱신!'));
+      await shot(page, '13-playtest-rampage-defeat.png');
+
+      const retry = page.getByRole('button', { name: '다시 도전' });
+      if (await retry.isVisible().catch(() => false)) {
+        await retry.click();
+        await page.waitForTimeout(400);
+        const backToIntro = await page.locator('body').innerText();
+        await page.getByRole('button', { name: '전투 시작' }).click();
+        await page.waitForTimeout(700);
+        const again = await page.locator('body').innerText();
+        record('폭주 다시 도전도 테스트 모드로 재시작', backToIntro.includes('[TEST]') && again.includes('[TEST] 최종 폭주'));
+        await shot(page, '13b-playtest-rampage-retry.png');
+      }
+    }
+
+    const storage = await page.evaluate(
+      ({ bestKey, achKey }) => ({ best: localStorage.getItem(bestKey), ach: localStorage.getItem(achKey) }),
+      { bestKey: BEST_KEY, achKey: ACH_KEY },
+    );
+    record('폭주 테스트: 최고 기록 저장소 전후 동일', storage.best === SEEDED_BEST, storage.best === SEEDED_BEST ? 'identical' : storage.best);
+    record('폭주 테스트: 업적 저장소 쓰기 0', storage.ach === null);
+    const recordWrites = requests.filter((url) => url.includes('supabase') || url.includes('/rest/v1') || url.includes('/auth/v1'));
+    record('폭주 테스트: Supabase/기록 네트워크 요청 0', recordWrites.length === 0, recordWrites.slice(0, 3));
+    record('폭주 테스트: 콘솔 오류 0', consoleErrors.length === 0, consoleErrors.slice(0, 3));
+    writeFileSync(join(OUT, 'playtest-rampage-result.json'), JSON.stringify({ storage, recordWrites, consoleErrors, requests: requests.length }, null, 2));
+    await context.close();
+  }
+
+  /* ── 4. 허용값 밖 → 기존 타이틀 ── */
   for (const [label, url, file] of [
     ['?playtest=9', `${BASE}?playtest=9`, '06-playtest-9-title.png'],
     ['?playtest=abc', `${BASE}?playtest=abc`, '07-playtest-abc-title.png'],
+    ['?playtest=Rampage(대문자)', `${BASE}?playtest=Rampage`, '14-playtest-Rampage-title.png'],
     ['파라미터 없음', BASE, '08-no-param-title.png'],
   ]) {
     const { context, page } = await newPage(browser);

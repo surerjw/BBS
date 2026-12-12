@@ -1,8 +1,8 @@
 {
   "label": "local-boss-polish",
   "base": "http://127.0.0.1:4180/BBS/",
-  "at": "2026-12-12T10:09:45.996Z",
-  "passed": 23,
+  "at": "2026-12-12T10:18:32.759Z",
+  "passed": 41,
   "failed": 0,
   "results": [
     {
@@ -46,6 +46,10 @@
       "ok": true
     },
     {
+      "name": "다시 도전도 같은 테스트 모드로 재시작(CYCLE 8·TEST)",
+      "ok": true
+    },
+    {
       "name": "최고 기록 저장소가 전후 완전 동일(바이트)",
       "ok": true,
       "detail": "identical"
@@ -77,6 +81,69 @@
       "ok": true
     },
     {
+      "name": "?playtest=rampage는 타이틀을 건너뛰고 Void 인트로",
+      "ok": true
+    },
+    {
+      "name": "인트로에 [TEST] 안내와 4단계 미통과 문구",
+      "ok": true
+    },
+    {
+      "name": "인트로에 예고·폭주 길이 표기(2.0초·22.9초)",
+      "ok": true
+    },
+    {
+      "name": "시작 직후 헤더가 [TEST] 최종 폭주",
+      "ok": true
+    },
+    {
+      "name": "폭주 시작 메시지(특이점이 임계를 넘었다)",
+      "ok": true
+    },
+    {
+      "name": "폭주 예열 카운트다운 표시",
+      "ok": true
+    },
+    {
+      "name": "1구간(붕괴+반전) 화면에 진입",
+      "ok": true
+    },
+    {
+      "name": "폭주 중 패배까지 도달(결과 경로 실행)",
+      "ok": true
+    },
+    {
+      "name": "결과 화면 TEST 모드 · 기록 미저장",
+      "ok": true
+    },
+    {
+      "name": "결과 화면에 최고 기록 비교 없음",
+      "ok": true
+    },
+    {
+      "name": "폭주 다시 도전도 테스트 모드로 재시작",
+      "ok": true
+    },
+    {
+      "name": "폭주 테스트: 최고 기록 저장소 전후 동일",
+      "ok": true,
+      "detail": "identical"
+    },
+    {
+      "name": "폭주 테스트: 업적 저장소 쓰기 0",
+      "ok": true
+    },
+    {
+      "name": "폭주 테스트: Supabase/기록 네트워크 요청 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "폭주 테스트: 콘솔 오류 0",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "?playtest=9은 기존 타이틀 화면",
       "ok": true,
       "detail": "패치노트\n설정\n\nCLOCK TOWER\n\n시계탑의 관리자 크로노\n\n시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의"
@@ -95,6 +162,15 @@
       "ok": true
     },
     {
+      "name": "?playtest=Rampage(대문자)은 기존 타이틀 화면",
+      "ok": true,
+      "detail": "패치노트\n설정\n\nCLOCK TOWER\n\n시계탑의 관리자 크로노\n\n시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의"
+    },
+    {
+      "name": "?playtest=Rampage(대문자)에는 TEST 배지 없음",
+      "ok": true
+    },
+    {
       "name": "파라미터 없음은 기존 타이틀 화면",
       "ok": true,
       "detail": "패치노트\n설정\n\nCLOCK TOWER\n\n시계탑의 관리자 크로노\n\n시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의"
@@ -108,10 +184,18 @@
     "docs/data/playtest-qa/local-boss-polish/01-playtest-8-intro.png",
     "docs/data/playtest-qa/local-boss-polish/02-playtest-8-battle.png",
     "docs/data/playtest-qa/local-boss-polish/03-playtest-8-defeat.png",
+    "docs/data/playtest-qa/local-boss-polish/03b-playtest-8-retry.png",
     "docs/data/playtest-qa/local-boss-polish/04-playtest-12-intro.png",
     "docs/data/playtest-qa/local-boss-polish/05-playtest-12-battle.png",
+    "docs/data/playtest-qa/local-boss-polish/09-playtest-rampage-intro.png",
+    "docs/data/playtest-qa/local-boss-polish/10-playtest-rampage-warning.png",
+    "docs/data/playtest-qa/local-boss-polish/11-playtest-rampage-phase1.png",
+    "docs/data/playtest-qa/local-boss-polish/12-playtest-rampage-phase2.png",
+    "docs/data/playtest-qa/local-boss-polish/13-playtest-rampage-defeat.png",
+    "docs/data/playtest-qa/local-boss-polish/13b-playtest-rampage-retry.png",
     "docs/data/playtest-qa/local-boss-polish/06-playtest-9-title.png",
     "docs/data/playtest-qa/local-boss-polish/07-playtest-abc-title.png",
+    "docs/data/playtest-qa/local-boss-polish/14-playtest-Rampage-title.png",
     "docs/data/playtest-qa/local-boss-polish/08-no-param-title.png"
   ]
 }

@@ -1,3 +1,16 @@
+## [2026-12-12] 테스트 진입 C — Void 최종 폭주 관찰 모드 (?playtest=rampage, 테스트 전용, UI Beta 4.2.11 유지)
+
+- **수정 날짜**: 2026-12-12 저녁 (Asia/Seoul)
+- **배경**: GPT 승인 순서 B → **C** → A → D. C = `docs/VOID_UNVERIFIED_ITEMS_CMD028.md` §3의 H-02·H-06(폭주 1·2구간 압박)을 **불가능 4단계 통과 없이** 관찰하기 위한 테스트 진입.
+- **버전**: **변경 없음**(`Beta 4.2.11` 유지, 배포 없음). 일반 플레이·패턴·시간표·판정 무변경.
+- **변경 파일**: `src/game/playtest.ts`(`rampage` 값·`VOID_RAMPAGE_PLAYTEST_VALUE`), `src/game/modes.ts`(`PlaytestConfig`를 유니온으로), `src/components/VoidBattle.tsx`(`beginRun` 테스트 진입·TEST 배지·저장·업적 차단), `tests/playtest.test.ts`(+23검사 → 91건), `scripts/playtestQa.mjs`(폭주 17검사·재도전), 이 문서.
+- **동작**: `?playtest=rampage`만 타이틀을 건너뛰고 보이드 인트로 → 시작 시 `startRampage` 직접 호출(예고 120f=2.0초 + 5구간 1,374f=22.9초, 엔진 상수 그대로). 헤더 `[TEST] 최종 폭주` + TEST 배지, 결과 화면 `TEST 모드 · 기록 미저장`.
+- **4단계 미통과 처리**: `bossHits = 0`·`stageNo = 4`만 두고 폭주를 호출한다. 스테이지 클리어 판정·보스 피격·클리어 기록 없음.
+- **차단 경로**: `submitRun`(승리·패배 모두)·`saveRecord`(VOID_DB_ENABLED)·`evaluateVoidAchievement` 호출을 `isPlaytestVoid`로 막고, 최고 기록을 읽지도 않는다.
+- **브라우저 실측(로컬 프로덕션 빌드 · Playwright · 41/41 통과)**: 인트로 `[TEST]`·4단계 미통과·2.0/22.9초 문구, 시작 직후 `[TEST] 최종 폭주`·폭주 시작 메시지·카운트다운, 예고 후 1구간(붕괴+반전)·2구간(궤도 폭풍) 진행, 폭주 중 패배 → 결과 `TEST 모드 · 기록 미저장`, `다시 도전`도 테스트 모드 재시작, 저장소 전후 동일·업적 쓰기 0·Supabase 요청 0·콘솔 오류 0, `?playtest=Rampage`는 기존 타이틀.
+- **검증**: typecheck · `eslint src` 오류 0(경고 1 기존) · 전체 테스트 **3,558건**(직전 3,535 + 23) · `npm run build` **423.79kB / gzip 124.65kB**.
+- **미검증**: 사람 플레이 0판, 폭주 3~5구간 화면 캡처(서 있는 플레이가 1~2구간에서 사망), 실기기·세로 화면, 실제 배포 경로. 배포 포함 시 PATCH(4.2.12) 대상.
+
 ## [2026-12-12] 테스트 진입(?playtest=8|10|12) — Gear Knight 8·10·12사이클 관찰 모드 (테스트 전용 경로, UI Beta 4.2.11 유지)
 
 - **수정 날짜**: 2026-12-12 저녁 (Asia/Seoul)

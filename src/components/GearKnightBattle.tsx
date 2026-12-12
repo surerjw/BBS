@@ -217,7 +217,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   // 테스트 진입(?playtest=8|10|12): 기록·업적·통계에 반영하지 않는 관찰 전용 실행.
   // 무한모드와 같은 엔진 경로를 쓰되 시작 사이클만 8·10·12로 올린다.
   const isPlaytest = launch.playtest?.kind === 'gearknight-cycle';
-  const playtestStartCycle = launch.playtest?.startCycle ?? 1;
+  const playtestStartCycle = launch.playtest?.kind === 'gearknight-cycle' ? launch.playtest.startCycle : 1;
   // 무한모드·불가능은 불가능 기본 수치(넓은 안전 통로, 느린 회전)에서 시작한다.
   // 일반·연습은 선택한 난이도를 그대로 쓴다.
   const gearDifficulty: Difficulty = mode === 'normal' || mode === 'practice' ? difficulty : 'impossible';

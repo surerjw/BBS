@@ -157,6 +157,8 @@ function playEvents(events: VoidEvent[]): void {
 export default function VoidBattle({ onExit, launch }: { onExit: () => void; launch: BattleLaunch }) {
   const { mode, difficulty } = launch;
   const isPractice = mode === 'practice';
+  // 테스트 진입(?playtest=rampage): 불가능 4단계를 통과한 것으로 처리하지 않고 폭주만 바로 관찰한다.
+  const isPlaytestVoid = launch.playtest?.kind === 'void-rampage';
   const practicePattern = isPractice ? (launch.practice?.pattern as VoidPattern | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
   // 무한·불가능은 불가능 기본 수치에서 시작한다(넓은 안전 영역·느린 중력).
@@ -500,6 +502,33 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const startRampageRef = useRef(startRampage);
   startRampageRef.current = startRampage;
 
+  /**
+   * 전투 시작 단추 하나로 일반 시작과 테스트 진입을 가름한다.
+   * 테스트 진입은 4단계를 클리어한 것으로 치지 않는다 — `bossHits`는 0으로 두고
+   * `startRampage`만 직접 호출해 흐름·타임표를 일반 폭주와 동일하게 쓴다.
+   */
+  const beginRun = useCallback(() => {
+    if (!isPlaytestVoid) {
+      startBattleRef.current();
+      return;
+    }
+    sound.init();
+    clockRef.current.start();
+    setSurvivalMs(0);
+    setRunOutcome(null);
+    setUnlockedHidden([]);
+    bandTrackerRef.current = createVoidBandTracker();
+    surpassShownRef.current = false;
+    setSurpassFlash(false);
+    stateRef.current.bossHits = 0;
+    stateRef.current.stageNo = 4;
+    setBossHits(0);
+    setStageNo(4);
+    startRampageRef.current();
+  }, [isPlaytestVoid]);
+  const beginRunRef = useRef(beginRun);
+  beginRunRef.current = beginRun;
+
   const advanceEndless = useCallback(() => {
     const s = stateRef.current;
     const nextStage = s.stageNo >= 4 ? 1 : s.stageNo + 1;
@@ -573,7 +602,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         : '공허의 지배자 보이드를 쓰러뜨렸다!');
       // 히든 업적 「사건의 지평선」: 어려움 전용 · 밴드 7.5초 연속 · 무피격 클리어
       const bandResult = bandTrackerRef.current.result();
-      if (evaluateVoidAchievement({ isPractice, outcome: 'victory', difficulty }, bandResult.bestHoldMs, bandResult.everDamaged)) {
+      if (!isPlaytestVoid && evaluateVoidAchievement({ isPractice, outcome: 'victory', difficulty }, bandResult.bestHoldMs, bandResult.everDamaged)) {
         const granted = grantAchievement({
           id: 'void.eventHorizon',
           bossId: 'void',
@@ -589,7 +618,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
           setUnlockedHidden((prev) => [...prev, achievementName('void.eventHorizon')]);
         }
       }
-      if ((mode === 'normal' || mode === 'impossible') && !savedRef.current) {
+      if ((mode === 'normal' || mode === 'impossible') && !isPlaytestVoid && !savedRef.current) {
         savedRef.current = true;
         const survivalMs = clockRef.current.elapsedMs();
         // 개인 최고 기록은 로컬에 먼저 반영하고, DB 저장은 별도 호출로 시도한다.
@@ -624,7 +653,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       if (stateRef.current.overlay !== 'transition') return;
       startBossTurnRef.current(voidStagePatterns(nextStage, voidDifficulty, s.cycle), nextStage);
     }, TRANSITION_MS);
-  }, [difficulty, isPractice, mode, voidDifficulty, scheduleTransition]);
+  }, [difficulty, isPractice, mode, isPlaytestVoid, voidDifficulty, scheduleTransition]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -652,8 +681,10 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
         setMessage(`공허에 삼켜졌다... 생존 ${formatDuration(survivalMs)} · ${formatReach('void', cycle, stage)}`);
       } else {
-        setMessage('공허에 삼켜졌다... 다시 도전하자.');
-        if (!isPractice && !savedRef.current) {
+        setMessage(isPlaytestVoid
+          ? `[TEST] 폭주 견디기 종료 · 생존 ${formatDuration(survivalMs)}`
+          : '공허에 삼켜졌다... 다시 도전하자.');
+        if (!isPractice && !isPlaytestVoid && !savedRef.current) {
           savedRef.current = true;
           submitRun({
             bossId: 'void',
@@ -672,7 +703,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         }
       }
     }
-  }, [difficulty, isPractice, mode]);
+  }, [difficulty, isPractice, mode, isPlaytestVoid]);
   const damagePlayerRef = useRef(damagePlayer);
   damagePlayerRef.current = damagePlayer;
 
@@ -1026,14 +1057,18 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const bestProgress = bestRecord && bestRecord.survivalMs > 0
     ? Math.max(0, Math.min(100, (survivalMs / bestRecord.survivalMs) * 100))
     : 0;
-  const headerLabel = isPractice
-    ? '연습모드'
-    : mode === 'endless'
-      ? `사이클 ${cycle} · ${stageNo}단계`
-      : mode === 'impossible'
-        ? (rampageOn ? '최종 폭주' : `${stageNo}단계 · 불가능`)
-        : `${stageNo}단계 패턴`;
-  const introText = isPractice
+  const headerLabel = isPlaytestVoid
+    ? '[TEST] 최종 폭주'
+    : isPractice
+      ? '연습모드'
+      : mode === 'endless'
+        ? `사이클 ${cycle} · ${stageNo}단계`
+        : mode === 'impossible'
+          ? (rampageOn ? '최종 폭주' : `${stageNo}단계 · 불가능`)
+          : `${stageNo}단계 패턴`;
+  const introText = isPlaytestVoid
+    ? `[TEST] 불가능 4단계를 통과한 것으로 처리하지 않고 최종 폭주만 바로 시작합니다. 예고 ${(VOID_RAMPAGE_WARNING / 60).toFixed(1)}초 뒤 ${(VOID_RAMPAGE_DURATION / 60).toFixed(1)}초 폭주가 시작되며, 기록·업적·통계에 반영되지 않습니다.`
+    : isPractice
     ? `연습모드 · ${PATTERN_LABEL[practicePattern ?? 'collapse']} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
     : mode === 'endless'
       ? '반격 없이 이어지는 중력·공간 공격을 버티며 생존 시간을 기록합니다. 4단계를 마치면 사이클이 오르며 공허가 거세집니다.'
@@ -1083,6 +1118,11 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         <div className="flex items-baseline justify-between gap-2">
           <h1 className="min-w-0 flex-1 truncate font-bold tracking-wide text-violet-200">공허의 지배자 보이드</h1>
           <span className="shrink-0 whitespace-nowrap text-xs text-violet-200/60">{headerLabel}</span>
+          {isPlaytestVoid && (
+            <span className="shrink-0 rounded-sm border border-amber-400/70 bg-amber-400/15 px-1 py-0.5 text-[10px] font-black tracking-widest text-amber-300">
+              TEST
+            </span>
+          )}
         </div>
       </div>
 
@@ -1109,7 +1149,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
             event.preventDefault();
             sound.init();
             const s = stateRef.current;
-            if (s.overlay === 'intro') startBattleRef.current();
+            if (s.overlay === 'intro') beginRunRef.current();
             else if (s.overlay === 'playerTurn') attackBoss();
           }}
         />
@@ -1213,7 +1253,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
             <h2 className="text-5xl font-black text-violet-300 tracking-widest">보이드</h2>
             <p className="text-sm text-violet-100/70 max-w-xs mx-auto leading-relaxed">{introText}</p>
             <button
-              onClick={() => startBattleRef.current()}
+              onClick={() => beginRunRef.current()}
               className="px-8 py-3 rounded-full bg-violet-300 text-slate-950 font-bold hover:bg-white transition-colors"
             >
               {isPractice ? '연습 시작' : '전투 시작'}
@@ -1252,6 +1292,9 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
               {overlay === 'victory' ? '승리!' : '패배...'}
             </h2>
             <p className="text-violet-100/80 text-sm">{message}</p>
+            {isPlaytestVoid && (
+              <p className="text-sm font-bold text-amber-300">TEST 모드 · 기록 미저장</p>
+            )}
             {runOutcome && (
               <div className="text-sm text-violet-200 space-y-1">
                 <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('void', runOutcome.cycle, runOutcome.stage)}</p>

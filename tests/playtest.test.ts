@@ -15,6 +15,7 @@
 import { parsePlaytestCycle, parsePlaytestLaunch, GEAR_PLAYTEST_CYCLES } from '../src/game/playtest';
 import { endlessCycleRow, endlessMods, endlessSequence } from '../src/game/gearKnightCurve';
 import { modeRules } from '../src/game/modes';
+import { VOID_RAMPAGE_DURATION, VOID_RAMPAGE_PHASES, VOID_RAMPAGE_STARTS, VOID_RAMPAGE_WARNING } from '../src/game/voidBoss';
 
 let passed = 0;
 const failures: string[] = [];
@@ -81,6 +82,38 @@ for (const search of rejectedSearches) {
 }
 
 check('다른 파라미터가 함께 있어도 허용값은 통과', parsePlaytestLaunch('?utm=qa&playtest=10')?.playtest?.startCycle === 10);
+
+/* ───────────────────────── 5-b. Void 폭주 테스트 진입 ───────────────────────── */
+
+for (const raw of ['Rampage', 'RAMPAGE', 'rampage ', ' rampage', 'rampage=1', 'rampage2', '폭주']) {
+  eq(`'${raw}'는 폭주 진입이 아님`, parsePlaytestLaunch(`?playtest=${encodeURIComponent(raw)}`), null);
+}
+
+{
+  const launch = parsePlaytestLaunch('?playtest=rampage');
+  check('?playtest=rampage는 launch를 만든다', launch !== null);
+  if (launch) {
+    eq('폭주 테스트 보스', launch.bossId, 'void');
+    eq('폭주 테스트 모드', launch.mode, 'impossible');
+    eq('폭주 테스트 난이도', launch.difficulty, 'impossible');
+    eq('폭주 테스트 kind', launch.playtest?.kind, 'void-rampage');
+    check('폭주 테스트는 시작 사이클을 싣지 않는다', !('startCycle' in (launch.playtest ?? {})));
+  }
+  eq('중복 rampage 파라미터는 거부', parsePlaytestLaunch('?playtest=rampage&playtest=rampage'), null);
+  eq('rampage와 숫자를 섞으면 거부', parsePlaytestLaunch('?playtest=rampage&playtest=8'), null);
+}
+
+{
+  // 폭주 시간표는 엔진 상수를 그대로 쓴다(테스트 진입이 새 시간표를 만들지 않는다).
+  eq('폭주 예고 120f(2.0초)', VOID_RAMPAGE_WARNING, 120);
+  eq('폭주 구간 5개', VOID_RAMPAGE_PHASES.length, 5);
+  eq('폭주 공격 1,374f(22.9초)', VOID_RAMPAGE_DURATION, 1374);
+  eq('폭주 1구간 240f(짧고 밀착)', VOID_RAMPAGE_PHASES[0].duration, 240);
+  eq('폭주 2구간 360f(길고 광범위)', VOID_RAMPAGE_PHASES[1].duration, 360);
+  eq('폭주 3구간은 압축 414f', VOID_RAMPAGE_PHASES[2].duration, 414);
+  check('구간 시작 프레임이 누적합과 일치', VOID_RAMPAGE_STARTS[0] === 0 && VOID_RAMPAGE_STARTS[1] === 240 && VOID_RAMPAGE_STARTS[2] === 600);
+  eq('불가능 난이도 규칙은 기록 대상 battle(컴포넌트가 차단)', modeRules('void', 'impossible').recordTarget, 'battle');
+}
 
 /* ───────────────────────── 5. 엔진 경로가 무한모드와 같다 ───────────────────────── */
 
