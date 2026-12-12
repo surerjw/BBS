@@ -169,3 +169,14 @@ WHERE conname = 'profiles_nickname_reserved_check';
 - [ ] 사용자 명시 승인 및 별도 실행 기록
 
 **현재 판정:** `public_profiles`를 계속 노출하는 설계는 현재 앱에서 필요하지 않으므로, SECURITY INVOKER 전환과 anon/authenticated SELECT 권한 회수를 묶어 최소 권한으로 닫는 방향으로 보완했다. 함수 search_path 고정은 기존 동작 동등성 및 ROLLBACK 리허설을 통과했다. 영구 적용은 아직 승인받지 않았으며, 실제 DB 변경은 보류한다.
+
+
+## 9. 영구 적용 SQL 준비 상태 (미실행)
+
+- 준비 파일: `docs/sql/N3_SECURITY_HARDENING_APPLY_REQUIRES_APPROVAL.sql`
+- 적용 대상: `public.public_profiles`의 invoker 전환 + anon/authenticated SELECT 회수, `is_reserved_nickname(text)`의 search_path 고정.
+- 파일은 실행 전 기준선이 바뀌면 예외로 중단하는 preflight를 포함한다.
+- 적용 후에는 뷰 옵션, anon/authenticated 권한 회수, profiles 기존 권한/RLS 유지, 함수 IMMUTABLE/STRICT 및 search_path, 닉네임 CHECK 제약, 9개 표본 결과 동등성을 assertion으로 확인한다.
+- 모든 assertion을 통과한 뒤에만 스크립트 마지막의 COMMIT에 도달한다.
+- 이 SQL 파일은 저장소에 준비만 했으며 운영 DB에서 실행하지 않았다. 영구 적용은 별도 명시 승인을 받기 전까지 금지한다.
+- `is_reserved_nickname(text)`의 EXECUTE ACL은 이번 변경에서 수정하지 않는다. 현재 ACL은 기본값(NULL, PUBLIC 기본 EXECUTE)이며, CHECK 제약의 실행 권한 호환성 검토 없이 권한 회수까지 함께 변경하지 않는다. 필요하면 별도 보안 검토 항목으로 분리한다.
