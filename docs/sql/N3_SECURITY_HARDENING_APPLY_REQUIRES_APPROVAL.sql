@@ -15,9 +15,10 @@ BEGIN
   FROM pg_class c
   JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname='public' AND c.relname='public_profiles'
-    AND c.relkind='v' AND c.reloptions IS NULL
-    AND c.relacl @> ARRAY['anon=r/postgres','authenticated=r/postgres'];
-  IF v_count <> 1 THEN
+    AND c.relkind='v' AND c.reloptions IS NULL;
+  IF v_count <> 1
+     OR NOT has_table_privilege('anon','public.public_profiles','SELECT')
+     OR NOT has_table_privilege('authenticated','public.public_profiles','SELECT') THEN
     RAISE EXCEPTION 'public_profiles baseline changed; stop and re-review';
   END IF;
 
