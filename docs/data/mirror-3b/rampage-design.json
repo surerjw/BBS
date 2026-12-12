@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T15:48:56.561Z",
+  "generatedAt": "2026-12-12T16:09:30.023Z",
   "warmup": 120,
   "runtime": 1320,
   "window": 1440,
@@ -276,6 +276,66 @@
           "startsTotal": 5
         }
       ]
+    }
+  },
+  "extraChecks": {
+    "B Δ24 추가 검증": {
+      "perPlayer": [
+        {
+          "player": "center-bottom",
+          "minCorridor": 197,
+          "atFrame": 270,
+          "phase": "1구간 단일 복제 연쇄",
+          "allStartsSurvivable": true
+        },
+        {
+          "player": "left-wall",
+          "minCorridor": 207,
+          "atFrame": 1038,
+          "phase": "3구간 3개체 압박(2 공격 + 1 대기)",
+          "allStartsSurvivable": true
+        },
+        {
+          "player": "right-wall",
+          "minCorridor": 207,
+          "atFrame": 294,
+          "phase": "1구간 단일 복제 연쇄",
+          "allStartsSurvivable": true
+        },
+        {
+          "player": "top-left",
+          "minCorridor": 207,
+          "atFrame": 798,
+          "phase": "3구간 3개체 압박(2 공격 + 1 대기)",
+          "allStartsSurvivable": true
+        },
+        {
+          "player": "corner-bottom-right",
+          "minCorridor": 207,
+          "atFrame": 174,
+          "phase": "1구간 단일 복제 연쇄",
+          "allStartsSurvivable": true
+        }
+      ],
+      "frameByFrame": {
+        "method": "4px 격자, 활성 프레임만, 안전 원 지름",
+        "minWidth": 97,
+        "minFrame": 270,
+        "framesUnder40": 0,
+        "sampleUnder40": [],
+        "note": "격자 4px 근사(정밀 탐색 전 단계) — corridorScan의 국소 정밀화 값과 다를 수 있다",
+        "corridorScanMin": 197,
+        "corridorScanFrame": 270
+      },
+      "boundary": {
+        "lastWarnStart": 1338,
+        "warnDeadline": 1350,
+        "noNewWarnInReserve": true,
+        "lastEnd": 1376,
+        "endsInsideWindow": true,
+        "counterWindowAfter": 1440,
+        "finalCounterSeconds": 4.5
+      }
     }
   }
 }

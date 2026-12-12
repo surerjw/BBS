@@ -585,6 +585,23 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     };
   }, [attackBoss]);
 
+  // QA·진단용 읽기 전용 핸들(게임 동작에 영향 없음) — 일시정지 중 프레임 정지 검증에 쓴다.
+  useEffect(() => {
+    const read = () => ({
+      overlay: flowRef.current.overlay,
+      clock: stateRef.current.clock,
+      window: stateRef.current.program.window,
+      counterTimer: stateRef.current.counterTimer,
+      hp: flowRef.current.hp,
+      hits: flowRef.current.hits,
+      stage: flowRef.current.stage,
+      cycle: flowRef.current.cycle,
+      pausedFrames: 0,
+    });
+    (window as unknown as Record<string, unknown>).__mirrorBattle = { read };
+    return () => { delete (window as unknown as Record<string, unknown>).__mirrorBattle; };
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;

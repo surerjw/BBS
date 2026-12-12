@@ -298,7 +298,10 @@ try {
     run.pauseOverlay = await page.getByText('일시정지').first().isVisible().catch(() => false);
     await shot(page, '11-paused');
     // 정지 중 3초를 보낸다 — 이 시간이 공격 창에서 깎이면 안 된다.
+    // 프레임 카운터(진단 핸들)로 정지 전/정지 중/재개 후를 직접 비교한다.
+    const clockBeforePause = await page.evaluate(() => window.__mirrorBattle?.read?.().clock ?? null);
     await page.waitForTimeout(3000);
+    const clockDuringPause = await page.evaluate(() => window.__mirrorBattle?.read?.().clock ?? null);
 
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
@@ -317,6 +320,14 @@ try {
     };
     const afterResume = await page.getByText(/회피 중/).first().textContent().catch(() => '');
     const toSeconds = (text) => Number((text ?? '').replace(/[^0-9]/g, '')) || 0;
+    const clockAfterResume = await page.evaluate(() => window.__mirrorBattle?.read?.().clock ?? null);
+    run.pauseFrames = {
+      clockBeforePause,
+      clockDuringPause,
+      clockAfterResume,
+      frozen: clockBeforePause !== null && clockBeforePause === clockDuringPause,
+      resumedAfter: clockAfterResume !== null && clockAfterResume >= (clockDuringPause ?? 0),
+    };
     run.attackTimer = {
       beforePause,
       afterResume,

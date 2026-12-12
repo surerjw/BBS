@@ -32,7 +32,7 @@ import {
   type MirrorUnit,
 } from '../src/game/mirrorBoss';
 import { mirrorFairnessFilter } from '../src/game/mirrorGenerator';
-import { analyzeProgramFull } from '../tests/mirrorDodgeHarness';
+import { analyzeProgramFull, corridorScan, frameClearance } from '../tests/mirrorDodgeHarness';
 
 const OUT = join('docs', 'data', 'mirror-3b');
 mkdirSync(OUT, { recursive: true });
@@ -135,6 +135,17 @@ function buildUnits(phases: Phase[], delta: number, cloneCount: 1 | 2): MirrorUn
   return units;
 }
 
+/** 플레이어 위치를 바꾼 후보 프로그램(조준각이 달라진다). */
+function buildProgramAt(delta: number, cycle: number, player: { x: number; y: number }): MirrorProgram {
+  const saved = { ...PLAYER };
+  PLAYER.x = player.x;
+  PLAYER.y = player.y;
+  const program = buildProgram(delta, cycle);
+  PLAYER.x = saved.x;
+  PLAYER.y = saved.y;
+  return program;
+}
+
 function buildProgram(delta: number, cycle: number): MirrorProgram {
   const cloneCount: 1 | 2 = 2;
   const phases = buildPhases(delta);
@@ -170,6 +181,17 @@ function phaseProgram(full: MirrorProgram, phase: Phase): MirrorProgram {
     units,
   };
 }
+
+/** 시작 위치·플레이어 위치를 바꿔 가며 재는 추가 검증(CMD-20261213 요구). */
+const PLAYER_POSITIONS = [
+  { name: 'center-bottom', x: 240, y: 380 },
+  { name: 'left-wall', x: 40, y: 300 },
+  { name: 'right-wall', x: 440, y: 300 },
+  { name: 'top-left', x: 60, y: 90 },
+  { name: 'corner-bottom-right', x: 430, y: 440 },
+];
+
+const extraChecks: Record<string, unknown> = {};
 
 const report: Record<string, unknown> = {
   generatedAt: new Date().toISOString(),
@@ -223,6 +245,85 @@ for (const [label, delta, cycle] of [
       `| ↳ ${p.name} | ${p.units} | ${p.minCorridorWidth.toFixed(1)} | ${p.minCorridorFrame}f | ${p.sustained30Width.toFixed(1)} | ${p.minPathWidth.toFixed(1)} | ${p.survivableStarts}/${p.startsTotal} |`,
     );
   }
+}
+
+// ── 추가 검증 (CMD-20261213): 위치별 회피 · 프레임 단위 통로 · 반격 경계 ──
+{
+  const delta = 24;
+  const perPlayer: unknown[] = [];
+  for (const player of PLAYER_POSITIONS) {
+    const program = buildProgramAt(delta, 1, player);
+    const phases = buildPhases(delta);
+    let worst = { width: Infinity, frame: 0, phase: '' };
+    let allSurvivable = true;
+    for (const phase of phases) {
+      const sub = phaseProgram(program, phase);
+      const safety = analyzeProgramFull(sub);
+      if (safety.instantEmptyDisk.width < worst.width) worst = { width: safety.instantEmptyDisk.width, frame: safety.instantEmptyDisk.frame + phase.start, phase: phase.name };
+      if (safety.starts.some((s) => !s.survivable)) allSurvivable = false;
+    }
+    perPlayer.push({
+      player: player.name,
+      minCorridor: Number(worst.width.toFixed(1)),
+      atFrame: worst.frame,
+      phase: worst.phase,
+      allStartsSurvivable: allSurvivable,
+    });
+  }
+
+  // 프레임 단위 통로 폭 시계열 — 40px 미만 프레임이 있는지
+  const full = buildProgram(delta, 1);
+  const scan = corridorScan(full);
+  const thinFrames: Array<{ frame: number; width: number }> = [];
+  let minWidth = Infinity;
+  let minFrame = 0;
+  for (let t = 0; t < full.window; t += 1) {
+    // 활성 판정이 없는 프레임은 제외한다(빈 화면).
+    const active = full.units.some((u) => u.activations.some((a) => t >= a.start && t < a.start + a.frames));
+    if (!active) continue;
+    let best = 0;
+    for (let x = 30; x <= 450; x += 4) {
+      for (let y = 30; y <= 450; y += 4) {
+        const clear = frameClearance(full, t, x, y);
+        if (clear > best) best = clear;
+      }
+    }
+    if (best < minWidth) { minWidth = best; minFrame = t; }
+    if (best < 40) thinFrames.push({ frame: t, width: Number(best.toFixed(1)) });
+  }
+
+  const lastEnd = Math.max(...full.units.flatMap((u) => u.activations.map((a) => a.start + a.frames)));
+  const lastWarn = Math.max(...full.units.map((u) => u.warnStart));
+  extraChecks[`B Δ24 추가 검증`] = {
+    perPlayer,
+    frameByFrame: {
+      method: '4px 격자, 활성 프레임만, 안전 원 지름',
+      minWidth: Number(minWidth.toFixed(1)),
+      minFrame,
+      framesUnder40: thinFrames.length,
+      sampleUnder40: thinFrames.slice(0, 8),
+      note: '격자 4px 근사(정밀 탐색 전 단계) — corridorScan의 국소 정밀화 값과 다를 수 있다',
+      corridorScanMin: Number(scan.min.width.toFixed(1)),
+      corridorScanFrame: scan.min.frame,
+    },
+    boundary: {
+      lastWarnStart: lastWarn,
+      warnDeadline: full.warnDeadline,
+      noNewWarnInReserve: lastWarn <= full.warnDeadline,
+      lastEnd,
+      endsInsideWindow: lastEnd <= full.window,
+      counterWindowAfter: full.window,
+      finalCounterSeconds: 270 / 60,
+    },
+  };
+  (report as Record<string, unknown>).extraChecks = extraChecks;
+  writeFileSync(join(OUT, 'rampage-design.json'), JSON.stringify(report, null, 2));
+  console.log('\n[추가 검증] 위치별 최소 통로');
+  for (const row of perPlayer as Array<{ player: string; minCorridor: number; atFrame: number; allStartsSurvivable: boolean }>) {
+    console.log(` - ${row.player}: ${row.minCorridor}px @${row.atFrame}f · 시작 5곳 전부 생존=${row.allStartsSurvivable}`);
+  }
+  console.log(`[추가 검증] 프레임 단위: 최소 ${Number(minWidth.toFixed(1))}px @${minFrame}f · 40px 미만 ${thinFrames.length}프레임 (corridorScan 정밀 ${Number(scan.min.width.toFixed(1))}px)`);
+  console.log(`[추가 검증] 경계: 마지막 예고 ${lastWarn}f ≤ 마감 ${full.warnDeadline}f · 마지막 판정 ${lastEnd}f ≤ 창 ${full.window}f`);
 }
 
 writeFileSync(join(OUT, 'rampage-design.json'), JSON.stringify(report, null, 2));

@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-12T16:01:17.108Z",
+  "startedAt": "2026-12-12T16:11:01.903Z",
   "baseUrl": "http://127.0.0.1:4193/BBS/",
   "runs": [
     {
@@ -27,8 +27,8 @@
         "frames": 299,
         "avgMs": 16.67,
         "p50Ms": 16.7,
-        "p95Ms": 17.3,
-        "maxMs": 19.9,
+        "p95Ms": 17,
+        "maxMs": 19.4,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
@@ -37,13 +37,13 @@
       "hearts": [],
       "sfx": {
         "osc": 19,
-        "buf": 10
+        "buf": 9
       },
       "victoryText": "타이틀로\n거울의 수호자 미러\n4단계 패턴\n♥\n♥\n♥\n♥\n♥\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n승리!\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n다시 도전\n타이틀로",
       "bgm": "mirror",
       "audioState": "running",
       "bgmFiles": {
-        "mirror": 404,
+        "mirror": 200,
         "chrono": 200
       },
       "storedRecords": [
@@ -71,6 +71,13 @@
         "heartsBeforeResume": 5,
         "heartsAfterGuard": 5,
         "noExtraDamage": true
+      },
+      "pauseFrames": {
+        "clockBeforePause": 1,
+        "clockDuringPause": 1,
+        "clockAfterResume": 86,
+        "frozen": true,
+        "resumedAfter": true
       },
       "attackTimer": {
         "beforePause": "회피 중... 8s",
@@ -104,10 +111,10 @@
       "selected": {},
       "me10": {
         "frames": 179,
-        "avgMs": 16.67,
+        "avgMs": 16.66,
         "p50Ms": 16.7,
         "p95Ms": 16.9,
-        "maxMs": 17.1,
+        "maxMs": 17.3,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
@@ -267,20 +274,20 @@
   ],
   "consoleErrors": [],
   "expectedAudio404": [
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
     "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3 → 200",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
-    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404"
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200"
   ],
   "failedRequests": [],
   "dbWriteRequests": [],
