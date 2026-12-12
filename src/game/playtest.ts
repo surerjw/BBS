@@ -1,0 +1,43 @@
+import type { BattleLaunch } from './modes';
+
+/**
+ * Gear Knight 8·10·12사이클 **관찰 전용** 테스트 진입.
+ *
+ * 목적: H-02~H-04(8·10·12사이클 관찰)를 정식 기록을 건드리지 않고 반복 실행한다.
+ * 근거: `docs/GEAR_KNIGHT_ENDLESS_PLAYTEST_DESIGN_8_12.md` §4, GPT 재요청 기준 5개.
+ *
+ * 계약
+ * 1. `recordTarget: 'none'` — 로컬 최고 기록(localStorage)과 서버 기록 모두 쓰지 않는다.
+ * 2. 정식·최고 기록을 비교·갱신하지 않는다(읽기만 해도 결과 표시에 쓰지 않는다).
+ * 3. 업적·해금·통계에 반영하지 않는다.
+ * 4. 화면에 `TEST` 배지를 상시 표시한다.
+ * 5. 허용값은 `8`, `10`, `12` **문자열 그대로**만. 그 밖의 값과 파라미터 없음은 `null`이며,
+ *    그때 앱은 기존 타이틀 경로와 완전히 동일하게 동작한다.
+ */
+export const GEAR_PLAYTEST_CYCLES = [8, 10, 12] as const;
+export type GearPlaytestCycle = (typeof GEAR_PLAYTEST_CYCLES)[number];
+
+/** `?playtest=` 값 하나를 사이클로 해석한다. 허용 목록 밖이면 `null`. */
+export function parsePlaytestCycle(raw: string | null): GearPlaytestCycle | null {
+  if (raw === null) return null;
+  return GEAR_PLAYTEST_CYCLES.find((cycle) => String(cycle) === raw) ?? null;
+}
+
+/**
+ * 페이지의 쿼리 문자열을 테스트 진입 기술서로 바꾼다.
+ * 테스트 진입이 아니면 `null` — 호출부는 이때 기존 타이틀 화면을 그대로 쓴다.
+ */
+export function parsePlaytestLaunch(search: string): BattleLaunch | null {
+  const params = new URLSearchParams(search);
+  // 같은 파라미터가 여러 번 온 입력은 해석이 모호하므로 거부한다(어느 쪽이 의도인지 알 수 없다).
+  const values = params.getAll('playtest');
+  if (values.length !== 1) return null;
+  const cycle = parsePlaytestCycle(values[0]);
+  if (cycle === null) return null;
+  return {
+    bossId: 'gearknight',
+    mode: 'endless',
+    difficulty: 'impossible',
+    playtest: { kind: 'gearknight-cycle', startCycle: cycle },
+  };
+}

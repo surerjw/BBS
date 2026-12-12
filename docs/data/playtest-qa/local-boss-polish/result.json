@@ -1,0 +1,117 @@
+{
+  "label": "local-boss-polish",
+  "base": "http://127.0.0.1:4180/BBS/",
+  "at": "2026-12-12T10:09:45.996Z",
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "name": "?playtest=8은 타이틀을 건너뛰고 전투 인트로로 진입",
+      "ok": true
+    },
+    {
+      "name": "인트로 문구에 [TEST] 8사이클 안내 표시",
+      "ok": true
+    },
+    {
+      "name": "인트로에 TEST 표시",
+      "ok": true
+    },
+    {
+      "name": "1단계로 시작",
+      "ok": true
+    },
+    {
+      "name": "인트로에서는 최고 기록을 읽지 않아 비교 표시가 없다(HUD 최고 —)",
+      "ok": true
+    },
+    {
+      "name": "전투 시작 후 CYCLE 8 · TEST 배지 유지",
+      "ok": true
+    },
+    {
+      "name": "전투 중 최고 기록 비교 줄 없음(HUD 최고 —)",
+      "ok": true
+    },
+    {
+      "name": "가만히 둔 플레이가 패배까지 도달(결과 경로 실행)",
+      "ok": true
+    },
+    {
+      "name": "결과 화면이 \"TEST 모드 · 기록 미저장\" 표시",
+      "ok": true
+    },
+    {
+      "name": "결과 화면에 최고 기록 비교 없음",
+      "ok": true
+    },
+    {
+      "name": "최고 기록 저장소가 전후 완전 동일(바이트)",
+      "ok": true,
+      "detail": "identical"
+    },
+    {
+      "name": "업적 저장소 쓰기 0(키 없음)",
+      "ok": true
+    },
+    {
+      "name": "Supabase/기록 네트워크 요청 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "콘솔 오류 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "?playtest=12 인트로에 [TEST] 12사이클 안내",
+      "ok": true
+    },
+    {
+      "name": "?playtest=12는 CYCLE 12로 진입",
+      "ok": true
+    },
+    {
+      "name": "?playtest=12 TEST 배지 표시",
+      "ok": true
+    },
+    {
+      "name": "?playtest=9은 기존 타이틀 화면",
+      "ok": true,
+      "detail": "패치노트\n설정\n\nCLOCK TOWER\n\n시계탑의 관리자 크로노\n\n시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의"
+    },
+    {
+      "name": "?playtest=9에는 TEST 배지 없음",
+      "ok": true
+    },
+    {
+      "name": "?playtest=abc은 기존 타이틀 화면",
+      "ok": true,
+      "detail": "패치노트\n설정\n\nCLOCK TOWER\n\n시계탑의 관리자 크로노\n\n시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의"
+    },
+    {
+      "name": "?playtest=abc에는 TEST 배지 없음",
+      "ok": true
+    },
+    {
+      "name": "파라미터 없음은 기존 타이틀 화면",
+      "ok": true,
+      "detail": "패치노트\n설정\n\nCLOCK TOWER\n\n시계탑의 관리자 크로노\n\n시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의"
+    },
+    {
+      "name": "파라미터 없음에는 TEST 배지 없음",
+      "ok": true
+    }
+  ],
+  "shots": [
+    "docs/data/playtest-qa/local-boss-polish/01-playtest-8-intro.png",
+    "docs/data/playtest-qa/local-boss-polish/02-playtest-8-battle.png",
+    "docs/data/playtest-qa/local-boss-polish/03-playtest-8-defeat.png",
+    "docs/data/playtest-qa/local-boss-polish/04-playtest-12-intro.png",
+    "docs/data/playtest-qa/local-boss-polish/05-playtest-12-battle.png",
+    "docs/data/playtest-qa/local-boss-polish/06-playtest-9-title.png",
+    "docs/data/playtest-qa/local-boss-polish/07-playtest-abc-title.png",
+    "docs/data/playtest-qa/local-boss-polish/08-no-param-title.png"
+  ]
+}

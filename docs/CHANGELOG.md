@@ -1,3 +1,15 @@
+## [2026-12-12] 테스트 진입(?playtest=8|10|12) — Gear Knight 8·10·12사이클 관찰 모드 (테스트 전용 경로, UI Beta 4.2.11 유지)
+
+- **수정 날짜**: 2026-12-12 저녁 (Asia/Seoul)
+- **배경**: 승찬님 새 지시("기존 보스 3종이 완벽하게 작업이 끝났다고 판단되면 나한테 말을 하고 미러 보스로 넘어가") → GPT 스레드 `V4 조사 및 계측 (4)`가 **B → C → A → D** 순서로 승인. B = `docs/GEAR_KNIGHT_ENDLESS_PLAYTEST_DESIGN_8_12.md` §4의 테스트 진입을 재요청 기준 5개로 구현.
+- **버전**: **변경 없음**(`Beta 4.2.11` 유지, 배포 없음). 일반 플레이 경로·난이도·패턴·기록 규칙 무변경, 무한모드 시작 사이클 기본값도 1.
+- **변경 파일**: `src/game/playtest.ts`(신규 — 파싱 계약), `src/game/modes.ts`(`PlaytestConfig`), `src/App.tsx`(URL 진입), `src/components/GearKnightBattle.tsx`(시작 사이클·TEST 표시·저장 차단), `tests/playtest.test.ts`(신규 68건), `scripts/playtestQa.mjs`(신규 Playwright 23검사), `package.json`(`test:playtest`·`qa:playtest`), `docs/PLAYTEST_ENTRY_QA.md`(신규), 이 문서.
+- **동작**: `?playtest=8|10|12`만 타이틀을 건너뛰고 해당 사이클 1단계로 시작. 헤더 `[TEST] 사이클 N · 단계`, HUD `TEST` 칩·`TEST · 기록 미저장`. 허용값 밖(9·13·08·abc·중복·빈 값)은 `null`로 버려 기존 타이틀과 완전히 동일하게 동작한다.
+- **안전 계약 5기준**: ① `submitRun` 호출 차단(recordTarget none) ② 최고 기록 읽기·비교·갱신 0 ③ 업적 평가·`saveRecord` 경로 차단 ④ TEST 상시 표시 ⑤ 허용값만·무파라미터 무영향.
+- **브라우저 실측(로컬 프로덕션 빌드 · Playwright · 23/23 통과)**: 8사이클 진입·TEST·`CYCLE 8` 유지, 가만히 둔 판이 패배까지 도달해 결과 경로 실행, 결과 화면 `TEST 모드 · 기록 미저장`·`최고 기록 갱신!` 없음, **최고 기록 저장소 전후 바이트 동일**, 업적 저장소 키 없음(쓰기 0), Supabase/기록 네트워크 요청 0, 콘솔 오류 0, 12사이클 진입, 거부 경로 3종은 기존 타이틀.
+- **검증**: `npm run typecheck` 통과 · `npx eslint src` 오류 0(경고 1 기존 `BossBattle.tsx`) · 전체 테스트 **3,535건**(직전 3,467 + 68) · `npm run build` **422.61kB / gzip 124.34kB**(직전 421.56kB, +1.05kB).
+- **미검증**: 사람 플레이 0판(이 모드는 관찰 도구이며 H-02~H-04 판정이 아니다), 실기기·세로 화면, 실제 배포 사이트 경로. 배포 번들에 포함되면 PATCH 증가(4.2.12) 대상.
+
 ## [2026-12-12] 목표 3(N3) 정의·의존성 확정 + 인증 클라이언트 테스트 기반 (문서·테스트 전용, UI Beta 4.2.11 유지)
 
 - **수정 날짜**: 2026-12-12 오전 (Asia/Seoul)

@@ -18,12 +18,25 @@ export interface PracticeConfig {
   tier: PracticeTier;
 }
 
+/**
+ * 테스트 진입(플레이테스트 관찰 전용) 설정.
+ *
+ * 정식 기록·최고 기록·업적·해금·통계에 **절대 반영하지 않는다.**
+ * 지금은 Gear Knight의 8·10·12사이클 관찰 진입만 허용한다(`?playtest=8|10|12`).
+ * URL 파싱은 `src/game/playtest.ts`가 맡고, 허용 목록 밖의 값은 `null`로 버린다.
+ */
+export interface PlaytestConfig {
+  kind: 'gearknight-cycle';
+  startCycle: 8 | 10 | 12;
+}
+
 /** 타이틀 → 전투로 넘기는 단일 실행 기술서. `'infinite'` 문자열 캐스팅(B-07)을 없앤다. */
 export interface BattleLaunch {
   bossId: BossId;
   mode: RunMode;
   difficulty: Difficulty;
   practice?: PracticeConfig;
+  playtest?: PlaytestConfig;
 }
 
 export interface ModeRules {

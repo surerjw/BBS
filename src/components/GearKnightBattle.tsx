@@ -214,6 +214,10 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const isPractice = mode === 'practice';
   const practicePattern = isPractice ? (launch.practice?.pattern as GearAttackKind | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
+  // 테스트 진입(?playtest=8|10|12): 기록·업적·통계에 반영하지 않는 관찰 전용 실행.
+  // 무한모드와 같은 엔진 경로를 쓰되 시작 사이클만 8·10·12로 올린다.
+  const isPlaytest = launch.playtest?.kind === 'gearknight-cycle';
+  const playtestStartCycle = launch.playtest?.startCycle ?? 1;
   // 무한모드·불가능은 불가능 기본 수치(넓은 안전 통로, 느린 회전)에서 시작한다.
   // 일반·연습은 선택한 난이도를 그대로 쓴다.
   const gearDifficulty: Difficulty = mode === 'normal' || mode === 'practice' ? difficulty : 'impossible';
@@ -325,10 +329,10 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     stateRef.current.overlay = overlay;
   }, [overlay]);
 
-  // 무한모드 최고 기록(HUD·결과 표시용)
+  // 무한모드 최고 기록(HUD·결과 표시용). 테스트 진입은 최고 기록을 읽지도 쓰지도 않는다.
   useEffect(() => {
-    if (mode === 'endless') setBestRecord(getBestRecord('gearknight', 'endless', 'impossible'));
-  }, [mode]);
+    if (mode === 'endless' && !isPlaytest) setBestRecord(getBestRecord('gearknight', 'endless', 'impossible'));
+  }, [mode, isPlaytest]);
 
   // rAF 루프가 최신 최고 기록과 돌파 알림 상태를 읽을 수 있게 미러링한다.
   useEffect(() => {
@@ -554,22 +558,22 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     const first = isPractice
       ? [practicePattern ?? 'throw']
       : mode === 'endless'
-        ? endlessSequence(1, 1)
+        ? endlessSequence(1, playtestStartCycle)
         : pickGearSequence(1, gearDifficulty);
-    startBossTurnRef.current(first, 1, 1);
+    startBossTurnRef.current(first, 1, playtestStartCycle);
     if (mode === 'endless') {
       // 무한모드 시작에도 같은 배너로 "사이클" 개념을 먼저 보여 준다.
-      const accent = cycleAccent(1);
+      const accent = cycleAccent(playtestStartCycle);
       stateRef.current.cycleBanner = {
-        text: 'CYCLE 1',
-        sub: `1사이클 · ${cycleHeadline(1)}`,
+        text: `CYCLE ${playtestStartCycle}`,
+        sub: `${playtestStartCycle}사이클 · ${cycleHeadline(playtestStartCycle)}`,
         life: 60,
         maxLife: 60,
         accent: accent.main,
         soft: accent.soft,
       };
     }
-  }, [gearDifficulty, isPractice, mode, practicePattern]);
+  }, [gearDifficulty, isPractice, mode, practicePattern, playtestStartCycle]);
   const startBattleRef = useRef(startBattle);
   startBattleRef.current = startBattle;
 
@@ -677,7 +681,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         : '기계 탑의 수호자 기어 나이트를 쓰러뜨렸다!');
       // 히든 업적 「완벽한 톱니바퀴」: 불가능 · 회전기어 내부 유효 누적 10초 · 이번 전투 클리어
       const rotorResult = rotorTrackerRef.current.result();
-      if (evaluateGearRotorAchievement({ isPractice, outcome: 'victory', difficulty: gearDifficulty }, rotorResult.insideMs)) {
+      if (!isPlaytest && evaluateGearRotorAchievement({ isPractice, outcome: 'victory', difficulty: gearDifficulty }, rotorResult.insideMs)) {
         const granted = grantAchievement({
           id: 'gear.rotorPerfect',
           bossId: 'gearknight',
@@ -715,7 +719,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         startBossTurnRef.current(pickGearSequence(nextStage, gearDifficulty), nextStage);
       }, TRANSITION_MS);
     }
-  }, [gearDifficulty, isPractice, mode, scheduleTransition]);
+  }, [gearDifficulty, isPractice, mode, isPlaytest, scheduleTransition]);
 
   const damagePlayer = useCallback((amount: number) => {
     const s = stateRef.current;
@@ -741,10 +745,16 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         // 무한모드는 승리가 없다. 생존 기록만 최고 기록 저장소에 남긴다.
         const cycle = s.cycle;
         const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
-        const submitted = submitRun({ bossId: 'gearknight', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
-        setBestRecord(submitted.best);
-        setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
-        setMessage(`기어의 톱니에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
+        if (isPlaytest) {
+          // 테스트 진입은 저장·비교·돌파 표시를 모두 건너뛴다(recordTarget 'none').
+          setRunOutcome({ isNewBest: false, best: null, survivalMs, cycle, stage });
+          setMessage(`[TEST] 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
+        } else {
+          const submitted = submitRun({ bossId: 'gearknight', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
+          setBestRecord(submitted.best);
+          setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
+          setMessage(`기어의 톱니에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
+        }
       } else {
         setMessage('기어의 톱니 사이에 갇혔다... 다시 도전하자.');
         if (!isPractice && !savedRef.current) {
@@ -753,7 +763,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         }
       }
     }
-  }, [difficulty, isPractice, mode]);
+  }, [difficulty, isPractice, mode, isPlaytest]);
   const damagePlayerRef = useRef(damagePlayer);
   damagePlayerRef.current = damagePlayer;
 
@@ -1180,14 +1190,18 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const bestProgress = bestRecord && bestRecord.survivalMs > 0
     ? Math.max(0, Math.min(100, (survivalMs / bestRecord.survivalMs) * 100))
     : 0;
-  const headerLabel = isPractice
-    ? '연습모드'
-    : mode === 'endless'
-      ? `사이클 ${cycle} · ${stageNo}단계`
-      : mode === 'impossible'
-        ? (rampageOn ? '최종 폭주' : `${stageNo}단계 · 불가능`)
-        : `${stageNo}단계 패턴`;
-  const introText = isPractice
+  const headerLabel = isPlaytest
+    ? `[TEST] 사이클 ${cycle} · ${stageNo}단계`
+    : isPractice
+      ? '연습모드'
+      : mode === 'endless'
+        ? `사이클 ${cycle} · ${stageNo}단계`
+        : mode === 'impossible'
+          ? (rampageOn ? '최종 폭주' : `${stageNo}단계 · 불가능`)
+          : `${stageNo}단계 패턴`;
+  const introText = isPlaytest
+    ? `[TEST] ${playtestStartCycle}사이클부터 시작하는 관찰 전용 모드입니다. 기록·최고 기록·업적·통계에 반영되지 않습니다.`
+    : isPractice
     ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
     : mode === 'endless'
       ? '반격 없이 이어지는 공격을 버티며 생존 시간을 기록합니다. 승리는 없고, 4단계를 마치면 사이클이 오르며 기어가 거세집니다.'
@@ -1286,6 +1300,11 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-black tracking-wide text-cyan-200">
               CYCLE {cycle}
+              {isPlaytest && (
+                <span className="rounded-sm border border-amber-400/70 bg-amber-400/15 px-1 py-0.5 text-[10px] font-black tracking-widest text-amber-300">
+                  TEST
+                </span>
+              )}
               <span className="flex gap-0.5" aria-hidden>
                 {[1, 2, 3, 4].map((n) => (
                   <span
@@ -1314,11 +1333,13 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="text-amber-100/60">도달 {formatReach('gearknight', cycle, stageNo)}</span>
             <span className={surpassFlash ? 'font-bold text-amber-300' : bestRecord ? 'text-amber-100/60' : 'text-amber-100/40'}>
-              {surpassFlash
-                ? '최고 기록 돌파!'
-                : bestRecord
-                  ? `최고 ${formatReach('gearknight', bestRecord.cycle, bestRecord.stage)}`
-                  : '첫 기록에 도전 중'}
+              {isPlaytest
+                ? 'TEST · 기록 미저장'
+                : surpassFlash
+                  ? '최고 기록 돌파!'
+                  : bestRecord
+                    ? `최고 ${formatReach('gearknight', bestRecord.cycle, bestRecord.stage)}`
+                    : '첫 기록에 도전 중'}
             </span>
           </div>
         </div>
@@ -1394,14 +1415,20 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
             {runOutcome && (
               <div className="text-sm text-cyan-200 space-y-1">
                 <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('gearknight', runOutcome.cycle, runOutcome.stage)}</p>
-                <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
-                  {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
-                </p>
-                {runOutcome.best && (
-                  <p className="text-xs text-cyan-200/70">
-                    최고 도달 {formatReach('gearknight', runOutcome.best.cycle, runOutcome.best.stage)}
-                    {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
-                  </p>
+                {isPlaytest ? (
+                  <p className="font-bold text-amber-300">TEST 모드 · 기록 미저장</p>
+                ) : (
+                  <>
+                    <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
+                      {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
+                    </p>
+                    {runOutcome.best && (
+                      <p className="text-xs text-cyan-200/70">
+                        최고 도달 {formatReach('gearknight', runOutcome.best.cycle, runOutcome.best.stage)}
+                        {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             )}

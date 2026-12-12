@@ -9,13 +9,14 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:gear && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless",
+    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:auth": "esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\"}' && node .tmp-test/auth.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
     "test:achievements": "esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs",
     "test:void": "esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs",
     "test:gear": "esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs",
+    "test:playtest": "esbuild tests/playtest.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/playtest.test.mjs && node .tmp-test/playtest.test.mjs",
     "test:gear-twin-room": "esbuild tests/gearTwinThrowRoom.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearTwinThrowRoom.test.mjs && node .tmp-test/gearTwinThrowRoom.test.mjs",
     "test:gear-endless": "esbuild tests/gearEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless.test.mjs && node .tmp-test/gearEndless.test.mjs",
     "test:gear-endless-812": "esbuild tests/gearEndless812.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless812.test.mjs && node .tmp-test/gearEndless812.test.mjs",
@@ -33,7 +34,8 @@
     "report:void-endless": "esbuild scripts/voidEndlessReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndlessReport.mjs && node .tmp-test/voidEndlessReport.mjs --collect 1,6 && node .tmp-test/voidEndlessReport.mjs --collect 9,10 && node .tmp-test/voidEndlessReport.mjs --collect 11,12 && node .tmp-test/voidEndlessReport.mjs --collect 13,14 && node .tmp-test/voidEndlessReport.mjs --report",
     "report:void-qa-026": "esbuild scripts/voidQa026.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa026.mjs && node .tmp-test/voidQa026.mjs",
     "report:void-qa-027": "esbuild scripts/voidQa027.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa027.mjs && node .tmp-test/voidQa027.mjs",
-    "report:void-qa-028": "esbuild scripts/voidQa028.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa028.mjs && node .tmp-test/voidQa028.mjs"
+    "report:void-qa-028": "esbuild scripts/voidQa028.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa028.mjs && node .tmp-test/voidQa028.mjs",
+    "qa:playtest": "node scripts/playtestQa.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
