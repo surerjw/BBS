@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-12T15:45:31.114Z",
+  "startedAt": "2026-12-12T15:52:28.196Z",
   "baseUrl": "http://127.0.0.1:4193/BBS/",
   "runs": [
     {
@@ -27,9 +27,9 @@
         "frames": 299,
         "avgMs": 16.67,
         "p50Ms": 16.7,
-        "p95Ms": 16.9,
-        "maxMs": 30.6,
-        "over33ms": 0,
+        "p95Ms": 16.8,
+        "maxMs": 37.5,
+        "over33ms": 1,
         "over50ms": 0,
         "fps": 60
       },
@@ -102,13 +102,50 @@
         "frames": 179,
         "avgMs": 16.67,
         "p50Ms": 16.7,
-        "p95Ms": 16.9,
-        "maxMs": 17.1,
+        "p95Ms": 16.8,
+        "maxMs": 16.9,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
       },
       "hudText": "타이틀로\n거울의 수호자 미러\n사이클 1 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 1\n1단계\n생존 5초 / 최고 —\n도달 1사이클 1단계\n첫 기록에 도전 중\n\n사이클 1 — 거울이 다시 겹친다.\n\n회피 중... 5s"
+    },
+    {
+      "label": "practice-pattern",
+      "header": "연습 · 되돌아온 검",
+      "framesAdvance": {
+        "before": "프레임 90/450",
+        "after": "프레임 135/450",
+        "advancing": true
+      },
+      "paused": true,
+      "frameStep": {
+        "pausedFrame": "프레임 141/450",
+        "steppedFrame": "프레임 142/450",
+        "stepped": true
+      },
+      "restart": {
+        "restartFrame": "프레임 13/450",
+        "reset": true
+      },
+      "storedRecords": []
+    },
+    {
+      "label": "practice-entries",
+      "entries": [
+        {
+          "kind": "stage4",
+          "header": "연습 · 4단계"
+        },
+        {
+          "kind": "cycle6",
+          "header": "연습 · 무한 6사이클"
+        },
+        {
+          "kind": "counter",
+          "attackButton": true
+        }
+      ]
     },
     {
       "label": "desktop-1280"
@@ -176,6 +213,30 @@
       "file": "docs/data/mirror-s3/07-endless-hud.png"
     },
     {
+      "name": "14-practice-select",
+      "file": "docs/data/mirror-s3/14-practice-select.png"
+    },
+    {
+      "name": "15-practice-paused-step",
+      "file": "docs/data/mirror-s3/15-practice-paused-step.png"
+    },
+    {
+      "name": "16-practice-pattern",
+      "file": "docs/data/mirror-s3/16-practice-pattern.png"
+    },
+    {
+      "name": "17-practice-stage4",
+      "file": "docs/data/mirror-s3/17-practice-stage4.png"
+    },
+    {
+      "name": "18-practice-cycle6",
+      "file": "docs/data/mirror-s3/18-practice-cycle6.png"
+    },
+    {
+      "name": "19-practice-counter",
+      "file": "docs/data/mirror-s3/19-practice-counter.png"
+    },
+    {
       "name": "08-desktop-intro",
       "file": "docs/data/mirror-s3/08-desktop-intro.png"
     },
@@ -191,6 +252,10 @@
     "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3 → 200",
     "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",
     "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 404",

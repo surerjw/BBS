@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ARENA,
   type PlayerState,
@@ -54,9 +54,11 @@ import {
   mirrorFlowStart,
   mirrorFlowTransitionEnd,
   mirrorFlowWindowEnd,
+  MIRROR_ATTACK_LABEL,
+  mirrorPracticeProgramFor,
   mirrorProgramFor,
-  mirrorPracticeProgram,
   mirrorReach,
+  type MirrorPracticeConfig,
   type MirrorFlowState,
 } from '../game/mirrorBattleFlow';
 
@@ -115,9 +117,28 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   const isPractice = mode === 'practice';
   const isEndless = mode === 'endless';
   const isImpossible = mode === 'impossible';
-  // 연습 모드: 고른 패턴만 반복한다(생성은 `mirrorPracticeProgram`, 기록은 저장하지 않는다).
-  const practicePattern = isPractice ? (launch.practice?.pattern as MirrorAttackId | undefined) : undefined;
-  const practiceTier = launch.practice?.tier ?? 'basic';
+  // 연습 모드: 고른 패턴·단계·사이클만 반복한다(`mirrorPracticeProgramFor`, 기록 저장 없음).
+  const practiceConfig: MirrorPracticeConfig | null = useMemo(
+    () => (isPractice && launch.practice
+      ? {
+        pattern: launch.practice.pattern as MirrorAttackId,
+        tier: launch.practice.tier,
+        stage: launch.practice.mirrorStage,
+        cycle: launch.practice.mirrorCycle,
+        counterOnly: launch.practice.mirrorCounterOnly,
+      }
+      : null),
+    [isPractice, launch.practice],
+  );
+  const practiceLabel = practiceConfig
+    ? practiceConfig.counterOnly
+      ? '반격 타이밍'
+      : practiceConfig.cycle
+        ? `무한 ${practiceConfig.cycle}사이클`
+        : practiceConfig.stage
+          ? `${practiceConfig.stage}단계`
+          : MIRROR_ATTACK_LABEL[practiceConfig.pattern].name
+    : '';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
@@ -207,18 +228,27 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   /** 공격 창을 연다 — 프로그램을 새로 만들고 엔진 시계를 0으로 되돌린다. */
   const openAttackWindow = useCallback((next: MirrorFlowState) => {
     const s = stateRef.current;
-    s.program = practicePattern
-      ? mirrorPracticeProgram(practicePattern, practiceTier, s.player)
+    s.program = practiceConfig
+      ? mirrorPracticeProgramFor(practiceConfig, s.player)
       : mirrorProgramFor(next, s.player);
     s.clock = 0;
     s.counterTimer = 0;
     s.floats = [];
+    // 반격 타이밍 연습: 공격 창 없이 바로 반격 창을 연다(엔진 판정·창 길이는 실제와 같다).
+    if (practiceConfig?.counterOnly) {
+      s.counterTimer = mirrorCounterWindow(next);
+      s.counterFlash = 0;
+      commitFlow({ ...next, overlay: 'playerTurn', pausedFrom: 'playerTurn' });
+      setMessage('반격 타이밍 연습 — 금빛 구간에서 공격하세요.');
+      sfx.counterReady();
+      return;
+    }
     commitFlow(next);
     const stageLabel = next.mode === 'endless' ? `사이클 ${next.cycle}` : `${next.stage}단계`;
     setMessage(next.mode === 'endless'
       ? `사이클 ${next.cycle} — 거울이 다시 겹친다.`
-      : `${stageLabel} — ${isPractice ? '같은 패턴을 반복한다.' : STAGE_HINT[next.stage]}`);
-  }, [commitFlow, isPractice, practicePattern, practiceTier]);
+      : `${stageLabel} — ${isPractice ? `${practiceLabel} 반복` : STAGE_HINT[next.stage]}`);
+  }, [commitFlow, isPractice, practiceConfig, practiceLabel]);
 
   const openAttackWindowRef = useRef(openAttackWindow);
   openAttackWindowRef.current = openAttackWindow;
@@ -443,7 +473,8 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     clockRef.current.reset();
     const s = stateRef.current;
     s.player = { x: ARENA.w / 2, y: ARENA.h - 84, hp: MIRROR_PLAYER_MAX_HP, invuln: 0 };
-    s.program = mirrorProgramFor(createMirrorFlow(mode, difficulty), s.player);
+    const fresh = createMirrorFlow(mode, difficulty);
+    s.program = practiceConfig ? mirrorPracticeProgramFor(practiceConfig, s.player) : mirrorProgramFor(fresh, s.player);
     s.clock = 0;
     s.tick = 0;
     s.particles = [];
@@ -455,13 +486,54 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     s.counterFlash = 0;
     s.transitionFrames = 0;
     s.fx = createFx();
-    commitFlow(createMirrorFlow(mode, difficulty));
+    commitFlow(fresh);
     setMessage('거울의 수호자 미러가 모습을 드러냈다!');
     setGameKey((key) => key + 1);
-  }, [commitFlow, difficulty, mode]);
+  }, [commitFlow, difficulty, mode, practiceConfig]);
 
   const resetGameRef = useRef(resetGame);
   resetGameRef.current = resetGame;
+
+  /** 연습 전용 — 현재 패턴을 처음부터 다시 시작한다(전투를 나가지 않는다). */
+  const restartPattern = useCallback(() => {
+    const s = stateRef.current;
+    const base = mirrorFlowReset(flowRef.current);
+    s.player = { x: ARENA.w / 2, y: ARENA.h - 84, hp: MIRROR_PLAYER_MAX_HP, invuln: 0 };
+    s.particles = [];
+    s.floats = [];
+    s.transitionFrames = 0;
+    s.counterTimer = 0;
+    s.counterFlash = 0;
+    s.hurtFlash = 0;
+    s.clock = 0;
+    openAttackWindowRef.current({ ...base, overlay: 'bossTurn', pausedFrom: 'bossTurn' });
+    setMessage(`${practiceLabel} — 패턴을 처음부터 다시 시작합니다.`);
+  }, [practiceLabel]);
+
+  /** 연습 전용 — 일시정지/재개(관찰용). */
+  const togglePracticePause = useCallback(() => {
+    const current = flowRef.current;
+    if (current.overlay === 'paused') {
+      resumeRun();
+      return;
+    }
+    if (current.overlay !== 'bossTurn' && current.overlay !== 'playerTurn' && current.overlay !== 'transition') return;
+    clockRef.current.pause();
+    commitFlow(mirrorFlowPause(current).state);
+    setMessage('일시정지 — 아래 +1f 버튼으로 프레임을 한 칸씩 넘겨 볼 수 있습니다.');
+  }, [commitFlow, resumeRun]);
+
+  /**
+   * 연습 전용 — 프레임 1칸 진행(관찰).
+   * 클록·연출만 1프레임 넘기고 **피해는 주지 않는다**(판정 도형·활성 구간은 실제 값 그대로 보인다).
+   */
+  const stepFrame = useCallback(() => {
+    const s = stateRef.current;
+    if (flowRef.current.overlay !== 'paused') return;
+    s.clock = Math.min(s.program.window, s.clock + 1);
+    s.tick += 1;
+    setMessage(`프레임 ${s.clock}/${s.program.window} — 활성 판정은 화면 표시로 확인합니다.`);
+  }, []);
 
   // 반격 입력 — 반격 창에서 스페이스/탭/버튼.
   const attackBoss = useCallback(() => {
@@ -662,14 +734,14 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     ? Math.max(0, Math.min(100, (survivalMs / bestRecord.survivalMs) * 100))
     : 0;
   const headerLabel = isPractice
-    ? '연습모드'
+    ? `연습 · ${practiceLabel}`
     : isEndless
       ? `사이클 ${flow.cycle} · ${flow.stage}단계`
       : isImpossible
         ? `${flow.stage}단계 · 불가능`
         : `${flow.stage}단계 패턴`;
   const introText = isPractice
-    ? '선택한 패턴만 반복합니다. 기록·업적·통계에 반영되지 않습니다.'
+    ? `${practiceLabel} 연습 — 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.`
     : isEndless
       ? '반격 없이 이어지는 복제 공격을 버티며 생존 시간을 기록합니다. 한 사이클을 넘기면 거울이 더 겹칩니다.'
       : '분신의 공격도 아프다. 순서를 봐 — 먼저 움직인 쪽이 본체다. 반격 창에는 본체만 유효하다.';
@@ -818,6 +890,37 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
         )}
       </div>
 
+      {isPractice && flow.overlay !== 'intro' && (
+        <div className="flex w-full max-w-[520px] items-center gap-2">
+          <button
+            type="button"
+            onClick={restartPattern}
+            className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10"
+          >
+            패턴 다시
+          </button>
+          <button
+            type="button"
+            onClick={togglePracticePause}
+            className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10"
+          >
+            {flow.overlay === 'paused' ? '재개' : '일시정지'}
+          </button>
+          <button
+            type="button"
+            onClick={stepFrame}
+            disabled={flow.overlay !== 'paused'}
+            className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10 disabled:opacity-40"
+          >
+            +1f
+          </button>
+          <span className="shrink-0 text-[11px] text-teal-100/60">
+            프레임 {stateRef.current.clock}/{stateRef.current.program.window}
+          </span>
+          <span className="ml-auto shrink-0 text-[11px] text-amber-300">연습 · 기록 미저장</span>
+        </div>
+      )}
+
       {flow.overlay === 'intro' && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#050810]/70 backdrop-blur-sm">
           <div className="space-y-4 p-6 text-center">
@@ -844,13 +947,21 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
             <p className="mx-auto max-w-xs text-xs leading-relaxed text-teal-100/70">
               탭을 떠난 동안 게임 시간과 공격 창이 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.
             </p>
-            <div className="flex justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
               <button
                 onClick={resumeRun}
                 className="rounded-full bg-teal-400 px-6 py-2.5 font-bold text-slate-950 transition-colors hover:bg-teal-300"
               >
                 계속하기
               </button>
+              {isPractice && (
+                <button
+                  onClick={stepFrame}
+                  className="rounded-full border border-teal-400/60 bg-teal-500/10 px-5 py-2.5 font-bold text-teal-100 hover:bg-teal-500/20"
+                >
+                  +1f
+                </button>
+              )}
               <button
                 onClick={onExit}
                 className="rounded-full border border-teal-500/40 px-6 py-2.5 text-teal-200 transition-colors hover:bg-teal-500/10"

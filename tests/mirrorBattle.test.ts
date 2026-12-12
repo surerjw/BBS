@@ -32,7 +32,9 @@ import {
   mirrorFlowStart,
   mirrorFlowTransitionEnd,
   mirrorFlowWindowEnd,
+  mirrorPracticeKind,
   mirrorPracticeProgram,
+  mirrorPracticeProgramFor,
   mirrorProgramFor,
   mirrorReach,
   mirrorRecordPlan,
@@ -353,6 +355,58 @@ const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
   // 보스 몸통 밖(반대편 구석)에서는 B1 띠가 아니면 안 맞는다
   const corner = mirrorHitTest(program, program.units[0].activations[0].start, 20, 460);
   check('구석에서는 B1 띠 밖이면 피해 0 또는 1', corner.damage <= 2, corner);
+}
+
+// ── 15. 연습 진입 종류(패턴·단계·무한 사이클·반격) — S4-A ──────────────────
+{
+  const base = { pattern: 'B1' as const, tier: 'basic' as const };
+  equal('연습 종류 패턴', mirrorPracticeKind(base), 'pattern');
+  equal('연습 종류 단계', mirrorPracticeKind({ ...base, stage: 3 }), 'stage');
+  equal('연습 종류 무한', mirrorPracticeKind({ ...base, cycle: 6 }), 'cycle');
+  equal('연습 종류 반격', mirrorPracticeKind({ ...base, counterOnly: true }), 'counter');
+  equal('반격이 단계보다 우선', mirrorPracticeKind({ ...base, stage: 2, counterOnly: true }), 'counter');
+  equal('무한이 단계보다 우선', mirrorPracticeKind({ ...base, stage: 2, cycle: 4 }), 'cycle');
+
+  // 패턴 연습 — 고른 공격만
+  const patternProgram = mirrorPracticeProgramFor(base, PLAYER);
+  check('패턴 연습은 해당 공격만', patternProgram.units.every((u) => u.id === 'B1'));
+
+  // 단계 연습 — 공식 프로그램 그대로(창·단계·Δ)
+  const stage2 = mirrorPracticeProgramFor({ ...base, stage: 2 }, PLAYER);
+  equal('2단계 연습 stage', stage2.stage, 2);
+  equal('2단계 연습 창 450', stage2.window, MIRROR_WINDOW.normal);
+  equal('2단계 연습 Δ42', stage2.delta, 42);
+  const enhancedStage3 = mirrorPracticeProgramFor({ ...base, stage: 3, tier: 'enhanced' }, PLAYER);
+  equal('강화 3단계는 어려움 프로그램', enhancedStage3.delta, 30);
+  equal('강화 3단계 창 450', enhancedStage3.window, MIRROR_WINDOW.normal);
+
+  // 무한 사이클 연습 — 무한 프로그램 그대로
+  const cycle6 = mirrorPracticeProgramFor({ ...base, cycle: 6 }, PLAYER);
+  equal('6사이클 연습 cycle', cycle6.cycle, 6);
+  equal('6사이클 연습 창 600', cycle6.window, MIRROR_ENDLESS_WINDOW);
+  equal('6사이클은 역상', cycle6.reversed, true);
+  equal('6사이클 분신 2', cycle6.cloneCount, 2);
+  check('6사이클 프로그램 유닛 존재', cycle6.units.length > 0);
+
+  // 연습 프로그램도 공정성 규칙을 그대로 통과한다(별도 판정 로직 없음)
+  for (const config of [
+    { ...base, stage: 1 as const },
+    { ...base, stage: 4 as const, tier: 'enhanced' as const },
+    { ...base, cycle: 8 },
+  ]) {
+    const program = mirrorPracticeProgramFor(config, PLAYER);
+    check(
+      `${JSON.stringify(config)} 연습 창 안 종료`,
+      program.units.every((u) => {
+        const last = u.activations[u.activations.length - 1];
+        return last.start + last.frames <= program.window;
+      }),
+    );
+    check(
+      `${JSON.stringify(config)} 연습 예고 30f 이상`,
+      program.units.every((u) => u.warnFrames >= 30),
+    );
+  }
 }
 
 // ── 결과 ────────────────────────────────────────────────────────────────

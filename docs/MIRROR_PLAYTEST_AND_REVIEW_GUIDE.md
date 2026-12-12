@@ -22,6 +22,10 @@
 | `03-intro.png` | 전투 시작 안내 — "분신의 공격도 아프다. 순서를 봐" |
 | `04-boss-turn-early.png` | 1단계 공격 창(예고가 떠 있는 화면) |
 | `05-counter-1.png` ~ `05-counter-4.png` | 1~4단계 **반격 창**(본체 위 조준 링 + 아래 타이밍 게이지) |
+| `14-practice-select.png` · `16-practice-pattern.png` | 연습 모드 — 미러 패턴 선택·연습 화면(패턴 다시·일시정지·+1f) |
+| `17-practice-stage4.png` · `18-practice-cycle6.png` | 4단계 연습 · 무한 6사이클 연습 |
+| `15-practice-paused-step.png` | 일시정지 + 프레임 한 칸 관찰 |
+| `11-paused.png` · `12-landscape-gate.png` | 탭 전환 일시정지 · 가로 화면 안내 |
 | `06-victory.png` | 승리 화면 |
 | `10-defeat-idle.png` | 가만히 서 있었을 때의 패배 화면(하트 5→0) |
 | `07-endless-hud.png` | 무한 모드 HUD(사이클·생존 시간) |
@@ -77,7 +81,7 @@ npm run dev        # 브라우저에서 http://localhost:5173/BBS/
 | 실기기(안드로이드)·세로 화면 | **미검증**(자동은 390×844 뷰포트만) | 승찬님 휴대폰 |
 | BGM `mirror.mp3` | **없음** — 크로노 곡으로 임시 재생 | S4-D(음원 제작은 별도 승인) |
 | 효과음(예고·발사·복제) | 기존 공용 효과음만 사용 | S4-C |
-| 연습 모드(패턴 B1~B5 고르기) | 엔진은 준비, **타이틀 선택 UI 없음** | S4-A |
+| 연습 모드 | **구현·검증 완료** — 패턴 B1~B5 · 단계 1~4 · 무한 1/4/6/8/10사이클 · 반격 타이밍만 · 패턴 다시 · 일시정지·+1f | 사람 체감만 남음 |
 | S2 사람 판독(V-4 흑백·B4/B3 겹침·색각) | **사후 확인 대기** | 자료: `docs/MIRROR_S2_HUMAN_CHECK.md` |
 | DB 저장 | **꺼져 있음**(`MIRROR_DB_ENABLED=false`) — 이 기기 기록만 남는다 | S5(운영 DB CHECK 확장, 승인 필요) |
 | 배포 | **안 함** — 라이브는 아직 Beta 4.2.11(미러 없음) | S5 |

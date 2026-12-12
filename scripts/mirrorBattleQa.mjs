@@ -373,6 +373,99 @@ try {
     await context.close();
   }
 
+  // ── 실행 2b: 연습 모드(S4-A) — 패턴·재시작·일시정지·프레임 관찰·기록 없음 ──
+  {
+    const { context, page } = await newPage({ width: 390, height: 844 });
+    const run = { label: 'practice-pattern' };
+    await page.goto(`http://127.0.0.1:${PORT}/BBS/`, { waitUntil: 'networkidle' });
+    await page.getByText('Clock Tower', { exact: false }).first().waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: /패턴 연습/ }).click();
+    await page.getByText('패턴 연습', { exact: false }).first().waitFor({ timeout: 5000 });
+    await page.locator('button', { hasText: '미러' }).first().click();
+    await page.waitForTimeout(400);
+    await shot(page, '14-practice-select');
+    await page.getByRole('button', { name: /기본형/ }).click();
+    await page.getByRole('button', { name: '연습 시작' }).click();
+    await page.getByText(/연습 ·/).first().waitFor({ timeout: 10000 });
+    run.header = await page.getByText(/연습 ·/).first().textContent();
+    await page.waitForTimeout(1500);
+    const frameText = async () => (await page.locator('span', { hasText: /^프레임/ }).first().textContent().catch(() => ''));
+    const framesOf = (text) => Number((text ?? '').split('/')[0].replace(/[^0-9]/g, '')) || 0;
+    const before = await frameText();
+    await page.waitForTimeout(800);
+    const after = await frameText();
+    run.framesAdvance = { before, after, advancing: framesOf(after) > framesOf(before) };
+
+    // 일시정지 → +1f(프레임 관찰)
+    await page.getByRole('button', { name: '일시정지' }).click();
+    run.paused = await page.getByText('일시정지').first().isVisible().catch(() => false);
+    const pausedFrame = await frameText();
+    await page.getByRole('button', { name: '+1f' }).last().click();
+    await page.waitForTimeout(300);
+    const steppedFrame = await frameText();
+    run.frameStep = { pausedFrame, steppedFrame, stepped: framesOf(steppedFrame) === framesOf(pausedFrame) + 1 };
+    await shot(page, '15-practice-paused-step');
+    await page.getByRole('button', { name: '계속하기' }).click();
+    await page.getByRole('button', { name: '계속하기' }).waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
+
+    // 패턴 다시 → 프레임이 0 근처로 돌아간다.
+    await page.getByRole('button', { name: '패턴 다시' }).click();
+    await page.waitForTimeout(250);
+    const restartFrame = await frameText();
+    run.restart = { restartFrame, reset: framesOf(restartFrame) < 30 };
+    run.storedRecords = await page.evaluate(() => {
+      const raw = localStorage.getItem('clocktower.records.best.v1');
+      if (!raw) return [];
+      const file = JSON.parse(raw);
+      return (file.records ?? []).filter((r) => r.bossId === 'mirror');
+    });
+    await shot(page, '16-practice-pattern');
+    report.runs.push(run);
+    await context.close();
+  }
+
+  // ── 실행 2c: 연습 진입 종류(단계·무한 사이클·반격 타이밍) ────────────────
+  {
+    const { context, page } = await newPage({ width: 390, height: 844 });
+    const run = { label: 'practice-entries', entries: [] };
+    const openPractice = async () => {
+      await page.goto(`http://127.0.0.1:${PORT}/BBS/`, { waitUntil: 'networkidle' });
+      await page.getByText('Clock Tower', { exact: false }).first().waitFor({ timeout: 15000 });
+      await page.getByRole('button', { name: /패턴 연습/ }).click();
+      await page.locator('button', { hasText: '미러' }).first().click();
+    };
+
+    // 단계 연습
+    await openPractice();
+    await page.getByRole('button', { name: '4단계' }).click();
+    await page.getByRole('button', { name: /기본형/ }).click();
+    await page.getByRole('button', { name: '연습 시작' }).click();
+    await page.getByText(/연습 · 4단계/).first().waitFor({ timeout: 10000 });
+    run.entries.push({ kind: 'stage4', header: await page.getByText(/연습 · 4단계/).first().textContent() });
+    await shot(page, '17-practice-stage4');
+
+    // 무한 6사이클
+    await openPractice();
+    await page.getByRole('button', { name: '6사이클' }).click();
+    await page.getByRole('button', { name: /기본형/ }).click();
+    await page.getByRole('button', { name: '연습 시작' }).click();
+    await page.getByText(/연습 · 무한 6사이클/).first().waitFor({ timeout: 10000 });
+    run.entries.push({ kind: 'cycle6', header: await page.getByText(/연습 · 무한 6사이클/).first().textContent() });
+    await shot(page, '18-practice-cycle6');
+
+    // 반격 타이밍만
+    await openPractice();
+    await page.getByRole('button', { name: /반격 타이밍만/ }).click();
+    await page.getByRole('button', { name: /기본형/ }).click();
+    await page.getByRole('button', { name: '연습 시작' }).click();
+    await page.getByRole('button', { name: '공격!' }).waitFor({ timeout: 10000 });
+    run.entries.push({ kind: 'counter', attackButton: true });
+    await shot(page, '19-practice-counter');
+
+    report.runs.push(run);
+    await context.close();
+  }
+
   // ── 실행 3: 데스크톱 뷰포트(레이아웃 확인) ─────────────────────────────
   {
     const { context, page } = await newPage({ width: 1280, height: 900 });

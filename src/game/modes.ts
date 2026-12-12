@@ -17,6 +17,10 @@ export type RunMode = 'normal' | 'impossible' | 'endless' | 'practice';
 export interface PracticeConfig {
   pattern: GearAttackKind | AttackKind | VoidPattern | MirrorAttackId;
   tier: PracticeTier;
+  /** Mirror 전용 — 단계(1~4)·무한 사이클·반격 타이밍 연습 진입. */
+  mirrorStage?: 1 | 2 | 3 | 4;
+  mirrorCycle?: number;
+  mirrorCounterOnly?: boolean;
 }
 
 /**

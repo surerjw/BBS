@@ -8,6 +8,8 @@ import SettingsModal from './SettingsModal';
 import PatchNotesModal from './PatchNotesModal';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
+import type { MirrorAttackId } from '../game/mirrorBoss';
+import { MIRROR_ATTACK_LABEL, MIRROR_PRACTICE_PATTERNS } from '../game/mirrorBattleFlow';
 import {
   formatDuration,
   formatReach,
@@ -38,6 +40,12 @@ const VOID_PRACTICE_PATTERNS: { value: VoidPattern; label: string; desc: string 
   { value: 'orbit', label: '궤도 탄막', desc: '특이점을 돌다 풀려나는 탄환' },
   { value: 'compress', label: '공간 압축', desc: '좁아지는 안전 영역' },
 ];
+
+const MIRROR_PRACTICE: { value: MirrorAttackId; label: string; desc: string }[] = MIRROR_PRACTICE_PATTERNS.map((id) => ({
+  value: id,
+  label: MIRROR_ATTACK_LABEL[id].name,
+  desc: MIRROR_ATTACK_LABEL[id].desc,
+}));
 
 const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
   { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
@@ -121,13 +129,19 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const [showSettings, setShowSettings] = useState(false);
   const [showPatchNotes, setShowPatchNotes] = useState(false);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
-  const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind | VoidPattern>('throw');
+  const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind | VoidPattern | MirrorAttackId>('throw');
+  // Mirror 연습 전용 진입 선택(단계·무한 사이클·반격 타이밍).
+  const [mirrorStage, setMirrorStage] = useState<0 | 1 | 2 | 3 | 4>(0);
+  const [mirrorCycle, setMirrorCycle] = useState(0);
+  const [mirrorCounterOnly, setMirrorCounterOnly] = useState(false);
   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
   const practicePatterns = selectedPracticeBoss === 'chrono'
     ? CHRONO_PRACTICE_PATTERNS
-    : selectedPracticeBoss === 'void' ? VOID_PRACTICE_PATTERNS : GEAR_PRACTICE_PATTERNS;
-  const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern =>
-    id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : 'throw';
+    : selectedPracticeBoss === 'void'
+      ? VOID_PRACTICE_PATTERNS
+      : selectedPracticeBoss === 'mirror' ? MIRROR_PRACTICE : GEAR_PRACTICE_PATTERNS;
+  const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern | MirrorAttackId =>
+    id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'B1' : 'throw';
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
 
@@ -178,7 +192,15 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       bossId: selectedPracticeBoss,
       mode: 'practice',
       difficulty: selectedPracticeBoss === 'chrono' && tier === 'enhanced' ? 'hard' : 'normal',
-      practice: { pattern: selectedPracticePattern, tier },
+      practice: selectedPracticeBoss === 'mirror'
+        ? {
+          pattern: selectedPracticePattern as MirrorAttackId,
+          tier,
+          mirrorStage: mirrorStage === 0 ? undefined : mirrorStage,
+          mirrorCycle: mirrorCycle === 0 ? undefined : mirrorCycle,
+          mirrorCounterOnly: mirrorCounterOnly || undefined,
+        }
+        : { pattern: selectedPracticePattern, tier },
     });
   };
 
@@ -230,7 +252,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               <p className="text-sm text-amber-100/60">보스와 패턴을 선택하세요. 선택한 패턴만 반복됩니다.</p>
             </div>
             <div className="grid grid-cols-2 gap-3 w-full">
-              {(['chrono', 'gearknight', 'void'] as BossId[]).map((id) => (
+              {(['chrono', 'gearknight', 'void', 'mirror'] as BossId[]).map((id) => (
                 <button key={id} onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(defaultPracticePattern(id)); }} className={`rounded-xl border p-3 font-bold transition-colors ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}>
                   {BOSSES[id].name}
                 </button>
@@ -244,6 +266,48 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 </button>
               ))}
             </div>
+            {selectedPracticeBoss === 'mirror' && (
+              <div className="w-full rounded-xl border border-teal-500/30 bg-teal-950/30 p-4 text-left">
+                <p className="mb-2 text-sm font-bold text-teal-100">진입 방식 · 미러</p>
+                <p className="mb-3 text-[11px] leading-relaxed text-teal-100/60">
+                  패턴 하나만 반복하거나, 난이도별 단계·무한 사이클을 그대로 불러 연습합니다. 판정은 실제 전투와 같은 엔진을 씁니다. 기록은 저장되지 않습니다.
+                </p>
+                <div className="mb-3">
+                  <span className="mr-2 text-[11px] font-bold text-teal-200/80">단계</span>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {([0, 1, 2, 3, 4] as const).map((stage) => (
+                      <button
+                        key={stage}
+                        onClick={() => { setMirrorStage(stage); if (stage !== 0) setMirrorCycle(0); }}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${mirrorStage === stage ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+                      >
+                        {stage === 0 ? '패턴만' : `${stage}단계`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mb-3">
+                  <span className="mr-2 text-[11px] font-bold text-teal-200/80">무한 사이클</span>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {[0, 1, 4, 6, 8, 10].map((cycle) => (
+                      <button
+                        key={cycle}
+                        onClick={() => { setMirrorCycle(cycle); if (cycle !== 0) { setMirrorStage(0); setMirrorCounterOnly(false); } }}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${mirrorCycle === cycle ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+                      >
+                        {cycle === 0 ? '없음' : `${cycle}사이클`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); } }}
+                  className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
+                >
+                  반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
+                </button>
+              </div>
+            )}
             <div className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-left">
               <p className="text-sm font-bold text-amber-100 mb-3">연습 단계 · {practicePatterns.find((p) => p.value === selectedPracticePattern)?.label}</p>
               <div className="grid grid-cols-2 gap-3">

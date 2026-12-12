@@ -282,8 +282,51 @@ export interface MirrorPracticeConfig {
   tier: 'basic' | 'enhanced';
 }
 
+export interface MirrorPracticeConfig {
+  pattern: MirrorAttackId;
+  tier: 'basic' | 'enhanced';
+  /** 시작 단계(1~4). 주어지면 그 단계의 공식 프로그램으로 시작한다. */
+  stage?: 1 | 2 | 3 | 4;
+  /** 무한모드 사이클 진입(1~20). 주어지면 무한 프로그램으로 시작한다. */
+  cycle?: number;
+  /** 반격 타이밍만 연습 — 공격 창 없이 반격 창만 반복한다. */
+  counterOnly?: boolean;
+}
+
+/** 연습 모드 진입 종류 — 확장(추후 폭주 연습)을 위해 한 곳에서 정의한다. */
+export type MirrorPracticeKind = 'pattern' | 'stage' | 'cycle' | 'counter';
+
+export function mirrorPracticeKind(config: MirrorPracticeConfig): MirrorPracticeKind {
+  if (config.counterOnly) return 'counter';
+  if (config.cycle) return 'cycle';
+  if (config.stage) return 'stage';
+  return 'pattern';
+}
+
+/** 연습용 프로그램 — 종류에 따라 같은 엔진 생성 경로를 고른다(별도 판정 로직 없음). */
+export function mirrorPracticeProgramFor(
+  config: MirrorPracticeConfig,
+  player: Vec2,
+): MirrorProgram {
+  if (config.cycle) return mirrorEndlessProgram(config.cycle, player);
+  if (config.stage) {
+    const difficulty: Difficulty = config.tier === 'enhanced' ? 'hard' : 'normal';
+    return mirrorProgram(difficulty, config.stage, player, 1);
+  }
+  return mirrorPracticeProgram(config.pattern, config.tier, player);
+}
+
 /** 연습 모드에서 고를 수 있는 패턴(로스터 B1~B5). */
 export const MIRROR_PRACTICE_PATTERNS: MirrorAttackId[] = MIRROR_ATTACK_IDS;
+
+/** 패턴 이름 — 화면 표기 단일출처(타이틀 연습·전투 헤더). */
+export const MIRROR_ATTACK_LABEL: Record<MirrorAttackId, { name: string; desc: string }> = {
+  B1: { name: '되돌아온 검', desc: '화면 폭을 가로지르는 띠 — 본체 실선 / 분신 점선' },
+  B2: { name: '되쏜 톱니', desc: '조준 방향으로 나갔다 돌아오는 기체' },
+  B3: { name: '되도는 궤도', desc: '링 위 코어가 돌며 피해를 준다' },
+  B4: { name: '마주 본 거울', desc: '꾾인 선 1도형 — 1단 뒤 18f 후 2단' },
+  B5: { name: '그림자 돌진', desc: '조준선을 따라 150px 돌진' },
+};
 
 /**
  * 연습용 단일 패턴 프로그램.
