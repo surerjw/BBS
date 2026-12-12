@@ -1,7 +1,7 @@
 /**
  * 인증 준비 모듈 (목표 3 · N3-01 GPT 확정 설계).
  *
- * **중요: DB 승인 전에는 어떤 네트워크 호출도 하지 않는다.**
+ * **운영 클라이언트에서 인증을 활성화하기 전에는 인증 네트워크 호출을 하지 않는다.**
  * `AUTH_ENABLED = false`인 동안 이 모듈의 함수는 세션을 만들지 않고 즉시 null/실패를 돌려준다.
  * 그래서 지금 라이브 게임은 예전과 똑같이 "게스트 + 로컬 기록"으로 동작한다.
  *
@@ -103,7 +103,7 @@ export function authStateFrom(user: User | null | undefined, enabled: boolean = 
 export function authStateLabel(state: AuthState): string {
   switch (state) {
     case 'disabled':
-      return '게스트 (로그인은 DB 승인 후 켜집니다)';
+      return '게스트 (인증 기능 비활성화)';
     case 'unavailable':
       return '게스트 (서버 연결 없음)';
     case 'signed-out':
@@ -177,24 +177,6 @@ export async function loadMyProfile(): Promise<Profile | null> {
     createdAt: data.created_at as string,
     updatedAt: data.updated_at as string,
   };
-}
-
-/**
- * 입력 중 중복 검사(편의 기능).
- * 공개 뷰 `public_profiles`를 쓴다 — `profiles`는 본인 행만 조회되기 때문이다.
- * 최종 판정은 저장 시 `profiles_nickname_key_uidx` UNIQUE 위반(23505)이다.
- */
-export async function isNicknameTaken(raw: string): Promise<boolean> {
-  if (!isAuthAvailable() || !supabase) return false;
-  const check = validateNickname(raw);
-  if (!check.ok) return false;
-  const { data, error } = await supabase
-    .from('public_profiles')
-    .select('nickname_key')
-    .eq('nickname_key', check.key)
-    .limit(1);
-  if (error) return false;
-  return (data ?? []).length > 0;
 }
 
 /**
