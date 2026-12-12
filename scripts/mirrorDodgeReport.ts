@@ -58,7 +58,7 @@ for (const difficulty of DIFFICULTIES) {
     rows2.push(
       `| ${difficulty} ${stage} | ${full.sustained30Fine.width.toFixed(1)} | ${full.sustained30Fine.frame} | ${full.minPathWidth.toFixed(1)} | ${margin.width.toFixed(0)} | ${margin.failedStarts.length === 0 ? 'O' : `X (${margin.failedStarts.join(',')})`} |`,
     );
-    records.push({ difficulty, stage, ...s, sustained30: full.sustained30Fine, paths: full.paths, minPathWidth: full.minPathWidth });
+    records.push({ difficulty, stage, ...s, sustained30: full.sustained30Fine, paths: full.paths, minPathWidth: full.minPathWidth, corridor: margin });
     console.log(
       `${difficulty}-${stage}: minCorridor=${s.minCorridor.width.toFixed(1)}px @${s.minCorridor.frame}f starts=${survived}/${s.starts.length} active=${s.activeFrames}`,
     );
