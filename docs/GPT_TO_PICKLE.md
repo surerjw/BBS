@@ -44,6 +44,29 @@
 
 ## 5. 업무 지시 목록
 
+### CMD-20261212-047 — Mirror S2 렌더 확정(304px·선 두께·대비·색각) 구현·계측
+
+- 등록: 2026-12-12 (KST) — GPT 스레드 **`V4 조사 및 계측 (6)`** `CMD-20261212-046`의 S2 착수 승인 범위
+- 우선순위: P1
+- 상태: **`DONE`(로컬 렌더 계측 완료, GPT 검수 대기)** — 푸시·PR·배포·DB·사운드 0건, UI **`Beta 4.2.11` 유지**
+- 유형: 렌더 옵션 확장 + 계측 도구·문서. 엔진·시간표·패턴 0줄, `BossId`·`BgmTrack`·`TitleScreen`·`App`·DB·인증 무접촉
+- 작업 위치: `/workspace/BBS_boss_work`, 브랜치 `mirror-design`
+- 산출물
+  - `src/game/mirrorRender.ts` — `scale`·`lineScale`·`reflectionAlpha` 옵션, `relativeLuminance`·`contrastRatio`·`COLOR_BLIND_MATRICES`·`simulateColorBlind`
+  - `scripts/mirrorS2Harness.ts`·`.html`(18패널) · `scripts/mirrorS2Qa.mjs`(Playwright) · `tests/mirrorRender.test.ts`(**22검사**)
+  - `docs/MIRROR_S2_RENDER.md` · `docs/data/mirror-s2/`(스크린숏 18장·measurements.json)
+  - `package.json` 스크립트 2개 + `test` 체인
+- 결과
+  - **ME-14**: 480 2.42px(논리 3) · **304 보정 2.59px(run 3행)** · **304 보정 없음 0.86px(run 1행)** → 보정 없이는 1.9 device px로 기준 2px 미달, `lineScale=480/304`로 3 device px 유지
+  - **R-1**: α0.10 13.62:1 · α0.12 13.60:1 · α0.05 13.69:1 (목표 3.0). **R-4**: α0.12→0.05 대비 차 0.09로 판정 변화 없음
+  - **R-3·R-5**: 예고 화소 **2,002 → 2,002**(가림 0%, 기준 30% 미만) · `fx:false`에서 반사 알파 미설정·반사 영역 평균 70.59→69.50. 픽셀 해시 차이는 예고 알파 0.95로 배경 5%가 비치는 영향이며 가림이 아님
+  - **색각 3종**(원본 분류 후 색만 변환): 대비 protanopia 13.24 · deuteranopia 13.14 · tritanopia 13.89 · 본체/분신 색 거리 132.7→94.5/87.1/118.3. 색은 3차 단서, 1차는 형태(실선/점선·완전/깨진 판)
+  - **304 안전 여유 분리**: 게임 좌표 40px 통로·14px 지름 불변(기계 판정 S0와 동일) → 장치 환산 25.33px·8.87px. **"규칙상 40px"과 "화면에서 읽고 지나갈 수 있는가"를 분리 기록**
+  - **V-4·B4/B3 겹침**: 캡처 6장 + 구조 계측(B4 1도형/3점/2구간, B3 1도형)만. **사람 판독 미실시**
+  - 검증: typecheck · eslint 오류 0(경고 1 기존) · 전체 테스트 **4,306건**(4,284+22) · build 424.87kB/gzip 124.74kB(S1 동일) · 번들 Mirror 코드 0건 · 하네스 콘솔 오류 0
+  - 미검증: V-4·겹침·색각 **사람** 판독, 304 실기기, 사람 플레이·라이브. S3 전투 통합은 **별도 승인**
+- 경계: 엔진·시간표·패턴·`BossId`·`BgmTrack`·`TitleScreen`·`App`·DB·사운드·버전 **무접촉**. `Beta 4.2.11` 유지. S3은 승찬님 플레이 확인 + 별도 승인
+
 ### CMD-20261212-046 — Mirror S1 생성기·무한 사다리·공정성 필터 구현·검증
 
 - 등록: 2026-12-12 (KST) — GPT 스레드 **`V4 조사 및 계측 (6)`**(`https://chatgpt.com/c/6b1d4fe9-8010-83e8-8240-05121da2e9e6`)의 `CMD-20261212-045` 범위 + 계획서 보완 4건

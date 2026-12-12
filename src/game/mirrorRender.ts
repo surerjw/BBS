@@ -56,6 +56,15 @@ export interface MirrorRenderOptions {
   showHazards?: boolean;
   /** 상단 HUD 한 줄(검증용). */
   caption?: string;
+  /** 출력 배율(480 기준 좌표를 그대로 쓰고 캔버스만 축소). 304px 아레나 = 304/480. */
+  scale?: number;
+  /**
+   * 선 두께 보정 배율. 배율 축소 시 장치 픽셀 두께를 유지하려면 `1/scale`을 준다.
+   * 주지 않으면 1(좌표와 함께 얇아진다) — ME-14 비교용.
+   */
+  lineScale?: number;
+  /** 바닥 반사 알파(기본 0.10, 설계 상한 0.12). R-1·R-4 비교용. */
+  reflectionAlpha?: number;
 }
 
 export interface WarningDrawRecord {
@@ -79,6 +88,52 @@ function luminance(hex: string): number {
   const b = parseInt(v.slice(4, 6), 16) / 255;
   const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** 장치 픽셀 두께를 유지하기 위한 선 두께 보정. */
+function lw(opts: MirrorRenderOptions, width: number): number {
+  return width * (opts.lineScale ?? 1);
+}
+
+/** sRGB 0~255 → 상대휘도(WCAG). R-1~R-4·색각 검증이 같은 식을 쓴다. */
+export function relativeLuminance(rgb: [number, number, number]): number {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
+/** 두 색의 대비비(1~21). */
+export function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** 색각 이상 3종 시뮬레이션 행렬(적록 2 · 청황 1). 픽셀에 그대로 곱한다. */
+export const COLOR_BLIND_MATRICES: Record<'protanopia' | 'deuteranopia' | 'tritanopia', number[]> = {
+  protanopia: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
+  deuteranopia: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
+  tritanopia: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525],
+};
+
+/** RGBA 픽셀 배열을 색각 이상 시뮬레이션 색으로 바꾼다(제자리). */
+export function simulateColorBlind(
+  data: Uint8ClampedArray,
+  kind: 'protanopia' | 'deuteranopia' | 'tritanopia',
+): void {
+  const m = COLOR_BLIND_MATRICES[kind];
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    data[i] = Math.round(m[0] * r + m[1] * g + m[2] * b);
+    data[i + 1] = Math.round(m[3] * r + m[4] * g + m[5] * b);
+    data[i + 2] = Math.round(m[6] * r + m[7] * g + m[8] * b);
+  }
 }
 
 function color(hex: string, alpha: number, monochrome?: boolean): string {
@@ -112,7 +167,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, t: number, opts: MirrorRe
 
   // 시계탑 홀의 아치 힌트(정적 장식).
   ctx.strokeStyle = color('#1e293b', 0.9);
-  ctx.lineWidth = 2;
+  ctx.lineWidth = lw(opts, 2);
   ctx.beginPath();
   ctx.arc(MIRROR_ARENA.w / 2, 40, 170, Math.PI * 0.15, Math.PI * 0.85);
   ctx.stroke();
@@ -124,7 +179,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, t: number, opts: MirrorRe
   ctx.beginPath();
   ctx.rect(0, 320, MIRROR_ARENA.w, MIRROR_ARENA.h - 320);
   ctx.clip();
-  ctx.globalAlpha = 0.1;
+  ctx.globalAlpha = opts.reflectionAlpha ?? 0.1;
   ctx.translate(0, MIRROR_ARENA.h);
   ctx.scale(1, -1);
   drawEntities(ctx, t, { ...opts, fx: false, reflection: true } as MirrorRenderOptions & { reflection?: boolean });
@@ -153,14 +208,14 @@ function drawShards(ctx: CanvasRenderingContext2D, opts: MirrorRenderOptions): v
     ctx.fillStyle = color('#1e293b', 0.85, opts.monochrome);
     ctx.fill();
     ctx.strokeStyle = color(MIRROR_COLORS.shard, 0.9, opts.monochrome);
-    ctx.lineWidth = 2;
+    ctx.lineWidth = lw(opts, 2);
     ctx.stroke();
     // 유리 하이라이트
     ctx.beginPath();
     ctx.moveTo(corners[0].x, corners[0].y);
     ctx.lineTo(corners[2].x, corners[2].y);
     ctx.strokeStyle = color(MIRROR_COLORS.shard, 0.35, opts.monochrome);
-    ctx.lineWidth = 1;
+    ctx.lineWidth = lw(opts, 1);
     ctx.stroke();
   }
 }
@@ -206,7 +261,7 @@ function drawEntities(
     ctx.fill();
     ctx.setLineDash(broken ? [6, 4] : []);
     ctx.strokeStyle = color(broken ? MIRROR_COLORS.cloneEdge : MIRROR_COLORS.bodyEdge, 0.95, opts.monochrome);
-    ctx.lineWidth = 2;
+    ctx.lineWidth = lw(opts, 2);
     ctx.stroke();
     ctx.setLineDash([]);
     // 눈 1쌍(본체·분신 공통) — 형태 단서를 보강한다.
@@ -284,7 +339,7 @@ function drawWarningShape(
     ctx.fill();
     ctx.setLineDash(isClone ? [8, 6] : []);
     ctx.strokeStyle = rgb;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = lw(opts, 3);
     ctx.stroke();
     ctx.setLineDash([]);
     record.segments = 1;
@@ -305,7 +360,7 @@ function drawWarningShape(
     ctx.strokeStyle = fill;
     ctx.stroke();
     ctx.setLineDash(isClone ? [8, 6] : []);
-    ctx.lineWidth = 3;
+    ctx.lineWidth = lw(opts, 3);
     ctx.strokeStyle = rgb;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -336,7 +391,7 @@ function drawWarningShape(
     ctx.beginPath();
     ctx.arc(geom.cx, geom.cy, geom.radius, 0, Math.PI * 2);
     ctx.setLineDash([10, 8]);
-    ctx.lineWidth = 3;
+    ctx.lineWidth = lw(opts, 3);
     ctx.strokeStyle = rgb;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -348,7 +403,7 @@ function drawWarningShape(
     ctx.fill();
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = rgb;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = lw(opts, 3);
     ctx.stroke();
     ctx.setLineDash([]);
     const dir = Math.sign(geom.spin) || 1;
@@ -369,7 +424,7 @@ function drawWarningShape(
   ctx.lineWidth = geom.radius * 2;
   ctx.strokeStyle = fill;
   ctx.stroke();
-  ctx.lineWidth = 3;
+  ctx.lineWidth = lw(opts, 3);
   ctx.strokeStyle = rgb;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -426,7 +481,7 @@ function drawHazards(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: n
       ctx.fillStyle = color(MIRROR_COLORS.hazard, 0.5, opts.monochrome);
       ctx.fill();
       ctx.strokeStyle = color(MIRROR_COLORS.hazard, 0.9, opts.monochrome);
-      ctx.lineWidth = 2;
+      ctx.lineWidth = lw(opts, 2);
       ctx.stroke();
     }
     ctx.restore();
@@ -444,7 +499,7 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, program: MirrorProgram, 
     ctx.fillStyle = color('#fcd34d', 0.95, opts.monochrome);
     ctx.fill();
     ctx.strokeStyle = color('#f59e0b', 1, opts.monochrome);
-    ctx.lineWidth = 2;
+    ctx.lineWidth = lw(opts, 2);
     ctx.stroke();
     // 톱니(기어 차용) 표시
     for (let k = 0; k < 8; k += 1) {
@@ -453,7 +508,7 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, program: MirrorProgram, 
       ctx.moveTo(pos.x + Math.cos(a) * unit.hit.radius, pos.y + Math.sin(a) * unit.hit.radius);
       ctx.lineTo(pos.x + Math.cos(a) * (unit.hit.radius + 4), pos.y + Math.sin(a) * (unit.hit.radius + 4));
       ctx.strokeStyle = color('#fcd34d', 0.8, opts.monochrome);
-      ctx.lineWidth = 2;
+      ctx.lineWidth = lw(opts, 2);
       ctx.stroke();
     }
   }
@@ -483,7 +538,7 @@ function drawDashBody(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: 
     ctx.fillStyle = color(unit.entity === 'body' ? MIRROR_COLORS.body : MIRROR_COLORS.clone, 0.55, opts.monochrome);
     ctx.fill();
     ctx.strokeStyle = color(unit.entity === 'body' ? MIRROR_COLORS.bodyEdge : MIRROR_COLORS.cloneEdge, 0.9, opts.monochrome);
-    ctx.lineWidth = 2;
+    ctx.lineWidth = lw(opts, 2);
     ctx.stroke();
     ctx.restore();
     void len;
@@ -505,6 +560,8 @@ export function drawMirrorScene(
   opts: MirrorRenderOptions = {},
 ): MirrorSceneResult {
   ctx.save();
+  const scale = opts.scale ?? 1;
+  if (scale !== 1) ctx.scale(scale, scale);
   drawBackground(ctx, t, { ...opts, program } as MirrorRenderOptions);
   drawShards(ctx, opts);
   // 개체 레이어
