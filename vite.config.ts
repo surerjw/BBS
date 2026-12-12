@@ -4,7 +4,10 @@ import { fileURLToPath, URL } from 'node:url';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/BBS/',
+  // GitHub Pages serves the game under /BBS/, but Vercel serves the build at the
+  // site root. Fixing base to '/BBS/' makes every asset 404 on the Vercel Preview
+  // and leaves a white screen, so use the root base on Vercel only.
+  base: process.env.VERCEL ? '/' : '/BBS/',
   plugins: [react()],
   resolve: {
     alias: {
