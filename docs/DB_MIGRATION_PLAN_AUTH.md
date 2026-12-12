@@ -605,10 +605,12 @@ revoke all on public.clock_tower_best_sync_receipts from public, anon, authentic
 4. 파일 내려받기는 저장소 밖(로컬 `downloads/db-backup/`)에 보관하고, **다시 읽어 건수를 확인**한 뒤에만 진행한다.
 5. 지문(md5)은 **변경 감지용**으로만 쓴다(인증·보안 용도 아님).
 
-### 4-2. 스냅숏 테이블 (A단계 직전)
+### 4-2. 스냅숏 테이블 (2026-12-12 생성 완료)
+
+**이미 생성된 보호 스냅숏이다. 아래 CREATE/ALTER/REVOKE 블록은 실행 기록이며 재실행하지 않는다.** 현재 확인은 읽기 전용 SELECT로만 한다.
 
 ```sql
--- 1) 데이터 스냅숏(행+컬럼만 복사. PK·CHECK·기본값·RLS는 복제되지 않는다)
+-- 실행 기록(2026-12-12 완료, 재실행 금지): 데이터 스냅숏 생성
 create table if not exists public.clock_tower_records_backup_auth_20261212 as
   select * from public.clock_tower_records;
 
@@ -647,8 +649,8 @@ select count(*) as rows_backup,
 
 ### 4-3. 파일 백업
 
-- Supabase 대시보드 → Table Editor → `clock_tower_records` → Export(CSV/JSON)로 내려받아 `downloads/db-backup/clock_tower_records_20261211.json`으로 보관한다.
-- 내려받은 파일을 다시 열어 **147행**인지 확인하고, 4-2의 지문과 행 수를 10장 “실행 기록”에 적는다.
+- 사용자가 업로드한 최신 `clock_tower_records_rows.csv`를 확인했다: **147행 × 6열**, NULL 0건, 중복 ID 0건.
+- 보스별 행 수: Chrono 82, Gear Knight 64, Void 1. CSV는 보조 백업이며 로컬 보관 경로는 사용자 측에서 관리한다.
 - `docs/DB_MIGRATION_PLAN.md` 4-3의 Void용 백업 테이블과 이번 스냅숏은 **별개**로 둔다(서로 다른 시점).
 
 ### 4-4. 신규 객체 백업
@@ -1307,8 +1309,9 @@ rollback;
 | 5-0 서버 버전·인코딩·생성 컬럼 테스트 | PostgreSQL 17.12 / UTF8 / NFKC `Player` → `player` 통과 (2026-12-12) |
 | 백업 스냅숏 행 수·지문 | 147행 / `fb79f40620544dde217528db26d2e708` (원본과 일치) |
 | 파일 백업 경로·행 수 | `clock_tower_records_rows.csv` / 147행·6열·NULL 0·중복 ID 0 (로컬 경로는 사용자 보관) |
-| A단계 ROLLBACK 리허설 | 2026-12-12 성공 — 전체 SQL 실행 후 ROLLBACK, 원본·백업 147행 및 지문 동일, 정책 2개, `user_id` 없음, N3 객체 0개 |\n| 실제 A단계 COMMIT 시각·결과 | 미실행 — 별도 명시 승인 대기 |
-| A단계 후 총 행 수 / 레거시 / 소유자 / 정책 수 | ______ / ______ / ______ / ______ |
+| A단계 ROLLBACK 리허설 | 2026-12-12 성공 — 전체 SQL 실행 후 ROLLBACK, 원본·백업 147행 및 지문 동일, 정책 2개, `user_id` 없음, N3 객체 0개 |
+| 실제 A단계 COMMIT 시각·결과 | 미실행 — 별도 명시 승인 대기 |
+| A단계 후 총 행 수 / 레거시 / 소유자 / 정책 수 | 해당 없음 — ROLLBACK으로 스키마·데이터 미변경 |
 | 7-0 체크리스트 통과일 | ______________________________ |
 | B단계 실행 시각·결과 | 미실행 — G2 별도 승인 및 선행 검증 대기 |
 | 특이사항 | 초기 리허설 2회 중단(중첩 DO 블록, permissive 메타데이터 타입) 후 수정. 최종 ROLLBACK 리허설 성공. 원본 DB 마이그레이션 변경 없음. |
@@ -1323,6 +1326,7 @@ rollback;
 | 2차 (2026-12-11, 2판) | **추가 수정 필요(통과 보류)** | P0 4건: 보호 정책의 인증 사용자 NULL 허용, 같은 sync_id의 항목 간 경쟁, `::regclass` 사전 검사 오류, 7-1 UPDATE 테스트 미검증. P1: 롤백 후 캐시 갱신 | 3판에서 전부 반영 |
 | 3차 (2026-12-11, 3판) | **P0 1건 남음** | 같은 sync_id가 다른 요청 내용으로 재사용되면 내용 일치 검증 없이 조용히 건너뜀 | 4판에서 반영 |
 | 4차 (2026-12-11, 4판) | **조건부 통과** — 수신 기록 비교 안전성 확인 | `IS DISTINCT FROM` 반영 | 4판에 반영 완료 |
-| 5차 (2026-12-12, 5판) | **운영 기준선·실행본 정합성 갱신** | 실제 147행·2026-12-12 백업·slug CHECK 반영, 전체 A단계 SQL 별도 파일화. `pg_policies.permissive`를 텍스트로 검증하도록 수정 | 5판 반영 |\n| 6차 (2026-12-12) | **A단계 ROLLBACK 리허설 통과** | 전체 SQL 실행 후 ROLLBACK 성공. 원본·백업 지문 동일, 스키마·정책·행 데이터 무변경 확인. 실제 COMMIT 및 G2 미실행 | 실행 기록에 반영 |
+| 5차 (2026-12-12, 5판) | **운영 기준선·실행본 정합성 갱신** | 실제 147행·2026-12-12 백업·slug CHECK 반영, 전체 A단계 SQL 별도 파일화. `pg_policies.permissive`를 텍스트로 검증하도록 수정 | 5판 반영 |
+| 6차 (2026-12-12) | **A단계 ROLLBACK 리허설 통과** | 전체 SQL 실행 후 ROLLBACK 성공. 원본·백업 지문 동일, 스키마·정책·행 데이터 무변경 확인. 실제 COMMIT 및 G2 미실행 | 실행 기록에 반영 |
 
 - 검토 스레드: https://chatgpt.com/c/6b1b3cbe-38c0-83ee-a812-60164f018a50
