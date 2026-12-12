@@ -63,7 +63,7 @@ import {
   type MirrorUnit,
 } from '../src/game/mirrorBoss';
 import type { Difficulty } from '../src/game/types';
-import { analyzeProgram, frameClearance, isFrameActive, survivalDP } from './mirrorDodgeHarness';
+import { analyzeProgram, corridorMargin, frameClearance, isFrameActive, survivalDP, sustainedCorridorScan } from './mirrorDodgeHarness';
 
 let passed = 0;
 const failures: string[] = [];
@@ -476,6 +476,22 @@ for (const p of programs) {
   }
   const dp = survivalDP(mirrorProgram('hard', 3, PLAYER));
   check('DP가 생존 가능 격자를 만든다', dp.survivableStarts.some((v) => v === 1));
+
+  // GPT 보완 C: "40px 지속 통로"는 여유 20px 경로의 존재로 판정한다.
+  for (const [difficulty, stage] of [
+    ['easy', 1] as const,
+    ['normal', 4] as const,
+    ['hard', 4] as const,
+    ['impossible', 4] as const,
+  ]) {
+    const program = mirrorProgram(difficulty, stage, PLAYER);
+    const margin = corridorMargin(program);
+    check(`${difficulty} ${stage}단계 F-1 여유 20px 지속 경로(통로 40px)`, margin.width >= 40, margin);
+    check(`${difficulty} ${stage}단계 F-1 시작 5곳 모두 통과`, margin.failedStarts.length === 0, margin);
+  }
+  // 30f 지속 구역은 순간 빈 원보다 넓을 수 없고, 40px보다 커야 한다.
+  const sustained = sustainedCorridorScan(mirrorProgram('impossible', 1, PLAYER), 30, 8);
+  check('30f 지속 구역 최소 ≥ 40px', sustained.min.width >= 40, sustained.min);
 }
 
 // ── 14b. 그리기 구간 vs 계수 구간(B4 2단) ──────────────────────────────

@@ -54,7 +54,7 @@
 - 산출물
   - `src/game/mirrorBoss.ts` — 상태·복제·B1~B5 패턴·시간표·판정·무한 사다리·공정성 검증기(결정론, `Math.random` 0)
   - `src/game/mirrorRender.ts` — 오프스크린 렌더러(본체/분신/거울 조각/예고 도형/바닥 반사 α0.10)
-  - `tests/mirrorBoss.test.ts`(**389검사**) · `tests/mirrorDodgeHarness.ts`(F-1·F-2)
+  - `tests/mirrorBoss.test.ts`(**398검사**) · `tests/mirrorDodgeHarness.ts`(F-1·F-2)
   - `scripts/mirrorProgramReport.ts`·`scripts/mirrorDodgeReport.ts`·`scripts/mirrorFrames.html`·`mirrorFramesHarness.ts`·`mirrorFramesQa.mjs`
   - `docs/MIRROR_S0_IMPLEMENTATION.md`(상세 보고서) · `docs/data/mirror-s0/`(programs.json·safety.json·shots 12장·report.json)
   - `package.json` 스크립트 4개 + `test` 체인에 `test:mirror`
@@ -65,9 +65,14 @@
   - **F-1**: 16개 프로그램 전부 최소 통로 **197.0px**(기준 40px), 대표 시작 5곳 전부 생존. **F-2** B4 2단 회피 최대 **4.6px**(설계 가정 44px, 18f 예산 46.8px)
   - ME-01~09·11~13·15~19·21 위반 0. ME-10(60fps)·ME-14(304px)는 전투 컴포넌트·모바일 단계라 **미측정**
   - **B4 그리기/계수 구간 분리**: 2단 실행 18f 전에 예고가 사라지지 않도록 1단 발사 후에도 경로 유지(V-2) → 계수 최대 2(설계와 동일), 그리기 최대 3(290~292f)
-  - 검증: typecheck · `eslint src` 오류 0(경고 1 기존) · 전체 테스트 **3,984건**(기존 3,595 + 389) · build 424.87kB/gzip 124.74kB, **번들에 Mirror 코드 0건** · 하네스 콘솔 오류 0
+  - 검증: typecheck · `eslint src` 오류 0(경고 1 기존) · 전체 테스트 **3,993건**(기존 3,595 + 398) · build 424.87kB/gzip 124.74kB, **번들에 Mirror 코드 0건** · 하네스 콘솔 오류 0
   - 미검증: V-4 흑백 사람 판독, B4·B3 264~274f 겹침 사람 판독, 사람 플레이·밸런스, 실기기·라이브, ME-10·ME-14, R-1~R-5 대비
-- 경계: `BossId`·`BgmTrack`·`TitleScreen`·`App`·`mirror.mp3` **미접촉**. DB CHECK·마이그레이션·인증 무접촉. 버전 `Beta 4.2.11` 유지(배포 없음)
+- **GPT 1차 검수(`V4 조사 및 계측 (6)`)**: **S0 조건부 승인 · S1 보류**. 보완 5항목 반영 완료
+  - **A. ME-20 열 단위 대조**: 불일치 2행은 B3 본체·분신의 **예고 시작 열만 +2f**. 나머지 열(예고 종료 301/325·발사·판정 시작·종료)은 설계 표와 동일. 겹침 변화(B4/B3 10f→8f, B3끼리 13f→11f)와 설계 변경 사실 기록
+  - **B. 동시 예고 두 기준 분리**: 논리적 예고 수 최대 **2**(F-4 상한 기준) · 렌더링 도형 수 최대 **3**(290~292f, B4 확정 경로 포함). B4 연결 폴리라인·V-2 유지, V-4는 미검증
+  - **C. F-1 재검증**: ① 순간 빈 원 197.0px(참고값으로만) ② 30f 지속 구역 162.0px(불가능 1단계 211f) ③ **여유 20px(통로 40px) 지속 경로 — 16/16 프로그램 · 시작 5곳 전부 통과**. 표본 범위·속도(2.0px/f 보수) 명시. 불가능 4단계 420f에 탐욕 경로 단면 25px 구간 존재(강제 병목 아님, 사람 확인 항목)
+  - **D. B4 이동량**: 4.6px → **1.77f(2.6px/f) · 2.32f(2.0px/f)**, 하네스 DP 속도는 2.0px/f임을 명시
+- 경계: `BossId`·`BgmTrack`·`TitleScreen`·`App`·`mirror.mp3` **미접촉**. DB CHECK·마이그레이션·인증 무접촉. 버전 `Beta 4.2.11` 유지(배포 없음). S1 생성기 승격·신규 패턴 0건
 
 ### CMD-20261212-039 — Mirror 보스 구상서 (구상 전용 · 구현 금지) → **구상 확정**
 
