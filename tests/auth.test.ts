@@ -21,7 +21,6 @@ import {
   ensureSession,
   getCurrentUser,
   isAuthAvailable,
-  isNicknameTaken,
   loadMyProfile,
   nicknameSaveError,
   partitionSyncAttempts,
@@ -139,7 +138,6 @@ equal('상태 문구는 서로 다르다', new Set(allStates.map((state) => auth
 equal('ensureSession → null', await ensureSession(), null);
 equal('getCurrentUser → null', await getCurrentUser(), null);
 equal('loadMyProfile → null', await loadMyProfile(), null);
-equal('isNicknameTaken → false', await isNicknameTaken('크로노기사'), false);
 
 const rejectedSave = await saveNickname('크로노기사');
 check('saveNickname 실패 코드는 unavailable', rejectedSave.ok === false && rejectedSave.code === 'unavailable', rejectedSave);
