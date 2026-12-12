@@ -69,7 +69,7 @@
 ## 4. CI 및 배포 상태
 
 - 확인된 성공 CI: run `48949494849`, commit `3093124d9c715209de628a0c5b4d8525d1cf3bdc`, N3 Client Integration Checks, completed/success.
-- 이후 브랜치에는 보안 보강 결과를 기록한 문서 커밋 2개가 추가되어 main 대비 27 commits ahead 상태다.
+- 이후 브랜치에는 보안 보강 결과 및 QA 현황을 기록한 문서 커밋 3개가 추가되어 main 대비 28 commits ahead 상태다.
 - 현재 사용 가능한 조회에서는 최신 브랜치 끝 커밋에 대응하는 별도 CI run을 확정하지 못했다. 따라서 최신 브랜치 HEAD CI 통과로 확대 해석하지 않는다.
 - main 기준선은 `b0d7b01816b6225c97de93bf0d97dd3866bc68db`이며 PR/merge/Pages 배포는 수행하지 않았다.
 
