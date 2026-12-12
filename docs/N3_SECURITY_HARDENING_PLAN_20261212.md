@@ -62,7 +62,7 @@ STRICT
 SET search_path = ''
 AS $function$
   SELECT pg_catalog.lower(
-    pg_catalog.normalize(pg_catalog.btrim(p_name), NFKC)
+    pg_catalog.normalize(pg_catalog.btrim(p_name), 'NFKC')
   ) = ANY (ARRAY[
     'admin','administrator','system','official','developer','moderator',
     'owner','staff','operator','clocktower','clock_tower','pickle',
@@ -72,12 +72,18 @@ $function$;
 ```
 
 - lower, normalize, btrim, text는 pg_catalog로 한정한다.
-- NFKC는 PostgreSQL normalize 문법의 정규화 형식 키워드다.
+- 스키마 한정 함수 호출에서는 정규화 형식을 문자열 'NFKC'로 전달한다. 운영 DB의 읽기 전용 SELECT로 pg_catalog.normalize(text,text) 호출을 확인했다.
 - 기존 함수의 입력/출력 시그니처, IMMUTABLE·STRICT 속성, 예약어 목록은 유지한다.
 - CHECK 제약 profiles_nickname_reserved_check는 제거하거나 재생성하지 않는다.
 - CREATE OR REPLACE는 동일 시그니처를 유지하므로 의존 제약을 유지해야 한다. 적용 전후 제약 정의와 함수 속성을 비교한다.
 
-## 3. 실행 전 필수 사전검사
+## 3. 읽기 전용 표현식 동등성 검사
+
+운영 DB에서 CREATE/ALTER 없이 기존 함수와 제안 표현식을 나란히 평가했다. 입력 9종 모두 결과가 일치했다: 빈 문자열, 앞뒤 공백 포함 예약어, 소문자/대문자 예약어, clock_tower, 한글 예약어 피클, 전각 영문 CLOCKTOWER(NFKC), 일반 영문 닉네임, 일반 한글 닉네임. 모든 행에서 equivalent=true였다. 또한 pg_catalog.normalize('ＣＬＯＣＫＴＯＷＥＲ', 'NFKC')가 CLOCKTOWER를 반환하는 것을 확인했다.
+
+이 검사는 함수 정의를 교체하거나 CHECK 제약을 실제 갱신한 검증이 아니다. 함수 본문 표현식의 결과 동등성만 입증한다.
+
+## 4. 실행 전 필수 사전검사
 
 1. 최신 외부 JSON/CSV 백업과 기존 백업 테이블의 행 수·지문 확인.
 2. profiles 행 수, public_profiles 정의/권한, RLS 정책, 함수 정의/속성, CHECK 제약 정의를 다시 읽기 전용 조회.
@@ -87,7 +93,7 @@ $function$;
 6. 트랜잭션 내 ROLLBACK 리허설을 먼저 수행하고, 함수/뷰 옵션/권한/제약이 원상 복구되는지 재조회한다.
 7. ROLLBACK 리허설이 완전히 통과한 뒤 별도 변경 승인 여부를 묻는다.
 
-## 4. 역할별 접근 검증 기준
+## 5. 역할별 접근 검증 기준
 
 변경 후 별도 테스트 세션에서 확인한다.
 
@@ -100,7 +106,7 @@ $function$;
 
 사용자 A/B를 실제로 생성하는 테스트는 익명 로그인·사용자 생성 부작용을 수반하므로 별도 승인 전에는 하지 않는다. 현재 단계에서는 SQL 권한 메타데이터와 정책 정의만 확인하고, 실사용자 검증은 승인 후 QA 게이트로 둔다.
 
-## 5. ROLLBACK 초안
+## 6. ROLLBACK 초안
 
 동일 트랜잭션 안에서 실행하고 검증 후 반드시 ROLLBACK한다.
 
@@ -133,7 +139,7 @@ ROLLBACK;
 
 주의: 위 ROLLBACK SQL은 변경을 포함한 리허설 스크립트 초안이며, 현재 운영 DB에서 실행하지 않았다. RESET (security_invoker)가 사용 중인 PostgreSQL 버전에서 기본 옵션으로 복귀하는지 사전 문법 확인을 먼저 한다. 필요하면 명시적으로 SET (security_invoker = false)를 사용한다.
 
-## 6. 승인 경계 및 금지 사항
+## 7. 승인 경계 및 금지 사항
 
 이 단계에서 허용:
 - 코드/문서 검토, 읽기 전용 catalog 조회, 로컬 SQL 정적 검토.
@@ -146,7 +152,7 @@ ROLLBACK;
 - AUTH_ENABLED 또는 BEST_SYNC_ENABLED 활성화.
 - main 병합 또는 Pages 배포.
 
-## 7. 완료 조건
+## 8. 완료 조건
 
 - [ ] 실제 catalog 기준으로 SQL 문법 및 함수 참조 검증
 - [ ] 예약어·정규화 기준표의 변경 전후 결과 동일
