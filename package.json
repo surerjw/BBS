@@ -38,7 +38,8 @@
     "report:void-qa-028": "esbuild scripts/voidQa028.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidQa028.mjs && node .tmp-test/voidQa028.mjs",
     "qa:playtest": "node scripts/playtestQa.mjs",
     "qa:chrono-pause": "node scripts/chronoPauseQa.mjs",
-    "qa:void-fade": "node scripts/voidFadeQa.mjs"
+    "qa:void-fade": "node scripts/voidFadeQa.mjs",
+    "report:slash-gap-audit": "esbuild scripts/slashGapAudit.ts --bundle --platform=node --format=esm --outfile=.tmp-test/slashGapAudit.mjs && node .tmp-test/slashGapAudit.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
