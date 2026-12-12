@@ -5,6 +5,7 @@ import { sfx, sound } from '../game/sound';
 import { useSoundSettings } from '../lib/useSoundSettings';
 import { useGameSettings, updateGameSettings, type JoystickMode } from '../lib/settings';
 import NicknamePreviewModal from './NicknamePreviewModal';
+import { AUTH_ENABLED, authStateFrom, authStateLabel, ensureSession, getCurrentUser } from '../lib/auth';
 
 type SettingsModalProps = {
   open: boolean;
@@ -125,6 +126,7 @@ export default function SettingsModal({ open, onRequestClose }: SettingsModalPro
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [nicknameOpen, setNicknameOpen] = useState(false);
+  const [accountLabel, setAccountLabel] = useState(() => authStateLabel('disabled'));
   const { muted, sfxEnabled, volume, bgmEnabled, bgmVolume } = useSoundSettings();
   const { joystickMode, screenEffects } = useGameSettings();
 
@@ -137,6 +139,35 @@ export default function SettingsModal({ open, onRequestClose }: SettingsModalPro
     } else if (!open && dialog.open) {
       dialog.close();
     }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    if (!AUTH_ENABLED) {
+      setAccountLabel(authStateLabel('disabled'));
+      return () => {
+        active = false;
+      };
+    }
+
+    setAccountLabel('계정 확인 중…');
+    void ensureSession()
+      .then(async (session) => {
+        if (!active) return;
+        if (!session) {
+          setAccountLabel(authStateLabel('signed-out'));
+          return;
+        }
+        const user = await getCurrentUser();
+        if (active) setAccountLabel(authStateLabel(authStateFrom(user)));
+      })
+      .catch(() => {
+        if (active) setAccountLabel(authStateLabel('unavailable'));
+      });
+    return () => {
+      active = false;
+    };
   }, [open]);
 
   const close = () => onRequestClose();
@@ -279,16 +310,18 @@ export default function SettingsModal({ open, onRequestClose }: SettingsModalPro
 
         <Section icon={UserRound} title="계정">
           <div>
-            <p className="text-sm font-bold text-amber-100">게스트</p>
+            <p className="text-sm font-bold text-amber-100">{accountLabel}</p>
             <p className="mt-0.5 text-xs leading-snug text-slate-400">
-              지금은 기록이 이 브라우저에만 저장됩니다. 닉네임과 서버 기록은 DB 승인 후 켜집니다.
+              {AUTH_ENABLED
+                ? '계정 세션은 자동으로 준비됩니다. 최고 기록 동기화는 별도 기능 스위치와 검증을 거쳐 작동합니다.'
+                : '지금은 기록이 이 브라우저에만 저장됩니다. 서버 계정 기능은 아직 비활성화되어 있습니다.'}
             </p>
             <button
               type="button"
               onClick={() => setNicknameOpen(true)}
               className="mt-2.5 w-full rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 transition-colors hover:border-amber-500/40 hover:text-amber-200"
             >
-              닉네임 미리보기
+              {AUTH_ENABLED ? '닉네임 설정' : '닉네임 미리보기'}
             </button>
           </div>
         </Section>
