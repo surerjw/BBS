@@ -1,3 +1,15 @@
+## [2026-12-12] Void V2-05 차지 링 페이드 A — 구간 경계에서 닫힌 링을 12f 알파 감쇠로 지움 (렌더 전용, UI Beta 4.2.11 유지)
+
+- **수정 날짜**: 2026-12-12 저녁 (Asia/Seoul)
+- **배경**: GPT 승인 순서 B → C → **A** → D. `VOID_QA_CMD027` V-4 / `VOID_UNVERIFIED_ITEMS_CMD028` — 폭주 1·5구간이 차지(120f) 중에 끝나 링이 99.2% 닫힌 채 폭발 없이 사라지던 시각적 허점.
+- **버전**: **변경 없음**(`Beta 4.2.11` 유지, 배포 없음). 판정·패턴·수치·시간표 무변경(렌더 전용).
+- **변경 파일**: `src/game/voidBoss.ts`(`VOID_COLLAPSE_FADE_FRAMES`·`VoidCollapseFade`·`snapshotVoidCollapseCharge`), `src/game/voidRender.ts`(`drawVoidCollapseFade`), `src/components/VoidBattle.tsx`(엔진 재생성 7곳 직전 스냅숏·그리기 단계에서만 타이머 감소·reset 시 초기화), `tests/voidCollapseFade.test.ts`(신규 31건), `scripts/voidFadeQa.mjs`(신규), `docs/VOID_COLLAPSE_FADE_QA.md`(신규), 이 문서.
+- **동작**: 구간 전환·턴 종료·폭주 종료로 엔진이 새로 만들어질 때, 직전 차지 링(링·안전 통로 4곳·안쪽 점선)을 12프레임 동안 `globalAlpha = timer/12`로 감쇠한다. 차지 중이 아니면 아무 것도 남기지 않는다(`null`) → 기존 동작 동일.
+- **판정 무변경 증명(단위)**: 스냅숏이 엔진을 바꾸지 않음(JSON 전후 동일), 차지→폭발 **120f**, 파동 **20발**(요청 28 − 통로 4곳 30°), 잔해 **6발**, `COLLAPSE_GAP_HALF_DEG = 15`·통로 4곳 유지, 폭주 시간표(예고 120f·5구간·1,374f) 불변.
+- **브라우저 실측**: `?playtest=rampage` 1→2구간 경계 전후 캔버스 60fps 캡처에서 링 화소가 **319 → 208 → 86 → 0**(3프레임 단계 감소, 단일 프레임 하드컷 아님), 콘솔 오류 0. 단 이 경계의 링은 코어와 겹칠 만큼 작아 화소 분리가 불완전하고, 수정 전 빌드 비교는 시작 시각 지터로 결론을 내지 못했다(자료 삭제) — **눈으로 보는 스크린숏은 미확보**.
+- **검증**: typecheck · `eslint src` 오류 0(경고 1 기존) · 전체 테스트 **3,589건**(직전 3,558 + 31) · `npm run build` **424.81kB / gzip 124.72kB**.
+- **미검증**: 사람 눈 확인, 폭주 3~5구간 경계 캡처(서 있는 플레이는 1~2구간에서 사망), 실기기·세로 화면, 실제 배포 경로. 배포 포함 시 PATCH(4.2.12) 대상.
+
 ## [2026-12-12] 테스트 진입 C — Void 최종 폭주 관찰 모드 (?playtest=rampage, 테스트 전용, UI Beta 4.2.11 유지)
 
 - **수정 날짜**: 2026-12-12 저녁 (Asia/Seoul)

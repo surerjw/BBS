@@ -194,6 +194,41 @@ export const VOID_COLLAPSE_CHARGE_FRAMES = 120;
 export const VOID_COLLAPSE_MIN_INTERVAL_FRAMES = VOID_COLLAPSE_CHARGE_FRAMES + 1;
 
 /**
+ * 특이점 붕괴 차지 링 페이드 (연출 전용).
+ *
+ * 폭주 1·5구간은 차지(120f)가 끝나기 전에 구간이 끝나 링이 99%까지 닫힌 채 폭발 없이
+ * 사라진다(CMD-027 V-4, CMD-028). 구간 전환·턴 종료로 엔진이 새로 만들어지는 순간,
+ * 마지막 차지 링을 `VOID_COLLAPSE_FADE_FRAMES` 동안 알파 감쇠로 지워 시각적 허점을 없앤다.
+ *
+ * **렌더 전용**이다. 판정·탄환 생성·타이머·안전 통로 각도·수치를 바꾸지 않는다.
+ * 이 값은 엔진(`stepVoid`)이 읽지 않고 draw 단계에서만 줄어든다.
+ */
+export const VOID_COLLAPSE_FADE_FRAMES = 12;
+
+export interface VoidCollapseFade {
+  x: number;
+  y: number;
+  radius: number;
+  gaps: number[];
+  /** 남은 프레임. 그리기 단계에서만 줄어든다. */
+  timer: number;
+}
+
+/** 차지 중인 링을 페이드용으로 스냅숏한다. 차지 중이 아니면 `null`(기존과 동일). */
+export function snapshotVoidCollapseCharge(engine: VoidEngine): VoidCollapseFade | null {
+  const c = engine.collapse;
+  if (c.phase !== 'charge') return null;
+  const progress = 1 - Math.max(0, c.charge) / VOID_COLLAPSE_CHARGE_FRAMES;
+  return {
+    x: c.x,
+    y: c.y,
+    radius: c.startRadius - (c.startRadius - 42) * progress,
+    gaps: [...c.gaps],
+    timer: VOID_COLLAPSE_FADE_FRAMES,
+  };
+}
+
+/**
  * 공간 압축 한 번의 길이(프레임).
  * **예고 30**(0.5초) + 수축 192(3.2초) + 유지 120(2.0초) + 확장 72(1.2초) = 414f(6.9초).
  *

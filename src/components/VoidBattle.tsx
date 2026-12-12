@@ -22,6 +22,8 @@ import {
   VOID_RAMPAGE_STARTS,
   VOID_RAMPAGE_DURATION,
   VOID_RAMPAGE_WARNING,
+  snapshotVoidCollapseCharge,
+  type VoidCollapseFade,
   type VoidEngine,
   type VoidMods,
   type VoidPattern,
@@ -32,6 +34,7 @@ import {
   drawVoidBullets,
   drawVoidChromatic,
   drawVoidCollapse,
+  drawVoidCollapseFade,
   drawVoidCore,
   drawVoidField,
   drawVoidStructures,
@@ -217,6 +220,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     rampagePhase: number;
     rampageTick: number;
     cycleBanner: CycleBanner | null;
+    /** 차지 링 페이드(연출 전용). 엔진이 새로 만들어질 때 직전 링을 12f 동안 지운다. */
+    collapseFade: VoidCollapseFade | null;
     fx: FxState;
   }>({
     player: { x: ARENA.w / 2, y: ARENA.h - 84, hp: PLAYER_MAX_HP, invuln: 0 },
@@ -244,12 +249,22 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     rampagePhase: -1,
     rampageTick: 0,
     cycleBanner: null,
+    collapseFade: null,
     fx: createFx(),
   });
 
   useEffect(() => {
     stateRef.current.overlay = overlay;
   }, [overlay]);
+
+  /**
+   * 엔진을 새로 만들기 직전에 차지 링을 페이드로 남긴다(연출 전용).
+   * 폭주 1·5구간처럼 차지가 폭발 전에 끊기는 경우 링이 갑자기 사라지지 않게 한다.
+   * 판정·탄환·타이머는 건드리지 않는다.
+   */
+  const fadeCollapseCharge = (engine: VoidEngine) => {
+    stateRef.current.collapseFade = snapshotVoidCollapseCharge(engine);
+  };
 
   useEffect(() => {
     if (mode === 'endless') setBestRecord(getBestRecord('void', 'endless', 'impossible'));
@@ -379,6 +394,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     const s = stateRef.current;
     s.turn = 'player';
     s.overlay = 'playerTurn';
+    fadeCollapseCharge(s.engine);
     s.engine = createVoidEngine();
     s.counterTimer = COUNTER_WINDOW;
     s.counterFlash = 0;
@@ -416,6 +432,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     const currentCycle = cycleOverride ?? s.cycle;
     s.turn = 'boss';
     s.overlay = 'bossTurn';
+    fadeCollapseCharge(s.engine);
     s.engine = createVoidEngine();
     s.patterns = patterns;
     s.stageNo = stage;
@@ -485,6 +502,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     const s = stateRef.current;
     s.turn = 'boss';
     s.overlay = 'bossTurn';
+    fadeCollapseCharge(s.engine);
     s.engine = createVoidEngine();
     s.patterns = [];
     s.rampageActive = true;
@@ -535,6 +553,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     const nextCycle = s.stageNo >= 4 ? s.cycle + 1 : s.cycle;
     s.overlay = 'transition';
     s.turn = 'boss';
+    fadeCollapseCharge(s.engine);
     s.engine = createVoidEngine();
     s.stageNo = nextStage;
     s.cycle = nextCycle;
@@ -644,6 +663,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     s.overlay = 'transition';
     s.turn = 'boss';
     s.stageNo = nextStage;
+    fadeCollapseCharge(s.engine);
     s.engine = createVoidEngine();
     setOverlay('transition');
     setTurn('boss');
@@ -781,6 +801,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     const s = stateRef.current;
     s.player = { x: ARENA.w / 2, y: ARENA.h - 84, hp: PLAYER_MAX_HP, invuln: 0 };
     s.engine = createVoidEngine();
+    s.collapseFade = null;
     s.patterns = ['collapse'];
     s.playerHp = PLAYER_MAX_HP;
     s.bossHits = 0;
@@ -852,6 +873,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       const run = s.rampageTick - VOID_RAMPAGE_WARNING;
       if (run >= VOID_RAMPAGE_DURATION) {
         s.rampageActive = false;
+    fadeCollapseCharge(s.engine);
         s.engine = createVoidEngine();
         s.patterns = [];
         // 마지막 반격 전에 명확한 예고를 준다.
@@ -865,6 +887,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       );
       if (phaseIndex >= 0 && phaseIndex !== s.rampagePhase) {
         s.rampagePhase = phaseIndex;
+    fadeCollapseCharge(s.engine);
         s.engine = createVoidEngine();
         const phase = VOID_RAMPAGE_PHASES[phaseIndex];
         s.patterns = phase.patterns;
@@ -993,6 +1016,12 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
 
       drawVoidField(ctx, s.engine, s.tick, 0.8);
       drawVoidCollapse(ctx, s.engine, s.tick);
+      // 차지 링 페이드(연출 전용): 그리기 단계에서만 12f 동안 알파를 줄인다.
+      if (s.collapseFade) {
+        drawVoidCollapseFade(ctx, s.collapseFade, s.tick);
+        s.collapseFade.timer -= 1;
+        if (s.collapseFade.timer <= 0) s.collapseFade = null;
+      }
       drawVoidCore(
         ctx,
         core.x,

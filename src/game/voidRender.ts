@@ -12,9 +12,11 @@ import {
   voidSafeRect,
   predictOrbitWave,
   COLLAPSE_GAP_HALF_RAD,
+  VOID_COLLAPSE_FADE_FRAMES,
   VOID_COMPRESS_WARN_FRAMES,
   VOID_ORBIT_WARN_FRAMES,
   VOID_ORBIT_DISSOLVE_FRAMES,
+  type VoidCollapseFade,
   type VoidEngine,
 } from './voidBoss';
 
@@ -239,6 +241,42 @@ export function drawVoidField(
       ctx.stroke();
     }
   }
+  ctx.restore();
+}
+
+/**
+ * 차지 링 페이드 (연출 전용).
+ *
+ * `drawVoidCollapse`의 `charge` 분기와 **같은 모양**(수축 링·안전 통로·안쪽 점선)을 그리되,
+ * `fade.timer`에 비례해 알파를 감쇠한다. 판정과 무관한 순수 시각 함수다.
+ */
+export function drawVoidCollapseFade(ctx: CanvasRenderingContext2D, fade: VoidCollapseFade, tick: number): void {
+  const alpha = Math.max(0, Math.min(1, fade.timer / VOID_COLLAPSE_FADE_FRAMES));
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  // 수축 링
+  ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + 0.3 * Math.sin(tick * 0.3)})`;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(fade.x, fade.y, fade.radius, 0, TAU);
+  ctx.stroke();
+  // 안전 통로 4곳도 함께 사라진다.
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.95)';
+  ctx.lineWidth = 6;
+  for (const gap of fade.gaps) {
+    ctx.beginPath();
+    ctx.arc(fade.x, fade.y, fade.radius, gap - COLLAPSE_GAP_HALF_RAD, gap + COLLAPSE_GAP_HALF_RAD);
+    ctx.stroke();
+  }
+  // 안쪽으로 빨려드는 점선
+  ctx.strokeStyle = 'rgba(196, 181, 253, 0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 8]);
+  ctx.beginPath();
+  ctx.arc(fade.x, fade.y, fade.radius * 0.55, 0, TAU);
+  ctx.stroke();
+  ctx.setLineDash([]);
   ctx.restore();
 }
 
