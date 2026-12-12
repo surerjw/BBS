@@ -191,6 +191,21 @@ try {
 
     await page.getByText('거울의 수호자', { exact: false }).first().waitFor({ timeout: 10000 });
     await shot(page, '03-intro');
+    // S4-C: 실제 전투에서 효과음이 몇 번 울리는지 세기 위해 오실레이터 생성 수를 센다.
+    await page.evaluate(() => {
+      window.__sfxCounter = { osc: 0, buf: 0 };
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const osc = AC.prototype.createOscillator;
+      const buf = AC.prototype.createBufferSource;
+      AC.prototype.createOscillator = function patchedOsc(...args) {
+        window.__sfxCounter.osc += 1;
+        return osc.apply(this, args);
+      };
+      AC.prototype.createBufferSource = function patchedBuf(...args) {
+        window.__sfxCounter.buf += 1;
+        return buf.apply(this, args);
+      };
+    });
     await page.getByRole('button', { name: '전투 시작' }).click();
 
     // 인트로가 사라지고 공격 창이 시작된다.
@@ -199,6 +214,8 @@ try {
 
     // ME-10 — 공격 창 진행 중 300프레임(약 5초).
     run.me10 = await page.evaluate(MEASURE_SCRIPT, 300);
+    // S4-C: 공격 창 1회 동안 난 효과음(오실레이터/버퍼 생성) 수.
+    run.sfx = await page.evaluate(() => window.__sfxCounter ?? null);
 
     for (let stage = 1; stage <= 4; stage += 1) {
       const attackButton = page.getByRole('button', { name: '공격!' });

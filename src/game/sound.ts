@@ -53,7 +53,13 @@ export type SfxName =
   | 'voidCompress'
   | 'voidPhase'
   | 'voidCycle'
-  | 'voidRampage';
+  | 'voidRampage'
+  | 'mirrorWarnBody'
+  | 'mirrorWarnClone'
+  | 'mirrorFire'
+  | 'mirrorFireClone'
+  | 'mirrorClone'
+  | 'mirrorPhase';
 
 type ToneSpec = {
   type: OscillatorType;
@@ -167,6 +173,13 @@ const SFX_LIMITS: Record<SfxName, { cooldown: number; voices: number }> = {
   voidPhase: { cooldown: 500, voices: 1 },
   voidCycle: { cooldown: 900, voices: 1 },
   voidRampage: { cooldown: 900, voices: 1 },
+  // Mirror: 예고음은 **1초 안에 같은 음을 두 번 내지 않는다**(중복 재생은 '한 사건'으로 들린다).
+  mirrorWarnBody: { cooldown: 900, voices: 2 },
+  mirrorWarnClone: { cooldown: 900, voices: 2 },
+  mirrorFire: { cooldown: 90, voices: 3 },
+  mirrorFireClone: { cooldown: 120, voices: 2 },
+  mirrorClone: { cooldown: 420, voices: 1 },
+  mirrorPhase: { cooldown: 500, voices: 1 },
 };
 
 function readStoredSettings(): SoundSettings {
@@ -602,6 +615,35 @@ class SoundEngine {
         noise({ duration: 0.8, attack: 0.004, gain: 0.07, filterType: 'bandpass', filterFrom: 1200, filterTo: 3200, q: 1.1 });
         break;
 
+      // ---------------- 미러 (복제) ----------------
+      // 예고 시작 — 본체는 C6(1040Hz), 분신은 G5(780Hz) 3% 디튠 + 60ms 에코.
+      // 휴대폰 스피커 대역(450~2,600Hz) 안에서 두 음이 '다른 두 사건'으로 갈린다.
+      case 'mirrorWarnBody':
+        tone({ type: 'sine', from: 1040, to: 1040, duration: 0.16, attack: 0.004, gain: 0.085 });
+        tone({ type: 'sine', from: 2080, to: 2080, duration: 0.1, attack: 0.004, gain: 0.03 });
+        break;
+      case 'mirrorWarnClone':
+        tone({ type: 'sine', from: 780, to: 776, duration: 0.18, attack: 0.006, gain: 0.075 });
+        tone({ type: 'sine', from: 780, to: 776, duration: 0.16, attack: 0.006, gain: 0.045, delay: 0.06 });
+        break;
+      // 발사 — 짧은 노이즈 버스트 40ms. 분신은 같은 버스트 + 60ms 에코로 공간감을 준다.
+      case 'mirrorFire':
+        noise({ duration: 0.05, attack: 0.001, gain: 0.075, filterType: 'bandpass', filterFrom: 1800, filterTo: 1200, q: 1.1 });
+        break;
+      case 'mirrorFireClone':
+        noise({ duration: 0.05, attack: 0.001, gain: 0.06, filterType: 'bandpass', filterFrom: 1700, filterTo: 1100, q: 1.1 });
+        noise({ duration: 0.06, attack: 0.001, gain: 0.035, filterType: 'bandpass', filterFrom: 1500, filterTo: 1000, q: 1.1, delay: 0.06 });
+        break;
+      // 복제 시작 — 올라가는 90ms 글라이드(한 번).
+      case 'mirrorClone':
+        tone({ type: 'triangle', from: 520, to: 1180, duration: 0.09, attack: 0.002, gain: 0.05, filterType: 'bandpass', filterFrom: 2000, q: 1.2 });
+        break;
+      // 단계·폭주 진입 — 유리판이 겹치는 듯한 두 음.
+      case 'mirrorPhase':
+        tone({ type: 'sine', from: 660, to: 990, duration: 0.28, attack: 0.01, gain: 0.06 });
+        tone({ type: 'sine', from: 990, to: 1320, duration: 0.24, attack: 0.01, gain: 0.04, delay: 0.09 });
+        break;
+
       // ---------------- 보이드 (중력·공간) ----------------
       case 'voidPull':
         // 낮은 지속 흡인음 + 위에서 내려오는 고역 (휴대폰에서도 들리게).
@@ -918,6 +960,13 @@ export const sfx = {
   voidPhase: () => sound.play('voidPhase'),
   voidCycle: () => sound.play('voidCycle'),
   voidRampage: () => sound.play('voidRampage'),
+
+  mirrorWarnBody: () => sound.play('mirrorWarnBody'),
+  mirrorWarnClone: () => sound.play('mirrorWarnClone'),
+  mirrorFire: (variant = 0) => sound.play('mirrorFire', variant),
+  mirrorFireClone: () => sound.play('mirrorFireClone'),
+  mirrorClone: () => sound.play('mirrorClone'),
+  mirrorPhase: () => sound.play('mirrorPhase'),
 };
 
 // 자동재생·무음 문제를 라이브에서 점검할 수 있는 진단용 핸들. 게임 동작에는 영향이 없다.

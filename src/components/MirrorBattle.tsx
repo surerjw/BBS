@@ -6,7 +6,9 @@ import {
   type FloatText,
 } from '../game/types';
 import {
+  mirrorActivationIndex,
   mirrorHitTest,
+  mirrorWarningStarts,
   type MirrorAttackId,
   type MirrorProgram,
 } from '../game/mirrorBoss';
@@ -109,6 +111,11 @@ interface MirrorSceneState {
   counterTimer: number;
   counterFlash: number;
   transitionFrames: number;
+  /** 이번 프로그램의 예고 시작 프레임과 재생 커서(중복 재생 방지). */
+  warnStarts: number[];
+  warnCursor: number;
+  /** 발사음을 이미 낸 유닛(활성 시작 1회만). */
+  fired: Set<number>;
   fx: FxState;
 }
 
@@ -182,6 +189,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     counterTimer: 0,
     counterFlash: 0,
     transitionFrames: 0,
+    warnStarts: [],
+    warnCursor: 0,
+    fired: new Set<number>(),
     fx: createFx(),
   });
 
@@ -234,6 +244,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     s.clock = 0;
     s.counterTimer = 0;
     s.floats = [];
+    s.warnStarts = mirrorWarningStarts(s.program);
+    s.warnCursor = 0;
+    s.fired = new Set<number>();
     // 반격 타이밍 연습: 공격 창 없이 바로 반격 창을 연다(엔진 판정·창 길이는 실제와 같다).
     if (practiceConfig?.counterOnly) {
       s.counterTimer = mirrorCounterWindow(next);
@@ -244,6 +257,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       return;
     }
     commitFlow(next);
+    if (!isPractice && (next.stage > 1 || next.cycle > 1)) sfx.mirrorPhase();
     const stageLabel = next.mode === 'endless' ? `사이클 ${next.cycle}` : `${next.stage}단계`;
     setMessage(next.mode === 'endless'
       ? `사이클 ${next.cycle} — 거울이 다시 겹친다.`
@@ -475,6 +489,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     s.player = { x: ARENA.w / 2, y: ARENA.h - 84, hp: MIRROR_PLAYER_MAX_HP, invuln: 0 };
     const fresh = createMirrorFlow(mode, difficulty);
     s.program = practiceConfig ? mirrorPracticeProgramFor(practiceConfig, s.player) : mirrorProgramFor(fresh, s.player);
+    s.warnStarts = mirrorWarningStarts(s.program);
+    s.warnCursor = 0;
+    s.fired = new Set<number>();
     s.clock = 0;
     s.tick = 0;
     s.particles = [];
@@ -609,6 +626,29 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       // ---- 공격 창 진행 ----
       if (current.overlay === 'bossTurn' && !frozen) {
         s.clock += 1;
+        // 예고 시작음 — 본체 1040Hz / 분신 780Hz(+에코). 같은 프레임에 둘이면 두 음이 함께 난다.
+        while (s.warnCursor < s.warnStarts.length && s.warnStarts[s.warnCursor] <= s.clock) {
+          const at = s.warnStarts[s.warnCursor];
+          const starting = s.program.units.filter((u) => u.warnStart === at);
+          const bodyWarn = starting.some((u) => u.entity === 'body');
+          const cloneWarn = starting.some((u) => u.entity !== 'body');
+          if (bodyWarn) sfx.mirrorWarnBody();
+          if (cloneWarn) {
+            sfx.mirrorWarnClone();
+            sfx.mirrorClone();
+          }
+          s.warnCursor += 1;
+        }
+        // 발사음 — 유닛의 활성 구간(들어서는 첫 프레임)마다 1회. B4는 1단·2단 두 번 난다.
+        for (const unit of s.program.units) {
+          const index = mirrorActivationIndex(unit, s.clock);
+          if (index < 0) continue;
+          const key = unit.uid * 10 + index;
+          if (s.fired.has(key)) continue;
+          s.fired.add(key);
+          if (unit.entity === 'body') sfx.mirrorFire();
+          else sfx.mirrorFireClone();
+        }
         const hit = mirrorHitTest(s.program, s.clock, s.player.x, s.player.y);
         if (hit.damage > 0) damagePlayerRef.current(hit.damage);
         const afterHit = flowRef.current;
