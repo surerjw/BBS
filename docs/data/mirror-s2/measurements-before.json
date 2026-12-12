@@ -1,0 +1,304 @@
+{
+  "url": "http://127.0.0.1:4196/BBS/scripts/mirrorS2Harness.html",
+  "shots": [
+    {
+      "id": "me14-480",
+      "label": "ME-14 B1 띠 480px",
+      "file": "docs/data/mirror-s2/shots/me14-480.png"
+    },
+    {
+      "id": "me14-304",
+      "label": "ME-14 B1 띠 304px (두께 보정)",
+      "file": "docs/data/mirror-s2/shots/me14-304.png"
+    },
+    {
+      "id": "me14-304-naive",
+      "label": "ME-14 B1 띠 304px (보정 없음)",
+      "file": "docs/data/mirror-s2/shots/me14-304-naive.png"
+    },
+    {
+      "id": "r1-a10",
+      "label": "R-1 반사 α0.10 위 B1 띠",
+      "file": "docs/data/mirror-s2/shots/r1-a10.png"
+    },
+    {
+      "id": "r1-a12",
+      "label": "R-4 반사 α0.12 위 B1 띠",
+      "file": "docs/data/mirror-s2/shots/r1-a12.png"
+    },
+    {
+      "id": "r1-a05",
+      "label": "R-4 반사 α0.05 위 B1 띠",
+      "file": "docs/data/mirror-s2/shots/r1-a05.png"
+    },
+    {
+      "id": "r5-fx-off",
+      "label": "R-5 이펙트 끄기",
+      "file": "docs/data/mirror-s2/shots/r5-fx-off.png"
+    },
+    {
+      "id": "cb-base",
+      "label": "색각 원본 290f",
+      "file": "docs/data/mirror-s2/shots/cb-base.png"
+    },
+    {
+      "id": "cb-protanopia",
+      "label": "제1색각(적록)",
+      "file": "docs/data/mirror-s2/shots/cb-protanopia.png"
+    },
+    {
+      "id": "cb-deuteranopia",
+      "label": "제2색각(적록)",
+      "file": "docs/data/mirror-s2/shots/cb-deuteranopia.png"
+    },
+    {
+      "id": "cb-tritanopia",
+      "label": "제3색각(청황)",
+      "file": "docs/data/mirror-s2/shots/cb-tritanopia.png"
+    },
+    {
+      "id": "v4-mono-480",
+      "label": "V-4 B4 흑백 480px",
+      "file": "docs/data/mirror-s2/shots/v4-mono-480.png"
+    },
+    {
+      "id": "v4-mono-304",
+      "label": "V-4 B4 흑백 304px",
+      "file": "docs/data/mirror-s2/shots/v4-mono-304.png"
+    },
+    {
+      "id": "b4b3-480",
+      "label": "B4+B3 겹침 270f",
+      "file": "docs/data/mirror-s2/shots/b4b3-480.png"
+    },
+    {
+      "id": "b4b3-mono-480",
+      "label": "B4+B3 겹침 흑백",
+      "file": "docs/data/mirror-s2/shots/b4b3-mono-480.png"
+    },
+    {
+      "id": "b4b3-mono-304",
+      "label": "B4+B3 겹침 흑백 304px",
+      "file": "docs/data/mirror-s2/shots/b4b3-mono-304.png"
+    },
+    {
+      "id": "bodyclone-480",
+      "label": "본체 실선 / 분신 점선",
+      "file": "docs/data/mirror-s2/shots/bodyclone-480.png"
+    },
+    {
+      "id": "bodyclone-mono",
+      "label": "본체/분신 흑백",
+      "file": "docs/data/mirror-s2/shots/bodyclone-mono.png"
+    }
+  ],
+  "me14": {
+    "at480": {
+      "run": 3,
+      "coverage": 2.42371137254902,
+      "peak": 221.2298
+    },
+    "at304Compensated": {
+      "run": 3,
+      "coverage": 2.5917882352941177,
+      "peak": 221.302
+    },
+    "at304Naive": {
+      "run": 1,
+      "coverage": 0.8639294117647057,
+      "peak": 220.30199999999996
+    },
+    "scale": 0.6333333333333333,
+    "expectedNaiveDevicePx": 1.9,
+    "expectedCompensatedDevicePx": 3
+  },
+  "r1": {
+    "alpha010": {
+      "contrast": 13.623103440410722,
+      "warn": {
+        "count": 990,
+        "mean": 220.41686343434276
+      },
+      "bg": 24.023958151043455
+    },
+    "target": 3
+  },
+  "r4": {
+    "alpha012": {
+      "contrast": 13.598920754969715,
+      "bg": 24.23210870833511
+    },
+    "alpha005": {
+      "contrast": 13.690026467121996,
+      "bg": 23.401849067710568
+    },
+    "alpha010": {
+      "contrast": 13.623103440410722,
+      "bg": 24.023958151043455
+    }
+  },
+  "r5": {
+    "warnHashOn": "d3d3f5f2",
+    "warnHashOff": "6e242c41",
+    "warnOn": {
+      "count": 2002,
+      "mean": 220.57668241758117
+    },
+    "warnOff": {
+      "count": 2002,
+      "mean": 220.47228401598528
+    },
+    "reflectMeanOn": 70.59030002084303,
+    "reflectMeanOff": 69.4989709270942,
+    "backgroundMean": 69.4989709270942
+  },
+  "colorBlind": {
+    "base": {
+      "bodyRgb": [
+        214,
+        220,
+        228
+      ],
+      "cloneRgb": [
+        225,
+        106,
+        169
+      ],
+      "distance": 128.38560489505238,
+      "contrast": 13.507382588085473
+    },
+    "protanopia": {
+      "bodyRgb": [
+        216,
+        216,
+        226
+      ],
+      "cloneRgb": [
+        174,
+        172,
+        154
+      ],
+      "distance": 94.48851445563484,
+      "contrast": 13.237344701085709
+    },
+    "deuteranopia": {
+      "bodyRgb": [
+        216,
+        215,
+        225
+      ],
+      "cloneRgb": [
+        180,
+        189,
+        150
+      ],
+      "distance": 87.08610518729834,
+      "contrast": 13.140269742949394
+    },
+    "tritanopia": {
+      "bodyRgb": [
+        214,
+        224,
+        224
+      ],
+      "cloneRgb": [
+        219,
+        142,
+        139
+      ],
+      "distance": 118.28073880731041,
+      "contrast": 13.886383134307993
+    },
+    "baseTarget": 3
+  },
+  "safety304": {
+    "gameCorridorPx": 40,
+    "gamePlayerDiameterPx": 14,
+    "deviceCorridorPx": 25.33,
+    "devicePlayerDiameterPx": 8.87,
+    "note": "스케일은 그리기 배율만 바꾼다. 판정 반지름·충돌·이동은 게임 좌표(480 기준) 그대로다."
+  },
+  "consoleErrors": [],
+  "structure": {
+    "v4Mono480": {
+      "warn": {
+        "count": 2287,
+        "mean": 204.92091464800748
+      },
+      "counts": [
+        {
+          "uid": 1,
+          "id": "B4",
+          "entity": "body",
+          "shapes": 1,
+          "points": 3,
+          "segments": 2,
+          "arrows": 2,
+          "highlight": false
+        }
+      ]
+    },
+    "v4Mono304": {
+      "warn": {
+        "count": 1288,
+        "mean": 204.89854658384914
+      },
+      "counts": [
+        {
+          "uid": 1,
+          "id": "B4",
+          "entity": "body",
+          "shapes": 1,
+          "points": 3,
+          "segments": 2,
+          "arrows": 2,
+          "highlight": false
+        }
+      ]
+    },
+    "b4b3Mono": {
+      "counts": [
+        {
+          "uid": 5,
+          "id": "B4",
+          "entity": "body",
+          "shapes": 1,
+          "points": 3,
+          "segments": 2,
+          "arrows": 2,
+          "highlight": false
+        },
+        {
+          "uid": 6,
+          "id": "B3",
+          "entity": "body",
+          "shapes": 1,
+          "points": 0,
+          "segments": 1,
+          "arrows": 1,
+          "highlight": false
+        }
+      ]
+    },
+    "bodyCloneMono": {
+      "counts": [
+        {
+          "uid": 2,
+          "id": "B1",
+          "entity": "clone1",
+          "shapes": 1,
+          "points": 0,
+          "segments": 1,
+          "arrows": 0,
+          "highlight": false
+        }
+      ]
+    }
+  },
+  "pass": {
+    "me14_304_ge2px": true,
+    "r1_contrast_ge3": true,
+    "r5_warning_unchanged": true,
+    "colorBlind_contrast_ge3": true
+  }
+}

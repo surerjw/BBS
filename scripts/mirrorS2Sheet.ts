@@ -20,6 +20,7 @@ const imp4 = mirrorProgram('impossible', 4, PLAYER);
 const hard1 = mirrorProgram('hard', 1, PLAYER);
 const hard3 = mirrorProgram('hard', 3, PLAYER);
 const normal3 = mirrorProgram('normal', 3, PLAYER);
+const easy2 = mirrorProgram('easy', 2, PLAYER);
 const b4 = hard3.units.find((u) => u.id === 'B4')!;
 const b4Mid = b4.warnStart + Math.floor(b4.warnFrames * 0.6);
 
@@ -60,6 +61,18 @@ const shots: Record<string, Shot[]> = {
     size: 240,
     monochrome: true,
   })),
+  c2: [
+    { id: 'c2a', label: 'B2 본체 · 컬러', note: '실선 띠', program: easy2, frame: 20, size: 360 },
+    { id: 'c2b', label: 'B2 분신 · 컬러', note: '점선 띠', program: easy2, frame: 70, size: 360 },
+    { id: 'c2c', label: 'B2 본체 · 304 흑백', note: '실선', program: easy2, frame: 20, size: 304, monochrome: true },
+    { id: 'c2d', label: 'B2 분신 · 304 흑백', note: '점선', program: easy2, frame: 70, size: 304, monochrome: true },
+  ],
+  c3: [
+    { id: 'c3a', label: 'B3 본체 · 컬러', note: '실선 링·코어', program: normal3, frame: 20, size: 360 },
+    { id: 'c3b', label: 'B3 분신 · 컬러', note: '점선 링·코어', program: normal3, frame: 60, size: 360 },
+    { id: 'c3c', label: 'B3 본체 · 304 흑백', note: '실선', program: normal3, frame: 20, size: 304, monochrome: true },
+    { id: 'c3d', label: 'B3 분신 · 304 흑백', note: '점선', program: normal3, frame: 60, size: 304, monochrome: true },
+  ],
   e: [
     { id: 'e1', label: '원본', note: '은백 / 자홍', program: imp4, frame: 290, size: 300 },
     { id: 'e2', label: '제1색각(적록)', note: 'protanopia', program: imp4, frame: 290, size: 300, colorBlind: 'protanopia' },
@@ -124,6 +137,12 @@ sheet.appendChild(
 );
 sheet.appendChild(section('sec-b', 'B. 본체 / 분신 구분', '어려움 1단계 31f — 본체·분신 예고가 동시에 살아 있는 순간. 본체는 완전한 판·실선, 분신은 오른쪽이 깨진 판·점선.', shots.b, 2));
 sheet.appendChild(section('sec-c', 'C. B4 단독 vs B3 단독', 'B4는 본체→거울 조각→목표로 꺾이는 1개. B3는 궤도 링과 코어 1개.', shots.c, 4));
+sheet.appendChild(
+  section('sec-c2', 'C-2. B2 — 본체 실선 / 분신 점선', 'B2 왕복선. 304px 흑백에서도 점선 간격이 남는지 본다.', shots.c2, 4),
+);
+sheet.appendChild(
+  section('sec-c3', 'C-3. B3 — 본체 실선 / 분신 점선', 'B3 궤도 링과 코어. 본체는 실선, 분신은 점선.', shots.c3, 4),
+);
 sheet.appendChild(
   section(
     'sec-d',

@@ -354,12 +354,16 @@ function drawWarningShape(
     ctx.beginPath();
     ctx.moveTo(points[0].x, points[0].y);
     for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    // B2 왕복선은 2점 폴리라인이다 — B4(3점)와 달리 두꺼운 띠가 곧 예고선이므로
+    // 점선을 띠 전체에 적용하고, 304px에서도 간격이 남도록 12/12를 쓴다.
+    const thinLine = points.length === 2;
+    ctx.lineCap = thinLine ? 'butt' : 'round';
+    ctx.lineJoin = thinLine ? 'miter' : 'round';
+    if (thinLine) ctx.setLineDash(isClone ? [12, 12] : []);
     ctx.lineWidth = geom.half * 2;
     ctx.strokeStyle = fill;
     ctx.stroke();
-    ctx.setLineDash(isClone ? [8, 6] : []);
+    if (!thinLine) ctx.setLineDash(isClone ? [8, 6] : []);
     ctx.lineWidth = lw(opts, 3);
     ctx.strokeStyle = rgb;
     ctx.stroke();
@@ -390,7 +394,7 @@ function drawWarningShape(
     // 궤도 경로(링) + 예고 종료 시점의 코어 위치(유령 코어) + 진행 방향 화살촉.
     ctx.beginPath();
     ctx.arc(geom.cx, geom.cy, geom.radius, 0, Math.PI * 2);
-    ctx.setLineDash([10, 8]);
+    ctx.setLineDash(isClone ? [10, 8] : []);
     ctx.lineWidth = lw(opts, 3);
     ctx.strokeStyle = rgb;
     ctx.stroke();
@@ -401,7 +405,7 @@ function drawWarningShape(
     ctx.arc(core.x, core.y, geom.coreR, 0, Math.PI * 2);
     ctx.fillStyle = fill;
     ctx.fill();
-    ctx.setLineDash([6, 5]);
+    ctx.setLineDash(isClone ? [6, 5] : []);
     ctx.strokeStyle = rgb;
     ctx.lineWidth = lw(opts, 3);
     ctx.stroke();
@@ -420,7 +424,10 @@ function drawWarningShape(
   ctx.beginPath();
   ctx.moveTo(start.x, start.y);
   ctx.lineTo(end.x, end.y);
-  ctx.setLineDash([7, 7]);
+  // 304px에서도 점선 간격이 남도록 12/12(480 기준)를 쓴다 — 304에서 7.6px.
+  ctx.setLineDash(isClone ? [12, 12] : []);
+  // 둥근 캡을 쓰면 두꺼운 점선의 간격이 캡으로 메워져 실선처럼 보인다(B2 분신). 여기서는 butt.
+  ctx.lineCap = 'butt';
   ctx.lineWidth = geom.radius * 2;
   ctx.strokeStyle = fill;
   ctx.stroke();

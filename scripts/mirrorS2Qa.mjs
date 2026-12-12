@@ -89,6 +89,41 @@ try {
   }
   report.colorBlind.baseTarget = 3.0;
 
+  const probe = await ev(() => window.__mirrorS2.dashProbe());
+  report.dashProbe = probe;
+  console.log('점선 진단(12/12, 폭24+3):', probe.runs.join(','));
+
+  // B2·B3 형태 단서 — 본체 실선 / 분신 점선 (480·304)
+  const D2 = Math.PI / 6;
+  const b2Angle = Math.atan2(380 - 120, 0);
+  const b2CloneAngle = b2Angle + D2;
+  const b2BodyPoint = [240, 170];
+  const b2ClonePoint = [120 + Math.cos(b2CloneAngle) * 40, 120 + Math.sin(b2CloneAngle) * 40];
+  const b2Normal = [-Math.sin(b2Angle), Math.cos(b2Angle)];
+  const b2CloneNormal = [-Math.sin(b2CloneAngle), Math.cos(b2CloneAngle)];
+  report.shape = {
+    b2Body480: await ev(() => window.__mirrorS2.lineDash('b2-body-480', 240, 140, 240, 250)),
+    b2Clone480: await ev(() => window.__mirrorS2.lineDash('b2-clone-480', 120 + Math.cos(2.0944) * 20, 120 + Math.sin(2.0944) * 20, 120 + Math.cos(2.0944) * 140, 120 + Math.sin(2.0944) * 140)),
+    b2Body304: await ev(() => window.__mirrorS2.lineDash('b2-body-304', 240, 140, 240, 250)),
+    b2Clone304: await ev(() => window.__mirrorS2.lineDash('b2-clone-304', 120 + Math.cos(2.0944) * 20, 120 + Math.sin(2.0944) * 20, 120 + Math.cos(2.0944) * 140, 120 + Math.sin(2.0944) * 140)),
+    b2BodyStroke304: await ev(() => window.__mirrorS2.lineStrokeBest('b2-body-304', 240, 140, 240, 250)),
+    b2CloneStroke304: await ev(() => window.__mirrorS2.lineStrokeBest('b2-clone-304', 120 + Math.cos(2.0944) * 20, 120 + Math.sin(2.0944) * 20, 120 + Math.cos(2.0944) * 140, 120 + Math.sin(2.0944) * 140)),
+    b3Body480: await ev(() => window.__mirrorS2.ringDash('b3-body-480', 240, 260, 96)),
+    b3Clone480: await ev(() => window.__mirrorS2.ringDash('b3-clone-480', 110, 260, 96)),
+    b3Body304: await ev(() => window.__mirrorS2.ringDash('b3-body-304', 240, 260, 96)),
+    b3Clone304: await ev(() => window.__mirrorS2.ringDash('b3-clone-304', 110, 260, 96)),
+    b3BodyStroke304: await ev(() => window.__mirrorS2.ringStrokeBest('b3-body-304', 240, 260, 96)),
+    b3CloneStroke304: await ev(() => window.__mirrorS2.ringStrokeBest('b3-clone-304', 110, 260, 96)),
+  };
+  const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
+  console.log('B2 304: 본체 조각', report.shape.b2Body304.segments.length, '/ 분신 조각', report.shape.b2Clone304.segments.length, '주기', report.shape.b2Clone304.period, 'px · 최대 간격', report.shape.b2Clone304.maxGap, 'px · on', report.shape.b2Clone304.onRatio);
+  console.log('B3 304: 본체 조각', report.shape.b3Body304.segments.length, '/ 분신 조각', report.shape.b3Clone304.segments.length, '평균 간격', mean(report.shape.b3Clone304.gaps).toFixed(2), 'px');
+  console.log('획 FWHM 304: B2 본체', report.shape.b2BodyStroke304.width, 'B2 분신', report.shape.b2CloneStroke304.width, 'B3 본체', report.shape.b3BodyStroke304.width, 'B3 분신', report.shape.b3CloneStroke304.width);
+  report.pass = report.pass ?? {};
+  report.pass.shape_solid_body = report.shape.b2Body304.segments.length <= 1 && report.shape.b3Body304.segments.length <= 1;
+  report.pass.shape_dashed_clone = report.shape.b2Clone304.segments.length >= 4 && report.shape.b3Clone304.segments.length >= 4;
+  report.pass.shape_stroke_ge2 = [report.shape.b2BodyStroke304, report.shape.b2CloneStroke304, report.shape.b3BodyStroke304, report.shape.b3CloneStroke304].every((s) => (s.width ?? 0) >= 2);
+
   // 304px 안전 여유 — 게임 좌표는 그대로(기계 판정 불변), 장치 픽셀 환산만 기록.
   report.safety304 = {
     gameCorridorPx: 40,

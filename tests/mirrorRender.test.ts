@@ -17,6 +17,7 @@ import {
   simulateColorBlind,
 } from '../src/game/mirrorRender';
 import { mirrorProgram } from '../src/game/mirrorBoss';
+import { drawMirrorWarnings } from '../src/game/mirrorRender';
 
 let passed = 0;
 const failures: string[] = [];
@@ -42,6 +43,7 @@ interface Stub {
   alphas: number[];
   scales: Array<[number, number]>;
   texts: string[];
+  dashes: string[];
 }
 
 function stub(): Stub {
@@ -49,12 +51,14 @@ function stub(): Stub {
   const alphas: number[] = [];
   const scales: Array<[number, number]> = [];
   const texts: string[] = [];
+  const dashes: string[] = [];
   const proxy = new Proxy({} as Record<string, unknown>, {
     get(target, key) {
       if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
       if (key === 'measureText') return () => ({ width: 10 });
       if (key === 'scale') return (x: number, y: number) => scales.push([x, y]);
       if (key === 'fillText') return (text: string) => texts.push(text);
+      if (key === 'setLineDash') return (dash: number[]) => dashes.push(dash.join(','));
       if (typeof key === 'string' && ['beginPath', 'moveTo', 'lineTo', 'arc', 'ellipse', 'rect', 'fill', 'stroke', 'fillRect', 'setLineDash', 'save', 'restore', 'translate', 'rotate', 'closePath', 'clip'].includes(key)) {
         return () => {};
       }
@@ -68,7 +72,7 @@ function stub(): Stub {
       return true;
     },
   });
-  return { ctx: proxy as unknown as CanvasRenderingContext2D, lineWidths, alphas, scales, texts };
+  return { ctx: proxy as unknown as CanvasRenderingContext2D, lineWidths, alphas, scales, texts, dashes };
 }
 
 // ── 1. 대비·휘도 ────────────────────────────────────────────────────────────
@@ -141,6 +145,36 @@ check('색각 행렬 각 9개', Object.values(COLOR_BLIND_MATRICES).every((m) =>
   check('캡션 그리기', s.texts.includes('S2 검증'), s.texts);
   equal('20f B1 예고 1개', r.warnings.length, 1);
   equal('B1 예고 도형 1개', r.warnings[0].shapes, 1);
+}
+
+// ── 6. B2·B3 형태 단서 — 본체 실선 / 분신 점선 (S2 보완) ─────────────────────
+{
+  const easy2 = mirrorProgram('easy', 2, PLAYER);
+  const bodyShot = stub();
+  drawMirrorWarnings(bodyShot.ctx, easy2, 20);
+  check('B2 본체 예고는 실선', bodyShot.dashes.every((d) => d === ''), bodyShot.dashes);
+
+  const cloneShot = stub();
+  drawMirrorWarnings(cloneShot.ctx, easy2, 70);
+  check('B2 분신 예고는 점선 12/12', cloneShot.dashes.includes('12,12'), cloneShot.dashes);
+  check('B2 분신은 점선으로 시작', cloneShot.dashes[0] === '12,12', cloneShot.dashes);
+}
+{
+  const normal3 = mirrorProgram('normal', 3, PLAYER);
+  const bodyShot = stub();
+  drawMirrorWarnings(bodyShot.ctx, normal3, 20);
+  check('B3 본체 링·코어는 실선', bodyShot.dashes.every((d) => d === ''), bodyShot.dashes);
+
+  const cloneShot = stub();
+  drawMirrorWarnings(cloneShot.ctx, normal3, 60);
+  check('B3 분신 링은 점선 10/8', cloneShot.dashes.includes('10,8'), cloneShot.dashes);
+  check('B3 분신 코어는 점선 6/5', cloneShot.dashes.includes('6,5'), cloneShot.dashes);
+}
+{
+  const hard3 = mirrorProgram('hard', 3, PLAYER);
+  const bodyShot = stub();
+  drawMirrorWarnings(bodyShot.ctx, hard3, 20);
+  check('B4 본체 예고는 실선', bodyShot.dashes.every((d) => d === ''), bodyShot.dashes);
 }
 
 // ── 결과 ────────────────────────────────────────────────────────────────

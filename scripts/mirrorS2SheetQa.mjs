@@ -16,6 +16,8 @@ const SECTIONS = [
   ['sec-a', '01-480-304-color-mono'],
   ['sec-b', '02-body-clone'],
   ['sec-c', '03-b4-vs-b3'],
+  ['sec-c2', '03b-b2-solid-dashed'],
+  ['sec-c3', '03c-b3-solid-dashed'],
   ['sec-d', '04-b4-b3-sequence'],
   ['sec-e', '05-colorblind'],
 ];
