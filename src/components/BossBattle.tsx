@@ -64,6 +64,7 @@ import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { syncBestRecords } from '../lib/auth';
 import { useTouchControls } from '../lib/useTouchControls';
 import { useGameSettings } from '../lib/settings';
 import { sfx, sound } from '../game/sound';
@@ -700,6 +701,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         const stage = s.stageNo;
         const cycle = s.cycle;
         const submitted = submitRun({ bossId: 'chrono', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage, reachVersion: 2 });
+        if (submitted.isNewBest) void syncBestRecords().catch((error: unknown) => console.warn('[auth] 최고 기록 동기화 실패', error));
         setBestRecord(submitted.best);
         setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
         setMessage(`크로노의 시간 속에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('chrono', cycle, stage, 2)}`);
