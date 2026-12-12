@@ -3,10 +3,10 @@
 - 작성일: 2026-12-12 (Asia/Seoul)
 - 대상 프로젝트: mzuqlnajrxugutqdvnoi
 - 작업 브랜치: n3-client-integration-prep
-- 상태: **검토·리허설 SQL 준비 단계 / 운영 DB 변경 미승인**
+- 상태: **ROLLBACK 리허설 통과 / 접근권한 설계 보완 중 / 운영 DB 변경 미승인**
 - 목적: Supabase Security Advisor의 security_definer_view ERROR 및 function_search_path_mutable WARN을 해소하되, 닉네임 제약 동작과 사용자 데이터는 보존한다.
 
-> 이 문서는 실행 승인이 아니다. 작성 과정에서 수행한 DB 작업은 읽기 전용 조회뿐이다. ALTER VIEW, CREATE OR REPLACE FUNCTION, COMMIT, ROLLBACK을 포함한 변경 SQL은 운영 DB에 실행하지 않았다.
+> 이 문서는 실행 승인이 아니다. 별도 승인받은 트랜잭션 ROLLBACK 리허설은 실행했으나 최종 ROLLBACK 및 독립 재조회로 원상 복구를 확인했다. 영구 변경은 하지 않았다.
 
 ---
 
@@ -18,7 +18,11 @@
 | --- | --- |
 | public.public_profiles | SELECT nickname, nickname_key FROM profiles |
 | View option | reloptions IS NULL — 기본 SECURITY DEFINER 동작 |
-| View SELECT 권한 | anon=true, authenticated=true |
+| View ACL | anon/authenticated에 SELECT만 부여, PUBLIC에는 없음 |
+| View 기반 테이블 권한 | anon은 profiles SELECT 없음, authenticated는 profiles 컬럼 SELECT 권한 있음 |
+| profiles 컬럼 | id, nickname, nickname_key, created_at, updated_at |
+| profiles RLS | authenticated SELECT는 id=auth.uid()인 본인 행만 허용 |
+| 현재 클라이언트 | `public_profiles` 참조 없음. 본인 프로필은 `profiles`에서 auth.uid() 기준으로 조회 |
 | public.profiles | 기존 소유자 전용 RLS 정책이 적용된 테이블 |
 | is_reserved_nickname(text) | SQL, IMMUTABLE, STRICT, proconfig IS NULL |
 | 함수 로직 | lower(normalize(btrim(p_name), NFKC))를 예약어 목록과 비교 |
@@ -34,20 +38,22 @@ Security Advisor 최신 조회:
 
 ## 2. 제안 변경
 
-### 2-1. View를 SECURITY INVOKER로 전환
+### 2-1. 사용하지 않는 공개 View의 접근을 닫고 SECURITY INVOKER로 전환
 
 ```sql
 ALTER VIEW public.public_profiles
   SET (security_invoker = true);
+
+REVOKE SELECT ON public.public_profiles FROM anon, authenticated;
 ```
 
-이 변경은 뷰를 호출한 사용자의 권한과 RLS를 적용한다. 현재 profiles RLS는 소유자 전용이므로 타 사용자 프로필이 공개 목록처럼 노출되지 않는다. 익명 역할은 profiles 테이블의 SELECT 권한을 별도로 부여받지 않았으므로 이 뷰를 통한 열람이 허용되지 않아야 한다. authenticated 사용자도 본인 행 범위로 제한되어야 한다.
+추가 읽기 전용 조회에서 현재 클라이언트는 `public_profiles`를 호출하지 않고, 자기 프로필은 `profiles`에서 직접 조회한다는 점을 확인했다. 따라서 이 뷰를 공개 닉네임 디렉터리로 유지할 필요가 없다고 판단한다. `security_invoker=true`로 바꾸고 anon/authenticated의 뷰 SELECT 권한을 회수하는 것이 최소 권한 원칙에 맞는다. 이 방식은 기반 `profiles` 테이블에 공개 SELECT 권한이나 공개 RLS를 추가하지 않으며, 기존 앱의 자기 프로필 조회·저장 경로도 바꾸지 않는다. 단, 향후 공개 프로필 기능을 만들 경우 별도의 최소 컬럼 전용 공개 API/뷰 설계를 새로 승인받아야 한다.
 
 중요:
-- GRANT SELECT ON public.profiles TO anon 또는 공개 조회 정책을 추가하지 않는다.
-- public_profiles를 전체 닉네임 공개 디렉터리로 사용하지 않는다.
-- 현재 클라이언트는 이 뷰를 중복 검사에 사용하지 않는다. 닉네임 중복은 UNIQUE 제약과 저장 오류 코드로 처리한다.
-- 기존 View SELECT grant는 유지하되, underlying table privilege + RLS가 최종 접근 경계를 결정하게 한다. 역할별 실검증에서 예상과 다르면 변경을 중단한다.
+- `profiles`에 anon SELECT 권한이나 공개 RLS 정책을 추가하지 않는다.
+- `public_profiles`의 anon/authenticated SELECT 권한은 회수한다. 현재 코드에 해당 뷰 참조가 없으므로 앱 동작 경로에 영향이 없어야 한다.
+- 닉네임 중복은 UNIQUE 제약과 저장 오류 코드로 처리한다.
+- 뷰를 유지하되 비공개로 두어 스키마 호환성만 보존한다. 삭제는 이번 변경 범위에 포함하지 않는다.
 
 ### 2-2. 함수 search_path 고정
 
@@ -95,26 +101,26 @@ $function$;
 
 ## 5. 역할별 접근 검증 기준
 
-변경 후 별도 테스트 세션에서 확인한다.
+2026-12-12 추가 읽기 전용 조회에서 확인한 현재 상태와 변경 후 기대 상태:
 
-| 실행 역할 | public_profiles 조회 예상 | 근거 |
-| --- | --- | --- |
-| anon | 거부 또는 0행(실제 privilege 결과에 따라 확정) | anon에 profiles SELECT 권한을 부여하지 않음 |
-| authenticated 사용자 A | A 본인 프로필만 | profiles 소유자 SELECT RLS |
-| authenticated 사용자 B | B 본인 프로필만 | profiles 소유자 SELECT RLS |
-| 서비스/DB 관리자 | 운영자 권한 범위 내 조회 | 테스트 결과와 분리 |
+| 역할 | 현재 View SELECT 권한 | 변경 후 기대 | 근거 |
+| --- | --- | --- | --- |
+| anon | 있음 | 없음 | anon의 profiles SELECT 권한도 없고, 뷰 직접 접근도 불필요 |
+| authenticated | 있음 | 없음 | 현재 앱은 뷰를 호출하지 않음. 자기 프로필은 profiles RLS로 직접 조회 |
+| service_role | 없음 | 없음 | 뷰 접근을 새로 열 필요 없음 |
+| postgres | 소유자 권한 | 유지 | 운영 관리자 경로 |
 
-사용자 A/B를 실제로 생성하는 테스트는 익명 로그인·사용자 생성 부작용을 수반하므로 별도 승인 전에는 하지 않는다. 현재 단계에서는 SQL 권한 메타데이터와 정책 정의만 확인하고, 실사용자 검증은 승인 후 QA 게이트로 둔다.
+현재 `profiles`에는 anon 컬럼 SELECT 권한이 없고, authenticated에는 프로필 컬럼 SELECT 권한이 있으나 RLS가 `id=auth.uid()`인 행만 허용한다. 이 소유자 전용 정책은 변경하지 않는다. 사용자 A/B 실계정 검증은 사용자 생성 및 인증 세션이 필요하므로 별도 승인 전에는 하지 않는다. 이번 설계는 뷰의 권한을 회수하는 메타데이터 검사와 코드 참조 부재 확인으로 검증한다.
 
-## 6. ROLLBACK 초안
+## 6. 영구 적용 시 복구 초안 (실행 금지)
 
-동일 트랜잭션 안에서 실행하고 검증 후 반드시 ROLLBACK한다.
+실제 영구 적용 승인 후 문제가 발견되면 별도 복구 승인과 점검을 거쳐 아래 권한/옵션을 복원한다. 아래 SQL은 현재 실행하지 않는다.
 
 ```sql
-BEGIN;
-
+-- 복구 계획 예시: 실행 전 별도 승인 필요
 ALTER VIEW public.public_profiles
   RESET (security_invoker);
+GRANT SELECT ON public.public_profiles TO anon, authenticated;
 
 ALTER FUNCTION public.is_reserved_nickname(text)
   RESET search_path;
@@ -134,10 +140,9 @@ SELECT conname, pg_get_constraintdef(oid)
 FROM pg_constraint
 WHERE conname = 'profiles_nickname_reserved_check';
 
-ROLLBACK;
 ```
 
-주의: 위 ROLLBACK SQL은 변경을 포함한 리허설 스크립트 초안이며, 현재 운영 DB에서 실행하지 않았다. RESET (security_invoker)가 사용 중인 PostgreSQL 버전에서 기본 옵션으로 복귀하는지 사전 문법 확인을 먼저 한다. 필요하면 명시적으로 SET (security_invoker = false)를 사용한다.
+주의: 위 복구 SQL은 영구 적용 후의 복구 계획일 뿐이며 현재 운영 DB에서 실행하지 않았다. 현재 상태의 원상 복구 리허설은 별도 SQL 파일에서 완료했고, 그 리허설에서는 실제로 ROLLBACK 후 catalog 값이 기준선과 일치함을 확인했다.
 
 ## 7. 승인 경계 및 금지 사항
 
@@ -147,7 +152,7 @@ ROLLBACK;
 
 별도 명시 승인 전 금지:
 - 운영 DB에 위 변경 SQL 실행.
-- public_profiles 권한 확대, profiles 공개 RLS 추가.
+- public_profiles 권한 재부여, profiles 공개 RLS 추가.
 - 익명 로그인 호출, 사용자 생성, 프로필 삽입.
 - AUTH_ENABLED 또는 BEST_SYNC_ENABLED 활성화.
 - main 병합 또는 Pages 배포.
@@ -156,9 +161,11 @@ ROLLBACK;
 
 - [ ] 실제 catalog 기준으로 SQL 문법 및 함수 참조 검증
 - [ ] 예약어·정규화 기준표의 변경 전후 결과 동일
-- [ ] View invoker 동작과 anon/authenticated 권한/RLS 경계 확인
-- [ ] 트랜잭션 ROLLBACK 리허설 통과 및 원상 복구 증거
+- [x] View invoker 전환 ROLLBACK 리허설 통과 및 원상 복구 증거
+- [x] catalog상 anon/authenticated의 profiles 기반 권한 및 RLS 경계 확인
+- [x] 현재 클라이언트의 public_profiles 미사용 확인
+- [ ] 영구 적용 SQL의 권한 회수 포함 정적 검토
 - [ ] Advisor 재조회에서 해당 ERROR/WARN 해소 확인(실제 승인 적용 후)
 - [ ] 사용자 명시 승인 및 별도 실행 기록
 
-**현재 판정:** 보강 방향은 합리적이나, 역할별 실제 실행 결과와 ROLLBACK 리허설이 아직 없다. 운영 DB 수정 승인 요청 단계가 아니며, SQL 적용은 보류한다.
+**현재 판정:** `public_profiles`를 계속 노출하는 설계는 현재 앱에서 필요하지 않으므로, SECURITY INVOKER 전환과 anon/authenticated SELECT 권한 회수를 묶어 최소 권한으로 닫는 방향으로 보완했다. 함수 search_path 고정은 기존 동작 동등성 및 ROLLBACK 리허설을 통과했다. 영구 적용은 아직 승인받지 않았으며, 실제 DB 변경은 보류한다.
