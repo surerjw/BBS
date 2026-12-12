@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { AUTH_ENABLED, ensureSession, getCurrentUser } from './auth';
 import type { BossId } from '../game/types';
 
 /**
@@ -28,7 +29,23 @@ export async function saveRecord(record: {
   // 이중 안전장치: Void 저장은 명시적으로 활성화된 경우에만 허용한다.
   if (record.boss_id === 'void' && !VOID_DB_ENABLED) return;
   if (!supabase) throw new Error('Supabase environment variables are not configured.');
-  const { error } = await supabase.from('clock_tower_records').insert(record);
+
+  // 인증을 켠 새 클라이언트는 본인 세션이 확인된 경우에만 소유자 기록을 저장한다.
+  // 인증 플래그가 꺼진 구버전 동작은 user_id 없이 INSERT하여 A단계 호환성을 유지한다.
+  let payload: typeof record & { user_id?: string };
+  if (AUTH_ENABLED) {
+    const session = await ensureSession();
+    if (!session) throw new Error('Authenticated session is unavailable; record was not uploaded.');
+    const user = await getCurrentUser();
+    if (!user || user.id !== session.user.id) {
+      throw new Error('Authenticated user could not be verified; record was not uploaded.');
+    }
+    payload = { ...record, user_id: user.id };
+  } else {
+    payload = record;
+  }
+
+  const { error } = await supabase.from('clock_tower_records').insert(payload);
   if (error) throw error;
 }
 
