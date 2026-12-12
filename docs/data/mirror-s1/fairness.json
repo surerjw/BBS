@@ -1,0 +1,162 @@
+{
+  "cases": [
+    {
+      "name": "W-1 예고 20f(<30f)",
+      "pass": false,
+      "detected": [
+        "F-3 예고 하한",
+        "W-1b 로스터 예고",
+        "W-1",
+        "W-1b"
+      ],
+      "violations": [
+        {
+          "rule": "W-1",
+          "detail": "B1/body 예고 20f < 30f"
+        },
+        {
+          "rule": "W-1b",
+          "detail": "B1 예고 20f ≠ 로스터 32f"
+        }
+      ]
+    },
+    {
+      "name": "P2 새 예고 간격 10f(<24f)",
+      "pass": false,
+      "detected": [
+        "P2 새 예고 간격",
+        "ME-01 복제 지연",
+        "P2",
+        "ME-01"
+      ],
+      "violations": [
+        {
+          "rule": "P2",
+          "detail": "새 예고 간격 10f < 24f (0→10f)"
+        },
+        {
+          "rule": "P2",
+          "detail": "새 예고 간격 20f < 24f (10→30f)"
+        },
+        {
+          "rule": "ME-01",
+          "detail": "B1 복제 Δ 20f ∉ {30, 60}(원본 10f)"
+        }
+      ]
+    },
+    {
+      "name": "F-4 동시 예고 2 > 쉬움 상한 1",
+      "pass": false,
+      "detected": [
+        "F-4 동시 예고",
+        "동시 공격 중첩",
+        "F-4",
+        "동시공격"
+      ],
+      "violations": [
+        {
+          "rule": "F-4",
+          "detail": "동시 예고 2 > 상한 1"
+        },
+        {
+          "rule": "동시공격",
+          "detail": "동시 공격 3 > 2"
+        }
+      ]
+    },
+    {
+      "name": "동시 공격 3중(>2)",
+      "pass": false,
+      "detected": [
+        "동시 공격 중첩",
+        "동시공격"
+      ],
+      "violations": [
+        {
+          "rule": "동시공격",
+          "detail": "동시 공격 3 > 2"
+        }
+      ]
+    },
+    {
+      "name": "ME-01 복제 간격 10f ≠ Δ30",
+      "pass": false,
+      "detected": [
+        "P2 새 예고 간격",
+        "ME-01 복제 지연",
+        "P2",
+        "ME-01"
+      ],
+      "violations": [
+        {
+          "rule": "P2",
+          "detail": "새 예고 간격 10f < 24f (0→10f)"
+        },
+        {
+          "rule": "ME-01",
+          "detail": "B1 복제 Δ 10f ∉ {30, 60}(원본 0f)"
+        }
+      ]
+    },
+    {
+      "name": "F-10 동일 위치 복제",
+      "pass": false,
+      "detected": [
+        "F-10 동일 위치 복제",
+        "F-10"
+      ],
+      "violations": [
+        {
+          "rule": "F-10",
+          "detail": "B1 복제 간격 0.0px < 90px"
+        }
+      ]
+    },
+    {
+      "name": "창 밖 판정(>450f)",
+      "pass": false,
+      "detected": [
+        "ME-01 복제 지연",
+        "F-8 반격 창 마감",
+        "창 안 종료",
+        "W-window",
+        "F-8",
+        "ME-01"
+      ],
+      "violations": [
+        {
+          "rule": "W-window",
+          "detail": "B1/clone1 판정 종료 488f > 창 450f"
+        },
+        {
+          "rule": "F-8",
+          "detail": "B1/clone1 예고 시작 440f > 마감 360f"
+        },
+        {
+          "rule": "ME-01",
+          "detail": "B1 복제 Δ 250f ∉ {60, 120}(원본 190f)"
+        }
+      ]
+    },
+    {
+      "name": "F-8 반격 마감 뒤 새 예고",
+      "pass": false,
+      "detected": [
+        "ME-01 복제 지연",
+        "F-8 반격 창 마감",
+        "F-8",
+        "ME-01"
+      ],
+      "violations": [
+        {
+          "rule": "F-8",
+          "detail": "B1/clone1 예고 시작 361f > 마감 360f"
+        },
+        {
+          "rule": "ME-01",
+          "detail": "B1 복제 Δ 171f ∉ {60, 120}(원본 190f)"
+        }
+      ]
+    }
+  ]
+}

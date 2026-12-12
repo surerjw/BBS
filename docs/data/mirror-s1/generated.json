@@ -1,0 +1,3315 @@
+{
+  "generatorVersion": 1,
+  "programs": [
+    {
+      "key": "easy-1",
+      "difficulty": "easy",
+      "stage": 1,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 40,
+          "warnFrames": 40,
+          "fire": [
+            40
+          ],
+          "actEnd": [
+            48
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnEnd": 100,
+          "warnFrames": 40,
+          "fire": [
+            100
+          ],
+          "actEnd": [
+            108
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 190,
+          "warnEnd": 230,
+          "warnFrames": 40,
+          "fire": [
+            230
+          ],
+          "actEnd": [
+            238
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 250,
+          "warnEnd": 290,
+          "warnFrames": 40,
+          "fire": [
+            290
+          ],
+          "actEnd": [
+            298
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 1,
+        "minNewWarningGap": 60,
+        "entities": 2,
+        "lastEnd": 298,
+        "units": 4
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 40f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 60f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 1)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 60f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 298f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 108,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 190,
+          "end": 298,
+          "rest": 82
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "easy-2",
+      "difficulty": "easy",
+      "stage": 2,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 38,
+          "warnFrames": 38,
+          "fire": [
+            38
+          ],
+          "actEnd": [
+            142
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnEnd": 98,
+          "warnFrames": 38,
+          "fire": [
+            98
+          ],
+          "actEnd": [
+            202
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 200,
+          "warnEnd": 238,
+          "warnFrames": 38,
+          "fire": [
+            238
+          ],
+          "actEnd": [
+            342
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 260,
+          "warnEnd": 298,
+          "warnFrames": 38,
+          "fire": [
+            298
+          ],
+          "actEnd": [
+            402
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 60,
+        "entities": 2,
+        "lastEnd": 402,
+        "units": 4
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 38f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 60f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 1)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 60f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 402f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 202,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 200,
+          "end": 402,
+          "rest": -2
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "easy-3",
+      "difficulty": "easy",
+      "stage": 3,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 40,
+          "warnFrames": 40,
+          "fire": [
+            40
+          ],
+          "actEnd": [
+            48
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnEnd": 100,
+          "warnFrames": 40,
+          "fire": [
+            100
+          ],
+          "actEnd": [
+            108
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 130,
+          "warnEnd": 168,
+          "warnFrames": 38,
+          "fire": [
+            168
+          ],
+          "actEnd": [
+            272
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 190,
+          "warnEnd": 228,
+          "warnFrames": 38,
+          "fire": [
+            228
+          ],
+          "actEnd": [
+            332
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 60,
+        "entities": 2,
+        "lastEnd": 332,
+        "units": 4
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 38f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 60f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 1)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 60f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 332f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 108,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 130,
+          "end": 332,
+          "rest": 22
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "easy-4",
+      "difficulty": "easy",
+      "stage": 4,
+      "delta": 60,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 40,
+          "warnFrames": 40,
+          "fire": [
+            40
+          ],
+          "actEnd": [
+            48
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 60,
+          "warnEnd": 100,
+          "warnFrames": 40,
+          "fire": [
+            100
+          ],
+          "actEnd": [
+            108
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 120,
+          "warnEnd": 158,
+          "warnFrames": 38,
+          "fire": [
+            158
+          ],
+          "actEnd": [
+            262
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 180,
+          "warnEnd": 218,
+          "warnFrames": 38,
+          "fire": [
+            218
+          ],
+          "actEnd": [
+            322
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 270,
+          "warnEnd": 310,
+          "warnFrames": 40,
+          "fire": [
+            310
+          ],
+          "actEnd": [
+            318
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 330,
+          "warnEnd": 370,
+          "warnFrames": 40,
+          "fire": [
+            370
+          ],
+          "actEnd": [
+            378
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 60,
+        "entities": 2,
+        "lastEnd": 378,
+        "units": 6
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 38f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 60f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 1)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 60f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 378f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 108,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 120,
+          "end": 322,
+          "rest": 12
+        },
+        {
+          "blockIndex": 2,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 270,
+          "end": 378,
+          "rest": -52
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "normal-1",
+      "difficulty": "normal",
+      "stage": 1,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 36,
+          "warnFrames": 36,
+          "fire": [
+            36
+          ],
+          "actEnd": [
+            44
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnEnd": 78,
+          "warnFrames": 36,
+          "fire": [
+            78
+          ],
+          "actEnd": [
+            86
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 110,
+          "warnEnd": 146,
+          "warnFrames": 36,
+          "fire": [
+            146
+          ],
+          "actEnd": [
+            250
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 152,
+          "warnEnd": 188,
+          "warnFrames": 36,
+          "fire": [
+            188
+          ],
+          "actEnd": [
+            292
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 250,
+          "warnEnd": 286,
+          "warnFrames": 36,
+          "fire": [
+            286
+          ],
+          "actEnd": [
+            294
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 292,
+          "warnEnd": 328,
+          "warnFrames": 36,
+          "fire": [
+            328
+          ],
+          "actEnd": [
+            336
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 42,
+        "entities": 2,
+        "lastEnd": 336,
+        "units": 6
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 36f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 42f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 42f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 336f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 86,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 110,
+          "end": 292,
+          "rest": 24
+        },
+        {
+          "blockIndex": 2,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 250,
+          "end": 336,
+          "rest": -42
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "normal-2",
+      "difficulty": "normal",
+      "stage": 2,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 36,
+          "warnFrames": 36,
+          "fire": [
+            36
+          ],
+          "actEnd": [
+            44
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnEnd": 78,
+          "warnFrames": 36,
+          "fire": [
+            78
+          ],
+          "actEnd": [
+            86
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 84,
+          "warnEnd": 120,
+          "warnFrames": 36,
+          "fire": [
+            120
+          ],
+          "actEnd": [
+            224
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 126,
+          "warnEnd": 162,
+          "warnFrames": 36,
+          "fire": [
+            162
+          ],
+          "actEnd": [
+            266
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 230,
+          "warnEnd": 266,
+          "warnFrames": 36,
+          "fire": [
+            266
+          ],
+          "actEnd": [
+            274
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 272,
+          "warnEnd": 308,
+          "warnFrames": 36,
+          "fire": [
+            308
+          ],
+          "actEnd": [
+            316
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 320,
+          "warnEnd": 356,
+          "warnFrames": 36,
+          "fire": [
+            356
+          ],
+          "actEnd": [
+            364
+          ],
+          "damage": [
+            2
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 42,
+        "entities": 2,
+        "lastEnd": 364,
+        "units": 7
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 36f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 42f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 42f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 364f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 86,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 84,
+          "end": 266,
+          "rest": -2
+        },
+        {
+          "blockIndex": 2,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 230,
+          "end": 316,
+          "rest": -36
+        },
+        {
+          "blockIndex": 3,
+          "id": "B1",
+          "entities": [
+            "body"
+          ],
+          "start": 320,
+          "end": 364,
+          "rest": 4
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "normal-3",
+      "difficulty": "normal",
+      "stage": 3,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 38,
+          "warnFrames": 38,
+          "fire": [
+            38
+          ],
+          "actEnd": [
+            98
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnEnd": 80,
+          "warnFrames": 38,
+          "fire": [
+            80
+          ],
+          "actEnd": [
+            140
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 200,
+          "warnEnd": 238,
+          "warnFrames": 38,
+          "fire": [
+            238
+          ],
+          "actEnd": [
+            298
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 242,
+          "warnEnd": 280,
+          "warnFrames": 38,
+          "fire": [
+            280
+          ],
+          "actEnd": [
+            340
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 42,
+        "entities": 2,
+        "lastEnd": 340,
+        "units": 4
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 38f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 42f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 42f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 340f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B3",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 140,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B3",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 200,
+          "end": 340,
+          "rest": 60
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "normal-4",
+      "difficulty": "normal",
+      "stage": 4,
+      "delta": 42,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 36,
+          "warnFrames": 36,
+          "fire": [
+            36
+          ],
+          "actEnd": [
+            140
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone1",
+          "warnStart": 42,
+          "warnEnd": 78,
+          "warnFrames": 36,
+          "fire": [
+            78
+          ],
+          "actEnd": [
+            182
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 150,
+          "warnEnd": 188,
+          "warnFrames": 38,
+          "fire": [
+            188
+          ],
+          "actEnd": [
+            248
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 192,
+          "warnEnd": 230,
+          "warnFrames": 38,
+          "fire": [
+            230
+          ],
+          "actEnd": [
+            290
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 300,
+          "warnEnd": 336,
+          "warnFrames": 36,
+          "fire": [
+            336
+          ],
+          "actEnd": [
+            440
+          ],
+          "damage": [
+            2
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 42,
+        "entities": 2,
+        "lastEnd": 440,
+        "units": 5
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 36f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 42f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 42f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 440f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 182,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B3",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 150,
+          "end": 290,
+          "rest": -32
+        },
+        {
+          "blockIndex": 2,
+          "id": "B2",
+          "entities": [
+            "body"
+          ],
+          "start": 300,
+          "end": 440,
+          "rest": 10
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "hard-1",
+      "difficulty": "hard",
+      "stage": 1,
+      "delta": 30,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 32,
+          "warnFrames": 32,
+          "fire": [
+            32
+          ],
+          "actEnd": [
+            40
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 30,
+          "warnEnd": 62,
+          "warnFrames": 32,
+          "fire": [
+            62
+          ],
+          "actEnd": [
+            70
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 90,
+          "warnEnd": 124,
+          "warnFrames": 34,
+          "fire": [
+            124
+          ],
+          "actEnd": [
+            228
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone2",
+          "warnStart": 120,
+          "warnEnd": 154,
+          "warnFrames": 34,
+          "fire": [
+            154
+          ],
+          "actEnd": [
+            258
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 280,
+          "warnEnd": 316,
+          "warnFrames": 36,
+          "fire": [
+            316
+          ],
+          "actEnd": [
+            376
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 310,
+          "warnEnd": 346,
+          "warnFrames": 36,
+          "fire": [
+            346
+          ],
+          "actEnd": [
+            406
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 2,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 30,
+        "entities": 2,
+        "lastEnd": 406,
+        "units": 6
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 32f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 30f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 2 (상한 3)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 30f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 406f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 70,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone2"
+          ],
+          "start": 90,
+          "end": 258,
+          "rest": 20
+        },
+        {
+          "blockIndex": 2,
+          "id": "B3",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 280,
+          "end": 406,
+          "rest": 22
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "hard-2",
+      "difficulty": "hard",
+      "stage": 2,
+      "delta": 30,
+      "cloneCount": 1,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 36,
+          "warnFrames": 36,
+          "fire": [
+            36
+          ],
+          "actEnd": [
+            83
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 140,
+          "warnEnd": 176,
+          "warnFrames": 36,
+          "fire": [
+            176
+          ],
+          "actEnd": [
+            223
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 280,
+          "warnEnd": 316,
+          "warnFrames": 36,
+          "fire": [
+            316
+          ],
+          "actEnd": [
+            363
+          ],
+          "damage": [
+            2
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 1,
+        "minNewWarningGap": 140,
+        "entities": 2,
+        "lastEnd": 363,
+        "units": 3
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 36f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 140f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 3)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 2"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 30f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 363f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B5",
+          "entities": [
+            "body"
+          ],
+          "start": 0,
+          "end": 83,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B5",
+          "entities": [
+            "body"
+          ],
+          "start": 140,
+          "end": 223,
+          "rest": 57
+        },
+        {
+          "blockIndex": 2,
+          "id": "B5",
+          "entities": [
+            "body"
+          ],
+          "start": 280,
+          "end": 363,
+          "rest": 57
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "hard-3",
+      "difficulty": "hard",
+      "stage": 3,
+      "delta": 30,
+      "cloneCount": 2,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 36,
+          "warnFrames": 36,
+          "fire": [
+            36,
+            54
+          ],
+          "actEnd": [
+            44,
+            62
+          ],
+          "damage": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 150,
+          "warnEnd": 186,
+          "warnFrames": 36,
+          "fire": [
+            186,
+            204
+          ],
+          "actEnd": [
+            194,
+            212
+          ],
+          "damage": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 300,
+          "warnEnd": 336,
+          "warnFrames": 36,
+          "fire": [
+            336,
+            354
+          ],
+          "actEnd": [
+            344,
+            362
+          ],
+          "damage": [
+            2,
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 1,
+        "minNewWarningGap": 150,
+        "entities": 3,
+        "lastEnd": 362,
+        "units": 3
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 36f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 150f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 3)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 30f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 362f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B4",
+          "entities": [
+            "body"
+          ],
+          "start": 0,
+          "end": 62,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B4",
+          "entities": [
+            "body"
+          ],
+          "start": 150,
+          "end": 212,
+          "rest": 88
+        },
+        {
+          "blockIndex": 2,
+          "id": "B4",
+          "entities": [
+            "body"
+          ],
+          "start": 300,
+          "end": 362,
+          "rest": 88
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "hard-4",
+      "difficulty": "hard",
+      "stage": 4,
+      "delta": 30,
+      "cloneCount": 2,
+      "window": 450,
+      "warnDeadline": 360,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 32,
+          "warnFrames": 32,
+          "fire": [
+            32
+          ],
+          "actEnd": [
+            40
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 30,
+          "warnEnd": 62,
+          "warnFrames": 32,
+          "fire": [
+            62
+          ],
+          "actEnd": [
+            70
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 80,
+          "warnEnd": 114,
+          "warnFrames": 34,
+          "fire": [
+            114
+          ],
+          "actEnd": [
+            218
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone2",
+          "warnStart": 110,
+          "warnEnd": 144,
+          "warnFrames": 34,
+          "fire": [
+            144
+          ],
+          "actEnd": [
+            248
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 230,
+          "warnEnd": 266,
+          "warnFrames": 36,
+          "fire": [
+            266
+          ],
+          "actEnd": [
+            326
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 260,
+          "warnEnd": 296,
+          "warnFrames": 36,
+          "fire": [
+            296
+          ],
+          "actEnd": [
+            356
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 290,
+          "warnEnd": 326,
+          "warnFrames": 36,
+          "fire": [
+            326
+          ],
+          "actEnd": [
+            373
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "clone2",
+          "warnStart": 320,
+          "warnEnd": 356,
+          "warnFrames": 36,
+          "fire": [
+            356
+          ],
+          "actEnd": [
+            403
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 2,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 30,
+        "entities": 3,
+        "lastEnd": 403,
+        "units": 8
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 32f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 30f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 2 (상한 3)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 30f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 403f / 창 450f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 70,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone2"
+          ],
+          "start": 80,
+          "end": 248,
+          "rest": 10
+        },
+        {
+          "blockIndex": 2,
+          "id": "B3",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 230,
+          "end": 356,
+          "rest": -18
+        },
+        {
+          "blockIndex": 3,
+          "id": "B5",
+          "entities": [
+            "body",
+            "clone2"
+          ],
+          "start": 290,
+          "end": 403,
+          "rest": -66
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "impossible-1",
+      "difficulty": "impossible",
+      "stage": 1,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "warnDeadline": 450,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 30,
+          "warnFrames": 30,
+          "fire": [
+            30
+          ],
+          "actEnd": [
+            38
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 24,
+          "warnEnd": 54,
+          "warnFrames": 30,
+          "fire": [
+            54
+          ],
+          "actEnd": [
+            62
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone2",
+          "warnStart": 48,
+          "warnEnd": 78,
+          "warnFrames": 30,
+          "fire": [
+            78
+          ],
+          "actEnd": [
+            86
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 150,
+          "warnEnd": 180,
+          "warnFrames": 30,
+          "fire": [
+            180
+          ],
+          "actEnd": [
+            188
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 174,
+          "warnEnd": 204,
+          "warnFrames": 30,
+          "fire": [
+            204
+          ],
+          "actEnd": [
+            212
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone2",
+          "warnStart": 198,
+          "warnEnd": 228,
+          "warnFrames": 30,
+          "fire": [
+            228
+          ],
+          "actEnd": [
+            236
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 300,
+          "warnEnd": 330,
+          "warnFrames": 30,
+          "fire": [
+            330
+          ],
+          "actEnd": [
+            338
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 324,
+          "warnEnd": 354,
+          "warnFrames": 30,
+          "fire": [
+            354
+          ],
+          "actEnd": [
+            362
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone2",
+          "warnStart": 348,
+          "warnEnd": 378,
+          "warnFrames": 30,
+          "fire": [
+            378
+          ],
+          "actEnd": [
+            386
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 2,
+        "maxConcurrentAttacks": 1,
+        "minNewWarningGap": 24,
+        "entities": 3,
+        "lastEnd": 386,
+        "units": 9
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 30f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 24f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 2 (상한 4)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 24f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 386f / 창 540f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1",
+            "clone2"
+          ],
+          "start": 0,
+          "end": 86,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1",
+            "clone2"
+          ],
+          "start": 150,
+          "end": 236,
+          "rest": 64
+        },
+        {
+          "blockIndex": 2,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1",
+            "clone2"
+          ],
+          "start": 300,
+          "end": 386,
+          "rest": 64
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "impossible-2",
+      "difficulty": "impossible",
+      "stage": 2,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "warnDeadline": 450,
+      "units": [
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 32,
+          "warnFrames": 32,
+          "fire": [
+            32
+          ],
+          "actEnd": [
+            79
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 140,
+          "warnEnd": 172,
+          "warnFrames": 32,
+          "fire": [
+            172
+          ],
+          "actEnd": [
+            219
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 280,
+          "warnEnd": 312,
+          "warnFrames": 32,
+          "fire": [
+            312
+          ],
+          "actEnd": [
+            359
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 400,
+          "warnEnd": 432,
+          "warnFrames": 32,
+          "fire": [
+            432
+          ],
+          "actEnd": [
+            479
+          ],
+          "damage": [
+            2
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 1,
+        "minNewWarningGap": 120,
+        "entities": 3,
+        "lastEnd": 479,
+        "units": 4
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 32f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 120f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 4)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 24f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 479f / 창 540f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B5",
+          "entities": [
+            "body"
+          ],
+          "start": 0,
+          "end": 79,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B5",
+          "entities": [
+            "body"
+          ],
+          "start": 140,
+          "end": 219,
+          "rest": 61
+        },
+        {
+          "blockIndex": 2,
+          "id": "B5",
+          "entities": [
+            "body"
+          ],
+          "start": 280,
+          "end": 359,
+          "rest": 61
+        },
+        {
+          "blockIndex": 3,
+          "id": "B5",
+          "entities": [
+            "body"
+          ],
+          "start": 400,
+          "end": 479,
+          "rest": 41
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "impossible-3",
+      "difficulty": "impossible",
+      "stage": 3,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "warnDeadline": 450,
+      "units": [
+        {
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 34,
+          "warnFrames": 34,
+          "fire": [
+            34,
+            52
+          ],
+          "actEnd": [
+            42,
+            60
+          ],
+          "damage": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 180,
+          "warnEnd": 214,
+          "warnFrames": 34,
+          "fire": [
+            214,
+            232
+          ],
+          "actEnd": [
+            222,
+            240
+          ],
+          "damage": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 340,
+          "warnEnd": 374,
+          "warnFrames": 34,
+          "fire": [
+            374,
+            392
+          ],
+          "actEnd": [
+            382,
+            400
+          ],
+          "damage": [
+            2,
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 1,
+        "maxConcurrentAttacks": 1,
+        "minNewWarningGap": 160,
+        "entities": 3,
+        "lastEnd": 400,
+        "units": 3
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 34f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 160f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 1 (상한 4)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 1 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 24f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 400f / 창 540f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B4",
+          "entities": [
+            "body"
+          ],
+          "start": 0,
+          "end": 60,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B4",
+          "entities": [
+            "body"
+          ],
+          "start": 180,
+          "end": 240,
+          "rest": 120
+        },
+        {
+          "blockIndex": 2,
+          "id": "B4",
+          "entities": [
+            "body"
+          ],
+          "start": 340,
+          "end": 400,
+          "rest": 100
+        }
+      ],
+      "failures": []
+    },
+    {
+      "key": "impossible-4",
+      "difficulty": "impossible",
+      "stage": 4,
+      "delta": 24,
+      "cloneCount": 2,
+      "window": 540,
+      "warnDeadline": 450,
+      "units": [
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 0,
+          "warnEnd": 30,
+          "warnFrames": 30,
+          "fire": [
+            30
+          ],
+          "actEnd": [
+            38
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 24,
+          "warnEnd": 54,
+          "warnFrames": 30,
+          "fire": [
+            54
+          ],
+          "actEnd": [
+            62
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "body",
+          "warnStart": 120,
+          "warnEnd": 154,
+          "warnFrames": 34,
+          "fire": [
+            154
+          ],
+          "actEnd": [
+            258
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B2",
+          "entity": "clone2",
+          "warnStart": 144,
+          "warnEnd": 178,
+          "warnFrames": 34,
+          "fire": [
+            178
+          ],
+          "actEnd": [
+            282
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B4",
+          "entity": "body",
+          "warnStart": 240,
+          "warnEnd": 274,
+          "warnFrames": 34,
+          "fire": [
+            274,
+            292
+          ],
+          "actEnd": [
+            282,
+            300
+          ],
+          "damage": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "body",
+          "warnStart": 266,
+          "warnEnd": 301,
+          "warnFrames": 35,
+          "fire": [
+            301
+          ],
+          "actEnd": [
+            361
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B3",
+          "entity": "clone1",
+          "warnStart": 290,
+          "warnEnd": 325,
+          "warnFrames": 35,
+          "fire": [
+            325
+          ],
+          "actEnd": [
+            385
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "body",
+          "warnStart": 330,
+          "warnEnd": 362,
+          "warnFrames": 32,
+          "fire": [
+            362
+          ],
+          "actEnd": [
+            409
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B5",
+          "entity": "clone2",
+          "warnStart": 354,
+          "warnEnd": 386,
+          "warnFrames": 32,
+          "fire": [
+            386
+          ],
+          "actEnd": [
+            433
+          ],
+          "damage": [
+            1
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "body",
+          "warnStart": 384,
+          "warnEnd": 414,
+          "warnFrames": 30,
+          "fire": [
+            414
+          ],
+          "actEnd": [
+            422
+          ],
+          "damage": [
+            2
+          ]
+        },
+        {
+          "id": "B1",
+          "entity": "clone1",
+          "warnStart": 408,
+          "warnEnd": 438,
+          "warnFrames": 30,
+          "fire": [
+            438
+          ],
+          "actEnd": [
+            446
+          ],
+          "damage": [
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "maxConcurrentWarnings": 2,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 24,
+        "entities": 3,
+        "lastEnd": 446,
+        "units": 11
+      },
+      "fairnessPass": true,
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 30f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 24f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 2 (상한 4)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 24f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 446f / 창 540f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "placements": [
+        {
+          "blockIndex": 0,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 0,
+          "end": 62,
+          "rest": 0
+        },
+        {
+          "blockIndex": 1,
+          "id": "B2",
+          "entities": [
+            "body",
+            "clone2"
+          ],
+          "start": 120,
+          "end": 282,
+          "rest": 58
+        },
+        {
+          "blockIndex": 2,
+          "id": "B4",
+          "entities": [
+            "body"
+          ],
+          "start": 240,
+          "end": 300,
+          "rest": -42
+        },
+        {
+          "blockIndex": 3,
+          "id": "B3",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 266,
+          "end": 385,
+          "rest": -34
+        },
+        {
+          "blockIndex": 4,
+          "id": "B5",
+          "entities": [
+            "body",
+            "clone2"
+          ],
+          "start": 330,
+          "end": 433,
+          "rest": -55
+        },
+        {
+          "blockIndex": 5,
+          "id": "B1",
+          "entities": [
+            "body",
+            "clone1"
+          ],
+          "start": 384,
+          "end": 446,
+          "rest": -49
+        }
+      ],
+      "failures": []
+    }
+  ]
+}
