@@ -1376,3 +1376,32 @@ A단계 COMMIT 후 운영 DB를 읽기 전용으로 점검했다. 이 절은 진
 5. 새 클라이언트 배포·7-2 시나리오·7-0 실기기 체크리스트가 모두 통과하고 소유자 기록이 1건 이상 확인된 뒤에만 G2 승인 범위의 B단계 SQL을 실행한다.
 
 **이번 점검 결과:** Advisor 진단만 수행. SQL 변경 0건, Auth 설정 변경 0건, 익명 로그인·사용자 생성 0건, 클라이언트 플래그 변경 0건, 배포 0건.
+
+
+## 13. N3 클라이언트 연결 구현 (배포 전 검증 브랜치)
+
+작업 브랜치: `n3-client-integration-prep` (기준 커밋 `b0d7b01816b6225c97de93bf0d97dd3866bc68db`). 이 브랜치는 운영 `main`에 병합하지 않았으며, GitHub Pages 배포를 발생시키지 않는다.
+
+### 13-1. 구현 반영 사항
+
+- `App.tsx`: 앱 시작 시 `ensureSession()` 후 `syncBestRecords()`를 호출하도록 연결했다. 두 플래그가 false인 현재 상태에서는 두 함수 모두 네트워크 접근 없이 종료한다.
+- `auth.ts`: 동시 세션 요청이 익명 계정을 중복 생성하지 않도록 세션 준비 Promise를 공유한다. 닉네임 저장 전 세션을 확인하고, `getUser()`로 확인한 사용자 ID가 세션 ID와 일치하는지 검증한다. 최고 기록 업로드의 네트워크 예외는 개별 실패로 남기고 미동기화 로컬 기록을 보존한다.
+- `records.ts`: `AUTH_ENABLED=true`인 클라이언트는 세션과 서버 확인 사용자 ID가 일치할 때만 `user_id`를 포함해 기록을 INSERT한다. 인증 준비에 실패하면 소유자 없는 기록을 보내지 않고 실패 처리한다. 플래그 false인 구버전 경로는 기존 INSERT 형태를 유지한다.
+- `SettingsModal.tsx`, `NicknamePreviewModal.tsx`: 계정 상태와 닉네임 UI를 실제 프로필 저장 흐름에 연결했다. 플래그 false일 때는 기존 로컬 미리보기 동작만 수행한다. 공개 `public_profiles` 뷰를 이용한 사전 중복 조회는 호출하지 않고 DB UNIQUE 제약을 최종 판정으로 둔다.
+- 보스 전투 화면 3종: 새 로컬 최고 기록 생성 시 서버 동기화 대기열 처리를 요청한다. `BEST_SYNC_ENABLED=false`이면 실제 RPC 요청은 발생하지 않는다.
+- `ensureSession()`과 `syncBestRecords()`는 테스트 가능한 비활성 기본값을 유지한다.
+
+### 13-2. 검증과 실행 경계
+
+- 별도 브랜치 전용 `.github/workflows/n3-client-check.yml`을 추가했다. Typecheck·전체 테스트·Lint·Build만 실행하며 Pages 배포 단계는 포함하지 않는다.
+- 최초 CI run `48930090789`에서 Typecheck 통과. 전체 테스트 실행 중이며 Lint·Build는 아직 미실행이다(기록 시점 기준).
+- `AUTH_ENABLED=false`, `BEST_SYNC_ENABLED=false` 유지. 앱 시작·설정 화면·닉네임 저장·기록 동기화의 실제 Supabase 호출은 하지 않았다.
+- 운영 DB DDL/DML 변경 0건, Auth 설정 변경 0건, 익명 로그인/사용자 생성 0건, 운영 배포 0건.
+
+### 13-3. 남은 필수 검증
+
+1. 브랜치 CI 전체 테스트·Lint·Build 통과 확인 및 실패 시 수정.
+2. 실제 Supabase 호출을 하지 않는 상태에서 기존 게스트 흐름과 로컬 기록 보존 회귀 검증.
+3. `public_profiles` SECURITY DEFINER 뷰 Advisor ERROR 및 `is_reserved_nickname(text)` mutable search_path WARN은 운영 DB 변경 없이 별도 SQL 보강안·롤백·리허설 계획으로 정리한다. DB 수정은 별도 명시 승인 전 금지.
+4. 클라이언트 코드가 검증되더라도 main 병합·운영 배포·`AUTH_ENABLED` 활성화·`BEST_SYNC_ENABLED` 활성화는 각각 사전 검수와 별도 명시 승인을 거친다.
+5. 배포 후 7-2·7-0 실기기 체크리스트를 완료하고 실제 소유자 기록 1건 이상 확인하기 전까지 G2/B단계 SQL을 실행하지 않는다.
