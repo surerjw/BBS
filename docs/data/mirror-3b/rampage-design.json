@@ -1,0 +1,281 @@
+{
+  "generatedAt": "2026-12-12T15:48:56.561Z",
+  "warmup": 120,
+  "runtime": 1320,
+  "window": 1440,
+  "counterReserve": 90,
+  "candidates": {
+    "A Δ18 (§11-3 문구 그대로)": {
+      "delta": 18,
+      "cycle": 4,
+      "units": 21,
+      "fairnessPass": true,
+      "metrics": {
+        "maxConcurrentWarnings": 3,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 18,
+        "entities": 3,
+        "lastEnd": 1364,
+        "units": 21
+      },
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 30f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 18f (기준 18f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 3 (상한 3)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 18f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 1364f / 창 1440f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "violations": [],
+      "violationsTotal": 0,
+      "perPhase": [
+        {
+          "name": "1구간 단일 복제 연쇄",
+          "frames": [
+            120,
+            360
+          ],
+          "units": 4,
+          "minCorridorWidth": 197,
+          "minCorridorFrame": 270,
+          "sustained30Width": 186,
+          "minPathWidth": 96,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        },
+        {
+          "name": "2구간 교차 복제(원본 A / 분신 B)",
+          "frames": [
+            360,
+            720
+          ],
+          "units": 3,
+          "minCorridorWidth": 249,
+          "minCorridorFrame": 434,
+          "sustained30Width": 234.7,
+          "minPathWidth": 91.5,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        },
+        {
+          "name": "3구간 3개체 압박(2 공격 + 1 대기)",
+          "frames": [
+            720,
+            1080
+          ],
+          "units": 9,
+          "minCorridorWidth": 197,
+          "minCorridorFrame": 990,
+          "sustained30Width": 86,
+          "minPathWidth": 96,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        },
+        {
+          "name": "4구간 전 패턴 겹침 + 마지막 반격 예약",
+          "frames": [
+            1080,
+            1440
+          ],
+          "units": 5,
+          "minCorridorWidth": 207,
+          "minCorridorFrame": 1338,
+          "sustained30Width": 186,
+          "minPathWidth": 96,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        }
+      ]
+    },
+    "B Δ24 (현행 필터 기준)": {
+      "delta": 24,
+      "cycle": 1,
+      "units": 21,
+      "fairnessPass": true,
+      "metrics": {
+        "maxConcurrentWarnings": 3,
+        "maxConcurrentAttacks": 2,
+        "minNewWarningGap": 24,
+        "entities": 3,
+        "lastEnd": 1376,
+        "units": 21
+      },
+      "checks": [
+        {
+          "rule": "F-3 예고 하한",
+          "pass": true,
+          "detail": "최소 예고 30f (기준 30f)"
+        },
+        {
+          "rule": "W-1b 로스터 예고",
+          "pass": true,
+          "detail": "전 유닛이 난이도별 로스터 예고와 일치"
+        },
+        {
+          "rule": "P2 새 예고 간격",
+          "pass": true,
+          "detail": "최소 24f (기준 24f)"
+        },
+        {
+          "rule": "F-4 동시 예고",
+          "pass": true,
+          "detail": "최대 3 (상한 4)"
+        },
+        {
+          "rule": "동시 공격 중첩",
+          "pass": true,
+          "detail": "최대 2 (상한 2)"
+        },
+        {
+          "rule": "M-R6 개체 상한",
+          "pass": true,
+          "detail": "개체 3"
+        },
+        {
+          "rule": "F-5 Δ 하한",
+          "pass": true,
+          "detail": "Δ 24f"
+        },
+        {
+          "rule": "ME-01 복제 지연",
+          "pass": true,
+          "detail": "모든 복제가 Δ 또는 2Δ"
+        },
+        {
+          "rule": "F-10 동일 위치 복제",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "F-8 반격 창 마감",
+          "pass": true,
+          "detail": "없음"
+        },
+        {
+          "rule": "창 안 종료",
+          "pass": true,
+          "detail": "마지막 판정 1376f / 창 1440f"
+        },
+        {
+          "rule": "B4 단일 예고(V-1)",
+          "pass": true,
+          "detail": "3점 폴리라인 1개·2구간 18f·피해 2/1"
+        }
+      ],
+      "violations": [],
+      "violationsTotal": 0,
+      "perPhase": [
+        {
+          "name": "1구간 단일 복제 연쇄",
+          "frames": [
+            120,
+            360
+          ],
+          "units": 4,
+          "minCorridorWidth": 197,
+          "minCorridorFrame": 270,
+          "sustained30Width": 186,
+          "minPathWidth": 96,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        },
+        {
+          "name": "2구간 교차 복제(원본 A / 분신 B)",
+          "frames": [
+            360,
+            720
+          ],
+          "units": 3,
+          "minCorridorWidth": 249,
+          "minCorridorFrame": 434,
+          "sustained30Width": 234.7,
+          "minPathWidth": 75,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        },
+        {
+          "name": "3구간 3개체 압박(2 공격 + 1 대기)",
+          "frames": [
+            720,
+            1080
+          ],
+          "units": 9,
+          "minCorridorWidth": 197,
+          "minCorridorFrame": 990,
+          "sustained30Width": 162,
+          "minPathWidth": 96,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        },
+        {
+          "name": "4구간 전 패턴 겹침 + 마지막 반격 예약",
+          "frames": [
+            1080,
+            1440
+          ],
+          "units": 5,
+          "minCorridorWidth": 207,
+          "minCorridorFrame": 1344,
+          "sustained30Width": 186,
+          "minPathWidth": 96,
+          "survivableStarts": 5,
+          "startsTotal": 5
+        }
+      ]
+    }
+  }
+}
