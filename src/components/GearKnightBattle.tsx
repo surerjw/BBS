@@ -47,6 +47,7 @@ import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '..
 import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
 import { achievementName, grantAchievement } from '../lib/achievements';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { syncBestRecords } from '../lib/auth';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -742,6 +743,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         const cycle = s.cycle;
         const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
         const submitted = submitRun({ bossId: 'gearknight', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
+        if (submitted.isNewBest) void syncBestRecords().catch((error: unknown) => console.warn('[auth] 최고 기록 동기화 실패', error));
         setBestRecord(submitted.best);
         setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
         setMessage(`기어의 톱니에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
