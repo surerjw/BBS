@@ -40,8 +40,6 @@ begin
   end if;
 
 -- 운영 DB의 기존 boss_id CHECK가 예상과 다르면 중단한다.
-do $$
-begin
   if not exists (
     select 1 from pg_constraint
      where conrelid = 'public.clock_tower_records'::regclass
@@ -50,7 +48,6 @@ begin
   ) then
     raise exception '중단: 현재 boss_id CHECK가 확인된 slug 정규식과 다릅니다.';
   end if;
-end $$;
   if pg_catalog.to_regclass('public.profiles') is not null
      or pg_catalog.to_regclass('public.clock_tower_best_records') is not null
      or pg_catalog.to_regclass('public.clock_tower_best_sync_receipts') is not null
