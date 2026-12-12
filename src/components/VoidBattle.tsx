@@ -59,6 +59,7 @@ import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
 import { achievementName, grantAchievement } from '../lib/achievements';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { syncBestRecords } from '../lib/auth';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -593,7 +594,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         savedRef.current = true;
         const survivalMs = clockRef.current.elapsedMs();
         // 개인 최고 기록은 로컬에 먼저 반영하고, DB 저장은 별도 호출로 시도한다.
-        submitRun({
+        const submitted = submitRun({
           bossId: 'void',
           mode,
           difficulty,
@@ -603,6 +604,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
           cycle: 1,
           stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
         });
+        if (submitted.isNewBest) void syncBestRecords().catch((error: unknown) => console.warn('[auth] 최고 기록 동기화 실패', error));
         if (VOID_DB_ENABLED) {
           saveRecord({ result: 'victory', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: s.playerHp })
             .catch((error: unknown) => console.error('[Void DB] 승리 기록 저장 실패:', error));
@@ -648,6 +650,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         const cycle = s.cycle;
         const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
         const submitted = submitRun({ bossId: 'void', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
+        if (submitted.isNewBest) void syncBestRecords().catch((error: unknown) => console.warn('[auth] 최고 기록 동기화 실패', error));
         setBestRecord(submitted.best);
         setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
         setMessage(`공허에 삼켜졌다... 생존 ${formatDuration(survivalMs)} · ${formatReach('void', cycle, stage)}`);
@@ -655,7 +658,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         setMessage('공허에 삼켜졌다... 다시 도전하자.');
         if (!isPractice && !savedRef.current) {
           savedRef.current = true;
-          submitRun({
+          const submitted = submitRun({
             bossId: 'void',
             mode,
             difficulty,
@@ -665,6 +668,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
             cycle: 1,
             stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4,
           });
+          if (submitted.isNewBest) void syncBestRecords().catch((error: unknown) => console.warn('[auth] 최고 기록 동기화 실패', error));
           if (VOID_DB_ENABLED) {
             saveRecord({ result: 'defeat', boss_id: 'void', maze_seconds: Math.floor(survivalMs / 1000), hp_left: 0 })
               .catch((error: unknown) => console.error('[Void DB] 패배 기록 저장 실패:', error));
