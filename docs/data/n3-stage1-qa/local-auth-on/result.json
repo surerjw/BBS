@@ -1,0 +1,129 @@
+{
+  "label": "local-auth-on",
+  "url": "http://127.0.0.1:4173/",
+  "startedAt": "2026-12-12T09:00:44.247Z",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "allowNicknameSave": false,
+  "steps": [
+    {
+      "id": "S1",
+      "title": "타이틀 렌더",
+      "ok": true,
+      "detail": "보스전 도전 버튼 표시 · canvas 1개",
+      "shot": "docs/data/n3-stage1-qa/local-auth-on/01-title.png",
+      "canvasCount": 1
+    },
+    {
+      "id": "S2",
+      "title": "최근 전투 기록 로딩",
+      "ok": true,
+      "detail": "8건 표시",
+      "rows": 8,
+      "responses": [
+        {
+          "status": 200,
+          "count": 8,
+          "contentRange": "0-7/*"
+        },
+        {
+          "status": 200,
+          "count": 8,
+          "contentRange": "0-7/*"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "설정 → 계정 상태 표시",
+      "ok": true,
+      "detail": "계정 문구: 익명 계정으로 플레이 중",
+      "accountLabel": "익명 계정으로 플레이 중"
+    },
+    {
+      "id": "S4",
+      "title": "닉네임 화면·입력 검증(저장 미실행)",
+      "ok": true,
+      "detail": "짧은 값 문구 \"닉네임은 2자 이상 입력해 주세요.\" · 금칙어 문구 \"사용할 수 없는 닉네임이에요.\" · 미리보기 표시 · 저장 버튼 \"서버에 닉네임 저장\"(비활성 false)",
+      "shortHint": "닉네임은 2자 이상 입력해 주세요.",
+      "reservedHint": "사용할 수 없는 닉네임이에요.",
+      "previewVisible": 1,
+      "saveDisabled": false,
+      "saveLabel": "서버에 닉네임 저장",
+      "clickedSave": false
+    },
+    {
+      "id": "S5",
+      "title": "세션 유지(새로고침)",
+      "ok": true,
+      "detail": "새로고침 전 1개 → 후 1개 (sb-mzuqlnajrxugutqdvnoi-auth-token)",
+      "beforeKeys": [
+        "sb-mzuqlnajrxugutqdvnoi-auth-token"
+      ],
+      "afterKeys": [
+        "sb-mzuqlnajrxugutqdvnoi-auth-token"
+      ]
+    }
+  ],
+  "passed": true,
+  "network": {
+    "total": 12,
+    "supabaseByKind": {
+      "rest:clock_tower_records": 2,
+      "auth:user": 2,
+      "rest:profiles": 1
+    },
+    "recordsResponses": [
+      {
+        "status": 200,
+        "count": 8,
+        "contentRange": "0-7/*"
+      },
+      {
+        "status": 200,
+        "count": 8,
+        "contentRange": "0-7/*"
+      }
+    ],
+    "writesToRest": [],
+    "rpcCalls": [],
+    "signupRequests": 0,
+    "failed": [],
+    "httpErrors": []
+  },
+  "console": {
+    "errors": [],
+    "warnings": [],
+    "pageErrors": []
+  },
+  "db": {
+    "before": {
+      "records": {
+        "ok": true,
+        "status": 206,
+        "count": 147
+      },
+      "profiles": {
+        "ok": false,
+        "status": 401,
+        "count": 0
+      }
+    },
+    "after": {
+      "records": {
+        "ok": true,
+        "status": 206,
+        "count": 147
+      },
+      "profiles": {
+        "ok": false,
+        "status": 401,
+        "count": 0
+      }
+    },
+    "recordsChanged": 0,
+    "profilesWriteRequests": 0
+  }
+}

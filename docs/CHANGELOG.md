@@ -1,3 +1,15 @@
+## [2026-12-12] N3 Stage 1 Preview 검증 자동화·절차 준비 (스크립트·문서 전용, UI Beta 4.2.11 유지)
+
+- **수정 날짜**: 2026-12-12 18:0x (Asia/Seoul)
+- **배경**: 승찬님이 "원래 하던 작업 다시 시작" 지시 → GPT(`V4 조사 및 계측 (3)`)가 다음 작업으로 **A. Stage 1 Preview 검증 자동화·절차 준비**를 확정. Vercel 일일 배포 한도(2026-12-13 17:45 해제 예정) 때문에 배포는 하지 않고 로컬 검증까지만 진행.
+- **버전**: **변경 없음**(`Beta 4.2.11`). 게임 코드 `src/` **0줄**, DB·인증 플래그(`AUTH_ENABLED`는 브랜치 Preview 전용, `BEST_SYNC_ENABLED=false`)·`main`·운영 Pages 무변경 → **배포 없음**.
+- **변경 파일**: `scripts/n3Stage1Check.mjs`(신규) · `package.json`(`qa:n3-stage1`) · `docs/N3_STAGE1_PREVIEW_CHECK.md`(신규) · `docs/data/n3-stage1-qa/`(실행 3회 원자료·스크린숏 15장) · 이 문서·`docs/GPT_TO_PICKLE.md`.
+- **검증 내용(S1~S5)**: 타이틀 렌더 / 최근 전투 기록 8건 로딩 / 설정 → 계정 `익명 계정으로 플레이 중` / 닉네임 화면(짧은 값·금칙어 문구, `중복 비교 키` 미리보기, 저장 버튼 활성) / 새로고침 후 세션 키 유지. **저장 버튼은 누르지 않았다.**
+- **결과**: 로컬 빌드(`VERCEL=1`+`VITE_AUTH_ENABLED=true`+실제 Supabase 값, `127.0.0.1:4173`)에서 **3회(1280×800 2회·390×844 1회) 전 단계 통과**. 콘솔 오류 0 · 실패 요청 0 · 4xx/5xx 0 · 기록 147→147(변화 0) · REST 쓰기 0 · RPC 0 · 이후 실행 signup 0(세션 재사용).
+- **Auth 사용자**: 최초 로컬 확인에서 익명 auth 사용자 1개 생성(Stage 1 Preview 정상 동작). 이후 실행은 저장된 세션 상태를 재사용.
+- **검증**: `npm run typecheck` 통과 · `npx eslint src` 오류 0(경고 1 기존) · 전체 테스트 **3,489건**(닉네임 76·인증 66·supabaseClient 23·chrono 404·achievements 51·void 545·gear 81·twinThrow 1,398·gear endless 205·gear 8~12 485·voidDodge 51·voidEndless 104) · `npm run build` 성공(브랜치 번들 549.38kB / gzip 159.75kB, `main` 기준선과 별개).
+- **미검증**: 실제 Preview 실행, 닉네임 저장·중복(23505)·세션 서버 유지, 실기기·가로·발열, 전투 기록 저장 경로.
+
 ## [2026-12-12] Vercel Preview 흰 화면 대응 — 루트 base + Supabase 환경값 방어 (UI Beta 4.2.11 유지)
 
 - **수정 날짜**: 2026-12-12 17:2x~17:4x (Asia/Seoul)
