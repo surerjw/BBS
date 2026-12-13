@@ -706,7 +706,7 @@ CLOCK TOWER의 버전은 `MAJOR.MINOR.PATCH` 세 자리로 관리한다(사용�
 
 ### 7-2. 승인 대기 항목 (게임 QA와 병행)
 
-0. **Mirror S5(2026-12-13 기준 최상위 대기 항목)**: 로컬 `mirror-design`에 S0~S4·S3-B 구현·자동 검증 완료. 남은 것은 **승찬님 명시 승인**뿐 — ① 푸시·PR·배포 ② `MIRROR_DB_ENABLED=true` ③ `Beta 5.0.0` 표기. 요청서 `docs/MIRROR_S5_APPROVAL.md`. **DB 스키마 변경은 없다**(B-09 해소).
+0. **Mirror S5 — 완료(2026-12-13)**: 승찬님 *"전부 승인할게"*로 S5-A(운영 DB 읽기 전용 검증: `boss_id` CHECK 정규식·`convalidated=true`·mirror 0행)와 S5-B(`MIRROR_DB_ENABLED=true`·`main` 머지·GitHub Pages 배포·`Beta 5.0.0`)를 실행했다. 실행·라이브 기록은 `docs/MIRROR_S5_APPROVAL.md` §9. **사람 플레이·실기기·청취는 미완료 유지**(`UNVERIFIED_ITEMS_ALL_BOSSES.md`).
 1. **Void DB 마이그레이션**: `docs/DB_MIGRATION_PLAN.md`의 사용자 최종 실행 승인 대기. 계획서 검토 승인 및 ROLLBACK 리허설 허가는 실제 적용 승인이 아니다.
 2. **목표 3 인증 DB 마이그레이션**: `docs/DB_MIGRATION_PLAN_AUTH.md`의 별도 검토·승인 절차를 따른다. Void DB 승인과 서로 대체되지 않는다.
 3. **승인 확인 원칙**: 계획서의 승인란과 사용자의 명시적 최종 승인 메시지로 확인한다. 정기적인 승인 확인이 설정되어 있어도 개발·QA는 계속하며, 승인을 추정하지 않는다.
@@ -1891,3 +1891,11 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **패턴 6개**: G1 깨진 신호(끊겨 그려지는 띠, 판정은 최종 위치) · G2 되감기 탄(60% 갔다 12f 멈추고 복귀) · G3 글리치 타일(3×3 중 2~4칸 30f 점멸→60f 폭발) · G4 드롭 프레임(12f 소멸→3곳 중 한 곳 재등장 방사) · G5 패킷 손실(90px 떨어진 지점 20f 예고 후 생성) · G6 규칙 충돌(불가능 4단계 전용, 카드 2장).
 - **공정성 상한**: 예고 ≥30f · 동시 예고 ≤4 · 동시 공격 ≤2 · 새 예고 간격 ≥24f · 안전 통로 ≥40px · 이동 속도 저하 최대 −15% · `Math.random` 0.
 - **미정**: 불가능 마무리(별도 폭주 / 4단계 규칙 충돌 확장 / 압축 구간), 카드 중 전투 정지 여부, 이동 속도 규칙 사용 여부, 무한 13사이클 상한, 한국어 별칭, 전용 BGM 제작 승인.
+
+## 2026-12-13 — Mirror S5-A·S5-B 실행 · **Beta 5.0.0 배포** (신규 보스 MAJOR)
+
+- **승인**: 승찬님 *"전부 승인할게"* — `MIRROR_S5_APPROVAL.md` §7의 A(게임 코드 배포)·B(미러 기록 DB 저장)·C(`Beta 5.0.0`)·S5-A·S5-B 전부.
+- **S5-A(읽기 전용 SELECT)**: `boss_id` CHECK = `^[a-z][a-z0-9_]{0,31}$` · `convalidated=true` · 행 수 chrono 82 / gearknight 64 / void 2 / mirror 0 / NULL 0 = 148행. 운영 DB 쓰기 0건.
+- **S5-B(코드)**: `MIRROR_DB_ENABLED=true` · `MirrorBattle`의 DB 호출에 Supabase 설정 존재 조건 추가(로컬 QA 콘솔 0 유지) · `mirrorRecordPlan()` S5-B 정책 반영 · 타이틀·패치노트 **`Beta 5.0.0`**.
+- **검증**: typecheck · `eslint src` 오류 0 · **4,672검사** · build 480.47kB/gzip 139.33kB · `qa:mirror-battle` 9실행 통과(콘솔 0·실패 요청 0).
+- **미검증 유지**: 사람 플레이 0판 · 안드로이드 실기기 0회 · BGM/SFX 청취 · S2 사람 판독 — 자동 검증으로 대체하지 않는다.

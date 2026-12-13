@@ -261,17 +261,19 @@ const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
   equal('인트로 일시정지 상태 불변', notPlaying.state.overlay, 'intro');
 }
 
-// ── 10. 기록 정책 — DB 항상 닫힘 ─────────────────────────────────────────
+// ── 10. 기록 정책 — S5-B 승인: 일반·불가능은 DB 저장 ──────────────────────
 {
-  equal('MIRROR_DB_ENABLED false', MIRROR_DB_ENABLED, false);
+  equal('MIRROR_DB_ENABLED true(S5-B 승인)', MIRROR_DB_ENABLED, true);
   equal('일반 기록 대상 battle', mirrorRecordPlan('normal').local, 'battle');
   equal('불가능 기록 대상 battle', mirrorRecordPlan('impossible').local, 'battle');
   equal('무한 기록 대상 best', mirrorRecordPlan('endless').local, 'best');
   equal('연습 기록 없음', mirrorRecordPlan('practice').local, 'none');
-  equal('일반 DB 닫힘', mirrorRecordPlan('normal').remote, false);
-  equal('무한 DB 닫힘', mirrorRecordPlan('endless').remote, false);
-  equal('불가능 DB 닫힘', mirrorRecordPlan('impossible').remote, false);
-  equal('연습 DB 닫힘', mirrorRecordPlan('practice').remote, false);
+  equal('일반 DB 저장', mirrorRecordPlan('normal').remote, true);
+  equal('불가능 DB 저장', mirrorRecordPlan('impossible').remote, true);
+  equal('무한 DB 없음', mirrorRecordPlan('endless').remote, false);
+  equal('연습 DB 없음', mirrorRecordPlan('practice').remote, false);
+  equal('플래그 되돌리면 일반 DB 닫힘', mirrorRecordPlan('normal', false).remote, false);
+  equal('플래그 되돌리면 불가능 DB 닫힘', mirrorRecordPlan('impossible', false).remote, false);
 
   const reach = mirrorReach({ ...createMirrorFlow('endless', 'impossible'), cycle: 5, stage: 4 });
   equal('도달 사이클', reach.cycle, 5);

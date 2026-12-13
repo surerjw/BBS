@@ -1,0 +1,339 @@
+{
+  "startedAt": "2026-12-13T07:06:15.399Z",
+  "baseUrl": "http://127.0.0.1:4193/BBS/",
+  "runs": [
+    {
+      "label": "normal-mobile",
+      "selected": {},
+      "stages": [
+        {
+          "stage": 1,
+          "heartsBefore": 3
+        },
+        {
+          "stage": 2,
+          "heartsBefore": 1
+        },
+        {
+          "stage": 3,
+          "heartsBefore": 1
+        },
+        {
+          "stage": 4,
+          "heartsBefore": 1
+        }
+      ],
+      "me10": {
+        "frames": 299,
+        "avgMs": 16.67,
+        "p50Ms": 16.7,
+        "p95Ms": 17,
+        "maxMs": 19.2,
+        "over33ms": 0,
+        "over50ms": 0,
+        "fps": 60
+      },
+      "victory": true,
+      "hearts": [],
+      "sfx": {
+        "osc": 19,
+        "buf": 9
+      },
+      "victoryText": "타이틀로\n거울의 수호자 미러\n4단계 패턴\n♥\n♥\n♥\n♥\n♥\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n승리!\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n다시 도전\n타이틀로",
+      "bgm": "mirror",
+      "audioState": "running",
+      "bgmFiles": {
+        "mirror": 200,
+        "chrono": 200
+      },
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "outcome": "victory",
+          "stage": 4,
+          "hpLeft": 1
+        }
+      ],
+      "storedAfterReload": [
+        {
+          "mode": "normal",
+          "outcome": "victory",
+          "stage": 4,
+          "hpLeft": 1
+        }
+      ]
+    },
+    {
+      "label": "pause-landscape",
+      "pauseOverlay": true,
+      "resumed": true,
+      "resumeGuard": {
+        "heartsBeforeResume": 5,
+        "heartsAfterGuard": 5,
+        "noExtraDamage": true
+      },
+      "pauseFrames": {
+        "clockBeforePause": 2,
+        "clockDuringPause": 2,
+        "clockAfterResume": 86,
+        "frozen": true,
+        "resumedAfter": true
+      },
+      "attackTimer": {
+        "beforePause": "회피 중... 8s",
+        "afterResume": "회피 중... 7s",
+        "frozen": true
+      },
+      "landscapeGate": true,
+      "landscapeCleared": false,
+      "backToBattle": true
+    },
+    {
+      "label": "normal-mobile-idle-defeat",
+      "hearts": [
+        5,
+        3,
+        1,
+        0
+      ],
+      "defeat": true,
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "outcome": "defeat",
+          "stage": 1,
+          "hpLeft": 0
+        }
+      ]
+    },
+    {
+      "label": "rampage-playtest",
+      "header": "최종 폭주 · 불가능",
+      "testBadge": 1,
+      "clockAtWarmup": 7,
+      "rampageWindow": 1440,
+      "rampagePause": {
+        "before": 149,
+        "during": 149,
+        "frozen": true
+      },
+      "victory": true,
+      "records": []
+    },
+    {
+      "label": "endless-mobile",
+      "selected": {},
+      "me10": {
+        "frames": 179,
+        "avgMs": 16.67,
+        "p50Ms": 16.7,
+        "p95Ms": 17,
+        "maxMs": 17.2,
+        "over33ms": 0,
+        "over50ms": 0,
+        "fps": 60
+      },
+      "hudText": "타이틀로\n거울의 수호자 미러\n사이클 1 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 1\n1단계\n생존 5초 / 최고 —\n도달 1사이클 1단계\n첫 기록에 도전 중\n\n사이클 1 — 거울이 다시 겹친다.\n\n회피 중... 5s"
+    },
+    {
+      "label": "impossible-record",
+      "defeat": true,
+      "records": [
+        {
+          "mode": "impossible",
+          "difficulty": "impossible",
+          "outcome": "defeat",
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "label": "practice-pattern",
+      "header": "연습 · 되돌아온 검",
+      "framesAdvance": {
+        "before": "프레임 91/450",
+        "after": "프레임 136/450",
+        "advancing": true
+      },
+      "paused": true,
+      "frameStep": {
+        "pausedFrame": "프레임 142/450",
+        "steppedFrame": "프레임 143/450",
+        "stepped": true
+      },
+      "restart": {
+        "restartFrame": "프레임 13/450",
+        "reset": true
+      },
+      "storedRecords": []
+    },
+    {
+      "label": "practice-entries",
+      "entries": [
+        {
+          "kind": "stage4",
+          "header": "연습 · 4단계"
+        },
+        {
+          "kind": "cycle6",
+          "header": "연습 · 무한 6사이클"
+        },
+        {
+          "kind": "counter",
+          "attackButton": true
+        },
+        {
+          "kind": "rampage",
+          "header": "연습 · 최종 폭주"
+        }
+      ]
+    },
+    {
+      "label": "desktop-1280"
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-title",
+      "file": "docs/data/mirror-s3/01-title.png"
+    },
+    {
+      "name": "02-boss-select",
+      "file": "docs/data/mirror-s3/02-boss-select.png"
+    },
+    {
+      "name": "02b-boss-select-mirror",
+      "file": "docs/data/mirror-s3/02b-boss-select-mirror.png"
+    },
+    {
+      "name": "03-intro",
+      "file": "docs/data/mirror-s3/03-intro.png"
+    },
+    {
+      "name": "04-boss-turn-early",
+      "file": "docs/data/mirror-s3/04-boss-turn-early.png"
+    },
+    {
+      "name": "05-counter-1",
+      "file": "docs/data/mirror-s3/05-counter-1.png"
+    },
+    {
+      "name": "05-counter-2",
+      "file": "docs/data/mirror-s3/05-counter-2.png"
+    },
+    {
+      "name": "05-counter-3",
+      "file": "docs/data/mirror-s3/05-counter-3.png"
+    },
+    {
+      "name": "05-counter-4",
+      "file": "docs/data/mirror-s3/05-counter-4.png"
+    },
+    {
+      "name": "06-victory",
+      "file": "docs/data/mirror-s3/06-victory.png"
+    },
+    {
+      "name": "11-paused",
+      "file": "docs/data/mirror-s3/11-paused.png"
+    },
+    {
+      "name": "12-landscape-gate",
+      "file": "docs/data/mirror-s3/12-landscape-gate.png"
+    },
+    {
+      "name": "13-resumed-after-landscape",
+      "file": "docs/data/mirror-s3/13-resumed-after-landscape.png"
+    },
+    {
+      "name": "10-defeat-idle",
+      "file": "docs/data/mirror-s3/10-defeat-idle.png"
+    },
+    {
+      "name": "21-rampage-intro",
+      "file": "docs/data/mirror-s3/21-rampage-intro.png"
+    },
+    {
+      "name": "22-rampage-warmup",
+      "file": "docs/data/mirror-s3/22-rampage-warmup.png"
+    },
+    {
+      "name": "23-rampage-running",
+      "file": "docs/data/mirror-s3/23-rampage-running.png"
+    },
+    {
+      "name": "24-rampage-final-counter",
+      "file": "docs/data/mirror-s3/24-rampage-final-counter.png"
+    },
+    {
+      "name": "25-rampage-victory",
+      "file": "docs/data/mirror-s3/25-rampage-victory.png"
+    },
+    {
+      "name": "07-endless-hud",
+      "file": "docs/data/mirror-s3/07-endless-hud.png"
+    },
+    {
+      "name": "20-impossible-defeat",
+      "file": "docs/data/mirror-s3/20-impossible-defeat.png"
+    },
+    {
+      "name": "14-practice-select",
+      "file": "docs/data/mirror-s3/14-practice-select.png"
+    },
+    {
+      "name": "15-practice-paused-step",
+      "file": "docs/data/mirror-s3/15-practice-paused-step.png"
+    },
+    {
+      "name": "16-practice-pattern",
+      "file": "docs/data/mirror-s3/16-practice-pattern.png"
+    },
+    {
+      "name": "17-practice-stage4",
+      "file": "docs/data/mirror-s3/17-practice-stage4.png"
+    },
+    {
+      "name": "18-practice-cycle6",
+      "file": "docs/data/mirror-s3/18-practice-cycle6.png"
+    },
+    {
+      "name": "19-practice-counter",
+      "file": "docs/data/mirror-s3/19-practice-counter.png"
+    },
+    {
+      "name": "26-practice-rampage",
+      "file": "docs/data/mirror-s3/26-practice-rampage.png"
+    },
+    {
+      "name": "08-desktop-intro",
+      "file": "docs/data/mirror-s3/08-desktop-intro.png"
+    },
+    {
+      "name": "09-desktop-battle",
+      "file": "docs/data/mirror-s3/09-desktop-battle.png"
+    }
+  ],
+  "consoleErrors": [],
+  "expectedAudio404": [
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "HEAD http://127.0.0.1:4193/BBS/audio/mirror.mp3",
+    "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3 → 200",
+    "HEAD http://127.0.0.1:4193/BBS/audio/chrono.mp3",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200",
+    "GET http://127.0.0.1:4193/BBS/audio/mirror.mp3 → 200"
+  ],
+  "failedRequests": [],
+  "dbWriteRequests": [],
+  "notes": []
+}

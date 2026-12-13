@@ -12,14 +12,18 @@ import type { BossId } from '../game/types';
 export const VOID_DB_ENABLED = true;
 
 /**
- * Mirror 기록의 DB 저장 스위치 — **S5 이전에는 영구히 꺼져 있다.**
+ * Mirror 기록의 DB 저장 스위치 — **S5-B 승인(2026-12-13)으로 켬.**
  *
- * `clock_tower_records.boss_id` CHECK 제약에 `mirror`를 넣는 것은
- * 운영 DB 변경이라 승찬님 명시 승인(S5)이 필요하다. 그 전까지 미러 기록은
- * 브라우저 localStorage(`bestRecords`)에만 남기고, DB 저장 경로는 호출되지 않는다.
+ * `clock_tower_records.boss_id` CHECK는 2026-12-11에 공통 ID 형식 정규식
+ * (`^[a-z][a-z0-9_]{0,31}$`)으로 바뀌어 `mirror`를 이미 허용한다. S5-A 읽기 전용
+ * 확인(2026-12-13)에서 제약 정의와 `convalidated = true`를 확인했고, 이 승인으로
+ * 일반·불가능 난이도의 미러 승리·패배 기록을 DB에 저장한다.
+ * 되돌리려면 이 값을 `false`로 바꿔 재배포하면 즉시 저장이 멈춘다
+ * (이미 저장된 미러 행은 남으며, DB 롤백과는 다르다).
+ * 무한 모드·연습 모드 기록 정책은 그대로 로컬 기록 흐름을 유지한다.
  * `saveRecord()` 내부에도 이중 차단이 있다.
  */
-export const MIRROR_DB_ENABLED = false;
+export const MIRROR_DB_ENABLED = true;
 
 export interface TowerRecord {
   result: 'victory' | 'defeat';

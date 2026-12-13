@@ -32,6 +32,7 @@ import { useGameSettings } from '../lib/settings';
 import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { MIRROR_DB_ENABLED, saveRecord } from '../lib/records';
+import { supabase } from '../lib/supabaseClient';
 import { createGameClock } from '../lib/gameClock';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
@@ -320,7 +321,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   const startBattleRef = useRef(startBattle);
   startBattleRef.current = startBattle;
 
-  /** 기록 — 일반·불가능은 localStorage, 무한은 생존 최고 기록. DB는 닫혀 있다. */
+  /** 기록 — 일반·불가능은 localStorage + DB(S5-B 승인), 무한은 생존 최고 기록. */
   const writeRecords = useCallback((current: MirrorFlowState, outcome: 'victory' | 'defeat') => {
     if (isPractice || isPlaytestRampage || savedRef.current) return;
     savedRef.current = true;
@@ -357,8 +358,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       cycle: reach.cycle,
       stage: reach.stage,
     });
-    if (MIRROR_DB_ENABLED) {
-      // S5 이전에는 이 경로가 열리지 않는다(`lib/records.ts` 가드).
+    // 로컬 빌드(테스트·QA)에는 Supabase 설정이 없어 `supabase`가 null이다 — 그때는 호출하지 않는다.
+    if (MIRROR_DB_ENABLED && supabase) {
+      // S5-B 승인(2026-12-13)으로 열린 경로. `lib/records.ts`의 이중 가드를 통과한다.
       saveRecord({
         result: outcome,
         boss_id: 'mirror',

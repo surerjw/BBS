@@ -299,17 +299,22 @@ export function mirrorReach(flow: MirrorFlowState): { cycle: number; stage: 1 | 
 }
 
 /**
- * 기록 정책 — 기존 `modeRules`를 그대로 쓰고 **DB는 항상 닫는다**.
- * `clock_tower_records.boss_id` CHECK는 S5 전까지 손대지 않으므로
- * (S3 승인 조건) `remote`는 어떤 모드에서도 false다.
+ * 기록 정책 — 기존 `modeRules`를 그대로 쓰고, DB 저장은 S5-B 승인(2026-12-13) 정책을 따른다.
+ * 일반·불가능은 localStorage + DB(`clock_tower_records`, `boss_id='mirror'`),
+ * 무한은 생존 최고 기록(localStorage), 연습은 저장 없음.
+ * `dbEnabled`는 `src/lib/records.ts`의 `MIRROR_DB_ENABLED`를 그대로 넘길 수 있게 두었다 —
+ * 플래그를 `false`로 되돌려 재배포하면 `remote`가 전부 false가 된다(DB 롤백과는 다르다).
  */
-export function mirrorRecordPlan(mode: RunMode): {
+export function mirrorRecordPlan(
+  mode: RunMode,
+  dbEnabled = true,
+): {
   local: 'battle' | 'best' | 'none';
-  remote: false;
+  remote: boolean;
 } {
   if (mode === 'endless') return { local: 'best', remote: false };
   if (mode === 'practice') return { local: 'none', remote: false };
-  return { local: 'battle', remote: false };
+  return { local: 'battle', remote: dbEnabled };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

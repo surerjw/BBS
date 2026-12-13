@@ -1,3 +1,12 @@
+## [2026-12-13] Mirror S5-A·S5-B — 운영 DB 읽기 전용 검증 · 활성화 · **Beta 5.0.0 배포** (게임 코드·DB 저장 켜짐)
+
+- **승인**: 승찬님 *"전부 승인할게"* (2026-12-13) — `MIRROR_S5_APPROVAL.md` §7의 A(게임 코드 배포)·B(미러 기록 DB 저장)·C(`Beta 5.0.0` 표기)·S5-A·S5-B 전부.
+- **S5-A(읽기 전용 SELECT만, 쓰기 0건)**: ① `clock_tower_records_boss_id_check` = `CHECK ((boss_id ~ '^[a-z][a-z0-9_]{0,31}$'::text))`, `convalidated = true` — 합격 ② `boss_id`별 행 수 **chrono 82 / gearknight 64 / void 2 / mirror 0 / NULL 0 = 148행** ③ 앱 저장 경로 재확인 — `records.ts` 플래그 1줄 + `saveRecord()` 이중 가드 + `MirrorBattle` 호출부 게이트, 플래그 외 변경 없음.
+- **S5-B(코드)**: `MIRROR_DB_ENABLED = true`(주석에 승인 근거·되돌리는 법) · `MirrorBattle`은 Supabase 설정이 없는 로컬 빌드에서 호출하지 않도록 `supabase` 존재까지 확인(로컬 QA 콘솔 오류 0 유지) · `mirrorRecordPlan()`을 S5-B 정책으로 갱신(일반·불가능 DB 저장 / 무한·연습 미저장, 플래그를 끄면 전부 미저장).
+- **버전**: 타이틀 우하단 **`Beta 5.0.0`** · 패치노트 **`Beta 5.0.0`**(예정 표기 제거, 미러 BGM `mirror.mp3`·기록 저장 문구 반영).
+- **검증**: typecheck 통과 · `eslint src` 오류 0(기존 경고 1건, `eslint .`의 테스트 파일 오류는 기존 그대로) · **전체 4,672검사 통과**(미러 전투 272→274: DB 정책 검사 3건 추가) · build **480.47kB / gzip 139.33kB** · `qa:mirror-battle` **9실행 통과, 콘솔 오류 0 · 실패 요청 0 · DB 쓰기 요청 0**(로컬 빌드에 Supabase 설정 없음).
+- **남은 것(미검증 유지)**: 사람 플레이·실기기·사운드 청취·S2 사람 판독 — `UNVERIFIED_ITEMS_ALL_BOSSES.md` 그대로.
+
 ## [2026-12-13] Glitch G0~G3 검수 승인 반영 + 사람 플레이 준비·기록 체계 (문서만)
 
 - **승인**: GPT `CMD-20261213-5` — **G0~G3 설계 검수 승인**(Glitch 구현은 미승인). G6는 하네스 별도 검증, distortion은 런타임 테스트까지, 13사이클 종료·기록 처리 별도 테스트.
