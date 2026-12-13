@@ -378,9 +378,9 @@ const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
   const stage2 = mirrorPracticeProgramFor({ ...base, stage: 2 }, PLAYER);
   equal('2단계 연습 stage', stage2.stage, 2);
   equal('2단계 연습 창 450', stage2.window, MIRROR_WINDOW.normal);
-  equal('2단계 연습 Δ42', stage2.delta, 42);
+  equal('2단계 연습 Δ36', stage2.delta, 36);
   const enhancedStage3 = mirrorPracticeProgramFor({ ...base, stage: 3, tier: 'enhanced' }, PLAYER);
-  equal('강화 3단계는 어려움 프로그램', enhancedStage3.delta, 30);
+  equal('강화 3단계는 어려움 프로그램', enhancedStage3.delta, 26);
   equal('강화 3단계 창 450', enhancedStage3.window, MIRROR_WINDOW.normal);
 
   // 무한 사이클 연습 — 무한 프로그램 그대로

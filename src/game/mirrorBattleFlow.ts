@@ -21,8 +21,6 @@ import {
   MIRROR_RAMPAGE_WINDOW,
   mirrorRampageProgram,
   MIRROR_BODY,
-  MIRROR_B2_CLONE_ANGLE_DEG,
-  MIRROR_B5_CLONE_ANGLE_DEG,
   MIRROR_COUNTER,
   makeB1,
   makeB2,
@@ -395,11 +393,10 @@ export function mirrorPracticeProgram(
   const cloneCount: 1 | 2 = tier === 'enhanced' ? 2 : 1;
   const window = 450;
   const units: MirrorUnit[] = [];
-  const bodyAngle = Math.atan2(player.y - MIRROR_BODY.y, player.x - MIRROR_BODY.x);
 
   if (pattern === 'B4') {
     // B4는 본체 1회 공격이다(복제 없음). 2구간 시차는 makeB4가 갖는다.
-    units.push(makeB4(0, difficulty, 0));
+    units.push(makeB4(0, difficulty, 0, player));
   } else if (pattern === 'B1') {
     // 띠 위치는 엔진과 같은 함수로 계산한다(벽에서 클램프된다).
     const pos = mirrorB1BandPositions('h', player.y);
@@ -411,20 +408,20 @@ export function mirrorPracticeProgram(
       units.push(makeB1('clone1', delta, difficulty, pos.cloneLeft, 'h'));
     }
   } else if (pattern === 'B2') {
-    units.push(makeB2('body', 0, difficulty, cloneCount, player, bodyAngle));
-    units.push(makeB2('clone1', delta, difficulty, cloneCount, player, bodyAngle + MIRROR_B2_CLONE_ANGLE_DEG * (Math.PI / 180)));
+    units.push(makeB2('body', 0, difficulty, cloneCount, player));
+    units.push(makeB2('clone1', delta, difficulty, cloneCount, player));
     if (tier === 'enhanced') {
-      units.push(makeB2('clone2', delta * 2, difficulty, cloneCount, player, bodyAngle - MIRROR_B2_CLONE_ANGLE_DEG * (Math.PI / 180)));
+      units.push(makeB2('clone2', delta * 2, difficulty, cloneCount, player));
     }
   } else if (pattern === 'B3') {
-    units.push(makeB3('body', 0, difficulty, { x: 240, y: 260 }, 0, delta));
-    units.push(makeB3('clone1', delta, difficulty, { x: 110, y: 260 }, 0, delta));
-    if (tier === 'enhanced') units.push(makeB3('clone2', delta * 2, difficulty, { x: 370, y: 260 }, 0, delta));
+    units.push(makeB3('body', 0, difficulty, player, delta));
+    units.push(makeB3('clone1', delta, difficulty, player, delta));
+    if (tier === 'enhanced') units.push(makeB3('clone2', delta * 2, difficulty, player, delta));
   } else {
-    units.push(makeB5('body', 0, difficulty, cloneCount, bodyAngle));
-    units.push(makeB5('clone1', delta, difficulty, cloneCount, bodyAngle + MIRROR_B5_CLONE_ANGLE_DEG * (Math.PI / 180)));
+    units.push(makeB5('body', 0, difficulty, cloneCount, player));
+    units.push(makeB5('clone1', delta, difficulty, cloneCount, player));
     if (tier === 'enhanced') {
-      units.push(makeB5('clone2', delta * 2, difficulty, cloneCount, bodyAngle - MIRROR_B5_CLONE_ANGLE_DEG * (Math.PI / 180)));
+      units.push(makeB5('clone2', delta * 2, difficulty, cloneCount, player));
     }
   }
 

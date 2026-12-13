@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-13T07:06:15.399Z",
+  "startedAt": "2026-12-13T09:20:16.331Z",
   "baseUrl": "http://127.0.0.1:4193/BBS/",
   "runs": [
     {
@@ -8,38 +8,34 @@
       "stages": [
         {
           "stage": 1,
-          "heartsBefore": 3
+          "heartsBefore": 1,
+          "countered": true,
+          "defeated": false
         },
         {
           "stage": 2,
-          "heartsBefore": 1
-        },
-        {
-          "stage": 3,
-          "heartsBefore": 1
-        },
-        {
-          "stage": 4,
-          "heartsBefore": 1
+          "heartsBefore": 0,
+          "countered": false,
+          "defeated": true
         }
       ],
       "me10": {
         "frames": 299,
-        "avgMs": 16.67,
+        "avgMs": 16.66,
         "p50Ms": 16.7,
         "p95Ms": 17,
-        "maxMs": 19.2,
+        "maxMs": 21.4,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
       },
-      "victory": true,
+      "victory": false,
       "hearts": [],
       "sfx": {
-        "osc": 19,
-        "buf": 9
+        "osc": 17,
+        "buf": 10
       },
-      "victoryText": "타이틀로\n거울의 수호자 미러\n4단계 패턴\n♥\n♥\n♥\n♥\n♥\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n승리!\n\n거울의 수호자 미러를 쓰러뜨렸다!\n\n다시 도전\n타이틀로",
+      "defeat": true,
       "bgm": "mirror",
       "audioState": "running",
       "bgmFiles": {
@@ -49,17 +45,17 @@
       "storedRecords": [
         {
           "mode": "normal",
-          "outcome": "victory",
-          "stage": 4,
-          "hpLeft": 1
+          "outcome": "defeat",
+          "stage": 2,
+          "hpLeft": 0
         }
       ],
       "storedAfterReload": [
         {
           "mode": "normal",
-          "outcome": "victory",
-          "stage": 4,
-          "hpLeft": 1
+          "outcome": "defeat",
+          "stage": 2,
+          "hpLeft": 0
         }
       ]
     },
@@ -73,9 +69,9 @@
         "noExtraDamage": true
       },
       "pauseFrames": {
-        "clockBeforePause": 2,
-        "clockDuringPause": 2,
-        "clockAfterResume": 86,
+        "clockBeforePause": 1,
+        "clockDuringPause": 1,
+        "clockAfterResume": 85,
         "frozen": true,
         "resumedAfter": true
       },
@@ -110,30 +106,30 @@
       "label": "rampage-playtest",
       "header": "최종 폭주 · 불가능",
       "testBadge": 1,
-      "clockAtWarmup": 7,
+      "clockAtWarmup": 5,
       "rampageWindow": 1440,
       "rampagePause": {
-        "before": 149,
-        "during": 149,
+        "before": 148,
+        "during": 148,
         "frozen": true
       },
-      "victory": true,
-      "records": []
+      "idleDefeated": true,
+      "defeat": true
     },
     {
       "label": "endless-mobile",
       "selected": {},
       "me10": {
         "frames": 179,
-        "avgMs": 16.67,
+        "avgMs": 16.66,
         "p50Ms": 16.7,
         "p95Ms": 17,
-        "maxMs": 17.2,
+        "maxMs": 26.2,
         "over33ms": 0,
         "over50ms": 0,
         "fps": 60
       },
-      "hudText": "타이틀로\n거울의 수호자 미러\n사이클 1 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 1\n1단계\n생존 5초 / 최고 —\n도달 1사이클 1단계\n첫 기록에 도전 중\n\n사이클 1 — 거울이 다시 겹친다.\n\n회피 중... 5s"
+      "hudText": "타이틀로\n거울의 수호자 미러\n사이클 1 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 1\n1단계\n생존 5초 / 최고 —\n도달 1사이클 1단계\n첫 기록에 도전 중\n\n피해! 남은 하트 3/5\n\n회피 중... 5s"
     },
     {
       "label": "impossible-record",
@@ -151,14 +147,14 @@
       "label": "practice-pattern",
       "header": "연습 · 되돌아온 검",
       "framesAdvance": {
-        "before": "프레임 91/450",
-        "after": "프레임 136/450",
+        "before": "프레임 90/450",
+        "after": "프레임 135/450",
         "advancing": true
       },
       "paused": true,
       "frameStep": {
-        "pausedFrame": "프레임 142/450",
-        "steppedFrame": "프레임 143/450",
+        "pausedFrame": "프레임 141/450",
+        "steppedFrame": "프레임 142/450",
         "stepped": true
       },
       "restart": {
@@ -222,16 +218,8 @@
       "file": "docs/data/mirror-s3/05-counter-2.png"
     },
     {
-      "name": "05-counter-3",
-      "file": "docs/data/mirror-s3/05-counter-3.png"
-    },
-    {
-      "name": "05-counter-4",
-      "file": "docs/data/mirror-s3/05-counter-4.png"
-    },
-    {
-      "name": "06-victory",
-      "file": "docs/data/mirror-s3/06-victory.png"
+      "name": "06-no-victory",
+      "file": "docs/data/mirror-s3/06-no-victory.png"
     },
     {
       "name": "11-paused",
@@ -262,12 +250,8 @@
       "file": "docs/data/mirror-s3/23-rampage-running.png"
     },
     {
-      "name": "24-rampage-final-counter",
-      "file": "docs/data/mirror-s3/24-rampage-final-counter.png"
-    },
-    {
-      "name": "25-rampage-victory",
-      "file": "docs/data/mirror-s3/25-rampage-victory.png"
+      "name": "25-rampage-defeat",
+      "file": "docs/data/mirror-s3/25-rampage-defeat.png"
     },
     {
       "name": "07-endless-hud",

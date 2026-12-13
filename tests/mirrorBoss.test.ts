@@ -17,17 +17,19 @@ import {
   MIRROR_B1_ACTIVE,
   MIRROR_B1_HALF,
   MIRROR_B2_ACTIVE,
-  MIRROR_B2_CLONE_ANGLE_DEG,
   MIRROR_B2_RADIUS,
   MIRROR_B3_ACTIVE,
   MIRROR_B3_CORE_RADIUS,
   MIRROR_B3_ORBIT_RADIUS,
+  MIRROR_B3_SPIN,
+  MIRROR_B3_LEAD_FRAMES,
+  MIRROR_B3_CENTER_INSET,
+  MIRROR_ARENA,
   MIRROR_B4_ACTIVE,
   MIRROR_B4_CROSS_RANGE,
   MIRROR_B4_HALF,
   MIRROR_B4_SECOND_DELAY,
   MIRROR_B5_ACTIVE,
-  MIRROR_B5_CLONE_ANGLE_DEG,
   MIRROR_B5_DASH,
   MIRROR_B5_HALF,
   MIRROR_B5_SPEED,
@@ -37,9 +39,18 @@ import {
   MIRROR_SHARDS,
   MIRROR_WARN,
   MIRROR_WARN_MIN,
+  MIRROR_MIN_ANGLE_GAP_DEG,
   createMirrorRun,
+  distanceToPolyline,
+  makeB2,
+  makeB3,
+  makeB4,
+  makeB5,
   insetFromWall,
   mirrorActivationIndex,
+  mirrorAimFrom,
+  mirrorAimedShardGeometry,
+  mirrorOrbitCenter,
   mirrorCloneCount,
   mirrorConcurrentAttacks,
   mirrorConcurrentWarnings,
@@ -84,6 +95,9 @@ function near(name: string, actual: number, expected: number, tol: number, detai
   check(name, Math.abs(actual - expected) <= tol, { actual, expected, tol, ...(detail as object) });
 }
 
+const makeB3_forTest = (index: 0 | 1 | 2, player: { x: number; y: number }) =>
+  makeB3(index === 0 ? 'body' : index === 1 ? 'clone1' : 'clone2', 0, 'hard', player, 0);
+
 const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
 const PLAYER = { x: 240, y: 380 };
 const programs: MirrorProgram[] = DIFFICULTIES.flatMap((d) =>
@@ -93,22 +107,22 @@ const programs: MirrorProgram[] = DIFFICULTIES.flatMap((d) =>
 // ── 1. 로스터 상수 대조(설계 §19-1) ────────────────────────────────────────
 equal('B1 띠 폭 44 (반폭 22)', MIRROR_B1_HALF, 22);
 equal('B1 판정 활성 8f', MIRROR_B1_ACTIVE, 8);
-equal('B2 기체 r12', MIRROR_B2_RADIUS, 12);
-equal('B2 판정 활성 104f(왕복 52+52)', MIRROR_B2_ACTIVE, 104);
-equal('B2 분신 각도 오프셋 30°', MIRROR_B2_CLONE_ANGLE_DEG, 30);
-equal('B3 코어 r32', MIRROR_B3_CORE_RADIUS, 32);
-equal('B3 궤도 반지름 96px', MIRROR_B3_ORBIT_RADIUS, 96);
-equal('B3 판정 활성 60f/웨이브', MIRROR_B3_ACTIVE, 60);
-equal('B4 경로 반폭 6(폭 12)', MIRROR_B4_HALF, 6);
+equal('B2 기체 r15', MIRROR_B2_RADIUS, 15);
+equal('B2 판정 활성 132f(왕복 66+66)', MIRROR_B2_ACTIVE, 132);
+equal('B2·B5 분신 최소 각도 차 20°', MIRROR_MIN_ANGLE_GAP_DEG, 20);
+equal('B3 코어 r38', MIRROR_B3_CORE_RADIUS, 38);
+equal('B3 궤도 반지름 104px', MIRROR_B3_ORBIT_RADIUS, 104);
+equal('B3 판정 활성 66f/웨이브', MIRROR_B3_ACTIVE, 66);
+equal('B4 경로 반폭 10(폭 20)', MIRROR_B4_HALF, 10);
 equal('B4 판정 활성 8f', MIRROR_B4_ACTIVE, 8);
-equal('B4 2단 시차 18f', MIRROR_B4_SECOND_DELAY, 18);
-equal('B5 조준선 반폭 9(폭 18)', MIRROR_B5_HALF, 9);
-equal('B5 돌진 150px', MIRROR_B5_DASH, 150);
-near('B5 돌진 3.2px/f × 47f ≈ 150px', MIRROR_B5_SPEED * MIRROR_B5_ACTIVE, 150, 1);
-equal('B5 분신 각도 오프셋 25°', MIRROR_B5_CLONE_ANGLE_DEG, 25);
-equal('쉬움 Δ 60f', MIRROR_DELTA.easy, 60);
-equal('보통 Δ 42f', MIRROR_DELTA.normal, 42);
-equal('어려움 Δ 30f', MIRROR_DELTA.hard, 30);
+equal('B4 2단 시차 14f', MIRROR_B4_SECOND_DELAY, 14);
+equal('B5 조준선 반폭 13(폭 26)', MIRROR_B5_HALF, 13);
+equal('B5 돌진 320px', MIRROR_B5_DASH, 320);
+near('B5 돌진 5.6px/f × 57f ≈ 320px', MIRROR_B5_SPEED * MIRROR_B5_ACTIVE, 320, 1);
+
+equal('쉬움 Δ 52f', MIRROR_DELTA.easy, 52);
+equal('보통 Δ 36f', MIRROR_DELTA.normal, 36);
+equal('어려움 Δ 26f', MIRROR_DELTA.hard, 26);
 equal('불가능 Δ 24f', MIRROR_DELTA.impossible, 24);
 equal('Δ 하한 18f', MIRROR_DELTA_MIN, 18);
 equal('예고 하한 30f', MIRROR_WARN_MIN, 30);
@@ -120,8 +134,8 @@ for (const id of ['B1', 'B2', 'B3', 'B4', 'B5'] as const) {
     check(`${id} ${d} 예고 ${MIRROR_WARN[id][d]}f ≥ 30f`, MIRROR_WARN[id][d] >= MIRROR_WARN_MIN, MIRROR_WARN[id][d]);
   }
 }
-equal('B4 불가능 예고 34f', MIRROR_WARN.B4.impossible, 34);
-equal('B5 불가능 예고 32f', MIRROR_WARN.B5.impossible, 32);
+equal('B4 불가능 예고 30f', MIRROR_WARN.B4.impossible, 30);
+equal('B5 불가능 예고 30f', MIRROR_WARN.B5.impossible, 30);
 equal('B1 불가능 예고 30f', MIRROR_WARN.B1.impossible, 30);
 
 // ── 2. B4 기하 — 교차각 40~70°, 조각은 경계 60px 안쪽(F-6) ────────────────
@@ -157,7 +171,7 @@ for (const p of programs) {
   check(`${p.difficulty} ${p.stage}단계 규칙 위반 0`, v.length === 0, v);
 }
 
-// ── 4. ME-20 불가능 4단계 시간표 = §19-4 설계 표 ─────────────────────────
+// ── 4. ME-20 불가능 4단계 시간표 = §19-4 설계 표 (Beta 5.1.0) ───────────
 {
   const imp4 = mirrorProgram('impossible', 4, PLAYER);
   const rows = imp4.units.map((u) => ({
@@ -168,21 +182,20 @@ for (const p of programs) {
     fires: u.activations.map((a) => a.start).join('/'),
     actives: u.activations.map((a) => `${a.start}~${a.start + a.frames}`).join('/'),
   }));
-  // 설계 §19-4(발사·판정 프레임)와 1f 단위로 대조한다. 예고 시작은 B3만 2f 늦다(로스터 35f 유지).
+  // 설계 §19-4(Beta 5.1.0 표)와 1f 단위로 대조한다.
   const expected = [
     ['body', 'B1', '30', '30~38'],
     ['clone1', 'B1', '54', '54~62'],
-    ['body', 'B2', '154', '154~258'],
-    ['clone2', 'B2', '178', '178~282'],
-    ['body', 'B4', '274/292', '274~282/292~300'],
-    ['body', 'B3', '301', '301~361'],
-    ['clone1', 'B3', '325', '325~385'],
-    ['body', 'B5', '362', '362~409'],
-    ['clone2', 'B5', '386', '386~433'],
-    ['body', 'B1', '414', '414~422'],
-    ['clone1', 'B1', '438', '438~446'],
+    ['body', 'B2', '78', '78~210'],
+    ['clone2', 'B2', '102', '102~234'],
+    ['body', 'B4', '240/254', '240~248/254~262'],
+    ['body', 'B3', '310', '310~376'],
+    ['clone1', 'B3', '334', '334~400'],
+    ['body', 'B1', '380', '380~388'],
+    ['body', 'B5', '410', '410~467'],
+    ['clone2', 'B5', '434', '434~491'],
   ];
-  equal('불가능 4단계 유닛 11개', rows.length, 11);
+  equal('불가능 4단계 유닛 10개', rows.length, 10);
   rows.forEach((r, i) => {
     const [entity, id, fires, actives] = expected[i];
     equal(`ME-20 ${i + 1}행 개체·공격`, `${r.entity}/${r.id}`, `${entity}/${id}`);
@@ -190,10 +203,9 @@ for (const p of programs) {
     equal(`ME-20 ${i + 1}행 판정 활성`, r.actives, actives);
   });
   const lastEnd = Math.max(...imp4.units.flatMap((u) => u.activations.map((a) => a.start + a.frames)));
-  equal('불가능 4단계 마지막 판정 446f', lastEnd, 446);
-  check('반격 전환 450f와 4f 간격', imp4.window - lastEnd === 4 + (imp4.window - 540) + 90, { window: imp4.window, lastEnd });
+  equal('불가능 4단계 마지막 판정 491f', lastEnd, 491);
 
-  // 동시 공격 2 구간 6쌍(3중 0)
+  // 동시 공격 2 구간(3중 0)
   const pairs: string[] = [];
   let maxConcurrent = 0;
   for (let t = 0; t < imp4.window; t += 1) {
@@ -216,16 +228,20 @@ for (const p of programs) {
   }
   ranges.push(`${start}~${prev + 1}`);
   equal('불가능 4단계 최대 동시 공격 2', maxConcurrent, 2);
-  equal('동시 공격 2 겹침 6구간', ranges.join(' / '), '178~258 / 274~282 / 325~361 / 362~385 / 386~409 / 414~422');
+  equal('동시 공격 2 겹침 4구간', ranges.join(' / '), '102~210 / 334~376 / 380~388 / 434~467');
 
-  // 동시 예고 도형: 최대 2 (설계 표는 6쌍을 적었지만 384~386f가 빠져 있다 — 엔진은 7쌍, 최대 2)
+  // 동시 예고 도형 최대 2
   let maxWarn = 0;
   for (let t = 0; t < imp4.window; t += 1) maxWarn = Math.max(maxWarn, mirrorConcurrentWarnings(imp4, t));
   equal('불가능 4단계 최대 동시 예고 2', maxWarn, 2);
-  // 새 예고 이벤트 11개, 간격 ≥ 24f
+  // 새 예고 이벤트 10개, 간격 ≥ 24f, 마감(450f) 뒤 새 예고 0
   const starts = mirrorWarningStarts(imp4);
-  equal('새 예고 이벤트 11개', starts.length, 11);
+  equal('새 예고 이벤트 10개', starts.length, 10);
   check('새 예고 간격 ≥ 24f', starts.every((v, i) => i === 0 || v - starts[i - 1] >= 24), starts);
+  check('반격 예약(450f) 뒤 새 예고 0', starts[starts.length - 1] <= imp4.warnDeadline, {
+    last: starts[starts.length - 1],
+    deadline: imp4.warnDeadline,
+  });
 }
 
 // ── 5. ME-13 개체·동시 공격·동시 예고·새 예고 별도 계측 ─────────────────
@@ -301,19 +317,19 @@ for (const p of programs) {
   const fire1 = b4.activations[0].start;
   check('B4 1단 활성: 1단 경로 피격', mirrorHitTest(p, fire1, mid1.x, mid1.y).damage === 2, mid1);
   check('B4 1단 활성: 2단 경로는 아직 무피해', mirrorHitTest(p, fire1, mid2.x, mid2.y).damage === 0, mid2);
-  check('B4 2단 활성: 2단 경로 피해 1', mirrorHitTest(p, fire1 + 18, mid2.x, mid2.y).damage === 1, mid2);
-  check('B4 1단 종료 후 1단 무피해', mirrorHitTest(p, fire1 + 18, mid1.x, mid1.y).damage === 0);
+  check('B4 2단 활성: 2단 경로 피해 1', mirrorHitTest(p, fire1 + MIRROR_B4_SECOND_DELAY, mid2.x, mid2.y).damage === 1, mid2);
+  check('B4 1단 종료 후 1단 무피해', mirrorHitTest(p, fire1 + MIRROR_B4_SECOND_DELAY, mid1.x, mid1.y).damage === 0);
   // 폭 12+7 = 13 경계
   const n = { x: -(p1.y - p0.y), y: p1.x - p0.x };
   const len = Math.hypot(n.x, n.y);
   const unitN = { x: n.x / len, y: n.y / len };
   check(
-    'B4 대역 경계 12.9px 피격',
-    mirrorHitTest(p, fire1, mid1.x + unitN.x * 12.9, mid1.y + unitN.y * 12.9).damage === 2,
+    'B4 대역 경계 16.9px 피격',
+    mirrorHitTest(p, fire1, mid1.x + unitN.x * 16.9, mid1.y + unitN.y * 16.9).damage === 2,
   );
   check(
-    'B4 대역 경계 13.1px 무피격',
-    mirrorHitTest(p, fire1, mid1.x + unitN.x * 13.1, mid1.y + unitN.y * 13.1).damage === 0,
+    'B4 대역 경계 17.1px 무피격',
+    mirrorHitTest(p, fire1, mid1.x + unitN.x * 17.1, mid1.y + unitN.y * 17.1).damage === 0,
   );
 
   // ME-15: 같은 프레임에 두 공격이 겹쳐도 피해는 최대 1회(최댓값)
@@ -337,19 +353,19 @@ for (const p of programs) {
   if (b2.hit.kind !== 'throw') throw new Error('B2 hit must be throw');
   const start = b2.activations[0].start;
   const pos = mirrorThrowPosition(b2.hit, start + 10, start);
-  check('B2 기체 위치 = 시작 + 3.0×10px', Math.abs(Math.hypot(pos.x - b2.hit.x0, pos.y - b2.hit.y0) - 30) < 0.01);
-  check('B2 기체 r12+7 = 19px 피격', mirrorHitTest(p, start + 10, pos.x + 18.5, pos.y).damage === 2);
-  check('B2 기체 19.5px 무피격', mirrorHitTest(p, start + 10, pos.x + 19.5, pos.y).damage === 0);
+  check('B2 기체 위치 = 시작 + 5.0×10px', Math.abs(Math.hypot(pos.x - b2.hit.x0, pos.y - b2.hit.y0) - 50) < 0.01);
+  check('B2 기체 r15+7 = 22px 피격', mirrorHitTest(p, start + 10, pos.x + 21.5, pos.y).damage === 2);
+  check('B2 기체 22.5px 무피격', mirrorHitTest(p, start + 10, pos.x + 22.5, pos.y).damage === 0);
   const back = mirrorThrowPosition(b2.hit, start + MIRROR_B2_ACTIVE - 1, start);
-  check('B2 왕복 후 시작점 근처로 돌아온다', Math.hypot(back.x - b2.hit.x0, back.y - b2.hit.y0) < 4);
+  check('B2 왕복 후 시작점 근처로 돌아온다', Math.hypot(back.x - b2.hit.x0, back.y - b2.hit.y0) < 8);
 
   const p3 = mirrorProgram('normal', 3, PLAYER);
   const b3 = p3.units.find((u) => u.id === 'B3' && u.entity === 'body') as MirrorUnit;
   if (b3.hit.kind !== 'orbit') throw new Error('B3 hit must be orbit');
   const s3 = b3.activations[0].start;
   const core = mirrorOrbitPosition(b3.hit, s3 + 5, s3);
-  check('B3 코어 r32+7 = 39px 피격', mirrorHitTest(p3, s3 + 5, core.x + 38.5, core.y).damage === 2);
-  check('B3 코어 39.5px 무피격', mirrorHitTest(p3, s3 + 5, core.x + 39.5, core.y).damage === 0);
+  check('B3 코어 r38+7 = 45px 피격', mirrorHitTest(p3, s3 + 5, core.x + 44.5, core.y).damage === 2);
+  check('B3 코어 45.5px 무피격', mirrorHitTest(p3, s3 + 5, core.x + 45.5, core.y).damage === 0);
   check('B3 코어는 궤도 위에 있다', Math.abs(Math.hypot(core.x - b3.hit.cx, core.y - b3.hit.cy) - MIRROR_B3_ORBIT_RADIUS) < 0.01);
 
   const p5 = mirrorProgram('hard', 2, PLAYER);
@@ -360,14 +376,109 @@ for (const p of programs) {
   const dir = { x: b5.hit.points[1].x - a.x, y: b5.hit.points[1].y - a.y };
   const lenD = Math.hypot(dir.x, dir.y);
   const mid = { x: a.x + (dir.x / lenD) * 75, y: a.y + (dir.y / lenD) * 75 };
-  check('B5 대역 15.9px 피격', mirrorHitTest(p5, fire5, mid.x - (dir.y / lenD) * 15.9, mid.y + (dir.x / lenD) * 15.9).damage === 2);
-  check('B5 대역 16.1px 무피격', mirrorHitTest(p5, fire5, mid.x - (dir.y / lenD) * 16.1, mid.y + (dir.x / lenD) * 16.1).damage === 0);
-  // ME-18: 대역 밖 40px까지 필요한 이동 = 40px / 2.6 = 15.4f ≤ 예고 32f
+  check('B5 대역 19.9px 피격', mirrorHitTest(p5, fire5, mid.x - (dir.y / lenD) * 19.9, mid.y + (dir.x / lenD) * 19.9).damage === 2);
+  check('B5 대역 20.1px 무피격', mirrorHitTest(p5, fire5, mid.x - (dir.y / lenD) * 20.1, mid.y + (dir.x / lenD) * 20.1).damage === 0);
+  // ME-18: 대역 밖 40px까지 필요한 이동 = 40px / 2.6 = 15.4f ≤ 예고 30~34f
   const escapeFrames = 40 / 2.6;
-  check('ME-18 B5 대역 이탈 15.4f ≤ 예고 32~44f', escapeFrames <= MIRROR_WARN.B5.impossible, escapeFrames);
-  // 돌진 거리 = 150px(3.2 × 47)
-  near('B5 돌진 거리 150px', lenD, 150, 0.01);
-  check('B5 활성 47f', b5.activations[0].frames === 47);
+  check('ME-18 B5 대역 이탈 15.4f ≤ 예고 30~34f', escapeFrames <= MIRROR_WARN.B5.impossible, escapeFrames);
+  // 돌진 거리 = 320px(5.6 × 57)
+  near('B5 돌진 거리 320px', lenD, 320, 0.01);
+  check('B5 활성 57f', b5.activations[0].frames === 57);
+}
+
+
+// ── 8b. Beta 5.1.0 — 유도 조준·유도 궤도·유도 반사 (GPT 검수 조건) ────────
+{
+  const positions: Array<{ name: string; p: { x: number; y: number } }> = [
+    { name: '중앙', p: { x: 240, y: 240 } },
+    { name: '표준', p: { x: 240, y: 380 } },
+    { name: '좌상 코너', p: { x: 16, y: 16 } },
+    { name: '우상 코너', p: { x: 464, y: 16 } },
+    { name: '좌하 코너', p: { x: 16, y: 464 } },
+    { name: '우하 코너', p: { x: 464, y: 464 } },
+    { name: '좌벽', p: { x: 16, y: 240 } },
+    { name: '아래벽', p: { x: 240, y: 464 } },
+    { name: '위벽', p: { x: 240, y: 16 } },
+  ];
+  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+  // B3 유도 궤도 — 링이 플레이어 위치를 '정확히' 지나고, 코어가 그 각도에 도착한다.
+  for (const { name, p: pos } of positions) {
+    for (const index of [0, 1, 2] as const) {
+      const c = mirrorOrbitCenter(pos, index);
+      near(`B3 유도 중심[${name}/${index}] |C−P| = R`, Math.hypot(c.cx - pos.x, c.cy - pos.y), MIRROR_B3_ORBIT_RADIUS, 1e-9);
+      const angleP = Math.atan2(pos.y - c.cy, pos.x - c.cx);
+      const atLead = c.angle0 + MIRROR_B3_SPIN * MIRROR_B3_LEAD_FRAMES;
+      check(`B3 코어가 ${MIRROR_B3_LEAD_FRAMES}f 뒤 플레이어 각도에 온다[${name}/${index}]`, Math.abs(wrap(atLead - angleP)) < 1e-9, {
+        atLead,
+        angleP,
+      });
+      // 중심은 경계 30px 안쪽(대체 규칙이 걸린 경우는 제외하고 기록)
+      const inset = Math.min(c.cx, c.cy, MIRROR_ARENA.w - c.cx, MIRROR_ARENA.h - c.cy);
+      check(`B3 중심이 경계 ${MIRROR_B3_CENTER_INSET}px 안쪽[${name}/${index}]`, inset >= MIRROR_B3_CENTER_INSET - 1e-9, { inset });
+      // 예고 링과 판정 링은 같은 중심·반지름을 쓴다
+      const unit = makeB3_forTest(index, pos);
+      if (unit.hit.kind === 'orbit') {
+        near(`B3 예고·판정 중심 일치[${name}/${index}]`, Math.hypot(unit.hit.cx - c.cx, unit.hit.cy - c.cy), 0, 1e-9);
+        near(`B3 예고·판정 반지름 일치[${name}/${index}]`, unit.hit.radius, MIRROR_B3_ORBIT_RADIUS, 1e-9);
+      }
+    }
+  }
+
+  // B4 유도 반사 — 플레이어가 2구간 위에 있고, 예고 = 판정 폴리라인, 반사 법칙 성립.
+  for (const { name, p: pos } of positions) {
+    for (const idx of [0, 1] as const) {
+      const g = mirrorAimedShardGeometry(idx, pos);
+      check(`B4 반사 법칙[${name}/${idx}]`, g.reflectOk);
+      near(`B4 2구간이 플레이어를 지난다[${name}/${idx}]`, distanceToPolyline(pos.x, pos.y, [g.shard, g.target]), 0, 1e-9);
+      const unit = makeB4(0, 'hard', idx, pos);
+      if (unit.hit.kind === 'poly' && unit.warning.kind === 'poly') {
+        check(
+          `B4 예고·판정 폴리라인 동일[${name}/${idx}]`,
+          unit.hit.points.every((v, i) => Math.abs(v.x - unit.warning.points[i].x) < 1e-9 && Math.abs(v.y - unit.warning.points[i].y) < 1e-9),
+        );
+        equal(`B4 3점 1도형[${name}/${idx}]`, unit.warning.points.length, 3);
+        equal(`B4 2구간[${name}/${idx}]`, unit.activations.length, 2);
+      }
+    }
+  }
+  // 퇴화(플레이어가 입사선 위)에서는 고정 법선으로 대체하되 예고·판정은 여전히 같다.
+  {
+    const onLine = { x: 40, y: 400 }; // 대략 조각0의 입사선 방향
+    const g = mirrorAimedShardGeometry(0, onLine);
+    check('B4 퇴화 대체 규칙에서도 반사 법칙 유지', g.reflectOk);
+  }
+
+  // B2·B5 분신 재조준 — 자기 위치에서 플레이어를 향하고, 본체 조준선과 20° 이상 벌어진다.
+  for (const { name, p: pos } of positions) {
+    const base = Math.atan2(pos.y - 120, pos.x - 240);
+    for (const entity of ['clone1', 'clone2'] as const) {
+      const aim = mirrorAimFrom(entity, pos, 2);
+      const anchor = entity === 'clone1' ? { x: 120, y: 120 } : { x: 360, y: 120 };
+      const own = Math.atan2(pos.y - anchor.y, pos.x - anchor.x);
+      const gapDeg = (Math.abs(wrap(aim - base)) * 180) / Math.PI;
+      check(`B2·B5 ${entity} 조준[${name}] 이 자기 위치→플레이어이거나 20° 이상 벌어짐`, Math.abs(wrap(aim - own)) < 1e-9 || gapDeg >= MIRROR_MIN_ANGLE_GAP_DEG - 1e-9, {
+        aim,
+        own,
+        gapDeg,
+      });
+      check(`B2·B5 ${entity} 조준[${name}] 이 본체 조준선과 20° 이상`, gapDeg >= MIRROR_MIN_ANGLE_GAP_DEG - 1e-9, gapDeg);
+    }
+  }
+  // 표준 위치: 분신 B2 왕복선이 플레이어를 지난다(5.0.0에서는 120px 옆을 지났다).
+  {
+    const pos = { x: 240, y: 380 };
+    for (const entity of ['body', 'clone1'] as const) {
+      const u = makeB2(entity, 0, 'hard', 2, pos);
+      if (u.warning.kind === 'poly') {
+        near(`B2 ${entity} 왕복선이 플레이어를 지난다`, distanceToPolyline(pos.x, pos.y, u.warning.points), 0, 1e-9);
+      }
+      const v = makeB5(entity, 0, 'hard', 2, pos);
+      if (v.warning.kind === 'poly') {
+        near(`B5 ${entity} 조준선이 플레이어를 지난다`, distanceToPolyline(pos.x, pos.y, v.warning.points), 0, 1e-9);
+      }
+    }
+  }
 }
 
 // ── 9. 피해 분담: 본체 2 / 분신 1 ───────────────────────────────────────
@@ -514,8 +625,8 @@ for (const p of programs) {
     }
   }
   equal('계수 동시 예고 최대 2(§19-4와 동일)', countedMax, 2);
-  equal('그리기 동시 예고 최대 3(B4 확정 경로 포함)', drawnMax, 3);
-  check('그리기 최대는 B3 분신 예고와 겹치는 290~292f', drawnAt >= 290 && drawnAt < 292, drawnAt);
+  equal('그리기 동시 예고 최대 2(B4 확정 경로 포함)', drawnMax, 2);
+  check('그리기 최대 2는 B1 복제 묶음이 겹치는 24~29f', drawnAt >= 24 && drawnAt < 29, drawnAt);
 }
 
 // ── 15. 렌더 계측(ME-21): B4 예고 도형 1개 ──────────────────────────────
@@ -563,11 +674,11 @@ for (const p of programs) {
   const r3 = drawMirrorWarnings(mono.ctx, hard3, mid, { monochrome: true });
   equal('B4 흑백에서도 도형 수 1', r3[0].shapes, 1);
 
-  // 불가능 4단계 266f: B4(1도형) + B3(1도형) = 2도형.
+  // 불가능 4단계 75f: B2 본체 + B2 분신(복제 묶음) = 2도형.
   const imp4 = mirrorProgram('impossible', 4, PLAYER);
-  const overlap = drawMirrorWarnings(stub().ctx, imp4, 266);
-  equal('266f 동시 예고 도형 2개(B4+B3)', overlap.length, 2);
-  equal('266f 도형 수 합계 2', overlap.reduce((n, r) => n + r.shapes, 0), 2);
+  const overlap = drawMirrorWarnings(stub().ctx, imp4, 75);
+  equal('75f 동시 예고 도형 2개(B2 복제 묶음)', overlap.length, 2);
+  equal('75f 도형 수 합계 2', overlap.reduce((n, r) => n + r.shapes, 0), 2);
 }
 
 // ── 결과 ────────────────────────────────────────────────────────────────

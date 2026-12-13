@@ -60,21 +60,27 @@ export const MIRROR_SHARD_NORMALS_DEG: ReadonlyArray<number> = [190.75, 349.25];
 /** 설계가 가정한 두 경로 교차각 범위(§3-1·§6-1의 D=44px 근거). */
 export const MIRROR_B4_CROSS_RANGE = { min: 40, max: 70 } as const;
 
-/** 난이도별 복제 지연 Δ(프레임). 하한 18f(F-5) 미만 금지. */
+/**
+ * 난이도별 복제 지연 Δ(프레임). 하한 18f(F-5)·새 예고 간격 24f(P2) 미만 금지.
+ * Beta 5.1.0(2026-12-13): 60/42/30/24 → 52/36/26/24. 불가능 24f는 P2 하한과 같아 더 줄이지 않는다.
+ */
 export const MIRROR_DELTA: Record<Difficulty, number> = {
-  easy: 60,
-  normal: 42,
-  hard: 30,
+  easy: 52,
+  normal: 36,
+  hard: 26,
   impossible: 24,
 };
 
-/** 예고 프레임 — 로스터 §19-1 (쉬움/보통/어려움/불가능). 전부 ≥ 30f(W-1). */
+/**
+ * 예고 프레임 — 로스터 (쉬움/보통/어려움/불가능). 전부 ≥ 30f(W-1).
+ * Beta 5.1.0: 반응 예산을 4~10f 줄였다(전 패턴, B1 포함). 불가능은 30f 하한에 붙였다.
+ */
 export const MIRROR_WARN: Record<MirrorAttackId, Record<Difficulty, number>> = {
-  B1: { easy: 40, normal: 36, hard: 32, impossible: 30 },
-  B2: { easy: 38, normal: 36, hard: 34, impossible: 34 },
-  B3: { easy: 40, normal: 38, hard: 36, impossible: 35 },
-  B4: { easy: 46, normal: 42, hard: 36, impossible: 34 },
-  B5: { easy: 44, normal: 40, hard: 36, impossible: 32 },
+  B1: { easy: 34, normal: 32, hard: 30, impossible: 30 },
+  B2: { easy: 32, normal: 30, hard: 30, impossible: 30 },
+  B3: { easy: 34, normal: 32, hard: 30, impossible: 30 },
+  B4: { easy: 36, normal: 34, hard: 32, impossible: 30 },
+  B5: { easy: 34, normal: 32, hard: 30, impossible: 30 },
 };
 
 /** B1 되돌아온 검 — 띠 폭 44(반폭 22), 판정 |축−pos| < 22+7, 판정 활성 8f. */
@@ -84,37 +90,54 @@ export const MIRROR_B1_ACTIVE = 8;
 export const MIRROR_B1_CLONE_OFFSET = 110;
 export const MIRROR_MIN_REPLICA_GAP = 90;
 
-/** B2 되쏜 톱니 — 왕복 기체 r12, 3.0px/f, 왕복 104f(156px ×2). */
-export const MIRROR_B2_RADIUS = 12;
-export const MIRROR_B2_SPEED = 3.0;
-export const MIRROR_B2_OUT_FRAMES = 52;
-export const MIRROR_B2_ACTIVE = MIRROR_B2_OUT_FRAMES * 2; // 104f
-export const MIRROR_B2_RANGE = MIRROR_B2_SPEED * MIRROR_B2_OUT_FRAMES; // 156px
-/** B2 분신 각도 오프셋(A 30°). */
-export const MIRROR_B2_CLONE_ANGLE_DEG = 30;
+/**
+ * B2 되쏜 톱니 — Beta 5.1.0: 사거리 330px(66f × 5.0px/f)·기체 r15·왕복 132f.
+ *
+ * 5.0.0의 156px는 y=120 본체에서 던지면 y≈294에서 끝나, 아래쪽에 서면 구조적으로 맞을 수 없었다.
+ * 330px면 같은 자리에서 y≈450까지 닿아 아레나 세로를 사실상 덮는다.
+ */
+export const MIRROR_B2_RADIUS = 15;
+export const MIRROR_B2_SPEED = 5.0;
+export const MIRROR_B2_OUT_FRAMES = 66;
+export const MIRROR_B2_ACTIVE = MIRROR_B2_OUT_FRAMES * 2; // 132f
+export const MIRROR_B2_RANGE = MIRROR_B2_SPEED * MIRROR_B2_OUT_FRAMES; // 330px
 
-/** B3 되도는 궤도 — 코어 r32(피격 39px), 궤도 반지름 96px, 판정 활성 60f/웨이브, 최대 2웨이브. */
-export const MIRROR_B3_CORE_RADIUS = 32;
-export const MIRROR_B3_ORBIT_RADIUS = 96;
-export const MIRROR_B3_SPIN = 0.02; // rad/frame
-export const MIRROR_B3_ACTIVE = 60;
+/**
+ * B3 되도는 궤도 — Beta 5.1.0: 코어 r38(피격 45px), 반지름 104px, 0.035rad/f, 판정 66f.
+ *
+ * 중심은 고정값이 아니라 **유도**된다(`mirrorOrbitCenter`): 링이 예고 시점 플레이어 위치를
+ * 정확히 지나므로 어느 코너에 서 있어도 궤도가 내 자리를 지나간다.
+ */
+export const MIRROR_B3_CORE_RADIUS = 38;
+export const MIRROR_B3_ORBIT_RADIUS = 104;
+export const MIRROR_B3_SPIN = 0.035; // rad/frame
+export const MIRROR_B3_ACTIVE = 66;
 export const MIRROR_B3_MAX_WAVES = 2;
-/** B3 분신 위치 오프셋(P 130px). 위상 오프셋은 `phase` 옵션(보통 3단계는 위치만). */
-export const MIRROR_B3_CLONE_OFFSET = 130;
-export const MIRROR_B3_CENTER: { x: number; y: number } = { x: 240, y: 260 };
+/** 분신 궤도는 본체 링과 90°(분신1)·180°(분신2) 벌어진 방향부터 고른다(링이 겹쳐 보이지 않게). */
+export const MIRROR_B3_CLONE_DIR_STEPS = [0, 4, 8] as const;
+/** 코어가 플레이어가 섰던 각도에 도착하는 시점(판정 시작 + 4f) — 예고와 판정 사이의 시차. */
+export const MIRROR_B3_LEAD_FRAMES = 4;
+/** 궤도 중심은 경계 30px 안쪽에 놓는다(중심이 밖으로 나가면 링의 절반이 화면 밖이 된다). */
+export const MIRROR_B3_CENTER_INSET = 30;
 
-/** B4 마주 본 거울 — 경로 폭 12(반폭 6), 판정 활성 8f, 2단은 1단 + 18f(실행 시차). */
-export const MIRROR_B4_HALF = 6;
+/** B4 마주 본 거울 — Beta 5.1.0: 경로 폭 20(반폭 10), 판정 활성 8f, 2단은 1단 + 14f. */
+export const MIRROR_B4_HALF = 10;
 export const MIRROR_B4_ACTIVE = 8;
-export const MIRROR_B4_SECOND_DELAY = 18;
+export const MIRROR_B4_SECOND_DELAY = 14;
 
-/** B5 그림자 돌진 — 조준선 폭 18(반폭 9), 150px 돌진 3.2px/f = 47f. */
-export const MIRROR_B5_HALF = 9;
-export const MIRROR_B5_DASH = 150;
-export const MIRROR_B5_SPEED = 3.2;
-export const MIRROR_B5_ACTIVE = 47;
-/** B5 분신 각도 오프셋(A 25°), 두 조준선 최소 각도 차 20°(§3-4). */
-export const MIRROR_B5_CLONE_ANGLE_DEG = 25;
+/**
+ * B5 그림자 돌진 — Beta 5.1.0: 조준선 폭 26(반폭 13), 320px 돌진 5.6px/f = 57f.
+ * 5.0.0의 150px는 y≈282에서 끝나 B2와 같은 사거리 문제가 있었다.
+ */
+export const MIRROR_B5_HALF = 13;
+export const MIRROR_B5_DASH = 320;
+export const MIRROR_B5_SPEED = 5.6;
+export const MIRROR_B5_ACTIVE = 57;
+/**
+ * B2·B5 분신은 **자기 위치에서 플레이어를 조준**한다(Beta 5.1.0).
+ * 5.0.0은 본체 조준각 + 고정 오프셋을 분신 위치에서 발사해, 분신 공격이 플레이어를 아예 향하지 않았다.
+ * F-10(동일 위치 복제 금지)은 "본체 조준선과 20° 이상"으로 지킨다.
+ */
 export const MIRROR_MIN_ANGLE_GAP_DEG = 20;
 
 /** 공격 창(프레임). 불가능만 540f(§10-2). */
@@ -236,8 +259,6 @@ export interface MirrorProgram {
 // 3. 기하 유틸
 // ─────────────────────────────────────────────────────────────────────────────
 
-const DEG = Math.PI / 180;
-
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
@@ -304,6 +325,128 @@ export function mirrorShardGeometry(index: 0 | 1): {
   if (reflected.y < -1e-9) t = Math.min(t, (0 - shard.y) / reflected.y);
   const target = { x: shard.x + reflected.x * t, y: shard.y + reflected.y * t };
   return { shard, incident, reflected, normal, target, crossDeg, reflectOk };
+}
+
+/** 각도 차(라디안)를 −π..π로 정규화. */
+function wrapAngle(a: number): number {
+  let v = a;
+  while (v > Math.PI) v -= Math.PI * 2;
+  while (v < -Math.PI) v += Math.PI * 2;
+  return v;
+}
+
+/**
+ * B4 **유도** 반사 기하 (Beta 5.1.0).
+ *
+ * 고정 법선(`mirrorShardGeometry`)은 경로가 보스→조각→벽으로 고정되어
+ * 플레이어가 13px만 옆으로 가면 피할 수 있었다. 유도형은 **반사 경로가 예고 시점의
+ * 플레이어 위치를 지나도록** 법선을 정한다:
+ * - 입사 `d`(본체→조각), 목표 방향 `r`(조각→플레이어)
+ * - 법선 `n = normalize(d − r)` 은 `d`와 `r`의 이등분선이고, 반사 법칙
+ *   `r' = d − 2(d·n)n` 에 넣으면 `r' = r` 이 된다(수치 검증은 테스트가 한다).
+ * - 퇴화(플레이어가 입사선 위 → `d ∥ r`)면 고정 법선을 그대로 쓴다(고정 대체 규칙).
+ *
+ * 예고 폴리라인과 판정 폴리라인은 이 함수가 돌려주는 **같은 3점**을 쓴다(V-1·ME-16).
+ */
+export function mirrorAimedShardGeometry(index: 0 | 1, player: Vec2): {
+  shard: Vec2;
+  incident: Vec2;
+  reflected: Vec2;
+  normal: Vec2;
+  target: Vec2;
+  crossDeg: number;
+  reflectOk: boolean;
+  guided: boolean;
+} {
+  const shard = MIRROR_SHARDS[index];
+  const incident = normalize({ x: shard.x - MIRROR_BODY.x, y: shard.y - MIRROR_BODY.y });
+  const toPlayer = { x: player.x - shard.x, y: player.y - shard.y };
+  const dist = Math.hypot(toPlayer.x, toPlayer.y);
+  const fixedAngle = (MIRROR_SHARD_NORMALS_DEG[index] * Math.PI) / 180;
+  const fixedNormal = { x: Math.cos(fixedAngle), y: Math.sin(fixedAngle) };
+  let normal = fixedNormal;
+  let guided = false;
+  if (dist > 1e-6) {
+    const want = { x: toPlayer.x / dist, y: toPlayer.y / dist };
+    const bisector = { x: incident.x - want.x, y: incident.y - want.y };
+    const len = Math.hypot(bisector.x, bisector.y);
+    // 퇴화(입사선 위에 플레이어)면 이등분선이 없다 → 고정 법선으로 대체한다.
+    if (len > 1e-6) {
+      normal = { x: bisector.x / len, y: bisector.y / len };
+      guided = true;
+    }
+  }
+  const dot = incident.x * normal.x + incident.y * normal.y;
+  const reflected = { x: incident.x - 2 * dot * normal.x, y: incident.y - 2 * dot * normal.y };
+  const angleIn = Math.acos(Math.min(1, Math.abs(dot)));
+  const angleOut = Math.acos(Math.min(1, Math.abs(reflected.x * normal.x + reflected.y * normal.y)));
+  const reflectOk = Math.abs(angleIn - angleOut) < 1e-9;
+  const crossDeg = (Math.acos(Math.min(1, Math.max(-1, incident.x * reflected.x + incident.y * reflected.y))) * 180) / Math.PI;
+  let t = Infinity;
+  if (reflected.x > 1e-9) t = Math.min(t, (MIRROR_ARENA.w - shard.x) / reflected.x);
+  if (reflected.x < -1e-9) t = Math.min(t, (0 - shard.x) / reflected.x);
+  if (reflected.y > 1e-9) t = Math.min(t, (MIRROR_ARENA.h - shard.y) / reflected.y);
+  if (reflected.y < -1e-9) t = Math.min(t, (0 - shard.y) / reflected.y);
+  const target = { x: shard.x + reflected.x * t, y: shard.y + reflected.y * t };
+  return { shard, incident, reflected, normal, target, crossDeg, reflectOk, guided };
+}
+
+/**
+ * B2·B5 **분신 조준** (Beta 5.1.0).
+ *
+ * 본체는 플레이어를 정확히 조준하고, 분신은 **자기 위치에서** 플레이어를 조준한다.
+ * 다만 본체 조준선과의 차가 20° 미만이면(F-10·M-R3) 고정된 방향으로 20° 벌린다.
+ * 분신1은 −20°(시계), 분신2는 +20°(반시계) 쪽으로 벌려 두 분신이 같은 선이 되지 않게 한다.
+ * 조준은 **예고 시작 시점의 플레이어 위치**만 쓰고, 그 뒤로는 프로그램이 고정된다.
+ */
+export function mirrorAimFrom(entity: MirrorEntityId, player: Vec2, cloneCount: 1 | 2 = 2): number {
+  const anchor = entityAnchor(entity, cloneCount);
+  const own = Math.atan2(player.y - anchor.y, player.x - anchor.x);
+  if (entity === 'body') return own;
+  const base = Math.atan2(player.y - MIRROR_BODY.y, player.x - MIRROR_BODY.x);
+  const diffDeg = (wrapAngle(own - base) * 180) / Math.PI;
+  if (Math.abs(diffDeg) >= MIRROR_MIN_ANGLE_GAP_DEG) return own;
+  const sign = entity === 'clone1' ? -1 : 1;
+  return base + (sign * MIRROR_MIN_ANGLE_GAP_DEG * Math.PI) / 180;
+}
+
+/** 궤도 방향 후보 순서(16방향) — 아레나 중심 쪽부터 시계·반시계를 번갈아 본다. */
+const ORBIT_DIR_ORDER = [0, 1, 15, 2, 14, 3, 13, 4, 12, 5, 11, 6, 10, 7, 9, 8] as const;
+
+/**
+ * B3 **유도 궤도 중심** (Beta 5.1.0).
+ *
+ * `C = P + R·u` 로 두면 `|C−P| = R` 이므로 **링이 플레이어가 섰던 자리를 정확히 지난다**.
+ * `u`는 아레나 중심 방향을 기준으로 16방향을 결정론적으로 탐색해, 중심이 경계 30px 안쪽에
+ * 들어오는 첫 방향을 쓴다. 클램프로 끝내면 `|C−P| = R` 이 깨져 링이 플레이어를 지나지 않으므로,
+ * 유효한 방향이 하나도 없을 때도 클램프하지 않고 중심 방향을 그대로 쓴다(대체 규칙).
+ *
+ * 코어 시작 각도는 플레이어 각도보다 `MIRROR_B3_LEAD_FRAMES` 만큼 앞선다 — 판정이 시작되고
+ * 4f 뒤에 코어가 플레이어가 섰던 점을 지난다. 예고 링과 판정 링은 같은 중심·반지름을 쓴다.
+ */
+export function mirrorOrbitCenter(player: Vec2, index: 0 | 1 | 2 = 0): { cx: number; cy: number; angle0: number } {
+  const toCenter = Math.atan2(MIRROR_ARENA.h / 2 - player.y, MIRROR_ARENA.w / 2 - player.x);
+  const step = (Math.PI * 2) / 16;
+  const offset = MIRROR_B3_CLONE_DIR_STEPS[index];
+  let chosen = toCenter;
+  for (const k of ORBIT_DIR_ORDER) {
+    const a = toCenter + (k + offset) * step;
+    const cx = player.x + Math.cos(a) * MIRROR_B3_ORBIT_RADIUS;
+    const cy = player.y + Math.sin(a) * MIRROR_B3_ORBIT_RADIUS;
+    if (
+      cx >= MIRROR_B3_CENTER_INSET &&
+      cx <= MIRROR_ARENA.w - MIRROR_B3_CENTER_INSET &&
+      cy >= MIRROR_B3_CENTER_INSET &&
+      cy <= MIRROR_ARENA.h - MIRROR_B3_CENTER_INSET
+    ) {
+      chosen = a;
+      break;
+    }
+  }
+  const cx = player.x + Math.cos(chosen) * MIRROR_B3_ORBIT_RADIUS;
+  const cy = player.y + Math.sin(chosen) * MIRROR_B3_ORBIT_RADIUS;
+  const angleP = Math.atan2(player.y - cy, player.x - cx);
+  return { cx, cy, angle0: angleP - MIRROR_B3_SPIN * MIRROR_B3_LEAD_FRAMES };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -381,11 +524,11 @@ export function makeB2(
   difficulty: Difficulty,
   cloneCount: 1 | 2,
   player: Vec2,
-  angle: number,
 ): MirrorUnit {
   const warnFrames = MIRROR_WARN.B2[difficulty];
   const anchor = entityAnchor(entity, cloneCount);
   const start = warnStart + warnFrames;
+  const angle = mirrorAimFrom(entity, player, cloneCount);
   const throwGeom: MirrorThrow = {
     kind: 'throw',
     x0: anchor.x,
@@ -420,17 +563,18 @@ export function makeB3(
   entity: MirrorEntityId,
   warnStart: number,
   difficulty: Difficulty,
-  center: Vec2,
-  angle0: number,
+  player: Vec2,
   phaseFrames: number,
 ): MirrorUnit {
   const warnFrames = MIRROR_WARN.B3[difficulty];
+  const index: 0 | 1 | 2 = entity === 'body' ? 0 : entity === 'clone1' ? 1 : 2;
+  const center = mirrorOrbitCenter(player, index);
   const orbit: MirrorOrbit = {
     kind: 'orbit',
-    cx: center.x,
-    cy: center.y,
+    cx: center.cx,
+    cy: center.cy,
     radius: MIRROR_B3_ORBIT_RADIUS,
-    angle0: angle0 + MIRROR_B3_SPIN * phaseFrames,
+    angle0: center.angle0 + MIRROR_B3_SPIN * phaseFrames,
     spin: MIRROR_B3_SPIN,
     coreR: MIRROR_B3_CORE_RADIUS,
   };
@@ -446,9 +590,9 @@ export function makeB3(
   };
 }
 
-export function makeB4(warnStart: number, difficulty: Difficulty, shardIndex: 0 | 1): MirrorUnit {
+export function makeB4(warnStart: number, difficulty: Difficulty, shardIndex: 0 | 1, player: Vec2): MirrorUnit {
   const warnFrames = MIRROR_WARN.B4[difficulty];
-  const geo = mirrorShardGeometry(shardIndex);
+  const geo = mirrorAimedShardGeometry(shardIndex, player);
   const points: Vec2[] = [{ ...MIRROR_BODY }, { ...geo.shard }, { ...geo.target }];
   const poly: MirrorPoly = { kind: 'poly', points, half: MIRROR_B4_HALF };
   const fire1 = warnStart + warnFrames;
@@ -474,11 +618,11 @@ export function makeB5(
   warnStart: number,
   difficulty: Difficulty,
   cloneCount: 1 | 2,
-  aimAngleRad: number,
+  player: Vec2,
 ): MirrorUnit {
   const warnFrames = MIRROR_WARN.B5[difficulty];
   const anchor = entityAnchor(entity, cloneCount);
-  const aim = aimAngleRad;
+  const aim = mirrorAimFrom(entity, player, cloneCount);
   const start = warnStart + warnFrames;
   const end = { x: anchor.x + Math.cos(aim) * MIRROR_B5_DASH, y: anchor.y + Math.sin(aim) * MIRROR_B5_DASH };
   const line: MirrorPoly = { kind: 'poly', points: [{ ...anchor }, end], half: MIRROR_B5_HALF };
@@ -508,127 +652,125 @@ interface UnitSpec {
   phase?: boolean;
 }
 
-const HARD_STAGE1: UnitSpec[] = [
-  { id: 'B1', entity: 'body', at: 0 },
-  { id: 'B1', entity: 'clone1', at: 30 },
-  { id: 'B2', entity: 'body', at: 90 },
-  { id: 'B2', entity: 'clone2', at: 120 },
-  { id: 'B3', entity: 'body', at: 280 },
-  { id: 'B3', entity: 'clone1', at: 310 },
-];
-
-const IMPOSSIBLE_STAGE4: UnitSpec[] = [
-  { id: 'B1', entity: 'body', at: 0 },
-  { id: 'B1', entity: 'clone1', at: 24 },
-  { id: 'B2', entity: 'body', at: 120 },
-  { id: 'B2', entity: 'clone2', at: 144 },
-  { id: 'B4', entity: 'body', at: 240 },
-  { id: 'B3', entity: 'body', at: 266 },
-  { id: 'B3', entity: 'clone1', at: 290 },
-  { id: 'B5', entity: 'body', at: 330 },
-  { id: 'B5', entity: 'clone2', at: 354 },
-  { id: 'B1', entity: 'body', at: 384 },
-  { id: 'B1', entity: 'clone1', at: 408 },
-];
-
 const STAGE_SPECS: Record<Difficulty, UnitSpec[][]> = {
   easy: [
-    // 1단계: B1 첫 등장 = 본체 + 분신 1개(L1). 두 번 반복해 몸으로 익힌다.
+    // 1단계: B1 첫 등장 = 본체 + 분신 1개(L1). 세 번 반복해 몸으로 익힌다.
     [
       { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 60 },
-      { id: 'B1', entity: 'body', at: 190 },
-      { id: 'B1', entity: 'clone1', at: 250 },
+      { id: 'B1', entity: 'clone1', at: 52 },
+      { id: 'B1', entity: 'body', at: 150 },
+      { id: 'B1', entity: 'clone1', at: 202 },
+      { id: 'B1', entity: 'body', at: 300 },
+      { id: 'B1', entity: 'clone1', at: 352 },
     ],
-    // 2단계: B2 첫 등장.
+    // 2단계: B2 첫 등장(사거리 330 — 아래쪽에 서 있어도 닿는다).
     [
       { id: 'B2', entity: 'body', at: 0 },
-      { id: 'B2', entity: 'clone1', at: 60 },
-      { id: 'B2', entity: 'body', at: 200 },
-      { id: 'B2', entity: 'clone1', at: 260 },
+      { id: 'B2', entity: 'clone1', at: 52 },
+      { id: 'B2', entity: 'body', at: 132 },
+      { id: 'B2', entity: 'clone1', at: 184 },
     ],
     // 3단계: B1·B2 교대.
     [
       { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 60 },
-      { id: 'B2', entity: 'body', at: 130 },
-      { id: 'B2', entity: 'clone1', at: 190 },
+      { id: 'B1', entity: 'clone1', at: 52 },
+      { id: 'B2', entity: 'body', at: 90 },
+      { id: 'B2', entity: 'clone1', at: 142 },
+      { id: 'B1', entity: 'body', at: 300 },
+      { id: 'B1', entity: 'clone1', at: 352 },
     ],
-    // 4단계: B1·B2 조합 + 반격 300f.
+    // 4단계: B2로 시작해 B1 두 묶음으로 닫는다.
     [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 60 },
-      { id: 'B2', entity: 'body', at: 120 },
-      { id: 'B2', entity: 'clone1', at: 180 },
-      { id: 'B1', entity: 'body', at: 270 },
-      { id: 'B1', entity: 'clone1', at: 330 },
+      { id: 'B2', entity: 'body', at: 0 },
+      { id: 'B2', entity: 'clone1', at: 52 },
+      { id: 'B1', entity: 'body', at: 150 },
+      { id: 'B1', entity: 'body', at: 200 },
+      { id: 'B1', entity: 'clone1', at: 252 },
+      { id: 'B1', entity: 'body', at: 300 },
+      { id: 'B1', entity: 'clone1', at: 352 },
     ],
   ],
   normal: [
     // 1단계: B1→B2 교대.
     [
       { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 42 },
-      { id: 'B2', entity: 'body', at: 110 },
-      { id: 'B2', entity: 'clone1', at: 152 },
-      { id: 'B1', entity: 'body', at: 250 },
-      { id: 'B1', entity: 'clone1', at: 292 },
-    ],
-    // 2단계: B1+B2 교대.
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 42 },
-      { id: 'B2', entity: 'body', at: 84 },
+      { id: 'B1', entity: 'clone1', at: 36 },
+      { id: 'B2', entity: 'body', at: 90 },
       { id: 'B2', entity: 'clone1', at: 126 },
-      { id: 'B1', entity: 'body', at: 230 },
-      { id: 'B1', entity: 'clone1', at: 272 },
-      { id: 'B1', entity: 'body', at: 320 },
+      { id: 'B1', entity: 'body', at: 60 },
+      { id: 'B1', entity: 'body', at: 290 },
+      { id: 'B1', entity: 'clone1', at: 326 },
     ],
-    // 3단계: B3 단독(첫 등장, **위치 오프셋만** — 위상 없음. L1-b).
-    [
-      { id: 'B3', entity: 'body', at: 0 },
-      { id: 'B3', entity: 'clone1', at: 42, phase: false },
-      { id: 'B3', entity: 'body', at: 200 },
-      { id: 'B3', entity: 'clone1', at: 242, phase: false },
-    ],
-    // 4단계: B2·B3 조합(위상 오프셋 포함) + 반격.
+    // 2단계: B2로 시작해 B1 두 번.
     [
       { id: 'B2', entity: 'body', at: 0 },
-      { id: 'B2', entity: 'clone1', at: 42 },
+      { id: 'B2', entity: 'clone1', at: 36 },
+      { id: 'B1', entity: 'body', at: 150 },
+      { id: 'B1', entity: 'body', at: 200 },
+      { id: 'B1', entity: 'clone1', at: 236 },
+      { id: 'B1', entity: 'body', at: 320 },
+      { id: 'B1', entity: 'clone1', at: 356 },
+    ],
+    // 3단계: B3 단독(첫 등장, **위치 오프셋만** — 위상 없음. L1-b). 세 웨이브.
+    [
+      { id: 'B3', entity: 'body', at: 0 },
+      { id: 'B3', entity: 'clone1', at: 36, phase: false },
       { id: 'B3', entity: 'body', at: 150 },
-      { id: 'B3', entity: 'clone1', at: 192, phase: true },
-      { id: 'B2', entity: 'body', at: 300 },
+      { id: 'B3', entity: 'clone1', at: 186, phase: false },
+      { id: 'B3', entity: 'body', at: 300 },
+      { id: 'B3', entity: 'clone1', at: 336, phase: false },
+    ],
+    // 4단계: B2·B3 조합(위상 오프셋 포함) + B1 마무리.
+    [
+      { id: 'B2', entity: 'body', at: 0 },
+      { id: 'B2', entity: 'clone1', at: 36 },
+      { id: 'B3', entity: 'body', at: 210 },
+      { id: 'B3', entity: 'clone1', at: 246, phase: true },
+      { id: 'B1', entity: 'body', at: 320 },
+      { id: 'B1', entity: 'clone1', at: 356 },
     ],
   ],
   hard: [
-    // 1단계: B1→B2→B3 순차(설계 §4-2-1 프레임 표 그대로).
-    HARD_STAGE1,
-    // 2단계: B5 단독(본체만, 첫 등장 — L2).
-    [
-      { id: 'B5', entity: 'body', at: 0 },
-      { id: 'B5', entity: 'body', at: 140 },
-      { id: 'B5', entity: 'body', at: 280 },
-    ],
-    // 3단계: B4 단독(본체만, 첫 등장 — L2).
-    [
-      { id: 'B4', entity: 'body', at: 0 },
-      { id: 'B4', entity: 'body', at: 150 },
-      { id: 'B4', entity: 'body', at: 300 },
-    ],
-    // 4단계: B1·B2·B3·B5 복합 + 마지막 90f 반격. 분신 2(L1-c 뒤 조합 시험).
+    // 1단계: B1→B2→B3 순차(차용 3종 소개).
     [
       { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 30 },
-      { id: 'B2', entity: 'body', at: 80 },
-      { id: 'B2', entity: 'clone2', at: 110 },
-      { id: 'B3', entity: 'body', at: 230 },
-      { id: 'B3', entity: 'clone1', at: 260 },
+      { id: 'B1', entity: 'clone1', at: 26 },
+      { id: 'B2', entity: 'body', at: 90 },
+      { id: 'B2', entity: 'clone1', at: 116 },
+      { id: 'B3', entity: 'body', at: 290 },
+      { id: 'B3', entity: 'clone1', at: 316 },
+    ],
+    // 2단계: B5 단독(본체만, 첫 등장 — L2). 70f 간격 6회.
+    [
+      { id: 'B5', entity: 'body', at: 0 },
+      { id: 'B5', entity: 'body', at: 70 },
+      { id: 'B5', entity: 'body', at: 140 },
+      { id: 'B5', entity: 'body', at: 210 },
+      { id: 'B5', entity: 'body', at: 280 },
+      { id: 'B5', entity: 'body', at: 350 },
+    ],
+    // 3단계: B4 단독(본체만, 첫 등장 — L2). 70f 간격 6회.
+    [
+      { id: 'B4', entity: 'body', at: 0 },
+      { id: 'B4', entity: 'body', at: 70 },
+      { id: 'B4', entity: 'body', at: 140 },
+      { id: 'B4', entity: 'body', at: 210 },
+      { id: 'B4', entity: 'body', at: 280 },
+      { id: 'B4', entity: 'body', at: 350 },
+    ],
+    // 4단계: B1(3개체)→B2→B5→B4. 분신 2(L1-c 뒤 조합 시험). 네 패턴.
+    [
+      { id: 'B1', entity: 'body', at: 0 },
+      { id: 'B1', entity: 'clone1', at: 26 },
+      { id: 'B1', entity: 'clone2', at: 52 },
+      { id: 'B2', entity: 'body', at: 90 },
+      { id: 'B2', entity: 'clone2', at: 116 },
       { id: 'B5', entity: 'body', at: 290 },
-      { id: 'B5', entity: 'clone2', at: 320 },
+      { id: 'B4', entity: 'body', at: 340 },
     ],
   ],
   impossible: [
-    // 1단계: B1 + 분신 2체(개체 3).
+    // 1단계: B1 + 분신 2체(개체 3) ×3.
     [
       { id: 'B1', entity: 'body', at: 0 },
       { id: 'B1', entity: 'clone1', at: 24 },
@@ -640,21 +782,37 @@ const STAGE_SPECS: Record<Difficulty, UnitSpec[][]> = {
       { id: 'B1', entity: 'clone1', at: 324 },
       { id: 'B1', entity: 'clone2', at: 348 },
     ],
-    // 2단계: B5 단독(본체만).
+    // 2단계: B5 단독(본체만) — 70f 간격 6회.
     [
       { id: 'B5', entity: 'body', at: 0 },
+      { id: 'B5', entity: 'body', at: 70 },
       { id: 'B5', entity: 'body', at: 140 },
+      { id: 'B5', entity: 'body', at: 210 },
       { id: 'B5', entity: 'body', at: 280 },
-      { id: 'B5', entity: 'body', at: 400 },
+      { id: 'B5', entity: 'body', at: 350 },
     ],
-    // 3단계: B4 단독(본체만).
+    // 3단계: B4 단독(본체만) — 70f 간격 6회.
     [
       { id: 'B4', entity: 'body', at: 0 },
-      { id: 'B4', entity: 'body', at: 180 },
-      { id: 'B4', entity: 'body', at: 340 },
+      { id: 'B4', entity: 'body', at: 70 },
+      { id: 'B4', entity: 'body', at: 140 },
+      { id: 'B4', entity: 'body', at: 210 },
+      { id: 'B4', entity: 'body', at: 280 },
+      { id: 'B4', entity: 'body', at: 350 },
     ],
-    // 4단계: 설계 §19-4 시간표 그대로.
-    IMPOSSIBLE_STAGE4,
+    // 4단계: 다섯 패턴 전부 — B1→B2→B4→B3→B5(동시 공격 2 이하 유지).
+    [
+      { id: 'B1', entity: 'body', at: 0 },
+      { id: 'B1', entity: 'clone1', at: 24 },
+      { id: 'B2', entity: 'body', at: 48 },
+      { id: 'B2', entity: 'clone2', at: 72 },
+      { id: 'B4', entity: 'body', at: 210 },
+      { id: 'B3', entity: 'body', at: 280 },
+      { id: 'B3', entity: 'clone1', at: 304 },
+      { id: 'B1', entity: 'body', at: 350 },
+      { id: 'B5', entity: 'body', at: 380 },
+      { id: 'B5', entity: 'clone2', at: 404 },
+    ],
   ],
 };
 
@@ -673,11 +831,6 @@ export function mirrorCloneCount(difficulty: Difficulty, stage: number, cycle = 
 export function mirrorTiming(difficulty: Difficulty): { window: number; warnDeadline: number; counter: number } {
   const window = difficulty === 'impossible' ? MIRROR_WINDOW.impossible : MIRROR_WINDOW.normal;
   return { window, warnDeadline: window - MIRROR_COUNTER_RESERVE, counter: MIRROR_COUNTER[difficulty] };
-}
-
-/** 플레이어 위치로부터 조준각(본체 기준) — B2·B5가 쓴다. */
-function aimAngle(from: Vec2, to: Vec2): number {
-  return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
 /**
@@ -720,22 +873,15 @@ export function mirrorProgram(
       const pos = spec.entity === 'body' ? b1Band.body : spec.entity === 'clone1' ? b1Band.cloneLeft : b1Band.cloneRight;
       units.push(makeB1(spec.entity, spec.at, difficulty, pos, b1Band.orient));
     } else if (spec.id === 'B2') {
-      const base = aimAngle({ ...MIRROR_BODY }, player);
-      const angle = spec.entity === 'body' ? base : base + MIRROR_B2_CLONE_ANGLE_DEG * DEG;
-      units.push(makeB2(spec.entity, spec.at, difficulty, cloneCount, player, angle));
+      units.push(makeB2(spec.entity, spec.at, difficulty, cloneCount, player));
     } else if (spec.id === 'B3') {
-      const isClone = spec.entity !== 'body';
-      const sign = spec.entity === 'clone2' ? 1 : -1;
-      const cx = isClone ? MIRROR_B3_CENTER.x + sign * MIRROR_B3_CLONE_OFFSET : MIRROR_B3_CENTER.x;
-      const center = { x: cx, y: MIRROR_B3_CENTER.y };
       const phase = spec.phase ? delta : 0;
-      units.push(makeB3(spec.entity, spec.at, difficulty, center, 0, phase));
+      units.push(makeB3(spec.entity, spec.at, difficulty, player, phase));
     } else if (spec.id === 'B4') {
-      units.push(makeB4(spec.at, difficulty, (b4Index % 2) as 0 | 1));
+      units.push(makeB4(spec.at, difficulty, (b4Index % 2) as 0 | 1, player));
       b4Index += 1;
     } else {
-      const aim = aimAngle({ ...MIRROR_BODY }, player) + (spec.entity === 'body' ? 0 : MIRROR_B5_CLONE_ANGLE_DEG * DEG);
-      units.push(makeB5(spec.entity, spec.at, difficulty, cloneCount, aim));
+      units.push(makeB5(spec.entity, spec.at, difficulty, cloneCount, player));
     }
   }
 
@@ -805,27 +951,22 @@ export function mirrorEndlessProgram(cycle: number, player: Vec2 = { x: 240, y: 
           const pos = mirrorB1BandPositions('h', player.y);
           units.push(makeB1('body', at, difficulty, pos.body, 'h'));
         } else if (id === 'B2') {
-          units.push(makeB2('body', at, difficulty, params.cloneCount, player, aimAngle({ ...MIRROR_BODY }, player)));
+          units.push(makeB2('body', at, difficulty, params.cloneCount, player));
         } else if (id === 'B3') {
-          units.push(makeB3('body', at, difficulty, { ...MIRROR_B3_CENTER }, 0, params.delta));
+          units.push(makeB3('body', at, difficulty, player, params.delta));
         } else {
-          units.push(makeB5('body', at, difficulty, params.cloneCount, aimAngle({ ...MIRROR_BODY }, player)));
+          units.push(makeB5('body', at, difficulty, params.cloneCount, player));
         }
       } else {
         if (id === 'B1') {
           const pos = mirrorB1BandPositions('h', player.y);
           units.push(makeB1(entity, at, difficulty, entity === 'clone2' ? pos.cloneRight : pos.cloneLeft, 'h'));
         } else if (id === 'B2') {
-          units.push(
-            makeB2(entity, at, difficulty, params.cloneCount, player, aimAngle({ ...MIRROR_BODY }, player) + MIRROR_B2_CLONE_ANGLE_DEG * DEG),
-          );
+          units.push(makeB2(entity, at, difficulty, params.cloneCount, player));
         } else if (id === 'B3') {
-          const cx = MIRROR_B3_CENTER.x + (entity === 'clone2' ? MIRROR_B3_CLONE_OFFSET : -MIRROR_B3_CLONE_OFFSET);
-          units.push(makeB3(entity, at, difficulty, { x: cx, y: MIRROR_B3_CENTER.y }, 0, params.delta));
+          units.push(makeB3(entity, at, difficulty, player, params.delta));
         } else {
-          units.push(
-            makeB5(entity, at, difficulty, params.cloneCount, aimAngle({ ...MIRROR_BODY }, player) + MIRROR_B5_CLONE_ANGLE_DEG * DEG),
-          );
+          units.push(makeB5(entity, at, difficulty, params.cloneCount, player));
         }
       }
     });
@@ -876,7 +1017,6 @@ interface RampageBlock {
 /** 폭주 4구간 — 새 공격 없이 B1~B3만 재배열한다(B4·B5 제외, §19-1). */
 function rampagePhases(): Array<{ name: string; start: number; end: number; blocks: RampageBlock[] }> {
   const w = MIRROR_RAMPAGE_WARMUP;
-  const d = MIRROR_RAMPAGE_DELTA;
   return [
     {
       name: '1구간 단일 복제 연쇄',
@@ -885,36 +1025,37 @@ function rampagePhases(): Array<{ name: string; start: number; end: number; bloc
       blocks: [
         { id: 'B1', entities: ['body', 'clone1'], at: w },
         { id: 'B1', entities: ['body', 'clone1'], at: w + 120 },
+        { id: 'B1', entities: ['body', 'clone1'], at: w + 180 },
       ],
     },
     {
       name: '2구간 교차 복제',
       start: w + 240,
-      end: w + 600,
+      end: w + 660,
       blocks: [
         { id: 'B2', entities: ['body'], at: w + 240 },
         { id: 'B3', entities: ['clone1'], at: w + 360 },
         { id: 'B2', entities: ['body'], at: w + 480 },
-        { id: 'B3', entities: ['clone1'], at: w + 600 - d },
+        { id: 'B3', entities: ['clone1'], at: w + 528 },
+        { id: 'B3', entities: ['clone1'], at: w + 600 },
       ],
     },
     {
       name: '3구간 3개체 압박',
-      start: w + 600,
-      end: w + 960,
+      start: w + 660,
+      end: w + 1020,
       blocks: [
-        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: w + 600 },
-        { id: 'B2', entities: ['body', 'clone1'], at: w + 720 },
-        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: w + 840 },
+        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: w + 720 },
+        { id: 'B2', entities: ['body', 'clone1'], at: w + 840 },
       ],
     },
     {
       name: '4구간 전 패턴 겹침',
-      start: w + 960,
+      start: w + 1020,
       end: MIRROR_RAMPAGE_WINDOW,
       blocks: [
-        { id: 'B2', entities: ['body'], at: w + 960 },
-        { id: 'B3', entities: ['clone1'], at: w + 960 + d },
+        { id: 'B2', entities: ['body'], at: w + 1020 },
+        { id: 'B3', entities: ['clone1'], at: w + 1040 },
         { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE - 60 },
       ],
     },
@@ -955,13 +1096,9 @@ export function mirrorRampageProgram(player: Vec2 = { x: 240, y: 380 }): MirrorP
           const pos = entity === 'body' ? bandPos.body : entity === 'clone1' ? bandPos.cloneLeft : bandPos.cloneRight;
           units.push(makeB1(entity, at, 'impossible', pos, orient));
         } else if (block.id === 'B2') {
-          const angle = aimAngle({ ...MIRROR_BODY }, aimAt) + (entity === 'body' ? 0 : MIRROR_B2_CLONE_ANGLE_DEG * DEG);
-          units.push(makeB2(entity, at, 'impossible', cloneCount, aimAt, angle));
+          units.push(makeB2(entity, at, 'impossible', cloneCount, aimAt));
         } else {
-          const cx = entity === 'body'
-            ? MIRROR_B3_CENTER.x
-            : MIRROR_B3_CENTER.x + (entity === 'clone2' ? MIRROR_B3_CLONE_OFFSET : -MIRROR_B3_CLONE_OFFSET);
-          units.push(makeB3(entity, at, 'impossible', { x: cx, y: MIRROR_B3_CENTER.y }, 0, delta));
+          units.push(makeB3(entity, at, 'impossible', aimAt, delta));
         }
       }
     }

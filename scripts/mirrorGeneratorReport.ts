@@ -106,25 +106,24 @@ writeFileSync(join(OUT, 'diff.json'), JSON.stringify({ stageDiffCount, rows: sta
 console.log('\n## 3. 생성 표 ↔ 설계 표\n');
 type DesignRow = { unit: string; warnStart: number; warnEnd: number; fire: number[]; actEnd: number[] };
 const HARD1: DesignRow[] = [
-  { unit: 'body/B1', warnStart: 0, warnEnd: 32, fire: [32], actEnd: [40] },
-  { unit: 'clone1/B1', warnStart: 30, warnEnd: 62, fire: [62], actEnd: [70] },
-  { unit: 'body/B2', warnStart: 90, warnEnd: 124, fire: [124], actEnd: [228] },
-  { unit: 'clone2/B2', warnStart: 120, warnEnd: 154, fire: [154], actEnd: [258] },
-  { unit: 'body/B3', warnStart: 280, warnEnd: 316, fire: [316], actEnd: [376] },
-  { unit: 'clone1/B3', warnStart: 310, warnEnd: 346, fire: [346], actEnd: [406] },
+  { unit: 'body/B1', warnStart: 0, warnEnd: 30, fire: [30], actEnd: [38] },
+  { unit: 'clone1/B1', warnStart: 26, warnEnd: 56, fire: [56], actEnd: [64] },
+  { unit: 'body/B2', warnStart: 90, warnEnd: 120, fire: [120], actEnd: [252] },
+  { unit: 'clone1/B2', warnStart: 116, warnEnd: 146, fire: [146], actEnd: [278] },
+  { unit: 'body/B3', warnStart: 290, warnEnd: 320, fire: [320], actEnd: [386] },
+  { unit: 'clone1/B3', warnStart: 316, warnEnd: 346, fire: [346], actEnd: [412] },
 ];
 const IMP4: DesignRow[] = [
   { unit: 'body/B1', warnStart: 0, warnEnd: 30, fire: [30], actEnd: [38] },
   { unit: 'clone1/B1', warnStart: 24, warnEnd: 54, fire: [54], actEnd: [62] },
-  { unit: 'body/B2', warnStart: 120, warnEnd: 154, fire: [154], actEnd: [258] },
-  { unit: 'clone2/B2', warnStart: 144, warnEnd: 178, fire: [178], actEnd: [282] },
-  { unit: 'body/B4', warnStart: 240, warnEnd: 274, fire: [274, 292], actEnd: [282, 300] },
-  { unit: 'body/B3', warnStart: 264, warnEnd: 301, fire: [301], actEnd: [361] },
-  { unit: 'clone1/B3', warnStart: 288, warnEnd: 325, fire: [325], actEnd: [385] },
-  { unit: 'body/B5', warnStart: 330, warnEnd: 362, fire: [362], actEnd: [409] },
-  { unit: 'clone2/B5', warnStart: 354, warnEnd: 386, fire: [386], actEnd: [433] },
-  { unit: 'body/B1', warnStart: 384, warnEnd: 414, fire: [414], actEnd: [422] },
-  { unit: 'clone1/B1', warnStart: 408, warnEnd: 438, fire: [438], actEnd: [446] },
+  { unit: 'body/B2', warnStart: 48, warnEnd: 78, fire: [78], actEnd: [210] },
+  { unit: 'clone2/B2', warnStart: 72, warnEnd: 102, fire: [102], actEnd: [234] },
+  { unit: 'body/B4', warnStart: 210, warnEnd: 240, fire: [240, 254], actEnd: [248, 262] },
+  { unit: 'body/B3', warnStart: 280, warnEnd: 310, fire: [310], actEnd: [376] },
+  { unit: 'clone1/B3', warnStart: 304, warnEnd: 334, fire: [334], actEnd: [400] },
+  { unit: 'body/B1', warnStart: 350, warnEnd: 380, fire: [380], actEnd: [388] },
+  { unit: 'body/B5', warnStart: 380, warnEnd: 410, fire: [410], actEnd: [467] },
+  { unit: 'clone2/B5', warnStart: 404, warnEnd: 434, fire: [434], actEnd: [491] },
 ];
 
 const designDiffs: Array<Record<string, unknown>> = [];

@@ -90,26 +90,25 @@ equal('생성 표 ↔ S0 공식 표 차이 행 0', stageDiff.length, 0);
 type DesignRow = { entity: string; id: string; warnStart: number; warnEnd: number; fire: number[]; actEnd: number[] };
 
 const HARD1_DESIGN: DesignRow[] = [
-  { entity: 'body', id: 'B1', warnStart: 0, warnEnd: 32, fire: [32], actEnd: [40] },
-  { entity: 'clone1', id: 'B1', warnStart: 30, warnEnd: 62, fire: [62], actEnd: [70] },
-  { entity: 'body', id: 'B2', warnStart: 90, warnEnd: 124, fire: [124], actEnd: [228] },
-  { entity: 'clone2', id: 'B2', warnStart: 120, warnEnd: 154, fire: [154], actEnd: [258] },
-  { entity: 'body', id: 'B3', warnStart: 280, warnEnd: 316, fire: [316], actEnd: [376] },
-  { entity: 'clone1', id: 'B3', warnStart: 310, warnEnd: 346, fire: [346], actEnd: [406] },
+  { entity: 'body', id: 'B1', warnStart: 0, warnEnd: 30, fire: [30], actEnd: [38] },
+  { entity: 'clone1', id: 'B1', warnStart: 26, warnEnd: 56, fire: [56], actEnd: [64] },
+  { entity: 'body', id: 'B2', warnStart: 90, warnEnd: 120, fire: [120], actEnd: [252] },
+  { entity: 'clone1', id: 'B2', warnStart: 116, warnEnd: 146, fire: [146], actEnd: [278] },
+  { entity: 'body', id: 'B3', warnStart: 290, warnEnd: 320, fire: [320], actEnd: [386] },
+  { entity: 'clone1', id: 'B3', warnStart: 316, warnEnd: 346, fire: [346], actEnd: [412] },
 ];
 
 const IMP4_DESIGN: DesignRow[] = [
   { entity: 'body', id: 'B1', warnStart: 0, warnEnd: 30, fire: [30], actEnd: [38] },
   { entity: 'clone1', id: 'B1', warnStart: 24, warnEnd: 54, fire: [54], actEnd: [62] },
-  { entity: 'body', id: 'B2', warnStart: 120, warnEnd: 154, fire: [154], actEnd: [258] },
-  { entity: 'clone2', id: 'B2', warnStart: 144, warnEnd: 178, fire: [178], actEnd: [282] },
-  { entity: 'body', id: 'B4', warnStart: 240, warnEnd: 274, fire: [274, 292], actEnd: [282, 300] },
-  { entity: 'body', id: 'B3', warnStart: 264, warnEnd: 301, fire: [301], actEnd: [361] },
-  { entity: 'clone1', id: 'B3', warnStart: 288, warnEnd: 325, fire: [325], actEnd: [385] },
-  { entity: 'body', id: 'B5', warnStart: 330, warnEnd: 362, fire: [362], actEnd: [409] },
-  { entity: 'clone2', id: 'B5', warnStart: 354, warnEnd: 386, fire: [386], actEnd: [433] },
-  { entity: 'body', id: 'B1', warnStart: 384, warnEnd: 414, fire: [414], actEnd: [422] },
-  { entity: 'clone1', id: 'B1', warnStart: 408, warnEnd: 438, fire: [438], actEnd: [446] },
+  { entity: 'body', id: 'B2', warnStart: 48, warnEnd: 78, fire: [78], actEnd: [210] },
+  { entity: 'clone2', id: 'B2', warnStart: 72, warnEnd: 102, fire: [102], actEnd: [234] },
+  { entity: 'body', id: 'B4', warnStart: 210, warnEnd: 240, fire: [240, 254], actEnd: [248, 262] },
+  { entity: 'body', id: 'B3', warnStart: 280, warnEnd: 310, fire: [310], actEnd: [376] },
+  { entity: 'clone1', id: 'B3', warnStart: 304, warnEnd: 334, fire: [334], actEnd: [400] },
+  { entity: 'body', id: 'B1', warnStart: 350, warnEnd: 380, fire: [380], actEnd: [388] },
+  { entity: 'body', id: 'B5', warnStart: 380, warnEnd: 410, fire: [410], actEnd: [467] },
+  { entity: 'clone2', id: 'B5', warnStart: 404, warnEnd: 434, fire: [434], actEnd: [491] },
 ];
 
 function byWarnStart(p: MirrorProgram): MirrorUnit[] {
@@ -147,29 +146,25 @@ const hard1Diff = compareDesign('어려움 1단계 §4-2-1', hard1, HARD1_DESIGN
 equal('어려움 1단계 설계 표 차이 0', hard1Diff.length, 0);
 
 const imp4Diff = compareDesign('불가능 4단계 §19-4', imp4, IMP4_DESIGN);
-equal('불가능 4단계 설계 표 차이 행 2개', imp4Diff.length, 2);
-check('불가능 4단계 차이는 B3 예고 시작 +2f 두 행', imp4Diff.every((d) => d.field === 'warnStart' && d.actual - d.design === 2), imp4Diff);
-equal('불가능 4단계 B3 본체 시작 266', imp4.units.find((u) => u.id === 'B3' && u.entity === 'body')?.warnStart, 266);
-equal('불가능 4단계 B3 분신1 시작 290', imp4.units.find((u) => u.id === 'B3' && u.entity === 'clone1')?.warnStart, 290);
-equal('불가능 4단계 마지막 판정 446', Math.max(...imp4.units.flatMap((u) => u.activations.map((a) => a.start + a.frames))), 446);
+equal('불가능 4단계 설계 표 차이 0', imp4Diff.length, 0);
+equal('불가능 4단계 B3 본체 시작 280', imp4.units.find((u) => u.id === 'B3' && u.entity === 'body')?.warnStart, 280);
+equal('불가능 4단계 B3 분신1 시작 304', imp4.units.find((u) => u.id === 'B3' && u.entity === 'clone1')?.warnStart, 304);
+equal('불가능 4단계 마지막 판정 491', Math.max(...imp4.units.flatMap((u) => u.activations.map((a) => a.start + a.frames))), 491);
 equal('불가능 4단계 동시 공격 최대 2', Math.max(...Array.from({ length: imp4.window }, (_, t) => mirrorConcurrentAttacks(imp4, t))), 2);
 
-// B4·B3 겹침(266~274)과 B5분신2·B1본체 겹침(384~386) 보존.
+// 복제 묶음의 예고 겹침(B2 72~78, B3 304~310) 보존 — 두 예고가 동시에 보이는 구간.
 const b4 = imp4.units.find((u) => u.id === 'B4')!;
+const b2body = imp4.units.find((u) => u.id === 'B2' && u.entity === 'body')!;
+const b2clone = imp4.units.find((u) => u.id === 'B2' && u.entity === 'clone2')!;
+equal('B2 복제 묶음 예고 겹침 72~78', `${Math.max(b2body.warnStart, b2clone.warnStart)}~${Math.min(b2body.warnStart + b2body.warnFrames, b2clone.warnStart + b2clone.warnFrames)}`, '72~78');
 const b3body = imp4.units.find((u) => u.id === 'B3' && u.entity === 'body')!;
-const overlapStart = Math.max(b4.warnStart, b3body.warnStart);
-const overlapEnd = Math.min(b4.warnStart + b4.warnFrames, b3body.warnStart + b3body.warnFrames);
-equal('B4·B3 예고 겹침 266~274', `${overlapStart}~${overlapEnd}`, '266~274');
-const b5clone2 = imp4.units.find((u) => u.id === 'B5' && u.entity === 'clone2')!;
-const b1bodyLast = byWarnStart(imp4).filter((u) => u.id === 'B1' && u.entity === 'body').pop()!;
-const overlap2Start = Math.max(b5clone2.warnStart, b1bodyLast.warnStart);
-const overlap2End = Math.min(b5clone2.warnStart + b5clone2.warnFrames, b1bodyLast.warnStart + b1bodyLast.warnFrames);
-equal('B5분신2·B1본체 예고 겹침 384~386', `${overlap2Start}~${overlap2End}`, '384~386');
+const b3clone = imp4.units.find((u) => u.id === 'B3' && u.entity === 'clone1')!;
+equal('B3 복제 묶음 예고 겹침 304~310', `${Math.max(b3body.warnStart, b3clone.warnStart)}~${Math.min(b3body.warnStart + b3body.warnFrames, b3clone.warnStart + b3clone.warnFrames)}`, '304~310');
 
-// B4 그리기 구간(2단 강조)은 계수 구간보다 18f 길다 — 두 기준을 섞지 않는다.
-equal('B4 2단 시차 18f', b4.activations[1].start - b4.activations[0].start, MIRROR_B4_SECOND_DELAY);
+// B4 그리기 구간(2단 강조)은 계수 구간보다 14f 길다 — 두 기준을 섞지 않는다.
+equal('B4 2단 시차 14f', b4.activations[1].start - b4.activations[0].start, MIRROR_B4_SECOND_DELAY);
 equal('B4 논리 예고 1개', b4.warning.kind === 'poly' && b4.warning.points.length === 3 ? 1 : 0, 1);
-equal('B4 그리기 구간 종료 = 2단 발사', b4.activations[1].start, 292);
+equal('B4 그리기 구간 종료 = 2단 발사', b4.activations[1].start, 254);
 
 // ── 5. 규칙별 계측(생성 표 16개) ────────────────────────────────────────────
 for (const r of generated) {
@@ -182,7 +177,7 @@ for (const r of generated) {
 }
 
 function planDelta(plan: MirrorPlan): number {
-  return plan.delta ?? { easy: 60, normal: 42, hard: 30, impossible: 24 }[plan.difficulty];
+  return plan.delta ?? { easy: 52, normal: 36, hard: 26, impossible: 24 }[plan.difficulty];
 }
 
 // ── 6. 공정성 필터 통과 ─────────────────────────────────────────────────────
@@ -304,7 +299,7 @@ function failureRules(p: MirrorProgram): string[] {
   b2clone.activations[0].start = b2clone.warnStart + b2clone.warnFrames;
   check('필터: 동시 예고 상한 초과 검출', failureRules(p).includes('F-4 동시 예고'), failureRules(p));
 }
-// (d) 동시 공격 3중 — B2 본체 3개를 30f 간격으로(활성 104f)
+// (d) 동시 공격 3중 — B2 본체 3개를 30f 간격으로(활성 132f)
 {
   const p = cloneProgram(mirrorProgram('hard', 1, PLAYER));
   p.units = [];

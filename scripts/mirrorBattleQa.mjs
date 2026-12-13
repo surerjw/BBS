@@ -218,11 +218,23 @@ try {
     run.sfx = await page.evaluate(() => window.__sfxCounter ?? null);
 
     for (let stage = 1; stage <= 4; stage += 1) {
+      // Beta 5.1.0(난이도 상향)부터는 **가만히 서 있는 플레이어가 4단계를 버티지 못한다.**
+      // 그래서 각 단계에서 반격 창('공격!')과 패배 중 먼저 오는 쪽을 기다린다(패배도 정상 종료).
       const attackButton = page.getByRole('button', { name: '공격!' });
-      await attackButton.waitFor({ timeout: 20000 });
+      const defeat = page.getByText('패배...');
+      await Promise.race([
+        attackButton.waitFor({ timeout: 20000 }).catch(() => {}),
+        defeat.first().waitFor({ timeout: 20000 }).catch(() => {}),
+      ]);
       const heartsBefore = await aliveHearts(page);
+      const countered = (await attackButton.count()) > 0;
+      const defeated = (await defeat.count()) > 0;
       await shot(page, `05-counter-${stage}`);
-      run.stages.push({ stage, heartsBefore });
+      run.stages.push({ stage, heartsBefore, countered, defeated });
+      if (defeated) {
+        run.defeat = true;
+        break;
+      }
       await attackButton.click();
       // 공격 직후 전환 → 다음 공격 창 또는 승리
       const victory = page.getByText('승리!');
@@ -416,18 +428,29 @@ try {
     run.rampagePause = { before, during, frozen: before !== null && before === during };
 
     // 폭주가 끝나면 마지막 반격 창이 열린다 → 공격 → 승리.
+    // Beta 5.1.0부터는 가만히 서 있으면 폭주 중에 패배한다 — 둘 중 먼저 오는 쪽을 받는다.
     const attack = page.getByRole('button', { name: '공격!' });
-    await attack.waitFor({ timeout: 60000 });
-    await shot(page, '24-rampage-final-counter');
-    await attack.click();
-    await page.getByText('승리!').first().waitFor({ timeout: 15000 });
-    run.victory = true;
-    await shot(page, '25-rampage-victory');
-    run.records = await page.evaluate(() => {
-      const raw = localStorage.getItem('clocktower.records.best.v1');
-      if (!raw) return [];
-      return (JSON.parse(raw).records ?? []).filter((r) => r.bossId === 'mirror');
-    });
+    const rampageDefeat = page.getByText('패배...');
+    await Promise.race([
+      attack.waitFor({ timeout: 60000 }).catch(() => {}),
+      rampageDefeat.first().waitFor({ timeout: 60000 }).catch(() => {}),
+    ]);
+    run.idleDefeated = (await rampageDefeat.count()) > 0;
+    if (run.idleDefeated) {
+      run.defeat = true;
+      await shot(page, '25-rampage-defeat');
+    } else {
+      await shot(page, '24-rampage-final-counter');
+      await attack.click();
+      await page.getByText('승리!').first().waitFor({ timeout: 15000 });
+      run.victory = true;
+      await shot(page, '25-rampage-victory');
+      run.records = await page.evaluate(() => {
+        const raw = localStorage.getItem('clocktower.records.best.v1');
+        if (!raw) return [];
+        return (JSON.parse(raw).records ?? []).filter((r) => r.bossId === 'mirror');
+      });
+    }
     report.runs.push(run);
     await context.close();
   }
@@ -607,10 +630,15 @@ try {
   server.close();
 }
 
+// Beta 5.1.0(난이도 상향) 이후 **가만히 서 있는 플레이어는 어느 난이도에서도 4단계를 버티지 못한다**
+// (보통 1단계에서 하트 5→1, 2단계에서 0). 그래서 '정지 상태 4연속 반격 승리'는 더 이상 이 QA의
+// 통과 조건이 아니다 — 승리 경로는 사람 플레이로 검증한다(미검증 표기 유지).
+// 이 QA가 지키는 것은 화면 흐름·반격 전환·피해·패배·기록·콘솔/DB 무오염이다.
+const countered = report.runs.some((r) => (r.stages ?? []).some((s) => s.countered));
 const failed = report.error
   || report.consoleErrors.length > 0
   || report.dbWriteRequests.length > 0
-  || !report.runs.some((r) => r.victory)
+  || !countered
   || !report.runs.some((r) => r.defeat);
 console.log(JSON.stringify({
   ok: !failed,

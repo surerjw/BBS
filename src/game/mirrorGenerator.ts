@@ -19,11 +19,6 @@
  */
 import type { Difficulty } from './types';
 import {
-  MIRROR_B2_CLONE_ANGLE_DEG,
-  MIRROR_B3_CENTER,
-  MIRROR_B3_CLONE_OFFSET,
-  MIRROR_B5_CLONE_ANGLE_DEG,
-  MIRROR_BODY,
   MIRROR_COUNTER,
   MIRROR_COUNTER_RESERVE,
   MIRROR_DELTA,
@@ -63,7 +58,6 @@ import {
 /** 생성기 규칙 버전 — 규칙을 바꾸면 올린다(재현 테스트·차이표의 기준). */
 export const MIRROR_GENERATOR_VERSION = 1;
 
-const DEG = Math.PI / 180;
 const DEFAULT_PLAYER: Vec2 = { x: 240, y: 380 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -120,17 +114,24 @@ const B = {
  * `rest`는 S0 승인 표의 블록 사이 간격을 설계 값으로 옮긴 것이다(프레임 숫자를 저장하지 않는다).
  */
 export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
-  // 쉬움 — 같은 공격을 두 번 반복해 몸으로 익힌다.
-  { key: 'easy-1', difficulty: 'easy', stage: 1, cycle: 1, window: MIRROR_WINDOW.normal, blocks: [B.b1pair(0), B.b1pair(82)] },
-  { key: 'easy-2', difficulty: 'easy', stage: 2, cycle: 1, window: MIRROR_WINDOW.normal, blocks: [B.b2pairLeft(0), B.b2pairLeft(-2)] },
-  { key: 'easy-3', difficulty: 'easy', stage: 3, cycle: 1, window: MIRROR_WINDOW.normal, blocks: [B.b1pair(0), B.b2pairLeft(22)] },
+  // 쉬움 — 같은 공격을 세 번 반복해 몸으로 익힌다.
+  { key: 'easy-1', difficulty: 'easy', stage: 1, cycle: 1, window: MIRROR_WINDOW.normal, blocks: [B.b1pair(0), B.b1pair(56), B.b1pair(56)] },
+  { key: 'easy-2', difficulty: 'easy', stage: 2, cycle: 1, window: MIRROR_WINDOW.normal, blocks: [B.b2pairLeft(0), B.b2pairLeft(-84)] },
+  {
+    key: 'easy-3',
+    difficulty: 'easy',
+    stage: 3,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [B.b1pair(0), B.b2pairLeft(-4), B.b1pair(-6)],
+  },
   {
     key: 'easy-4',
     difficulty: 'easy',
     stage: 4,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b1pair(0), B.b2pairLeft(12), B.b1pair(-52)],
+    blocks: [B.b2pairLeft(0), { id: 'B1', entities: ['body'], rest: -66 }, B.b1pair(-16), B.b1pair(6)],
   },
   // 보통 — B1→B2→B3 소개 뒤 조합.
   {
@@ -139,7 +140,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 1,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b1pair(0), B.b2pairLeft(24), B.b1pair(-42)],
+    blocks: [B.b1pair(0), { id: 'B1', entities: ['body'], rest: -16 }, B.b2pairLeft(-10), B.b1pair(2)],
   },
   {
     key: 'normal-2',
@@ -147,7 +148,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 2,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b1pair(0), B.b2pairLeft(-2), B.b1pair(-36), { id: 'B1', entities: ['body'], rest: 4 }],
+    blocks: [B.b2pairLeft(0), { id: 'B1', entities: ['body'], rest: -48 }, B.b1pair(2), B.b1pair(44)],
   },
   {
     key: 'normal-3',
@@ -155,7 +156,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 3,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b3pairLeft(0), B.b3pairLeft(60)],
+    blocks: [B.b3pairLeft(0), B.b3pairLeft(16), B.b3pairLeft(16)],
   },
   {
     key: 'normal-4',
@@ -163,7 +164,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 4,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b2pairLeft(0), B.b3pairLeft(-32, true), { id: 'B2', entities: ['body'], rest: 10 }],
+    blocks: [B.b2pairLeft(0), B.b3pairLeft(12, true), B.b1pair(-24)],
   },
   // 어려움 — B1→B2→B3 순차, B5·B4 단독, 복합.
   {
@@ -172,7 +173,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 1,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b1pair(0), B.b2pairRight(20), B.b3pairLeft(22)],
+    blocks: [B.b1pair(0), B.b2pairLeft(26), B.b3pairLeft(12)],
   },
   {
     key: 'hard-2',
@@ -180,7 +181,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 2,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b5solo(0), B.b5solo(57), B.b5solo(57)],
+    blocks: [B.b5solo(0), B.b5solo(-17), B.b5solo(-17), B.b5solo(-17), B.b5solo(-17), B.b5solo(-17)],
   },
   {
     key: 'hard-3',
@@ -188,7 +189,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 3,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b4solo(0), B.b4solo(88), B.b4solo(88)],
+    blocks: [B.b4solo(0), B.b4solo(16), B.b4solo(16), B.b4solo(16), B.b4solo(16), B.b4solo(16)],
   },
   {
     key: 'hard-4',
@@ -196,9 +197,9 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 4,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [B.b1pair(0), B.b2pairRight(10), B.b3pairLeft(-18), B.b5pair(-66)],
+    blocks: [B.b1trio(0), B.b2pairRight(0), B.b5solo(12), B.b4solo(-37)],
   },
-  // 불가능 — 분신 2, 4단계는 §19-4 시간표.
+  // 불가능 — 분신 2, 4단계는 다섯 패턴.
   {
     key: 'impossible-1',
     difficulty: 'impossible',
@@ -213,7 +214,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 2,
     cycle: 1,
     window: MIRROR_WINDOW.impossible,
-    blocks: [B.b5solo(0), B.b5solo(61), B.b5solo(61), B.b5solo(41)],
+    blocks: [B.b5solo(0), B.b5solo(-17), B.b5solo(-17), B.b5solo(-17), B.b5solo(-17), B.b5solo(-17)],
   },
   {
     key: 'impossible-3',
@@ -221,7 +222,7 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     stage: 3,
     cycle: 1,
     window: MIRROR_WINDOW.impossible,
-    blocks: [B.b4solo(0), B.b4solo(120), B.b4solo(100)],
+    blocks: [B.b4solo(0), B.b4solo(18), B.b4solo(18), B.b4solo(18), B.b4solo(18), B.b4solo(18)],
   },
   {
     key: 'impossible-4',
@@ -231,11 +232,11 @@ export const MIRROR_STAGE_PLANS: MirrorPlan[] = [
     window: MIRROR_WINDOW.impossible,
     blocks: [
       B.b1pair(0),
-      B.b2pairRight(58),
-      B.b4solo(-42),
-      B.b3pairLeft(-34),
-      B.b5pair(-55),
-      B.b1pair(-49),
+      B.b2pairRight(-14),
+      B.b4solo(-24),
+      B.b3pairLeft(18),
+      { id: 'B1', entities: ['body'], rest: -50 },
+      B.b5pair(-20),
     ],
   },
 ];
@@ -332,21 +333,15 @@ function buildBlockUnits(
       const pos = entity === 'body' ? b1Band.body : entity === 'clone1' ? b1Band.cloneLeft : b1Band.cloneRight;
       units.push(makeB1(entity, at, difficulty, pos, b1Band.orient));
     } else if (block.id === 'B2') {
-        const base = Math.atan2(player.y - MIRROR_BODY.y, player.x - MIRROR_BODY.x);
-      const angle = entity === 'body' ? base : base + MIRROR_B2_CLONE_ANGLE_DEG * DEG;
-      units.push(makeB2(entity, at, difficulty, cloneCount, player, angle));
+      units.push(makeB2(entity, at, difficulty, cloneCount, player));
     } else if (block.id === 'B3') {
-      const sign = entity === 'clone2' ? 1 : -1;
-      const center = entity === 'body' ? { ...MIRROR_B3_CENTER } : { x: MIRROR_B3_CENTER.x + sign * MIRROR_B3_CLONE_OFFSET, y: MIRROR_B3_CENTER.y };
       const phase = block.phaseAll ? delta : entity === 'body' ? 0 : block.phase ? delta : 0;
-      units.push(makeB3(entity, at, difficulty, center, 0, phase));
+      units.push(makeB3(entity, at, difficulty, player, phase));
     } else if (block.id === 'B4') {
-      units.push(makeB4(at, difficulty, (localB4 % 2) as 0 | 1));
+      units.push(makeB4(at, difficulty, (localB4 % 2) as 0 | 1, player));
       localB4 += 1;
     } else {
-      const base = Math.atan2(player.y - MIRROR_BODY.y, player.x - MIRROR_BODY.x);
-      const angle = entity === 'body' ? base : base + MIRROR_B5_CLONE_ANGLE_DEG * DEG;
-      units.push(makeB5(entity, at, difficulty, cloneCount, angle));
+      units.push(makeB5(entity, at, difficulty, cloneCount, player));
     }
   });
   return units;

@@ -193,10 +193,42 @@ function drawBackground(ctx: CanvasRenderingContext2D, t: number, opts: MirrorRe
   ctx.restore();
 }
 
-function drawShards(ctx: CanvasRenderingContext2D, opts: MirrorRenderOptions): void {
+/**
+ * 지금 화면에 살아 있는 B4 예고가 이 조각을 쓸 때, 그 조각의 **법선 각도**.
+ *
+ * Beta 5.1.0의 B4는 반사 경로를 플레이어에게 유도하므로 법선이 예고마다 달라진다.
+ * 판(조각)을 고정 각도로 그대로 그리면 광선이 판을 비스듬히 뚫고 나가는 그림이 되어
+ * "예고 = 판정" 판독이 흐려진다. 그래서 **살아 있는 예고가 있을 때만** 판을 그 법선에
+ * 맞춰 돌려 그린다(조각은 개체가 아니므로 이동·판정은 없다 — 회전은 연출뿐이다).
+ */
+function shardNormalAt(i: number, t: number, program?: MirrorProgram): number {
+  const fixed = (MIRROR_SHARD_NORMALS_DEG[i] * Math.PI) / 180;
+  if (!program) return fixed;
+  const shard = MIRROR_SHARDS[i];
+  let best: MirrorUnit | null = null;
+  for (const u of program.units) {
+    if (u.id !== 'B4' || u.hit.kind !== 'poly' || u.hit.points.length !== 3) continue;
+    if (!mirrorWarningAlive(u, t)) continue;
+    const mid = u.hit.points[1];
+    if (Math.hypot(mid.x - shard.x, mid.y - shard.y) > 0.5) continue;
+    if (!best || u.warnStart > best.warnStart) best = u;
+  }
+  if (!best || best.hit.kind !== 'poly') return fixed;
+  const incident = { x: shard.x - MIRROR_BODY.x, y: shard.y - MIRROR_BODY.y };
+  const il = Math.hypot(incident.x, incident.y) || 1;
+  const target = best.hit.points[2];
+  const reflected = { x: target.x - shard.x, y: target.y - shard.y };
+  const rl = Math.hypot(reflected.x, reflected.y) || 1;
+  const n = { x: incident.x / il - reflected.x / rl, y: incident.y / il - reflected.y / rl };
+  const nl = Math.hypot(n.x, n.y);
+  if (nl < 1e-6) return fixed;
+  return Math.atan2(n.y / nl, n.x / nl);
+}
+
+function drawShards(ctx: CanvasRenderingContext2D, opts: MirrorRenderOptions & { program?: MirrorProgram; at?: number }): void {
   for (let i = 0; i < MIRROR_SHARDS.length; i += 1) {
     const s = MIRROR_SHARDS[i];
-    const n = (MIRROR_SHARD_NORMALS_DEG[i] * Math.PI) / 180;
+    const n = shardNormalAt(i, opts.at ?? 0, opts.program);
     // 조각은 법선에 수직인 판(폭 26 × 높이 64). 경계 60px 조건은 도형 크기까지 포함한다.
     const dirX = Math.cos(n + Math.PI / 2);
     const dirY = Math.sin(n + Math.PI / 2);
@@ -577,7 +609,7 @@ export function drawMirrorScene(
   const scale = opts.scale ?? 1;
   if (scale !== 1) ctx.scale(scale, scale);
   if (opts.background !== false) drawBackground(ctx, t, { ...opts, program } as MirrorRenderOptions);
-  drawShards(ctx, opts);
+  drawShards(ctx, { ...opts, program, at: t });
   // 개체 레이어
   drawEntities(ctx, t, { ...opts, program } as MirrorRenderOptions);
   drawProjectiles(ctx, program, t, opts);
