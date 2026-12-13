@@ -262,6 +262,23 @@ Supabase 대시보드 SQL Editor(프로젝트 `mzuqlnajrxugutqdvnoi`)에서 `SEL
 
 > 로컬 빌드에는 Supabase 설정(`VITE_SUPABASE_URL`/`ANON_KEY`)이 없어 **DB 쓰기 요청 0**이 정상이다. 실제 저장 검증은 라이브에서 한다(§9-4).
 
-### 9-4. 배포·라이브 검증
+### 9-4. 배포·라이브 검증 — 완료 (2026-12-13 16:0x~16:16 KST)
 
-아래 항목은 머지·배포 직후 같은 날 기록을 덧붙인다(커밋·Actions 실행·라이브 확인).
+| 항목 | 결과 |
+| --- | --- |
+| 머지·푸시 | `origin/main` `b0d7b01` → **`fbf6573`** (fast-forward, 충돌 0 — `mirror-design` 42커밋) |
+| GitHub Actions | **Deploy to GitHub Pages · 실행 `49080458876` — success**(build 직업: checkout·npm ci·typecheck·build 전부 success / deploy 직업 success) |
+| 라이브 URL | https://surerjw.github.io/BBS/ |
+| 버전 표기 | 타이틀 우하단 **`Beta 5.0.0`** · 패치노트 첫 항목 **`Beta 5.0.0`**(`예정` 없음, 신규 콘텐츠 태그) |
+| 미러 진입·전투 | 보통 난이도 진입 → 공격 창 → 하트 5→3→1→0 → **패배** 화면까지 정상 |
+| **DB 저장(B-2)** | 패배 시 `POST /rest/v1/clock_tower_records` → **201** · 1판당 **1행**(중복 0) |
+| **DB 조회** | 타이틀 **최근 전투 기록**에 `패배 · 미러 / 전투 28초 · 남은 하트 0` 표시 |
+| 기존 3보스 회귀(B-5) | 크로노·기어 나이트·보이드 모두 진입·HUD 정상, **DB 쓰기 0** |
+| 콘솔 오류 · 실패 요청 | **0 · 0** |
+| 저장 후 운영 DB 재확인(읽기 전용) | 제약 정의·`convalidated=true` **불변** · **chrono 82 / gearknight 64 / void 2 / mirror 2 / NULL 0 = 150행**(기존 148행 + 미러 테스트 2행) |
+| 스크린숏 | `docs/data/mirror-s5/live/` — `01-title-beta500-full.png`(기록 목록·버전) · `02-patch-notes-beta500.png` · `03-mirror-battle.png` · `04-mirror-defeat.png` · `05-title-after-record.png` · `06-old-bosses-back-to-title.png` · 원자료 `result.json` |
+| 실행 스크립트 | `scripts/mirrorLiveQa500.mjs` |
+| DB 접속 스크린숏 | `browser/s5a-bossid-counts-2026-12-13-155041.png`(S5-A 분포) · `browser/s5b-postcheck-constraint-counts-2026-12-13-161620.png`(저장 후 제약·건수) |
+
+- **남긴 테스트 기록**: 미러 `defeat` 2행(첫 시도 + 재확인 실행이 각 1판). 검증 목적의 최소 기록이며, 지우려면 별도 승인 후 `boss_id='mirror'` 행만 삭제한다(기존 3보스 행 불변).
+- **아직 사람이 하지 않은 것**: 사람 플레이 0판 · 안드로이드 실기기 0회 · BGM/SFX 청취 · S2 사람 판독 — 자동·라이브 검증으로 대체하지 않는다.

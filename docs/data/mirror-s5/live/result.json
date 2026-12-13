@@ -1,0 +1,86 @@
+{
+  "startedAt": "2026-12-13T07:15:01.255Z",
+  "baseUrl": "https://surerjw.github.io/BBS/",
+  "runs": [
+    {
+      "label": "title-version",
+      "versionText": "Beta 5.0.0",
+      "patchVersion": "Beta 5.0.0",
+      "patchFirstChange": "패배 · 미러전투 28초 · 남은 하트 0"
+    },
+    {
+      "label": "mirror-normal-defeat-db",
+      "hearts": [
+        5,
+        3,
+        1,
+        0
+      ],
+      "defeat": true,
+      "dbWritesDuringRun": [
+        "POST https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records → 201"
+      ],
+      "recentLines": [
+        "거울의 수호자 미러",
+        "앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요.",
+        "난이도 선택 · 미러",
+        "패배 · 미러",
+        "패배 · 미러",
+        "미러"
+      ]
+    },
+    {
+      "label": "regression-old-bosses",
+      "entries": [
+        {
+          "boss": "크로노",
+          "entered": true,
+          "dbWrites": 0
+        },
+        {
+          "boss": "기어 나이트",
+          "entered": true,
+          "dbWrites": 0
+        },
+        {
+          "boss": "보이드",
+          "entered": true,
+          "dbWrites": 0
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-title-beta500",
+      "file": "docs/data/mirror-s5/live/01-title-beta500.png"
+    },
+    {
+      "name": "02-patch-notes-beta500",
+      "file": "docs/data/mirror-s5/live/02-patch-notes-beta500.png"
+    },
+    {
+      "name": "03-mirror-battle",
+      "file": "docs/data/mirror-s5/live/03-mirror-battle.png"
+    },
+    {
+      "name": "04-mirror-defeat",
+      "file": "docs/data/mirror-s5/live/04-mirror-defeat.png"
+    },
+    {
+      "name": "05-title-after-record",
+      "file": "docs/data/mirror-s5/live/05-title-after-record.png"
+    },
+    {
+      "name": "06-old-bosses-back-to-title",
+      "file": "docs/data/mirror-s5/live/06-old-bosses-back-to-title.png"
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "dbWrites": [
+    "POST https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records → 201"
+  ],
+  "notes": [],
+  "finishedAt": "2026-12-13T07:15:49.540Z"
+}

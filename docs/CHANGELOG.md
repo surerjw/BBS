@@ -6,6 +6,8 @@
 - **버전**: 타이틀 우하단 **`Beta 5.0.0`** · 패치노트 **`Beta 5.0.0`**(예정 표기 제거, 미러 BGM `mirror.mp3`·기록 저장 문구 반영).
 - **검증**: typecheck 통과 · `eslint src` 오류 0(기존 경고 1건, `eslint .`의 테스트 파일 오류는 기존 그대로) · **전체 4,672검사 통과**(미러 전투 272→274: DB 정책 검사 3건 추가) · build **480.47kB / gzip 139.33kB** · `qa:mirror-battle` **9실행 통과, 콘솔 오류 0 · 실패 요청 0 · DB 쓰기 요청 0**(로컬 빌드에 Supabase 설정 없음).
 - **남은 것(미검증 유지)**: 사람 플레이·실기기·사운드 청취·S2 사람 판독 — `UNVERIFIED_ITEMS_ALL_BOSSES.md` 그대로.
+- **배포**: `origin/main` `b0d7b01` → **`fbf6573`**(42커밋 fast-forward) · GitHub Actions **Deploy to GitHub Pages 실행 `49080458876` success** · 라이브 https://surerjw.github.io/BBS/ 에서 타이틀·패치노트 `Beta 5.0.0` 확인.
+- **라이브 검증**(Playwright, `scripts/mirrorLiveQa500.mjs`): 미러 보통 1판(방치 패배) → `POST /rest/v1/clock_tower_records` **201**, 타이틀 최근 기록에 `패배 · 미러` 표시 · 크로노·기어 나이트·보이드 진입 정상(DB 쓰기 0) · 콘솔 오류 0·실패 요청 0. 저장 후 운영 DB 재확인: chrono 82 / gearknight 64 / void 2 / **mirror 2**(테스트 2판) / NULL 0 = 150행, 제약 정의 불변. 스크린숏 `docs/data/mirror-s5/live/`.
 
 ## [2026-12-13] Glitch G0~G3 검수 승인 반영 + 사람 플레이 준비·기록 체계 (문서만)
 
