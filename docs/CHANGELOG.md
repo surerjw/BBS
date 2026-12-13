@@ -1,3 +1,12 @@
+## [2026-12-13] Glitch G0~G3 설계 검증 문서 + S5-A/B 분리 + 다음 업데이트 계획 (문서만, 구현 금지)
+
+- **승인**: GPT `CMD-20261213-4` — Glitch v0 **설계 승인** + 보강 4건 + **G0~G3 문서 작업 지시**. Mirror S5는 S5-A(읽기 전용 검증)·S5-B(활성화·배포)로 분리.
+- **신규**: `docs/GLITCH_G0_RULE_CARDS.md`(카드 7장 명세·1:1 대응 검사·충돌 우선순위·G6 허용 9쌍) · `docs/GLITCH_G1_FAIRNESS.md`(패턴별 예고·동시 공격·통로·시작 5곳·프레임 위험) · `docs/GLITCH_G2_TIMETABLE.md`(난이도×단계 16창·첫 등장 공정성·무한 표) · `docs/GLITCH_G3_IMPLEMENTATION_PLAN.md`(독립 모듈·테스트 계획·브랜치 전략) · `docs/NEXT_UPDATE_PLAN_20261213.md`(U1~U8).
+- **설계 오류 수정(v0.1)**: G4 예고 12f → **30f**, G5 20f → **30f**(F-1 위반) · G3 **인접 타일 동시 폭발 금지**(통로 0 방지) · G1 3띠 **8f 시차**(동시 공격 상한 2) · G4 재등장 지점 **플레이어 60px 이상**.
+- **S5 분리**: S5-A(읽기 전용 SELECT: 제약 정의·boss_id 분포) / S5-B(플래그·푸시·배포·Beta 5.0.0·실플레이) — 승인 경계 각각. `MIRROR_S5_APPROVAL.md`·`MIRROR_UPDATE_PLAN.md` 반영.
+- **문서 보강**: `MIRROR_PLAYTEST_GUIDE.md` 9항목 **P1~P3 우선순위·예상 시간**, `UNVERIFIED_ITEMS_ALL_BOSSES.md` **확인 기록란**(완료·확인자·날짜).
+- **검증**: 문서 전용 — typecheck · eslint 오류 0 · 전체 4,670검사 · build 480.46kB 변동 0. 푸시·배포·DB 0건 · `Beta 4.2.11` 유지 · Glitch 코드 0줄.
+
 ## [2026-12-13] Glitch 구상서 v0 + M1·M2 보강 (문서 전용, 구현 금지, Beta 4.2.11 유지)
 
 - **승인**: GPT `CMD-20261213-3` — M0·M1·M2 승인, **DB 스키마 변경 불필요 조건부 승인**, **Glitch 구상서 v0 진행 승인(설계만)**.
