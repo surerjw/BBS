@@ -1,10 +1,25 @@
+## [2026-12-13] Mirror M0~M2 — 마감 정리·S5 선행 준비·미검증 통합 (문서·검사 스크립트, 게임 코드 0줄, Beta 4.2.11 유지)
+
+- **배경**: GPT 검수(`CMD-20261213-2`, 스레드 `6b1d7323…`) — S3-B **기술 검수 승인**, 다음 순서 **M0(Mirror 마감 정리) → M1(S5 선행 준비) → M2(미검증 통합)** 지정. Glitch 구상은 M0~M2 뒤로 보류.
+- **신규**: `docs/MIRROR_S5_APPROVAL.md` — 승찬님이 한 번에 판단하는 승인 요청서. S0~S4·S3-B 완료 내역 / 커밋 3개(`4c6d79c`·`b279513`·`4d07741`)와 범위 / 자동 검증(4,670검사·브라우저 8실행) / 사람 플레이 9항목·실기기 6항목 미검증 / **S5에서 필요한 일과 승인 체크란**.
+- **중요 정정 — S5에 DB 스키마 변경은 없다**: 2026-12-11 마이그레이션 `allow_future_boss_ids_by_format`으로 `boss_id` CHECK가 형식 정규식(`^[a-z][a-z0-9_]{0,31}$`)이 되어 `'mirror'`가 이미 허용된다(`DB_MIGRATION_PLAN.md` §16). 초기 계획의 "CHECK에 mirror 추가·백업·마이그레이션"은 폐기. S5는 **읽기 전용 확인 1회 + `MIRROR_DB_ENABLED=true` + 배포**뿐.
+- **갱신**: `MIRROR_UPDATE_PLAN.md`(S3·S4·S3-B·S5 상태표, M0~M2 절 신설) · `MIRROR_S3B_IMPLEMENTATION.md`(GPT 검수 승인 §4-2, 조준점 클램프 사람 확인 항목·빌드 수치 480.46kB) · `MIRROR_S3_BATTLE_INTEGRATION.md`(폭주·`mirror.mp3` 항목을 현재 상태로 정정) · `MIRROR_S2_HUMAN_CHECK.md`(문서명) · 로드맵(2026-12-13 항목).
+- **파일명 변경**: `docs/MIRROR_PLAYTEST_AND_REVIEW_GUIDE.md` → **`docs/MIRROR_PLAYTEST_GUIDE.md`**(GPT가 지목한 3대 핵심 문서명에 맞춤. 내용 동일 + 폭주·S5 상태 갱신).
+- **M1(신규)**: `docs/DB_MIRROR_S5_PREP.md` + `scripts/bossIdFormatCheck.mjs` + `scripts/db/mirrorS5DryRun.mjs` + `docs/data/mirror-s5/dryrun.json`.
+  - 격리 환경(WASM PostgreSQL, `@electric-sql/pglite`, 저장소 `package.json` 무변경): 나열 제약에서는 `'mirror'` 삽입 거부 · 형식 제약으로 교체 후 **mirror 포함 4개 값 전부 성공** · 오형식 7종 **전부 거부** · 교체 전후 **행 수 보존** · `convalidated=true`.
+  - 정적 검사: 앱 `BossId`(chrono/gearknight/void/mirror)가 모두 DB 정규식을 통과함을 확인(거부 예 7종 대조).
+  - **운영 Supabase 접속·SQL 0건**, 배포 순서·롤백(플래그 되돌리기) 문서화.
+- **M2(신규)**: `docs/UNVERIFIED_ITEMS_ALL_BOSSES.md` — 미러 8·크로노 3·기어 3·Void 4(사람) + 실기기 7 + 청취 3 + 판독 4, **자동 검증 완료 항목은 중복 등록 금지**로 분리.
+- **검증**: typecheck 통과 · eslint 오류 0(경고 1 기존) · 전체 **4,670검사** 유지 · build **480.46kB / gzip 139.34kB**(변화 0) · 형식 검사 스크립트 통과 · 격리 드라이런 통과. 푸시·배포·DB 0건.
+- **미검증**: 사람 플레이 0판, 실기기 0회, 라이브 0회 — 그대로.
+
 ## [2026-12-13] Mirror S3-B — 불가능 최종 폭주 구현 (로컬 전용, Beta 4.2.11 유지)
 
 - **승인**: `CMD-20261213`(새 스레드 `6b1d7323…`) — B안(Δ24) 설계 채택 + S3-B 구현 승인, 순서 S3-B-1~5.
 - **구현**: `src/game/mirrorBoss.ts` `mirrorRampageProgram()`(예열 120f + 본편 1,320f = 1,440f, Δ24, B1~B3만 21유닛, 마지막 90f 새 예고 금지) · `mirrorBattleFlow.ts` `rampage: pending/running/done` 전이 · `MirrorBattle.tsx` 폭주 연출·HUD(폭주 준비/폭주 Ns)·`?playtest=mirror-rampage` 테스트 진입(TEST 배지, 기록 미저장).
 - **수정 중 발견**: 벽에 붙은 플레이어를 그대로 조준하면 실행 가능 경로가 **26px**까지 좁아짐 → 폭주 조준점만 벽에서 60px 안쪽 클램프(판정·시간표 불변) → 두 위치 × 4구간 모두 **40px 통로** 확보.
 - **검증**: `tests/mirrorRampage.test.ts` **85검사**(시간 구조·구성·결정론 바이트 동일·엔진 위반 0·공정성 12규칙·구간×위치 F-1·흐름 전이) · 공정성 지표 새 예고 24f·동시 예고 3·동시 공격 2 · 경계 1,338≤1,350 · 1,376≤1,440 · **Playwright**: `?playtest=mirror-rampage`에서 진입→예열→본편→일시정지(프레임 144→144)→마지막 반격→**승리**, 기록 0건, 콘솔 오류 0.
-- **회귀**: typecheck · eslint 오류 0(경고 1 기존) · 전체 **4,644건** · build **479.42kB / gzip 138.98kB**.
+- **회귀**: typecheck · eslint 오류 0(경고 1 기존) · 전체 **4,644건** · build **479.42kB / gzip 138.98kB**. → **갱신**: 후속 `b279513`(최종 폭주 연습 +26검사) 반영 후 **4,670건 · 480.46kB / gzip 139.34kB**.
 - **미검증**: 사람 플레이(24초 폭주 체감·피로), 실기기, 일반 진입 전체 클리어, S2 사람·실기기(`post-check pending`).
 - 문서: `docs/MIRROR_S3B_IMPLEMENTATION.md`(신규), `docs/MIRROR_S3B_RAMPAGE_DESIGN.md`(검증 자료), 계획서·리뷰 가이드 갱신.
 

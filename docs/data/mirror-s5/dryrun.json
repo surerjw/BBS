@@ -1,0 +1,131 @@
+[
+  {
+    "step": "legacy_constraint",
+    "constraint": "check (boss_id in ('chrono','gearknight','void'))",
+    "results": [
+      {
+        "label": "legacy",
+        "bossId": "chrono",
+        "ok": true
+      },
+      {
+        "label": "legacy",
+        "bossId": "void",
+        "ok": true
+      },
+      {
+        "label": "legacy",
+        "bossId": "mirror",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      }
+    ]
+  },
+  {
+    "step": "rows_before_format_change",
+    "rows": 2
+  },
+  {
+    "step": "rows_after_format_change",
+    "rows": 2
+  },
+  {
+    "step": "format_constraint",
+    "constraint": "check (boss_id ~ '^[a-z][a-z0-9_]{0,31}$')",
+    "results": [
+      {
+        "label": "format",
+        "bossId": "mirror",
+        "ok": true
+      },
+      {
+        "label": "format",
+        "bossId": "chrono",
+        "ok": true
+      },
+      {
+        "label": "format",
+        "bossId": "gearknight",
+        "ok": true
+      },
+      {
+        "label": "format",
+        "bossId": "void",
+        "ok": true
+      },
+      {
+        "label": "format",
+        "bossId": "Mirror",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      },
+      {
+        "label": "format",
+        "bossId": "mirror-1",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      },
+      {
+        "label": "format",
+        "bossId": "mirror!",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      },
+      {
+        "label": "format",
+        "bossId": "1mirror",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      },
+      {
+        "label": "format",
+        "bossId": "_mirror",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      },
+      {
+        "label": "format",
+        "bossId": "",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      },
+      {
+        "label": "format",
+        "bossId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ok": false,
+        "error": "new row for relation \"clock_tower_records\" violates check constraint \"clock_tower_records_boss_id_check\""
+      }
+    ]
+  },
+  {
+    "step": "constraint_definition",
+    "def": "CHECK ((boss_id ~ '^[a-z][a-z0-9_]{0,31}$'::text))",
+    "convalidated": true
+  },
+  {
+    "0": {
+      "boss_id": "chrono",
+      "n": 2
+    },
+    "1": {
+      "boss_id": "gearknight",
+      "n": 1
+    },
+    "2": {
+      "boss_id": "mirror",
+      "n": 1
+    },
+    "3": {
+      "boss_id": "void",
+      "n": 2
+    },
+    "step": "final_rows"
+  },
+  {
+    "step": "summary",
+    "legacyRejectsMirror": true,
+    "formatAcceptsMirror": true,
+    "invalidIdsRejected": true,
+    "rowsPreserved": true
+  }
+]

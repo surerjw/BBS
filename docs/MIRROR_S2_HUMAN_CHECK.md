@@ -14,7 +14,7 @@
 > (`docs/MIRROR_S3_BATTLE_INTEGRATION.md`). 답이 오면 그대로 이 문서에 기록하고,
 > 판독 불가 항목만 렌더 수정안과 함께 다시 보고한다. **통과로 처리하지 않는다.**
 >
-> 살아 있는 전투에서 직접 보는 편이 더 정확하므로, 1~9번 질문은 `docs/MIRROR_PLAYTEST_AND_REVIEW_GUIDE.md`
+> 살아 있는 전투에서 직접 보는 편이 더 정확하므로, 1~9번 질문은 `docs/MIRROR_PLAYTEST_GUIDE.md`
 > §4의 5개 질문(전투 화면 기준)으로도 확인할 수 있다.
 
 ---
