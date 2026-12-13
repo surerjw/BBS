@@ -10,6 +10,20 @@ type PatchEntry = {
   changes: string[];
 };
 
+/** `**강조**` 표기를 굵게 그린다(패치노트 본문은 마크다운이 아니라 이 표기만 지원한다). */
+function renderEmphasis(text: string) {
+  const parts = text.split('**');
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <strong key={i} className="font-semibold text-slate-100">
+        {part}
+      </strong>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  );
+}
+
 const PATCHES: PatchEntry[] = [
   {
     version: 'Beta 5.1.0',
@@ -420,7 +434,7 @@ export default function PatchNotesModal({ open, onClose }: { open: boolean; onCl
                     {patch.changes.map((change) => (
                       <li key={change} className="flex gap-2 text-xs leading-relaxed text-slate-300">
                         <span className="mt-0.5 text-amber-400">•</span>
-                        <span>{change}</span>
+                        <span>{renderEmphasis(change)}</span>
                       </li>
                     ))}
                   </ul>
