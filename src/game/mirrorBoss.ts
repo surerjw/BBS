@@ -1399,6 +1399,21 @@ export function validateMirrorProgram(program: MirrorProgram): MirrorViolation[]
     }
   }
 
+  // B3 유도 궤도 — 코어 시작 좌표는 **별도 유효성 검사**를 한다(F-6의 고정 스폰 30px 규칙과 구분).
+  // 코어 시작점은 플레이어 위치에서 유도된 값이라 경계 30px 규칙을 적용하지 않지만,
+  // 아레나 밖에서 시작하면 화면에 보이지 않는 판정이 되므로 반드시 안쪽이어야 한다.
+  for (const u of program.units) {
+    if (u.id !== 'B3' || u.hit.kind !== 'orbit') continue;
+    const act = u.activations[0];
+    const spawn = mirrorOrbitPosition(u.hit, act.start, act.start);
+    const inset = insetFromWall(spawn);
+    if (inset < 0) out.push({ rule: 'B3-스폰', detail: `코어 시작 (${spawn.x.toFixed(1)},${spawn.y.toFixed(1)}) 가 아레나 밖(${inset.toFixed(1)}px)` });
+    // 예고 링과 판정 링은 같은 중심·반지름을 쓴다.
+    if (u.warning.kind !== 'orbit' || u.warning.cx !== u.hit.cx || u.warning.cy !== u.hit.cy || u.warning.radius !== u.hit.radius) {
+      out.push({ rule: 'B3-예고일치', detail: 'B3 예고 링과 판정 링이 다르다' });
+    }
+  }
+
   // F-6 B4 조각이 경계에서 60px 안쪽
   for (const s of MIRROR_SHARDS) {
     if (insetFromWall(s) < 60) out.push({ rule: 'F-6', detail: `거울 조각이 경계에서 ${insetFromWall(s)}px` });
