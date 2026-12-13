@@ -8,6 +8,7 @@
 - **남은 것(미검증 유지)**: 사람 플레이·실기기·사운드 청취·S2 사람 판독 — `UNVERIFIED_ITEMS_ALL_BOSSES.md` 그대로.
 - **배포**: `origin/main` `b0d7b01` → **`fbf6573`**(42커밋 fast-forward) · GitHub Actions **Deploy to GitHub Pages 실행 `49080458876` success** · 라이브 https://surerjw.github.io/BBS/ 에서 타이틀·패치노트 `Beta 5.0.0` 확인.
 - **라이브 검증**(Playwright, `scripts/mirrorLiveQa500.mjs`): 미러 보통 1판(방치 패배) → `POST /rest/v1/clock_tower_records` **201**, 타이틀 최근 기록에 `패배 · 미러` 표시 · 크로노·기어 나이트·보이드 진입 정상(DB 쓰기 0) · 콘솔 오류 0·실패 요청 0. 저장 후 운영 DB 재확인: chrono 82 / gearknight 64 / void 2 / **mirror 2**(테스트 2판) / NULL 0 = 150행, 제약 정의 불변. 스크린숏 `docs/data/mirror-s5/live/`.
+- **테스트 기록 2행(남김)**: `6591e58f-459d-470d-bad5-a9c56a3c391b`(07:14:03Z) · `42a2c78c-211e-4e88-8da5-11041a42daf3`(07:15:37Z), 둘 다 미러 보통 defeat 28초·hp 0. 삭제하지 않고 GPT 지시(`CMD-20261213-6`)대로 식별·영향 범위를 `MIRROR_S5_APPROVAL.md` §9-5에 기록 — **최고 기록·업적·리더보드·통계 영향 없음**(타이틀 최근 기록 목록 표시만).
 
 ## [2026-12-13] Glitch G0~G3 검수 승인 반영 + 사람 플레이 준비·기록 체계 (문서만)
 
