@@ -150,6 +150,11 @@
 
 ---
 
+## 5-2. 배포·라이브 (2026-12-14)
+
+- `origin/main` `71d36ba` → **`d3d3391`** · GitHub Actions **Deploy to GitHub Pages `49282727343` success** · <https://surerjw.github.io/BBS/>
+- 라이브 검증(`scripts/mirrorLiveQa600.mjs`, 기록 없이 나가는 경로만): 타이틀·패치노트 **Beta 6.0.0**, 미러 보통 전투 진입(clock 388f), 연습 4패턴 라벨, 연습 M1 3장면, 기존 3보스 진입 정상, **콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0**, 스크린숏 `docs/data/mirror-600/live/` 14장.
+
 ## 6. 산출물
 
 - 코드: `src/game/mirrorBoss.ts` · `mirrorGenerator.ts` · `mirrorRender.ts` · `mirrorBattleFlow.ts` · `src/components/MirrorBattle.tsx`(안내 문구) · `TitleScreen.tsx`(버전·기본 연습 패턴) · `PatchNotesModal.tsx`
