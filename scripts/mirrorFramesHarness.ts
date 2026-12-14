@@ -1,20 +1,32 @@
 /**
- * Mirror S0 프레임 하네스 (테스트 전용 · 게임 진입점 아님).
+ * Mirror Beta 6.0.0 프레임 하네스 (테스트 전용 · 게임 진입점 아님).
  *
  * vite dev 서버에서만 열린다:
  *   npx vite --host 127.0.0.1 --port 4191 → /scripts/mirrorFrames.html
  *
- * 실제 엔진(`mirrorProgram`)과 실제 렌더러(`drawMirrorScene`)로 캔버스를 그린다.
+ * 실제 엔진(`mirrorPracticeProgram`/`mirrorProgram`)과 실제 렌더러(`drawMirrorScene`)로 캔버스를 그린다.
  * Playwright(`npm run qa:mirror-frames`)가 각 캔버스를 PNG로 저장하고 픽셀 통계를 뽑는다.
+ *
+ * 패널은 **승찬님이 구상과 대조할 장면**을 우선한다.
+ * - C1 크로노 원형 탄막(예고·발사·3중 링)
+ * - G1 기어 검격(예고·판정 띠)
+ * - V1 보이드 특이점(차지 링·4통로·폭발)
+ * - M1 깨진 거울(거울 균열 → 반전 예고 → 내 쪽 균열 → 깨짐 → hard 양쪽)
  */
 import { drawMirrorScene, type WarningDrawRecord } from '../src/game/mirrorRender';
-import { mirrorProgram, type MirrorProgram } from '../src/game/mirrorBoss';
-import type { Difficulty } from '../src/game/types';
+import { mirrorPracticeProgram } from '../src/game/mirrorBattleFlow';
+import {
+  MIRROR_M_ACTIVE,
+  MIRROR_M_WARN,
+  mirrorProgram,
+  mirrorRampageProgram,
+  type MirrorProgram as Program,
+} from '../src/game/mirrorBoss';
 
 interface Panel {
   id: string;
   label: string;
-  program: MirrorProgram;
+  program: Program;
   frame: number;
   monochrome?: boolean;
   fx?: boolean;
@@ -22,104 +34,133 @@ interface Panel {
 }
 
 const PLAYER = { x: 240, y: 380 };
-const hard1 = mirrorProgram('hard', 1, PLAYER);
-const hard3 = mirrorProgram('hard', 3, PLAYER);
+const c1 = mirrorPracticeProgram('C1', 'basic', PLAYER);
+const g1 = mirrorPracticeProgram('G1', 'basic', PLAYER);
+const v1 = mirrorPracticeProgram('V1', 'basic', PLAYER);
+const m1 = mirrorPracticeProgram('M1', 'basic', PLAYER);
+const m1hard = mirrorPracticeProgram('M1', 'enhanced', PLAYER);
 const imp4 = mirrorProgram('impossible', 4, PLAYER);
+const rampage = mirrorRampageProgram(PLAYER);
 
-function findUnit(program: MirrorProgram, id: string, entity?: string) {
-  return program.units.find((u) => u.id === id && (!entity || u.entity === entity));
+function unitOf(program: Program, id: string) {
+  return program.units.find((u) => u.id === id)!;
 }
 
-const b4 = findUnit(hard3, 'B4')!;
-const b4Fire1 = b4.activations[0].start;
+const c1u = unitOf(c1, 'C1');
+const g1u = unitOf(g1, 'G1');
+const v1u = unitOf(v1, 'V1');
+const m1u = unitOf(m1, 'M1');
+const m1h = unitOf(m1hard, 'M1');
 
 const panels: Panel[] = [
   {
-    id: 'b4-warn-start',
-    label: 'B4 예고 초반 (폴리라인 1개)',
-    program: hard3,
-    frame: b4.warnStart + 4,
-    caption: `B4 예고 ${b4.warnStart + 4}f / 1도형·2구간`,
+    id: 'c1-warn',
+    label: 'C1 예고 — 크로노 원형 탄막 발사선',
+    program: c1,
+    frame: c1u.warnStart + 20,
+    caption: 'C1 예고 — 사방으로 뻗는 발사선·유령 탄환',
   },
   {
-    id: 'b4-warn-mid',
-    label: 'B4 예고 중간 (2단 화살촉)',
-    program: hard3,
-    frame: b4.warnStart + Math.floor(b4.warnFrames * 0.7),
-    caption: `B4 예고 ${b4.warnStart + Math.floor(b4.warnFrames * 0.7)}f`,
+    id: 'c1-fire',
+    label: 'C1 발사 — 링이 퍼진다',
+    program: c1,
+    frame: c1u.activations[0].start + 38,
+    caption: 'C1 발사 38f — 본체·분신 링',
   },
   {
-    id: 'b4-fire1',
-    label: 'B4 1단 발사 직후 (2단 강조)',
-    program: hard3,
-    frame: b4Fire1 + 2,
-    caption: `B4 1단 발사 ${b4Fire1 + 2}f — 2단 구간 강조`,
-  },
-  {
-    id: 'b4-mono',
-    label: 'B4 흑백 (V-4 색 제거)',
-    program: hard3,
-    frame: b4.warnStart + Math.floor(b4.warnFrames * 0.7),
-    monochrome: true,
-    caption: 'B4 흑백 — 예고 1개로 읽히는가',
-  },
-  {
-    id: 'b4-b3-266',
-    label: 'B4+B3 겹침 266f',
+    id: 'c1-triple-ring',
+    label: 'C1 불가능 — 3중 링',
     program: imp4,
-    frame: 266,
-    caption: '불가능 4단계 266f — B4(240~274) + B3(266~301)',
+    frame: (() => {
+      const u = unitOf(imp4, 'C1');
+      return u.activations[0].start + 34;
+    })(),
+    caption: 'C1 불가능 4단계 — 링 3겹(속도·색 다름)',
   },
   {
-    id: 'b4-b3-270',
-    label: 'B4+B3 겹침 270f',
-    program: imp4,
-    frame: 270,
-    caption: '불가능 4단계 270f — 두 예고 동시',
+    id: 'g1-warn',
+    label: 'G1 예고 — 기어 검격 띠',
+    program: g1,
+    frame: g1u.warnStart + 30,
+    caption: 'G1 예고 — 화면을 가로지르는 띠 + 칼날',
   },
   {
-    id: 'b4-b3-273',
-    label: 'B4+B3 겹침 273f',
-    program: imp4,
-    frame: 273,
-    caption: '불가능 4단계 273f — B4 발사 1f 전',
+    id: 'g1-fire',
+    label: 'G1 판정 — 띠가 지나간 뒤 잔류',
+    program: g1,
+    frame: g1u.activations[0].start + 10,
+    caption: 'G1 판정 10f — 잔류 판정 45f',
   },
   {
-    id: 'b4-b3-mono',
-    label: 'B4+B3 겹침 흑백 270f',
-    program: imp4,
-    frame: 270,
-    monochrome: true,
-    caption: '불가능 4단계 270f 흑백',
+    id: 'v1-charge',
+    label: 'V1 차지 — 2초 링과 4방향 통로',
+    program: v1,
+    frame: v1u.warnStart + 60,
+    caption: 'V1 차지 60f — 링 170→42, 대각선 4통로',
+  },
+  {
+    id: 'v1-blast',
+    label: 'V1 폭발 — 4방향으로 갈라지는 탄막',
+    program: v1,
+    frame: v1u.activations[0].start + 32,
+    caption: 'V1 폭발 32f — 통로 4방향이 비어 있다',
+  },
+  {
+    id: 'm1-crack',
+    label: 'M1 — 반대편 거울에 균열이 생긴다',
+    program: m1,
+    frame: m1u.warnStart + 20,
+    caption: 'M1 20f — 위쪽 거울 반쪽에 균열 3줄',
+  },
+  {
+    id: 'm1-flip',
+    label: 'M1 — 내 쪽에 위아래 반전 균열(점선)',
+    program: m1,
+    frame: m1u.warnStart + 44,
+    caption: 'M1 44f — 아래쪽 내 화면에 반전된 점선 균열',
+  },
+  {
+    id: 'm1-final',
+    label: 'M1 — 최종 회피 구간',
+    program: m1,
+    frame: m1u.warnStart + 66,
+    caption: 'M1 66f — 곧 내 쪽이 깨진다',
+  },
+  {
+    id: 'm1-break',
+    label: 'M1 — 내 쪽 유리가 금을 따라 깨진다',
+    program: m1,
+    frame: m1u.activations[0].start + 6,
+    caption: 'M1 깨짐 6f — 판정 34f',
+  },
+  {
+    id: 'm1-hard-second',
+    label: 'M1 어려움 — 반대편 거울도 깨진다',
+    program: m1hard,
+    frame: m1h.activations[1].start + 6,
+    caption: 'M1 어려움 2차 — 거울 반쪽 판정',
   },
   {
     id: 'imp4-300',
-    label: '불가능 4단계 300f (B4 2단+B3)',
+    label: '불가능 4단계 — 네 패턴이 겹치는 장면',
     program: imp4,
     frame: 300,
-    caption: '불가능 4단계 300f',
+    caption: '불가능 4단계 300f — C1·G1·M1·V1 혼합',
   },
   {
-    id: 'imp4-380',
-    label: '불가능 4단계 380f (B3 clone+B5)',
-    program: imp4,
-    frame: 380,
-    caption: '불가능 4단계 380f — B3 분신 + B5 본체',
+    id: 'rampage-900',
+    label: '폭주 900f — 네 패턴 재배열',
+    program: rampage,
+    frame: 900,
+    caption: '폭주 900f',
   },
   {
-    id: 'hard1-34',
-    label: '어려움 1단계 34f (본체/분신 구분)',
-    program: hard1,
-    frame: 34,
-    caption: '어려움 1단계 34f — 본체 실선 / 분신 점선',
-  },
-  {
-    id: 'fx-off',
-    label: 'B4 예고 중간 (이펙트 끄기 · R-5)',
-    program: hard3,
-    frame: b4.warnStart + Math.floor(b4.warnFrames * 0.7),
-    fx: false,
-    caption: 'B4 예고 — 이펙트 끄기(반사 0)',
+    id: 'm1-mono',
+    label: 'M1 흑백 — 반전이 색 없이 읽히는가',
+    program: m1,
+    frame: m1u.warnStart + 44,
+    monochrome: true,
+    caption: 'M1 흑백 44f',
   },
 ];
 
@@ -127,12 +168,7 @@ interface HarnessApi {
   ready: boolean;
   panels: Array<{ id: string; label: string }>;
   records: Record<string, WarningDrawRecord[]>;
-  analyze: (id: string) => {
-    warnPixels: number;
-    backgroundMean: number;
-    warnMean: number;
-    contrast: number;
-  };
+  analyze: (id: string) => { warnPixels: number; backgroundMean: number; warnMean: number; contrast: number };
   counts: (id: string) => { shapes: number; units: number; points: number[]; segments: number[] };
 }
 
@@ -146,11 +182,11 @@ const wrap = document.getElementById('panels')!;
 const records: Record<string, WarningDrawRecord[]> = {};
 
 function isWarnPixel(r: number, g: number, b: number, monochrome: boolean): boolean {
-  // 본체 은백(226,232,240) 또는 분신 자홍(244,114,182) 계열을 넓게 잡는다.
   if (monochrome) return r > 170 && g > 170 && b > 170;
   const body = Math.abs(r - 226) < 60 && Math.abs(g - 232) < 60 && Math.abs(b - 240) < 60;
   const clone = Math.abs(r - 244) < 60 && Math.abs(g - 114) < 70 && Math.abs(b - 182) < 70;
-  return body || clone;
+  const crack = Math.abs(r - 224) < 50 && Math.abs(g - 242) < 50 && Math.abs(b - 254) < 50;
+  return body || clone || crack;
 }
 
 const api: HarnessApi = {
@@ -182,12 +218,12 @@ const api: HarnessApi = {
     }
     const warnMean = warnPixels ? warnSum / warnPixels : 0;
     const backgroundMean = bgCount ? bgSum / bgCount : 0;
-    const contrast = (props: number) => {
+    const lin = (props: number) => {
       const c = props / 255;
       return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     };
-    const l1 = contrast(warnMean);
-    const l2 = contrast(backgroundMean);
+    const l1 = lin(warnMean);
+    const l2 = lin(backgroundMean);
     const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     return { warnPixels, backgroundMean, warnMean, contrast: ratio };
   },
@@ -214,7 +250,7 @@ for (const panel of panels) {
   const result = drawMirrorScene(ctx, panel.program, panel.frame, {
     monochrome: panel.monochrome,
     fx: panel.fx,
-    caption: `${panel.caption} | program ${panel.program.difficulty}-${panel.program.stage}`,
+    caption: panel.caption,
   });
   records[panel.id] = result.warnings;
   figure.appendChild(canvas);
@@ -226,5 +262,4 @@ api.ready = true;
 window.__mirrorHarness = api;
 
 const info = document.getElementById('info')!;
-info.textContent = `${panels.length}개 패널 렌더 완료 · 엔진: mirrorProgram(${panels[0].program.difficulty}, ${panels[0].program.stage})`;
-void (null as unknown as Difficulty);
+info.textContent = `${panels.length}개 패널 렌더 완료 · M1 예고 ${MIRROR_M_WARN}f · 판정 ${MIRROR_M_ACTIVE}f`;

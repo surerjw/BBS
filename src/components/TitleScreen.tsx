@@ -142,7 +142,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       ? VOID_PRACTICE_PATTERNS
       : selectedPracticeBoss === 'mirror' ? MIRROR_PRACTICE : GEAR_PRACTICE_PATTERNS;
   const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern | MirrorAttackId =>
-    id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'B1' : 'throw';
+    id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'C1' : 'throw';
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
 
@@ -567,7 +567,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
       <span className="absolute bottom-3 right-4 z-10 text-[11px] tracking-wider text-slate-400">
-        Beta 5.1.0
+        Beta 6.0.0
       </span>
     </div>
   );

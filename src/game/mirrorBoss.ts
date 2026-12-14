@@ -1,68 +1,50 @@
 /**
- * Mirror 보스 — 분신·복제 엔진 (S0: 상태·복제·B1~B6 패턴·시간표·판정).
+ * Mirror 보스 — 앞 보스 3종의 공격을 **원본 그대로** 재현하는 모방 엔진 (Beta 6.0.0).
  *
- * 설계 기준: `docs/MIRROR_BOSS_DESIGN.md` 개정 3판 §19(로스터 B1~B6·L1~L4·조합표·
- * 불가능 시간표·V-1~V-4·ME-16~21)와 `docs/MIRROR_BOSS_CONCEPT_20261212.md` v2.2(확정).
+ * 승찬님 지시(2026-12-14): "미러보스를 갈아 엎자. 앞의 보스들의 공격 방식을 거의 똑같이
+ * 가져와야 해. 난이도도 비슷하게. 크로노한테는 원형 탄막, 기어나이트한테는 검격,
+ * 보이드한테는 특이점을 가져와. 미러 고유 패턴으로는 화면을 반으로 나누고 플레이어의
+ * 반대편 화면에 거울이 깨지고 잠시후 플레이어가 있는 화면에 반대편 거울의 금을 따라
+ * 위아래 반전으로 깨지면서 공격."
  *
- * 이 파일은 **순수·결정론** 엔진이다. `Math.random`을 쓰지 않고, 모든 판정 시각은
- * `program`에 프레임으로 적힌 값에서만 나온다. 그래서
- * - ME-01(복제 지연 Δ)과 ME-17(Δ는 프레임 기준으로만 감소)을 "구조적으로" 만족하고,
- * - ME-20(설계 표 ↔ 엔진 실측 대조)을 같은 표를 두 번 읽는 방식이 아니라
- *   표를 엔진에 넣고 엔진에서 다시 뽑아 비교하는 방식으로 검증할 수 있다.
+ * 그래서 이 파일의 로스터는 4종이다.
+ * - C1 「되감긴 시계」  = 크로노 원형 탄막(`bullets.ts` 'radial')의 발수·링 수·속도·반지름 그대로
+ * - G1 「되받은 검격」  = 기어 나이트 검격(`gearKnight.ts` 'slash')의 웨이브·폭·windup·잔류·피해 그대로
+ * - V1 「되삼킨 특이점」= 보이드 특이점 붕괴(`voidBoss.ts` 'collapse')의 차지 120f·4방향 통로·폭발탄 그대로
+ * - M1 「깨진 거울」    = 미러 고유. 수평 이등분 → 반대편 균열 예고 → 위아래 반전(y' = 480 − y) 균열 판정
  *
- * 단계 경계(S0): `BossId`·`BgmTrack`·타이틀 카드·전투 컴포넌트 연결은 **하지 않았다**.
- * 이 파일은 아직 어떤 프로덕션 경로에서도 import되지 않으므로 번들·배포에 영향이 없다.
+ * 설계 확정: `docs/MIRROR_REWORK_6_0_DESIGN.md` (GPT 새 스레드 2026-12-14 검수 승인).
+ * GPT 조건: C1에만 30f 미러 예고 추가 / G1은 원본 windup / V1은 원본 120f 차지를 예고로 사용 /
+ * G1 복제는 같은 띠 위치 반복(F-10 각도 벌림 폐기) / C1·V1 복제는 분신 위치에서 같은 패턴 /
+ * M1은 y=240 수평 분할·플레이어 반쪽 고정·평행 3줄(간격 86·진폭 ±5·폭 16)·hard+만 양쪽 판정.
+ *
+ * 이 파일은 **순수·결정론** 엔진이다. `Math.random`을 쓰지 않고 모든 판정 시각은 프로그램의
+ * 프레임 값에서만 나온다. 기존 크로노·기어 나이트·보이드 파일은 한 줄도 import하지 않는다
+ * (수치는 원본에서 옮겨 적고, 대조는 테스트 `tests/mirrorBoss.test.ts`의 원본 호출 비교가 한다).
  */
 
-import { ARENA, type Difficulty } from './types';
+import { ARENA, difficultySpeed, stageSpeed, type Difficulty } from './types';
+
+const TAU = Math.PI * 2;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 1. 상수 — 설계 문서 §19의 확정값. 바꾸면 밸런스 변경이므로 승인 없이 바꾸지 않는다.
+// 1. 상수 — 원본 대조표는 docs/MIRROR_REWORK_6_0_DESIGN.md §2
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** 아레나(480×480) 기준. */
 export const MIRROR_ARENA = { w: ARENA.w, h: ARENA.h };
 
-/**
- * 본체(거울 판) 위치.
- * 설계서에 좌표가 없어 S0에서 고정 상수로 정했다. 흔들리지 않는다(복제 오프셋 계산의 기준점).
- */
+/** 본체(거울 판) 위치 — 원본 크로노처럼 아레나 상단 중앙. */
 export const MIRROR_BODY: { x: number; y: number } = { x: 240, y: 120 };
 
-/**
- * 분신 1·2의 화면 위치(개체 식별자). 설계 §19-2: 번호는 표시 위치일 뿐 학습 정보가 아니다.
- * 본체와 **≥ 70px**(§6-5) 떨어져 있고, 분신끼리도 240px 떨어진다.
- */
+/** 분신 1·2의 화면 위치(개체 식별자). 본체와 120px, 분신끼리 240px. */
 export const MIRROR_CLONE_ANCHORS: Record<1 | 2, { x: number; y: number }> = {
   1: { x: 120, y: 120 },
   2: { x: 360, y: 120 },
 };
 
 /**
- * B4 거울 조각 2개(고정). F-6(경계에서 ≥ 60px 안쪽)을 만족한다.
- * 조각은 **개체가 아니다**(F-11·§7-1): 피격 대상이 아니고 움직이지 않는다.
- */
-export const MIRROR_SHARDS: ReadonlyArray<{ x: number; y: number }> = [
-  { x: 96, y: 320 },
-  { x: 384, y: 320 },
-];
-
-/**
- * B4 조각의 **법선 각도**(도, 화면 좌표계 — +x가 0°, +y가 90°). 고정 상수다.
- *
- * 이 값은 "교차각 50°"를 목표로 정한 뒤, 실제 반사 법칙
- * `r = d − 2(d·n)n` 으로 계산해 교차각을 **다시 측정**해 확정했다(임의 각도 확정 금지 — GPT 조건).
- * - 조각 A(96,320) 법선 190.75°: 입사 125.75° → 반사 75.75°(교차 50.0°)
- * - 조각 B(384,320) 법선 349.25°: 입사 54.25° → 반사 104.25°(교차 50.0°)
- * 두 조각 모두 반사 경로가 아레나 안(아래쪽)에서 끝나고 길이 165px다.
- */
-export const MIRROR_SHARD_NORMALS_DEG: ReadonlyArray<number> = [190.75, 349.25];
-/** 설계가 가정한 두 경로 교차각 범위(§3-1·§6-1의 D=44px 근거). */
-export const MIRROR_B4_CROSS_RANGE = { min: 40, max: 70 } as const;
-
-/**
- * 난이도별 복제 지연 Δ(프레임). 하한 18f(F-5)·새 예고 간격 24f(P2) 미만 금지.
- * Beta 5.1.0(2026-12-13): 60/42/30/24 → 52/36/26/24. 불가능 24f는 P2 하한과 같아 더 줄이지 않는다.
+ * 복제 지연 Δ(프레임) — 본체 공격 뒤 분신이 같은 공격을 시작하는 간격.
+ * Beta 5.1.0의 52/36/26/24를 유지한다(미러 정체성, P2 24f 하한).
  */
 export const MIRROR_DELTA: Record<Difficulty, number> = {
   easy: 52,
@@ -71,109 +53,70 @@ export const MIRROR_DELTA: Record<Difficulty, number> = {
   impossible: 24,
 };
 
-/**
- * 예고 프레임 — 로스터 (쉬움/보통/어려움/불가능). 전부 ≥ 30f(W-1).
- * Beta 5.1.0: 반응 예산을 4~10f 줄였다(전 패턴, B1 포함). 불가능은 30f 하한에 붙였다.
- */
-export const MIRROR_WARN: Record<MirrorAttackId, Record<Difficulty, number>> = {
-  B1: { easy: 34, normal: 32, hard: 30, impossible: 30 },
-  B2: { easy: 32, normal: 30, hard: 30, impossible: 30 },
-  B3: { easy: 34, normal: 32, hard: 30, impossible: 30 },
-  B4: { easy: 36, normal: 34, hard: 32, impossible: 30 },
-  B5: { easy: 34, normal: 32, hard: 30, impossible: 30 },
-};
-
-/** B1 되돌아온 검 — 띠 폭 44(반폭 22), 판정 |축−pos| < 22+7, 판정 활성 8f. */
-export const MIRROR_B1_HALF = 22;
-export const MIRROR_B1_ACTIVE = 8;
-/** B1 분신 위치 오프셋(P 110px)과 F-10 최소 간격(90px). */
-export const MIRROR_B1_CLONE_OFFSET = 110;
-export const MIRROR_MIN_REPLICA_GAP = 90;
-
-/**
- * B2 되쏜 톱니 — Beta 5.1.0: 사거리 330px(66f × 5.0px/f)·기체 r15·왕복 132f.
- *
- * 5.0.0의 156px는 y=120 본체에서 던지면 y≈294에서 끝나, 아래쪽에 서면 구조적으로 맞을 수 없었다.
- * 330px면 같은 자리에서 y≈450까지 닿아 아레나 세로를 사실상 덮는다.
- */
-export const MIRROR_B2_RADIUS = 15;
-export const MIRROR_B2_SPEED = 5.0;
-export const MIRROR_B2_OUT_FRAMES = 66;
-export const MIRROR_B2_ACTIVE = MIRROR_B2_OUT_FRAMES * 2; // 132f
-export const MIRROR_B2_RANGE = MIRROR_B2_SPEED * MIRROR_B2_OUT_FRAMES; // 330px
-
-/**
- * B3 되도는 궤도 — Beta 5.1.0: 코어 r38(피격 45px), 반지름 104px, 0.035rad/f, 판정 66f.
- *
- * 중심은 고정값이 아니라 **유도**된다(`mirrorOrbitCenter`): 링이 예고 시점 플레이어 위치를
- * 정확히 지나므로 어느 코너에 서 있어도 궤도가 내 자리를 지나간다.
- */
-export const MIRROR_B3_CORE_RADIUS = 38;
-export const MIRROR_B3_ORBIT_RADIUS = 104;
-export const MIRROR_B3_SPIN = 0.035; // rad/frame
-export const MIRROR_B3_ACTIVE = 66;
-export const MIRROR_B3_MAX_WAVES = 2;
-/** 분신 궤도는 본체 링과 90°(분신1)·180°(분신2) 벌어진 방향부터 고른다(링이 겹쳐 보이지 않게). */
-export const MIRROR_B3_CLONE_DIR_STEPS = [0, 4, 8] as const;
-/** 코어가 플레이어가 섰던 각도에 도착하는 시점(판정 시작 + 4f) — 예고와 판정 사이의 시차. */
-export const MIRROR_B3_LEAD_FRAMES = 4;
-/** 궤도 중심은 경계 30px 안쪽에 놓는다(중심이 밖으로 나가면 링의 절반이 화면 밖이 된다). */
-export const MIRROR_B3_CENTER_INSET = 30;
-
-/** B4 마주 본 거울 — Beta 5.1.0: 경로 폭 20(반폭 10), 판정 활성 8f, 2단은 1단 + 14f. */
-export const MIRROR_B4_HALF = 10;
-export const MIRROR_B4_ACTIVE = 8;
-export const MIRROR_B4_SECOND_DELAY = 14;
-
-/**
- * B5 그림자 돌진 — Beta 5.1.0: 조준선 폭 26(반폭 13), 320px 돌진 5.6px/f = 57f.
- * 5.0.0의 150px는 y≈282에서 끝나 B2와 같은 사거리 문제가 있었다.
- */
-export const MIRROR_B5_HALF = 13;
-export const MIRROR_B5_DASH = 320;
-export const MIRROR_B5_SPEED = 5.6;
-export const MIRROR_B5_ACTIVE = 57;
-/**
- * B2·B5 분신은 **자기 위치에서 플레이어를 조준**한다(Beta 5.1.0).
- * 5.0.0은 본체 조준각 + 고정 오프셋을 분신 위치에서 발사해, 분신 공격이 플레이어를 아예 향하지 않았다.
- * F-10(동일 위치 복제 금지)은 "본체 조준선과 20° 이상"으로 지킨다.
- */
-export const MIRROR_MIN_ANGLE_GAP_DEG = 20;
-
-/** 공격 창(프레임). 불가능만 540f(§10-2). */
+/** 공격 창(프레임). 불가능만 540f. */
 export const MIRROR_WINDOW = { normal: 450, impossible: 540 } as const;
 /** 반격 전환 예약 구간 — 이 구간에는 새 예고를 시작하지 않는다(F-8). */
 export const MIRROR_COUNTER_RESERVE = 90;
-/** 반격 창 길이(쉬움 300f, 그 외 270f — §10-2). */
+/** 반격 창 길이(쉬움 300f, 그 외 270f). */
 export const MIRROR_COUNTER = { easy: 300, normal: 270, hard: 270, impossible: 270 } as const;
 
-/** 예고 하한 30f(W-1) · 지연 하한 18f(F-5) · 새 예고 최소 간격 24f(P2·설계 표). */
+/** 예고 하한 30f · 지연 하한 18f · 새 예고 최소 간격 24f. */
 export const MIRROR_WARN_MIN = 30;
 export const MIRROR_DELTA_MIN = 18;
 export const MIRROR_NEW_WARNING_MIN = 24;
 export const MIRROR_ENDLESS_NEW_WARNING_MIN = 18;
 
-/** 플레이어 판정 반지름(기존 보스와 동일 — `mirrorHitTest(..., 7)`). */
+/** 플레이어 판정 반지름(기존 보스와 동일). */
 export const MIRROR_PLAYER_RADIUS = 7;
 
-/** 개체·공격·예고 상한(§2-5·F-4·M-R6). */
+/** 개체·동시 공격·예고 상한. */
 export const MIRROR_MAX_ENTITIES = 3;
 export const MIRROR_MAX_CONCURRENT_ATTACKS = 2;
+
+/** C1 — 원본에 없는 미러 예고 30f와 탄환 수명 110f(창 안 정리). */
+export const MIRROR_C_WARN = 30;
+export const MIRROR_C_LIFE = 110;
+/** C1 탄환 반지름 — 원본 radial은 r7, 다중 링의 가운데 링만 r8. */
+export const MIRROR_C_BULLET_R = 7;
+export const MIRROR_C_BULLET_R_MID = 8;
+
+/** V1 — 보이드 차지 120f(원본 값이 곧 예고)와 폭발 판정 창 100f. */
+export const MIRROR_V_CHARGE = 120;
+export const MIRROR_V_BLAST_LIFE = 100;
+/** 안전 통로 4방향(45/135/225/315°) 반각 15° — 원본 `COLLAPSE_GAP_HALF_DEG`. */
+export const MIRROR_V_GAP_HALF_DEG = 15;
+export const MIRROR_V_START_RADIUS = 170;
+export const MIRROR_V_END_RADIUS = 42;
+export const MIRROR_V_BLAST_DELAY = 18; // 폭발탄 생성 반경(원본과 같은 18px)
+
+/** M1 — 수평 분할·균열·타임라인. */
+export const MIRROR_M_SPLIT = 240;
+export const MIRROR_M_WARN = 72;
+export const MIRROR_M_ACTIVE = 34;
+export const MIRROR_M_SECOND_DELAY = 12;
+export const MIRROR_M_LINES = 3;
+export const MIRROR_M_SPACING = 86;
+export const MIRROR_M_JITTER = 5;
+export const MIRROR_M_HALF = 8;
+/** 균열 x 범위 — 화면 끝에서 갑자기 끊기지 않도록 20px 여백. */
+export const MIRROR_M_SIDE_INSET = 20;
+/** 위쪽 반쪽 균열 중심선(간격 86, 분할선에서 16px). */
+export const MIRROR_M_TOP_SPINES = [54, 140, 226] as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. 타입
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type MirrorAttackId = 'B1' | 'B2' | 'B3' | 'B4' | 'B5';
+export type MirrorAttackId = 'C1' | 'G1' | 'V1' | 'M1';
+export const MIRROR_ATTACK_IDS: MirrorAttackId[] = ['C1', 'G1', 'V1', 'M1'];
 export type MirrorEntityId = 'body' | 'clone1' | 'clone2';
-export const MIRROR_ATTACK_IDS: MirrorAttackId[] = ['B1', 'B2', 'B3', 'B4', 'B5'];
 
 export interface Vec2 {
   x: number;
   y: number;
 }
 
-/** B1·B5 띠: 축 하나에 대한 무한 띠(화면 폭 전체). */
+/** 화면 폭(또는 높이)을 가로지르는 띠 — G1 검격의 한 줄. */
 export interface MirrorBand {
   kind: 'band';
   orient: 'h' | 'v';
@@ -181,59 +124,102 @@ export interface MirrorBand {
   half: number;
 }
 
-/** 폴리라인: B4(꺾인 1도형)·B2·B5(조준선) 판정에도 같은 모델을 쓴다. */
+/** 폴리라인 — M1 균열 한 줄. */
 export interface MirrorPoly {
   kind: 'poly';
   points: Vec2[];
   half: number;
 }
 
-/** B3 궤도: 중심·반지름·시작 각도·각속도로 코어 위치가 결정된다(결정론). */
-export interface MirrorOrbit {
-  kind: 'orbit';
+export interface MirrorSlashBar {
+  orient: 'h' | 'v';
+  pos: number;
+  half: number;
+}
+
+/** G1 — 한 번의 검격(2~4줄)을 하나의 예고 도형으로 묶는다. */
+export interface MirrorSlashes {
+  kind: 'slashes';
+  bars: MirrorSlashBar[];
+}
+
+export interface MirrorRingWave {
+  count: number;
+  /** 첫 탄환 각도(라디안). 링마다 오프셋이 다르다. */
+  offset: number;
+  speed: number;
+  bulletR: number;
+}
+
+/** C1 — 한 점에서 사방으로 퍼지는 원형 탄막(링 여러 겹). */
+export interface MirrorRing {
+  kind: 'ring';
   cx: number;
   cy: number;
-  radius: number;
-  angle0: number;
-  spin: number;
-  coreR: number;
+  waves: MirrorRingWave[];
 }
 
-/** B2 왕복 기체: 시작점·방향·속도·왕복 거리. */
-export interface MirrorThrow {
-  kind: 'throw';
-  x0: number;
-  y0: number;
-  angle: number;
-  speed: number;
-  range: number;
-  radius: number;
+/** V1 — 차지 링 + 4방향 안전 통로 + 폭발탄·파편. */
+export interface MirrorSingularity {
+  kind: 'singularity';
+  cx: number;
+  cy: number;
+  startRadius: number;
+  endRadius: number;
+  gaps: number[];
+  gapHalf: number;
+  blastCount: number;
+  blastSpeed: number;
+  blastR: number;
+  shardCount: number;
+  shardSpeed: number;
+  shardR: number;
 }
 
-export type MirrorGeom = MirrorBand | MirrorPoly | MirrorOrbit | MirrorThrow;
+/**
+ * M1 — 거울 반쪽 균열(`sourceLines`)과 플레이어 반쪽 균열(`lines`).
+ * `lines`는 `sourceLines`를 y' = 480 − y로 위아래 반전한 것이다(검증 규칙 M1-반전).
+ */
+export interface MirrorCracks {
+  kind: 'cracks';
+  lines: Vec2[][];
+  sourceLines: Vec2[][];
+  split: number;
+  half: number;
+  /** 플레이어(판정 대상) 반쪽. */
+  side: 'top' | 'bottom';
+}
 
-/** 한 번의 피해 판정 구간. B4는 활성 구간이 2개(1단·2단)다. */
+export type MirrorGeom =
+  | MirrorBand
+  | MirrorPoly
+  | MirrorSlashes
+  | MirrorRing
+  | MirrorSingularity
+  | MirrorCracks;
+
+/**
+ * 한 번의 피해 판정 구간.
+ * `role`은 복합 도형에서 어느 부분이 피해를 주는지 고른다.
+ * - V1: `blast`(폭발탄) / `shard`(파편)
+ * - M1: `player`(플레이어 반쪽, 기본) / `mirror`(거울 반쪽 2차)
+ */
 export interface MirrorActivation {
-  /** 이 활성 구간이 시작되는 프레임(그 프레임부터 피해). */
   start: number;
-  /** 활성 프레임 수(이상 미포함). */
   frames: number;
   damage: number;
-  /** `poly` 판정에서 사용할 선분 인덱스(points[i]→points[i+1]). 없으면 전체 폴리라인. */
+  /** poly 선분 인덱스 · slashes의 띠 인덱스. */
   segment?: number;
+  role?: 'blast' | 'shard' | 'player' | 'mirror';
 }
 
-/** 공격 유닛 1개 = 예고 도형 1개. */
 export interface MirrorUnit {
   uid: number;
   id: MirrorAttackId;
   entity: MirrorEntityId;
-  /** 예고 시작(창 기준 프레임). */
   warnStart: number;
   warnFrames: number;
-  /** 예고 도형(정확히 1개). B4는 3점 폴리라인 1개다(V-1). */
   warning: MirrorGeom;
-  /** 피해 판정 모델. */
   hit: MirrorGeom;
   activations: MirrorActivation[];
 }
@@ -241,34 +227,93 @@ export interface MirrorUnit {
 export interface MirrorProgram {
   difficulty: Difficulty;
   stage: 1 | 2 | 3 | 4;
-  /** 무한모드 사이클(일반 난이도는 1). */
   cycle: number;
   delta: number;
   cloneCount: 1 | 2;
-  /** 공격 창 길이(프레임). */
   window: number;
-  /** 이 프레임 이후에는 새 예고를 시작하지 않는다(반격 전환). */
   warnDeadline: number;
   counter: number;
-  /** 무한 6~7사이클의 역상(B6) 적용 여부 — 새 공격이 아니라 순서 반전이다. */
-  reversed: boolean;
   units: MirrorUnit[];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 3. 기하 유틸
+// 3. 원본 수치 이식 — 크로노·기어 나이트·보이드
 // ─────────────────────────────────────────────────────────────────────────────
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
-function normalize(v: Vec2): Vec2 {
-  const len = Math.hypot(v.x, v.y) || 1;
-  return { x: v.x / len, y: v.y / len };
+/** 크로노 radial: 발수 = easy 5+stage / normal 7+stage / hard 6+stage / impossible 8+stage. */
+export function chronoRadialCount(difficulty: Difficulty, stage: number): number {
+  if (difficulty === 'impossible') return 8 + stage;
+  if (difficulty === 'easy') return 5 + stage;
+  if (difficulty === 'normal') return 7 + stage;
+  return 6 + stage;
 }
 
-/** 점–선분 최단 거리. */
+/** 크로노 radial: 링 수(단계별 1~3). */
+export function chronoRadialRings(difficulty: Difficulty, stage: number): number {
+  if (difficulty === 'impossible') return stage >= 4 ? 3 : 2;
+  if (difficulty === 'easy') return stage >= 3 ? 2 : 1;
+  // normal·hard: 단계 1→1, 2~3→2, 4→3 (원본의 rings/ringCount 식과 같다)
+  return stage >= 4 ? 3 : stage >= 2 ? 2 : 1;
+}
+
+/** 크로노 radial 속도(px/f) — 어려움·불가능 다중 링은 [1.55, 1.2, 0.92]. */
+export function chronoRadialSpeeds(difficulty: Difficulty, stage: number): number[] {
+  const sp = stageSpeed(stage) * difficultySpeed(difficulty);
+  if (difficulty === 'impossible' || (difficulty === 'hard' && stage >= 3)) {
+    return [1.55 * sp, 1.2 * sp, 0.92 * sp];
+  }
+  return [1.7 * sp, 1.25 * sp, 1.25 * sp];
+}
+
+/** 기어 나이트 slash: 웨이브 수. */
+export function gearSlashWaves(difficulty: Difficulty): number {
+  if (difficulty === 'easy') return 2;
+  if (difficulty === 'normal') return 3;
+  return 4;
+}
+
+/** 기어 나이트 slash: 띠 폭(px). */
+export function gearSlashWidth(difficulty: Difficulty): number {
+  if (difficulty === 'easy') return 63;
+  if (difficulty === 'normal') return 49;
+  return 39;
+}
+
+/** 기어 나이트 slash: 발사 뒤 잔류 판정(프레임). */
+export function gearSlashResidue(difficulty: Difficulty): number {
+  return difficulty === 'easy' ? 30 : 45;
+}
+
+/** 기어 나이트 slash: windup 36 + 12i(위치 오름차순). */
+export function gearSlashWindup(index: number): number {
+  return 36 + index * 12;
+}
+
+/** 보이드 collapse: 폭발탄 수 18 + bonus(0/3/6/10). */
+export function voidBlastCount(difficulty: Difficulty): number {
+  const bonus = difficulty === 'easy' ? 0 : difficulty === 'normal' ? 3 : difficulty === 'hard' ? 6 : 10;
+  return 18 + bonus;
+}
+
+/** 보이드 collapse: 폭발탄 속도 1.9 × speedMul(0.86/1/1.1/1.18). */
+export function voidBlastSpeed(difficulty: Difficulty): number {
+  const mul = difficulty === 'easy' ? 0.86 : difficulty === 'normal' ? 1 : difficulty === 'hard' ? 1.1 : 1.18;
+  return 1.9 * mul;
+}
+
+/** 보이드 collapse: 피해(어려움·불가능 2, 그 외 1). */
+export function voidBlastDamage(difficulty: Difficulty): 1 | 2 {
+  return difficulty === 'hard' || difficulty === 'impossible' ? 2 : 1;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. 기하 유틸
+// ─────────────────────────────────────────────────────────────────────────────
+
 export function distanceToSegment(px: number, py: number, a: Vec2, b: Vec2): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -277,7 +322,6 @@ export function distanceToSegment(px: number, py: number, a: Vec2, b: Vec2): num
   return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
 }
 
-/** 폴리라인 전체(여러 선분) 최단 거리. B4의 두 구간을 같은 함수로 잰다. */
 export function distanceToPolyline(px: number, py: number, points: Vec2[]): number {
   let best = Infinity;
   for (let i = 0; i < points.length - 1; i += 1) {
@@ -286,172 +330,9 @@ export function distanceToPolyline(px: number, py: number, points: Vec2[]): numb
   return best;
 }
 
-/** 아레나 경계까지의 거리(가장 가까운 벽). */
 export function insetFromWall(p: Vec2): number {
   return Math.min(p.x, p.y, MIRROR_ARENA.w - p.x, MIRROR_ARENA.h - p.y);
 }
-
-/**
- * 조각 하나의 반사 기하 — **반사 법칙**으로 계산한다.
- *
- * `d` = 입사 방향(본체→조각), `n` = 조각 법선(고정 상수). 반사 방향은 `r = d − 2(d·n)n`이고,
- * 교차각(두 경로가 이루는 각)은 계산 뒤 **측정**한다(가정값을 그대로 쓰지 않는다).
- * 반사 경로는 아레나 경계에서 끝나며, 그 점이 B4 2단의 목표점이다.
- */
-export function mirrorShardGeometry(index: 0 | 1): {
-  shard: Vec2;
-  incident: Vec2;
-  reflected: Vec2;
-  normal: Vec2;
-  target: Vec2;
-  crossDeg: number;
-  reflectOk: boolean;
-} {
-  const shard = MIRROR_SHARDS[index];
-  const incident = normalize({ x: shard.x - MIRROR_BODY.x, y: shard.y - MIRROR_BODY.y });
-  const normalAngle = (MIRROR_SHARD_NORMALS_DEG[index] * Math.PI) / 180;
-  const normal = { x: Math.cos(normalAngle), y: Math.sin(normalAngle) };
-  const dot = incident.x * normal.x + incident.y * normal.y;
-  const reflected = { x: incident.x - 2 * dot * normal.x, y: incident.y - 2 * dot * normal.y };
-  // 반사 법칙 확인: 입사광과 법선이 이루는 각 = 법선과 반사광이 이루는 각(법선은 직선이므로 절댓값)
-  const angleIn = Math.acos(Math.min(1, Math.abs(dot)));
-  const angleOut = Math.acos(Math.min(1, Math.abs(reflected.x * normal.x + reflected.y * normal.y)));
-  const reflectOk = Math.abs(angleIn - angleOut) < 1e-9;
-  const crossDeg = (Math.acos(Math.min(1, Math.max(-1, incident.x * reflected.x + incident.y * reflected.y))) * 180) / Math.PI;
-  let t = Infinity;
-  if (reflected.x > 1e-9) t = Math.min(t, (MIRROR_ARENA.w - shard.x) / reflected.x);
-  if (reflected.x < -1e-9) t = Math.min(t, (0 - shard.x) / reflected.x);
-  if (reflected.y > 1e-9) t = Math.min(t, (MIRROR_ARENA.h - shard.y) / reflected.y);
-  if (reflected.y < -1e-9) t = Math.min(t, (0 - shard.y) / reflected.y);
-  const target = { x: shard.x + reflected.x * t, y: shard.y + reflected.y * t };
-  return { shard, incident, reflected, normal, target, crossDeg, reflectOk };
-}
-
-/** 각도 차(라디안)를 −π..π로 정규화. */
-function wrapAngle(a: number): number {
-  let v = a;
-  while (v > Math.PI) v -= Math.PI * 2;
-  while (v < -Math.PI) v += Math.PI * 2;
-  return v;
-}
-
-/**
- * B4 **유도** 반사 기하 (Beta 5.1.0).
- *
- * 고정 법선(`mirrorShardGeometry`)은 경로가 보스→조각→벽으로 고정되어
- * 플레이어가 13px만 옆으로 가면 피할 수 있었다. 유도형은 **반사 경로가 예고 시점의
- * 플레이어 위치를 지나도록** 법선을 정한다:
- * - 입사 `d`(본체→조각), 목표 방향 `r`(조각→플레이어)
- * - 법선 `n = normalize(d − r)` 은 `d`와 `r`의 이등분선이고, 반사 법칙
- *   `r' = d − 2(d·n)n` 에 넣으면 `r' = r` 이 된다(수치 검증은 테스트가 한다).
- * - 퇴화(플레이어가 입사선 위 → `d ∥ r`)면 고정 법선을 그대로 쓴다(고정 대체 규칙).
- *
- * 예고 폴리라인과 판정 폴리라인은 이 함수가 돌려주는 **같은 3점**을 쓴다(V-1·ME-16).
- */
-export function mirrorAimedShardGeometry(index: 0 | 1, player: Vec2): {
-  shard: Vec2;
-  incident: Vec2;
-  reflected: Vec2;
-  normal: Vec2;
-  target: Vec2;
-  crossDeg: number;
-  reflectOk: boolean;
-  guided: boolean;
-} {
-  const shard = MIRROR_SHARDS[index];
-  const incident = normalize({ x: shard.x - MIRROR_BODY.x, y: shard.y - MIRROR_BODY.y });
-  const toPlayer = { x: player.x - shard.x, y: player.y - shard.y };
-  const dist = Math.hypot(toPlayer.x, toPlayer.y);
-  const fixedAngle = (MIRROR_SHARD_NORMALS_DEG[index] * Math.PI) / 180;
-  const fixedNormal = { x: Math.cos(fixedAngle), y: Math.sin(fixedAngle) };
-  let normal = fixedNormal;
-  let guided = false;
-  if (dist > 1e-6) {
-    const want = { x: toPlayer.x / dist, y: toPlayer.y / dist };
-    const bisector = { x: incident.x - want.x, y: incident.y - want.y };
-    const len = Math.hypot(bisector.x, bisector.y);
-    // 퇴화(입사선 위에 플레이어)면 이등분선이 없다 → 고정 법선으로 대체한다.
-    if (len > 1e-6) {
-      normal = { x: bisector.x / len, y: bisector.y / len };
-      guided = true;
-    }
-  }
-  const dot = incident.x * normal.x + incident.y * normal.y;
-  const reflected = { x: incident.x - 2 * dot * normal.x, y: incident.y - 2 * dot * normal.y };
-  const angleIn = Math.acos(Math.min(1, Math.abs(dot)));
-  const angleOut = Math.acos(Math.min(1, Math.abs(reflected.x * normal.x + reflected.y * normal.y)));
-  const reflectOk = Math.abs(angleIn - angleOut) < 1e-9;
-  const crossDeg = (Math.acos(Math.min(1, Math.max(-1, incident.x * reflected.x + incident.y * reflected.y))) * 180) / Math.PI;
-  let t = Infinity;
-  if (reflected.x > 1e-9) t = Math.min(t, (MIRROR_ARENA.w - shard.x) / reflected.x);
-  if (reflected.x < -1e-9) t = Math.min(t, (0 - shard.x) / reflected.x);
-  if (reflected.y > 1e-9) t = Math.min(t, (MIRROR_ARENA.h - shard.y) / reflected.y);
-  if (reflected.y < -1e-9) t = Math.min(t, (0 - shard.y) / reflected.y);
-  const target = { x: shard.x + reflected.x * t, y: shard.y + reflected.y * t };
-  return { shard, incident, reflected, normal, target, crossDeg, reflectOk, guided };
-}
-
-/**
- * B2·B5 **분신 조준** (Beta 5.1.0).
- *
- * 본체는 플레이어를 정확히 조준하고, 분신은 **자기 위치에서** 플레이어를 조준한다.
- * 다만 본체 조준선과의 차가 20° 미만이면(F-10·M-R3) 고정된 방향으로 20° 벌린다.
- * 분신1은 −20°(시계), 분신2는 +20°(반시계) 쪽으로 벌려 두 분신이 같은 선이 되지 않게 한다.
- * 조준은 **예고 시작 시점의 플레이어 위치**만 쓰고, 그 뒤로는 프로그램이 고정된다.
- */
-export function mirrorAimFrom(entity: MirrorEntityId, player: Vec2, cloneCount: 1 | 2 = 2): number {
-  const anchor = entityAnchor(entity, cloneCount);
-  const own = Math.atan2(player.y - anchor.y, player.x - anchor.x);
-  if (entity === 'body') return own;
-  const base = Math.atan2(player.y - MIRROR_BODY.y, player.x - MIRROR_BODY.x);
-  const diffDeg = (wrapAngle(own - base) * 180) / Math.PI;
-  if (Math.abs(diffDeg) >= MIRROR_MIN_ANGLE_GAP_DEG) return own;
-  const sign = entity === 'clone1' ? -1 : 1;
-  return base + (sign * MIRROR_MIN_ANGLE_GAP_DEG * Math.PI) / 180;
-}
-
-/** 궤도 방향 후보 순서(16방향) — 아레나 중심 쪽부터 시계·반시계를 번갈아 본다. */
-const ORBIT_DIR_ORDER = [0, 1, 15, 2, 14, 3, 13, 4, 12, 5, 11, 6, 10, 7, 9, 8] as const;
-
-/**
- * B3 **유도 궤도 중심** (Beta 5.1.0).
- *
- * `C = P + R·u` 로 두면 `|C−P| = R` 이므로 **링이 플레이어가 섰던 자리를 정확히 지난다**.
- * `u`는 아레나 중심 방향을 기준으로 16방향을 결정론적으로 탐색해, 중심이 경계 30px 안쪽에
- * 들어오는 첫 방향을 쓴다. 클램프로 끝내면 `|C−P| = R` 이 깨져 링이 플레이어를 지나지 않으므로,
- * 유효한 방향이 하나도 없을 때도 클램프하지 않고 중심 방향을 그대로 쓴다(대체 규칙).
- *
- * 코어 시작 각도는 플레이어 각도보다 `MIRROR_B3_LEAD_FRAMES` 만큼 앞선다 — 판정이 시작되고
- * 4f 뒤에 코어가 플레이어가 섰던 점을 지난다. 예고 링과 판정 링은 같은 중심·반지름을 쓴다.
- */
-export function mirrorOrbitCenter(player: Vec2, index: 0 | 1 | 2 = 0): { cx: number; cy: number; angle0: number } {
-  const toCenter = Math.atan2(MIRROR_ARENA.h / 2 - player.y, MIRROR_ARENA.w / 2 - player.x);
-  const step = (Math.PI * 2) / 16;
-  const offset = MIRROR_B3_CLONE_DIR_STEPS[index];
-  let chosen = toCenter;
-  for (const k of ORBIT_DIR_ORDER) {
-    const a = toCenter + (k + offset) * step;
-    const cx = player.x + Math.cos(a) * MIRROR_B3_ORBIT_RADIUS;
-    const cy = player.y + Math.sin(a) * MIRROR_B3_ORBIT_RADIUS;
-    if (
-      cx >= MIRROR_B3_CENTER_INSET &&
-      cx <= MIRROR_ARENA.w - MIRROR_B3_CENTER_INSET &&
-      cy >= MIRROR_B3_CENTER_INSET &&
-      cy <= MIRROR_ARENA.h - MIRROR_B3_CENTER_INSET
-    ) {
-      chosen = a;
-      break;
-    }
-  }
-  const cx = player.x + Math.cos(chosen) * MIRROR_B3_ORBIT_RADIUS;
-  const cy = player.y + Math.sin(chosen) * MIRROR_B3_ORBIT_RADIUS;
-  const angleP = Math.atan2(player.y - cy, player.x - cx);
-  return { cx, cy, angle0: angleP - MIRROR_B3_SPIN * MIRROR_B3_LEAD_FRAMES };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 4. 공격 유닛 생성기
-// ─────────────────────────────────────────────────────────────────────────────
 
 let uidSeed = 0;
 function nextUid(): number {
@@ -463,680 +344,274 @@ export function resetMirrorUid(n = 0): void {
   uidSeed = n;
 }
 
-function entityAnchor(entity: MirrorEntityId, cloneCount: 1 | 2): Vec2 {
+export function entityAnchor(entity: MirrorEntityId, cloneCount: 1 | 2): Vec2 {
   if (entity === 'body') return { ...MIRROR_BODY };
-  // 분신이 1개뿐인 단계(쉬움·보통·어려움 1~2단계)에서는 두 슬롯 라벨이 모두 그 1개를 가리킨다.
   if (cloneCount === 1) return { ...MIRROR_CLONE_ANCHORS[1] };
   return { ...MIRROR_CLONE_ANCHORS[entity === 'clone1' ? 1 : 2] };
 }
 
-export function mirrorEntityAnchor(entity: MirrorEntityId, cloneCount: 1 | 2): Vec2 {
-  return entityAnchor(entity, cloneCount);
-}
-
-function damageFor(entity: MirrorEntityId): number {
-  // 일반 공격: 본체 2 / 분신 1 (설계 §19-1).
-  return entity === 'body' ? 2 : 1;
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. C1 — 크로노 원형 탄막
+// ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * B1 띠 위치(본체·분신1·분신2). 위치 오프셋 P 110px이며, 벽에 붙어 클램프되어도
- * F-10(원본과 복제 ≥ 90px)과 분신끼리의 간격을 유지한다.
+ * C1 공격 1회.
+ *
+ * 원본 `spawnAttack('radial')`은 본체 위치에서 링을 발사하고, 링마다
+ * `offset = ring × (2π/(count×2)) + tick × 0.03`으로 각도를 비튼다. 미러는 결정론을 위해
+ * `tick` 대신 **예고 시작 프레임**을 같은 식에 넣는다(같은 시간표면 항상 같은 탄막).
+ * 탄환은 유도하지 않고 발사 벡터로만 나아간다(원본 `homing: 0`).
  */
-export function mirrorB1BandPositions(
-  axis: 'h' | 'v',
-  target: number,
-): { body: number; cloneLeft: number; cloneRight: number } {
-  const lo = 30;
-  const hi = (axis === 'h' ? MIRROR_ARENA.h : MIRROR_ARENA.w) - 30;
-  const body = clamp(target, lo + MIRROR_B1_CLONE_OFFSET, hi - MIRROR_B1_CLONE_OFFSET);
-  return {
-    body,
-    cloneLeft: clamp(body - MIRROR_B1_CLONE_OFFSET, lo, hi),
-    cloneRight: clamp(body + MIRROR_B1_CLONE_OFFSET, lo, hi),
-  };
-}
-
-export function makeB1(
+export function makeC1(
   entity: MirrorEntityId,
   warnStart: number,
   difficulty: Difficulty,
-  bandPos: number,
-  orientation: 'h' | 'v',
+  stage: number,
+  cloneCount: 1 | 2,
 ): MirrorUnit {
-  const warnFrames = MIRROR_WARN.B1[difficulty];
-  const band: MirrorBand = { kind: 'band', orient: orientation, pos: bandPos, half: MIRROR_B1_HALF };
+  const anchor = entityAnchor(entity, cloneCount);
+  const count = chronoRadialCount(difficulty, stage);
+  const rings = chronoRadialRings(difficulty, stage);
+  const speeds = chronoRadialSpeeds(difficulty, stage);
+  const waves: MirrorRingWave[] = [];
+  for (let ring = 0; ring < rings; ring += 1) {
+    waves.push({
+      count,
+      offset: ring * (TAU / (count * 2)) + warnStart * 0.03,
+      speed: speeds[Math.min(ring, speeds.length - 1)],
+      bulletR: ring === 1 ? MIRROR_C_BULLET_R_MID : MIRROR_C_BULLET_R,
+    });
+  }
+  const ring: MirrorRing = { kind: 'ring', cx: anchor.x, cy: anchor.y, waves };
   return {
     uid: nextUid(),
-    id: 'B1',
+    id: 'C1',
     entity,
     warnStart,
-    warnFrames,
-    warning: band,
-    hit: band,
-    activations: [{ start: warnStart + warnFrames, frames: MIRROR_B1_ACTIVE, damage: damageFor(entity) }],
+    warnFrames: MIRROR_C_WARN,
+    warning: ring,
+    hit: ring,
+    activations: [{ start: warnStart + MIRROR_C_WARN, frames: MIRROR_C_LIFE, damage: 1 }],
   };
 }
 
-export function makeB2(
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. G1 — 기어 나이트 검격
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * 검격 띠 위치 — 원본 `planSlashPositions`의 **의도를 결정론으로 옮긴 것**.
+ *
+ * 원본은 조준 창을 `waves + 1`조각으로 나눠 무작위로 고른다(최소 간격 65px 보장).
+ * 미러는 같은 창을 균등 분할해 각 띠를 조각 중앙에 놓는다 — 최소 간격은
+ * `창 폭 / waves`(수평 300/4 = 75px, 수직 300/4 = 75px)로 항상 65px 이상이다.
+ * 수평은 `[90, 390]`, 수직은 플레이어 x를 따르는 300px 창(원본 `SLASH_AIM_SPAN`)을 쓴다.
+ */
+export function gearSlashPositions(waves: number, vertical: boolean, playerX: number): number[] {
+  const minPos = vertical ? 60 : 90;
+  const maxPos = vertical ? ARENA.w - 60 : ARENA.h - 90;
+  let lo = minPos;
+  let hi = maxPos;
+  if (vertical) {
+    const span = Math.min(maxPos - minPos, Math.max(300, (waves - 1) * 65));
+    const center = clamp(playerX, minPos + span / 2, maxPos - span / 2);
+    lo = center - span / 2;
+    hi = center + span / 2;
+  }
+  const step = (hi - lo) / waves;
+  const out: number[] = [];
+  for (let i = 0; i < waves; i += 1) out.push(lo + step * (i + 0.5));
+  return out.sort((a, b) => a - b);
+}
+
+/** 미러 검격의 방향 — 같은 판에서 수평/수직을 번갈아 쓴다(결정론). */
+export function gearSlashOrientation(index: number): 'h' | 'v' {
+  return index % 2 === 0 ? 'h' : 'v';
+}
+
+/** G1 공격 1회의 띠 목록을 만든다(분신 복제는 이 목록을 그대로 재사용한다). */
+export function gearSlashBars(
+  difficulty: Difficulty,
+  vertical: boolean,
+  playerX: number,
+): MirrorSlashBar[] {
+  const waves = gearSlashWaves(difficulty);
+  const half = gearSlashWidth(difficulty) / 2;
+  const orient: 'h' | 'v' = vertical ? 'v' : 'h';
+  return gearSlashPositions(waves, vertical, playerX).map((pos) => ({ orient, pos, half }));
+}
+
+/**
+ * G1 공격 1회.
+ *
+ * 원본 수치: 웨이브 easy 2·normal 3·hard/impossible 4, 폭 63/49/39, windup 36+12i,
+ * 잔류 30f(easy)·45f(그 외), 피해 2. `bars`를 주면 그 띠를 그대로 쓴다(분신 복제).
+ */
+export function makeG1(
+  entity: MirrorEntityId,
+  warnStart: number,
+  difficulty: Difficulty,
+  vertical: boolean,
+  playerX: number,
+  barsOverride?: MirrorSlashBar[],
+): MirrorUnit {
+  const bars = (barsOverride ?? gearSlashBars(difficulty, vertical, playerX)).map((b) => ({ ...b }));
+  const residue = gearSlashResidue(difficulty);
+  const activations: MirrorActivation[] = bars.map((_, index) => ({
+    start: warnStart + gearSlashWindup(index),
+    frames: residue,
+    damage: 2,
+    segment: index,
+  }));
+  const geom: MirrorSlashes = { kind: 'slashes', bars };
+  return {
+    uid: nextUid(),
+    id: 'G1',
+    entity,
+    warnStart,
+    warnFrames: gearSlashWindup(bars.length - 1),
+    warning: geom,
+    hit: geom,
+    activations,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. V1 — 보이드 특이점
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** V1 생성 위치 — 쉬움·보통은 제 개체 위치, 어려움·불가능은 플레이어 머리 위(80px 클램프). */
+export function singularityCenter(
+  entity: MirrorEntityId,
+  difficulty: Difficulty,
+  cloneCount: 1 | 2,
+  player: Vec2,
+): Vec2 {
+  const aimed = difficulty === 'hard' || difficulty === 'impossible';
+  if (!aimed || entity !== 'body') return entityAnchor(entity, cloneCount);
+  return {
+    x: clamp(player.x, 80, MIRROR_ARENA.w - 80),
+    y: clamp(player.y - 40, 80, MIRROR_ARENA.h - 80),
+  };
+}
+
+/**
+ * V1 공격 1회 — 원본 `collapse`의 차지 120f를 **예고로 그대로** 쓴다(GPT 조건 ④).
+ * 폭발탄 18+bonus발이 4방향(45/135/225/315°) ±15° 통로를 비우고 퍼진다. 파편 6개 피해 1.
+ */
+export function makeV1(
   entity: MirrorEntityId,
   warnStart: number,
   difficulty: Difficulty,
   cloneCount: 1 | 2,
   player: Vec2,
 ): MirrorUnit {
-  const warnFrames = MIRROR_WARN.B2[difficulty];
-  const anchor = entityAnchor(entity, cloneCount);
-  const start = warnStart + warnFrames;
-  const angle = mirrorAimFrom(entity, player, cloneCount);
-  const throwGeom: MirrorThrow = {
-    kind: 'throw',
-    x0: anchor.x,
-    y0: anchor.y,
-    angle,
-    speed: MIRROR_B2_SPEED,
-    range: MIRROR_B2_RANGE,
-    radius: MIRROR_B2_RADIUS,
+  const c = singularityCenter(entity, difficulty, cloneCount, player);
+  const geom: MirrorSingularity = {
+    kind: 'singularity',
+    cx: c.x,
+    cy: c.y,
+    startRadius: MIRROR_V_START_RADIUS,
+    endRadius: MIRROR_V_END_RADIUS,
+    gaps: [Math.PI / 4, (Math.PI * 3) / 4, (Math.PI * 5) / 4, (Math.PI * 7) / 4],
+    gapHalf: (MIRROR_V_GAP_HALF_DEG * Math.PI) / 180,
+    blastCount: voidBlastCount(difficulty),
+    blastSpeed: voidBlastSpeed(difficulty),
+    blastR: 5,
+    shardCount: 6,
+    shardSpeed: 0.5,
+    shardR: 4,
   };
-  // 예고 도형: 발사 방향으로 왕복하는 왕복선(폭 24 = 기체 지름).
-  const line: MirrorPoly = {
-    kind: 'poly',
-    points: [
-      { x: anchor.x, y: anchor.y },
-      { x: anchor.x + Math.cos(angle) * MIRROR_B2_RANGE, y: anchor.y + Math.sin(angle) * MIRROR_B2_RANGE },
+  const blastStart = warnStart + MIRROR_V_CHARGE;
+  return {
+    uid: nextUid(),
+    id: 'V1',
+    entity,
+    warnStart,
+    warnFrames: MIRROR_V_CHARGE,
+    warning: geom,
+    hit: geom,
+    activations: [
+      { start: blastStart, frames: MIRROR_V_BLAST_LIFE, damage: voidBlastDamage(difficulty), role: 'blast' },
+      { start: blastStart, frames: MIRROR_V_BLAST_LIFE, damage: 1, role: 'shard' },
     ],
-    half: MIRROR_B2_RADIUS,
-  };
-  return {
-    uid: nextUid(),
-    id: 'B2',
-    entity,
-    warnStart,
-    warnFrames,
-    warning: line,
-    hit: throwGeom,
-    activations: [{ start, frames: MIRROR_B2_ACTIVE, damage: damageFor(entity) }],
   };
 }
 
-export function makeB3(
-  entity: MirrorEntityId,
-  warnStart: number,
-  difficulty: Difficulty,
-  player: Vec2,
-  phaseFrames: number,
-): MirrorUnit {
-  const warnFrames = MIRROR_WARN.B3[difficulty];
-  const index: 0 | 1 | 2 = entity === 'body' ? 0 : entity === 'clone1' ? 1 : 2;
-  const center = mirrorOrbitCenter(player, index);
-  const orbit: MirrorOrbit = {
-    kind: 'orbit',
-    cx: center.cx,
-    cy: center.cy,
-    radius: MIRROR_B3_ORBIT_RADIUS,
-    angle0: center.angle0 + MIRROR_B3_SPIN * phaseFrames,
-    spin: MIRROR_B3_SPIN,
-    coreR: MIRROR_B3_CORE_RADIUS,
-  };
-  return {
-    uid: nextUid(),
-    id: 'B3',
-    entity,
-    warnStart,
-    warnFrames,
-    warning: orbit,
-    hit: orbit,
-    activations: [{ start: warnStart + warnFrames, frames: MIRROR_B3_ACTIVE, damage: damageFor(entity) }],
-  };
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. M1 — 깨진 거울 (미러 고유)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** 한 줄 균열 — x 20..460을 40px 간격으로 끊고 y를 ±5px 흔든다. */
+function crackLine(spine: number, phase: number): Vec2[] {
+  const points: Vec2[] = [];
+  for (let x = MIRROR_M_SIDE_INSET; x <= ARENA.w - MIRROR_M_SIDE_INSET; x += 22) {
+    const i = (x - MIRROR_M_SIDE_INSET) / 22;
+    // 유리 금은 매듭이 진다 — 사인 곡선이 아니라 **번갈아 꺾이는 톱니**로 그린다.
+    const sign = i % 2 === 0 ? 1 : -1;
+    const y = spine + MIRROR_M_JITTER * sign * (0.6 + 0.4 * Math.sin(i * 2.3 + phase));
+    points.push({ x, y });
+  }
+  return points;
 }
 
-export function makeB4(warnStart: number, difficulty: Difficulty, shardIndex: 0 | 1, player: Vec2): MirrorUnit {
-  const warnFrames = MIRROR_WARN.B4[difficulty];
-  const geo = mirrorAimedShardGeometry(shardIndex, player);
-  const points: Vec2[] = [{ ...MIRROR_BODY }, { ...geo.shard }, { ...geo.target }];
-  const poly: MirrorPoly = { kind: 'poly', points, half: MIRROR_B4_HALF };
-  const fire1 = warnStart + warnFrames;
+/** 플레이어 반쪽·거울 반쪽의 균열 중심선(위→아래 순서는 화면 기준). */
+export function mirrorCrackSpines(playerSide: 'top' | 'bottom'): { player: number[]; mirror: number[] } {
+  const top = [...MIRROR_M_TOP_SPINES];
+  const bottom = top.map((y) => ARENA.h - y).reverse();
+  return playerSide === 'top' ? { player: top, mirror: bottom } : { player: bottom, mirror: top };
+}
+
+/**
+ * M1 공격 1회.
+ *
+ * - 수평 분할 y=240, 예고 시작 시점 플레이어가 있던 반쪽을 `side`로 **고정**한다(GPT 조건 ①).
+ * - 거울 반쪽에 균열 3줄이 생기고(예고 0~24f), 플레이어 반쪽에는 y' = 480 − y로 반전한
+ *   점선 예고가 24~48f에 나타난다. 48~72f는 최종 회피 구간.
+ * - 72f 뒤 플레이어 반쪽 균열이 34f 판정(피해 2). 어려움·불가능은 12f 뒤 거울 반쪽도 34f 판정.
+ */
+export function makeM1(warnStart: number, difficulty: Difficulty, player: Vec2, split = MIRROR_M_SPLIT): MirrorUnit {
+  const playerSide: 'top' | 'bottom' = player.y >= split ? 'bottom' : 'top';
+  const spines = mirrorCrackSpines(playerSide);
+  const lines = spines.player.map((spine, i) => crackLine(spine, 0.6 + i * 1.7));
+  // 거울 반쪽 균열은 플레이어 반쪽 균열을 y' = 480 − y로 뒤집은 **같은 점**이다.
+  // (따로 흔들면 "반전해서 따라온다"가 수치로 성립하지 않는다 — 검증 규칙 M1-반전)
+  const sourceLines = lines.map((line) => line.map((p) => ({ x: p.x, y: MIRROR_ARENA.h - p.y })));
+  const geom: MirrorCracks = {
+    kind: 'cracks',
+    lines,
+    sourceLines,
+    split,
+    half: MIRROR_M_HALF,
+    side: playerSide,
+  };
+  const first = warnStart + MIRROR_M_WARN;
+  const activations: MirrorActivation[] = [
+    { start: first, frames: MIRROR_M_ACTIVE, damage: 2, role: 'player' },
+  ];
+  if (difficulty === 'hard' || difficulty === 'impossible') {
+    activations.push({
+      start: first + MIRROR_M_ACTIVE + MIRROR_M_SECOND_DELAY,
+      frames: MIRROR_M_ACTIVE,
+      damage: 2,
+      role: 'mirror',
+    });
+  }
   return {
     uid: nextUid(),
-    id: 'B4',
+    id: 'M1',
     entity: 'body',
     warnStart,
-    warnFrames,
-    // V-1: 본체→조각→목표를 잇는 **연결된 폴리라인 1개**. 두 도형으로 쪼개지 않는다.
-    warning: poly,
-    // 판정은 같은 폴리라인의 2구간을 18f 시차로 쓴다(그리기·판정 단일 모델).
-    hit: poly,
-    activations: [
-      { start: fire1, frames: MIRROR_B4_ACTIVE, damage: 2, segment: 0 },
-      { start: fire1 + MIRROR_B4_SECOND_DELAY, frames: MIRROR_B4_ACTIVE, damage: 1, segment: 1 },
-    ],
-  };
-}
-
-export function makeB5(
-  entity: MirrorEntityId,
-  warnStart: number,
-  difficulty: Difficulty,
-  cloneCount: 1 | 2,
-  player: Vec2,
-): MirrorUnit {
-  const warnFrames = MIRROR_WARN.B5[difficulty];
-  const anchor = entityAnchor(entity, cloneCount);
-  const aim = mirrorAimFrom(entity, player, cloneCount);
-  const start = warnStart + warnFrames;
-  const end = { x: anchor.x + Math.cos(aim) * MIRROR_B5_DASH, y: anchor.y + Math.sin(aim) * MIRROR_B5_DASH };
-  const line: MirrorPoly = { kind: 'poly', points: [{ ...anchor }, end], half: MIRROR_B5_HALF };
-  return {
-    uid: nextUid(),
-    id: 'B5',
-    entity,
-    warnStart,
-    warnFrames,
-    warning: line,
-    hit: line,
-    activations: [{ start, frames: MIRROR_B5_ACTIVE, damage: damageFor(entity) }],
+    warnFrames: MIRROR_M_WARN,
+    warning: geom,
+    hit: geom,
+    activations,
   };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. 난이도 × 단계 조합표 (§19-3)
+// 9. 판정 — 예고 도형과 판정 도형이 같은 데이터를 쓴다
 // ─────────────────────────────────────────────────────────────────────────────
-
-interface UnitSpec {
-  id: MirrorAttackId;
-  entity: MirrorEntityId;
-  at: number;
-  /** B3 두 번째 웨이브 등 같은 공격의 추가 발동. */
-  waves?: number;
-  /** B3 위상 오프셋 사용 여부(보통 3단계는 위치만). */
-  phase?: boolean;
-}
-
-const STAGE_SPECS: Record<Difficulty, UnitSpec[][]> = {
-  easy: [
-    // 1단계: B1 첫 등장 = 본체 + 분신 1개(L1). 세 번 반복해 몸으로 익힌다.
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 52 },
-      { id: 'B1', entity: 'body', at: 150 },
-      { id: 'B1', entity: 'clone1', at: 202 },
-      { id: 'B1', entity: 'body', at: 300 },
-      { id: 'B1', entity: 'clone1', at: 352 },
-    ],
-    // 2단계: B2 첫 등장(사거리 330 — 아래쪽에 서 있어도 닿는다).
-    [
-      { id: 'B2', entity: 'body', at: 0 },
-      { id: 'B2', entity: 'clone1', at: 52 },
-      { id: 'B2', entity: 'body', at: 132 },
-      { id: 'B2', entity: 'clone1', at: 184 },
-    ],
-    // 3단계: B1·B2 교대.
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 52 },
-      { id: 'B2', entity: 'body', at: 90 },
-      { id: 'B2', entity: 'clone1', at: 142 },
-      { id: 'B1', entity: 'body', at: 300 },
-      { id: 'B1', entity: 'clone1', at: 352 },
-    ],
-    // 4단계: B2로 시작해 B1 두 묶음으로 닫는다.
-    [
-      { id: 'B2', entity: 'body', at: 0 },
-      { id: 'B2', entity: 'clone1', at: 52 },
-      { id: 'B1', entity: 'body', at: 150 },
-      { id: 'B1', entity: 'body', at: 200 },
-      { id: 'B1', entity: 'clone1', at: 252 },
-      { id: 'B1', entity: 'body', at: 300 },
-      { id: 'B1', entity: 'clone1', at: 352 },
-    ],
-  ],
-  normal: [
-    // 1단계: B1→B2 교대.
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 36 },
-      { id: 'B2', entity: 'body', at: 90 },
-      { id: 'B2', entity: 'clone1', at: 126 },
-      { id: 'B1', entity: 'body', at: 60 },
-      { id: 'B1', entity: 'body', at: 290 },
-      { id: 'B1', entity: 'clone1', at: 326 },
-    ],
-    // 2단계: B2로 시작해 B1 두 번.
-    [
-      { id: 'B2', entity: 'body', at: 0 },
-      { id: 'B2', entity: 'clone1', at: 36 },
-      { id: 'B1', entity: 'body', at: 150 },
-      { id: 'B1', entity: 'body', at: 200 },
-      { id: 'B1', entity: 'clone1', at: 236 },
-      { id: 'B1', entity: 'body', at: 320 },
-      { id: 'B1', entity: 'clone1', at: 356 },
-    ],
-    // 3단계: B3 단독(첫 등장, **위치 오프셋만** — 위상 없음. L1-b). 세 웨이브.
-    [
-      { id: 'B3', entity: 'body', at: 0 },
-      { id: 'B3', entity: 'clone1', at: 36, phase: false },
-      { id: 'B3', entity: 'body', at: 150 },
-      { id: 'B3', entity: 'clone1', at: 186, phase: false },
-      { id: 'B3', entity: 'body', at: 300 },
-      { id: 'B3', entity: 'clone1', at: 336, phase: false },
-    ],
-    // 4단계: B2·B3 조합(위상 오프셋 포함) + B1 마무리.
-    [
-      { id: 'B2', entity: 'body', at: 0 },
-      { id: 'B2', entity: 'clone1', at: 36 },
-      { id: 'B3', entity: 'body', at: 210 },
-      { id: 'B3', entity: 'clone1', at: 246, phase: true },
-      { id: 'B1', entity: 'body', at: 320 },
-      { id: 'B1', entity: 'clone1', at: 356 },
-    ],
-  ],
-  hard: [
-    // 1단계: B1→B2→B3 순차(차용 3종 소개).
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 26 },
-      { id: 'B2', entity: 'body', at: 90 },
-      { id: 'B2', entity: 'clone1', at: 116 },
-      { id: 'B3', entity: 'body', at: 290 },
-      { id: 'B3', entity: 'clone1', at: 316 },
-    ],
-    // 2단계: B5 단독(본체만, 첫 등장 — L2). 70f 간격 6회.
-    [
-      { id: 'B5', entity: 'body', at: 0 },
-      { id: 'B5', entity: 'body', at: 70 },
-      { id: 'B5', entity: 'body', at: 140 },
-      { id: 'B5', entity: 'body', at: 210 },
-      { id: 'B5', entity: 'body', at: 280 },
-      { id: 'B5', entity: 'body', at: 350 },
-    ],
-    // 3단계: B4 단독(본체만, 첫 등장 — L2). 70f 간격 6회.
-    [
-      { id: 'B4', entity: 'body', at: 0 },
-      { id: 'B4', entity: 'body', at: 70 },
-      { id: 'B4', entity: 'body', at: 140 },
-      { id: 'B4', entity: 'body', at: 210 },
-      { id: 'B4', entity: 'body', at: 280 },
-      { id: 'B4', entity: 'body', at: 350 },
-    ],
-    // 4단계: B1(3개체)→B2→B5→B4. 분신 2(L1-c 뒤 조합 시험). 네 패턴.
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 26 },
-      { id: 'B1', entity: 'clone2', at: 52 },
-      { id: 'B2', entity: 'body', at: 90 },
-      { id: 'B2', entity: 'clone2', at: 116 },
-      { id: 'B5', entity: 'body', at: 290 },
-      { id: 'B4', entity: 'body', at: 340 },
-    ],
-  ],
-  impossible: [
-    // 1단계: B1 + 분신 2체(개체 3) ×3.
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 24 },
-      { id: 'B1', entity: 'clone2', at: 48 },
-      { id: 'B1', entity: 'body', at: 150 },
-      { id: 'B1', entity: 'clone1', at: 174 },
-      { id: 'B1', entity: 'clone2', at: 198 },
-      { id: 'B1', entity: 'body', at: 300 },
-      { id: 'B1', entity: 'clone1', at: 324 },
-      { id: 'B1', entity: 'clone2', at: 348 },
-    ],
-    // 2단계: B5 단독(본체만) — 70f 간격 6회.
-    [
-      { id: 'B5', entity: 'body', at: 0 },
-      { id: 'B5', entity: 'body', at: 70 },
-      { id: 'B5', entity: 'body', at: 140 },
-      { id: 'B5', entity: 'body', at: 210 },
-      { id: 'B5', entity: 'body', at: 280 },
-      { id: 'B5', entity: 'body', at: 350 },
-    ],
-    // 3단계: B4 단독(본체만) — 70f 간격 6회.
-    [
-      { id: 'B4', entity: 'body', at: 0 },
-      { id: 'B4', entity: 'body', at: 70 },
-      { id: 'B4', entity: 'body', at: 140 },
-      { id: 'B4', entity: 'body', at: 210 },
-      { id: 'B4', entity: 'body', at: 280 },
-      { id: 'B4', entity: 'body', at: 350 },
-    ],
-    // 4단계: 다섯 패턴 전부 — B1→B2→B4→B3→B5(동시 공격 2 이하 유지).
-    [
-      { id: 'B1', entity: 'body', at: 0 },
-      { id: 'B1', entity: 'clone1', at: 24 },
-      { id: 'B2', entity: 'body', at: 48 },
-      { id: 'B2', entity: 'clone2', at: 72 },
-      { id: 'B4', entity: 'body', at: 210 },
-      { id: 'B3', entity: 'body', at: 280 },
-      { id: 'B3', entity: 'clone1', at: 304 },
-      { id: 'B1', entity: 'body', at: 350 },
-      { id: 'B5', entity: 'body', at: 380 },
-      { id: 'B5', entity: 'clone2', at: 404 },
-    ],
-  ],
-};
-
-/** 분신 수 — §10-2. 어려움은 3단계부터 2, 불가능은 항상 2. */
-export function mirrorCloneCount(difficulty: Difficulty, stage: number, cycle = 1): 1 | 2 {
-  if (cycle >= 4) return 2;
-  if (difficulty === 'impossible') return 2;
-  if (difficulty === 'hard' && stage >= 3) return 2;
-  return 1;
-}
-
-/**
- * 공격 창·반격 전환 예약·반격 길이.
- * 4단계는 조합이 끝난 뒤 반격으로 넘어가는 90f를 미리 비워 둔다(F-8).
- */
-export function mirrorTiming(difficulty: Difficulty): { window: number; warnDeadline: number; counter: number } {
-  const window = difficulty === 'impossible' ? MIRROR_WINDOW.impossible : MIRROR_WINDOW.normal;
-  return { window, warnDeadline: window - MIRROR_COUNTER_RESERVE, counter: MIRROR_COUNTER[difficulty] };
-}
-
-/**
- * 한 단계의 프로그램을 만든다. 플레이어 위치는 **예고 시작 시점의 조준**에만 쓰이고,
- * 그 뒤로는 프로그램이 고정된다(예고 도형과 판정이 같은 값을 쓰기 위한 조건 W-4).
- */
-export function mirrorProgram(
-  difficulty: Difficulty,
-  stage: 1 | 2 | 3 | 4,
-  player: Vec2 = { x: 240, y: 380 },
-  cycle = 1,
-): MirrorProgram {
-  resetMirrorUid();
-  const specs = STAGE_SPECS[difficulty][stage - 1];
-  const delta = MIRROR_DELTA[difficulty];
-  const cloneCount = mirrorCloneCount(difficulty, stage, cycle);
-  const { window, warnDeadline, counter } = mirrorTiming(difficulty);
-
-  // B1 띠는 축을 번갈아 쓴다(h/v) — 같은 축만 나오면 횡이동만으로 전부 피할 수 있다.
-  let b1Band: { body: number; cloneLeft: number; cloneRight: number; orient: 'h' | 'v' } = {
-    body: 0,
-    cloneLeft: 0,
-    cloneRight: 0,
-    orient: 'h',
-  };
-  const units: MirrorUnit[] = [];
-  let b1Index = 0;
-  let b4Index = 0;
-
-  for (const spec of specs) {
-    if (spec.id === 'B1') {
-      // 같은 '묶음'의 B1들은 하나의 띠 위치를 공유한다(복제는 같은 축·같은 폭, 위치만 오프셋).
-      if (spec.entity === 'body') {
-        const orient: 'h' | 'v' = b1Index % 2 === 0 ? 'h' : 'v';
-        const target = orient === 'h' ? player.y : player.x;
-        const pos = mirrorB1BandPositions(orient, target);
-        b1Band = { ...pos, orient };
-        b1Index += 1;
-      }
-      const pos = spec.entity === 'body' ? b1Band.body : spec.entity === 'clone1' ? b1Band.cloneLeft : b1Band.cloneRight;
-      units.push(makeB1(spec.entity, spec.at, difficulty, pos, b1Band.orient));
-    } else if (spec.id === 'B2') {
-      units.push(makeB2(spec.entity, spec.at, difficulty, cloneCount, player));
-    } else if (spec.id === 'B3') {
-      const phase = spec.phase ? delta : 0;
-      units.push(makeB3(spec.entity, spec.at, difficulty, player, phase));
-    } else if (spec.id === 'B4') {
-      units.push(makeB4(spec.at, difficulty, (b4Index % 2) as 0 | 1, player));
-      b4Index += 1;
-    } else {
-      units.push(makeB5(spec.entity, spec.at, difficulty, cloneCount, player));
-    }
-  }
-
-  units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
-  return {
-    difficulty,
-    stage,
-    cycle,
-    delta,
-    cloneCount,
-    window,
-    warnDeadline,
-    counter,
-    reversed: false,
-    units,
-  };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 6. 무한모드 사다리 (§5 · §11-2)
-// ─────────────────────────────────────────────────────────────────────────────
-
-export interface MirrorEndlessParams {
-  cycle: number;
-  delta: number;
-  cloneCount: 1 | 2;
-  warnCap: number;
-  reversed: boolean;
-  label: string;
-}
-
-export function mirrorEndlessParams(cycle: number): MirrorEndlessParams {
-  if (cycle <= 3) return { cycle, delta: 24, cloneCount: 1, warnCap: 2, reversed: false, label: '기본 복제' };
-  if (cycle <= 5) return { cycle, delta: 21, cloneCount: 2, warnCap: 3, reversed: false, label: '위치·각도 혼용' };
-  if (cycle <= 7) return { cycle, delta: 20, cloneCount: 2, warnCap: 3, reversed: true, label: '역상(B6)' };
-  if (cycle <= 9) return { cycle, delta: 18, cloneCount: 2, warnCap: 4, reversed: false, label: '예고선+투사체 교차' };
-  return { cycle, delta: 18, cloneCount: 2, warnCap: 4, reversed: false, label: '동시 공격 2 + 1개체 대기' };
-}
-
-/**
- * 무한모드 한 사이클의 프로그램(S0 골격).
- * 구성은 불가능 4단계와 같은 **이미 배운 패턴의 재배열**이고, 지연·개체·예고 상한만
- * 사다리에서 내려온다. 6~7사이클은 B6(역상)으로 **첫 복제 쌍의 순서만** 뒤집는다(새 공격 0).
- */
-export function mirrorEndlessProgram(cycle: number, player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
-  resetMirrorUid();
-  const params = mirrorEndlessParams(cycle);
-  const difficulty: Difficulty = 'impossible';
-  const window = 600;
-  const units: MirrorUnit[] = [];
-  const cloneEntities: MirrorEntityId[] = params.cloneCount === 2 ? ['clone1', 'clone2'] : ['clone1'];
-
-  const blocks: Array<'B1' | 'B2' | 'B3' | 'B5'> =
-    cycle >= 4 ? ['B1', 'B2', 'B3', 'B5'] : ['B1', 'B2', 'B3'];
-  let t = 0;
-  for (const id of blocks) {
-    const first = params.reversed && id === 'B1' ? cloneEntities[0] : 'body';
-    // B1은 판정 활성 8f라 분신 2체가 모두 이어서 쏠 수 있지만, 지속이 긴 B2·B3·B5는
-    // 한 번에 한 분신만 공격한다(동시 공격 2 상한 — 나머지 개체는 대기).
-    const attackers = id === 'B1' ? cloneEntities : cloneEntities.slice(0, 1);
-    const order: MirrorEntityId[] = [first, ...(first === 'body' ? attackers : ['body' as MirrorEntityId])];
-    // 원본/복제를 순서대로 Δ 간격으로 배치한다(역상이면 분신이 먼저).
-    order.forEach((entity, index) => {
-      const at = t + index * params.delta;
-      if (entity === 'body') {
-        if (id === 'B1') {
-          const pos = mirrorB1BandPositions('h', player.y);
-          units.push(makeB1('body', at, difficulty, pos.body, 'h'));
-        } else if (id === 'B2') {
-          units.push(makeB2('body', at, difficulty, params.cloneCount, player));
-        } else if (id === 'B3') {
-          units.push(makeB3('body', at, difficulty, player, params.delta));
-        } else {
-          units.push(makeB5('body', at, difficulty, params.cloneCount, player));
-        }
-      } else {
-        if (id === 'B1') {
-          const pos = mirrorB1BandPositions('h', player.y);
-          units.push(makeB1(entity, at, difficulty, entity === 'clone2' ? pos.cloneRight : pos.cloneLeft, 'h'));
-        } else if (id === 'B2') {
-          units.push(makeB2(entity, at, difficulty, params.cloneCount, player));
-        } else if (id === 'B3') {
-          units.push(makeB3(entity, at, difficulty, player, params.delta));
-        } else {
-          units.push(makeB5(entity, at, difficulty, params.cloneCount, player));
-        }
-      }
-    });
-    // 다음 블록: 이번 블록의 마지막 판정이 끝난 뒤 새 예고를 시작한다.
-    const blockEnd = units.reduce((max, u) => {
-      const last = u.activations[u.activations.length - 1];
-      return Math.max(max, last.start + last.frames);
-    }, 0);
-    t = blockEnd + MIRROR_ENDLESS_NEW_WARNING_MIN;
-  }
-
-  units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
-  return {
-    difficulty,
-    stage: 4,
-    cycle,
-    delta: params.delta,
-    cloneCount: params.cloneCount,
-    window,
-    warnDeadline: window - MIRROR_COUNTER_RESERVE,
-    counter: MIRROR_COUNTER.impossible,
-    reversed: params.reversed,
-    units,
-  };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 6-1. 불가능 최종 폭주 (S3-B, 설계 §11-3 — B안 Δ24)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** 예열 — 공격·예고 없음(2초). */
-export const MIRROR_RAMPAGE_WARMUP = 120;
-/** 폭주 본편(22초). */
-export const MIRROR_RAMPAGE_RUNTIME = 1320;
-/** 폭주 전체 창 = 예열 + 본편(24초). */
-export const MIRROR_RAMPAGE_WINDOW = MIRROR_RAMPAGE_WARMUP + MIRROR_RAMPAGE_RUNTIME;
-/** 폭주 복제 지연 — 24f(B안. Δ18은 비무한 P2 24f와 충돌해 채택하지 않았다). */
-export const MIRROR_RAMPAGE_DELTA = 24;
-/** 마지막 반격 창을 위해 새 예고를 멈추는 구간(기존 반격 예약과 같은 90f). */
-export const MIRROR_RAMPAGE_RESERVE = 90;
-
-interface RampageBlock {
-  id: 'B1' | 'B2' | 'B3';
-  entities: MirrorEntityId[];
-  at: number;
-}
-
-/** 폭주 4구간 — 새 공격 없이 B1~B3만 재배열한다(B4·B5 제외, §19-1). */
-function rampagePhases(): Array<{ name: string; start: number; end: number; blocks: RampageBlock[] }> {
-  const w = MIRROR_RAMPAGE_WARMUP;
-  return [
-    {
-      name: '1구간 단일 복제 연쇄',
-      start: w,
-      end: w + 240,
-      blocks: [
-        { id: 'B1', entities: ['body', 'clone1'], at: w },
-        { id: 'B1', entities: ['body', 'clone1'], at: w + 120 },
-        { id: 'B1', entities: ['body', 'clone1'], at: w + 180 },
-      ],
-    },
-    {
-      name: '2구간 교차 복제',
-      start: w + 240,
-      end: w + 660,
-      blocks: [
-        { id: 'B2', entities: ['body'], at: w + 240 },
-        { id: 'B3', entities: ['clone1'], at: w + 360 },
-        { id: 'B2', entities: ['body'], at: w + 480 },
-        { id: 'B3', entities: ['clone1'], at: w + 528 },
-        { id: 'B3', entities: ['clone1'], at: w + 600 },
-      ],
-    },
-    {
-      name: '3구간 3개체 압박',
-      start: w + 660,
-      end: w + 1020,
-      blocks: [
-        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: w + 720 },
-        { id: 'B2', entities: ['body', 'clone1'], at: w + 840 },
-      ],
-    },
-    {
-      name: '4구간 전 패턴 겹침',
-      start: w + 1020,
-      end: MIRROR_RAMPAGE_WINDOW,
-      blocks: [
-        { id: 'B2', entities: ['body'], at: w + 1020 },
-        { id: 'B3', entities: ['clone1'], at: w + 1040 },
-        { id: 'B1', entities: ['body', 'clone1', 'clone2'], at: MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE - 60 },
-      ],
-    },
-  ];
-}
-
-/** 폭주 구간 이름(연출·문서용). */
-export const MIRROR_RAMPAGE_PHASES = rampagePhases().map((phase) => ({ name: phase.name, start: phase.start, end: phase.end }));
-
-/**
- * 불가능 최종 폭주 프로그램.
- *
- * - 4단계 공격 창이 끝난 뒤 반격 창 대신 들어온다(폭주 중 반격 없음).
- * - 예열 120f + 본편 1,320f = 1,440f. 마지막 90f에는 새 예고를 시작하지 않는다.
- * - 종료 후 **마지막 반격 1회**(성공하면 네 번째 반격으로 격파).
- * - 공격은 B1~B3만. 결정론(`Math.random` 0) — 플레이어 위치는 조준각에만 쓰인다.
- */
-export function mirrorRampageProgram(player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
-  resetMirrorUid();
-  const delta = MIRROR_RAMPAGE_DELTA;
-  // 벽에 붙은 플레이어를 그대로 조준하면 조준선이 벽을 스쳐 통로가 26px까지 좁아진다.
-  // 조준점만 벽에서 60px 안쪽으로 당겨 **벽 코너에서도 40px 통로**를 지킨다(판정·기하는 그대로).
-  const aimAt = { x: clamp(player.x, 80, MIRROR_ARENA.w - 80), y: clamp(player.y, 80, MIRROR_ARENA.h - 80) };
-  const cloneCount: 1 | 2 = 2;
-  const units: MirrorUnit[] = [];
-  let b1Index = 0;
-
-  for (const phase of rampagePhases()) {
-    for (const block of phase.blocks) {
-      // 한 묶음은 같은 축·같은 띠 위치를 공유한다(B1).
-      const orient: 'h' | 'v' = b1Index % 2 === 0 ? 'h' : 'v';
-      const bandPos = mirrorB1BandPositions(orient, orient === 'h' ? aimAt.y : aimAt.x);
-      if (block.id === 'B1' && block.entities.includes('body')) b1Index += 1;
-      for (const entity of block.entities) {
-        const index = entity === 'body' ? 0 : entity === 'clone1' ? 1 : 2;
-        const at = block.at + index * delta;
-        if (block.id === 'B1') {
-          const pos = entity === 'body' ? bandPos.body : entity === 'clone1' ? bandPos.cloneLeft : bandPos.cloneRight;
-          units.push(makeB1(entity, at, 'impossible', pos, orient));
-        } else if (block.id === 'B2') {
-          units.push(makeB2(entity, at, 'impossible', cloneCount, aimAt));
-        } else {
-          units.push(makeB3(entity, at, 'impossible', aimAt, delta));
-        }
-      }
-    }
-  }
-
-  units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
-  return {
-    difficulty: 'impossible',
-    stage: 4,
-    cycle: 1,
-    delta,
-    cloneCount,
-    window: MIRROR_RAMPAGE_WINDOW,
-    warnDeadline: MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE,
-    counter: MIRROR_COUNTER.impossible,
-    reversed: false,
-    units,
-  };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 7. 판정·계측
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** 코어·기체 위치(프레임 t). 순수 함수 — 같은 t면 항상 같은 좌표. */
-export function mirrorThrowPosition(geom: MirrorThrow, t: number, fireStart: number): Vec2 {
-  const d = t - fireStart;
-  const outFrames = geom.range / geom.speed;
-  let dist: number;
-  if (d <= outFrames) dist = geom.speed * d;
-  else dist = geom.range - geom.speed * (d - outFrames);
-  return { x: geom.x0 + Math.cos(geom.angle) * dist, y: geom.y0 + Math.sin(geom.angle) * dist };
-}
-
-export function mirrorOrbitPosition(geom: MirrorOrbit, t: number, fireStart: number): Vec2 {
-  const angle = geom.angle0 + geom.spin * (t - fireStart);
-  return { x: geom.cx + Math.cos(angle) * geom.radius, y: geom.cy + Math.sin(angle) * geom.radius };
-}
 
 /** 활성 인덱스(없으면 -1). */
 export function mirrorActivationIndex(unit: MirrorUnit, t: number): number {
@@ -1147,64 +622,137 @@ export function mirrorActivationIndex(unit: MirrorUnit, t: number): number {
   return -1;
 }
 
-/**
- * **계수용** 예고 도형 생존 구간 = [warnStart, warnStart + warnFrames).
- * F-4(동시 예고 상한)와 §19-4 표의 값이 이 정의를 쓴다. B4도 1도형이다.
- */
-export function mirrorWarningCounted(unit: MirrorUnit, t: number): boolean {
-  return t >= unit.warnStart && t < unit.warnStart + unit.warnFrames;
+function withinGap(angle: number, gaps: number[], gapHalf: number): boolean {
+  for (const gap of gaps) {
+    const diff = Math.abs(((angle - gap + Math.PI * 3) % TAU) - Math.PI);
+    if (diff < gapHalf) return true;
+  }
+  return false;
+}
+
+export interface MirrorBullet {
+  x: number;
+  y: number;
+  r: number;
+}
+
+/** 이 프레임에 살아 있는 C1 탄환(그리기·판정·계측 공용). */
+export function mirrorRingBullets(geom: MirrorRing, t: number, start: number): MirrorBullet[] {
+  const dt = t - start;
+  if (dt < 0) return [];
+  const out: MirrorBullet[] = [];
+  for (const wave of geom.waves) {
+    for (let i = 0; i < wave.count; i += 1) {
+      const a = wave.offset + (i / wave.count) * TAU;
+      out.push({
+        x: geom.cx + Math.cos(a) * wave.speed * dt,
+        y: geom.cy + Math.sin(a) * wave.speed * dt,
+        r: wave.bulletR,
+      });
+    }
+  }
+  return out;
+}
+
+/** 이 프레임에 살아 있는 V1 탄환(폭발탄 또는 파편). */
+export function mirrorSingularityBullets(
+  geom: MirrorSingularity,
+  t: number,
+  start: number,
+  role: 'blast' | 'shard',
+): MirrorBullet[] {
+  const dt = t - start;
+  if (dt < 0) return [];
+  const out: MirrorBullet[] = [];
+  if (role === 'blast') {
+    for (let i = 0; i < geom.blastCount; i += 1) {
+      const a = (i / geom.blastCount) * TAU;
+      if (withinGap(a, geom.gaps, geom.gapHalf)) continue;
+      const d = geom.blastSpeed * dt + MIRROR_V_BLAST_DELAY;
+      out.push({ x: geom.cx + Math.cos(a) * d, y: geom.cy + Math.sin(a) * d, r: geom.blastR });
+    }
+  } else {
+    for (let i = 0; i < geom.shardCount; i += 1) {
+      const a = (i / geom.shardCount) * TAU + 0.3;
+      const d = geom.shardSpeed * dt + 30;
+      out.push({ x: geom.cx + Math.cos(a) * d, y: geom.cy + Math.sin(a) * d, r: geom.shardR });
+    }
+  }
+  return out;
 }
 
 /**
- * **그리기용** 예고 생존 구간.
- *
- * - 일반 공격: 계수 구간과 같다(발사와 함께 사라진다).
- * - B4: 2단 경로가 1단 발사 뒤 18f에 실행되므로, 그때까지 확정 경로로 남겨 둔다(V-2 "1단 종료 후 2단 강조").
- *   그래서 B4의 그리기 구간은 [warnStart, 2단 발사)이고, 계수 구간(1단 발사까지)보다 18f 길다.
- *   두 값을 섞지 않는다: 동시 예고 상한은 계수 구간으로, 화면 판독은 그리기 구간으로 판단한다.
+ * 활성 판정까지의 **부호 있는 거리**(px). 0 이하면 피격, 양수면 그만큼 여유.
+ * 비활성이면 `Infinity`. 하네스의 통로 계측과 실제 피격 판정이 이 함수 하나를 같이 쓴다.
  */
-export function mirrorWarningAlive(unit: MirrorUnit, t: number): boolean {
-  if (t < unit.warnStart) return false;
-  if (t < unit.warnStart + unit.warnFrames) return true;
-  if (unit.id !== 'B4' || unit.activations.length < 2) return false;
-  return t < unit.activations[unit.activations.length - 1].start;
-}
-
-/** 이 프레임에 피해 판정을 내는 공격 유닛 수(동시 공격). */
-export function mirrorConcurrentAttacks(program: MirrorProgram, t: number): number {
-  return program.units.filter((u) => mirrorActivationIndex(u, t) >= 0).length;
-}
-
-/** 이 프레임에 살아 있는 예고 도형 수(동시 예고). */
-export function mirrorConcurrentWarnings(program: MirrorProgram, t: number): number {
-  return program.units.filter((u) => mirrorWarningCounted(u, t)).length;
-}
-
-/** 화면에 그려지는 보스 개체 수(본체 1 + 분신 수). */
-export function mirrorEntityCount(program: MirrorProgram): number {
-  return 1 + program.cloneCount;
-}
-
-function unitDamageAt(unit: MirrorUnit, t: number, px: number, py: number, pr: number): number {
-  const index = mirrorActivationIndex(unit, t);
-  if (index < 0) return 0;
+export function mirrorUnitDistance(
+  unit: MirrorUnit,
+  index: number,
+  t: number,
+  px: number,
+  py: number,
+  pr = MIRROR_PLAYER_RADIUS,
+): number {
   const act = unit.activations[index];
+  if (!act) return Infinity;
   const hit = unit.hit;
+
   if (hit.kind === 'band') {
     const d = hit.orient === 'h' ? Math.abs(py - hit.pos) : Math.abs(px - hit.pos);
-    return d < hit.half + pr ? act.damage : 0;
+    return d - (hit.half + pr);
   }
+
   if (hit.kind === 'poly') {
-    let points = hit.points;
-    if (act.segment !== undefined) points = [hit.points[act.segment], hit.points[act.segment + 1]];
-    return distanceToPolyline(px, py, points) < hit.half + pr ? act.damage : 0;
+    const points = act.segment === undefined ? hit.points : [hit.points[act.segment], hit.points[act.segment + 1]];
+    return distanceToPolyline(px, py, points) - (hit.half + pr);
   }
-  if (hit.kind === 'orbit') {
-    const p = mirrorOrbitPosition(hit, t, act.start);
-    return Math.hypot(p.x - px, p.y - py) < hit.coreR + pr ? act.damage : 0;
+
+  if (hit.kind === 'slashes') {
+    const bar = hit.bars[act.segment ?? 0];
+    if (!bar) return Infinity;
+    const d = bar.orient === 'h' ? Math.abs(py - bar.pos) : Math.abs(px - bar.pos);
+    return d - (bar.half + pr);
   }
-  const p = mirrorThrowPosition(hit, t, act.start);
-  return Math.hypot(p.x - px, p.y - py) < hit.radius + pr ? act.damage : 0;
+
+  if (hit.kind === 'cracks') {
+    const lines = act.role === 'mirror' ? hit.sourceLines : hit.lines;
+    let best = Infinity;
+    for (const line of lines) best = Math.min(best, distanceToPolyline(px, py, line));
+    return best - (hit.half + pr);
+  }
+
+  if (hit.kind === 'ring') {
+    let best = Infinity;
+    for (const b of mirrorRingBullets(hit, t, act.start)) {
+      best = Math.min(best, Math.hypot(b.x - px, b.y - py) - (b.r + pr));
+    }
+    return best;
+  }
+
+  // singularity
+  const role = act.role === 'shard' ? 'shard' : 'blast';
+  let best = Infinity;
+  for (const b of mirrorSingularityBullets(hit, t, act.start, role)) {
+    best = Math.min(best, Math.hypot(b.x - px, b.y - py) - (b.r + pr));
+  }
+  return best;
+}
+
+/** 이 프레임에 이 유닛의 가장 가까운 위험까지의 거리(활성 구간 중 최솟값). */
+export function mirrorUnitFrameDistance(
+  unit: MirrorUnit,
+  t: number,
+  px: number,
+  py: number,
+  pr = MIRROR_PLAYER_RADIUS,
+): number {
+  let best = Infinity;
+  for (let i = 0; i < unit.activations.length; i += 1) {
+    const a = unit.activations[i];
+    if (t < a.start || t >= a.start + a.frames) continue;
+    best = Math.min(best, mirrorUnitDistance(unit, i, t, px, py, pr));
+  }
+  return best;
 }
 
 export interface MirrorHitResult {
@@ -1212,36 +760,87 @@ export interface MirrorHitResult {
   uids: number[];
 }
 
-/**
- * 플레이어 중심 (px,py)·반지름 pr에 대한 피해.
- * 같은 프레임에 여러 판정이 겹쳐도 **최대 피해 1회**만 돌려준다(ME-15: 한 피해 구간에서 하트 1개 초과 금지).
- */
-export function mirrorHitTest(program: MirrorProgram, t: number, px: number, py: number, pr = MIRROR_PLAYER_RADIUS): MirrorHitResult {
+/** 플레이어 중심·반지름에 대한 피해. 같은 프레임 여러 판정이 겹쳐도 최대 피해 1회. */
+export function mirrorHitTest(
+  program: MirrorProgram,
+  t: number,
+  px: number,
+  py: number,
+  pr = MIRROR_PLAYER_RADIUS,
+): MirrorHitResult {
   let damage = 0;
   const uids: number[] = [];
   for (const unit of program.units) {
-    const d = unitDamageAt(unit, t, px, py, pr);
-    if (d > 0) {
-      uids.push(unit.uid);
-      damage = Math.max(damage, d);
+    for (let i = 0; i < unit.activations.length; i += 1) {
+      const a = unit.activations[i];
+      if (t < a.start || t >= a.start + a.frames) continue;
+      if (mirrorUnitDistance(unit, i, t, px, py, pr) <= 0) {
+        uids.push(unit.uid);
+        damage = Math.max(damage, a.damage);
+        break;
+      }
     }
   }
   return { damage, uids };
 }
 
-/** 프레임 t에 위험한(피해 판정 반경에 들어오는) 중심 좌표인지 — 하네스·렌더가 같은 함수를 쓴다. */
-export function mirrorDangerousAt(program: MirrorProgram, t: number, px: number, py: number, pr = MIRROR_PLAYER_RADIUS): boolean {
+export function mirrorDangerousAt(
+  program: MirrorProgram,
+  t: number,
+  px: number,
+  py: number,
+  pr = MIRROR_PLAYER_RADIUS,
+): boolean {
   return mirrorHitTest(program, t, px, py, pr).damage > 0;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 8. 프레임 기준 시계(ME-17)
+// 10. 예고 생존 구간·계측
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** 계수용 예고 구간 [warnStart, warnStart + warnFrames). */
+export function mirrorWarningCounted(unit: MirrorUnit, t: number): boolean {
+  return t >= unit.warnStart && t < unit.warnStart + unit.warnFrames;
+}
+
 /**
- * 전투 시계. `paused`면 프레임이 **멈춘다**(무적 90f·일시정지·탭 전환).
- * 지연 Δ는 이 시계의 프레임 차이로만 정의되므로, 벽시계나 누적 dt로 줄어들 수 없다.
+ * 그리기용 예고 생존 구간.
+ * M1은 2단(거울 반쪽) 판정이 시작될 때까지 균열을 남겨 "양쪽이 깨진다"를 보여 준다.
  */
+export function mirrorWarningAlive(unit: MirrorUnit, t: number): boolean {
+  if (t < unit.warnStart) return false;
+  if (t < unit.warnStart + unit.warnFrames) return true;
+  if (unit.id !== 'M1') return false;
+  // 예고가 끝난 뒤에도 거울 반쪽 균열은 **마지막 판정이 끝날 때까지** 남긴다.
+  // "반대편 거울의 금을 따라 내 쪽이 깨진다"를 판정 순간에도 볼 수 있게 한다.
+  const last = unit.activations[unit.activations.length - 1];
+  return t < last.start + last.frames;
+}
+
+export function mirrorConcurrentAttacks(program: MirrorProgram, t: number): number {
+  return program.units.filter((u) => mirrorActivationIndex(u, t) >= 0).length;
+}
+
+export function mirrorConcurrentWarnings(program: MirrorProgram, t: number): number {
+  return program.units.filter((u) => mirrorWarningCounted(u, t)).length;
+}
+
+export function mirrorEntityCount(program: MirrorProgram): number {
+  return 1 + program.cloneCount;
+}
+
+export function mirrorWarningStarts(program: MirrorProgram): number[] {
+  return [...new Set(program.units.map((u) => u.warnStart))].sort((a, b) => a - b);
+}
+
+export function mirrorWarningCap(difficulty: Difficulty, cycle = 1): number {
+  if (cycle >= 4) return 4;
+  if (difficulty === 'easy') return 1;
+  if (difficulty === 'normal') return 2;
+  if (difficulty === 'hard') return 3;
+  return 4;
+}
+
 export interface MirrorRunState {
   program: MirrorProgram;
   clock: number;
@@ -1252,20 +851,415 @@ export function createMirrorRun(program: MirrorProgram): MirrorRunState {
   return { program, clock: 0, pausedFrames: 0 };
 }
 
-/** 한 프레임 진행. paused면 clock이 그대로다(ME-17·F-9). */
 export function stepMirrorRun(run: MirrorRunState, paused = false): number {
   if (paused) run.pausedFrames += 1;
   else run.clock += 1;
   return run.clock;
 }
 
-/** 새로 예고가 시작되는 프레임 목록(오름차순). */
-export function mirrorWarningStarts(program: MirrorProgram): number[] {
-  return [...new Set(program.units.map((u) => u.warnStart))].sort((a, b) => a - b);
+// ─────────────────────────────────────────────────────────────────────────────
+// 11. 단계 구성 — 1단계 C1 → 2단계 G1 → 3단계 V1 → 4단계 M1 + 혼합
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface MirrorBlock {
+  id: MirrorAttackId;
+  entities: MirrorEntityId[];
+  /** 직전 블록 마지막 판정 종료 뒤 쉬는 프레임. 음수면 의도적으로 겹친다. */
+  rest: number;
+  /** G1 방향(수평/수직). 블록마다 번갈아 쓴다. */
+  vertical?: boolean;
+  /** G1 띠를 분신들이 그대로 복사한다(본체 띠 재사용). */
+  copyBars?: boolean;
+}
+
+export interface MirrorStagePlan {
+  key: string;
+  difficulty: Difficulty;
+  stage: 1 | 2 | 3 | 4;
+  cycle: number;
+  window: number;
+  delta?: number;
+  cloneCount?: 1 | 2;
+  blocks: MirrorBlock[];
+}
+
+const block = (id: MirrorAttackId, entities: MirrorEntityId[], rest: number, extra: Partial<MirrorBlock> = {}): MirrorBlock => ({
+  id,
+  entities,
+  rest,
+  ...extra,
+});
+
+/**
+ * 16개 난이도×단계 표.
+ * 구성 원칙: 1단계 C1 단독 소개 / 2단계 G1 / 3단계 V1(동시 1개) / 4단계 M1 + 혼합.
+ * 수치는 `tests/mirrorDodgeHarness.ts`의 40px 통로·생존 계측으로 확인한다.
+ */
+export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
+  // ── 쉬움: 같은 공격을 반복해 몸으로 익힌다. Δ52, 분신 1.
+  {
+    key: 'easy-1',
+    difficulty: 'easy',
+    stage: 1,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+  },
+  {
+    key: 'easy-2',
+    difficulty: 'easy',
+    stage: 2,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [
+      block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
+      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
+      block('G1', ['body'], 30, { vertical: false }),
+    ],
+  },
+  {
+    key: 'easy-3',
+    difficulty: 'easy',
+    stage: 3,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+  },
+  {
+    key: 'easy-4',
+    difficulty: 'easy',
+    stage: 4,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [block('V1', ['body'], 0), block('M1', ['body'], 10), block('C1', ['body'], -30)],
+  },
+  // ── 보통: C1→G1→V1 소개 뒤 4종 혼합. Δ36.
+  {
+    key: 'normal-1',
+    difficulty: 'normal',
+    stage: 1,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+  },
+  {
+    key: 'normal-2',
+    difficulty: 'normal',
+    stage: 2,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [
+      block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
+      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
+    ],
+  },
+  {
+    key: 'normal-3',
+    difficulty: 'normal',
+    stage: 3,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+  },
+  {
+    key: 'normal-4',
+    difficulty: 'normal',
+    stage: 4,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    blocks: [
+      block('V1', ['body'], 0),
+      block('M1', ['body'], -190),
+      block('C1', ['body', 'clone1'], -60),
+      block('G1', ['body'], -26, { vertical: true }),
+    ],
+  },
+  // ── 어려움: 3단계부터 분신 2. 4단계는 4종 전부. Δ26.
+  {
+    key: 'hard-1',
+    difficulty: 'hard',
+    stage: 1,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    cloneCount: 1,
+    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+  },
+  {
+    key: 'hard-2',
+    difficulty: 'hard',
+    stage: 2,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    cloneCount: 1,
+    blocks: [
+      block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
+      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
+    ],
+  },
+  {
+    key: 'hard-3',
+    difficulty: 'hard',
+    stage: 3,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    cloneCount: 2,
+    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+  },
+  {
+    key: 'hard-4',
+    difficulty: 'hard',
+    stage: 4,
+    cycle: 1,
+    window: MIRROR_WINDOW.normal,
+    cloneCount: 2,
+    blocks: [
+      block('V1', ['body'], 0),
+      block('M1', ['body'], -190),
+      block('C1', ['body', 'clone1'], -56),
+      block('G1', ['body'], -16, { vertical: false }),
+    ],
+  },
+  // ── 불가능: 창 540f. 4단계는 4종 + 분신 복제. Δ24.
+  {
+    key: 'impossible-1',
+    difficulty: 'impossible',
+    stage: 1,
+    cycle: 1,
+    window: MIRROR_WINDOW.impossible,
+    cloneCount: 2,
+    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+  },
+  {
+    key: 'impossible-2',
+    difficulty: 'impossible',
+    stage: 2,
+    cycle: 1,
+    window: MIRROR_WINDOW.impossible,
+    cloneCount: 2,
+    blocks: [
+      block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
+      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
+    ],
+  },
+  {
+    key: 'impossible-3',
+    difficulty: 'impossible',
+    stage: 3,
+    cycle: 1,
+    window: MIRROR_WINDOW.impossible,
+    cloneCount: 2,
+    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+  },
+  {
+    key: 'impossible-4',
+    difficulty: 'impossible',
+    stage: 4,
+    cycle: 1,
+    window: MIRROR_WINDOW.impossible,
+    cloneCount: 2,
+    blocks: [
+      block('V1', ['body'], 0),
+      block('M1', ['body'], -190),
+      block('C1', ['body', 'clone1'], -24),
+      block('G1', ['body', 'clone1'], -60, { vertical: true, copyBars: true }),
+    ],
+  },
+];
+
+/** 분신 수 — 3단계부터 2(어려움·불가능), 그 전에는 1. */
+export function mirrorCloneCount(difficulty: Difficulty, stage: number, cycle = 1): 1 | 2 {
+  if (cycle >= 4) return 2;
+  if (difficulty === 'impossible') return 2;
+  if (difficulty === 'hard' && stage >= 3) return 2;
+  return 1;
+}
+
+export function mirrorTiming(difficulty: Difficulty): { window: number; warnDeadline: number; counter: number } {
+  const window = difficulty === 'impossible' ? MIRROR_WINDOW.impossible : MIRROR_WINDOW.normal;
+  return { window, warnDeadline: window - MIRROR_COUNTER_RESERVE, counter: MIRROR_COUNTER[difficulty] };
+}
+
+interface BlockUnits {
+  units: MirrorUnit[];
+  end: number;
+}
+
+function buildBlockUnits(
+  b: MirrorBlock,
+  start: number,
+  difficulty: Difficulty,
+  stage: number,
+  delta: number,
+  cloneCount: 1 | 2,
+  player: Vec2,
+  g1Index: number,
+): BlockUnits {
+  const units: MirrorUnit[] = [];
+  const vertical = b.vertical ?? gearSlashOrientation(g1Index) === 'v';
+  // G1 복제는 본체 띠를 그대로 쓴다(F-10 각도 벌림 폐기 — GPT 조건 ⑤).
+  const sharedBars = b.id === 'G1' && b.copyBars ? gearSlashBars(difficulty, vertical, player.x) : undefined;
+  b.entities.forEach((entity, index) => {
+    const at = start + index * delta;
+    if (b.id === 'C1') units.push(makeC1(entity, at, difficulty, stage, cloneCount));
+    else if (b.id === 'G1') units.push(makeG1(entity, at, difficulty, vertical, player.x, sharedBars));
+    else if (b.id === 'V1') units.push(makeV1(entity, at, difficulty, cloneCount, player));
+    else units.push(makeM1(at, difficulty, player));
+  });
+  let end = 0;
+  for (const u of units) for (const a of u.activations) end = Math.max(end, a.start + a.frames);
+  return { units, end };
+}
+
+/** 계획 → 프로그램. 블록 시작은 `직전 종료 + rest`와 `직전 새 예고 + 24f` 중 늦은 쪽. */
+export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
+  resetMirrorUid();
+  const difficulty = plan.difficulty;
+  const delta = plan.delta ?? MIRROR_DELTA[difficulty];
+  const cloneCount = plan.cloneCount ?? mirrorCloneCount(difficulty, plan.stage, plan.cycle);
+  const { window, warnDeadline, counter } = difficulty === 'impossible' && plan.window === MIRROR_WINDOW.impossible
+    ? mirrorTiming(difficulty)
+    : { window: plan.window, warnDeadline: plan.window - MIRROR_COUNTER_RESERVE, counter: MIRROR_COUNTER[difficulty] };
+
+  const units: MirrorUnit[] = [];
+  let prevEnd = 0;
+  let lastWarn = Number.NEGATIVE_INFINITY;
+  let g1Index = 0;
+
+  const minWarnGap = plan.cycle >= 4 ? MIRROR_ENDLESS_NEW_WARNING_MIN : MIRROR_NEW_WARNING_MIN;
+  for (const b of plan.blocks) {
+    const start = Math.max(prevEnd + b.rest, lastWarn + minWarnGap, 0);
+    const built = buildBlockUnits(b, start, difficulty, plan.stage, delta, cloneCount, player, g1Index);
+    if (b.id === 'G1') g1Index += 1;
+    units.push(...built.units);
+    prevEnd = Math.max(prevEnd, built.end);
+    lastWarn = Math.max(lastWarn, ...built.units.map((u) => u.warnStart));
+  }
+
+  units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
+  return { difficulty, stage: plan.stage, cycle: plan.cycle, delta, cloneCount, window, warnDeadline, counter, units };
+}
+
+/** 한 단계의 프로그램. */
+export function mirrorProgram(
+  difficulty: Difficulty,
+  stage: 1 | 2 | 3 | 4,
+  player: Vec2 = { x: 240, y: 380 },
+  cycle = 1,
+): MirrorProgram {
+  const plan = MIRROR_STAGE_PLANS.find((p) => p.difficulty === difficulty && p.stage === stage);
+  if (!plan) throw new Error(`mirror plan 없음: ${difficulty}-${stage}`);
+  return scheduleMirrorPlan({ ...plan, cycle }, player);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 9. 공정성 검증기 (F-1~F-12 중 엔진으로 판정 가능한 항목)
+// 12. 무한모드 사다리
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface MirrorEndlessParams {
+  cycle: number;
+  delta: number;
+  cloneCount: 1 | 2;
+  warnCap: number;
+  label: string;
+}
+
+export function mirrorEndlessParams(cycle: number): MirrorEndlessParams {
+  if (cycle <= 3) return { cycle, delta: 24, cloneCount: 1, warnCap: 2, label: '기본 복제' };
+  if (cycle <= 5) return { cycle, delta: 21, cloneCount: 2, warnCap: 3, label: '위치·각도 혼용' };
+  if (cycle <= 7) return { cycle, delta: 20, cloneCount: 2, warnCap: 3, label: '예고선+폭발 교차' };
+  return { cycle, delta: 18, cloneCount: 2, warnCap: 4, label: '네 패턴 교차' };
+}
+
+/** 무한모드 한 사이클 — 이미 배운 네 패턴의 재배열(새 공격 0). */
+export function mirrorEndlessProgram(cycle: number, player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
+  const params = mirrorEndlessParams(cycle);
+  // 사이클마다 세 패턴을 **직렬**로 쓴다(동시 공격 ≤2 유지, 특이점 단일).
+  const blocks: MirrorBlock[] = [];
+  if (cycle >= 5) {
+    blocks.push(block('V1', ['body'], 0));
+    blocks.push(block('M1', ['body'], 20));
+    blocks.push(
+      cycle % 2 === 1
+        ? block('C1', ['body', 'clone1'], 20)
+        : block('G1', ['body', 'clone1'], 20, { vertical: false, copyBars: true }),
+    );
+  } else {
+    blocks.push(block('C1', ['body', 'clone1'], 0));
+    if (cycle >= 3) blocks.push(block('M1', ['body'], 20));
+    blocks.push(block('G1', ['body', 'clone1'], 20, { vertical: false, copyBars: true }));
+  }
+  return scheduleMirrorPlan(
+    {
+      key: `endless-${cycle}`,
+      difficulty: 'impossible',
+      stage: 4,
+      cycle,
+      window: 600,
+      delta: params.delta,
+      cloneCount: params.cloneCount,
+      blocks,
+    },
+    player,
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 13. 불가능 최종 폭주
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const MIRROR_RAMPAGE_WARMUP = 120;
+export const MIRROR_RAMPAGE_RUNTIME = 1320;
+export const MIRROR_RAMPAGE_WINDOW = MIRROR_RAMPAGE_WARMUP + MIRROR_RAMPAGE_RUNTIME;
+export const MIRROR_RAMPAGE_DELTA = 24;
+export const MIRROR_RAMPAGE_RESERVE = 90;
+
+/** 폭주 4구간 — HUD·문서 표기용(공격은 아래 블록 시간표가 정본). */
+export const MIRROR_RAMPAGE_PHASES = [
+  { name: '1구간 원형 탄막 복제', start: 120, end: 480 },
+  { name: '2구간 검격 + 깨진 거울', start: 480, end: 760 },
+  { name: '3구간 특이점 + 원형 탄막', start: 760, end: 1100 },
+  { name: '4구간 네 패턴 겹침', start: 1100, end: MIRROR_RAMPAGE_WINDOW },
+] as const;
+
+/**
+ * 폭주 24초 — 네 패턴을 네 구간으로 재배열한다(예열 120f에는 공격·예고 없음).
+ * 마지막 90f에는 새 예고를 시작하지 않는다.
+ */
+export function mirrorRampageProgram(player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
+  const w = MIRROR_RAMPAGE_WARMUP;
+  const blocks: MirrorBlock[] = [
+    // 1구간 — 크로노 원형 탄막 복제 연쇄
+    block('C1', ['body', 'clone1'], w),
+    block('C1', ['body', 'clone1'], 16),
+    // 2구간 — 기어 검격 + 깨진 거울
+    block('G1', ['body', 'clone1'], 16, { vertical: false, copyBars: true }),
+    block('M1', ['body'], -101),
+    // 3구간 — 보이드 특이점 + 원형 탄막
+    block('V1', ['body'], -32),
+    block('C1', ['body', 'clone1'], 20),
+    // 4구간 — 네 패턴 겹침
+    block('M1', ['body'], -34),
+    block('G1', ['body', 'clone1'], -52, { vertical: true, copyBars: true }),
+    block('V1', ['clone1'], -60),
+  ];
+  const program = scheduleMirrorPlan(
+    {
+      key: 'rampage',
+      difficulty: 'impossible',
+      stage: 4,
+      cycle: 1,
+      window: MIRROR_RAMPAGE_WINDOW,
+      delta: MIRROR_RAMPAGE_DELTA,
+      cloneCount: 2,
+      blocks,
+    },
+    player,
+  );
+  return { ...program, warnDeadline: MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 14. 공정성 검증기
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface MirrorViolation {
@@ -1273,36 +1267,42 @@ export interface MirrorViolation {
   detail: string;
 }
 
+/** 패턴별 기대 예고 프레임(로스터). */
+export function mirrorRosterWarn(id: MirrorAttackId, difficulty: Difficulty): number {
+  if (id === 'C1') return MIRROR_C_WARN;
+  if (id === 'V1') return MIRROR_V_CHARGE;
+  if (id === 'M1') return MIRROR_M_WARN;
+  return gearSlashWindup(gearSlashWaves(difficulty) - 1);
+}
+
 /**
- * 프로그램 자체의 규칙 위반을 찾는다(안전 통로 F-1은 기하·이동 문제라 별도 하네스 대상).
- * 테스트와 보고서가 **같은 검사기**를 쓴다.
+ * 프로그램 규칙 위반을 찾는다. 안전 통로(F-1)는 기하·이동 문제라 `tests/mirrorDodgeHarness.ts`가
+ * 같은 판정 함수로 따로 잰다. 이 검사기는 시간표·상한·복제 규칙·M1 반전을 본다.
  */
 export function validateMirrorProgram(program: MirrorProgram): MirrorViolation[] {
   const out: MirrorViolation[] = [];
-  const minNewWarning = program.cycle >= 4 ? MIRROR_ENDLESS_NEW_WARNING_MIN : MIRROR_NEW_WARNING_MIN;
 
-  // W-1 예고 하한 30f
   for (const u of program.units) {
     if (u.warnFrames < MIRROR_WARN_MIN) {
       out.push({ rule: 'W-1', detail: `${u.id}/${u.entity} 예고 ${u.warnFrames}f < 30f` });
     }
-    // F-3과 같은 값. 설계 로스터 값과의 일치도 함께 본다.
-    if (u.warnFrames !== MIRROR_WARN[u.id][program.difficulty]) {
-      out.push({ rule: 'W-1b', detail: `${u.id} 예고 ${u.warnFrames}f ≠ 로스터 ${MIRROR_WARN[u.id][program.difficulty]}f` });
+    if (u.warnFrames !== mirrorRosterWarn(u.id, program.difficulty)) {
+      out.push({
+        rule: 'W-1b',
+        detail: `${u.id} 예고 ${u.warnFrames}f ≠ 로스터 ${mirrorRosterWarn(u.id, program.difficulty)}f`,
+      });
     }
-    // 활성 구간이 창 안에서 끝나야 한다(반격 창에 피해가 남지 않는다).
     for (const a of u.activations) {
       if (a.start + a.frames > program.window) {
         out.push({ rule: 'W-window', detail: `${u.id}/${u.entity} 판정 종료 ${a.start + a.frames}f > 창 ${program.window}f` });
       }
     }
-    // 반격 전환 예약 구간에는 새 예고를 시작하지 않는다(F-8).
     if (u.warnStart > program.warnDeadline) {
       out.push({ rule: 'F-8', detail: `${u.id}/${u.entity} 예고 시작 ${u.warnStart}f > 마감 ${program.warnDeadline}f` });
     }
   }
 
-  // P2 / 새 예고 최소 간격
+  const minNewWarning = program.cycle >= 4 ? MIRROR_ENDLESS_NEW_WARNING_MIN : MIRROR_NEW_WARNING_MIN;
   const starts = mirrorWarningStarts(program);
   for (let i = 1; i < starts.length; i += 1) {
     if (starts[i] - starts[i - 1] < minNewWarning) {
@@ -1310,119 +1310,147 @@ export function validateMirrorProgram(program: MirrorProgram): MirrorViolation[]
     }
   }
 
-  // F-4 동시 예고 상한
-  const warnCap = mirrorWarningCap(program.difficulty, program.cycle);
-  let maxWarn = 0;
+  const cap = mirrorWarningCap(program.difficulty, program.cycle);
   let maxAtk = 0;
   for (let t = 0; t < program.window; t += 1) {
-    maxWarn = Math.max(maxWarn, mirrorConcurrentWarnings(program, t));
+    const warn = mirrorConcurrentWarnings(program, t);
+    if (warn > cap) out.push({ rule: 'F-4', detail: `${t}f 동시 예고 ${warn} > 상한 ${cap}` });
     maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(program, t));
   }
-  if (maxWarn > warnCap) out.push({ rule: 'F-4', detail: `동시 예고 ${maxWarn} > 상한 ${warnCap}` });
   if (maxAtk > MIRROR_MAX_CONCURRENT_ATTACKS) {
     out.push({ rule: '동시공격', detail: `동시 공격 ${maxAtk} > ${MIRROR_MAX_CONCURRENT_ATTACKS}` });
   }
 
-  // M-R6 개체 상한
   if (mirrorEntityCount(program) > MIRROR_MAX_ENTITIES) {
     out.push({ rule: 'M-R6', detail: `개체 ${mirrorEntityCount(program)} > 3` });
   }
-
-  // F-5 지연 하한
   if (program.delta < MIRROR_DELTA_MIN) out.push({ rule: 'F-5', detail: `Δ ${program.delta}f < 18f` });
 
-  // ME-01 복제 지연: 같은 공격·같은 축의 원본→복제 간격이 정확히 Δ인지
+  // V1 단일 규칙 — 특이점은 한 번에 하나만 존재한다(경고~폭발 창이 겹치지 않는다).
+  const v1 = program.units.filter((u) => u.id === 'V1');
+  for (let i = 1; i < v1.length; i += 1) {
+    const prev = v1[i - 1];
+    const prevEnd = Math.max(...prev.activations.map((a) => a.start + a.frames));
+    if (v1[i].warnStart < prevEnd) {
+      out.push({ rule: 'V1-단일', detail: `${v1[i].warnStart}f 시작 특이점이 앞 특이점 종료 ${prevEnd}f 전에 시작` });
+    }
+  }
+
+  // 복제 규칙 — C1·V1은 같은 수치, G1은 같은 띠 위치.
   for (const clone of program.units) {
     if (clone.entity === 'body') continue;
-    if (clone.id === 'B4') continue;
     const body = nearestPrecedingBody(program, clone);
-    if (!body) continue;
+    if (!body) {
+      out.push({ rule: 'ME-01', detail: `${clone.id}/${clone.entity} 앞선 본체 공격이 없다` });
+      continue;
+    }
     const gap = clone.warnStart - body.warnStart;
-    // 복제 지연은 Δ의 정수배만 허용한다(분신이 2체인 단계에서 두 번째 분신은 2Δ 뒤에 시작).
-    // 그 외 값은 M-R4 위반이다.
-    if (gap < program.delta || gap % program.delta !== 0 || gap > program.delta * 2) {
-      out.push({ rule: 'ME-01', detail: `${clone.id} 복제 Δ ${gap}f ∉ {${program.delta}, ${program.delta * 2}}(원본 ${body.warnStart}f)` });
+    if (clone.id === 'V1') {
+      const bodyEnd = Math.max(...body.activations.map((a) => a.start + a.frames));
+      if (gap < bodyEnd - body.warnStart) {
+        out.push({ rule: 'V1-단일', detail: `V1 복제 ${gap}f < 본체 종료 ${bodyEnd - body.warnStart}f` });
+      }
+    } else if (gap !== program.delta && gap !== program.delta * 2) {
+      out.push({ rule: 'ME-01', detail: `${clone.id} 복제 Δ ${gap}f ∉ {${program.delta}, ${program.delta * 2}}` });
+    }
+    if (clone.id === 'C1' && clone.hit.kind === 'ring' && body.hit.kind === 'ring') {
+      const cw = clone.hit.waves;
+      const bw = body.hit.waves;
+      const same = cw.length === bw.length && cw.every((w, i) => w.count === bw[i].count && Math.abs(w.speed - bw[i].speed) < 1e-9);
+      if (!same) out.push({ rule: 'C1-복제', detail: 'C1 복제의 링·발수·속도가 본체와 다르다' });
+    }
+    if (clone.id === 'G1' && clone.hit.kind === 'slashes' && body.hit.kind === 'slashes') {
+      const cb = clone.hit.bars;
+      const bb = body.hit.bars;
+      const same = cb.length === bb.length && cb.every((b, i) => b.orient === bb[i].orient && b.pos === bb[i].pos && b.half === bb[i].half);
+      if (!same) out.push({ rule: 'G1-복제', detail: 'G1 복제의 띠 위치·폭이 본체와 다르다' });
     }
   }
 
-  // F-10 / M-R8 동일 위치·각도 복제 금지
-  for (const clone of program.units) {
-    if (clone.entity === 'body') continue;
-    const body = nearestPrecedingBody(program, clone);
-    if (!body) continue;
-    if (clone.id === 'B1' && body.hit.kind === 'band' && 'pos' in clone.hit && typeof clone.hit.pos === 'number') {
-      const gap = Math.abs((clone.hit as MirrorBand).pos - (body.hit as MirrorBand).pos);
-      if ((clone.hit as MirrorBand).orient !== (body.hit as MirrorBand).orient) {
-        out.push({ rule: 'M-R8', detail: `B1 복제가 다른 축을 쓴다` });
-      }
-      if (gap < MIRROR_MIN_REPLICA_GAP) out.push({ rule: 'F-10', detail: `B1 복제 간격 ${gap.toFixed(1)}px < 90px` });
-    }
-    if ((clone.id === 'B2' || clone.id === 'B5') && clone.hit.kind === 'poly' && body.hit.kind === 'poly') {
-      const a1 = Math.atan2(body.hit.points[1].y - body.hit.points[0].y, body.hit.points[1].x - body.hit.points[0].x);
-      const a2 = Math.atan2(clone.hit.points[1].y - clone.hit.points[0].y, clone.hit.points[1].x - clone.hit.points[0].x);
-      let diff = Math.abs(((a1 - a2) * 180) / Math.PI);
-      diff = diff > 180 ? 360 - diff : diff;
-      if (diff < MIRROR_MIN_ANGLE_GAP_DEG) {
-        out.push({ rule: 'M-R3', detail: `${clone.id} 각도 차 ${diff.toFixed(1)}° < 20°` });
-      }
-    }
-    if (clone.id === 'B3' && clone.hit.kind === 'orbit' && body.hit.kind === 'orbit') {
-      const gap = Math.hypot(clone.hit.cx - body.hit.cx, clone.hit.cy - body.hit.cy);
-      if (gap < MIRROR_MIN_REPLICA_GAP && Math.abs(clone.hit.angle0 - body.hit.angle0) < 0.001) {
-        out.push({ rule: 'F-10', detail: `B3 복제 위치 ${gap.toFixed(1)}px·위상 0` });
-      }
-    }
-  }
-
-  // B4 V-1: 연결된 폴리라인 1개, 3점, 두 활성 구간이 같은 폴리라인의 서로 다른 선분
+  // M1 — 위아래 반전·플레이어 반쪽·2단 조건.
   for (const u of program.units) {
-    if (u.id !== 'B4') continue;
-    if (u.warning.kind !== 'poly' || u.warning.points.length !== 3) {
-      out.push({ rule: 'V-1', detail: 'B4 예고가 3점 폴리라인이 아니다' });
-    }
-    if (u.hit.kind === 'poly' && u.warning.kind === 'poly') {
-      const hitPoints = u.hit.points;
-      const warnPoints = u.warning.points;
-      const same =
-        hitPoints.length === warnPoints.length &&
-        hitPoints.every((p, i) => Math.abs(p.x - warnPoints[i].x) < 1e-9 && Math.abs(p.y - warnPoints[i].y) < 1e-9);
-      if (!same) out.push({ rule: 'ME-16', detail: 'B4 판정 폴리라인과 예고 폴리라인이 다르다' });
-    }
-    if (u.activations.length !== 2) out.push({ rule: 'B4-2단', detail: `B4 활성 ${u.activations.length}개` });
-    else {
+    if (u.id !== 'M1' || u.hit.kind !== 'cracks') continue;
+    const g = u.hit;
+    if (g.lines.length !== MIRROR_M_LINES) out.push({ rule: 'M1-균열', detail: `균열 ${g.lines.length}줄 ≠ 3` });
+    g.lines.forEach((line, k) => {
+      const src = g.sourceLines[k];
+      if (!src || src.length !== line.length) {
+        out.push({ rule: 'M1-반전', detail: `균열 ${k}점 수 불일치` });
+        return;
+      }
+      line.forEach((p, i) => {
+        if (Math.abs(p.x - src[i].x) > 1e-9 || Math.abs(p.y - (MIRROR_ARENA.h - src[i].y)) > 1e-9) {
+          out.push({ rule: 'M1-반전', detail: `균열 ${k}점 ${i} 가 y'=480−y 반전이 아니다` });
+        }
+        const inSide = g.side === 'top' ? p.y < g.split : p.y > g.split;
+        if (!inSide) out.push({ rule: 'M1-반쪽', detail: `균열 ${k}점 ${i}(${p.y.toFixed(1)}) 가 플레이어 반쪽 밖` });
+      });
+    });
+    const twoSided = program.difficulty === 'hard' || program.difficulty === 'impossible';
+    if (twoSided && u.activations.length !== 2) out.push({ rule: 'M1-2단', detail: `hard+ M1 활성 ${u.activations.length}개` });
+    if (!twoSided && u.activations.length !== 1) out.push({ rule: 'M1-1단', detail: `easy/normal M1 활성 ${u.activations.length}개` });
+    if (twoSided) {
       const [a, b] = u.activations;
-      if (b.start - a.start !== MIRROR_B4_SECOND_DELAY) {
-        out.push({ rule: 'B4-2단', detail: `B4 실행 시차 ${b.start - a.start}f ≠ 18f` });
+      if (b.start - a.start !== MIRROR_M_ACTIVE + MIRROR_M_SECOND_DELAY) {
+        out.push({ rule: 'M1-2단', detail: `M1 2차 시차 ${b.start - a.start}f ≠ 46f` });
       }
-      if (a.segment !== 0 || b.segment !== 1) out.push({ rule: 'B4-2단', detail: 'B4 활성 구간이 1단/2단 선분을 쓰지 않는다' });
-      if (a.damage !== 2 || b.damage !== 1) out.push({ rule: 'B4-피해', detail: `B4 피해 ${a.damage}/${b.damage} ≠ 2/1` });
+      if (b.role !== 'mirror') out.push({ rule: 'M1-2단', detail: 'M1 2차가 거울 반쪽 판정이 아니다' });
     }
+    if (u.warnFrames !== MIRROR_M_WARN) out.push({ rule: 'M1-예고', detail: `M1 예고 ${u.warnFrames}f ≠ 72f` });
   }
 
-  // B3 유도 궤도 — 코어 시작 좌표는 **별도 유효성 검사**를 한다(F-6의 고정 스폰 30px 규칙과 구분).
-  // 코어 시작점은 플레이어 위치에서 유도된 값이라 경계 30px 규칙을 적용하지 않지만,
-  // 아레나 밖에서 시작하면 화면에 보이지 않는 판정이 되므로 반드시 안쪽이어야 한다.
+  // V1 — 안전 통로 4방향과 폭발탄 수·속도·피해가 원본 값인지.
   for (const u of program.units) {
-    if (u.id !== 'B3' || u.hit.kind !== 'orbit') continue;
-    const act = u.activations[0];
-    const spawn = mirrorOrbitPosition(u.hit, act.start, act.start);
-    const inset = insetFromWall(spawn);
-    if (inset < 0) out.push({ rule: 'B3-스폰', detail: `코어 시작 (${spawn.x.toFixed(1)},${spawn.y.toFixed(1)}) 가 아레나 밖(${inset.toFixed(1)}px)` });
-    // 예고 링과 판정 링은 같은 중심·반지름을 쓴다.
-    if (u.warning.kind !== 'orbit' || u.warning.cx !== u.hit.cx || u.warning.cy !== u.hit.cy || u.warning.radius !== u.hit.radius) {
-      out.push({ rule: 'B3-예고일치', detail: 'B3 예고 링과 판정 링이 다르다' });
+    if (u.id !== 'V1' || u.hit.kind !== 'singularity') continue;
+    const g = u.hit;
+    if (Math.abs(g.gapHalf - (MIRROR_V_GAP_HALF_DEG * Math.PI) / 180) > 1e-9) {
+      out.push({ rule: 'V1-통로', detail: `통로 반각 ${g.gapHalf} ≠ 15°` });
+    }
+    if (Math.abs(g.blastSpeed - voidBlastSpeed(program.difficulty)) > 1e-9) {
+      out.push({ rule: 'V1-속도', detail: `폭발탄 속도 ${g.blastSpeed.toFixed(3)} ≠ 원본` });
+    }
+    if (g.blastCount !== voidBlastCount(program.difficulty)) {
+      out.push({ rule: 'V1-발수', detail: `폭발탄 ${g.blastCount}발 ≠ 원본 ${voidBlastCount(program.difficulty)}` });
     }
   }
 
-  // F-6 B4 조각이 경계에서 60px 안쪽
-  for (const s of MIRROR_SHARDS) {
-    if (insetFromWall(s) < 60) out.push({ rule: 'F-6', detail: `거울 조각이 경계에서 ${insetFromWall(s)}px` });
+  // C1 — 원본 발수·링 수.
+  for (const u of program.units) {
+    if (u.id !== 'C1' || u.hit.kind !== 'ring') continue;
+    const expectedCount = chronoRadialCount(program.difficulty, program.stage);
+    const expectedRings = chronoRadialRings(program.difficulty, program.stage);
+    if (u.hit.waves.length !== expectedRings) {
+      out.push({ rule: 'C1-링', detail: `링 ${u.hit.waves.length} ≠ 원본 ${expectedRings}` });
+    }
+    if (u.hit.waves.some((w) => w.count !== expectedCount)) {
+      out.push({ rule: 'C1-발수', detail: `발수 ≠ 원본 ${expectedCount}` });
+    }
+  }
+
+  // G1 — 원본 웨이브·폭·windup·잔류.
+  for (const u of program.units) {
+    if (u.id !== 'G1' || u.hit.kind !== 'slashes') continue;
+    const waves = gearSlashWaves(program.difficulty);
+    const half = gearSlashWidth(program.difficulty) / 2;
+    if (u.hit.bars.length !== waves) out.push({ rule: 'G1-웨이브', detail: `${u.hit.bars.length}줄 ≠ 원본 ${waves}줄` });
+    if (u.hit.bars.some((b) => Math.abs(b.half - half) > 1e-9)) {
+      out.push({ rule: 'G1-폭', detail: `띠 반폭 ≠ 원본 ${half}` });
+    }
+    if (u.warnFrames !== gearSlashWindup(waves - 1)) {
+      out.push({ rule: 'G1-windup', detail: `예고 ${u.warnFrames}f ≠ 원본 ${gearSlashWindup(waves - 1)}f` });
+    }
+    if (u.activations.some((a, i) => a.start - u.warnStart !== gearSlashWindup(i))) {
+      out.push({ rule: 'G1-windup', detail: '띠 발사 시각이 36+12i가 아니다' });
+    }
+    if (u.activations.some((a) => a.frames !== gearSlashResidue(program.difficulty))) {
+      out.push({ rule: 'G1-잔류', detail: `잔류 ≠ 원본 ${gearSlashResidue(program.difficulty)}f` });
+    }
   }
 
   return out;
 }
 
-/** 같은 공격 ID의 복제에 대응하는 원본(가장 가까운 앞선 본체) — ME-01·F-10 검사의 기준. */
+/** 같은 공격 ID의 복제에 대응하는 원본(가장 가까운 앞선 본체). */
 export function nearestPrecedingBody(program: MirrorProgram, unit: MirrorUnit): MirrorUnit | null {
   let best: MirrorUnit | null = null;
   for (const u of program.units) {
@@ -1433,27 +1461,18 @@ export function nearestPrecedingBody(program: MirrorProgram, unit: MirrorUnit): 
   return best;
 }
 
-export function mirrorWarningCap(difficulty: Difficulty, cycle = 1): number {
-  if (cycle >= 4) return mirrorEndlessParams(cycle).warnCap;
-  if (difficulty === 'easy') return 1;
-  if (difficulty === 'normal') return 2;
-  if (difficulty === 'hard') return 3;
-  return 4;
-}
-
 /**
- * 학습 순서(ME-19). 난이도별 **최초 등장**이 단독인지, 단독 소개 전에 조합되지 않았는지 본다.
- * - L1: 차용 3종(B1~B3)의 첫 등장은 본체 + 분신 1개(개체 2)
- * - L2: 고유 2종(B4·B5)의 첫 등장은 본체만
- * - L3: 불가능에 신규 공격 종류 0
- * - L4: 직접 선택 경로에서도 위 규칙이 성립(난이도별로 따로 검사)
+ * 학습 순서 검사(ME-19).
+ * - L1: 1단계는 C1만, 2단계는 C1·G1, 3단계는 V1까지 — 새 패턴은 단독으로 먼저 나온다.
+ * - L2: 4단계에서 처음 나오는 패턴이 없어야 한다(1~3단계에서 한 번 이상).
+ * - L3: 불가능에도 신규 공격 종류 0.
  */
 export function mirrorLearningOrderReport(programs: MirrorProgram[]): {
   violations: MirrorViolation[];
-  firstAppearance: Array<{ difficulty: Difficulty; id: MirrorAttackId; stage: number; entity: MirrorEntityId; soloStage: boolean }>;
+  firstAppearance: Array<{ difficulty: Difficulty; id: MirrorAttackId; stage: number; entity: MirrorEntityId }>;
 } {
   const violations: MirrorViolation[] = [];
-  const firstAppearance: Array<{ difficulty: Difficulty; id: MirrorAttackId; stage: number; entity: MirrorEntityId; soloStage: boolean }> = [];
+  const firstAppearance: Array<{ difficulty: Difficulty; id: MirrorAttackId; stage: number; entity: MirrorEntityId }> = [];
   const byDifficulty = new Map<Difficulty, MirrorProgram[]>();
   for (const p of programs) {
     const list = byDifficulty.get(p.difficulty) ?? [];
@@ -1462,43 +1481,19 @@ export function mirrorLearningOrderReport(programs: MirrorProgram[]): {
   }
   for (const [difficulty, list] of byDifficulty) {
     for (const id of MIRROR_ATTACK_IDS) {
-      let first: { program: MirrorProgram; unit: MirrorUnit } | null = null;
-      for (const program of [...list].sort((a, b) => a.stage - b.stage)) {
-        const unit = program.units.find((u) => u.id === id);
-        if (unit) {
-          first = { program, unit };
-          break;
-        }
-      }
+      const sorted = [...list].sort((a, b) => a.stage - b.stage);
+      const first = sorted.find((p) => p.units.some((u) => u.id === id));
       if (!first) continue;
-      const { program, unit } = first;
-      const firstStageUnits = program.units.filter((u) => u.warnStart < unit.warnStart + 1);
-      const othersBefore = program.units.filter((u) => u.id !== id && u.warnStart <= unit.warnStart + program.delta);
-      const uniqueIds = new Set(program.units.map((u) => u.id));
-      const soloStage = uniqueIds.size === 1;
-      firstAppearance.push({ difficulty, id, stage: program.stage, entity: unit.entity, soloStage });
-      if (id === 'B4' || id === 'B5') {
-        if (unit.entity !== 'body') {
-          violations.push({ rule: 'L2', detail: `${difficulty} ${program.stage}단계 ${id} 첫 등장이 본체 단독이 아니다(${unit.entity})` });
-        }
-        if (!soloStage) {
-          violations.push({ rule: 'L2', detail: `${difficulty} ${program.stage}단계 ${id} 첫 등장 단계에 다른 패턴이 있다` });
-        }
-      } else {
-        // L1: 첫 등장은 본체 + 분신 1개 이상(복제를 함께 보여 준다)
-        if (unit.entity !== 'body') {
-          violations.push({ rule: 'L1', detail: `${difficulty} ${id} 첫 등장이 본체가 아니다` });
-        }
-        if (!program.units.some((u) => u.id === id && u.entity !== 'body')) {
-          violations.push({ rule: 'L1', detail: `${difficulty} ${id} 첫 등장에 복제가 없다` });
-        }
+      const unit = first.units.find((u) => u.id === id)!;
+      firstAppearance.push({ difficulty, id, stage: first.stage, entity: unit.entity });
+      if (first.stage === 4) {
+        violations.push({ rule: 'P6', detail: `${difficulty} 4단계 첫 등장 ${id}` });
       }
-      void firstStageUnits;
-      void othersBefore;
-      // P6: 4단계 첫 등장 금지 — 새 패턴은 3단계까지 한 번 이상 등장해야 한다.
-      if (program.stage === 4 && (id === 'B4' || id === 'B5')) {
-        const earlier = [...list].filter((p) => p.stage < 4).some((p) => p.units.some((u) => u.id === id));
-        if (!earlier) violations.push({ rule: 'P6', detail: `${difficulty} 4단계 첫 등장 ${id}` });
+      if (id === 'M1' && unit.entity !== 'body') {
+        violations.push({ rule: 'L2', detail: `${difficulty} M1 첫 등장이 본체가 아니다` });
+      }
+      if (id !== 'M1' && !first.units.some((u) => u.id === id && u.entity !== 'body')) {
+        violations.push({ rule: 'L1', detail: `${difficulty} ${id} 첫 등장에 분신 복제가 없다` });
       }
     }
   }

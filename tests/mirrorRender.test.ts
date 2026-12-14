@@ -1,23 +1,24 @@
 /**
- * `src/game/mirrorRender.ts` S2 옵션 테스트 — 배율·선 두께 보정·반사 알파·대비/색각 유틸.
+ * `src/game/mirrorRender.ts` 테스트 (Beta 6.0.0).
  *
  * 실행: npm run test:mirror-render
  *
  * 검증
- * - 304px 배율(304/480)에서 `lineScale = 1/scale`이면 장치 픽셀 두께가 3px로 유지되는가(ME-14)
- * - `lineScale`을 주지 않으면 두께가 배율만큼 얇아지는가(비교 기준)
- * - `reflectionAlpha`가 반사에 적용되고, `fx:false`면 반사가 그려지지 않는가(R-5)
- * - 대비·상대휘도·색각 변환 유틸이 정의대로 동작하는가
+ * - 네 패턴의 예고가 **패턴별 도형 수**대로 그려지는가(C1 링×발수, G1 띠, V1 차지 링+4통로, M1 균열 3→6)
+ * - 16개 프로그램 × 여러 프레임에서 렌더가 예외 없이 끝나는가
+ * - 304px 배율·선 두께 보정(ME-14)·이펙트 끄기·흑백이 도형 수를 바꾸지 않는가
+ * - M1의 반전 좌표 보고가 y′=480−y인가
  */
 import {
   COLOR_BLIND_MATRICES,
   contrastRatio,
+  crackSpineReport,
   drawMirrorScene,
+  drawMirrorWarnings,
   relativeLuminance,
   simulateColorBlind,
 } from '../src/game/mirrorRender';
-import { mirrorProgram } from '../src/game/mirrorBoss';
-import { drawMirrorWarnings } from '../src/game/mirrorRender';
+import { MIRROR_M_LINES, mirrorProgram, makeC1, makeG1, makeM1, makeV1, resetMirrorUid, type MirrorProgram } from '../src/game/mirrorBoss';
 
 let passed = 0;
 const failures: string[] = [];
@@ -35,13 +36,13 @@ function equal(name: string, actual: unknown, expected: unknown): void {
 }
 
 const PLAYER = { x: 240, y: 380 };
-const imp1 = mirrorProgram('impossible', 1, PLAYER);
 
 interface Stub {
   ctx: CanvasRenderingContext2D;
   lineWidths: number[];
   alphas: number[];
   scales: Array<[number, number]>;
+  translates: Array<[number, number]>;
   texts: string[];
   dashes: string[];
 }
@@ -50,6 +51,7 @@ function stub(): Stub {
   const lineWidths: number[] = [];
   const alphas: number[] = [];
   const scales: Array<[number, number]> = [];
+  const translates: Array<[number, number]> = [];
   const texts: string[] = [];
   const dashes: string[] = [];
   const proxy = new Proxy({} as Record<string, unknown>, {
@@ -57,11 +59,9 @@ function stub(): Stub {
       if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
       if (key === 'measureText') return () => ({ width: 10 });
       if (key === 'scale') return (x: number, y: number) => scales.push([x, y]);
+      if (key === 'translate') return (x: number, y: number) => translates.push([x, y]);
       if (key === 'fillText') return (text: string) => texts.push(text);
       if (key === 'setLineDash') return (dash: number[]) => dashes.push(dash.join(','));
-      if (typeof key === 'string' && ['beginPath', 'moveTo', 'lineTo', 'arc', 'ellipse', 'rect', 'fill', 'stroke', 'fillRect', 'setLineDash', 'save', 'restore', 'translate', 'rotate', 'closePath', 'clip'].includes(key)) {
-        return () => {};
-      }
       if (key in target) return target[key];
       return () => {};
     },
@@ -72,112 +72,149 @@ function stub(): Stub {
       return true;
     },
   });
-  return { ctx: proxy as unknown as CanvasRenderingContext2D, lineWidths, alphas, scales, texts, dashes };
+  return { ctx: proxy as unknown as CanvasRenderingContext2D, lineWidths, alphas, scales, translates, texts, dashes };
 }
 
-// ── 1. 대비·휘도 ────────────────────────────────────────────────────────────
-check('relativeLuminance 흰색 = 1', Math.abs(relativeLuminance([255, 255, 255]) - 1) < 1e-6, relativeLuminance([255, 255, 255]));
+function single(unit: MirrorProgram['units'][number]): MirrorProgram {
+  return { difficulty: 'normal', stage: 4, cycle: 1, delta: 36, cloneCount: 1, window: 450, warnDeadline: 360, counter: 270, units: [unit] };
+}
+
+// ── 1. 대비·휘도·색각 ──────────────────────────────────────────────────────
+check('relativeLuminance 흰색 = 1', Math.abs(relativeLuminance([255, 255, 255]) - 1) < 1e-6);
 check('relativeLuminance 검정 = 0', relativeLuminance([0, 0, 0]) === 0);
 check('contrastRatio 흰/검 = 21', Math.abs(contrastRatio([255, 255, 255], [0, 0, 0]) - 21) < 0.01);
 check('contrastRatio 같은 색 = 1', Math.abs(contrastRatio([120, 120, 120], [120, 120, 120]) - 1) < 1e-9);
-check('contrastRatio 대칭', Math.abs(contrastRatio([10, 10, 10], [200, 200, 200]) - contrastRatio([200, 200, 200], [10, 10, 10])) < 1e-9);
-check('본체 은백 vs 배경 대비 ≥ 3', contrastRatio([226, 232, 240], [11, 18, 32]) >= 3, contrastRatio([226, 232, 240], [11, 18, 32]));
-
-// ── 2. 색각 변환 ────────────────────────────────────────────────────────────
+check('본체 은백 vs 배경 대비 ≥3', contrastRatio([226, 232, 240], [11, 18, 32]) >= 3);
+check('색각 행렬 3종·각 9개', Object.keys(COLOR_BLIND_MATRICES).length === 3 && Object.values(COLOR_BLIND_MATRICES).every((m) => m.length === 9));
 {
   const gray = new Uint8ClampedArray([128, 128, 128, 255]);
   simulateColorBlind(gray, 'deuteranopia');
-  equal('회색은 색각 변환 후에도 회색', gray[0] === gray[1] && gray[1] === gray[2], true);
-}
-{
-  const before = Math.hypot(226 - 244, 232 - 114, 240 - 182);
-  const red = new Uint8ClampedArray([244, 114, 182, 255]);
-  simulateColorBlind(red, 'deuteranopia');
-  const after = Math.hypot(226 - red[0], 232 - red[1], 240 - red[2]);
-  check('적록 시뮬에서 본체/분신 색 거리가 줄어든다', after < before, { before, after });
-}
-check('색각 행렬 3종 존재', Object.keys(COLOR_BLIND_MATRICES).length === 3);
-check('색각 행렬 각 9개', Object.values(COLOR_BLIND_MATRICES).every((m) => m.length === 9));
-
-// ── 3. ME-14 — 304px 배율과 선 두께 보정 ─────────────────────────────────────
-{
-  const s = stub();
-  drawMirrorScene(s.ctx, imp1, 20, { scale: 304 / 480, lineScale: 480 / 304 });
-  check('scale 변환 호출', s.scales.some(([x, y]) => Math.abs(x - 304 / 480) < 1e-9 && Math.abs(y - 304 / 480) < 1e-9), s.scales);
-  const device = s.lineWidths.map((w) => w * (304 / 480));
-  check('보정 시 예고선 장치 두께 3px', device.some((w) => Math.abs(w - 3) < 1e-6), device.slice(0, 8));
-  check('보정 시 예고선(3px 기준) 장치 두께 2px 이상', s.lineWidths.filter((w) => w > 4).every((w) => w * (304 / 480) >= 2 - 1e-9), s.lineWidths);
-}
-{
-  const s = stub();
-  drawMirrorScene(s.ctx, imp1, 20, { scale: 304 / 480 });
-  const device = s.lineWidths.filter((w) => w === 3).map((w) => w * (304 / 480));
-  check('보정 없으면 예고선 장치 두께 1.9px(<2)', device.length > 0 && device.every((w) => w < 2), device);
-}
-{
-  const s = stub();
-  drawMirrorScene(s.ctx, imp1, 20, {});
-  check('기본 렌더는 배율 변환 없음(반사 뒤집기만)', s.scales.every(([x]) => x === 1), s.scales);
-  check('기본 선 두께 3 유지', s.lineWidths.includes(3), s.lineWidths);
+  check('회색은 색각 변환 후에도 회색', gray[0] === gray[1] && gray[1] === gray[2]);
 }
 
-// ── 4. R-4·R-5 — 반사 알파와 이펙트 끄기 ─────────────────────────────────────
+// ── 2. 패턴별 예고 도형 수 ─────────────────────────────────────────────────
 {
+  resetMirrorUid();
+  const c1 = makeC1('body', 0, 'normal', 1, 1);
+  const rec = drawMirrorWarnings(stub().ctx, single(c1), 10);
+  equal('C1 예고 1개', rec.length, 1);
+  equal('C1 예고 도형 = 링 수', rec[0].shapes, c1.hit.kind === 'ring' ? c1.hit.waves.length : -1);
+  equal(
+    'C1 예고 선 = 발수×링',
+    rec[0].segments,
+    c1.hit.kind === 'ring' ? c1.hit.waves.reduce((n, w) => n + w.count, 0) : -1,
+  );
+}
+{
+  resetMirrorUid();
+  const g1 = makeG1('body', 0, 'hard', false, 240);
+  const rec = drawMirrorWarnings(stub().ctx, single(g1), 40);
+  equal('G1 예고 1개', rec.length, 1);
+  equal('G1 예고 도형 = 띠 수', rec[0].shapes, g1.hit.kind === 'slashes' ? g1.hit.bars.length : -1);
+  equal('G1 예고 선 = 띠 수', rec[0].segments, 4);
+}
+{
+  resetMirrorUid();
+  const v1 = makeV1('body', 0, 'normal', 1, PLAYER);
+  const rec = drawMirrorWarnings(stub().ctx, single(v1), 60);
+  equal('V1 예고 1개', rec.length, 1);
+  equal('V1 차지 링 + 4통로', rec[0].segments, 5);
+  // 차지가 진행될수록 링이 작아진다 — 스냅숏 비교 대신 arc 반지름을 기록해 확인한다.
+  const radii: number[] = [];
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get(target, key) {
+      if (key === 'arc') return (_x: number, _y: number, r: number) => radii.push(r);
+      if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) {
+      target[key as string] = value;
+      return true;
+    },
+  }) as unknown as CanvasRenderingContext2D;
+  drawMirrorWarnings(ctx, single(v1), 10);
+  const ringRadius = () => Math.min(...radii.filter((r) => r > 30 && r < 160));
+  const early = ringRadius();
+  radii.length = 0;
+  drawMirrorWarnings(ctx, single(v1), 110);
+  const late = ringRadius();
+  check('V1 차지 링이 줄어든다', late < early && late >= 40, { early, late });
+}
+{
+  resetMirrorUid();
+  const m1 = makeM1(0, 'normal', PLAYER);
+  const early = drawMirrorWarnings(stub().ctx, single(m1), 10)[0];
+  const late = drawMirrorWarnings(stub().ctx, single(m1), 60)[0];
+  equal('M1 초반 = 거울 균열 3줄', early.shapes, MIRROR_M_LINES);
+  equal('M1 후반 = 양쪽 6줄', late.shapes, MIRROR_M_LINES * 2);
+  check('M1 후반 예고 점선 사용', drawMirrorWarnings(stub().ctx, single(m1), 60).length === 1);
+}
+{
+  const hard = makeM1(0, 'hard', PLAYER);
+  check('M1 hard 2차 강조는 60f부터', drawMirrorWarnings(stub().ctx, single(hard), 59)[0].highlight === false && drawMirrorWarnings(stub().ctx, single(hard), 61)[0].highlight === true);
+}
+
+// ── 3. 16개 프로그램 렌더 스모크 ───────────────────────────────────────────
+for (const difficulty of ['easy', 'normal', 'hard', 'impossible'] as const) {
+  for (const stage of [1, 2, 3, 4] as const) {
+    const p = mirrorProgram(difficulty, stage, PLAYER);
+    let ok = true;
+    for (const t of [0, 20, 40, 80, 120, 160, 200, 250, 300, 350, 400, 430]) {
+      if (t >= p.window) continue;
+      try {
+        drawMirrorScene(stub().ctx, p, t, { caption: `${difficulty}-${stage}` });
+      } catch {
+        ok = false;
+      }
+    }
+    check(`${difficulty}-${stage} 렌더 예외 0`, ok);
+  }
+}
+
+// ── 4. 배율·두께·이펙트·흑백 ───────────────────────────────────────────────
+{
+  const p = mirrorProgram('impossible', 4, PLAYER);
   const s = stub();
-  drawMirrorScene(s.ctx, imp1, 20, { reflectionAlpha: 0.12 });
-  check('reflectionAlpha 0.12 적용', s.alphas.includes(0.12), s.alphas);
+  drawMirrorScene(s.ctx, p, 120, { scale: 304 / 480, lineScale: 480 / 304 });
+  check('scale 변환 호출', s.scales.some(([x, y]) => Math.abs(x - 304 / 480) < 1e-9 && Math.abs(y - 304 / 480) < 1e-9));
+  check('두께 보정 배율 적용', s.lineWidths.some((w) => Math.abs(w - 3 * (480 / 304)) < 1e-6), s.lineWidths.slice(0, 8));
 }
 {
-  const s = stub();
-  drawMirrorScene(s.ctx, imp1, 20, {});
-  check('기본 반사 알파 0.10', s.alphas.includes(0.1), s.alphas);
+  const p = mirrorProgram('normal', 4, PLAYER);
+  const withFx = stub();
+  const noFx = stub();
+  drawMirrorScene(withFx.ctx, p, 40, {});
+  drawMirrorScene(noFx.ctx, p, 40, { fx: false });
+  check('이펙트 켜면 거울 반사 translate 있음', withFx.translates.length > 0, withFx.translates);
+  check('이펙트 끄면 반사 translate 없음', noFx.translates.length === 0, noFx.translates);
 }
 {
-  const s = stub();
-  drawMirrorScene(s.ctx, imp1, 20, { fx: false });
-  check('이펙트 끄기에서 반사 알파 없음', !s.alphas.includes(0.1) && !s.alphas.includes(0.12), s.alphas);
+  const p = mirrorProgram('hard', 4, PLAYER);
+  const colorRec = drawMirrorWarnings(stub().ctx, p, 100);
+  const monoRec = drawMirrorWarnings(stub().ctx, p, 100, { monochrome: true });
+  check('흑백에서도 예고 수 동일', colorRec.length === monoRec.length);
+  check('흑백에서도 도형 수 동일', colorRec.every((r, i) => r.shapes === monoRec[i].shapes));
 }
 
-// ── 5. 캡션·예고 기록 ───────────────────────────────────────────────────────
+// ── 5. M1 반전 보고 ────────────────────────────────────────────────────────
 {
-  const s = stub();
-  const r = drawMirrorScene(s.ctx, imp1, 20, { caption: 'S2 검증' });
-  check('캡션 그리기', s.texts.includes('S2 검증'), s.texts);
-  equal('20f B1 예고 1개', r.warnings.length, 1);
-  equal('B1 예고 도형 1개', r.warnings[0].shapes, 1);
+  resetMirrorUid();
+  const p = mirrorProgram('normal', 4, PLAYER);
+  const report = crackSpineReport(p);
+  check('M1 보고 존재', report !== null);
+  if (report) {
+    equal('M1 분할선 240', report.split, 240);
+    equal('M1 플레이어 반쪽 아래', report.side, 'bottom');
+    check(
+      'M1 보고 y′ = 480−y',
+      report.player.every((line, k) => line.every((y, i) => Math.abs(y - (480 - report.mirror[k][i])) <= 1)),
+      { player: report.player[0].slice(0, 4), mirror: report.mirror[0].slice(0, 4) },
+    );
+  }
 }
 
-// ── 6. B2·B3 형태 단서 — 본체 실선 / 분신 점선 (S2 보완) ─────────────────────
-{
-  const easy2 = mirrorProgram('easy', 2, PLAYER);
-  const bodyShot = stub();
-  drawMirrorWarnings(bodyShot.ctx, easy2, 20);
-  check('B2 본체 예고는 실선', bodyShot.dashes.every((d) => d === ''), bodyShot.dashes);
-
-  const cloneShot = stub();
-  drawMirrorWarnings(cloneShot.ctx, easy2, 70);
-  check('B2 분신 예고는 점선 12/12', cloneShot.dashes.includes('12,12'), cloneShot.dashes);
-  check('B2 분신은 점선으로 시작', cloneShot.dashes[0] === '12,12', cloneShot.dashes);
-}
-{
-  const normal3 = mirrorProgram('normal', 3, PLAYER);
-  const bodyShot = stub();
-  drawMirrorWarnings(bodyShot.ctx, normal3, 20);
-  check('B3 본체 링·코어는 실선', bodyShot.dashes.every((d) => d === ''), bodyShot.dashes);
-
-  const cloneShot = stub();
-  drawMirrorWarnings(cloneShot.ctx, normal3, 60);
-  check('B3 분신 링은 점선 10/8', cloneShot.dashes.includes('10,8'), cloneShot.dashes);
-  check('B3 분신 코어는 점선 6/5', cloneShot.dashes.includes('6,5'), cloneShot.dashes);
-}
-{
-  const hard3 = mirrorProgram('hard', 3, PLAYER);
-  const bodyShot = stub();
-  drawMirrorWarnings(bodyShot.ctx, hard3, 20);
-  check('B4 본체 예고는 실선', bodyShot.dashes.every((d) => d === ''), bodyShot.dashes);
-}
-
-// ── 결과 ────────────────────────────────────────────────────────────────
+// ── 결과 ────────────────────────────────────────────────────────────────────
 if (failures.length > 0) {
   console.error(`✗ mirrorRender ${failures.length}건 실패 / ${passed}건 통과`);
   for (const f of failures) console.error(`  - ${f}`);

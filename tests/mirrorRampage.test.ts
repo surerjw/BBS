@@ -1,15 +1,14 @@
 /**
- * Mirror S3-B — 불가능 최종 폭주 테스트.
+ * Mirror 불가능 최종 폭주 테스트 (Beta 6.0.0).
  *
  * 실행: npm run test:mirror-rampage
  *
  * 검증
- * - 시간 구조(예열 120f·본편 1,320f·전체 1,440f·마지막 90f 예고 금지)
- * - 공격 구성(B1~B3만, 21유닛, Δ24, 판정 시점)
- * - 결정론(Math.random 0 · 같은 입력 같은 결과)
- * - 공정성 필터(12규칙) · 엔진 검증기 위반 0
- * - F-1(구간별 최소 안전 통로·대표 시작 5곳) — 게임 이동·충돌 규칙으로 실행 가능한 경로
- * - 흐름 전이(4단계 → 폭주 → 마지막 반격 → 승리 / 실패 시 복귀)
+ * - 시간 구조(예열 120f·본편 1,320f·전체 1,440f·마지막 90f 새 예고 금지)
+ * - 네 패턴이 모두 등장하고 동시 공격 ≤2·특이점 단일·예고 30f 하한을 지키는가
+ * - 결정론·공정성 필터·엔진 검증기 위반 0
+ * - 폭주 구간의 순간 안전 통로(8px 격자 표본) ≥40px
+ * - 흐름: 4단계 → 폭주 → 마지막 반격 → 승리 / 실패 시 복귀
  */
 import {
   MIRROR_RAMPAGE_DELTA,
@@ -18,15 +17,14 @@ import {
   MIRROR_RAMPAGE_RUNTIME,
   MIRROR_RAMPAGE_WARMUP,
   MIRROR_RAMPAGE_WINDOW,
-  MIRROR_ATTACK_IDS,
+  mirrorConcurrentAttacks,
   mirrorRampageProgram,
-  mirrorWarningStarts,
   validateMirrorProgram,
   type MirrorProgram,
 } from '../src/game/mirrorBoss';
-import { mirrorFairnessFilter } from '../src/game/mirrorGenerator';
+import { mirrorFairnessFilter, mirrorProgramHash } from '../src/game/mirrorGenerator';
+import { frameClearance } from './mirrorDodgeHarness';
 import {
-  MIRROR_HITS_TO_WIN,
   createMirrorFlow,
   mirrorFlowCounterHit,
   mirrorFlowCounterMiss,
@@ -35,7 +33,6 @@ import {
   mirrorProgramFor,
   mirrorRampageClock,
 } from '../src/game/mirrorBattleFlow';
-import { analyzeProgramFull, corridorMargin } from './mirrorDodgeHarness';
 
 let passed = 0;
 const failures: string[] = [];
@@ -53,174 +50,91 @@ function equal(name: string, actual: unknown, expected: unknown): void {
 }
 
 const PLAYER = { x: 240, y: 380 };
-const program = mirrorRampageProgram(PLAYER);
+const rampage = mirrorRampageProgram(PLAYER);
 
-// ── 1. 시간 구조 ────────────────────────────────────────────────────────
+// ── 1. 시간 구조 ───────────────────────────────────────────────────────────
+equal('예열 120f', MIRROR_RAMPAGE_WARMUP, 120);
+equal('본편 1,320f', MIRROR_RAMPAGE_RUNTIME, 1320);
+equal('전체 1,440f(24초)', MIRROR_RAMPAGE_WINDOW, 1440);
+equal('마지막 예약 90f', MIRROR_RAMPAGE_RESERVE, 90);
+equal('폭주 Δ24', MIRROR_RAMPAGE_DELTA, 24);
+equal('프로그램 창 1,440f', rampage.window, 1440);
+equal('예고 마감 1,350f', rampage.warnDeadline, 1350);
+equal('폭주 구간 4개', MIRROR_RAMPAGE_PHASES.length, 4);
+check(
+  '구간이 창을 빈틈없이 덮는다',
+  MIRROR_RAMPAGE_PHASES.every((p, i) => (i === 0 ? p.start === MIRROR_RAMPAGE_WARMUP : p.start === MIRROR_RAMPAGE_PHASES[i - 1].end)) &&
+    MIRROR_RAMPAGE_PHASES.at(-1)!.end === MIRROR_RAMPAGE_WINDOW,
+  MIRROR_RAMPAGE_PHASES,
+);
+
+// ── 2. 공격 구성·규칙 ─────────────────────────────────────────────────────
 {
-  equal('예열 120f', MIRROR_RAMPAGE_WARMUP, 120);
-  equal('본편 1,320f(22초)', MIRROR_RAMPAGE_RUNTIME, 1320);
-  equal('전체 1,440f(24초)', MIRROR_RAMPAGE_WINDOW, 1440);
-  equal('반격 예약 90f', MIRROR_RAMPAGE_RESERVE, 90);
-  equal('Δ24 채택', MIRROR_RAMPAGE_DELTA, 24);
-  equal('프로그램 창 = 전체', program.window, MIRROR_RAMPAGE_WINDOW);
-  equal('새 예고 마감 = 창−90', program.warnDeadline, MIRROR_RAMPAGE_WINDOW - 90);
-  equal('반격 창 270f(불가능)', program.counter, 270);
-}
-
-// ── 2. 구성 ────────────────────────────────────────────────────────────
-{
-  equal('유닛 21개', program.units.length, 21);
-  check('B1~B3만 사용(B4·B5 없음)', program.units.every((u) => u.id === 'B1' || u.id === 'B2' || u.id === 'B3'), program.units.map((u) => u.id));
-  check('새 공격 ID 없음', program.units.every((u) => (MIRROR_ATTACK_IDS as string[]).includes(u.id)));
-  equal('분신 2', program.cloneCount, 2);
-  equal('Δ24', program.delta, 24);
-
-  const starts = mirrorWarningStarts(program);
-  check('예열 구간에 예고 없음', starts.every((t) => t >= MIRROR_RAMPAGE_WARMUP), starts.slice(0, 3));
-  check('마지막 90f에 새 예고 없음', starts.every((t) => t <= program.warnDeadline), starts.filter((t) => t > program.warnDeadline));
-  check('첫 예고 = 120f', starts[0] === MIRROR_RAMPAGE_WARMUP, starts[0]);
-
-  let lastEnd = 0;
-  for (const u of program.units) for (const a of u.activations) lastEnd = Math.max(lastEnd, a.start + a.frames);
-  check('마지막 판정이 창 안에서 끝난다', lastEnd <= program.window, lastEnd);
-  check('예열 중 판정 없음', program.units.every((u) => u.activations.every((a) => a.start >= MIRROR_RAMPAGE_WARMUP)));
-
-  // 복제 간격 = Δ 또는 2Δ (ME-01)
-  const byId = new Map<string, number[]>();
-  for (const u of program.units) {
-    const key = u.id;
-    byId.set(key, [...(byId.get(key) ?? []), u.warnStart]);
-  }
-  check('예고 시작 프레임 정수', starts.every((t) => Number.isInteger(t)));
-
-  // 구간 경계
-  equal('구간 4개', MIRROR_RAMPAGE_PHASES.length, 4);
-  equal('1구간 시작 120f', MIRROR_RAMPAGE_PHASES[0].start, 120);
-  equal('4구간 끝 1,440f', MIRROR_RAMPAGE_PHASES[3].end, 1440);
-  check('구간이 겹치지 않고 이어진다', MIRROR_RAMPAGE_PHASES.every((p, i, arr) => i === 0 || arr[i - 1].end === p.start));
-}
-
-// ── 3. 결정론 ──────────────────────────────────────────────────────────
-{
-  const a = JSON.stringify(mirrorRampageProgram(PLAYER));
-  const b = JSON.stringify(mirrorRampageProgram(PLAYER));
-  check('같은 입력 → 같은 프로그램(바이트 동일)', a === b, { lenA: a.length, lenB: b.length });
-  const other = mirrorRampageProgram({ x: 120, y: 420 });
-  check('플레이어 위치가 다르면 조준이 달라진다', JSON.stringify(other) !== a);
-  const source = String(mirrorRampageProgram);
-  check('Math.random 사용 없음', !source.includes('Math.random'));
-}
-
-// ── 4. 엔진 검증기·공정성 필터 ─────────────────────────────────────────
-{
-  const violations = validateMirrorProgram(program);
-  equal('엔진 검증기 위반 0', violations.length, 0);
-
-  const fairness = mirrorFairnessFilter(program);
+  const v = validateMirrorProgram(rampage);
+  check('엔진 검증 위반 0', v.length === 0, v.slice(0, 4));
+  const fairness = mirrorFairnessFilter(rampage);
   check('공정성 필터 통과', fairness.pass, fairness.checks.filter((c) => !c.pass));
-  check('새 예고 최소 간격 ≥ 24f', fairness.metrics.minNewWarningGap >= 24, fairness.metrics.minNewWarningGap);
-  check('동시 예고 ≤ 4', fairness.metrics.maxConcurrentWarnings <= 4, fairness.metrics.maxConcurrentWarnings);
-  check('동시 공격 ≤ 2', fairness.metrics.maxConcurrentAttacks <= 2, fairness.metrics.maxConcurrentAttacks);
-  check('개체 ≤ 3', fairness.metrics.entities <= 3, fairness.metrics.entities);
-  equal('최소 예고 30f 이상', Math.min(...program.units.map((u) => u.warnFrames)) >= 30, true);
+  equal('네 패턴 전부', new Set(rampage.units.map((u) => u.id)).size, 4);
+  check('예열 120f에는 예고 없음', rampage.units.every((u) => u.warnStart >= MIRROR_RAMPAGE_WARMUP));
+  check('마지막 90f 새 예고 없음', rampage.units.every((u) => u.warnStart <= MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE));
+  let maxAtk = 0;
+  for (let t = 0; t < rampage.window; t += 1) maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(rampage, t));
+  check('동시 공격 ≤2', maxAtk <= 2, maxAtk);
+  check('모든 판정이 창 안에서 끝남', rampage.units.every((u) => u.activations.every((a) => a.start + a.frames <= rampage.window)));
+  check('예고 30f 이상', rampage.units.every((u) => u.warnFrames >= 30));
+  const v1 = rampage.units.filter((u) => u.id === 'V1');
+  check(
+    '특이점 단일(창 겹침 0)',
+    v1.every((u, i) => i === 0 || u.warnStart >= Math.max(...v1[i - 1].activations.map((a) => a.start + a.frames))),
+    v1.map((u) => u.warnStart),
+  );
 }
 
-// ── 5. F-1 안전 통로 — 구간별·위치별 ────────────────────────────────────
+// ── 3. 결정론 ─────────────────────────────────────────────────────────────
+equal('같은 입력 → 같은 해시', mirrorProgramHash(rampage), mirrorProgramHash(mirrorRampageProgram(PLAYER)));
+
+// ── 4. 구간별 순간 안전 통로(8px 격자 표본) ────────────────────────────────
 {
-  const positions = [
-    { name: 'center-bottom', x: 240, y: 380 },
-    { name: 'left-wall', x: 40, y: 300 },
-  ];
-  for (const player of positions) {
-    const full = mirrorRampageProgram(player);
-    for (const phase of MIRROR_RAMPAGE_PHASES) {
-      const units = full.units
-        .filter((u) => u.warnStart >= phase.start && u.warnStart < phase.end)
-        .map((u) => ({
-          ...u,
-          warnStart: u.warnStart - phase.start,
-          activations: u.activations.map((act) => ({ ...act, start: act.start - phase.start })),
-        }));
-      const sub: MirrorProgram = {
-        ...full,
-        window: phase.end - phase.start,
-        warnDeadline: phase.end - phase.start - MIRROR_RAMPAGE_RESERVE,
-        units,
-      };
-      const safety = analyzeProgramFull(sub);
-      check(
-        `${player.name} · ${phase.name} 최소 통로 ≥ 40px`,
-        safety.instantEmptyDisk.width >= 40,
-        safety.instantEmptyDisk.width,
-      );
-      check(
-        `${player.name} · ${phase.name} 대표 시작 전부 생존`,
-        safety.starts.every((s) => s.survivable),
-        safety.starts,
-      );
-      // F-1 지속 경로: 여유 20px(통로 40px)를 유지하는 경로가 시작 위치마다 있는지.
-      const margin = corridorMargin(sub);
-      check(
-        `${player.name} · ${phase.name} 40px 통로 경로 존재`,
-        margin.width >= 20,
-        { width: margin.width, failedStarts: margin.failedStarts },
-      );
-      check(
-        `${player.name} · ${phase.name} 대표 시작 40px 통로 전부`,
-        margin.failedStarts.length === 0,
-        margin.failedStarts,
-      );
+  const samples: Array<{ frame: number; clearance: number }> = [];
+  for (let t = 0; t < MIRROR_RAMPAGE_WINDOW; t += 10) {
+    let best = -Infinity;
+    for (let y = 14; y <= 466; y += 8) {
+      for (let x = 14; x <= 466; x += 8) best = Math.max(best, frameClearance(rampage, t, x, y));
     }
+    samples.push({ frame: t, clearance: best });
   }
+  const worst = samples.reduce((a, b) => (b.clearance < a.clearance ? b : a), samples[0]);
+  check('폭주 순간 통로 ≥40px', worst.clearance * 2 >= 40, { worst, width: worst.clearance * 2 });
 }
 
-// ── 6. 흐름 전이 ───────────────────────────────────────────────────────
+// ── 5. 흐름 전이 ───────────────────────────────────────────────────────────
 {
-  let flow = createMirrorFlow('impossible', 'impossible');
-  equal('불가능 시작 폭주 pending', flow.rampage, 'pending');
-  equal('일반 모드는 폭주 없음', createMirrorFlow('normal', 'hard').rampage, 'none');
-  equal('무한 모드는 폭주 없음', createMirrorFlow('endless', 'impossible').rampage, 'none');
-
-  // 1~3단계는 폭주 없이 반격
-  for (const stage of [1, 2, 3] as const) {
-    const r = mirrorFlowWindowEnd({ ...flow, stage });
-    equal(`${stage}단계 창 종료는 반격`, r.action, 'counter');
-  }
-
-  // 4단계 창 종료 → 폭주
-  const toRampage = mirrorFlowWindowEnd({ ...flow, stage: 4, hits: 3 });
-  equal('4단계 창 종료 → 폭주', toRampage.action, 'rampage');
+  const flow = { ...createMirrorFlow('impossible', 'impossible'), overlay: 'bossTurn' as const, stage: 4 as const, hits: 3 };
+  const toRampage = mirrorFlowWindowEnd(flow);
+  equal('4단계 → 폭주', toRampage.action, 'rampage');
   equal('폭주 running', toRampage.state.rampage, 'running');
-  flow = mirrorFlowTransitionEnd(toRampage.state).state;
-  const rampProgram = mirrorProgramFor(flow, PLAYER);
-  equal('폭주 중 프로그램은 폭주 프로그램', rampProgram.window, MIRROR_RAMPAGE_WINDOW);
+  const program = mirrorProgramFor(toRampage.state, PLAYER);
+  equal('폭주 프로그램 창', program.window, MIRROR_RAMPAGE_WINDOW);
 
-  // 폭주 창 종료 → 마지막 반격
-  const afterRampage = mirrorFlowWindowEnd(flow);
-  equal('폭주 종료 → 반격', afterRampage.action, 'counter');
-  equal('폭주 done', afterRampage.state.rampage, 'done');
-  equal('폭주 후 반격 창', afterRampage.state.overlay, 'playerTurn');
-  equal('폭주 후 4번째 반격으로 승리', mirrorFlowCounterHit(afterRampage.state).outcome, 'victory');
-  equal('최종 hits 4', mirrorFlowCounterHit(afterRampage.state).state.hits, MIRROR_HITS_TO_WIN);
+  const clockEarly = mirrorRampageClock({ ...toRampage.state, overlay: 'bossTurn' }, 60);
+  check('예열 중 표시', clockEarly?.warming === true, clockEarly);
+  equal('예열 남은 시간', clockEarly?.remaining, MIRROR_RAMPAGE_WINDOW - 60);
+  const clockLate = mirrorRampageClock({ ...toRampage.state, overlay: 'bossTurn' }, 800);
+  check('본편 중 표시', clockLate?.warming === false);
+  equal('폭주 종료 후 clock null', mirrorRampageClock({ ...toRampage.state, rampage: 'done', overlay: 'playerTurn' }, 1500), null);
 
-  // 마지막 반격을 놓치면 4단계 일반 공격으로 복귀(폭주 반복 없음)
-  const missed = mirrorFlowCounterMiss(afterRampage.state).state;
-  const back = mirrorFlowTransitionEnd(missed).state;
-  const backProgram = mirrorProgramFor(back, PLAYER);
-  equal('실패 후 4단계로 복귀', backProgram.window, 540);
-  equal('실패 후 폭주 상태 유지(done)', back.rampage, 'done');
-  const again = mirrorFlowWindowEnd(back);
-  equal('복귀 후 창 종료는 반격(폭주 아님)', again.action, 'counter');
-
-  // HUD 클록
-  const hud = mirrorRampageClock({ ...flow, rampage: 'running' }, 60);
-  check('폭주 예열 표시', hud?.warming === true && hud?.warmup === 120, hud);
-  const running = mirrorRampageClock({ ...flow, rampage: 'running' }, 600);
-  check('폭주 본편 남은 시간', running?.warming === false && running?.remaining === 840, running);
-  equal('폭주 아님 → null', mirrorRampageClock(createMirrorFlow('normal', 'hard'), 0), null);
+  const after = mirrorFlowWindowEnd({ ...toRampage.state, overlay: 'bossTurn' });
+  equal('폭주 끝 → 마지막 반격', after.action, 'counter');
+  const win = mirrorFlowCounterHit(after.state);
+  equal('마지막 반격 성공 = 승리', win.outcome, 'victory');
+  const miss = mirrorFlowCounterMiss(after.state);
+  equal('마지막 반격 실패 → 전환', miss.state.overlay, 'transition');
+  equal('실패 뒤 4단계 복귀', mirrorFlowTransitionEnd(miss.state).state.stage, 4);
+  void flow;
 }
+void (null as unknown as MirrorProgram);
 
-// ── 결과 ────────────────────────────────────────────────────────────────
+// ── 결과 ────────────────────────────────────────────────────────────────────
 if (failures.length > 0) {
   console.error(`✗ mirrorRampage ${failures.length}건 실패 / ${passed}건 통과`);
   for (const f of failures) console.error(`  - ${f}`);

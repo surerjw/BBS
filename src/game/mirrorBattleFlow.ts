@@ -19,22 +19,16 @@ import {
   MIRROR_ATTACK_IDS,
   MIRROR_RAMPAGE_WARMUP,
   MIRROR_RAMPAGE_WINDOW,
-  mirrorRampageProgram,
   MIRROR_BODY,
   MIRROR_COUNTER,
-  makeB1,
-  makeB2,
-  makeB3,
-  makeB4,
-  makeB5,
-  mirrorB1BandPositions,
   mirrorEndlessProgram,
   mirrorProgram,
-  resetMirrorUid,
+  mirrorRampageProgram,
+  scheduleMirrorPlan,
   type MirrorAttackId,
+  type MirrorBlock,
   type MirrorEntityId,
   type MirrorProgram,
-  type MirrorUnit,
   type Vec2,
 } from './mirrorBoss';
 import type { RunMode } from './modes';
@@ -367,75 +361,62 @@ export const MIRROR_PRACTICE_PATTERNS: MirrorAttackId[] = MIRROR_ATTACK_IDS;
 
 /** 패턴 이름 — 화면 표기 단일출처(타이틀 연습·전투 헤더). */
 export const MIRROR_ATTACK_LABEL: Record<MirrorAttackId, { name: string; desc: string }> = {
-  B1: { name: '되돌아온 검', desc: '화면 폭을 가로지르는 띠 — 본체 실선 / 분신 점선' },
-  B2: { name: '되쏜 톱니', desc: '조준 방향으로 나갔다 돌아오는 기체' },
-  B3: { name: '되도는 궤도', desc: '링 위 코어가 돌며 피해를 준다' },
-  B4: { name: '마주 본 거울', desc: '꾾인 선 1도형 — 1단 뒤 18f 후 2단' },
-  B5: { name: '그림자 돌진', desc: '조준선을 따라 150px 돌진' },
+  C1: { name: '되감긴 시계', desc: '크로노의 원형 탄막 — 사방으로 퍼지는 링' },
+  G1: { name: '되받은 검격', desc: '기어 나이트의 검격 — 화면을 가로지르는 띠' },
+  V1: { name: '되삼킨 특이점', desc: '보이드의 특이점 — 4방향 통로를 남긴 폭발' },
+  M1: { name: '깨진 거울', desc: '화면 반 분할 — 반대편 균열이 위아래 반전되어 온다' },
 };
 
 /**
  * 연습용 단일 패턴 프로그램.
  *
- * - 기본형: 해당 난이도(보통) 로스터 예고·Δ42로 **본체 1 + 분신 1**만 반복
- * - 강화형: 어려움 로스터·Δ30, 분신 2
- * - 새 공격을 만들지 않는다(P1) — 기존 `makeB1~B5`만 조합한다.
- * - B4는 본체 단독 공격(복제 없음)이라 분신을 붙이지 않는다.
+ * - 기본형: 보통 수치·Δ42·분신 1 / 강화형: 어려움 수치·Δ30·분신 2
+ * - 새 공격을 만들지 않는다 — 같은 `make*`/계획 경로만 쓴다.
+ * - M1은 본체 단독(고유 패턴)이며, 같은 판에서 두 번 깨져 리ズム을 익힐 수 있게 한다.
  */
 export function mirrorPracticeProgram(
   pattern: MirrorAttackId,
   tier: 'basic' | 'enhanced',
   player: Vec2 = { x: 240, y: 380 },
 ): MirrorProgram {
-  resetMirrorUid();
-  const difficulty: Difficulty = tier === 'enhanced' ? 'hard' : 'normal';
-  const delta = tier === 'enhanced' ? 30 : 42;
+  const difficulty = tier === 'enhanced' ? 'hard' : 'normal';
   const cloneCount: 1 | 2 = tier === 'enhanced' ? 2 : 1;
-  const window = 450;
-  const units: MirrorUnit[] = [];
-
-  if (pattern === 'B4') {
-    // B4는 본체 1회 공격이다(복제 없음). 2구간 시차는 makeB4가 갖는다.
-    units.push(makeB4(0, difficulty, 0, player));
-  } else if (pattern === 'B1') {
-    // 띠 위치는 엔진과 같은 함수로 계산한다(벽에서 클램프된다).
-    const pos = mirrorB1BandPositions('h', player.y);
-    units.push(makeB1('body', 0, difficulty, pos.body, 'h'));
-    if (tier === 'enhanced') {
-      units.push(makeB1('clone1', delta, difficulty, pos.cloneLeft, 'h'));
-      units.push(makeB1('clone2', delta * 2, difficulty, pos.cloneRight, 'h'));
-    } else {
-      units.push(makeB1('clone1', delta, difficulty, pos.cloneLeft, 'h'));
+  const delta = tier === 'enhanced' ? 30 : 42;
+  const waves: MirrorBlock[] = (() => {
+    if (pattern === 'C1') {
+      return [
+        { id: 'C1', entities: ['body', 'clone1'], rest: 0 },
+        { id: 'C1', entities: ['body', 'clone1'], rest: 40 },
+      ];
     }
-  } else if (pattern === 'B2') {
-    units.push(makeB2('body', 0, difficulty, cloneCount, player));
-    units.push(makeB2('clone1', delta, difficulty, cloneCount, player));
-    if (tier === 'enhanced') {
-      units.push(makeB2('clone2', delta * 2, difficulty, cloneCount, player));
+    if (pattern === 'G1') {
+      return [
+        { id: 'G1', entities: ['body', 'clone1'], rest: 0, vertical: false, copyBars: true },
+        { id: 'G1', entities: ['body', 'clone1'], rest: 60, vertical: true, copyBars: true },
+      ];
     }
-  } else if (pattern === 'B3') {
-    units.push(makeB3('body', 0, difficulty, player, delta));
-    units.push(makeB3('clone1', delta, difficulty, player, delta));
-    if (tier === 'enhanced') units.push(makeB3('clone2', delta * 2, difficulty, player, delta));
-  } else {
-    units.push(makeB5('body', 0, difficulty, cloneCount, player));
-    units.push(makeB5('clone1', delta, difficulty, cloneCount, player));
-    if (tier === 'enhanced') {
-      units.push(makeB5('clone2', delta * 2, difficulty, cloneCount, player));
+    if (pattern === 'V1') {
+      return [
+        { id: 'V1', entities: ['body'], rest: 0 },
+        { id: 'V1', entities: ['clone1'], rest: 10 },
+      ];
     }
-  }
-
-  units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
-  return {
-    difficulty,
-    stage: 1,
-    cycle: 1,
-    delta,
-    cloneCount,
-    window,
-    warnDeadline: window - 90,
-    counter: MIRROR_COUNTER[difficulty],
-    reversed: false,
-    units,
-  };
+    return [
+      { id: 'M1', entities: ['body'], rest: 0 },
+      { id: 'M1', entities: ['body'], rest: 100 },
+    ];
+  })();
+  return scheduleMirrorPlan(
+    {
+      key: `practice-${pattern}-${tier}`,
+      difficulty,
+      stage: pattern === 'C1' ? 1 : pattern === 'G1' ? 2 : pattern === 'V1' ? 3 : 4,
+      cycle: 1,
+      window: 450,
+      delta,
+      cloneCount,
+      blocks: waves,
+    },
+    player,
+  );
 }

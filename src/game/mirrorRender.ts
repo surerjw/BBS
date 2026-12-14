@@ -1,36 +1,35 @@
 /**
- * Mirror 보스 — 오프스크린 렌더러 (S0).
+ * Mirror 보스 — 오프스크린 렌더러 (Beta 6.0.0).
  *
- * 목적: 전투 컴포넌트(S3)에 연결하기 전에, **검증에 필요한 그림**을 같은 엔진 상태에서 그린다.
- * - B4가 연결된 폴리라인 **1개**로 읽히는가(V-1~V-4)
- * - 흑백(색 제거)에서도 예고 1개로 보이는가
- * - B4 예고와 B3 예고가 겹치는 구간의 판독성
- * - 본체/분신 실루엣·거울 조각·바닥 반사(α ≤ 0.12)
+ * 네 패턴을 원본 보스의 인상으로 그린다.
+ * - C1 크로노 원형 탄막: 본체/분신 위치에서 퍼지는 청록 탄환 링(예고는 발사선 + 유령 탄환)
+ * - G1 기어 나이트 검격: 화면을 가로지르는 띠(예고는 얇은 심 + 넓은 반투명 띠, 판정 중에는 밝게)
+ * - V1 보이드 특이점: 170→42로 수축하는 차지 링 + 4방향 통로 + 폭발탄·파편
+ * - M1 깨진 거울: 수평 분할 거울 면 → 반대편 균열 → 위아래 반전(y'=480−y)된 플레이어 쪽 균열
  *
- * 이 파일은 아직 어떤 컴포넌트에서도 import되지 않는다(프로덕션 번들 무영향).
- * 레이어 순서는 설계 §8-2를 따른다: 배경(반사) → 개체 → 투사체 → 파티클 → 잔상 → 예고선 → HUD.
+ * 레이어: 거울 면(배경) → 개체 → 투사체 → 판정 → 예고(최상위).
+ * 판정 기하는 `mirrorBoss.ts`가 돌려주는 **같은 데이터**만 그린다(그리기 = 판정).
  */
 
 import {
   MIRROR_ARENA,
-  MIRROR_B1_HALF,
-  MIRROR_B3_CORE_RADIUS,
-  MIRROR_B4_HALF,
-  MIRROR_B4_SECOND_DELAY,
-  MIRROR_B5_HALF,
-  MIRROR_B5_DASH,
   MIRROR_BODY,
   MIRROR_CLONE_ANCHORS,
-  MIRROR_SHARDS,
-  MIRROR_SHARD_NORMALS_DEG,
+  MIRROR_M_ACTIVE,
+  MIRROR_V_CHARGE,
+  MIRROR_V_END_RADIUS,
+  MIRROR_V_START_RADIUS,
   mirrorActivationIndex,
-  mirrorOrbitPosition,
-  mirrorShardGeometry,
-  mirrorThrowPosition,
+  mirrorRingBullets,
+  mirrorSingularityBullets,
   mirrorWarningAlive,
+  type MirrorCracks,
   type MirrorEntityId,
   type MirrorGeom,
   type MirrorProgram,
+  type MirrorRing,
+  type MirrorSingularity,
+  type MirrorSlashes,
   type MirrorUnit,
   type Vec2,
 } from './mirrorBoss';
@@ -45,32 +44,22 @@ export const MIRROR_COLORS = {
   hazard: '#fca5a5',
   shard: '#94d3e8',
   floor: '#0b1020',
+  ring: '#67e8f9',
+  slash: '#f8fafc',
+  singularity: '#a78bfa',
+  crack: '#e0f2fe',
+  crackWarn: '#fda4af',
 } as const;
 
 export interface MirrorRenderOptions {
-  /** 색 제거(흑백) — V-4 검사용. 모든 색을 휘도로 바꾼다. */
   monochrome?: boolean;
-  /** 이펙트(바닥 반사·파티클) 사용. false면 반사 0. */
   fx?: boolean;
-  /** 지금 프레임의 활성 판정(피해) 표시를 그린다. */
   showHazards?: boolean;
-  /**
-   * 예고 레이어를 그리지 않는다(전투 컴포넌트가 플레이어를 그린 뒤
-   * `drawMirrorWarnings`로 마지막에 그려 "예고가 최상위" 규칙 §7-3을 지킨다).
-   */
   skipWarnings?: boolean;
-  /** 배경(아레나 바닥·아치)을 그린다. 초상처럼 투명 배경이 필요할 때 false. */
   background?: boolean;
-  /** 상단 HUD 한 줄(검증용). */
   caption?: string;
-  /** 출력 배율(480 기준 좌표를 그대로 쓰고 캔버스만 축소). 304px 아레나 = 304/480. */
   scale?: number;
-  /**
-   * 선 두께 보정 배율. 배율 축소 시 장치 픽셀 두께를 유지하려면 `1/scale`을 준다.
-   * 주지 않으면 1(좌표와 함께 얇아진다) — ME-14 비교용.
-   */
   lineScale?: number;
-  /** 바닥 반사 알파(기본 0.10, 설계 상한 0.12). R-1·R-4 비교용. */
   reflectionAlpha?: number;
 }
 
@@ -78,13 +67,10 @@ export interface WarningDrawRecord {
   uid: number;
   id: string;
   entity: MirrorEntityId;
-  /** 그린 예고 도형 수(항상 1). */
   shapes: number;
-  /** 폴리라인 점 수(B4 = 3). */
   points: number;
   segments: number;
   arrows: number;
-  /** 1단 종료 후 2단 순차 강조(V-2). */
   highlight: boolean;
 }
 
@@ -97,12 +83,10 @@ function luminance(hex: string): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
-/** 장치 픽셀 두께를 유지하기 위한 선 두께 보정. */
 function lw(opts: MirrorRenderOptions, width: number): number {
   return width * (opts.lineScale ?? 1);
 }
 
-/** sRGB 0~255 → 상대휘도(WCAG). R-1~R-4·색각 검증이 같은 식을 쓴다. */
 export function relativeLuminance(rgb: [number, number, number]): number {
   const lin = (c: number) => {
     const v = c / 255;
@@ -111,7 +95,6 @@ export function relativeLuminance(rgb: [number, number, number]): number {
   return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
 }
 
-/** 두 색의 대비비(1~21). */
 export function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
   const la = relativeLuminance(a);
   const lb = relativeLuminance(b);
@@ -120,14 +103,12 @@ export function contrastRatio(a: [number, number, number], b: [number, number, n
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** 색각 이상 3종 시뮬레이션 행렬(적록 2 · 청황 1). 픽셀에 그대로 곱한다. */
 export const COLOR_BLIND_MATRICES: Record<'protanopia' | 'deuteranopia' | 'tritanopia', number[]> = {
   protanopia: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
   deuteranopia: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
   tritanopia: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525],
 };
 
-/** RGBA 픽셀 배열을 색각 이상 시뮬레이션 색으로 바꾼다(제자리). */
 export function simulateColorBlind(
   data: Uint8ClampedArray,
   kind: 'protanopia' | 'deuteranopia' | 'tritanopia',
@@ -157,120 +138,13 @@ function color(hex: string, alpha: number, monochrome?: boolean): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-function entityCount(program: MirrorProgram): number {
-  return program.cloneCount;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 배경·거울 조각·바닥 반사
-// ─────────────────────────────────────────────────────────────────────────────
-
-function drawBackground(ctx: CanvasRenderingContext2D, t: number, opts: MirrorRenderOptions): void {
-  const g = ctx.createLinearGradient(0, 0, 0, MIRROR_ARENA.h);
-  g.addColorStop(0, color('#0b1220', 1));
-  g.addColorStop(1, color('#05060d', 1));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, MIRROR_ARENA.w, MIRROR_ARENA.h);
-
-  // 시계탑 홀의 아치 힌트(정적 장식).
-  ctx.strokeStyle = color('#1e293b', 0.9);
-  ctx.lineWidth = lw(opts, 2);
-  ctx.beginPath();
-  ctx.arc(MIRROR_ARENA.w / 2, 40, 170, Math.PI * 0.15, Math.PI * 0.85);
-  ctx.stroke();
-
-  // 바닥 반사(α ≤ 0.12). 이펙트 끄기에서 완전히 0(R-5).
-  // 아레나 **아래쪽 띠**(y ≥ 320)에만 그려 예고선·판정과 겹치지 않게 한다(R-3).
-  if (opts.fx === false) return;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 320, MIRROR_ARENA.w, MIRROR_ARENA.h - 320);
-  ctx.clip();
-  ctx.globalAlpha = opts.reflectionAlpha ?? 0.1;
-  ctx.translate(0, MIRROR_ARENA.h);
-  ctx.scale(1, -1);
-  drawEntities(ctx, t, { ...opts, fx: false, reflection: true } as MirrorRenderOptions & { reflection?: boolean });
-  ctx.restore();
-}
-
-/**
- * 지금 화면에 살아 있는 B4 예고가 이 조각을 쓸 때, 그 조각의 **법선 각도**.
- *
- * Beta 5.1.0의 B4는 반사 경로를 플레이어에게 유도하므로 법선이 예고마다 달라진다.
- * 판(조각)을 고정 각도로 그대로 그리면 광선이 판을 비스듬히 뚫고 나가는 그림이 되어
- * "예고 = 판정" 판독이 흐려진다. 그래서 **살아 있는 예고가 있을 때만** 판을 그 법선에
- * 맞춰 돌려 그린다(조각은 개체가 아니므로 이동·판정은 없다 — 회전은 연출뿐이다).
- */
-function shardNormalAt(i: number, t: number, program?: MirrorProgram): number {
-  const fixed = (MIRROR_SHARD_NORMALS_DEG[i] * Math.PI) / 180;
-  if (!program) return fixed;
-  const shard = MIRROR_SHARDS[i];
-  let best: MirrorUnit | null = null;
-  for (const u of program.units) {
-    if (u.id !== 'B4' || u.hit.kind !== 'poly' || u.hit.points.length !== 3) continue;
-    if (!mirrorWarningAlive(u, t)) continue;
-    const mid = u.hit.points[1];
-    if (Math.hypot(mid.x - shard.x, mid.y - shard.y) > 0.5) continue;
-    if (!best || u.warnStart > best.warnStart) best = u;
-  }
-  if (!best || best.hit.kind !== 'poly') return fixed;
-  const incident = { x: shard.x - MIRROR_BODY.x, y: shard.y - MIRROR_BODY.y };
-  const il = Math.hypot(incident.x, incident.y) || 1;
-  const target = best.hit.points[2];
-  const reflected = { x: target.x - shard.x, y: target.y - shard.y };
-  const rl = Math.hypot(reflected.x, reflected.y) || 1;
-  const n = { x: incident.x / il - reflected.x / rl, y: incident.y / il - reflected.y / rl };
-  const nl = Math.hypot(n.x, n.y);
-  if (nl < 1e-6) return fixed;
-  return Math.atan2(n.y / nl, n.x / nl);
-}
-
-function drawShards(ctx: CanvasRenderingContext2D, opts: MirrorRenderOptions & { program?: MirrorProgram; at?: number }): void {
-  for (let i = 0; i < MIRROR_SHARDS.length; i += 1) {
-    const s = MIRROR_SHARDS[i];
-    const n = shardNormalAt(i, opts.at ?? 0, opts.program);
-    // 조각은 법선에 수직인 판(폭 26 × 높이 64). 경계 60px 조건은 도형 크기까지 포함한다.
-    const dirX = Math.cos(n + Math.PI / 2);
-    const dirY = Math.sin(n + Math.PI / 2);
-    const halfW = 13;
-    const halfH = 32;
-    const corners = [
-      { x: s.x - dirX * halfW - Math.cos(n) * halfH, y: s.y - dirY * halfW - Math.sin(n) * halfH },
-      { x: s.x + dirX * halfW - Math.cos(n) * halfH, y: s.y + dirY * halfW - Math.sin(n) * halfH },
-      { x: s.x + dirX * halfW + Math.cos(n) * halfH, y: s.y + dirY * halfW + Math.sin(n) * halfH },
-      { x: s.x - dirX * halfW + Math.cos(n) * halfH, y: s.y - dirY * halfW + Math.sin(n) * halfH },
-    ];
-    ctx.beginPath();
-    ctx.moveTo(corners[0].x, corners[0].y);
-    for (let k = 1; k < 4; k += 1) ctx.lineTo(corners[k].x, corners[k].y);
-    ctx.closePath();
-    ctx.fillStyle = color('#1e293b', 0.85, opts.monochrome);
-    ctx.fill();
-    ctx.strokeStyle = color(MIRROR_COLORS.shard, 0.9, opts.monochrome);
-    ctx.lineWidth = lw(opts, 2);
-    ctx.stroke();
-    // 유리 하이라이트
-    ctx.beginPath();
-    ctx.moveTo(corners[0].x, corners[0].y);
-    ctx.lineTo(corners[2].x, corners[2].y);
-    ctx.strokeStyle = color(MIRROR_COLORS.shard, 0.35, opts.monochrome);
-    ctx.lineWidth = lw(opts, 1);
-    ctx.stroke();
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 개체(본체·분신)
-// ─────────────────────────────────────────────────────────────────────────────
-
-function platePath(ctx: CanvasRenderingContext2D, x: number, y: number, broken: boolean): void {
+function entityPlate(ctx: CanvasRenderingContext2D, x: number, y: number, broken: boolean): void {
   const w = 54;
   const h = 74;
   ctx.beginPath();
   ctx.moveTo(x - w / 2, y - h / 2);
   ctx.lineTo(x + w / 2, y - h / 2);
   if (broken) {
-    // 오른쪽 1/4이 깨진 형태(형태 단서 1차 — 색이 없어도 구분된다).
     ctx.lineTo(x + w / 2, y - h / 6);
     ctx.lineTo(x + w / 5, y - h / 12);
     ctx.lineTo(x + w / 2, y + h / 8);
@@ -282,20 +156,15 @@ function platePath(ctx: CanvasRenderingContext2D, x: number, y: number, broken: 
   ctx.closePath();
 }
 
-function drawEntities(
-  ctx: CanvasRenderingContext2D,
-  t: number,
-  opts: MirrorRenderOptions & { reflection?: boolean },
-): void {
-  const program = (opts as { program?: MirrorProgram }).program;
-  const clones = program ? entityCount(program) : 1;
+function drawEntities(ctx: CanvasRenderingContext2D, program: MirrorProgram, opts: MirrorRenderOptions, reflected = false): void {
   const entities: Array<{ entity: MirrorEntityId; x: number; y: number }> = [{ entity: 'body', ...MIRROR_BODY }];
-  if (clones === 1) entities.push({ entity: 'clone1', ...MIRROR_CLONE_ANCHORS[1] });
-  else entities.push({ entity: 'clone1', ...MIRROR_CLONE_ANCHORS[1] }, { entity: 'clone2', ...MIRROR_CLONE_ANCHORS[2] });
-
+  entities.push({ entity: 'clone1', ...MIRROR_CLONE_ANCHORS[1] });
+  if (program.cloneCount === 2) entities.push({ entity: 'clone2', ...MIRROR_CLONE_ANCHORS[2] });
   for (const e of entities) {
     const broken = e.entity !== 'body';
-    platePath(ctx, e.x, e.y, broken);
+    ctx.save();
+    if (reflected) ctx.globalAlpha *= 0.35;
+    entityPlate(ctx, e.x, e.y, broken);
     ctx.fillStyle = color(broken ? MIRROR_COLORS.clone : MIRROR_COLORS.body, broken ? 0.16 : 0.22, opts.monochrome);
     ctx.fill();
     ctx.setLineDash(broken ? [6, 4] : []);
@@ -303,53 +172,327 @@ function drawEntities(
     ctx.lineWidth = lw(opts, 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    // 눈 1쌍(본체·분신 공통) — 형태 단서를 보강한다.
-    const eyeY = e.y - 8;
     for (const dx of [-10, 10]) {
       ctx.beginPath();
-      ctx.ellipse(e.x + dx, eyeY, 5, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(e.x + dx, e.y - 8, 5, 7, 0, 0, Math.PI * 2);
       ctx.fillStyle = color(broken ? MIRROR_COLORS.clone : MIRROR_COLORS.bodyEdge, 0.9, opts.monochrome);
       ctx.fill();
     }
+    ctx.restore();
   }
-  void t;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 예고 도형
+// M1 거울 면·분할선
 // ─────────────────────────────────────────────────────────────────────────────
 
-function arrowHead(ctx: CanvasRenderingContext2D, at: Vec2, angle: number, size: number, fill: string): void {
-  ctx.beginPath();
-  ctx.moveTo(at.x, at.y);
-  ctx.lineTo(at.x - Math.cos(angle - 0.4) * size, at.y - Math.sin(angle - 0.4) * size);
-  ctx.lineTo(at.x - Math.cos(angle + 0.4) * size, at.y - Math.sin(angle + 0.4) * size);
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-
-function polylineLength(points: Vec2[]): { total: number; parts: number[] } {
-  const parts: number[] = [];
-  let total = 0;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const len = Math.hypot(points[i + 1].x - points[i].x, points[i + 1].y - points[i].y);
-    parts.push(len);
-    total += len;
+function activeCrackUnit(program: MirrorProgram, t: number): MirrorUnit | null {
+  let best: MirrorUnit | null = null;
+  for (const u of program.units) {
+    if (u.id !== 'M1' || u.hit.kind !== 'cracks') continue;
+    if (!mirrorWarningAlive(u, t) && mirrorActivationIndex(u, t) < 0) continue;
+    if (!best || u.warnStart > best.warnStart) best = u;
   }
-  return { total, parts };
+  return best;
 }
 
-function drawWarningShape(
+/** 거울 면 — 분할선 반대쪽을 유리판처럼 그리고, 그 안에 위아래 반전된 반사를 비춘다. */
+function drawMirrorField(
   ctx: CanvasRenderingContext2D,
+  program: MirrorProgram,
   unit: MirrorUnit,
   t: number,
   opts: MirrorRenderOptions,
-): WarningDrawRecord {
+): void {
+  const g = unit.hit as MirrorCracks;
+  const top = g.side === 'bottom'; // 거울 반쪽이 위쪽인가
+  const y0 = top ? 0 : g.split;
+  const y1 = top ? g.split : MIRROR_ARENA.h;
+
+  ctx.save();
+  // 유리판
+  const grad = ctx.createLinearGradient(0, y0, 0, y1);
+  grad.addColorStop(0, color('#0f172a', 0.55, opts.monochrome));
+  grad.addColorStop(1, color('#1e293b', 0.35, opts.monochrome));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, y0, MIRROR_ARENA.w, y1 - y0);
+
+  // 반사: 거울 면을 분할선 기준으로 뒤집어 개체·위험을 비춘다(α ≤ 0.18).
+  if (opts.fx !== false) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, y0, MIRROR_ARENA.w, y1 - y0);
+    ctx.clip();
+    ctx.globalAlpha = 0.16;
+    ctx.translate(0, g.split * 2);
+    ctx.scale(1, -1);
+    drawEntities(ctx, program, opts, true);
+    ctx.restore();
+  }
+
+  // 분할선 — 거울의 이음매.
+  ctx.beginPath();
+  ctx.moveTo(0, g.split);
+  ctx.lineTo(MIRROR_ARENA.w, g.split);
+  ctx.strokeStyle = color(MIRROR_COLORS.shard, 0.85, opts.monochrome);
+  ctx.lineWidth = lw(opts, 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, g.split - 2);
+  ctx.lineTo(MIRROR_ARENA.w, g.split - 2);
+  ctx.strokeStyle = color('#ffffff', 0.22, opts.monochrome);
+  ctx.lineWidth = lw(opts, 1);
+  ctx.stroke();
+
+  // 면 라벨(작게) — 어느 쪽이 거울인지 읽힌다.
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.fillStyle = color(MIRROR_COLORS.shard, 0.65, opts.monochrome);
+  ctx.fillText('거울', 10, top ? 16 : MIRROR_ARENA.h - 10);
+  ctx.restore();
+  void t;
+}
+
+function crackPath(ctx: CanvasRenderingContext2D, line: Vec2[]): void {
+  ctx.beginPath();
+  ctx.moveTo(line[0].x, line[0].y);
+  for (let i = 1; i < line.length; i += 1) ctx.lineTo(line[i].x, line[i].y);
+}
+
+/** 균열 한 줄 — 금 간 유리처럼 밝은 심 + 번지는 빛. */
+function drawCrackLine(
+  ctx: CanvasRenderingContext2D,
+  line: Vec2[],
+  opts: MirrorRenderOptions,
+  style: { core: string; alpha: number; width: number; dash?: number[]; progress?: number },
+): void {
+  const reveal = style.progress ?? 1;
+  if (reveal <= 0) return;
+  const count = Math.max(2, Math.round(line.length * reveal));
+  const points = line.slice(0, count);
+  crackPath(ctx, points);
+  ctx.setLineDash(style.dash ?? []);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color(style.core, style.alpha * 0.4, opts.monochrome);
+  ctx.lineWidth = lw(opts, style.width * 2.4);
+  ctx.stroke();
+  ctx.strokeStyle = color(style.core, style.alpha, opts.monochrome);
+  ctx.lineWidth = lw(opts, style.width);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 투사체 — C1 링 / V1 폭발탄
+// ─────────────────────────────────────────────────────────────────────────────
+
+function drawGearBullet(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, hue: string, opts: MirrorRenderOptions): void {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color(hue, 0.95, opts.monochrome);
+  ctx.fill();
+  ctx.strokeStyle = color('#ffffff', 0.5, opts.monochrome);
+  ctx.lineWidth = lw(opts, 1.5);
+  ctx.stroke();
+}
+
+function drawProjectiles(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: number, opts: MirrorRenderOptions): void {
+  for (const unit of program.units) {
+    const index = mirrorActivationIndex(unit, t);
+    if (index < 0) continue;
+    const act = unit.activations[index];
+    if (unit.hit.kind === 'ring') {
+      const hue = unit.entity === 'body' ? MIRROR_COLORS.ring : MIRROR_COLORS.clone;
+      for (const b of mirrorRingBullets(unit.hit, t, act.start)) {
+        drawGearBullet(ctx, b.x, b.y, b.r, hue, opts);
+      }
+    } else if (unit.hit.kind === 'singularity') {
+      const role = act.role === 'shard' ? 'shard' : 'blast';
+      for (const b of mirrorSingularityBullets(unit.hit, t, act.start, role)) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = color(role === 'shard' ? '#cbd5e1' : MIRROR_COLORS.singularity, 0.95, opts.monochrome);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 예고
+// ─────────────────────────────────────────────────────────────────────────────
+
+function drawRingWarning(ctx: CanvasRenderingContext2D, unit: MirrorUnit, geom: MirrorRing, t: number, opts: MirrorRenderOptions, record: WarningDrawRecord): void {
+  const progress = Math.min(1, Math.max(0, (t - unit.warnStart) / Math.max(1, unit.warnFrames)));
   const isClone = unit.entity !== 'body';
-  const base = isClone ? MIRROR_COLORS.warnClone : MIRROR_COLORS.warnBody;
-  const rgb = color(base, 0.95, opts.monochrome);
-  const fill = color(base, 0.16, opts.monochrome);
+  const hue = isClone ? MIRROR_COLORS.warnClone : MIRROR_COLORS.ring;
+  // 발사선(원본 크로노 radial의 궤적) + 유령 탄환. 링이 수축하며 조여 온다.
+  for (const wave of geom.waves) {
+    for (let i = 0; i < wave.count; i += 1) {
+      const a = wave.offset + (i / wave.count) * Math.PI * 2;
+      const len = 34 + progress * 26;
+      const x2 = geom.cx + Math.cos(a) * len;
+      const y2 = geom.cy + Math.sin(a) * len;
+      ctx.beginPath();
+      ctx.moveTo(geom.cx, geom.cy);
+      ctx.lineTo(x2, y2);
+      ctx.setLineDash([5, 7]);
+      ctx.strokeStyle = color(hue, isClone ? 0.4 : 0.55, opts.monochrome);
+      ctx.lineWidth = lw(opts, 1.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(x2, y2, wave.bulletR * (0.6 + progress * 0.4), 0, Math.PI * 2);
+      ctx.fillStyle = color(hue, isClone ? 0.35 : 0.5, opts.monochrome);
+      ctx.fill();
+      record.segments += 1;
+    }
+  }
+  // 코어 — 시계 태엽.
+  ctx.beginPath();
+  ctx.arc(geom.cx, geom.cy, 14, 0, Math.PI * 2);
+  ctx.strokeStyle = color(hue, 0.9, opts.monochrome);
+  ctx.lineWidth = lw(opts, 2.5);
+  ctx.stroke();
+  record.shapes = geom.waves.length;
+}
+
+function drawSlashWarning(ctx: CanvasRenderingContext2D, unit: MirrorUnit, geom: MirrorSlashes, t: number, opts: MirrorRenderOptions, record: WarningDrawRecord): void {
+  const isClone = unit.entity !== 'body';
+  const hue = isClone ? MIRROR_COLORS.warnClone : MIRROR_COLORS.slash;
+  const progress = Math.min(1, Math.max(0, (t - unit.warnStart) / Math.max(1, unit.warnFrames)));
+  for (let i = 0; i < geom.bars.length; i += 1) {
+    const bar = geom.bars[i];
+    // 띠 = 실제 판정 폭(half × 2). 안쪽에 얇은 심을 그려 칼날이 지나갈 자리를 보인다.
+    if (bar.orient === 'h') {
+      ctx.fillStyle = color(hue, isClone ? 0.06 : 0.1, opts.monochrome);
+      ctx.fillRect(0, bar.pos - bar.half, MIRROR_ARENA.w, bar.half * 2);
+      ctx.beginPath();
+      ctx.moveTo(0, bar.pos);
+      ctx.lineTo(MIRROR_ARENA.w, bar.pos);
+      ctx.setLineDash(isClone ? [14, 10] : []);
+      ctx.strokeStyle = color(hue, isClone ? 0.5 : 0.75, opts.monochrome);
+      ctx.lineWidth = lw(opts, 2.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // 칼날 진행 화살촉
+      const x = 12 + (MIRROR_ARENA.w - 24) * progress;
+      ctx.beginPath();
+      ctx.moveTo(x, bar.pos - 9);
+      ctx.lineTo(x + 12, bar.pos);
+      ctx.lineTo(x, bar.pos + 9);
+      ctx.strokeStyle = color(hue, 0.8, opts.monochrome);
+      ctx.lineWidth = lw(opts, 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = color(hue, isClone ? 0.06 : 0.1, opts.monochrome);
+      ctx.fillRect(bar.pos - bar.half, 0, bar.half * 2, MIRROR_ARENA.h);
+      ctx.beginPath();
+      ctx.moveTo(bar.pos, 0);
+      ctx.lineTo(bar.pos, MIRROR_ARENA.h);
+      ctx.setLineDash(isClone ? [14, 10] : []);
+      ctx.strokeStyle = color(hue, isClone ? 0.5 : 0.75, opts.monochrome);
+      ctx.lineWidth = lw(opts, 2.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const y = 12 + (MIRROR_ARENA.h - 24) * progress;
+      ctx.beginPath();
+      ctx.moveTo(bar.pos - 9, y);
+      ctx.lineTo(bar.pos, y + 12);
+      ctx.lineTo(bar.pos + 9, y);
+      ctx.strokeStyle = color(hue, 0.8, opts.monochrome);
+      ctx.lineWidth = lw(opts, 2);
+      ctx.stroke();
+    }
+    record.segments += 1;
+  }
+  record.shapes = geom.bars.length;
+}
+
+/** 남은 시간(프레임) 비율 — 차지 링이 170→42로 줄어드는 진행도. */
+function chargeProgress(unit: MirrorUnit, t: number): number {
+  return Math.min(1, Math.max(0, (t - unit.warnStart) / Math.max(1, unit.warnFrames)));
+}
+
+function drawSingularityWarning(ctx: CanvasRenderingContext2D, unit: MirrorUnit, geom: MirrorSingularity, t: number, opts: MirrorRenderOptions, record: WarningDrawRecord): void {
+  const p = chargeProgress(unit, t);
+  const r = MIRROR_V_START_RADIUS - (MIRROR_V_START_RADIUS - MIRROR_V_END_RADIUS) * p;
+  const isClone = unit.entity !== 'body';
+  const hue = isClone ? MIRROR_COLORS.warnClone : MIRROR_COLORS.singularity;
+  // 4방향 통로(원본 안전 통로) — 차지 링에서 비워 두는 부채꼴.
+  for (const gap of geom.gaps) {
+    ctx.beginPath();
+    ctx.moveTo(geom.cx, geom.cy);
+    ctx.arc(geom.cx, geom.cy, MIRROR_V_START_RADIUS, gap - geom.gapHalf, gap + geom.gapHalf);
+    ctx.closePath();
+    ctx.fillStyle = color(MIRROR_COLORS.bodyEdge, 0.07, opts.monochrome);
+    ctx.fill();
+  }
+  // 차지 링
+  ctx.beginPath();
+  ctx.arc(geom.cx, geom.cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = color(hue, 0.85, opts.monochrome);
+  ctx.lineWidth = lw(opts, 3);
+  ctx.stroke();
+  // 링 위의 통로 표시(판정 때 탄환이 비는 각도와 같은 값)
+  for (const gap of geom.gaps) {
+    ctx.beginPath();
+    ctx.arc(geom.cx, geom.cy, r, gap - geom.gapHalf, gap + geom.gapHalf);
+    ctx.strokeStyle = color(MIRROR_COLORS.bodyEdge, 0.95, opts.monochrome);
+    ctx.lineWidth = lw(opts, 5);
+    ctx.stroke();
+  }
+  // 중심 코어
+  ctx.beginPath();
+  ctx.arc(geom.cx, geom.cy, 8 + (1 - p) * 6, 0, Math.PI * 2);
+  ctx.fillStyle = color('#0b1020', 0.9, opts.monochrome);
+  ctx.fill();
+  ctx.strokeStyle = color(hue, 0.95, opts.monochrome);
+  ctx.lineWidth = lw(opts, 2);
+  ctx.stroke();
+  record.shapes = 1;
+  record.segments = 1 + geom.gaps.length;
+}
+
+function drawCracksWarning(ctx: CanvasRenderingContext2D, unit: MirrorUnit, geom: MirrorCracks, t: number, opts: MirrorRenderOptions, record: WarningDrawRecord): void {
+  const elapsed = t - unit.warnStart;
+  // 0~24f: 거울 반쪽 균열이 생긴다. 24~48f: 플레이어 반쪽에 반전 균열 예고(점선). 48~72f: 최종 회피.
+  const grow = Math.min(1, Math.max(0, elapsed / 24));
+  const echo = Math.min(1, Math.max(0, (elapsed - 24) / 24));
+  geom.sourceLines.forEach((line) => {
+    drawCrackLine(ctx, line, opts, {
+      core: MIRROR_COLORS.crack,
+      alpha: 0.55 + 0.35 * Math.min(1, elapsed / 72),
+      width: 2,
+      progress: grow,
+    });
+    record.points += Math.round(line.length * grow);
+    record.segments += Math.max(1, Math.round((line.length - 1) * grow));
+  });
+  if (echo > 0) {
+    geom.lines.forEach((line) => {
+      drawCrackLine(ctx, line, opts, {
+        core: MIRROR_COLORS.crackWarn,
+        alpha: 0.35 + 0.45 * echo,
+        width: 2,
+        dash: [10, 8],
+        progress: echo,
+      });
+      record.points += Math.round(line.length * echo);
+      record.segments += Math.max(1, Math.round((line.length - 1) * echo));
+    });
+  }
+  // hard+ 2차(거울 반쪽도 깨진다) 예고 — 플레이어 쪽 판정이 시작되면 거울 쪽이 호박색으로 달아오른다.
+  if (unit.activations.length > 1 && t >= unit.activations[0].start - 12) {
+    geom.sourceLines.forEach((line) => {
+      drawCrackLine(ctx, line, opts, { core: '#fbbf24', alpha: 0.5, width: 2.5 });
+    });
+    record.highlight = true;
+  }
+  record.shapes = geom.sourceLines.length + (echo > 0 ? geom.lines.length : 0);
+}
+
+function drawWarningShape(ctx: CanvasRenderingContext2D, unit: MirrorUnit, t: number, opts: MirrorRenderOptions): WarningDrawRecord {
   const record: WarningDrawRecord = {
     uid: unit.uid,
     id: unit.id,
@@ -361,126 +504,13 @@ function drawWarningShape(
     highlight: false,
   };
   const geom: MirrorGeom = unit.warning;
-
-  // 예고 진행도(0~1) — 도형이 안쪽으로 수축(본체) / 바깥으로 확장 후 고정(분신). §6-1 움직임 단서.
-  const progress = Math.min(1, Math.max(0, (t - unit.warnStart) / Math.max(1, unit.warnFrames)));
-
-  if (geom.kind === 'band') {
-    ctx.beginPath();
-    if (geom.orient === 'h') {
-      const inset = (1 - progress) * geom.half;
-      ctx.rect(0, geom.pos - (geom.half - inset), MIRROR_ARENA.w, (geom.half - inset) * 2);
-    } else {
-      const inset = (1 - progress) * geom.half;
-      ctx.rect(geom.pos - (geom.half - inset), 0, (geom.half - inset) * 2, MIRROR_ARENA.h);
-    }
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.setLineDash(isClone ? [8, 6] : []);
-    ctx.strokeStyle = rgb;
-    ctx.lineWidth = lw(opts, 3);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    record.segments = 1;
-    return record;
-  }
-
-  if (geom.kind === 'poly') {
-    const { points } = geom;
-    record.points = points.length;
-    record.segments = points.length - 1;
-    // V-1: 연결된 폴리라인 **하나**(B4는 body→조각→목표 3점). 끊어 두 도형으로 그리지 않는다.
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
-    // B2 왕복선은 2점 폴리라인이다 — B4(3점)와 달리 두꺼운 띠가 곧 예고선이므로
-    // 점선을 띠 전체에 적용하고, 304px에서도 간격이 남도록 12/12를 쓴다.
-    const thinLine = points.length === 2;
-    ctx.lineCap = thinLine ? 'butt' : 'round';
-    ctx.lineJoin = thinLine ? 'miter' : 'round';
-    if (thinLine) ctx.setLineDash(isClone ? [12, 12] : []);
-    ctx.lineWidth = geom.half * 2;
-    ctx.strokeStyle = fill;
-    ctx.stroke();
-    if (!thinLine) ctx.setLineDash(isClone ? [8, 6] : []);
-    ctx.lineWidth = lw(opts, 3);
-    ctx.strokeStyle = rgb;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // 화살촉: 각 구간의 진행 방향(실행 순서)을 표시한다(V-2).
-    for (let i = 0; i < points.length - 1; i += 1) {
-      const a = points[i];
-      const b = points[i + 1];
-      const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      const tip = { x: a.x + Math.cos(ang) * (Math.hypot(b.x - a.x, b.y - a.y) * 0.5), y: a.y + Math.sin(ang) * (Math.hypot(b.x - a.x, b.y - a.y) * 0.5) };
-      arrowHead(ctx, tip, ang, 9, rgb);
-      record.arrows += 1;
-    }
-    // V-2 순차 강조: 1단이 발사된 뒤에는 2단 구간만 밝아진다(별도 예고 도형이 아니라 같은 폴리라인의 강조).
-    if (unit.activations.length > 1 && t >= unit.activations[0].start) {
-      ctx.beginPath();
-      ctx.moveTo(points[1].x, points[1].y);
-      ctx.lineTo(points[2].x, points[2].y);
-      ctx.lineWidth = geom.half * 2 + 4;
-      ctx.strokeStyle = color(base, 0.35, opts.monochrome);
-      ctx.stroke();
-      record.highlight = true;
-    }
-    return record;
-  }
-
-  if (geom.kind === 'orbit') {
-    // 궤도 경로(링) + 예고 종료 시점의 코어 위치(유령 코어) + 진행 방향 화살촉.
-    ctx.beginPath();
-    ctx.arc(geom.cx, geom.cy, geom.radius, 0, Math.PI * 2);
-    ctx.setLineDash(isClone ? [10, 8] : []);
-    ctx.lineWidth = lw(opts, 3);
-    ctx.strokeStyle = rgb;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    const fire = unit.activations[0].start;
-    const core = mirrorOrbitPosition(geom, fire, fire);
-    ctx.beginPath();
-    ctx.arc(core.x, core.y, geom.coreR, 0, Math.PI * 2);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.setLineDash(isClone ? [6, 5] : []);
-    ctx.strokeStyle = rgb;
-    ctx.lineWidth = lw(opts, 3);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    const dir = Math.sign(geom.spin) || 1;
-    const tangent = Math.atan2(core.y - geom.cy, core.x - geom.cx) + (Math.PI / 2) * dir;
-    arrowHead(ctx, { x: core.x + Math.cos(tangent) * -geom.coreR, y: core.y + Math.sin(tangent) * -geom.coreR }, tangent + Math.PI, 10, rgb);
-    record.segments = 1;
-    record.arrows = 1;
-    return record;
-  }
-
-  // throw: 왕복 경로(가는 선) — 기체가 지나갈 자국.
-  const start = { x: geom.x0, y: geom.y0 };
-  const end = { x: geom.x0 + Math.cos(geom.angle) * geom.range, y: geom.y0 + Math.sin(geom.angle) * geom.range };
-  ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  ctx.lineTo(end.x, end.y);
-  // 304px에서도 점선 간격이 남도록 12/12(480 기준)를 쓴다 — 304에서 7.6px.
-  ctx.setLineDash(isClone ? [12, 12] : []);
-  // 둥근 캡을 쓰면 두꺼운 점선의 간격이 캡으로 메워져 실선처럼 보인다(B2 분신). 여기서는 butt.
-  ctx.lineCap = 'butt';
-  ctx.lineWidth = geom.radius * 2;
-  ctx.strokeStyle = fill;
-  ctx.stroke();
-  ctx.lineWidth = lw(opts, 3);
-  ctx.strokeStyle = rgb;
-  ctx.stroke();
-  ctx.setLineDash([]);
-  arrowHead(ctx, end, geom.angle, 10, rgb);
-  record.segments = 1;
-  record.arrows = 1;
+  if (geom.kind === 'ring') drawRingWarning(ctx, unit, geom, t, opts, record);
+  else if (geom.kind === 'slashes') drawSlashWarning(ctx, unit, geom, t, opts, record);
+  else if (geom.kind === 'singularity') drawSingularityWarning(ctx, unit, geom, t, opts, record);
+  else if (geom.kind === 'cracks') drawCracksWarning(ctx, unit, geom, t, opts, record);
   return record;
 }
 
-/** 살아 있는 예고를 모두 그린다. 반환값은 ME-21 계측용 기록이다. */
 export function drawMirrorWarnings(
   ctx: CanvasRenderingContext2D,
   program: MirrorProgram,
@@ -496,98 +526,73 @@ export function drawMirrorWarnings(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 판정(위험) 표시 — 예고선 아래 레이어
+// 판정(위험) 표시
 // ─────────────────────────────────────────────────────────────────────────────
 
 function drawHazards(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: number, opts: MirrorRenderOptions): void {
   for (const unit of program.units) {
     const index = mirrorActivationIndex(unit, t);
     if (index < 0) continue;
-    if (unit.hit.kind === 'throw') continue; // 기체는 개체 레이어에서 그린다
+    const act = unit.activations[index];
     ctx.save();
-    ctx.globalAlpha = 0.5;
-    if (unit.hit.kind === 'band') {
-      ctx.fillStyle = color(MIRROR_COLORS.hazard, 0.35, opts.monochrome);
-      if (unit.hit.orient === 'h') ctx.fillRect(0, unit.hit.pos - unit.hit.half, MIRROR_ARENA.w, unit.hit.half * 2);
-      else ctx.fillRect(unit.hit.pos - unit.hit.half, 0, unit.hit.half * 2, MIRROR_ARENA.h);
-    } else if (unit.hit.kind === 'poly') {
-      const act = unit.activations[index];
-      const pts = act.segment === undefined ? unit.hit.points : [unit.hit.points[act.segment], unit.hit.points[act.segment + 1]];
+    if (unit.hit.kind === 'ring' || unit.hit.kind === 'singularity') {
+      // 탄환은 투사체 레이어에서 그린다. 링은 중심 잔광만 더한다.
+      if (unit.hit.kind === 'ring') {
+        ctx.globalAlpha = 0.25;
+        ctx.beginPath();
+        ctx.arc(unit.hit.cx, unit.hit.cy, 18, 0, Math.PI * 2);
+        ctx.fillStyle = color(MIRROR_COLORS.ring, 0.5, opts.monochrome);
+        ctx.fill();
+      } else if (act.role === 'blast' && t - act.start < 12) {
+        // 폭발 섬광
+        const k = 1 - (t - act.start) / 12;
+        ctx.globalAlpha = 0.5 * k;
+        ctx.beginPath();
+        ctx.arc(unit.hit.cx, unit.hit.cy, 30 + 40 * (1 - k), 0, Math.PI * 2);
+        ctx.strokeStyle = color(MIRROR_COLORS.singularity, 0.9, opts.monochrome);
+        ctx.lineWidth = lw(opts, 4);
+        ctx.stroke();
+      }
+    } else if (unit.hit.kind === 'slashes') {
+      const bar = unit.hit.bars[act.segment ?? 0];
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = color(MIRROR_COLORS.hazard, 0.4, opts.monochrome);
+      if (bar.orient === 'h') ctx.fillRect(0, bar.pos - bar.half, MIRROR_ARENA.w, bar.half * 2);
+      else ctx.fillRect(bar.pos - bar.half, 0, bar.half * 2, MIRROR_ARENA.h);
+      ctx.globalAlpha = 0.9;
       ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.lineWidth = unit.hit.half * 2;
-      ctx.strokeStyle = color(MIRROR_COLORS.hazard, 0.55, opts.monochrome);
-      ctx.lineCap = 'round';
+      if (bar.orient === 'h') {
+        ctx.moveTo(0, bar.pos);
+        ctx.lineTo(MIRROR_ARENA.w, bar.pos);
+      } else {
+        ctx.moveTo(bar.pos, 0);
+        ctx.lineTo(bar.pos, MIRROR_ARENA.h);
+      }
+      ctx.strokeStyle = color('#ffffff', 0.85, opts.monochrome);
+      ctx.lineWidth = lw(opts, 3);
       ctx.stroke();
-    } else if (unit.hit.kind === 'orbit') {
-      const core = mirrorOrbitPosition(unit.hit, t, unit.activations[index].start);
-      ctx.beginPath();
-      ctx.arc(core.x, core.y, unit.hit.coreR, 0, Math.PI * 2);
-      ctx.fillStyle = color(MIRROR_COLORS.hazard, 0.5, opts.monochrome);
-      ctx.fill();
-      ctx.strokeStyle = color(MIRROR_COLORS.hazard, 0.9, opts.monochrome);
-      ctx.lineWidth = lw(opts, 2);
-      ctx.stroke();
+    } else if (unit.hit.kind === 'cracks') {
+      const lines = act.role === 'mirror' ? unit.hit.sourceLines : unit.hit.lines;
+      const k = Math.min(1, (t - act.start) / MIRROR_M_ACTIVE);
+      for (const line of lines) {
+        drawCrackLine(ctx, line, opts, { core: '#ffffff', alpha: 0.9, width: 3 });
+        // 깨진 유리 조각 — 금 옆에 삼각 파편을 흔든다.
+        const offset = Math.sin(k * Math.PI) * 10;
+        for (let i = 0; i < line.length - 1; i += 2) {
+          const a = line[i];
+          const b = line[i + 1];
+          const side = i % 4 === 0 ? 1 : -1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y + side * offset);
+          ctx.lineTo((a.x + b.x) / 2, a.y + side * (offset + 6));
+          ctx.closePath();
+          ctx.fillStyle = color('#bae6fd', 0.18, opts.monochrome);
+          ctx.fill();
+        }
+      }
     }
     ctx.restore();
-  }
-}
-
-/** B2 기체(활성일 때만) — 투사체 레이어. */
-function drawProjectiles(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: number, opts: MirrorRenderOptions): void {
-  for (const unit of program.units) {
-    const index = mirrorActivationIndex(unit, t);
-    if (index < 0 || unit.hit.kind !== 'throw') continue;
-    const pos = mirrorThrowPosition(unit.hit, t, unit.activations[index].start);
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, unit.hit.radius, 0, Math.PI * 2);
-    ctx.fillStyle = color('#fcd34d', 0.95, opts.monochrome);
-    ctx.fill();
-    ctx.strokeStyle = color('#f59e0b', 1, opts.monochrome);
-    ctx.lineWidth = lw(opts, 2);
-    ctx.stroke();
-    // 톱니(기어 차용) 표시
-    for (let k = 0; k < 8; k += 1) {
-      const a = (k / 8) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(pos.x + Math.cos(a) * unit.hit.radius, pos.y + Math.sin(a) * unit.hit.radius);
-      ctx.lineTo(pos.x + Math.cos(a) * (unit.hit.radius + 4), pos.y + Math.sin(a) * (unit.hit.radius + 4));
-      ctx.strokeStyle = color('#fcd34d', 0.8, opts.monochrome);
-      ctx.lineWidth = lw(opts, 2);
-      ctx.stroke();
-    }
-  }
-}
-
-/** B5 돌진 중인 본체/분신 위치(움직이는 그림자). */
-function drawDashBody(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: number, opts: MirrorRenderOptions): void {
-  for (const unit of program.units) {
-    if (unit.id !== 'B5') continue;
-    const index = mirrorActivationIndex(unit, t);
-    if (index < 0 || unit.hit.kind !== 'poly') continue;
-    const a = unit.hit.points[0];
-    const b = unit.hit.points[1];
-    const dir = { x: b.x - a.x, y: b.y - a.y };
-    const len = Math.hypot(dir.x, dir.y);
-    const p = (t - unit.activations[index].start) / unit.activations[index].frames;
-    const at = { x: a.x + dir.x * Math.min(1, p), y: a.y + dir.y * Math.min(1, p) };
-    ctx.save();
-    ctx.globalAlpha = 0.9;
-    ctx.translate(at.x, at.y);
-    ctx.rotate(Math.atan2(dir.y, dir.x) + Math.PI / 2);
-    ctx.beginPath();
-    ctx.moveTo(0, -18);
-    ctx.lineTo(13, 12);
-    ctx.lineTo(-13, 12);
-    ctx.closePath();
-    ctx.fillStyle = color(unit.entity === 'body' ? MIRROR_COLORS.body : MIRROR_COLORS.clone, 0.55, opts.monochrome);
-    ctx.fill();
-    ctx.strokeStyle = color(unit.entity === 'body' ? MIRROR_COLORS.bodyEdge : MIRROR_COLORS.cloneEdge, 0.9, opts.monochrome);
-    ctx.lineWidth = lw(opts, 2);
-    ctx.stroke();
-    ctx.restore();
-    void len;
   }
 }
 
@@ -599,6 +604,19 @@ export interface MirrorSceneResult {
   warnings: WarningDrawRecord[];
 }
 
+function drawBackground(ctx: CanvasRenderingContext2D, opts: MirrorRenderOptions): void {
+  const g = ctx.createLinearGradient(0, 0, 0, MIRROR_ARENA.h);
+  g.addColorStop(0, color('#0b1220', 1));
+  g.addColorStop(1, color('#05060d', 1));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, MIRROR_ARENA.w, MIRROR_ARENA.h);
+  ctx.strokeStyle = color('#1e293b', 0.9);
+  ctx.lineWidth = lw(opts, 2);
+  ctx.beginPath();
+  ctx.arc(MIRROR_ARENA.w / 2, 40, 170, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
+}
+
 export function drawMirrorScene(
   ctx: CanvasRenderingContext2D,
   program: MirrorProgram,
@@ -608,15 +626,17 @@ export function drawMirrorScene(
   ctx.save();
   const scale = opts.scale ?? 1;
   if (scale !== 1) ctx.scale(scale, scale);
-  if (opts.background !== false) drawBackground(ctx, t, { ...opts, program } as MirrorRenderOptions);
-  drawShards(ctx, { ...opts, program, at: t });
-  // 개체 레이어
-  drawEntities(ctx, t, { ...opts, program } as MirrorRenderOptions);
+  if (opts.background !== false) drawBackground(ctx, opts);
+
+  // M1 거울 면은 개체 뒤에 깔린다.
+  const crackUnit = activeCrackUnit(program, t);
+  if (crackUnit && crackUnit.hit.kind === 'cracks') drawMirrorField(ctx, program, crackUnit, t, opts);
+
+  drawEntities(ctx, program, opts);
   drawProjectiles(ctx, program, t, opts);
-  drawDashBody(ctx, program, t, opts);
   if (opts.showHazards !== false) drawHazards(ctx, program, t, opts);
-  // 예고선은 최상위(레이어 규칙 §7-3)
   const warnings = opts.skipWarnings ? [] : drawMirrorWarnings(ctx, program, t, opts);
+
   if (opts.caption) {
     ctx.font = '13px system-ui, sans-serif';
     ctx.fillStyle = color('#cbd5e1', 0.95, opts.monochrome);
@@ -626,28 +646,26 @@ export function drawMirrorScene(
   return { warnings };
 }
 
-/** 화면 좌표(480 기준) 안내 — 하네스가 캔버스를 스케일할 때 쓴다. */
 export const MIRROR_RENDER_SIZE = { w: MIRROR_ARENA.w, h: MIRROR_ARENA.h };
 
-/** B4 두 구간의 기하(검증·보고용). */
-export function b4PathPoints(): { shard: Vec2; target: Vec2; crossing: number; segments: number; width: number }[] {
-  return [0, 1].map((i) => {
-    const g = mirrorShardGeometry(i as 0 | 1);
-    return { shard: g.shard, target: g.target, crossing: g.crossDeg, segments: 2, width: MIRROR_B4_HALF * 2 };
-  });
+/** M1 균열의 플레이어/거울 반쪽 y값(보고·검증용). */
+export function crackSpineReport(program: MirrorProgram): {
+  unit: MirrorUnit;
+  player: number[][];
+  mirror: number[][];
+  split: number;
+  side: 'top' | 'bottom';
+} | null {
+  const unit = program.units.find((u) => u.id === 'M1' && u.hit.kind === 'cracks');
+  if (!unit || unit.hit.kind !== 'cracks') return null;
+  const g = unit.hit;
+  return {
+    unit,
+    player: g.lines.map((line) => line.map((p) => Math.round(p.y))),
+    mirror: g.sourceLines.map((line) => line.map((p) => Math.round(p.y))),
+    split: g.split,
+    side: g.side,
+  };
 }
 
-/** 상수 재노출(하네스·문서용). */
-export const MIRROR_RENDER_CONSTANTS = {
-  b1Half: MIRROR_B1_HALF,
-  b4Half: MIRROR_B4_HALF,
-  b4SecondDelay: MIRROR_B4_SECOND_DELAY,
-  b5Half: MIRROR_B5_HALF,
-  b5Dash: MIRROR_B5_DASH,
-  b3CoreRadius: MIRROR_B3_CORE_RADIUS,
-};
-
-/** 폴리라인 총 길이(보고용). */
-export function polylineLen(points: Vec2[]): number {
-  return polylineLength(points).total;
-}
+void MIRROR_V_CHARGE;
