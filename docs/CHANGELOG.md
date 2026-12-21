@@ -1,3 +1,11 @@
+## [2026-12-21] Glitch 1차 **Vercel Preview 배포·검증** (`glitch-v1`, 승인 범위)
+
+- **브랜치**: `origin/glitch-v1` 생성·푸시. 최신 `origin/main`(Beta 6.1.0)을 `glitch-v1`에 머지(`592ebb6`) — 문서·`package.json` 충돌은 양쪽 내용 보존, Glitch 코드 0줄 변경 · `GLITCH_DB_ENABLED=false` 유지 · 운영 DB 변경 0 · `main`·`n3-client-integration-prep` 무영향.
+- **Preview 흰 화면 수정**(`cc50678`): `vite.config.ts` `base: '/BBS/'`(GitHub Pages) 때문에 Vercel 루트에서 `/BBS/assets/*.js`·`.css`가 404 → `vercel.json` rewrite `/BBS/(.*)` → `/$1` 추가. 빌드 설정·게임 코드 무변경, GitHub Pages 무영향.
+- **Preview URL**: https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ — Vercel **Ready** (커밋 `3e9d476`, deployment `3iG6CvNffWCNq4TyBNDfFpPe8zTy`). **Vercel Authentication 보호** — `surerjw@gmail.com` Vercel 로그인(메일 코드) 필요.
+- **Playwright 검증**(`scripts/glitchPreviewQa.mjs` → `docs/data/glitch-preview-20261221/result.json`, 스크린숏 13장): 타이틀 `Beta 6.1.0` · 글리치 선택·난이도 **쉬움·보통·어려움 3종**·패턴 연습 숨김 · PC 보통 1→2→3→4단계 카드 `R2`→`R4`→`R3` · 반격 4회 성공 **34.3초 승리** · 60fps · 모바일 390×844 넘침 0(canvas 372px)·일시정지(clock 정지)·복귀 · **콘솔/페이지 오류 0**(게임 오류 0; 미구현 BGM `glitch.mp3` 404 1회는 `mirror.mp3` 폴백으로 설계된 것만 예외) · 실패 요청 0 · **DB 쓰기 0**(`clock_tower_records` GET 4회 200만).
+- 미검증 유지: 사람 플레이 0판 · 안드로이드 실기기 0회 · 사운드 청취(미러 폴백). 상세 `glitch-v1`의 `docs/GLITCH_V1_PREVIEW_QA_20261221.md`·`docs/GLITCH_V1_USER_CHECKLIST.md`.
+
 ## [2026-12-21] **Mirror Beta 6.1.0 라이브 배포** — C1 탄환 수명 복원 + M1 균열 다양화 (승찬님 승인)
 
 - 승찬님 승인("추천안대로 진행해")으로 `mirror-rework` → `origin/main` 머지·푸시: `9aca583..3a92a1c` (릴리스 커밋 `3a92a1c`).

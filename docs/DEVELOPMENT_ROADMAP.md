@@ -6,6 +6,8 @@
 - 기준선: 2026-12-11 판정 경계·회전기어 통로·무한모덬 곡선 `11d99ce`(UI `Beta 4.2.0`). 직전 기준선은 전투 전환 일시정지·Void 안전 통로 정합 `1917def`/문서 `8917d76`(UI `Beta 4.1.2`), 그 이전은 CMD-010 탄환·검격 연출 `536842d`(UI `Beta 4.1.1`), 크로노 무한모드 사이클·히든 업적 `bb2bfd4`/문서 `207d823`(UI `Beta 4.1.0`). 이후 문서 전용 커밋은 앱 버전을 바꾸지 않는다.
 - 문서 목적: 최우선 목표 1·2·3을 세부 작업으로 나누고, 선행 관계·테스트 항목·현재 상태를 한 곳에서 관리한다.
 
+> **2026-12-21 갱신(5) — Glitch 1차 Vercel Preview 배포·검증 완료.** `origin/glitch-v1`(`3e9d476`) → https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ **Ready** (Vercel Authentication 보호, `surerjw@gmail.com` 로그인 필요). Preview 흰 화면 원인(`base:/BBS/` → Vercel 루트 자산 404)은 `vercel.json` rewrite(`cc50678`)로 수정. Playwright: 타이틀 Beta 6.1.0 · 글리치 선택·난이도 3종 · PC 보통 카드 R2/R4/R3 · 반격 4회 34.3초 승리 · 60fps · 모바일 일시정지/복귀 · 게임 콘솔 오류 0(미구현 BGM glitch.mp3 404 1회만 미러 폴백) · DB 쓰기 0. 스크린숏 `docs/data/glitch-preview-20261221/` 13장. **사람 플레이·실기기·사운드는 미검증.**
+>
 > **2026-12-21 갱신(4) — Mirror Beta 6.1.0 라이브 배포 완료(승찬님 승인).** `mirror-rework` → `origin/main` `9aca583..3a92a1c`, GitHub Pages `50776283218` success. 라이브 https://surerjw.github.io/BBS/ 에서 타이틀·패치노트 `Beta 6.1.0`, 미러 보통 전투(C1)·연습 C1·연습 M1(방사형) · 기존 3보스 진입 · 콘솔 오류 0 · 실패 요청 0 · 운영 DB 쓰기 0 검증(스크린숏 `docs/data/mirror-610/live/` 15장). 전체 4,855검사 · build 490.63kB/gzip 143.55kB. **사람 플레이·안드로이드 실기기·사운드 청취는 미검증** — Mirror 완료 판정은 승찬님 직접 플레이로만.
 >
 > **2026-12-21 갱신(3) — 작업 규칙 추가(승찬님 직접 지시, #6597) · Mirror Beta 6.1.0 로컬 후보 정리.** ① **보스 완료 기준은 승찬님이 직접 플레이해 보고 정한다. 한 보스를 완료하기 전까지는 다음 보스(Root 등)로 넘어가지 않으며, 할 작업을 모두 완료했다고 판단되면 GPT에게 다시 한 번 전체 검토와 개선점을 요청해 반영·재검증하는 사이클을 이어간다.** ② Mirror `mirror-rework` = C1 수명 수정(`92ed739`) + M1 균열 다양화(`afa5754`) + 후속 검증 → **Beta 6.1.0 로컬 후보**(미배포, `docs/MIRROR_6_1_0_CANDIDATE.md`). 전체 4,844검사 · M1 후속(교차·분기점 렌더/판정 일치, 중앙선·양쪽 판정 회피 경로) 완료. ③ Glitch `glitch-v1` 심화 QA(카드-적용 시점 일치·중첩/회피 경로·정지/이동/자동 회피 비교·기존 보스 회귀) 진행.
@@ -1960,3 +1962,10 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - 검증(로컬): typecheck · eslint `src` 오류 0(경고 1) · 전체 **4,855검사** · build **490.63kB/gzip 143.55kB**.
 - 검증(라이브, Playwright `scripts/mirrorLiveQa610.mjs`): GitHub Actions Pages `50776283218` success 후 https://surerjw.github.io/BBS/ — 타이틀 `Beta 6.1.0`·패치노트 최상단 `Beta 6.1.0` · 미러 보통 전투 진입(C1) · 연습 C1·M1(방사형 균열→반전 예고→파괴) · 기존 3보스 진입 · 콘솔 오류 0·실패 요청 0·운영 DB 쓰기 0. 스크린숏 `docs/data/mirror-610/live/`(15장).
 - 미검증 유지: 사람 플레이 0판 · 안드로이드 실기기 0회 · 사운드 청취. **Mirror 완료 판정은 승찬님 직접 플레이로만.**
+
+### 2026-12-21 Glitch 1차 Vercel Preview 배포·검증 (승인 범위)
+
+- `glitch-v1`에 최신 `origin/main` 머지(`592ebb6`, 문서 충돌 양쪽 보존·Glitch 코드 0줄) 후 `origin/glitch-v1` 푸시 → Vercel Preview 생성. `vercel.json` `/BBS/* → /*` rewrite(`cc50678`)로 흰 화면(자산 404) 수정.
+- Preview: https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ (커밋 `3e9d476`, deployment `3iG6CvNffWCNq4TyBNDfFpPe8zTy`, Vercel Ready · Vercel Authentication 보호).
+- Playwright `scripts/glitchPreviewQa.mjs`: 타이틀 `Beta 6.1.0` · 글리치 선택·난이도 3종(불가능·무한 없음)·연습 숨김 · PC 보통 1→4단계 카드 R2→R4→R3 · 반격 4회 **34.3초 승리** · 60fps · 모바일 390×844 넘침 0·일시정지·복귀 · 게임 콘솔/페이지 오류 0(`glitch.mp3` 404 1회는 미러 폴백으로 설계) · 실패 요청 0 · **DB 쓰기 0**(GET 4회만) · 스크린숏 13장 `docs/data/glitch-preview-20261221/`.
+- 미검증: 사람 플레이 0판 · 안드로이드 실기기 0회 · 사운드 청취(미러 트랙 폴백). Glitch 검증은 자동 조작이다. 체크리스트 `glitch-v1`의 `docs/GLITCH_V1_USER_CHECKLIST.md`, 상세 `docs/GLITCH_V1_PREVIEW_QA_20261221.md`.
