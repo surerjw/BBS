@@ -44,6 +44,11 @@ import {
   makeG1,
   makeM1,
   makeV1,
+  MIRROR_CRACK_FORMS,
+  MIRROR_CRACK_FORM_LABEL,
+  MIRROR_M1_FORM_BY_DIFFICULTY,
+  mirrorCrackFormLines,
+  mirrorEndlessM1Form,
   mirrorCloneCount,
   mirrorCrackSpines,
   mirrorConcurrentAttacks,
@@ -209,7 +214,7 @@ for (const difficulty of DIFFICULTIES) {
 
 // ── 4. M1 — 깨진 거울 ────────────────────────────────────────────────────────
 {
-  const bottom = makeM1(0, 'normal', { x: 240, y: 380 });
+  const bottom = makeM1(0, 'normal', { x: 240, y: 380 }, 240, { form: 'parallel', variant: 0 });
   if (bottom.hit.kind !== 'cracks') throw new Error('M1 기하가 cracks가 아니다');
   const g = bottom.hit;
   equal('M1 분할선 y=240', g.split, MIRROR_M_SPLIT);
@@ -229,12 +234,12 @@ for (const difficulty of DIFFICULTIES) {
   equal('M1 1차 판정 34f', bottom.activations[0].frames, MIRROR_M_ACTIVE);
   equal('M1 피해 2', bottom.activations[0].damage, 2);
   equal('M1 easy/normal은 한쪽만', bottom.activations.length, 1);
-  const hard = makeM1(0, 'hard', { x: 240, y: 380 });
+  const hard = makeM1(0, 'hard', { x: 240, y: 380 }, 240, { form: 'parallel', variant: 0 });
   equal('M1 hard는 양쪽 판정', hard.activations.length, 2);
   equal('M1 2차 = 1차 + 46f', hard.activations[1].start - hard.activations[0].start, MIRROR_M_ACTIVE + MIRROR_M_SECOND_DELAY);
   equal('M1 2차는 거울 반쪽', hard.activations[1].role, 'mirror');
   // 플레이어가 위쪽이면 거울 반쪽은 아래쪽.
-  const top = makeM1(0, 'normal', { x: 240, y: 120 });
+  const top = makeM1(0, 'normal', { x: 240, y: 120 }, 240, { form: 'parallel', variant: 0 });
   if (top.hit.kind === 'cracks') {
     equal('M1 플레이어 위쪽이면 side=top', top.hit.side, 'top');
     check('M1 플레이어 균열은 위 반쪽', top.hit.lines.every((l) => l.every((p) => p.y < 240)));
@@ -252,6 +257,100 @@ for (const difficulty of DIFFICULTIES) {
   check('M1 후반 예고는 양쪽 균열', (recLate?.shapes ?? 0) === MIRROR_M_LINES * 2, recLate);
   check('M1 hard 2차 예고 강조 없음(40f)', drawMirrorWarnings(stub(), programOf(makeM1(0, 'hard', PLAYER)), 40).at(0)?.highlight === false);
   check('M1 hard 2차 예고 강조(65f)', drawMirrorWarnings(stub(), programOf(makeM1(0, 'hard', PLAYER)), 65).at(0)?.highlight === true);
+}
+
+// ── 4b. M1 균열 다양화 (CMD-20261221-001) ───────────────────────────────────
+{
+  // 형태 목록·라벨·줄 수
+  equal('균열 형태 5종', MIRROR_CRACK_FORMS.length, 5);
+  check('평행형은 비교 기준으로만 남는다', MIRROR_CRACK_FORMS.includes('parallel') && MIRROR_CRACK_FORMS.filter((f) => f !== 'parallel').length === 4);
+  check('형태별 라벨 4종', ['irregular', 'radial', 'branch', 'cross'].every((f) => MIRROR_CRACK_FORM_LABEL[f as keyof typeof MIRROR_CRACK_FORM_LABEL].length > 0));
+  equal('평행형 3줄', mirrorCrackFormLines('parallel'), 3);
+  equal('불규칙형 3줄', mirrorCrackFormLines('irregular'), 3);
+  equal('방사형 5줄', mirrorCrackFormLines('radial'), 5);
+  equal('분기형 4줄', mirrorCrackFormLines('branch'), 4);
+  equal('교차형 3줄', mirrorCrackFormLines('cross'), 3);
+  // 난이도별 대표 형태
+  equal('easy 기본 = 불규칙형', MIRROR_M1_FORM_BY_DIFFICULTY.easy, 'irregular');
+  equal('normal 기본 = 방사형', MIRROR_M1_FORM_BY_DIFFICULTY.normal, 'radial');
+  equal('hard 기본 = 분기형', MIRROR_M1_FORM_BY_DIFFICULTY.hard, 'branch');
+  equal('impossible 기본 = 교차형', MIRROR_M1_FORM_BY_DIFFICULTY.impossible, 'cross');
+  for (const difficulty of DIFFICULTIES) {
+    const u = makeM1(0, difficulty, { x: 240, y: 380 });
+    if (u.hit.kind !== 'cracks') throw new Error('M1 기하가 cracks가 아니다');
+    equal(`M1 ${difficulty} 기본 형태`, u.hit.form, MIRROR_M1_FORM_BY_DIFFICULTY[difficulty]);
+    equal(`M1 ${difficulty} 형태 줄 수`, u.hit.lines.length, mirrorCrackFormLines(MIRROR_M1_FORM_BY_DIFFICULTY[difficulty]));
+    equal(`M1 ${difficulty} variant 0`, u.hit.variant, 0);
+  }
+  // 모든 형태 × 변형 × 반쪽 — 반전·반쪽·여백·줄 수 검증기 위반 0
+  for (const form of MIRROR_CRACK_FORMS) {
+    for (const variant of [0, 1, 2, 3]) {
+      for (const y of [380, 120]) {
+        const unit = makeM1(0, 'normal', { x: 240, y }, 240, { form, variant });
+        if (unit.hit.kind !== 'cracks') throw new Error('cracks 아님');
+        const prog: MirrorProgram = {
+          difficulty: 'normal', stage: 4, cycle: 1, delta: 24, cloneCount: 1, window: 450, warnDeadline: 360, counter: 270, units: [unit],
+        };
+        const v = validateMirrorProgram(prog);
+        check(`M1 ${form} v${variant} ${y === 380 ? '아래' : '위'} 위반 0`, v.length === 0, v.slice(0, 2));
+        const g = unit.hit;
+        equal(`M1 ${form} v${variant} 줄 수`, g.lines.length, mirrorCrackFormLines(form));
+        check(`M1 ${form} v${variant} 반전`, g.lines.every((line, k) => line.every((p, i) => Math.abs(p.x - g.sourceLines[k][i].x) < 1e-9 && Math.abs(p.y - (MIRROR_ARENA.h - g.sourceLines[k][i].y)) < 1e-9)));
+        const sideOk = g.side === 'top' ? g.lines.every((l) => l.every((p) => p.y < 240)) : g.lines.every((l) => l.every((p) => p.y > 240));
+        check(`M1 ${form} v${variant} 플레이어 반쪽 고정`, sideOk);
+        check(`M1 ${form} v${variant} 여백(x 10..470)`, g.lines.every((l) => l.every((p) => p.x >= 10 && p.x <= 470)));
+        if (form === 'radial' || form === 'cross') check(`M1 ${form} v${variant} 충격점 있음`, Boolean(g.impact));
+        else check(`M1 ${form} v${variant} 충격점 없음(장식 남발 방지)`, g.impact === undefined);
+      }
+    }
+  }
+  // 결정론 — 같은 입력 같은 기하, 변형 번호가 다르면 기하가 달라진다.
+  resetMirrorUid();
+  const a = JSON.stringify(makeM1(0, 'normal', PLAYER, 240, { form: 'radial', variant: 1 }));
+  resetMirrorUid();
+  const b = JSON.stringify(makeM1(0, 'normal', PLAYER, 240, { form: 'radial', variant: 1 }));
+  equal('M1 방사형 v1 결정론', a, b);
+  for (const form of ['irregular', 'radial', 'branch', 'cross'] as const) {
+    const g0 = makeM1(0, 'normal', PLAYER, 240, { form, variant: 0 });
+    const g1 = makeM1(0, 'normal', PLAYER, 240, { form, variant: 1 });
+    check(`M1 ${form} 변형 v0 ≠ v1`, JSON.stringify(g0.hit) !== JSON.stringify(g1.hit));
+  }
+  // 방사형 — 모든 줄이 충격점을 지난다(첫 점 = 충격점).
+  const rad = makeM1(0, 'normal', PLAYER, 240, { form: 'radial', variant: 0 });
+  if (rad.hit.kind === 'cracks' && rad.hit.impact) {
+    const ip = rad.hit.impact;
+    check('방사형 모든 줄이 충격점에서 시작', rad.hit.lines.every((line) => Math.hypot(line[0].x - ip.x, line[0].y - ip.y) < 1e-6));
+    check('방사형 충격점은 플레이어 반쪽', rad.hit.side === 'bottom' ? ip.y > 240 : ip.y < 240);
+  }
+  // 분기형 — 주 균열(가장 긴 줄)에서 갈라진 짧은 줄 3개.
+  const br = makeM1(0, 'normal', PLAYER, 240, { form: 'branch', variant: 0 });
+  if (br.hit.kind === 'cracks') {
+    const lens = br.hit.lines.map((l) => l.reduce((sum, p, i) => (i === 0 ? 0 : sum + Math.hypot(p.x - l[i - 1].x, p.y - l[i - 1].y)), 0));
+    check('분기형 주 균열이 가장 길다', lens[0] > Math.max(...lens.slice(1)), lens);
+    for (let k = 1; k < br.hit.lines.length; k += 1) {
+      const branch = br.hit.lines[k];
+      const start = branch[0];
+      const d = Math.min(...br.hit.lines[0].map((p) => Math.hypot(p.x - start.x, p.y - start.y)));
+      check(`분기형 가지 ${k} 가 주 균열에서 시작`, d <= 8, d);
+    }
+  }
+  // 교차형 — 두 대각 균열이 실제로 교차한다(양 끝이 반대 순서로 엇갈린다).
+  const cr = makeM1(0, 'normal', PLAYER, 240, { form: 'cross', variant: 0 });
+  if (cr.hit.kind === 'cracks') {
+    const [d1, d2] = cr.hit.lines;
+    const diff = d1[0].y - d2[0].y;
+    const diffEnd = d1[d1.length - 1].y - d2[d2.length - 1].y;
+    check('교차형 두 균열이 교차(부호 반전)', diff * diffEnd < 0, { diff, diffEnd });
+  }
+  // 무한모드 사이클 사다리
+  equal('무한 3사이클 불규칙', mirrorEndlessM1Form(3).form, 'irregular');
+  equal('무한 4사이클 방사', mirrorEndlessM1Form(4).form, 'radial');
+  equal('무한 5사이클 분기', mirrorEndlessM1Form(5).form, 'branch');
+  equal('무한 6사이클 교차', mirrorEndlessM1Form(6).form, 'cross');
+  equal('무한 7사이클 불규칙 v1', mirrorEndlessM1Form(7).form, 'irregular');
+  equal('무한 7사이클 변형 1', mirrorEndlessM1Form(7).variant, 1);
+  equal('무한 10사이클 교차 v1', mirrorEndlessM1Form(10).form, 'cross');
+  equal('무한 10사이클 변형 1', mirrorEndlessM1Form(10).variant, 1);
 }
 
 // ── 5. 16개 프로그램 — 규칙 준수 ────────────────────────────────────────────
