@@ -2,7 +2,8 @@
 
 - 작성: 2026-12-21 (Asia/Seoul) · CLOCK TOWER 개발·QA 담당 피클
 - 대상: 로컬 `glitch-v1` `28b54d7` + 문서/계측 보완(이번 커밋) · **미배포**
-- **현재 접속 가능한 라이브 https://surerjw.github.io/BBS/ 는 Beta 6.0.0 이며 Glitch가 없다.** Glitch를 승찬님이 직접 플레이하려면 **테스트 배포(Preview 또는 main 배포) 승인이 먼저 필요**하다. (로컬 확인: `npm run build && npx vite preview` 또는 `dist` 정적 서버 — 개발자용)
+- **2026-12-21 Preview 배포 완료**: https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ (`glitch-v1`, Vercel Ready) — Vercel Authentication 보호로 `surerjw@gmail.com` Vercel 로그인(메일 코드) 필요. 검증 기록 `docs/GLITCH_V1_PREVIEW_QA_20261221.md`.
+- 라이브 https://surerjw.github.io/BBS/ 는 `Beta 6.1.0`(Glitch 미포함)이다. Glitch는 이 Preview에서만 볼 수 있다. (로컬 확인: `npm run build && npx vite preview` — 개발자용)
 
 ---
 
