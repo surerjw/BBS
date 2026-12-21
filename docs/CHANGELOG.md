@@ -1,3 +1,14 @@
+## [2026-12-21] Glitch **1차 구현(로컬)** — 다음 보스 선정 · 규칙 카드 + G1·G2·G3·G5 (쉬움·보통·어려움)
+
+- **지침**: 「CLOCK TOWER 자율 개발·QA·운영 지침 — Mirror 이후 보스 개발 사이클」 · GPT 검수(`6b1fcada…`, 2026-12-21): **Glitch 선정 승인**, 1차는 쉬움·보통·어려움까지만 완성(불가능은 초안만), G1 3f/2f 점멸 금지(반복 점멸 <3Hz), 왜곡은 배경·보스 실루엣만, 카드–동작 1:1·예고 ≥30f·동시 공격 ≤2·40px 통로.
+- **선정(7기준 비교)**: Glitch(규칙 변경) > Root(안전지대 — Void 압축·G3와 겹침, 설계 자료 없음) > 신규 후보. 비교표는 `docs/GLITCH_V1_IMPLEMENTATION_20261221.md` §1.
+- **신규 파일**: `src/game/glitchBoss.ts`(순수·결정론 엔진: 카드 R2·R3·R4·R7, 패턴 G1·G2·G3·G5, 16표(불가능 초안), 판정·검증기·해시) · `src/game/glitchRender.ts`(배경·파편 실루엣·예고·판정 오브젝트·규칙 카드/적용 중 배지) · `src/components/GlitchBattle.tsx`(전투·입력·일시정지·승패·로컬 기록) · `tests/glitchBoss.test.ts`(521검사) · `scripts/glitchBattleQa.mjs`·`glitchInputProbe.mjs` · `docs/GLITCH_V1_IMPLEMENTATION_20261221.md` · `docs/data/glitch-v1-20261221/`.
+- **통합 수정**: `types.ts`(BossId+'glitch') · `App.tsx`(라우팅·BGM) · `TitleScreen.tsx`(보스 선택 카드 '글리치'·난이도 3종·연습 버튼 숨김) · `BossPortrait.tsx` · `sound.ts`(BgmTrack glitch→mirror 폴백) · `bestRecords.ts` · `records.ts`(`GLITCH_DB_ENABLED=false`).
+- **패턴**: G1 깨진 신호(2/3띠·8f 시차·25f 주기 투명도만·위치 고정, 피해 2) · G2 되감기 탄(40f 2겹 예고·60%→12f 정지→복귀, 피해 1, 카드 R2) · G3 글리치 타일(체커보드·30f 점멸+60f 대기→폭발 1f·r60, 피해 2, 카드 R4) · G5 패킷 손실(90px 3~4발·55px 규칙·r5, 피해 1, 카드 R3) · R7 환경 카드(예고 +15f, 어려움 4단계).
+- **검증**: typecheck · eslint `src` 오류 0(기존 경고 1) · **전체 4,933검사**(기존 4,412 + glitch 521) · build **512.63kB / gzip 148.94kB** · `qa:glitch-battle` ok(PC 보통/어려움·모바일 보통 승리, 카드 R2/R4/R3/R7, 60fps, 콘솔 0·DB 0, 모바일 넘침 0, 일시정지 동작) · `glitchInputProbe` 키보드 +62.3px/0.4초·조이스틱 +66.2px·손 떼면 정지. 기존 3보스·Mirror 엔진 0줄 변경.
+- **미검증**: 사람 플레이 0판(체감 난이도) · 안드로이드 실기기 · 사운드(glitch.mp3 없음 — 미러 트랙 폴백) · 불가능 수치 미확정(초안만, UI 미노출) · G4·G6·무한·폭주·연습 후속.
+- **배포**: 로컬 브랜치 `glitch-v1` 커밋만. push·머지·배포 0건(승인 대기).
+
 ## [2026-12-21] Mirror **Beta 6.0.1 후보(로컬)** — C1 탄환 수명 복원 + QA 시나리오 갱신
 
 - **배경**: Beta 6.0.0 잔여 QA에서 ① `qa:mirror-battle` 통과 조건(`runs.some(defeat)`)이 6.0.0 동작과 맞지 않아 exit 1 ② C1(크로노 원형 탄막) 탄 수명 고정 110f 때문에 impossible에서도 도달 172px < 스폰 거리 276px → 1단계 C1이 아래쪽 정지 플레이어에게 피해 0. GPT 검수(`6b1fcada…`, 2026-12-21): A 즉시 진행 · B 우선 수정(Beta 6.0.1 후보) · C 폭주 보류.

@@ -77,6 +77,11 @@ const MIRROR_DIFFICULTIES: { value: DifficultyOption; label: string; desc: strin
   { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
+// Glitch 1차 구현(2026-12-21) — 쉬움·보통·어려움만. 불가능·무한은 시간표 초안만 있고 UI 미노출(수치 미확정).
+const GLITCH_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
+  ...DIFFICULTIES,
+];
+
 const BOSSES: Record<BossId, { title: string; name: string; en: string; description: string; difficulties: typeof DIFFICULTIES }> = {
   chrono: {
     title: '시계탑의 관리자',
@@ -105,6 +110,13 @@ const BOSSES: Record<BossId, { title: string; name: string; en: string; descript
     en: 'Mirror',
     description: '앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러.',
     difficulties: MIRROR_DIFFICULTIES,
+  },
+  glitch: {
+    title: '깨진 신호의 수호자',
+    name: '글리치',
+    en: 'Glitch',
+    description: '규칙 카드 한 장으로 전투의 규칙을 잠깐 바꾸는 깨진 신호, 글리치.',
+    difficulties: GLITCH_DIFFICULTIES,
   },
 };
 
@@ -188,6 +200,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
     id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : id === 'mirror' ? bestMirror : bestGear;
 
   const startPractice = (tier: 'basic' | 'enhanced') => {
+    if (selectedPracticeBoss === 'glitch') return; // 글리치 1차에는 연습 모드 없음(후속)
     sound.init();
     onStart({
       bossId: selectedPracticeBoss,
@@ -358,6 +371,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 { id: 'gearknight' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
                 { id: 'void' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-violet-500/15 text-violet-300' },
                 { id: 'mirror' as BossId, available: true, tag: '신규', tagClass: 'bg-teal-500/15 text-teal-300' },
+                { id: 'glitch' as BossId, available: true, tag: '1차', tagClass: 'bg-fuchsia-500/15 text-fuchsia-300' },
               ]).map(({ id, available, tag, tagClass }) => (
                 <button
                   key={id}
@@ -450,9 +464,11 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 ))}
               </div>
             </div>
+            {selectedBoss !== 'glitch' && (
             <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(defaultPracticePattern(selectedBoss)); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
               <Cog className="w-5 h-5" /> 패턴 연습
             </button>
+            )}
             <button
               onClick={() => { sound.init(); onStart(toLaunch(difficulty, selectedBoss)); }}
               className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"

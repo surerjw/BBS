@@ -89,7 +89,7 @@ type NoiseSpec = {
 
 type VoiceToken = { name: SfxName; released: boolean };
 
-export type BgmTrack = 'title' | 'chrono' | 'gearknight' | 'void' | 'mirror';
+export type BgmTrack = 'title' | 'chrono' | 'gearknight' | 'void' | 'mirror' | 'glitch';
 
 type SoundSettings = {
   /** 효과음과 배경음악을 함께 끄는 마스터 음소거 */
@@ -118,6 +118,7 @@ const BGM_URLS: Record<BgmTrack, string> = {
   gearknight: `${BGM_BASE}gearknight.mp3`,
   void: `${BGM_BASE}void.mp3`,
   mirror: `${BGM_BASE}mirror.mp3`,
+  glitch: `${BGM_BASE}glitch.mp3`,
 };
 /**
  * 음원이 아직 없는 트랙의 **임시 폴백**.
@@ -128,6 +129,8 @@ const BGM_URLS: Record<BgmTrack, string> = {
  */
 export const BGM_FALLBACK: Partial<Record<BgmTrack, BgmTrack>> = {
   mirror: 'chrono',
+  // glitch.mp3는 1차 구현에 없다 — 음원이 없으면 미러 트랙을 빌린다(후속 승인 대상).
+  glitch: 'mirror',
 };
 /** 전역 동시 발음 상한 — 폭주 구간에서도 오디오 스레드가 포화되지 않게 한다. */
 const MAX_GLOBAL_VOICES = 14;

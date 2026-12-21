@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render && npm run test:mirror-battle && npm run test:mirror-rampage",
+    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render && npm run test:mirror-battle && npm run test:mirror-rampage && npm run test:glitch",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:auth": "esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\"}' && node .tmp-test/auth.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
@@ -50,7 +50,9 @@
     "test:mirror-battle": "esbuild tests/mirrorBattle.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBattle.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\",\"BASE_URL\":\"/\"}' && node .tmp-test/mirrorBattle.test.mjs",
     "test:mirror-rampage": "esbuild tests/mirrorRampage.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampage.test.mjs && node .tmp-test/mirrorRampage.test.mjs",
     "qa:mirror-battle": "node scripts/mirrorBattleQa.mjs",
-    "report:mirror-rampage": "esbuild scripts/mirrorRampageDesign.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampageDesign.mjs && node .tmp-test/mirrorRampageDesign.mjs"
+    "report:mirror-rampage": "esbuild scripts/mirrorRampageDesign.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampageDesign.mjs && node .tmp-test/mirrorRampageDesign.mjs",
+    "test:glitch": "esbuild tests/glitchBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/glitchBoss.test.mjs && node .tmp-test/glitchBoss.test.mjs",
+    "qa:glitch-battle": "node scripts/glitchBattleQa.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

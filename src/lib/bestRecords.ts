@@ -128,7 +128,7 @@ function isEntryLike(value: unknown): value is BestEntry {
   const entry = value as Record<string, unknown>;
   return (
     typeof entry.bossId === 'string' &&
-    (entry.bossId === 'chrono' || entry.bossId === 'gearknight' || entry.bossId === 'void' || entry.bossId === 'mirror') &&
+    (entry.bossId === 'chrono' || entry.bossId === 'gearknight' || entry.bossId === 'void' || entry.bossId === 'mirror' || entry.bossId === 'glitch') &&
     typeof entry.mode === 'string' &&
     MODES.includes(entry.mode as BestRecordMode) &&
     typeof entry.difficulty === 'string' &&
