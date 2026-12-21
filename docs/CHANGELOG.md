@@ -1,3 +1,12 @@
+## [2026-12-21] **Mirror Beta 6.1.0 라이브 배포** — C1 탄환 수명 복원 + M1 균열 다양화 (승찬님 승인)
+
+- 승찬님 승인("추천안대로 진행해")으로 `mirror-rework` → `origin/main` 머지·푸시: `9aca583..3a92a1c` (릴리스 커밋 `3a92a1c`).
+- 변경: `src/components/TitleScreen.tsx` 우하단 `Beta 6.0.0` → **`Beta 6.1.0`**, `src/components/PatchNotesModal.tsx` 최상단에 `Beta 6.1.0` 항목 추가(승인 초안 그대로), 라이브 검증 스크립트 `scripts/mirrorLiveQa610.mjs`.
+- 검증(릴리스 커밋): typecheck 통과 · eslint `src` 오류 0(기존 경고 1) · 전체 **4,855검사** 통과 · build **490.63kB / gzip 143.55kB** (`index-Ds3NrlLx.js`).
+- GitHub Actions Pages 배포 **`50776283218` success** → 라이브 https://surerjw.github.io/BBS/ 에서 Playwright 검증: 타이틀 `Beta 6.1.0` · 패치노트 최상단 `Beta 6.1.0`(미러 — 되감긴 시계 수명 복원 + 깨진 거울 균열 다양화) · 미러 보통 전투 진입(C1) · 연습 C1(되감긴 시계)·M1(깨진 거울 방사형: 균열 → 반전 점선 예고 → 파괴) · 기존 3보스(크로노·기어 나이트·보이드) 진입 · **콘솔 오류 0 · 실패 요청 0 · 운영 DB 쓰기 0**.
+- 라이브 스크린숏 15장: `docs/data/mirror-610/live/` (`01-title-beta610.png` · `01b-title-beta610-version.png` · `02-patch-notes-beta610.png` · `03~06` 미러 보통 · `07~10` 연습 C1 · `11~13` 연습 M1 · `14` 기존 3보스 복귀). 결과 JSON: `docs/data/mirror-610/live/result.json`.
+- 미검증 유지(완료 표기 금지): 사람 플레이 0판 · 안드로이드 실기기 0회 · 사운드 청취.
+
 ## [2026-12-21] Mirror Beta 6.1.0 후보 — 릴리스 승인 요청 정리 (CMD-20261221-006, 로컬)
 
 - **신규 문서**: `docs/MIRROR_6_1_0_RELEASE_APPROVAL.md` — 릴리스 범위(C1 수명 수정 + M1 균열 다양화 = Beta 6.1.0 MINOR), 승인 시 적용할 버전 표기(`TitleScreen.tsx` Beta 6.1.0)·패치노트 초안(`PatchNotesModal.tsx`), 미배포 후보 확인 방법, 승인 요청 4항목(Mirror 배포 · Glitch 플레이 경로 · 피드백 후 조정 · DB/다음 보스 보류).

@@ -2,7 +2,8 @@
 
 - 작성: 2026-12-21 (Asia/Seoul) · CLOCK TOWER 개발·QA 담당 피클
 - 대상: 로컬 `mirror-rework` (통합 후보 `28ecc5d` → `2894c8c` → 문서/테스트 보완, `origin/main` `0762ca7` 기반 + docs merge)
-- **현재 상태: 미배포.** 라이브 https://surerjw.github.io/BBS/ = `Beta 6.0.0` (`effb3bb`, 2026-12-14). `main` 머지·배포·버전 표기 변경·운영 DB 변경은 **이 문서의 승인 요청 항목**이며 승인 전 실행하지 않는다.
+- **현재 상태: 2026-12-21 라이브 배포 완료 (`Beta 6.1.0`).** 승찬님 승인("진행해")으로 버전 표기·패치노트 반영 → `origin/main` `9aca583..3a92a1c` → GitHub Pages `50776283218` success → 라이브 Playwright 검증 통과(스크린숏 `docs/data/mirror-610/live/`). 원출처:
+- 원래 상태(승인 전): 미배포 · 라이브 https://surerjw.github.io/BBS/ = `Beta 6.0.0` (`effb3bb`, 2026-12-14).
 - GPT 기술 검수(CMD-005·CMD-006): 4,855검사·45장 미리보기·C1·M1 통합 후보 기술 통과. **사람 플레이·모바일 실기기·사운드·최종 완료 판정은 승찬님.**
 
 ---

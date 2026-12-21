@@ -95,12 +95,17 @@ try {
     await page.waitForTimeout(800);
     run.versionText = (await page.locator('span', { hasText: /Beta \d+\.\d+\.\d+/ }).last().textContent().catch(() => ''))?.trim() ?? '';
     await shot(page, '01-title-beta610');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    await shot(page, '01b-title-beta610-version');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
 
     await page.getByRole('button', { name: /패치노트/ }).first().click();
     await page.getByText('패치노트').first().waitFor({ timeout: 5000 });
     run.patchVersion = (await page.locator('span', { hasText: /Beta \d+\.\d+\.\d+/ }).first().textContent().catch(() => ''))?.trim() ?? '';
-    run.patchTitle = (await page.locator('h3, div', { hasText: /되감긴 시계 수명 복원/ }).first().textContent().catch(() => ''))?.slice(0, 160) ?? '';
-    run.patchBodyTop = (await page.locator('li, div', { hasText: /되감긴 시계\(C1\) 수명 복원/ }).first().textContent().catch(() => ''))?.slice(0, 200) ?? '';
+    run.patchTitle = (await page.locator('article h3').first().textContent().catch(() => ''))?.trim() ?? '';
+    run.patchBodyTop = (await page.locator('article li').first().textContent().catch(() => ''))?.trim().slice(0, 200) ?? '';
     await shot(page, '02-patch-notes-beta610');
     report.runs.push(run);
     await context.close();
