@@ -138,7 +138,9 @@ export function drawGlitchBoss(ctx: CanvasRenderingContext2D, x: number, y: numb
 
 /** 규칙 카드 + 적용 중 표시(창 끝까지). 카드는 예고·판정을 가리지 않는 상단 중앙 240×40. */
 export function drawGlitchCard(ctx: CanvasRenderingContext2D, program: GlitchProgram, t: number): void {
-  if (!program.card) return;
+  // CMD-20261221-005 발견 A: 공격 창이 끝나면 카드·배지·전용 테두리를 모두 그리지 않는다.
+  // (반격·전환·결과 화면에서는 호출자가 이 함수를 부르지 않지만 여기서도 창 경계를 지킨다.)
+  if (!program.card || t < 0 || t >= program.window) return;
   const { rule, text, showFrames } = program.card;
   const isR7 = rule === 'R7';
   const accent = isR7 ? '#fbbf24' : '#2ee6d6';
@@ -268,7 +270,8 @@ export function drawGlitchWarnings(ctx: CanvasRenderingContext2D, program: Glitc
       ctx.lineWidth = 2;
       ctx.strokeRect(cx - 78, cy - 78, 156, 156);
       if (pulsing) {
-        const a = (age % 12) < 7 ? 0.30 : 0.14; // 점멸(느림) — 아직 안전
+        // 25f 주기(2.4Hz < 3Hz) — 위치 고정, 투명도만 느리게 변한다(빠른 점멸 금지 · F-7).
+        const a = (age % 25) < 16 ? 0.30 : 0.14;
         ctx.fillStyle = `rgba(255, 62, 165, ${a})`;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, TAU);

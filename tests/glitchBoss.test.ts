@@ -22,6 +22,7 @@ import {
   G5_PLAYER_MIN_DIST,
   G5_RADIUS,
   G5_WARN,
+  G3_PULSE_FRAMES,
   GLITCH_CARD_SHOW,
   GLITCH_CARD_TEXT,
   GLITCH_HITS_TO_WIN,
@@ -40,11 +41,14 @@ import {
   glitchProgramHash,
   glitchRewindPosition,
   glitchWarningStarts,
+  scheduleGlitchPlan,
   validateGlitchProgram,
   type GlitchProgram,
   type GlitchRule,
+  type GlitchStagePlan,
   type GlitchUnit,
 } from '../src/game/glitchBoss';
+import { drawGlitchCard, drawGlitchWarnings } from '../src/game/glitchRender';
 
 let passed = 0;
 const failures: string[] = [];
@@ -152,8 +156,9 @@ const STARTS = [
   check('G1 띠 간격 ≥40+', Math.abs(g1[0].geom.x - g1[1].geom.x) >= 130 - 0.01);
   check('G1 벽 여백 ≥40', g1.every((u) => u.geom.x - u.geom.half >= 40 && 480 - (u.geom.x + u.geom.half) >= 40), g1.map((u) => u.geom.x));
   const h1 = glitchProgram('hard', 2).units.filter((u): u is Extract<GlitchUnit, { id: 'G1' }> => u.id === 'G1');
-  equal('hard G1 3띠', h1.length, 3);
   const block1 = h1.filter((u) => u.warnStart === h1[0].warnStart);
+  equal('hard G1 블록 3띠', block1.length, 3);
+  equal('hard-2 G1 블록 2개(각 3띠)', h1.length / 3, 2);
   check('hard 3띠 8f 시차', block1[1].resolveStart - block1[0].resolveStart === G1_STAGGER && block1[2].resolveStart - block1[1].resolveStart === G1_STAGGER);
   check('3띠 동시 판정 최대 2', (() => {
     let m = 0;
@@ -219,7 +224,7 @@ const STARTS = [
   equal('G3 폭발 프레임 피해 2', glitchHitTest(progOne, u.resolveStart, u.geom.cx, u.geom.cy, 7).damage, 2);
   equal('G3 폭발 다음 프레임 0', glitchHitTest(progOne, u.resolveStart + 1, u.geom.cx, u.geom.cy, 7).damage, 0);
   equal('G3 반경 밖 안전', glitchHitTest(progOne, u.resolveStart, u.geom.cx + G3_BLAST_RADIUS + 7 + 0.01, u.geom.cy, 7).damage, 0);
-  const h = glitchProgram('hard', 1).units.filter((x): x is Extract<GlitchUnit, { id: 'G3' }> => x.id === 'G3');
+  const h = glitchProgram('hard', 3).units.filter((x): x is Extract<GlitchUnit, { id: 'G3' }> => x.id === 'G3');
   check('hard 타일 3칸 이상', new Set(h.map((x) => x.resolveStart)).size >= 1 && h.length >= 3);
 }
 
@@ -269,6 +274,185 @@ const STARTS = [
       check(`${d}-${st} G5 스폰 규칙(스폰 위치)`, packets.every((u) => Math.hypot(u.geom.x - 240, u.geom.y - 396) >= G5_PLAYER_MIN_DIST - 0.01));
     }
   }
+}
+
+
+// ── 9. CMD-20261221-005 — 카드-특수 동작 양방향 1:1 / 카드 없는 특수 규칙 금지 ──
+{
+  const need: Record<string, GlitchRule> = { G2: 'R2', G3: 'R4', G5: 'R3' };
+  const checkProgram = (d: Difficulty, st: 1 | 2 | 3 | 4): void => {
+    const prog = glitchProgram(d, st);
+    const tag = `${d}-${st}${prog.draft ? '(초안)' : ''}`;
+    const rule = prog.card?.rule ?? null;
+    const specialIds = [...new Set(prog.units.filter((u) => u.id !== 'G1').map((u) => u.id))];
+    const v = validateGlitchProgram(prog);
+    check(`${tag} validate 위반 0`, v.length === 0, v.slice(0, 3));
+    if (!rule) {
+      check(`${tag} 카드 없음 → 특수 동작 0(기본 G1만)`, specialIds.length === 0 && prog.units.every((u) => u.id === 'G1'), specialIds);
+    } else if (rule === 'R7') {
+      check(`${tag} R7 환경 카드 → 특수 동작 0(G1만)`, specialIds.length === 0 && prog.units.every((u) => u.id === 'G1'), specialIds);
+      check(`${tag} R7 전 유닛 예고 = 기준 +15f`, prog.units.every((u) => u.warnFrames === 30 + 15), prog.units.map((u) => u.warnFrames));
+    } else {
+      const target = GLITCH_RULE_TARGET[rule];
+      check(`${tag} 활성 카드 ${rule} → 실제 특수 동작 ${target} 최소 1회`, specialIds.includes(target as GlitchUnit['id']), specialIds);
+      check(`${tag} 모든 특수 동작이 활성 카드 ${rule}와 일치(특수→카드)`, specialIds.every((id) => need[id] === rule), specialIds);
+      check(`${tag} 카드 문구 = 단일 출처`, prog.card!.text === GLITCH_CARD_TEXT[rule]);
+    }
+  };
+  for (const d of ['easy', 'normal', 'hard'] as Difficulty[]) for (const st of STAGES) checkProgram(d, st);
+  for (const st of STAGES) checkProgram('impossible', st);
+  // 카드가 첫 공격 예고를 가리지 않는다(카드 표시가 끝난 뒤 첫 예고 시작, 카드 없는 창은 0f).
+  for (const d of DIFFICULTIES) {
+    for (const st of STAGES) {
+      const prog = glitchProgram(d, st);
+      const firstWarn = Math.min(...prog.units.map((u) => u.warnStart));
+      if (prog.card) {
+        check(`${d}-${st} 첫 예고 ≥ 카드 표시 ${prog.card.showFrames}f (가림 0)`, firstWarn >= prog.card.showFrames, firstWarn);
+      } else {
+        equal(`${d}-${st} 카드 없는 창 첫 예고 0f`, firstWarn, 0);
+      }
+    }
+  }
+  // 정규 12표와 불가능 초안 4표를 분리해 집계
+  const live = (['easy', 'normal', 'hard'] as Difficulty[]).flatMap((d) => STAGES.map((st) => glitchProgram(d, st)));
+  const drafts = STAGES.map((st) => glitchProgram('impossible', st));
+  check('정규 12표 전부 draft 아님·위반 0', live.length === 12 && live.every((p) => !p.draft && validateGlitchProgram(p).length === 0));
+  check('불가능 초안 4표 별도(초안·위반 0)', drafts.length === 4 && drafts.every((p) => p.draft && validateGlitchProgram(p).length === 0));
+  // hard 카드 4종 각 1회
+  equal('hard 카드 4종 각 1회', STAGES.map((st) => glitchProgram('hard', st).card?.rule).sort().join(','), 'R2,R3,R4,R7');
+
+  // 카드와 맞지 않는 특수 블록은 schedule 단계에서 거부(fail-fast)
+  const badPlan: GlitchStagePlan = { key: 'bad', difficulty: 'hard', stage: 1, window: 480, card: 'R4', blocks: [{ id: 'G2', rest: 0 }] };
+  let threw = false;
+  try { scheduleGlitchPlan(badPlan); } catch { threw = true; }
+  check('카드 불일치 특수 블록 schedule 거부', threw);
+  const badR7: GlitchStagePlan = { key: 'bad-r7', difficulty: 'hard', stage: 4, window: 480, card: 'R7', blocks: [{ id: 'G3', rest: 0 }] };
+  let threwR7 = false;
+  try { scheduleGlitchPlan(badR7); } catch { threwR7 = true; }
+  check('R7 카드 + 특수 블록 schedule 거부', threwR7);
+
+  // validate는 손으로 만든 '카드 없는 특수 동작' 프로그램도 잡는다
+  const base = glitchProgram('hard', 3); // R4 + G3 + G1
+  const g2Units = glitchProgram('hard', 1).units.filter((u) => u.id === 'G2');
+  const leaked: GlitchProgram = { ...base, units: [...base.units, ...g2Units] };
+  check('validate: R4 창에 섞인 G2(R2) 검출', validateGlitchProgram(leaked).some((x) => x.rule === '카드-특수'), validateGlitchProgram(leaked).slice(0, 3));
+  const noCard: GlitchProgram = { ...base, card: null };
+  check('validate: 카드 없는 창의 G3(R4) 검출', validateGlitchProgram(noCard).some((x) => x.rule === '카드-특수'));
+}
+
+// ── 10. CMD-20261221-005 발견 A — 카드 표시/배지/창 종료 렌더 경계 ───────────
+function recordingCtx(): CanvasRenderingContext2D & { __calls: Array<{ op: string; args: unknown[] }> } {
+  const calls: Array<{ op: string; args: unknown[] }> = [];
+  const state: Record<string, unknown> = {};
+  const proxy = new Proxy(state, {
+    get(target, key) {
+      if (key === '__calls') return calls;
+      if (key === 'measureText') return (text: string) => ({ width: String(text).length * 7 });
+      if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (key in target) return target[key];
+      return (...args: unknown[]) => { calls.push({ op: String(key), args }); };
+    },
+    set(target, key, value) {
+      target[key as string] = value;
+      calls.push({ op: `set:${String(key)}`, args: [value] });
+      return true;
+    },
+  });
+  return proxy as unknown as CanvasRenderingContext2D & { __calls: typeof calls };
+}
+{
+  for (const [d, st, show] of [['normal', 2, 45], ['easy', 2, 60]] as const) {
+    const prog = glitchProgram(d, st);
+    const text = prog.card!.text;
+    const cases: Array<[number, boolean, boolean]> = [
+      [0, true, false],
+      [show - 1, true, false],
+      [show, false, true],
+      [prog.window - 1, false, true],
+      [prog.window, false, false],
+      [prog.window + 5, false, false],
+    ];
+    for (const [t, cardShown, badgeShown] of cases) {
+      const ctx = recordingCtx();
+      drawGlitchCard(ctx, prog, t);
+      const texts = ctx.__calls.filter((c) => c.op === 'fillText').map((c) => String(c.args[0]));
+      const hasCard = texts.includes(text) && texts.includes('규칙');
+      const hasBadge = texts.some((x) => x.startsWith('적용 중'));
+      const drewBorder = ctx.__calls.some((c) => c.op === 'strokeRect');
+      check(
+        `${d}-${st} t=${t}f 카드 ${cardShown ? '표시' : '없음'} · 배지 ${badgeShown ? '표시' : '없음'} · 테두리 ${cardShown || badgeShown ? '표시' : '없음'}`,
+        hasCard === cardShown && hasBadge === badgeShown && drewBorder === (cardShown || badgeShown) && (cardShown || badgeShown || ctx.__calls.length === 0),
+        { texts, calls: ctx.__calls.length },
+      );
+    }
+  }
+  // 카드 없는 창은 아무것도 그리지 않는다
+  const noCard = glitchProgram('normal', 1);
+  const ctxEmpty = recordingCtx();
+  drawGlitchCard(ctxEmpty, noCard, 10);
+  check('카드 없는 창 drawGlitchCard 아무것도 안 그림', ctxEmpty.__calls.length === 0);
+  // 공격 창 안에서는 카드(0~show-1) → 배지(show~window-1)가 끊김 없이 이어진다
+  const prog = glitchProgram('normal', 4);
+  let sawCard = false; let sawBadge = false; let gap = false;
+  for (let t = 0; t < prog.window; t += 1) {
+    const c = recordingCtx();
+    drawGlitchCard(c, prog, t);
+    const texts = c.__calls.filter((x) => x.op === 'fillText').map((x) => String(x.args[0]));
+    const card = texts.includes(prog.card!.text) && texts.includes('규칙');
+    const badge = texts.some((x) => x.startsWith('적용 중'));
+    if (card) sawCard = true;
+    if (badge) sawBadge = true;
+    if (!card && !badge) gap = true;
+    if (card && badge) gap = true;
+  }
+  check('공격 창 0~window-1 카드→배지 연속(빈 프레임 0·중복 0)', sawCard && sawBadge && !gap);
+}
+
+// ── 11. P1 — 점멸 주기(<3Hz = 주기 ≥20f) · G3 타일 간격 기준 ────────────────
+function minimalPeriod(values: string[]): number {
+  for (let p = 1; p <= Math.floor(values.length / 2); p += 1) {
+    let ok = true;
+    for (let i = 0; i + p < values.length; i += 1) if (values[i] !== values[i + p]) { ok = false; break; }
+    if (ok) return p;
+  }
+  return values.length;
+}
+{
+  // G1: 단일 띠의 배경 fillStyle 알파만 변한다 — 주기 25f(2.4Hz)
+  const p1 = glitchProgram('easy', 1);
+  const band = p1.units.find((u) => u.id === 'G1')!;
+  const one: GlitchProgram = { ...p1, units: [band] };
+  const series: string[] = [];
+  for (let t = 0; t < band.warnFrames; t += 1) {
+    const c = recordingCtx();
+    drawGlitchWarnings(c, one, t);
+    const fills = c.__calls.filter((x) => x.op === 'set:fillStyle').map((x) => String(x.args[0]));
+    series.push(fills[0] ?? '');
+  }
+  const per = minimalPeriod(series);
+  check(`G1 예고 점멸 주기 ≥20f(3Hz 미만) — 실측 ${per}f`, per >= 20, series.slice(0, 30));
+  check('G1 예고 위치 고정(같은 띠 x)', one.units[0].id === 'G1' && band.geom.half === 15);
+  // G3: 점멸 30f 동안의 fillStyle 알파 주기 ≥20f
+  const p3 = glitchProgram('easy', 2);
+  const tile = p3.units.find((u) => u.id === 'G3')!;
+  const one3: GlitchProgram = { ...p3, units: [tile] };
+  const series3: string[] = [];
+  for (let t = tile.warnStart; t < tile.warnStart + G3_PULSE_FRAMES; t += 1) {
+    const c = recordingCtx();
+    drawGlitchWarnings(c, one3, t);
+    const fills = c.__calls.filter((x) => x.op === 'set:fillStyle').map((x) => String(x.args[0]));
+    // 타일 점멸은 원 채우기(fillStyle) 한 번 — 첫 rgba(255, 62, 165, …)
+    series3.push(fills.find((f) => f.includes('255, 62, 165')) ?? '');
+  }
+  const per3 = minimalPeriod(series3);
+  check(`G3 점멸 주기 ≥20f(3Hz 미만) — 실측 ${per3}f`, per3 >= 20, series3.slice(0, 30));
+  // G3 타일 간격 기준(G1_FAIRNESS 정정)
+  equal('G3 타일 간격 160px', G3_CELL, 160);
+  equal('G3 폭발 반경 60px', G3_BLAST_RADIUS, 60);
+  equal('G3 판정 지름 합 120px', G3_BLAST_RADIUS * 2, 120);
+  equal('G3 기하 경계 간격 40px = 160−120', G3_CELL - G3_BLAST_RADIUS * 2, 40);
+  equal('G3 플레이어 지름 14 고려 중심 이동 여유 26px', G3_CELL - G3_BLAST_RADIUS * 2 - 14, 26);
+  equal('G3 체커보드 같은 색은 대각 인접(중심 거리 √2·160=226.3, 경계 106.3)', Math.round(Math.hypot(G3_CELL, G3_CELL)), 226);
 }
 
 if (failures.length > 0) {

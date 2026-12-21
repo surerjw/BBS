@@ -1,0 +1,892 @@
+{
+  "section": "glitch",
+  "startedAt": "2026-12-21T07:41:29.807Z",
+  "runs": [
+    {
+      "label": "pc-normal",
+      "kind": "pc",
+      "difficultyLabel": "보통",
+      "events": [
+        {
+          "t": 2,
+          "type": "stage",
+          "stage": 1
+        },
+        {
+          "t": 2,
+          "type": "overlay",
+          "from": null,
+          "to": "bossTurn",
+          "stage": 1
+        },
+        {
+          "t": 7506,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 1
+        },
+        {
+          "t": 8093,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 1
+        },
+        {
+          "t": 8735,
+          "type": "stage",
+          "stage": 2
+        },
+        {
+          "t": 8735,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 2
+        },
+        {
+          "t": 16254,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 2
+        },
+        {
+          "t": 16843,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 2
+        },
+        {
+          "t": 17485,
+          "type": "stage",
+          "stage": 3
+        },
+        {
+          "t": 17485,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 3
+        },
+        {
+          "t": 25011,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 3
+        },
+        {
+          "t": 25582,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 3
+        },
+        {
+          "t": 26228,
+          "type": "stage",
+          "stage": 4
+        },
+        {
+          "t": 26228,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 4
+        },
+        {
+          "t": 33711,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 4
+        },
+        {
+          "t": 34276,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "victory",
+          "stage": 4
+        }
+      ],
+      "stageChecks": [
+        {
+          "stage": 1,
+          "window": 450,
+          "card": null,
+          "showFrames": 0,
+          "samples": {
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 269,
+              "card": null
+            }
+          }
+        },
+        {
+          "stage": 2,
+          "window": 450,
+          "card": "R2",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 5,
+              "card": "R2"
+            },
+            "badgeShown": {
+              "clock": 50,
+              "card": "R2"
+            },
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 268,
+              "card": "R2"
+            }
+          }
+        },
+        {
+          "stage": 3,
+          "window": 450,
+          "card": "R4",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 5,
+              "card": "R4"
+            },
+            "badgeShown": {
+              "clock": 52,
+              "card": "R4"
+            },
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 267,
+              "card": "R4"
+            }
+          }
+        },
+        {
+          "stage": 4,
+          "window": 450,
+          "card": "R3",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 5,
+              "card": "R3"
+            },
+            "badgeShown": {
+              "clock": 49,
+              "card": "R3"
+            },
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 269,
+              "card": "R3"
+            }
+          }
+        }
+      ],
+      "cards": [
+        {
+          "stage": 2,
+          "card": "R2",
+          "t": 8735,
+          "clock": 1
+        },
+        {
+          "stage": 3,
+          "card": "R4",
+          "t": 17485,
+          "clock": 1
+        },
+        {
+          "stage": 4,
+          "card": "R3",
+          "t": 26228,
+          "clock": 2
+        }
+      ],
+      "shots": [
+        "pc-normal-s1-counter",
+        "pc-normal-s2-card-5f",
+        "pc-normal-s2-badge-50f",
+        "pc-normal-s2-counter",
+        "pc-normal-s3-card-5f",
+        "pc-normal-s3-badge-52f",
+        "pc-normal-s3-counter",
+        "pc-normal-s4-card-5f",
+        "pc-normal-s4-badge-49f",
+        "pc-normal-s4-counter"
+      ],
+      "fps": {
+        "frames": 149,
+        "avgMs": 16.67,
+        "maxMs": 17,
+        "over33ms": 0,
+        "fps": 60
+      },
+      "result": "victory",
+      "counters": 4,
+      "final": {
+        "overlay": "victory",
+        "clock": 450,
+        "window": 450,
+        "counterTimer": 253,
+        "hp": 1,
+        "hits": 4,
+        "stage": 4,
+        "cycle": 1,
+        "card": "R3"
+      },
+      "durationMs": 34650,
+      "issues": {
+        "consoleErrors": [],
+        "failedRequests": [],
+        "dbWriteRequests": []
+      }
+    },
+    {
+      "label": "pc-hard",
+      "kind": "pc",
+      "difficultyLabel": "어려움",
+      "events": [
+        {
+          "t": 4,
+          "type": "stage",
+          "stage": 1
+        },
+        {
+          "t": 4,
+          "type": "overlay",
+          "from": null,
+          "to": "bossTurn",
+          "stage": 1
+        },
+        {
+          "t": 8022,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 1
+        },
+        {
+          "t": 8579,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 1
+        },
+        {
+          "t": 9220,
+          "type": "stage",
+          "stage": 2
+        },
+        {
+          "t": 9220,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 2
+        },
+        {
+          "t": 17197,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 2
+        },
+        {
+          "t": 17794,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 2
+        },
+        {
+          "t": 18437,
+          "type": "stage",
+          "stage": 3
+        },
+        {
+          "t": 18437,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 3
+        },
+        {
+          "t": 26411,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 3
+        },
+        {
+          "t": 26987,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 3
+        },
+        {
+          "t": 27626,
+          "type": "stage",
+          "stage": 4
+        },
+        {
+          "t": 27626,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 4
+        },
+        {
+          "t": 29410,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "defeat",
+          "stage": 4
+        }
+      ],
+      "stageChecks": [
+        {
+          "stage": 1,
+          "window": 480,
+          "card": "R2",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 5,
+              "card": "R2"
+            },
+            "badgeShown": {
+              "clock": 52,
+              "card": "R2"
+            },
+            "counterWindow": {
+              "clock": 480,
+              "counterTimer": 267,
+              "card": "R2"
+            }
+          }
+        },
+        {
+          "stage": 2,
+          "window": 480,
+          "card": "R3",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 5,
+              "card": "R3"
+            },
+            "badgeShown": {
+              "clock": 50,
+              "card": "R3"
+            },
+            "counterWindow": {
+              "clock": 480,
+              "counterTimer": 270,
+              "card": "R3"
+            }
+          }
+        },
+        {
+          "stage": 3,
+          "window": 480,
+          "card": "R4",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 5,
+              "card": "R4"
+            },
+            "badgeShown": {
+              "clock": 50,
+              "card": "R4"
+            },
+            "counterWindow": {
+              "clock": 480,
+              "counterTimer": 270,
+              "card": "R4"
+            }
+          }
+        },
+        {
+          "stage": 4,
+          "window": 480,
+          "card": "R7",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 5,
+              "card": "R7"
+            },
+            "badgeShown": {
+              "clock": 51,
+              "card": "R7"
+            }
+          }
+        }
+      ],
+      "cards": [
+        {
+          "stage": 1,
+          "card": "R2",
+          "t": 4,
+          "clock": 2
+        },
+        {
+          "stage": 2,
+          "card": "R3",
+          "t": 9220,
+          "clock": 2
+        },
+        {
+          "stage": 3,
+          "card": "R4",
+          "t": 18437,
+          "clock": 2
+        },
+        {
+          "stage": 4,
+          "card": "R7",
+          "t": 27626,
+          "clock": 1
+        }
+      ],
+      "shots": [
+        "pc-hard-s1-card-5f",
+        "pc-hard-s1-badge-52f",
+        "pc-hard-s1-counter",
+        "pc-hard-s2-card-5f",
+        "pc-hard-s2-badge-50f",
+        "pc-hard-s2-counter",
+        "pc-hard-s3-card-5f",
+        "pc-hard-s3-badge-50f",
+        "pc-hard-s3-counter",
+        "pc-hard-s4-card-5f",
+        "pc-hard-s4-badge-51f"
+      ],
+      "fps": {
+        "frames": 149,
+        "avgMs": 16.66,
+        "maxMs": 20.1,
+        "over33ms": 0,
+        "fps": 60
+      },
+      "result": "defeat",
+      "counters": 3,
+      "final": {
+        "overlay": "defeat",
+        "clock": 106,
+        "window": 480,
+        "counterTimer": 252,
+        "hp": 0,
+        "hits": 3,
+        "stage": 4,
+        "cycle": 1,
+        "card": "R7"
+      },
+      "durationMs": 29782,
+      "issues": {
+        "consoleErrors": [],
+        "failedRequests": [],
+        "dbWriteRequests": []
+      }
+    },
+    {
+      "label": "mobile-normal",
+      "kind": "mobile",
+      "difficultyLabel": "보통",
+      "events": [
+        {
+          "t": 1,
+          "type": "stage",
+          "stage": 1
+        },
+        {
+          "t": 1,
+          "type": "overlay",
+          "from": null,
+          "to": "bossTurn",
+          "stage": 1
+        },
+        {
+          "t": 7535,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 1
+        },
+        {
+          "t": 8159,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 1
+        },
+        {
+          "t": 8795,
+          "type": "stage",
+          "stage": 2
+        },
+        {
+          "t": 8795,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 2
+        },
+        {
+          "t": 16270,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 2
+        },
+        {
+          "t": 16884,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 2
+        },
+        {
+          "t": 17505,
+          "type": "stage",
+          "stage": 3
+        },
+        {
+          "t": 17505,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 3
+        },
+        {
+          "t": 25050,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 3
+        },
+        {
+          "t": 25650,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 3
+        },
+        {
+          "t": 26277,
+          "type": "stage",
+          "stage": 4
+        },
+        {
+          "t": 26277,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 4
+        },
+        {
+          "t": 33794,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 4
+        },
+        {
+          "t": 34437,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "victory",
+          "stage": 4
+        }
+      ],
+      "stageChecks": [
+        {
+          "stage": 1,
+          "window": 450,
+          "card": null,
+          "showFrames": 0,
+          "samples": {
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 268,
+              "card": null
+            }
+          }
+        },
+        {
+          "stage": 2,
+          "window": 450,
+          "card": "R2",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 4,
+              "card": "R2"
+            },
+            "badgeShown": {
+              "clock": 52,
+              "card": "R2"
+            },
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 270,
+              "card": "R2"
+            }
+          }
+        },
+        {
+          "stage": 3,
+          "window": 450,
+          "card": "R4",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 7,
+              "card": "R4"
+            },
+            "badgeShown": {
+              "clock": 50,
+              "card": "R4"
+            },
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 268,
+              "card": "R4"
+            }
+          }
+        },
+        {
+          "stage": 4,
+          "window": 450,
+          "card": "R3",
+          "showFrames": 45,
+          "samples": {
+            "cardShown": {
+              "clock": 7,
+              "card": "R3"
+            },
+            "badgeShown": {
+              "clock": 50,
+              "card": "R3"
+            },
+            "counterWindow": {
+              "clock": 450,
+              "counterTimer": 269,
+              "card": "R3"
+            }
+          }
+        }
+      ],
+      "cards": [
+        {
+          "stage": 2,
+          "card": "R2",
+          "t": 8795,
+          "clock": 1
+        },
+        {
+          "stage": 3,
+          "card": "R4",
+          "t": 17505,
+          "clock": 0
+        },
+        {
+          "stage": 4,
+          "card": "R3",
+          "t": 26277,
+          "clock": 0
+        }
+      ],
+      "shots": [
+        "mobile-normal-s1-counter",
+        "mobile-normal-s2-card-4f",
+        "mobile-normal-s2-badge-52f",
+        "mobile-normal-s2-counter",
+        "mobile-normal-s3-card-7f",
+        "mobile-normal-s3-badge-50f",
+        "mobile-normal-s3-counter",
+        "mobile-normal-s4-card-7f",
+        "mobile-normal-s4-badge-50f",
+        "mobile-normal-s4-counter"
+      ],
+      "fps": {
+        "frames": 149,
+        "avgMs": 16.66,
+        "maxMs": 17.3,
+        "over33ms": 0,
+        "fps": 60
+      },
+      "result": "victory",
+      "counters": 4,
+      "final": {
+        "overlay": "victory",
+        "clock": 450,
+        "window": 450,
+        "counterTimer": 247,
+        "hp": 3,
+        "hits": 4,
+        "stage": 4,
+        "cycle": 1,
+        "card": "R3"
+      },
+      "durationMs": 34845,
+      "issues": {
+        "consoleErrors": [],
+        "failedRequests": [],
+        "dbWriteRequests": []
+      }
+    }
+  ],
+  "regression": [],
+  "shots": [
+    {
+      "name": "pc-normal-s1-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s1-counter.png"
+    },
+    {
+      "name": "pc-normal-s2-card-5f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s2-card-5f.png"
+    },
+    {
+      "name": "pc-normal-s2-badge-50f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s2-badge-50f.png"
+    },
+    {
+      "name": "pc-normal-s2-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s2-counter.png"
+    },
+    {
+      "name": "pc-normal-s3-card-5f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s3-card-5f.png"
+    },
+    {
+      "name": "pc-normal-s3-badge-52f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s3-badge-52f.png"
+    },
+    {
+      "name": "pc-normal-s3-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s3-counter.png"
+    },
+    {
+      "name": "pc-normal-s4-card-5f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s4-card-5f.png"
+    },
+    {
+      "name": "pc-normal-s4-badge-49f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s4-badge-49f.png"
+    },
+    {
+      "name": "pc-normal-s4-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-s4-counter.png"
+    },
+    {
+      "name": "pc-normal-99-victory",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-normal-99-victory.png"
+    },
+    {
+      "name": "pc-hard-s1-card-5f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s1-card-5f.png"
+    },
+    {
+      "name": "pc-hard-s1-badge-52f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s1-badge-52f.png"
+    },
+    {
+      "name": "pc-hard-s1-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s1-counter.png"
+    },
+    {
+      "name": "pc-hard-s2-card-5f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s2-card-5f.png"
+    },
+    {
+      "name": "pc-hard-s2-badge-50f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s2-badge-50f.png"
+    },
+    {
+      "name": "pc-hard-s2-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s2-counter.png"
+    },
+    {
+      "name": "pc-hard-s3-card-5f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s3-card-5f.png"
+    },
+    {
+      "name": "pc-hard-s3-badge-50f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s3-badge-50f.png"
+    },
+    {
+      "name": "pc-hard-s3-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s3-counter.png"
+    },
+    {
+      "name": "pc-hard-s4-card-5f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s4-card-5f.png"
+    },
+    {
+      "name": "pc-hard-s4-badge-51f",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-s4-badge-51f.png"
+    },
+    {
+      "name": "pc-hard-99-defeat",
+      "file": "docs/data/glitch-deep-qa-20261221/pc-hard-99-defeat.png"
+    },
+    {
+      "name": "mobile-normal-s1-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s1-counter.png"
+    },
+    {
+      "name": "mobile-normal-s2-card-4f",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s2-card-4f.png"
+    },
+    {
+      "name": "mobile-normal-s2-badge-52f",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s2-badge-52f.png"
+    },
+    {
+      "name": "mobile-normal-s2-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s2-counter.png"
+    },
+    {
+      "name": "mobile-normal-s3-card-7f",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s3-card-7f.png"
+    },
+    {
+      "name": "mobile-normal-s3-badge-50f",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s3-badge-50f.png"
+    },
+    {
+      "name": "mobile-normal-s3-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s3-counter.png"
+    },
+    {
+      "name": "mobile-normal-s4-card-7f",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s4-card-7f.png"
+    },
+    {
+      "name": "mobile-normal-s4-badge-50f",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s4-badge-50f.png"
+    },
+    {
+      "name": "mobile-normal-s4-counter",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-s4-counter.png"
+    },
+    {
+      "name": "mobile-normal-99-victory",
+      "file": "docs/data/glitch-deep-qa-20261221/mobile-normal-99-victory.png"
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "dbWriteRequests": []
+}

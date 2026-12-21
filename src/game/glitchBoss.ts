@@ -177,19 +177,21 @@ export const GLITCH_STAGE_PLANS: GlitchStagePlan[] = [
   { key: 'normal-2', difficulty: 'normal', stage: 2, window: 450, card: 'R2', blocks: [b('G2', 0), b('G2', 30)] },
   { key: 'normal-3', difficulty: 'normal', stage: 3, window: 450, card: 'R4', blocks: [b('G3', 0), b('G3', 30)] },
   { key: 'normal-4', difficulty: 'normal', stage: 4, window: 450, card: 'R3', blocks: [b('G1', 0), b('G5', 30)] },
-  // ── 어려움: 3띠·2탄·3칸, 마지막 창은 R7(+15f) 환경 카드와 4종 혼합 ────
-  { key: 'hard-1', difficulty: 'hard', stage: 1, window: 480, card: 'R4', blocks: [b('G2', 0), b('G3', 30)] },
-  { key: 'hard-2', difficulty: 'hard', stage: 2, window: 480, card: 'R3', blocks: [b('G5', 0), b('G1', 40), b('G2', 30)] },
-  { key: 'hard-3', difficulty: 'hard', stage: 3, window: 480, card: 'R4', blocks: [b('G3', 0), b('G2', 30), b('G1', 30)] },
+  // ── 어려움: 카드-특수 동작 1:1(CMD-20261221-005) — 카드 4종을 한 번씩 ──
+  // hard-1 R2: G2 2발 왕복 + G1 3띠 / hard-2 R3: G5 3발 + G1 ×2 /
+  // hard-3 R4: G3 3칸 + G1 ×2 / hard-4 R7(환경): G1 3띠 ×3 (특수 동작 없음)
+  { key: 'hard-1', difficulty: 'hard', stage: 1, window: 480, card: 'R2', blocks: [b('G2', 0), b('G1', 30)] },
+  { key: 'hard-2', difficulty: 'hard', stage: 2, window: 480, card: 'R3', blocks: [b('G5', 0), b('G1', 40), b('G1', 30)] },
+  { key: 'hard-3', difficulty: 'hard', stage: 3, window: 480, card: 'R4', blocks: [b('G3', 0), b('G1', 30), b('G1', 30)] },
   {
     key: 'hard-4', difficulty: 'hard', stage: 4, window: 480, card: 'R7',
-    blocks: [b('G1', 0), b('G2', 30), b('G3', 30)],
+    blocks: [b('G1', 0), b('G1', 30), b('G1', 30)],
   },
-  // ── 불가능(초안 — 수치 미확정, UI 미노출) ───────────────────────────────
-  { key: 'impossible-1', difficulty: 'impossible', stage: 1, window: 540, card: 'R4', blocks: [b('G2', 0), b('G3', 30), b('G1', 20)], draft: true },
-  { key: 'impossible-2', difficulty: 'impossible', stage: 2, window: 540, card: 'R3', blocks: [b('G5', 0), b('G2', 30), b('G3', 30)], draft: true },
-  { key: 'impossible-3', difficulty: 'impossible', stage: 3, window: 540, card: 'R4', blocks: [b('G3', 0), b('G1', 30), b('G5', 30)], draft: true },
-  { key: 'impossible-4', difficulty: 'impossible', stage: 4, window: 540, card: 'R7', blocks: [b('G1', 0), b('G2', 20), b('G3', 20)], draft: true },
+  // ── 불가능(초안 — 수치 미확정, UI 미노출 · 카드-특수 1:1만 맞춰 초안 유지) ──
+  { key: 'impossible-1', difficulty: 'impossible', stage: 1, window: 540, card: 'R2', blocks: [b('G2', 0), b('G1', 30), b('G1', 20)], draft: true },
+  { key: 'impossible-2', difficulty: 'impossible', stage: 2, window: 540, card: 'R3', blocks: [b('G5', 0), b('G1', 30), b('G1', 30)], draft: true },
+  { key: 'impossible-3', difficulty: 'impossible', stage: 3, window: 540, card: 'R4', blocks: [b('G3', 0), b('G1', 30), b('G1', 30)], draft: true },
+  { key: 'impossible-4', difficulty: 'impossible', stage: 4, window: 540, card: 'R7', blocks: [b('G1', 0), b('G1', 20), b('G1', 20)], draft: true },
 ];
 
 // ── 단위 생성 ────────────────────────────────────────────────────────────────
@@ -234,13 +236,25 @@ export function scheduleGlitchPlan(plan: GlitchStagePlan, player: { x: number; y
   const card: GlitchCardState | null = cardRule
     ? { rule: cardRule, text: GLITCH_CARD_TEXT[cardRule], showFrames: GLITCH_CARD_SHOW[plan.difficulty] }
     : null;
+  // 카드 없는 특수 규칙 발동 금지(CMD-20261221-005) — R2=G2 왕복 / R3=G5 지연 / R4=G3 폭발.
+  // G1은 기본 공격이라 어느 카드·카드 없는 창에서도 허용. R7은 환경 카드라 G1만 허용.
+  const requiredCard: Partial<Record<GlitchAttackId, GlitchRule>> = { G2: 'R2', G3: 'R4', G5: 'R3' };
+  for (const block of plan.blocks) {
+    const need = requiredCard[block.id];
+    if (need && cardRule !== need) {
+      throw new Error(`카드-특수 위반: ${plan.key} ${block.id}는 ${need} 카드가 필요하지만 활성 카드는 ${cardRule ?? '없음'}`);
+    }
+  }
   const units: GlitchUnit[] = [];
   let prevEnd = 0;
   let lastWarn = Number.NEGATIVE_INFINITY;
   let blockIndex = 0;
+  // 카드가 첫 공격 예고를 가리지 않도록(CMD-20261221-005 P1) 카드 표시가 끝난 뒤 첫 예고를 시작한다.
+  // 카드 없는 창은 0f. 창 길이·블록 수·수치·창 종료 뒤 정리는 그대로다.
+  const firstWarnStart = cardRule ? GLITCH_CARD_SHOW[plan.difficulty] : 0;
 
   for (const block of plan.blocks) {
-    const start = Math.max(prevEnd + block.rest, lastWarn + GLITCH_NEW_WARNING_MIN, 0);
+    const start = Math.max(prevEnd + block.rest, lastWarn + GLITCH_NEW_WARNING_MIN, blockIndex === 0 ? firstWarnStart : 0);
     const blockUnits: GlitchUnit[] = [];
 
     if (block.id === 'G1') {
@@ -470,6 +484,16 @@ export function validateGlitchProgram(program: GlitchProgram): GlitchViolation[]
       }
     }
   }
+  // 특수 동작 → 활성 카드 (양방향, CMD-20261221-005): 카드에 없는 특수 규칙은 발동하지 않는다.
+  const activeRule = program.card?.rule ?? null;
+  const needCard: Partial<Record<GlitchAttackId, GlitchRule>> = { G2: 'R2', G3: 'R4', G5: 'R3' };
+  for (const u of program.units) {
+    const need = needCard[u.id];
+    if (need && activeRule !== need) {
+      out.push({ rule: '카드-특수', detail: `${u.id}#${u.uid} 특수 동작인데 활성 카드 ${activeRule ?? '없음'} (${need} 필요)` });
+    }
+  }
+  // 카드 없는 창: 특수 동작 0(기본 G1만). 위 검사가 G2/G3/G5를 모두 잡는다.
   // G3 같은 시점 폭발 타일은 상하좌우 인접 금지
   const tiles = program.units.filter((u): u is Extract<GlitchUnit, { id: 'G3' }> => u.id === 'G3');
   for (let i = 0; i < tiles.length; i += 1) {

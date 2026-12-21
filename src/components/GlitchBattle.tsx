@@ -371,8 +371,9 @@ export default function GlitchBattle({ onExit, launch }: { onExit: () => void; l
       if (current.overlay === 'bossTurn' || current.overlay === 'transition') {
         drawGlitchWarnings(ctx, s.program, s.clock);
       }
-      // 규칙 카드는 최상위 — 예고 도형이 카드 문구를 덮지 않는다.
-      if (current.overlay === 'bossTurn' || current.overlay === 'transition' || current.overlay === 'playerTurn') {
+      // 규칙 카드는 공격 창(bossTurn)에서만 — 반격·전환·결과 화면에는 표시하지 않는다(CMD-20261221-005).
+      // 공격 창 안에서는 최상위 레이어 — 예고 도형이 카드 문구를 덮지 않는다.
+      if (current.overlay === 'bossTurn') {
         drawGlitchCard(ctx, s.program, s.clock);
       }
       if (s.hurtFlash > 0) {
