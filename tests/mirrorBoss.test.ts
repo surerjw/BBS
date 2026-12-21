@@ -296,7 +296,7 @@ check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, P
   const p = mirrorProgram('normal', 1, PLAYER);
   const bodies = p.units.filter((u) => u.entity === 'body');
   const clones = p.units.filter((u) => u.entity !== 'body');
-  check('C1 본체·분신 각 2', bodies.length === 2 && clones.length === 2, { bodies: bodies.length, clones: clones.length });
+  check('C1 본체·분신 각 1(긴 수명 단일 웨이브)', bodies.length === 1 && clones.length === 1, { bodies: bodies.length, clones: clones.length });
   check('C1 복제 간격 = Δ', clones.every((c) => bodies.some((b) => c.warnStart - b.warnStart === p.delta)));
   const p2 = mirrorProgram('normal', 2, PLAYER);
   const gbody = p2.units.find((u) => u.id === 'G1' && u.entity === 'body')!;
@@ -362,6 +362,43 @@ check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, P
     const b = bullets[0];
     equal('C1 탄 중심 피해 1', mirrorHitTest(c, fire + 30, b.x, b.y, 7).damage, 1);
     equal('C1 탄 바깥 안전', mirrorHitTest(c, fire + 30, b.x + b.r + 7 + 0.01, b.y, 7).damage, 0);
+  }
+  // Beta 6.0.1 — C1 탄환 수명은 원본처럼 화면 밖 ±60px까지. 스폰(240,396)에 실제로 닿아야 한다.
+  for (const difficulty of DIFFICULTIES) {
+    const prog = mirrorProgram(difficulty, 1, { x: 240, y: 380 });
+    const c1 = prog.units.filter((u) => u.id === 'C1');
+    check(`C1(6.0.1) ${difficulty}-1 수명 > 110f`, c1.every((u) => u.activations[0].frames > 110), c1.map((u) => u.activations[0].frames));
+    check(`C1(6.0.1) ${difficulty}-1 판정이 창 안 종료`, c1.every((u) => {
+      const a = u.activations[0];
+      return a.start + a.frames <= prog.window;
+    }));
+    // 탄환이 스폰 아래쪽(y=380)까지 실제로 도달하는지 — Beta 6.0.0의 110f 수명에서는 172px 한계로 불가능했다.
+    for (const u of c1) {
+      if (u.hit.kind !== 'ring') continue;
+      const a = u.activations[0];
+      let reachedBottom = false;
+      let maxDist = 0;
+      for (let t = a.start; t < a.start + a.frames; t += 1) {
+        for (const b of mirrorRingBullets(u.hit, t, a.start)) {
+          const dist = Math.hypot(b.x - u.hit.cx, b.y - u.hit.cy);
+          if (dist > maxDist) maxDist = dist;
+          if (b.y >= 380) reachedBottom = true;
+        }
+      }
+      check(`C1(6.0.1) ${difficulty}-1 ${u.entity} 탄환이 y=380까지 도달`, reachedBottom, maxDist);
+    }
+    // 화면 밖 ±60px 탄환은 그리기·판정 목록에서 제거된다(원본 offscreen과 동일).
+    for (const u of c1) {
+      if (u.hit.kind !== 'ring') continue;
+      const a = u.activations[0];
+      let offscreenSeen = false;
+      for (let t = a.start; t < a.start + a.frames; t += 7) {
+        for (const b of mirrorRingBullets(u.hit, t, a.start)) {
+          if (b.x < -60 || b.x > 540 || b.y < -60 || b.y > 540) offscreenSeen = true;
+        }
+      }
+      check(`C1(6.0.1) ${difficulty} ${u.entity} 화면 밖 탄환 미포함`, !offscreenSeen);
+    }
   }
   // 한 프레임 최대 피해 1회 — 같은 프레임에 두 판정이 겹쳐도 최대값만.
   const overlapProgram = mirrorProgram('hard', 2, PLAYER);

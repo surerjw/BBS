@@ -1,0 +1,1165 @@
+{
+  "startedAt": "2026-12-20T23:19:06.922Z",
+  "baseUrl": "http://127.0.0.1:4194/BBS/",
+  "runs": [
+    {
+      "label": "pc-normal",
+      "kind": "pc",
+      "difficulty": "보통",
+      "events": [
+        {
+          "t": 3,
+          "type": "stage",
+          "stage": 1,
+          "clock": 8,
+          "overlay": "bossTurn"
+        },
+        {
+          "t": 3,
+          "type": "overlay",
+          "from": null,
+          "to": "bossTurn",
+          "stage": 1,
+          "clock": 8
+        },
+        {
+          "t": 7391,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 1,
+          "clock": 450
+        },
+        {
+          "t": 8172,
+          "type": "stage",
+          "stage": 2,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 8172,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 8571,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 2,
+          "clock": 2
+        },
+        {
+          "t": 12553,
+          "type": "damage",
+          "from": 5,
+          "to": 3,
+          "stage": 2,
+          "clock": 241,
+          "overlay": "bossTurn",
+          "hearts": 3
+        },
+        {
+          "t": 16062,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 16840,
+          "type": "stage",
+          "stage": 3,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 16840,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 3,
+          "clock": 450
+        },
+        {
+          "t": 17240,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 3,
+          "clock": 2
+        },
+        {
+          "t": 24705,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 3,
+          "clock": 450
+        },
+        {
+          "t": 25459,
+          "type": "stage",
+          "stage": 4,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 25459,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 4,
+          "clock": 450
+        },
+        {
+          "t": 25860,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 4,
+          "clock": 0
+        },
+        {
+          "t": 27570,
+          "type": "damage",
+          "from": 3,
+          "to": 1,
+          "stage": 4,
+          "clock": 103,
+          "overlay": "bossTurn",
+          "hearts": 1
+        },
+        {
+          "t": 31263,
+          "type": "damage",
+          "from": 1,
+          "to": 0,
+          "stage": 4,
+          "clock": 322,
+          "overlay": "defeat",
+          "hearts": 0
+        },
+        {
+          "t": 31263,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "defeat",
+          "stage": 4,
+          "clock": 322
+        }
+      ],
+      "stageShots": [],
+      "counters": [
+        {
+          "stage": 1,
+          "counterTimer": 254,
+          "window": 450,
+          "hitsBefore": 0,
+          "hitsAfter": 1,
+          "overlayAfter": "transition",
+          "success": true
+        },
+        {
+          "stage": 2,
+          "counterTimer": 254,
+          "window": 450,
+          "hitsBefore": 1,
+          "hitsAfter": 2,
+          "overlayAfter": "transition",
+          "success": true
+        },
+        {
+          "stage": 3,
+          "counterTimer": 255,
+          "window": 450,
+          "hitsBefore": 2,
+          "hitsAfter": 3,
+          "overlayAfter": "transition",
+          "success": true
+        }
+      ],
+      "samples": 433,
+      "result": "defeat",
+      "durationMs": 31925,
+      "fps": {
+        "frames": 179,
+        "avgMs": 16.67,
+        "p95Ms": 16.9,
+        "maxMs": 17.1,
+        "over33ms": 0,
+        "fps": 60
+      },
+      "final": {
+        "overlay": "defeat",
+        "clock": 322,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 0,
+        "hits": 3,
+        "stage": 4,
+        "cycle": 1,
+        "pausedFrames": 0
+      },
+      "hearts": 0,
+      "countersOk": 3,
+      "countersTotal": 3,
+      "damageEvents": 3,
+      "stagesSeen": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "difficulty": "normal",
+          "outcome": "defeat",
+          "stage": 4,
+          "hpLeft": 0
+        }
+      ]
+    },
+    {
+      "label": "pc-hard",
+      "kind": "pc",
+      "difficulty": "어려움",
+      "events": [
+        {
+          "t": 1,
+          "type": "stage",
+          "stage": 1,
+          "clock": 6,
+          "overlay": "bossTurn"
+        },
+        {
+          "t": 1,
+          "type": "overlay",
+          "from": null,
+          "to": "bossTurn",
+          "stage": 1,
+          "clock": 6
+        },
+        {
+          "t": 7412,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 1,
+          "clock": 450
+        },
+        {
+          "t": 8172,
+          "type": "stage",
+          "stage": 2,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 8172,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 8566,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 2,
+          "clock": 0
+        },
+        {
+          "t": 12610,
+          "type": "damage",
+          "from": 5,
+          "to": 3,
+          "stage": 2,
+          "clock": 243,
+          "overlay": "bossTurn",
+          "hearts": 3
+        },
+        {
+          "t": 16078,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 16840,
+          "type": "stage",
+          "stage": 3,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 16840,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 3,
+          "clock": 450
+        },
+        {
+          "t": 17240,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 3,
+          "clock": 1
+        },
+        {
+          "t": 19222,
+          "type": "damage",
+          "from": 3,
+          "to": 1,
+          "stage": 3,
+          "clock": 120,
+          "overlay": "bossTurn",
+          "hearts": 1
+        },
+        {
+          "t": 24748,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 3,
+          "clock": 450
+        },
+        {
+          "t": 25506,
+          "type": "stage",
+          "stage": 4,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 25506,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 4,
+          "clock": 450
+        },
+        {
+          "t": 25907,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 4,
+          "clock": 1
+        },
+        {
+          "t": 28814,
+          "type": "damage",
+          "from": 1,
+          "to": 0,
+          "stage": 4,
+          "clock": 175,
+          "overlay": "defeat",
+          "hearts": 0
+        },
+        {
+          "t": 28814,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "defeat",
+          "stage": 4,
+          "clock": 175
+        }
+      ],
+      "stageShots": [],
+      "counters": [
+        {
+          "stage": 1,
+          "counterTimer": 254,
+          "window": 450,
+          "hitsBefore": 0,
+          "hitsAfter": 1,
+          "overlayAfter": "transition",
+          "success": true
+        },
+        {
+          "stage": 2,
+          "counterTimer": 254,
+          "window": 450,
+          "hitsBefore": 1,
+          "hitsAfter": 2,
+          "overlayAfter": "transition",
+          "success": true
+        },
+        {
+          "stage": 3,
+          "counterTimer": 254,
+          "window": 450,
+          "hitsBefore": 2,
+          "hitsAfter": 3,
+          "overlayAfter": "transition",
+          "success": true
+        }
+      ],
+      "samples": 393,
+      "result": "defeat",
+      "durationMs": 29526,
+      "fps": {
+        "frames": 179,
+        "avgMs": 16.67,
+        "p95Ms": 16.9,
+        "maxMs": 17.3,
+        "over33ms": 0,
+        "fps": 60
+      },
+      "final": {
+        "overlay": "defeat",
+        "clock": 175,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 0,
+        "hits": 3,
+        "stage": 4,
+        "cycle": 1,
+        "pausedFrames": 0
+      },
+      "hearts": 0,
+      "countersOk": 3,
+      "countersTotal": 3,
+      "damageEvents": 3,
+      "stagesSeen": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "difficulty": "hard",
+          "outcome": "defeat",
+          "stage": 4,
+          "hpLeft": 0
+        }
+      ]
+    },
+    {
+      "label": "mobile-normal",
+      "kind": "mobile",
+      "difficulty": "보통",
+      "events": [
+        {
+          "t": 1,
+          "type": "stage",
+          "stage": 1,
+          "clock": 8,
+          "overlay": "bossTurn"
+        },
+        {
+          "t": 1,
+          "type": "overlay",
+          "from": null,
+          "to": "bossTurn",
+          "stage": 1,
+          "clock": 8
+        },
+        {
+          "t": 7423,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 1,
+          "clock": 450
+        },
+        {
+          "t": 8259,
+          "type": "stage",
+          "stage": 2,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 8259,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 8655,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 2,
+          "clock": 2
+        },
+        {
+          "t": 10517,
+          "type": "damage",
+          "from": 5,
+          "to": 3,
+          "stage": 2,
+          "clock": 113,
+          "overlay": "bossTurn",
+          "hearts": 3
+        },
+        {
+          "t": 12679,
+          "type": "damage",
+          "from": 3,
+          "to": 1,
+          "stage": 2,
+          "clock": 242,
+          "overlay": "bossTurn",
+          "hearts": 1
+        },
+        {
+          "t": 16188,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 16910,
+          "type": "stage",
+          "stage": 3,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 16910,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 3,
+          "clock": 450
+        },
+        {
+          "t": 17304,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 3,
+          "clock": 2
+        },
+        {
+          "t": 19305,
+          "type": "damage",
+          "from": 1,
+          "to": 0,
+          "stage": 3,
+          "clock": 120,
+          "overlay": "defeat",
+          "hearts": 0
+        },
+        {
+          "t": 19305,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "defeat",
+          "stage": 3,
+          "clock": 120
+        }
+      ],
+      "stageShots": [],
+      "counters": [
+        {
+          "stage": 1,
+          "counterTimer": 261,
+          "window": 450,
+          "hitsBefore": 0,
+          "hitsAfter": 1,
+          "overlayAfter": "transition",
+          "success": true
+        },
+        {
+          "stage": 2,
+          "counterTimer": 260,
+          "window": 450,
+          "hitsBefore": 1,
+          "hitsAfter": 2,
+          "overlayAfter": "transition",
+          "success": true
+        }
+      ],
+      "samples": 223,
+      "joystickVisible": true,
+      "joystickBox": {
+        "x": 24,
+        "y": 621.125,
+        "width": 112,
+        "height": 112
+      },
+      "result": "defeat",
+      "durationMs": 20162,
+      "fps": {
+        "frames": 179,
+        "avgMs": 16.66,
+        "p95Ms": 17,
+        "maxMs": 17.3,
+        "over33ms": 0,
+        "fps": 60
+      },
+      "final": {
+        "overlay": "defeat",
+        "clock": 120,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 0,
+        "hits": 2,
+        "stage": 3,
+        "cycle": 1,
+        "pausedFrames": 0
+      },
+      "hearts": 0,
+      "countersOk": 2,
+      "countersTotal": 2,
+      "damageEvents": 3,
+      "stagesSeen": [
+        1,
+        2,
+        3
+      ],
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "difficulty": "normal",
+          "outcome": "defeat",
+          "stage": 3,
+          "hpLeft": 0
+        }
+      ]
+    },
+    {
+      "label": "mobile-hard",
+      "kind": "mobile",
+      "difficulty": "어려움",
+      "events": [
+        {
+          "t": 1,
+          "type": "stage",
+          "stage": 1,
+          "clock": 8,
+          "overlay": "bossTurn"
+        },
+        {
+          "t": 1,
+          "type": "overlay",
+          "from": null,
+          "to": "bossTurn",
+          "stage": 1,
+          "clock": 8
+        },
+        {
+          "t": 7417,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 1,
+          "clock": 450
+        },
+        {
+          "t": 8145,
+          "type": "stage",
+          "stage": 2,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 8145,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 8542,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 2,
+          "clock": 2
+        },
+        {
+          "t": 9864,
+          "type": "damage",
+          "from": 5,
+          "to": 3,
+          "stage": 2,
+          "clock": 82,
+          "overlay": "bossTurn",
+          "hearts": 3
+        },
+        {
+          "t": 12785,
+          "type": "damage",
+          "from": 3,
+          "to": 1,
+          "stage": 2,
+          "clock": 256,
+          "overlay": "bossTurn",
+          "hearts": 1
+        },
+        {
+          "t": 16074,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 2,
+          "clock": 450
+        },
+        {
+          "t": 16795,
+          "type": "stage",
+          "stage": 3,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 16795,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 3,
+          "clock": 450
+        },
+        {
+          "t": 17193,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 3,
+          "clock": 3
+        },
+        {
+          "t": 24695,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "playerTurn",
+          "stage": 3,
+          "clock": 450
+        },
+        {
+          "t": 25431,
+          "type": "stage",
+          "stage": 4,
+          "clock": 450,
+          "overlay": "transition"
+        },
+        {
+          "t": 25431,
+          "type": "overlay",
+          "from": "playerTurn",
+          "to": "transition",
+          "stage": 4,
+          "clock": 450
+        },
+        {
+          "t": 25831,
+          "type": "overlay",
+          "from": "transition",
+          "to": "bossTurn",
+          "stage": 4,
+          "clock": 3
+        },
+        {
+          "t": 27873,
+          "type": "damage",
+          "from": 1,
+          "to": 0,
+          "stage": 4,
+          "clock": 125,
+          "overlay": "defeat",
+          "hearts": 0
+        },
+        {
+          "t": 27873,
+          "type": "overlay",
+          "from": "bossTurn",
+          "to": "defeat",
+          "stage": 4,
+          "clock": 125
+        }
+      ],
+      "stageShots": [],
+      "counters": [
+        {
+          "stage": 1,
+          "counterTimer": 261,
+          "window": 450,
+          "hitsBefore": 0,
+          "hitsAfter": 1,
+          "overlayAfter": "transition",
+          "success": true
+        },
+        {
+          "stage": 2,
+          "counterTimer": 260,
+          "window": 450,
+          "hitsBefore": 1,
+          "hitsAfter": 2,
+          "overlayAfter": "transition",
+          "success": true
+        },
+        {
+          "stage": 3,
+          "counterTimer": 260,
+          "window": 450,
+          "hitsBefore": 2,
+          "hitsAfter": 3,
+          "overlayAfter": "transition",
+          "success": true
+        }
+      ],
+      "samples": 346,
+      "joystickVisible": true,
+      "joystickBox": {
+        "x": 24,
+        "y": 621.125,
+        "width": 112,
+        "height": 112
+      },
+      "result": "defeat",
+      "durationMs": 28810,
+      "fps": {
+        "frames": 179,
+        "avgMs": 16.66,
+        "p95Ms": 16.9,
+        "maxMs": 17.1,
+        "over33ms": 0,
+        "fps": 60
+      },
+      "final": {
+        "overlay": "defeat",
+        "clock": 125,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 0,
+        "hits": 3,
+        "stage": 4,
+        "cycle": 1,
+        "pausedFrames": 0
+      },
+      "hearts": 0,
+      "countersOk": 3,
+      "countersTotal": 3,
+      "damageEvents": 3,
+      "stagesSeen": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "storedRecords": [
+        {
+          "mode": "normal",
+          "difficulty": "hard",
+          "outcome": "defeat",
+          "stage": 4,
+          "hpLeft": 0
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "pc-보통-01-start",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-01-start.png"
+    },
+    {
+      "name": "pc-보통-s1-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s1-f70.png"
+    },
+    {
+      "name": "pc-보통-s1-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s1-f150.png"
+    },
+    {
+      "name": "pc-보통-s1-f300",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s1-f300.png"
+    },
+    {
+      "name": "pc-보통-counter-s1",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-counter-s1.png"
+    },
+    {
+      "name": "pc-보통-s2-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s2-f70.png"
+    },
+    {
+      "name": "pc-보통-s2-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s2-f150.png"
+    },
+    {
+      "name": "pc-보통-hit-07",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-hit-07.png"
+    },
+    {
+      "name": "pc-보통-s2-f300",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s2-f300.png"
+    },
+    {
+      "name": "pc-보통-counter-s2",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-counter-s2.png"
+    },
+    {
+      "name": "pc-보통-s3-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s3-f70.png"
+    },
+    {
+      "name": "pc-보통-s3-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s3-f150.png"
+    },
+    {
+      "name": "pc-보통-s3-f300",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s3-f300.png"
+    },
+    {
+      "name": "pc-보통-counter-s3",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-counter-s3.png"
+    },
+    {
+      "name": "pc-보통-s4-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s4-f70.png"
+    },
+    {
+      "name": "pc-보통-hit-16",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-hit-16.png"
+    },
+    {
+      "name": "pc-보통-s4-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s4-f150.png"
+    },
+    {
+      "name": "pc-보통-s4-f300",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-s4-f300.png"
+    },
+    {
+      "name": "pc-보통-hit-17",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-hit-17.png"
+    },
+    {
+      "name": "pc-보통-99-defeat",
+      "file": "/workspace/tmp-qa-1221/direct/pc-보통-99-defeat.png"
+    },
+    {
+      "name": "pc-어려움-01-start",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-01-start.png"
+    },
+    {
+      "name": "pc-어려움-s1-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s1-f70.png"
+    },
+    {
+      "name": "pc-어려움-s1-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s1-f150.png"
+    },
+    {
+      "name": "pc-어려움-s1-f300",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s1-f300.png"
+    },
+    {
+      "name": "pc-어려움-counter-s1",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-counter-s1.png"
+    },
+    {
+      "name": "pc-어려움-s2-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s2-f70.png"
+    },
+    {
+      "name": "pc-어려움-s2-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s2-f150.png"
+    },
+    {
+      "name": "pc-어려움-hit-07",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-hit-07.png"
+    },
+    {
+      "name": "pc-어려움-s2-f300",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s2-f300.png"
+    },
+    {
+      "name": "pc-어려움-counter-s2",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-counter-s2.png"
+    },
+    {
+      "name": "pc-어려움-s3-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s3-f70.png"
+    },
+    {
+      "name": "pc-어려움-hit-12",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-hit-12.png"
+    },
+    {
+      "name": "pc-어려움-s3-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s3-f150.png"
+    },
+    {
+      "name": "pc-어려움-s3-f300",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s3-f300.png"
+    },
+    {
+      "name": "pc-어려움-counter-s3",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-counter-s3.png"
+    },
+    {
+      "name": "pc-어려움-s4-f70",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s4-f70.png"
+    },
+    {
+      "name": "pc-어려움-s4-f150",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-s4-f150.png"
+    },
+    {
+      "name": "pc-어려움-hit-17",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-hit-17.png"
+    },
+    {
+      "name": "pc-어려움-99-defeat",
+      "file": "/workspace/tmp-qa-1221/direct/pc-어려움-99-defeat.png"
+    },
+    {
+      "name": "mobile-보통-01-start",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-01-start.png"
+    },
+    {
+      "name": "mobile-보통-s1-f70",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-s1-f70.png"
+    },
+    {
+      "name": "mobile-보통-s1-f150",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-s1-f150.png"
+    },
+    {
+      "name": "mobile-보통-s1-f300",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-s1-f300.png"
+    },
+    {
+      "name": "mobile-보통-counter-s1",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-counter-s1.png"
+    },
+    {
+      "name": "mobile-보통-s2-f70",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-s2-f70.png"
+    },
+    {
+      "name": "mobile-보통-hit-07",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-hit-07.png"
+    },
+    {
+      "name": "mobile-보통-s2-f150",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-s2-f150.png"
+    },
+    {
+      "name": "mobile-보통-hit-08",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-hit-08.png"
+    },
+    {
+      "name": "mobile-보통-s2-f300",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-s2-f300.png"
+    },
+    {
+      "name": "mobile-보통-counter-s2",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-counter-s2.png"
+    },
+    {
+      "name": "mobile-보통-s3-f70",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-s3-f70.png"
+    },
+    {
+      "name": "mobile-보통-hit-13",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-hit-13.png"
+    },
+    {
+      "name": "mobile-보통-99-defeat",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-보통-99-defeat.png"
+    },
+    {
+      "name": "mobile-어려움-01-start",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-01-start.png"
+    },
+    {
+      "name": "mobile-어려움-s1-f70",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s1-f70.png"
+    },
+    {
+      "name": "mobile-어려움-s1-f150",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s1-f150.png"
+    },
+    {
+      "name": "mobile-어려움-s1-f300",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s1-f300.png"
+    },
+    {
+      "name": "mobile-어려움-counter-s1",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-counter-s1.png"
+    },
+    {
+      "name": "mobile-어려움-s2-f70",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s2-f70.png"
+    },
+    {
+      "name": "mobile-어려움-hit-07",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-hit-07.png"
+    },
+    {
+      "name": "mobile-어려움-s2-f150",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s2-f150.png"
+    },
+    {
+      "name": "mobile-어려움-hit-08",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-hit-08.png"
+    },
+    {
+      "name": "mobile-어려움-s2-f300",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s2-f300.png"
+    },
+    {
+      "name": "mobile-어려움-counter-s2",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-counter-s2.png"
+    },
+    {
+      "name": "mobile-어려움-s3-f70",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s3-f70.png"
+    },
+    {
+      "name": "mobile-어려움-s3-f150",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s3-f150.png"
+    },
+    {
+      "name": "mobile-어려움-s3-f300",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s3-f300.png"
+    },
+    {
+      "name": "mobile-어려움-counter-s3",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-counter-s3.png"
+    },
+    {
+      "name": "mobile-어려움-s4-f70",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-s4-f70.png"
+    },
+    {
+      "name": "mobile-어려움-hit-17",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-hit-17.png"
+    },
+    {
+      "name": "mobile-어려움-99-defeat",
+      "file": "/workspace/tmp-qa-1221/direct/mobile-어려움-99-defeat.png"
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "dbWriteRequests": [],
+  "expectedAudio404": []
+}

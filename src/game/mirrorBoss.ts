@@ -73,9 +73,20 @@ export const MIRROR_PLAYER_RADIUS = 7;
 export const MIRROR_MAX_ENTITIES = 3;
 export const MIRROR_MAX_CONCURRENT_ATTACKS = 2;
 
-/** C1 — 원본에 없는 미러 예고 30f와 탄환 수명 110f(창 안 정리). */
+/**
+ * C1 — 원본에 없는 미러 예고 30f.
+ * 탄환 수명은 고정 상수가 아니라 **원본 Chrono와 같은 소멸 조건**(화면 밖 ±60px)까지다.
+ * Beta 6.0.0의 고정 110f는 스폰(240,396) 거리 276px에 탄이 닿지 못하는 동작 불일치였다(Beta 6.0.1).
+ */
 export const MIRROR_C_WARN = 30;
-export const MIRROR_C_LIFE = 110;
+/** 원본 `offscreen()`과 같은 화면 밖 여유(px). */
+export const MIRROR_C_OFFSCREEN_MARGIN = 60;
+/**
+ * C1 블록 **배치 간격 계산용** 명목 길이(프레임).
+ * 실제 판정 길이는 원본 소멸 조건(화면 밖 ±60px)까지이며, 다음 블록이 시작하거나 창이 끝날 때 정리된다.
+ * 배치 계산에 실제 수명(229~404f)을 쓰면 2번째 블록·다른 패턴이 창 밖으로 밀려나므로 6.0.0 시간표를 그대로 재현한다.
+ */
+const MIRROR_C_PLACE = 110;
 /** C1 탄환 반지름 — 원본 radial은 r7, 다중 링의 가운데 링만 r8. */
 export const MIRROR_C_BULLET_R = 7;
 export const MIRROR_C_BULLET_R_MID = 8;
@@ -383,6 +394,8 @@ export function makeC1(
     });
   }
   const ring: MirrorRing = { kind: 'ring', cx: anchor.x, cy: anchor.y, waves };
+  // 수명은 원본처럼 "모든 탄환이 화면 밖으로 나갈 때까지" — 수·각도·속도·반지름·피해는 원본 그대로다.
+  const life = mirrorC1LifeFrames(ring);
   return {
     uid: nextUid(),
     id: 'C1',
@@ -391,7 +404,7 @@ export function makeC1(
     warnFrames: MIRROR_C_WARN,
     warning: ring,
     hit: ring,
-    activations: [{ start: warnStart + MIRROR_C_WARN, frames: MIRROR_C_LIFE, damage: 1 }],
+    activations: [{ start: warnStart + MIRROR_C_WARN, frames: life, damage: 1 }],
   };
 }
 
@@ -636,6 +649,15 @@ export interface MirrorBullet {
   r: number;
 }
 
+/**
+ * 원본 Chrono `offscreen()`과 같은 조건 — 화면 밖 ±60px를 벗어나면 제거한다.
+ * 판정·그리기 모두 이 함수를 거치므로 화면 밖 탄환은 그려지지도, 맞지도 않는다.
+ */
+export function mirrorBulletOffscreen(x: number, y: number): boolean {
+  const m = MIRROR_C_OFFSCREEN_MARGIN;
+  return x < -m || x > ARENA.w + m || y < -m || y > ARENA.h + m;
+}
+
 /** 이 프레임에 살아 있는 C1 탄환(그리기·판정·계측 공용). */
 export function mirrorRingBullets(geom: MirrorRing, t: number, start: number): MirrorBullet[] {
   const dt = t - start;
@@ -644,14 +666,38 @@ export function mirrorRingBullets(geom: MirrorRing, t: number, start: number): M
   for (const wave of geom.waves) {
     for (let i = 0; i < wave.count; i += 1) {
       const a = wave.offset + (i / wave.count) * TAU;
-      out.push({
-        x: geom.cx + Math.cos(a) * wave.speed * dt,
-        y: geom.cy + Math.sin(a) * wave.speed * dt,
-        r: wave.bulletR,
-      });
+      const x = geom.cx + Math.cos(a) * wave.speed * dt;
+      const y = geom.cy + Math.sin(a) * wave.speed * dt;
+      if (mirrorBulletOffscreen(x, y)) continue;
+      out.push({ x, y, r: wave.bulletR });
     }
   }
   return out;
+}
+
+/**
+ * C1 탄환이 모두 화면 밖으로 나가기까지 걸리는 프레임(원본의 매 프레임 이동·제거 순서를 그대로 센다).
+ * 모든 파동의 모든 탄환 중 가장 늦게 나가는 탄환 기준이며, 1 이상이다.
+ */
+export function mirrorC1LifeFrames(geom: MirrorRing): number {
+  let worst = 1;
+  for (const wave of geom.waves) {
+    for (let i = 0; i < wave.count; i += 1) {
+      const a = wave.offset + (i / wave.count) * TAU;
+      const vx = Math.cos(a) * wave.speed;
+      const vy = Math.sin(a) * wave.speed;
+      let x = geom.cx;
+      let y = geom.cy;
+      let steps = 0;
+      while (!mirrorBulletOffscreen(x, y) && steps < 4000) {
+        x += vx;
+        y += vy;
+        steps += 1;
+      }
+      worst = Math.max(worst, steps);
+    }
+  }
+  return worst;
 }
 
 /** 이 프레임에 살아 있는 V1 탄환(폭발탄 또는 파편). */
@@ -903,7 +949,7 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     stage: 1,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+    blocks: [block('C1', ['body', 'clone1'], 0)],
   },
   {
     key: 'easy-2',
@@ -940,7 +986,7 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     stage: 1,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+    blocks: [block('C1', ['body', 'clone1'], 0)],
   },
   {
     key: 'normal-2',
@@ -982,7 +1028,7 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.normal,
     cloneCount: 1,
-    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+    blocks: [block('C1', ['body', 'clone1'], 0)],
   },
   {
     key: 'hard-2',
@@ -1027,7 +1073,7 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.impossible,
     cloneCount: 2,
-    blocks: [block('C1', ['body', 'clone1'], 0), block('C1', ['body', 'clone1'], 40)],
+    blocks: [block('C1', ['body', 'clone1'], 0)],
   },
   {
     key: 'impossible-2',
@@ -1106,7 +1152,12 @@ function buildBlockUnits(
     else units.push(makeM1(at, difficulty, player));
   });
   let end = 0;
-  for (const u of units) for (const a of u.activations) end = Math.max(end, a.start + a.frames);
+  for (const u of units) {
+    for (const a of u.activations) {
+      const frames = u.id === 'C1' ? Math.min(a.frames, MIRROR_C_PLACE) : a.frames;
+      end = Math.max(end, a.start + frames);
+    }
+  }
   return { units, end };
 }
 
@@ -1121,6 +1172,7 @@ export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 24
     : { window: plan.window, warnDeadline: plan.window - MIRROR_COUNTER_RESERVE, counter: MIRROR_COUNTER[difficulty] };
 
   const units: MirrorUnit[] = [];
+  const blockUnits: MirrorUnit[][] = [];
   let prevEnd = 0;
   let lastWarn = Number.NEGATIVE_INFINITY;
   let g1Index = 0;
@@ -1131,8 +1183,25 @@ export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 24
     const built = buildBlockUnits(b, start, difficulty, plan.stage, delta, cloneCount, player, g1Index);
     if (b.id === 'G1') g1Index += 1;
     units.push(...built.units);
+    blockUnits.push(built.units);
     prevEnd = Math.max(prevEnd, built.end);
     lastWarn = Math.max(lastWarn, ...built.units.map((u) => u.warnStart));
+  }
+
+  // C1 탄환 수명(Beta 6.0.1) — 원본 소멸 조건(화면 밖 ±60px)까지 살리되,
+  // 다음 블록의 판정이 시작되거나 공격 창이 끝나면 그 프레임에 정리한다(원본도 창 종료 시 탄환 정리).
+  for (let bi = 0; bi < blockUnits.length; bi += 1) {
+    let nextStart = window;
+    for (let bj = bi + 1; bj < blockUnits.length; bj += 1) {
+      for (const u of blockUnits[bj]) for (const a of u.activations) nextStart = Math.min(nextStart, a.start);
+    }
+    for (const u of blockUnits[bi]) {
+      if (u.id !== 'C1' || u.hit.kind !== 'ring') continue;
+      const raw = mirrorC1LifeFrames(u.hit);
+      for (const a of u.activations) {
+        a.frames = Math.max(1, Math.min(raw, window - a.start, nextStart - a.start));
+      }
+    }
   }
 
   units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);

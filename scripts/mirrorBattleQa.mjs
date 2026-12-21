@@ -174,7 +174,9 @@ try {
   // ── 실행 1: 일반(보통) 4단계 → 승리까지 ────────────────────────────────
   {
     const { context, page } = await newPage({ width: 390, height: 844 });
-    const run = { label: 'normal-mobile', selected: {}, stages: [], me10: null, victory: false, hearts: [] };
+    // 승리 시나리오는 쉬움(패턴 학습 난이도)에서 정지+반격만으로 4단계를 통과한다.
+    // Beta 6.0.1부터 보통은 C1 탄이 끝까지 날아와 정지 플레이어가 4단계에서 패배한다(패배 시나리오는 아래 1b).
+    const run = { label: 'easy-mobile-victory', difficulty: 'easy', selected: {}, stages: [], me10: null, victory: false, hearts: [] };
     await page.goto(`http://127.0.0.1:${PORT}/BBS/`, { waitUntil: 'networkidle' });
     await page.getByText('Clock Tower', { exact: false }).first().waitFor({ timeout: 15000 });
     await shot(page, '01-title');
@@ -187,6 +189,7 @@ try {
     await page.waitForTimeout(400);
     await shot(page, '02b-boss-select-mirror');
     await mirrorCard.click();
+    await page.getByRole('button', { name: /쉬움/ }).first().click();
     await page.getByRole('button', { name: /보스전 도전/ }).click();
 
     await page.getByText('거울의 수호자', { exact: false }).first().waitFor({ timeout: 10000 });
@@ -272,6 +275,30 @@ try {
         return 'parse-error';
       }
     });
+    // 전투 종료 후 상태 초기화 — '다시 도전'이 첫 단계·풀 하트로 되돌리는가(Beta 6.0.1 QA 보강).
+    {
+      const retry = page.getByRole('button', { name: '다시 도전' });
+      const retryVisible = (await retry.count()) > 0;
+      if (retryVisible) {
+        const storedBefore = await page.evaluate(() => localStorage.getItem('clocktower.records.best.v1'));
+        await retry.click();
+        await page.waitForTimeout(500);
+        const restartVisible = await page.getByRole('button', { name: '전투 시작' }).isVisible().catch(() => false);
+        if (restartVisible) await page.getByRole('button', { name: '전투 시작' }).click();
+        await page.getByText(/회피 중/).first().waitFor({ timeout: 10000 });
+        const fresh = await page.evaluate(() => window.__mirrorBattle?.read?.() ?? null);
+        run.restartReset = {
+          introShown: restartVisible,
+          hpAfterRestart: fresh?.hp ?? null,
+          stageAfterRestart: fresh?.stage ?? null,
+          reset: fresh?.hp === 5 && fresh?.stage === 1,
+          storedUnchanged: (await page.evaluate(() => localStorage.getItem('clocktower.records.best.v1'))) === storedBefore,
+        };
+        await shot(page, '06b-restart-reset');
+      } else {
+        run.restartReset = { reset: false, reason: 'overlay-not-terminal' };
+      }
+    }
     // 기록 복원: 새로고침 뒤에도 같은 기록이 남아 있는가.
     await page.reload({ waitUntil: 'networkidle' });
     run.storedAfterReload = await page.evaluate(() => {
@@ -360,9 +387,12 @@ try {
     report.runs.push(run);
     await context.close();
   }
+  // ── 실행 1b: 패배 시나리오(Beta 6.0.1 QA 보강) ────────────────────────────
+  // 보통 1단계에서 반격 1회 성공 → 2단계(G1)부터는 반격하지 않고 방치한다.
+  // 2단계 창이 끝나면 반격 기회가 오지만 누르지 않아 '타이밍 놓침' → 같은 단계가 반복되며 피해가 누적되어 패배한다.
   {
     const { context, page } = await newPage({ width: 390, height: 844 });
-    const run = { label: 'normal-mobile-idle-defeat', hearts: [] };
+    const run = { label: 'normal-defeat-and-counter-miss', hearts: [5], stagesSeen: [], misses: 0 };
     await page.goto(`http://127.0.0.1:${PORT}/BBS/`, { waitUntil: 'networkidle' });
     await page.getByText('Clock Tower', { exact: false }).first().waitFor({ timeout: 15000 });
     await page.getByRole('button', { name: /보스 변경/ }).click();
@@ -370,15 +400,30 @@ try {
     await page.getByRole('button', { name: /보스전 도전/ }).click();
     await page.getByRole('button', { name: '전투 시작' }).click();
     await page.getByText(/회피 중/).first().waitFor({ timeout: 10000 });
-    // 하트가 줄어드는 것을 1초 간격으로 기록한다.
-    for (let i = 0; i < 40; i += 1) {
+    // 1단계: 공격!이 뜨면 1회 클릭해 2단계로 넘어간다.
+    await page.getByRole('button', { name: '공격!' }).waitFor({ timeout: 20000 });
+    const stageBefore = await page.evaluate(() => window.__mirrorBattle?.read?.().stage ?? null);
+    await page.getByRole('button', { name: '공격!' }).click();
+    run.counteredStage1 = stageBefore;
+    await page.getByText(/회피 중/).first().waitFor({ timeout: 10000 });
+    // 2단계부터는 아무것도 누르지 않는다 — 반격 기회를 놓쳐도 단계가 넘어가지 않고 반복된다.
+    let sawPlayerTurnMissed = false;
+    for (let i = 0; i < 120; i += 1) {
       const hearts = await aliveHearts(page);
       if (run.hearts[run.hearts.length - 1] !== hearts) run.hearts.push(hearts);
+      const st = await page.evaluate(() => window.__mirrorBattle?.read?.() ?? null);
+      if (st && !run.stagesSeen.includes(st.stage)) run.stagesSeen.push(st.stage);
+      if (st?.overlay === 'playerTurn' && !sawPlayerTurnMissed) {
+        sawPlayerTurnMissed = true;
+        run.counterWindowAppeared = true;
+      }
+      if (sawPlayerTurnMissed && st?.overlay === 'bossTurn' && st.clock < 60) run.misses += 1;
       if (await page.getByText('패배...').count()) break;
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(500);
     }
     run.defeat = (await page.getByText('패배...').count()) > 0;
-    await shot(page, '10-defeat-idle');
+    await shot(page, '10b-defeat-stage2');
+    run.final = await page.evaluate(() => window.__mirrorBattle?.read?.() ?? null);
     run.storedRecords = await page.evaluate(() => {
       const raw = localStorage.getItem('clocktower.records.best.v1');
       if (!raw) return null;
@@ -630,18 +675,37 @@ try {
   server.close();
 }
 
-// Beta 5.1.0(난이도 상향) 이후 **가만히 서 있는 플레이어는 어느 난이도에서도 4단계를 버티지 못한다**
-// (보통 1단계에서 하트 5→1, 2단계에서 0). 그래서 '정지 상태 4연속 반격 승리'는 더 이상 이 QA의
-// 통과 조건이 아니다 — 승리 경로는 사람 플레이로 검증한다(미검증 표기 유지).
-// 이 QA가 지키는 것은 화면 흐름·반격 전환·피해·패배·기록·콘솔/DB 무오염이다.
-const countered = report.runs.some((r) => (r.stages ?? []).some((s) => s.countered));
-const failed = report.error
-  || report.consoleErrors.length > 0
-  || report.dbWriteRequests.length > 0
-  || !countered
-  || !report.runs.some((r) => r.defeat);
+// Beta 6.0.1 QA 통과 조건 — 낡은 "방치 패배" 판정을 승리·패배·피해·반격·단계·초기화·기록을 각각 재현하는 검사로 교체.
+const normalRun = report.runs.find((r) => r.label === 'easy-mobile-victory');
+const defeatRun = report.runs.find((r) => r.label === 'normal-defeat-and-counter-miss');
+const pauseRun = report.runs.find((r) => r.label === 'pause-landscape');
+const practiceRun = report.runs.find((r) => r.label === 'practice-pattern');
+const checks = {
+  noError: !report.error,
+  consoleClean: report.consoleErrors.length === 0,
+  noDbWrites: report.dbWriteRequests.length === 0,
+  // 승리 시나리오: 4단계 반격 → 승리, 피해·하트 감소 기록, 승리 기록 저장·새로고침 복원.
+  victory: Boolean(normalRun?.victory),
+  damageObserved: (defeatRun?.hearts?.length ?? 1) > 1,
+  victoryStagesAdvanced: (normalRun?.stages ?? []).map((s) => s.stage).join(',') === '1,2,3,4',
+  victoryRecordSaved: (normalRun?.storedRecords ?? []).some((r) => r.mode === 'normal' && r.outcome === 'victory' && r.stage === 4),
+  victoryRecordReloaded: JSON.stringify(normalRun?.storedAfterReload ?? null) === JSON.stringify(normalRun?.storedRecords ?? null),
+  // 초기화: '다시 도전' → hp 5·1단계, 기록 유지.
+  restartReset: Boolean(normalRun?.restartReset?.reset && normalRun?.restartReset?.storedUnchanged),
+  // 패배 시나리오: 1단계 반격 성공 → 2단계에서 반격 누락 → 방치로 피해 누적 → 패배, 패배 기록 저장.
+  defeat: Boolean(defeatRun?.defeat),
+  defeatDamageObserved: (defeatRun?.hearts?.length ?? 1) > 1 || (defeatRun?.final?.hp ?? 5) === 0,
+  counterMissObserved: Boolean(defeatRun?.counterWindowAppeared) && defeatRun?.final?.overlay === 'defeat',
+  defeatRecordSaved: (defeatRun?.storedRecords ?? []).some((r) => r.mode === 'normal' && r.outcome === 'defeat' && r.stage === 2),
+  // 반격·단계 전환·일시정지·연습 기록 미저장.
+  counterTransition: report.runs.some((r) => (r.stages ?? []).some((s) => s.countered)),
+  pauseFrozen: Boolean(pauseRun?.pauseFrames?.frozen),
+  practiceUnsaved: Array.isArray(practiceRun?.storedRecords) && practiceRun.storedRecords.length === 0,
+};
+const failed = Object.values(checks).some((v) => !v);
 console.log(JSON.stringify({
   ok: !failed,
+  checks,
   error: report.error ?? null,
   consoleErrors: report.consoleErrors,
   dbWriteRequests: report.dbWriteRequests,
