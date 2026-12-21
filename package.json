@@ -51,7 +51,8 @@
     "test:mirror-rampage": "esbuild tests/mirrorRampage.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampage.test.mjs && node .tmp-test/mirrorRampage.test.mjs",
     "qa:mirror-battle": "node scripts/mirrorBattleQa.mjs",
     "report:mirror-rampage": "esbuild scripts/mirrorRampageDesign.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampageDesign.mjs && node .tmp-test/mirrorRampageDesign.mjs",
-    "qa:mirror-m1-forms": "node scripts/mirrorM1FormsQa.mjs"
+    "qa:mirror-m1-forms": "node scripts/mirrorM1FormsQa.mjs",
+    "report:mirror-m1-extra": "esbuild scripts/mirrorM1ExtraMeasure.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorM1ExtraMeasure.mjs && node .tmp-test/mirrorM1ExtraMeasure.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

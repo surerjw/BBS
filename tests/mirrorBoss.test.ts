@@ -353,6 +353,95 @@ for (const difficulty of DIFFICULTIES) {
   equal('무한 10사이클 변형 1', mirrorEndlessM1Form(10).variant, 1);
 }
 
+// ── 4c. M1 추가 검증 — 교차·분기점 판정 일치·중앙선 고정·양쪽 판정 (CMD-20261221-003) ──
+function m1Program(unit: ReturnType<typeof makeM1>): MirrorProgram {
+  const two = unit.activations.length === 2;
+  return {
+    difficulty: two ? 'hard' : 'normal',
+    stage: 4,
+    cycle: 1,
+    delta: 24,
+    cloneCount: 1,
+    window: 200,
+    warnDeadline: 150,
+    counter: 120,
+    units: [unit],
+  };
+}
+for (const form of MIRROR_CRACK_FORMS) {
+  for (const variant of [0, 1, 2, 3]) {
+    for (const side of ['bottom', 'top'] as const) {
+      const start = { x: 240, y: side === 'bottom' ? 380 : 100 };
+      const unit = makeM1(0, 'hard', start, 240, { form, variant });
+      if (unit.hit.kind !== 'cracks') throw new Error('M1 기하가 cracks가 아니다');
+      const hit = unit.hit;
+      const prog = m1Program(unit);
+      const t1 = unit.activations[0].start + 2;
+      const t2 = unit.activations[1].start + 2;
+      // 렌더러가 그리는 균열 폴리라인(꼭짓점·선분 중점)이 그대로 판정에서 피해 2다.
+      let allHit = true;
+      for (const line of hit.lines) {
+        for (let i = 0; i < line.length; i += 1) {
+          const p = line[i];
+          if (mirrorHitTest(prog, t1, p.x, p.y, 7).damage < 2) allHit = false;
+          if (i > 0) {
+            const q = line[i - 1];
+            const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+            if (mirrorHitTest(prog, t1, mid.x, mid.y, 7).damage < 2) allHit = false;
+          }
+        }
+      }
+      check(`M1 ${form} v${variant} ${side} 플레이어 균열 전 꼭짓점·중점 피해 2`, allHit);
+      let allHitMirror = true;
+      for (const line of hit.sourceLines) {
+        for (const p of line) if (mirrorHitTest(prog, t2, p.x, p.y, 7).damage < 2) allHitMirror = false;
+      }
+      check(`M1 ${form} v${variant} ${side} 거울 균열 2차 전 꼭짓점 피해 2`, allHitMirror);
+      // 예고 도형 수가 실제 균열 줄 수와 같다(장식 제외).
+      const rec = drawMirrorWarnings(stub(), prog, 38).find((r) => r.id === 'M1');
+      check(
+        `M1 ${form} v${variant} ${side} 예고 도형 = 균열 ${hit.lines.length}×2${hit.impact ? '+충격점 1' : ''}`,
+        (rec?.shapes ?? 0) === hit.lines.length * 2 + (hit.impact ? 1 : 0),
+        rec,
+      );
+    }
+  }
+}
+{
+  // 교차형 교차점·방사형 충격점: 장식 고리 위치가 실제 균열 위이고 그 지점이 피해 2다.
+  const cross = makeM1(0, 'impossible', { x: 240, y: 380 }, 240, { form: 'cross', variant: 0 });
+  if (cross.hit.kind === 'cracks' && cross.hit.impact) {
+    const ip = cross.hit.impact;
+    const dToVertex = Math.min(...cross.hit.lines.flatMap((l) => l.map((p) => Math.hypot(p.x - ip.x, p.y - ip.y))));
+    check('교차형 교차점이 균열 위(가장 가까운 꼭짓점 ≤ 6px)', dToVertex <= 6, dToVertex);
+    check('교차형 교차점 피해 2', mirrorHitTest(m1Program(cross), cross.activations[0].start + 1, ip.x, ip.y, 7).damage === 2);
+  }
+  const branch = makeM1(0, 'hard', { x: 240, y: 380 }, 240, { form: 'branch', variant: 1 });
+  if (branch.hit.kind === 'cracks') {
+    const main = branch.hit.lines[0];
+    let onMain = true;
+    for (let k = 1; k < branch.hit.lines.length; k += 1) {
+      const s = branch.hit.lines[k][0];
+      const d = Math.min(...main.map((p) => Math.hypot(p.x - s.x, p.y - s.y)));
+      if (d > 1e-6) onMain = false;
+      if (mirrorHitTest(m1Program(branch), branch.activations[0].start + 1, s.x, s.y, 7).damage < 2) onMain = false;
+    }
+    check('분기형 모든 분기점이 주 균열 위 + 피해 2', onMain);
+  }
+  // 중앙선 고정: 같은 반쪽이면 시작 위치가 달라도 균열 기하가 같고, y=240 경계는 아래쪽이다.
+  const a = makeM1(0, 'normal', { x: 100, y: 120 }, 240, { form: 'radial', variant: 0 });
+  const b = makeM1(0, 'normal', { x: 420, y: 200 }, 240, { form: 'radial', variant: 0 });
+  check('M1 같은 반쪽이면 시작 위치와 무관하게 균열 고정', JSON.stringify(a.hit) === JSON.stringify(b.hit));
+  const above = makeM1(0, 'normal', { x: 240, y: 239 }, 240, { form: 'radial', variant: 0 });
+  const on = makeM1(0, 'normal', { x: 240, y: 240 }, 240, { form: 'radial', variant: 0 });
+  check('M1 y=239는 위쪽 반쪽', above.hit.kind === 'cracks' && above.hit.side === 'top');
+  check('M1 y=240은 아래쪽 반쪽', on.hit.kind === 'cracks' && on.hit.side === 'bottom');
+  if (on.hit.kind === 'cracks' && above.hit.kind === 'cracks') {
+    const mirrored = above.hit.lines.every((line, k) => line.every((p, i) => Math.abs(p.x - on.hit.lines![k][i].x) < 1e-9 && Math.abs(p.y - (480 - on.hit.lines![k][i].y)) < 1e-9));
+    check('M1 위/아래 반쪽 균열은 서로 y′=480−y', mirrored);
+  }
+}
+
 // ── 5. 16개 프로그램 — 규칙 준수 ────────────────────────────────────────────
 for (const difficulty of DIFFICULTIES) {
   for (const stage of STAGES) {
