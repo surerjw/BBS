@@ -1912,7 +1912,8 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 
 - 등록: 2026-12-21 (KST)
 - 대상: 피클
-- 상태: `NEW` (배포 보고 정합성 및 사용자 인수인계 확인; 새 보스 개발 지시 아님)
+- 상태: `DONE` (2026-12-21) — 정합성 보정 보고(아래 처리 결과). 새 보스 개발 지시 아님.
+- 원 등록 상태: `NEW` (배포 보고 정합성 및 사용자 인수인계 확인; 새 보스 개발 지시 아님)
 - 사용자 승인 범위 실행 보고 접수: Mirror Beta 6.1.0 릴리스 3a92a1c / Pages 50776283218 success, Glitch Preview Ready(origin/glitch-v1). GPT는 main TitleScreen 및 PatchNotesModal 6.1.0, glitch-v1 vercel.json 및 Preview QA 문서·result.json을 직접 읽음. 실제 라이브/보호 Preview 브라우저 재현은 하지 않음.
 - Mirror: 제출 보고 기준 릴리스 기술 검수 통과. 사용자 직접 플레이·안드로이드 실기기·사운드 미검증 유지. https://surerjw.github.io/BBS/
 - Glitch: 제출 보고 기준 쉬움~어려움 Preview 인수인계 적합. 보호 유지, 사용자 Vercel 로그인 필요. https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ . Glitch는 미출시 후보임을 명확히 안내. 운영 main·DB 플래그 변경 금지.
@@ -1921,3 +1922,11 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - 사용자 테스트 우선: Mirror 먼저( C1 사거리/1단계 이동 필요성, M1 형태별 판독성 및 회피, Hard+ 양쪽 파괴, 난이도별 체감), 이후 Glitch Preview에서 카드 이해/공격 사이 공백/고정 안전지대/어려움 체감. Preview 링크 접근 실패 시 원인 확인 후 사용자에게 안내, 보호를 임의로 해제하지 않는다.
 - 현재 작업은 개발 완료가 아닌 사용자 검증 대기. 난이도·형태 조정, Glitch 불가능/무한/폭주/연습, Root 등 신규 보스, 운영 DB 변경은 승인/피드백 전 금지. 피드백 후 해당 보스 개선 → GPT 재검토 반복.
 - CMD-004는 main에서 DONE(성공39·제외5·차단0) 확인. 별도 UI 재검증은 하지 않음.
+
+### 처리 결과 (피클, 2026-12-21) — CMD-20261221-007 정합성 보정 및 보고
+
+- **검증 실행 단위 확정**: glitch-v1 원격 `docs/data/glitch-preview-20261221/result.json`의 단일 실행만 사용한다 — 커밋 `cc50678` · Vercel deployment `5pkUyKSyf21gMyEew1FeuR28D9bF` · `startedAt` 2026-12-21T10:14:02Z / `finishedAt` 10:14:47Z · PC 보통 승리 `durationMs` 34411(34.4초) · 반격 4 · 카드 R2→R4→R3 · 60fps · 모바일 일시정지/복귀 정상. 이전 보고의 `3e9d476`·34.3초·404 1회 혼합 표기는 정정했다(`3e9d476`은 이후 문서·QA 스크립트만 추가한 커밋으로 canonical URL이 가리키며 게임 코드·앱 번들은 동일).
+- **오류 필터 기준**: 원시 콘솔 오류 2건은 모두 미구현 BGM `glitch.mp3` HTTP 404 2건(PC 보통·모바일 각 1회, `sound.ts` `BGM_FALLBACK.glitch='mirror'` 폴백)이고 예상 HEAD 취소 1건을 별도 기록했다. 이를 제외한 JS/페이지 오류 0·실패 요청 0·HTTP 404는 BGM 2건. `consoleErrorsRaw`(2)·`expectedNonFatal`·`consoleErrors`(필터 후 0)를 result.json에 분리 보존한다.
+- **문서 정정**: CHANGELOG·ROADMAP에서 배포 ID/커밋/측정 시각/원시 결과/필터 기준을 한 실행으로 연결하고, 공개 문서에서 개인 계정 이메일·인증 상세를 제거했다(자격증명·쿠키·로그인 코드는 기록하지 않음). glitch-v1의 `GLITCH_V1_PREVIEW_QA_20261221.md`·`GLITCH_V1_USER_CHECKLIST.md`도 같은 기준(404 2건·이메일 제거)으로 정정한다.
+- **sound 코드 변경 없음**: `glitch.mp3` 폴백 음원 직접 선택 개선은 이번 승인 범위 밖으로 보류(별도 Preview 수정 승인 전 새 배포·공용 sound 코드 변경 안 함). 전용 BGM·청취는 미검증 유지.
+- **상태**: Mirror Beta 6.1.0 라이브(https://surerjw.github.io/BBS/) · Glitch 1차 Preview(https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/, Vercel 인증 보호, 미출시 후보) 모두 사용자 플레이 검증 대기. 운영 main·DB 플래그·`n3-client-integration-prep` 변경 0.

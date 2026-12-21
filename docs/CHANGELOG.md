@@ -1,9 +1,11 @@
-## [2026-12-21] Glitch 1차 **Vercel Preview 배포·검증** (`glitch-v1`, 승인 범위)
+## [2026-12-21] Glitch 1차 **Vercel Preview 배포·검증** (`glitch-v1`, 승인 범위 · 미출시 후보)
 
 - **브랜치**: `origin/glitch-v1` 생성·푸시. 최신 `origin/main`(Beta 6.1.0)을 `glitch-v1`에 머지(`592ebb6`) — 문서·`package.json` 충돌은 양쪽 내용 보존, Glitch 코드 0줄 변경 · `GLITCH_DB_ENABLED=false` 유지 · 운영 DB 변경 0 · `main`·`n3-client-integration-prep` 무영향.
 - **Preview 흰 화면 수정**(`cc50678`): `vite.config.ts` `base: '/BBS/'`(GitHub Pages) 때문에 Vercel 루트에서 `/BBS/assets/*.js`·`.css`가 404 → `vercel.json` rewrite `/BBS/(.*)` → `/$1` 추가. 빌드 설정·게임 코드 무변경, GitHub Pages 무영향.
-- **Preview URL**: https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ — Vercel **Ready** (커밋 `3e9d476`, deployment `3iG6CvNffWCNq4TyBNDfFpPe8zTy`). **Vercel Authentication 보호** — `surerjw@gmail.com` Vercel 로그인(메일 코드) 필요.
-- **Playwright 검증**(`scripts/glitchPreviewQa.mjs` → `docs/data/glitch-preview-20261221/result.json`, 스크린숏 13장): 타이틀 `Beta 6.1.0` · 글리치 선택·난이도 **쉬움·보통·어려움 3종**·패턴 연습 숨김 · PC 보통 1→2→3→4단계 카드 `R2`→`R4`→`R3` · 반격 4회 성공 **34.3초 승리** · 60fps · 모바일 390×844 넘침 0(canvas 372px)·일시정지(clock 정지)·복귀 · **콘솔/페이지 오류 0**(게임 오류 0; 미구현 BGM `glitch.mp3` 404 1회는 `mirror.mp3` 폴백으로 설계된 것만 예외) · 실패 요청 0 · **DB 쓰기 0**(`clock_tower_records` GET 4회 200만).
+- **Preview URL**: https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ — Vercel **Ready**. **Vercel Authentication 보호** — Vercel 계정 로그인(이메일 코드) 필요. Glitch는 라이브 미출시 후보이며 이 Preview에서만 볼 수 있다.
+- **Playwright 검증 실행 단위**(`scripts/glitchPreviewQa.mjs` → `docs/data/glitch-preview-20261221/result.json`, 스크린숏 13장): 커밋 `cc50678` · Vercel deployment `5pkUyKSyf21gMyEew1FeuR28D9bF` · `startedAt` 2026-12-21T10:14:02Z / `finishedAt` 10:14:47Z · 결과는 이 실행의 원시 기록만 사용한다. (canonical URL은 이후 문서·QA 스크립트만 추가한 커밋 `3e9d476`을 가리킨다 — 게임 코드·앱 번들 동일.)
+- **검증 결과**: 타이틀 `Beta 6.1.0` · 글리치 선택·난이도 **쉬움·보통·어려움 3종**·패턴 연습 숨김 · PC 보통 1→2→3→4단계 카드 `R2`→`R4`→`R3` · 반격 4회 성공 **34.4초(34,411ms) 승리** · 60fps · 모바일 390×844 넘침 0(canvas 372px)·일시정지(clock 정지)·복귀 · **DB 쓰기 0**(`clock_tower_records` GET 4회 200만).
+- **오류 구분**: 원시 콘솔 오류 2건은 전부 미구현 BGM `glitch.mp3` HTTP 404 2건(PC 보통·모바일 각 1회, `mirror.mp3` 폴백으로 설계) · 예상 HEAD 취소 1건. 이를 제외한 게임/JS 오류 0 · 페이지 오류 0 · 실패 요청 0. (HTTP 404는 BGM 2건 발생 — 후속 수정에서 폴백 음원 직접 선택 권장.)
 - 미검증 유지: 사람 플레이 0판 · 안드로이드 실기기 0회 · 사운드 청취(미러 폴백). 상세 `glitch-v1`의 `docs/GLITCH_V1_PREVIEW_QA_20261221.md`·`docs/GLITCH_V1_USER_CHECKLIST.md`.
 
 ## [2026-12-21] **Mirror Beta 6.1.0 라이브 배포** — C1 탄환 수명 복원 + M1 균열 다양화 (승찬님 승인)
