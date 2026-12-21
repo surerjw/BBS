@@ -1,3 +1,9 @@
+## [2026-12-21] Glitch 인수인계 확인 — 사용자 플레이 체크리스트·안전지대 도달성 (CMD-20261221-006, 로컬)
+
+- **신규**: `docs/GLITCH_V1_USER_CHECKLIST.md`(쉬움→보통→어려움 체크리스트·접속 방법(승인 필요)·카드 첫 적용/피해 종료 표·점유율/무공격/안전지대 정의와 극값 귀속·2.6px/f 23/23 구성·기타 합격 조건과 미검증).
+- **계측 보완**: `scripts/glitchSafeZoneReach.ts` → `safezone-reach.json` — 고정 안전지대 스폰 도달성 16/16(스폰 안전 8표 + 첫 활성 전 2.6px/f 직선 도달 8표, 최대 25f≤firstActive).
+- 코드 변경 0줄(이번 커밋은 문서·스크립트·package.json). 미배포.
+
 ## [2026-12-21] Glitch **CMD-20261221-005** — 카드-특수 1:1 재배치 · 반격 창 카드 제거 · G3 점멸 2.4Hz · 첫 예고 카드 뒤 시작 (로컬 `glitch-v1`)
 
 - **발견 A(버그 수정)**: `drawGlitchCard` `t>=window` 조기 반환 + `GlitchBattle`은 `bossTurn`에서만 카드 렌더 → 반격·전환·결과 화면에 `적용 중` 배지·아레나 테두리 잔존 제거. 카드(0~showFrames-1)→배지(showFrames~window-1)→창 종료 후 아무것도 없음. 렌더 단위 테스트(0f·show-1·show·window-1·window·window+5) + 런타임 캡처.

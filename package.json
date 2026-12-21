@@ -52,7 +52,9 @@
     "qa:mirror-battle": "node scripts/mirrorBattleQa.mjs",
     "report:mirror-rampage": "esbuild scripts/mirrorRampageDesign.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampageDesign.mjs && node .tmp-test/mirrorRampageDesign.mjs",
     "test:glitch": "esbuild tests/glitchBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/glitchBoss.test.mjs && node .tmp-test/glitchBoss.test.mjs",
-    "qa:glitch-battle": "node scripts/glitchBattleQa.mjs"
+    "qa:glitch-battle": "node scripts/glitchBattleQa.mjs",
+    "report:glitch-deep-qa": "esbuild scripts/glitchDeepQa.ts --bundle --platform=node --format=esm --outfile=.tmp-test/glitchDeepQa.mjs && node .tmp-test/glitchDeepQa.mjs",
+    "report:glitch-safezone": "esbuild scripts/glitchSafeZoneReach.ts --bundle --platform=node --format=esm --outfile=.tmp-test/glitchSafeZoneReach.mjs && node .tmp-test/glitchSafeZoneReach.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
