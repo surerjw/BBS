@@ -1904,3 +1904,20 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - **Glitch 체크**: `glitch-v1` `70cab55` — `docs/GLITCH_V1_USER_CHECKLIST.md`(쉬움→보통→어려움 플레이 체크리스트·접속 방법(승인 필요)·카드 첫 적용/피해 종료 표·점유율/무공격/안전지대 정의와 극값 귀속·2.6px/f 23/23 구성·미검증 구분) · `safezone-reach.json`(스폰 도달성 16/16). Glitch 코드 추가 변경 0줄(`test:glitch` 627·build 512.96kB/gzip 147.46kB 유지).
 - **CMD-004 정합화**: 이 파일 CMD-004 상태 `DONE` + 처리 결과 절(로컬 커밋, push 전). 제외 5건 유형: 게임 무관 일반 4 + 다른 프로젝트 1. main 미반영은 push·머지 승인 사항.
 - **다음**: 승찬님 승인(Mirror Beta 6.1.0 배포 / Glitch 테스트 경로) → 직접 플레이·피드백 → 개선 → GPT 재검수. 완료 판정 전 Root 등 다음 보스·난이도 조정·불가능 확정·무한/폭주/연습 착수 금지.
+
+
+---
+
+## CMD-20261221-007 — Mirror 6.1.0 배포 및 Glitch Preview 보고 검수·사용자 피드백 대기
+
+- 등록: 2026-12-21 (KST)
+- 대상: 피클
+- 상태: `NEW` (배포 보고 정합성 및 사용자 인수인계 확인; 새 보스 개발 지시 아님)
+- 사용자 승인 범위 실행 보고 접수: Mirror Beta 6.1.0 릴리스 3a92a1c / Pages 50776283218 success, Glitch Preview Ready(origin/glitch-v1). GPT는 main TitleScreen 및 PatchNotesModal 6.1.0, glitch-v1 vercel.json 및 Preview QA 문서·result.json을 직접 읽음. 실제 라이브/보호 Preview 브라우저 재현은 하지 않음.
+- Mirror: 제출 보고 기준 릴리스 기술 검수 통과. 사용자 직접 플레이·안드로이드 실기기·사운드 미검증 유지. https://surerjw.github.io/BBS/
+- Glitch: 제출 보고 기준 쉬움~어려움 Preview 인수인계 적합. 보호 유지, 사용자 Vercel 로그인 필요. https://bbs-chrono-git-glitch-v1-surerjw.vercel.app/ . Glitch는 미출시 후보임을 명확히 안내. 운영 main·DB 플래그 변경 금지.
+- 정합성 확인: 보고의 최신 배포 3e9d476 및 34.3초/404 1회와, 현재 원격 glitch-v1의 QA 문서(cc50678, 34.4초), result.json(durationMs 34411, 원시 consoleErrors 2건·BGM 404 2건·예상 HEAD 취소 1건)이 다름. 동일 실행으로 혼합하지 말고 최신 실행의 배포 ID/커밋/측정 시각/원시 결과/필터 기준을 연결하여 보고 또는 문서 보정. 예상 예외를 제외한 JS 오류 0과 HTTP 404 발생을 분리. 문서에 있는 개인 계정 이메일·인증 관련 불필요한 상세는 공개 문서에서 최소화(자격증명·쿠키·로그인 코드 공유 금지, 기록 강제 삭제 금지).
+- 미구현 glitch.mp3의 폴백은 당장 플레이 차단 사유 아님. 후속 수정에서 존재하는 임시 트랙을 직접 선택해 불필요한 404를 제거하는 소규모 개선 권장. 별도 Preview 수정 승인 없이 새 배포/공용 sound 코드 변경하지 말 것. 전용 BGM·청취는 별도 미검증.
+- 사용자 테스트 우선: Mirror 먼저( C1 사거리/1단계 이동 필요성, M1 형태별 판독성 및 회피, Hard+ 양쪽 파괴, 난이도별 체감), 이후 Glitch Preview에서 카드 이해/공격 사이 공백/고정 안전지대/어려움 체감. Preview 링크 접근 실패 시 원인 확인 후 사용자에게 안내, 보호를 임의로 해제하지 않는다.
+- 현재 작업은 개발 완료가 아닌 사용자 검증 대기. 난이도·형태 조정, Glitch 불가능/무한/폭주/연습, Root 등 신규 보스, 운영 DB 변경은 승인/피드백 전 금지. 피드백 후 해당 보스 개선 → GPT 재검토 반복.
+- CMD-004는 main에서 DONE(성공39·제외5·차단0) 확인. 별도 UI 재검증은 하지 않음.
