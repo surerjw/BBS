@@ -71,6 +71,7 @@ import {
   type MirrorProgram,
 } from '../src/game/mirrorBoss';
 import { drawMirrorWarnings } from '../src/game/mirrorRender';
+import { PERFECT_FROM, PERFECT_TO, isPerfectTiming } from '../src/game/counter';
 
 let passed = 0;
 const failures: string[] = [];
@@ -622,6 +623,23 @@ equal('어려움 3단계부터 분신 2', mirrorCloneCount('hard', 3), 2);
 equal('불가능 분신 2', mirrorCloneCount('impossible', 1), 2);
 
 // ── 결과 ────────────────────────────────────────────────────────────────────
+// ── 14. 반격 타이밍(정상/완벽) 경계 — Mirror 창 270/300f (CMD-20261221-005 체크리스트 보완) ──
+{
+  equal('PERFECT_FROM 0.55', PERFECT_FROM, 0.55);
+  equal('PERFECT_TO 0.8', PERFECT_TO, 0.8);
+  // 일반 창 270f: progress = 1 - timer/270
+  check('270f 완벽 아님(타이머 122 → progress 0.548)', isPerfectTiming(122, 270) === false);
+  check('270f 완벽 구간 시작(타이머 121 → 0.552)', isPerfectTiming(121, 270) === true);
+  check('270f 완벽 구간 끝(타이머 54 → 0.800)', isPerfectTiming(54, 270) === true);
+  check('270f 완벽 구간 밖(타이머 53 → 0.804)', isPerfectTiming(53, 270) === false);
+  check('270f 시작 직후(타이머 270 → 0) 완벽 아님', isPerfectTiming(270, 270) === false);
+  // 쉬움 창 300f
+  check('300f 완벽 구간 시작(타이머 135 → 0.55)', isPerfectTiming(135, 300) === true);
+  check('300f 완벽 구간 끝(타이머 60 → 0.8)', isPerfectTiming(60, 300) === true);
+  check('300f 완벽 아님(타이머 136 → 0.547)', isPerfectTiming(136, 300) === false);
+  check('300f 완벽 아님(타이머 59 → 0.803)', isPerfectTiming(59, 300) === false);
+}
+
 if (failures.length > 0) {
   console.error(`✗ mirrorBoss ${failures.length}건 실패 / ${passed}건 통과`);
   for (const f of failures) console.error(`  - ${f}`);

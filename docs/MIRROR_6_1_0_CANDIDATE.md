@@ -2,7 +2,7 @@
 
 - 작성: 2026-12-21 (Asia/Seoul) · CLOCK TOWER 개발·QA 담당 피클
 - 브랜치: `/workspace/BBS_boss_work` 로컬 **`mirror-rework`** (`2959c1b` + 이번 후속 검증 커밋)
-- 상태: **로컬 통합 후보 완료 · 미배포** — `origin/main` 머지·푸시·GitHub Pages 배포·버전 표기 변경은 **승찬님 승인 후**
+- 상태: **로컬 통합 후보 완료 · 미배포** — `origin/main` 머지·푸시·GitHub Pages 배포·버전 표기 변경은 **승찬님 승인 후** · 회귀 체크리스트 `docs/MIRROR_6_1_0_USER_CHECKLIST.md`
 - 근거: `docs/GPT_TO_PICKLE.md` **CMD-20261221-003** — C1 수정(6.0.1 후보)과 M1 콘텐츠 변경을 묶으면 MINOR 규칙상 **Beta 6.1.0 후보** 권장.
 - 관련 문서: `docs/MIRROR_QA_20261221.md`(C1 수명 수정·직접 조작 QA) · `docs/MIRROR_M1_CRACK_FORMS_20261221.md`(M1 형태·후속 검증) · `docs/CHANGELOG.md`
 
@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | **C1 수명 수정** | `92ed739` | C1(크로노 원형 탄막) 탄환 수명을 원본 소멸 조건(화면 밖 ±60px)으로 복원, 1단계 C1 블록 1개, 다음 블록/창 종료 시 정리, `qa:mirror-battle` 승리·패배 시나리오 재구성 | Beta 6.0.1 |
 | **M1 균열 다양화** | `afa5754` | 깨진 거울 균열을 평행 3줄 고정 → 형태 5종(평행=비교 기준, 불규칙·방사·분기·교차) 결정론 템플릿 + 변형 0~3. 난이도 대표 형태: 쉬움 불규칙 / 보통 방사 / 어려움 분기 / 불가능 교차. 무한 3~6사이클 순환·변형 +1, 폭주 교차 v1·방사 v1, 연습 기본 방사·강화 분기 | (MINOR) |
-| **후속 검증·문서** | 이번 커밋 | M1 교차·분기점 렌더/판정 일치(테스트 +127), 중앙선 이동·양쪽 판정 회피 경로 계측(`extra-measurements.json`), 후보 문서·로드맵·CHANGELOG 갱신 | — |
+| **후속 검증·문서** | `28ecc5d` + 이번 커밋 | M1 교차·분기점 렌더/판정 일치(테스트 +127), 중앙선 이동·양쪽 판정 회피 경로 계측(`extra-measurements.json`), 모서리·벽 분리 기록(`corner-and-wall.json`), 변형 0~3 미리보기 45장, 반격 경계 테스트 +11, 사용자 체크리스트(`MIRROR_6_1_0_USER_CHECKLIST.md`), 후보 문서·로드맵·CHANGELOG | — |
 
 - **결합 후보 버전: `Beta 6.1.0`** (콘텐츠 변경 + 버그 수정이 함께 들어가는 MINOR).
 - **코드 표기는 아직 `Beta 6.0.0` 그대로** — 라이브 https://surerjw.github.io/BBS/ 는 `effb3bb` (Beta 6.0.0) 이며 이 후보는 반영되지 않았다. 배포 승인 시 `Beta 6.1.0` 표기·패치노트 반영이 필요하다.
@@ -31,18 +31,20 @@
 | --- | --- |
 | typecheck | 통과 |
 | eslint `src` | 오류 0 (기존 경고 1 `BossBattle.tsx`) |
-| 전체 테스트 | **4,844검사 통과** — nickname 76 · auth 67 · chrono 404 · achievements 51 · void 545 · void-fade 37 · gear 81 · playtest 91 · gear-twin-room 1398 · gear-endless 205 · gear-endless-812 485 · void-dodge 51 · void-endless 104 · **mirror 883** · **generator 166** · **render 47** · **battle 122** · **rampage 31** |
+| 전체 테스트 | **4,855검사 통과** — nickname 76 · auth 67 · chrono 404 · achievements 51 · void 545 · void-fade 37 · gear 81 · playtest 91 · gear-twin-room 1398 · gear-endless 205 · gear-endless-812 485 · void-dodge 51 · void-endless 104 · **mirror 894** · **generator 166** · **render 47** · **battle 122** · **rampage 31** |
 | build | **489.41kB / gzip 143.16kB** (`index-CCLsadv8.js`) |
 | M1 형태별 통로 | 5형태 × 변형 0·1: 40px 지속 통로 전부 통과, 대표 시작 5/5 · 변형 0·1 결정론 |
 | M1 4단계 혼합 | easy-4·normal-4·hard-4·impossible-4 위반 0 · 40px · 시작 5/5 · 동시 공격 ≤2 |
 | 무한 3~13사이클 | 위반 0 · 동시 공격 ≤2 (M1 형태 순환·변형 +1 포함) |
 | 불가능 폭주 | 위반 0 · 동시 공격 ≤2 · M1 2회(cross v1·radial v1) |
-| M1 후속(CMD-003) | 교차점·분기점·충격점 판정 일치(모든 꼭짓점·중점 피해 2), 예고 도형 수 일치, 중앙선 고정, 중앙선·상단·하단 시작 11곳 여유 20px 생존, 양쪽 판정 창 최소 빈 원 225.0~320.0px |
+| M1 후속(CMD-003) | 교차점·분기점·충격점 판정 일치(모든 꼭짓점·중점 피해 2), 예고 도형 수 일치, 중앙선 고정, 중앙선·상단·하단 시작 11곳 여유 20px 생존, 양쪽 판정 창 최소 빈 원 225.0~320.0px · 모서리·벽: 공격 여유 19/19, 벽+공격 11/19(30px 8곳 벽 여유 16px<20, 실패 기록 유지) |
 | C1 회귀 | M1 커밋에서 C1 코드 변경 0줄, C1 원본 대조·수명·화면 밖 ±60px 테스트 통과 |
 | 브라우저 QA(기존 기록) | `qa:mirror-battle` 15/15 · `qa:mirror-m1-forms` ok(렌더 미리보기 22장 + 연습 PC 방사형·모바일 분기형 실제 전투 캡처) · 직접 조작 QA(PC 키보드·모바일 조이스틱) 콘솔 0·DB 0·60fps |
 
 ## 4. 승찬님이 직접 확인하실 자료 (사람 판독·플레이용)
 
+- **사용자 체크리스트**: `docs/MIRROR_6_1_0_USER_CHECKLIST.md` — 자동 검증 vs 사람 확인 항목, 테스트 방법, 승인 요청.
+- **변형 0~3 미리보기 45장**: `docs/data/mirror-m1-forms-20261221/variants/` — 형태 5종 × 변형 0~3 반전 예고·파괴 + 위쪽 반쪽.
 - **M1 형태 미리보기 22장**: `docs/data/mirror-m1-forms-20261221/preview-{parallel,irregular,radial,branch,cross}-*.png` — 형태별 `1-원본 균열 / 2-반전 예고 / 3-최종 회피 / 4-파괴` + 방사형·교차형 위쪽 반쪽.
 - **실제 전투 캡처**: 같은 폴더의 연습 모드 M1 PC(방사형)·모바일(분기형) 캡처.
 - **직접 플레이 확인 항목**(미검증 유지):

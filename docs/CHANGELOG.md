@@ -1,3 +1,10 @@
+## [2026-12-21] Mirror Beta 6.1.0 후보 — CMD-20261221-005 사용자 검증 자료·체크리스트 보완 (로컬 `mirror-rework`)
+
+- **변형 0~3 미리보기 45장**: `scripts/mirrorM1VariantsQa.mjs`(`qa:mirror-m1-variants`) → `docs/data/mirror-m1-forms-20261221/variants/` (5형태 × 변형 0~3 × 38f/80f + 위쪽 반쪽 5장, 콘솔 0).
+- **모서리·벽 분리 기록**: `scripts/mirrorM1CornerRecord.ts`(`report:mirror-m1-corner`) → `corner-and-wall.json` — 벽 클램프 14px로 30px 위치 벽 여유 16px(<20). 공격 여유 20px 기준 19/19 통과, 벽+공격 11/19(실패 8곳은 30px 모서리·벽뿐, 기록 유지).
+- **반격 경계 테스트 +11**: `isPerfectTiming` 창 270/300f·progress 0.55~0.80 경계 → mirrorBoss **894검사**(전체 **4,855검사**).
+- **신규 문서**: `docs/MIRROR_6_1_0_USER_CHECKLIST.md`(사용자 판독 자료·직접 확인 순서·자동/사람 구분 회귀 체크리스트·승인 요청). 코드 동작 변경 0줄 · build 489.41kB/gzip 143.16kB 동일 · 미배포.
+
 ## [2026-12-21] Mirror **Beta 6.1.0 로컬 후보** — C1 수명 복원 + M1 균열 다양화 통합 정리 (미배포)
 
 - **구성**: C1 탄환 수명 수정(`92ed739`, 원래 Beta 6.0.1 후보) + M1 균열 다양화(`afa5754`)를 묶어 MINOR 규칙상 **Beta 6.1.0 후보**로 정리(GPT CMD-20261221-003). 코드 표기는 `Beta 6.0.0` 유지 — 라이브·main 반영 0건, 배포는 승찬님 승인 후.
