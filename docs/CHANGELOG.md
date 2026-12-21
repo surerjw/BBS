@@ -1,3 +1,9 @@
+## [2026-12-21] Mirror Beta 6.1.0 후보 — 릴리스 승인 요청 정리 (CMD-20261221-006, 로컬)
+
+- **신규 문서**: `docs/MIRROR_6_1_0_RELEASE_APPROVAL.md` — 릴리스 범위(C1 수명 수정 + M1 균열 다양화 = Beta 6.1.0 MINOR), 승인 시 적용할 버전 표기(`TitleScreen.tsx` Beta 6.1.0)·패치노트 초안(`PatchNotesModal.tsx`), 미배포 후보 확인 방법, 승인 요청 4항목(Mirror 배포 · Glitch 플레이 경로 · 피드백 후 조정 · DB/다음 보스 보류).
+- 체크리스트 문구 정정: 반격 경계 단위 테스트는 판정 경계만 증명하며 전체 승리·실패·저장 경로의 증거가 아님을 명시(그 경로는 `qa:mirror-battle` 15항목·직접 조작 증거).
+- 코드 변경 0줄 · 미배포 · build 489.41kB/gzip 143.16kB 유지.
+
 ## [2026-12-21] Mirror Beta 6.1.0 후보 — CMD-20261221-005 사용자 검증 자료·체크리스트 보완 (로컬 `mirror-rework`)
 
 - **변형 0~3 미리보기 45장**: `scripts/mirrorM1VariantsQa.mjs`(`qa:mirror-m1-variants`) → `docs/data/mirror-m1-forms-20261221/variants/` (5형태 × 변형 0~3 × 38f/80f + 위쪽 반쪽 5장, 콘솔 0).
