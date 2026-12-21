@@ -1,3 +1,12 @@
+## [2026-12-21] Mirror M1 「깨진 거울」 **균열 다양화**(로컬, CMD-20261221-001)
+
+- **사용자 원문**: *"미러 보스 고유 패턴을 그냥 평행 3줄 보다는 좀더 다채롭게 바뀌었으면 좋겠어."* · GPT_TO_PICKLE `CMD-20261221-001`.
+- **변경**: M1 균열을 평행 3줄 고정 → **형태 5종**(평행=비교 기준, 불규칙·방사·분기·교차 신규)의 결정론 템플릿 + 변형 0~3. 분할 y=240·반전 y'=480−y·반쪽 고정·타임라인(72f 예고→34f 판정·피해 2·hard+ 12f 뒤 2차)·40px 통로 기준 **불변**. 난이도 대표 형태: 쉬움 불규칙 / 보통 방사 / 어려움 분기 / 불가능 교차 · 연습 M1 기본=방사·강화=분기 · 무한 3~6사이클 순환 후 변형 +1 · 폭주 교차 v1·방사 v1.
+- **파일**: `src/game/mirrorBoss.ts`(템플릿·`makeM1(opts)`·검증기 M1-형태/균열/여백) · `src/game/mirrorRender.ts`(형태 라벨·충격점 고리·파괴 섬광) · `tests/mirrorBoss.test.ts`(+284→756)·`mirrorGenerator.test.ts`(+형태별 40px)·`mirrorRender.test.ts` · 신규 `scripts/mirrorM1FormsQa.mjs`·`mirrorM1PreviewEntry.ts` · 문서 `docs/MIRROR_M1_CRACK_FORMS_20261221.md` · 증거 `docs/data/mirror-m1-forms-20261221/`(22 미리보기 + 실제 전투 PC/모바일 캡처).
+- **검증**: mirrorBoss 756 · generator 166 · render 47 · battle 122 · rampage 31 모두 통과 · typecheck·eslint `src` 오류 0 · build 489.41kB/gzip 143.16kB · 단독 M1 5형태×변형 40px 지속 통로·시작 5/5 · 4단계 혼합 4난이도·무한 3~13사이클·폭주 위반 0·동시 공격 ≤2 · `qa:mirror-m1-forms` ok(콘솔 0·DB 0).
+- **미검증**: 사람 플레이 0판(형태별 판독성·난이도) · 안드로이드 실기기 · 사운드 변화 없음. 난이도별 다형태 동시 노출(보통 방사+분기)은 미구현(제안은 초안).
+- **배포**: 로컬 `mirror-rework` 커밋만 · main 반영·배포 0건(승인 대기).
+
 ## [2026-12-21] Mirror **Beta 6.0.1 후보(로컬)** — C1 탄환 수명 복원 + QA 시나리오 갱신
 
 - **배경**: Beta 6.0.0 잔여 QA에서 ① `qa:mirror-battle` 통과 조건(`runs.some(defeat)`)이 6.0.0 동작과 맞지 않아 exit 1 ② C1(크로노 원형 탄막) 탄 수명 고정 110f 때문에 impossible에서도 도달 172px < 스폰 거리 276px → 1단계 C1이 아래쪽 정지 플레이어에게 피해 0. GPT 검수(`6b1fcada…`, 2026-12-21): A 즉시 진행 · B 우선 수정(Beta 6.0.1 후보) · C 폭주 보류.
