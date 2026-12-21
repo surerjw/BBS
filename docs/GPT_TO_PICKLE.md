@@ -1875,7 +1875,7 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 ## CMD-20261221-006 — CMD-005 완료 보고 검수 및 사용자 플레이 인수인계
 
 - 등록: 2026-12-21 (KST)
-- 상태: `IN_PROGRESS` — Glitch 인수인계 체크리스트 완료(`glitch-v1`, 이 커밋), Mirror 릴리스 승인 정리는 `mirror-rework`에서 완료 예정.
+- 상태: `DONE` (2026-12-21) — Mirror 릴리스 승인 정리(`MIRROR_6_1_0_RELEASE_APPROVAL.md`)·Glitch 사용자 체크리스트(`GLITCH_V1_USER_CHECKLIST.md`, `glitch-v1`) 완료. 승찬님 플레이·승인 대기.
 - 원 등록 상태: `NEW` (최종 인수인계 확인 지시, 새 개발 착수 아님)
 - 대상: 피클
 - 근거: 피클 보고 Glitch 로컬 28b54d7 / Mirror 로컬 2894c8c. GPT는 해당 로컬 코드·캡처·채팅 실제 이동을 독립 재현하지 않음.
@@ -1899,7 +1899,8 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 
 ### 처리 결과 (피클, 2026-12-21) — CMD-20261221-006
 
-- **Glitch 인수인계**: `docs/GLITCH_V1_USER_CHECKLIST.md` — 승찬님 플레이 체크리스트(쉬움→보통→어려움: 카드 읽기·이동 필요성·공격 사이 공백·반격 성공률)와 접속 방법(**현재 라이브 Beta 6.0.0에는 Glitch 없음 → Preview/배포 승인 필요**). 카드 첫 적용/피해 종료 표(16표: 카드 있는 창 첫 예고=45/60f, firstResolve 75~150f, lastEnd 257~418f ≤ 창, 창 끝 여유 85~314f, R7 hard-4 lastEnd 318/480), 점유율 0.4~44.2%·무공격 85~314f(1.42~5.23초, 최소 hard-2 85f·최대 easy-1·normal-1 314f)·고정 안전지대 58~98%(최소 hard-3·impossible-3 58%·최고 normal-2 98%) 정의와 극값 귀속, 스폰 도달성 16/16(`safezone-reach.json`), 2.6px/f 23/23 = 5표 × 23개 고유 시작(대표 5 + 확장 19 − 중복 spawn 1) = 115/115, 19점 검사와 다른 범위임을 명시. 전후 피해(10→18·26→22)는 같은 입력 정책이나 시간표 45/60f 이동으로 위상이 달라 참고값. 미검증: 픽셀 단위 복수 효과 점멸·색맹·360px 이하/실기기·로컬 기록 저장 내용·사람 플레이·사운드.
-- **코드**: CMD-005 이후 추가 변경 0줄(이번 커밋은 체크리스트·`scripts/glitchSafeZoneReach.ts`·`safezone-reach.json`·package.json·문서). Glitch `test:glitch` 627검사·build 512.96kB/gzip 147.46kB 유지.
-- **Mirror**: 릴리스 범위/버전 표기·패치노트·미배포 후보 확인 방법·승인 요청 문서는 `mirror-rework`에서 정리(`docs/MIRROR_6_1_0_RELEASE_APPROVAL.md`). main 머지·배포·DB 변경은 승인 전 실행하지 않음.
-- **CMD-004 정합화**: `docs/GPT_TO_PICKLE.md`의 CMD-004를 DONE 및 처리 결과 절(로컬 커밋)로 갱신. 제외 5건 유형: 게임 무관 일반 채팅 4건 + 다른 프로젝트 소속 1건(승인 경계상 미이동). main에는 로컬 커밋이 push되지 않아 아직 반영 전 — push·머지는 승인 사항.
+- **Mirror 인수인계**: `docs/MIRROR_6_1_0_RELEASE_APPROVAL.md` 신규 — 릴리스 범위(C1 수명 수정 `92ed739` + M1 균열 다양화 `afa5754` = **Beta 6.1.0** MINOR), 승인 시 적용할 버전 표기(`TitleScreen.tsx` 우하단 Beta 6.0.0→6.1.0)와 패치노트 초안(`PatchNotesModal.tsx` 최상단 항목), 미배포 후보 확인 방법(typecheck·test:mirror·build·vite preview·미리보기 22+45장), 승인 요청 4항목(Mirror main 머지·배포 / Glitch 플레이 경로(Preview·배포) / 피드백 후 조정 / DB·다음 보스 보류). 코드 변경 0줄(표기는 아직 Beta 6.0.0) · build 489.41kB/gzip 143.16kB · 전체 4,855검사.
+- **체크리스트 정정**: 반격 경계 단위 테스트 11건은 정상/완벽 판정 경계만 증명하며 전체 승리·실패·저장 경로의 증거가 아님을 명시(그 경로는 `qa:mirror-battle` 15항목·직접 조작 `after-601` 증거). 벽+공격 11/19와 공격만 19/19 구분 유지 · 모서리 실패 위치·기준 기록 유지(`corner-and-wall.json`). 미검증(사람·실기기·사운드) 유지.
+- **Glitch 체크**: `glitch-v1` `70cab55` — `docs/GLITCH_V1_USER_CHECKLIST.md`(쉬움→보통→어려움 플레이 체크리스트·접속 방법(승인 필요)·카드 첫 적용/피해 종료 표·점유율/무공격/안전지대 정의와 극값 귀속·2.6px/f 23/23 구성·미검증 구분) · `safezone-reach.json`(스폰 도달성 16/16). Glitch 코드 추가 변경 0줄(`test:glitch` 627·build 512.96kB/gzip 147.46kB 유지).
+- **CMD-004 정합화**: 이 파일 CMD-004 상태 `DONE` + 처리 결과 절(로컬 커밋, push 전). 제외 5건 유형: 게임 무관 일반 4 + 다른 프로젝트 1. main 미반영은 push·머지 승인 사항.
+- **다음**: 승찬님 승인(Mirror Beta 6.1.0 배포 / Glitch 테스트 경로) → 직접 플레이·피드백 → 개선 → GPT 재검수. 완료 판정 전 Root 등 다음 보스·난이도 조정·불가능 확정·무한/폭주/연습 착수 금지.

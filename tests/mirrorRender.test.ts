@@ -143,7 +143,7 @@ check('색각 행렬 3종·각 9개', Object.keys(COLOR_BLIND_MATRICES).length =
 }
 {
   resetMirrorUid();
-  const m1 = makeM1(0, 'normal', PLAYER);
+  const m1 = makeM1(0, 'normal', PLAYER, 240, { form: 'parallel', variant: 0 });
   const early = drawMirrorWarnings(stub().ctx, single(m1), 10)[0];
   const late = drawMirrorWarnings(stub().ctx, single(m1), 60)[0];
   equal('M1 초반 = 거울 균열 3줄', early.shapes, MIRROR_M_LINES);
@@ -153,6 +153,9 @@ check('색각 행렬 3종·각 9개', Object.keys(COLOR_BLIND_MATRICES).length =
 {
   const hard = makeM1(0, 'hard', PLAYER);
   check('M1 hard 2차 강조는 60f부터', drawMirrorWarnings(stub().ctx, single(hard), 59)[0].highlight === false && drawMirrorWarnings(stub().ctx, single(hard), 61)[0].highlight === true);
+  // 방사형·교차형 충격점 장식 1개가 추가로 그려진다(예고 도형 수 = 거울 균열 + 충격점).
+  const radialEarly = drawMirrorWarnings(stub().ctx, single(makeM1(0, 'normal', PLAYER)), 10)[0];
+  equal('M1 방사형 초반 = 거울 균열 5줄 + 충격점', radialEarly.shapes, 6);
 }
 
 // ── 3. 16개 프로그램 렌더 스모크 ───────────────────────────────────────────

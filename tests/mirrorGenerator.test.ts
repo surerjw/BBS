@@ -156,7 +156,19 @@ for (const r of generateMirrorEndlessPrograms(8, PLAYER)) {
 equal('무한 4사이클부터 Δ 축소', mirrorEndlessParams(5).delta < mirrorEndlessParams(3).delta, true);
 equal('무한 4사이클부터 분신 2', mirrorEndlessParams(4).cloneCount, 2);
 
-// ── 7. M1 40px 지속 통로 — 설계 요구 ───────────────────────────────────────
+// ── 7. M1 40px 지속 통로 — 설계 요구 (균열 5형태 × 변형) ───────────────────
+for (const form of ['parallel', 'irregular', 'radial', 'branch', 'cross'] as const) {
+  for (const variant of [0, 1]) {
+    const unit = makeM1(0, form === 'cross' ? 'impossible' : form === 'branch' ? 'hard' : 'normal', PLAYER, 240, { form, variant });
+    const program: MirrorProgram = {
+      difficulty: unit.activations.length === 2 ? 'hard' : 'normal',
+      stage: 4, cycle: 1, delta: 24, cloneCount: 1, window: 450, warnDeadline: 360, counter: 270, units: [unit],
+    };
+    const one = corridorMargin(program);
+    equal(`M1 ${form} v${variant} 40px 지속 통로`, one.width >= 40, true);
+    equal(`M1 ${form} v${variant} 시작 5곳 생존`, one.passedStarts.length, 5);
+  }
+}
 for (const difficulty of ['normal', 'hard'] as const) {
   const unit = makeM1(0, difficulty, PLAYER);
   const program: MirrorProgram = {

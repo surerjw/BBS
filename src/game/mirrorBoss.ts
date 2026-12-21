@@ -191,6 +191,16 @@ export interface MirrorSingularity {
  * M1 — 거울 반쪽 균열(`sourceLines`)과 플레이어 반쪽 균열(`lines`).
  * `lines`는 `sourceLines`를 y' = 480 − y로 위아래 반전한 것이다(검증 규칙 M1-반전).
  */
+export type MirrorCrackForm = 'parallel' | 'irregular' | 'radial' | 'branch' | 'cross';
+export const MIRROR_CRACK_FORMS: MirrorCrackForm[] = ['parallel', 'irregular', 'radial', 'branch', 'cross'];
+export const MIRROR_CRACK_FORM_LABEL: Record<MirrorCrackForm, string> = {
+  parallel: '평행형',
+  irregular: '불규칙형',
+  radial: '방사형',
+  branch: '분기형',
+  cross: '교차형',
+};
+
 export interface MirrorCracks {
   kind: 'cracks';
   lines: Vec2[][];
@@ -199,6 +209,12 @@ export interface MirrorCracks {
   half: number;
   /** 플레이어(판정 대상) 반쪽. */
   side: 'top' | 'bottom';
+  /** 균열 형태(CMD-20261221-001). 예고·판정·렌더가 같은 기하를 공유한다. */
+  form: MirrorCrackForm;
+  /** 결정론적 변형 번호. */
+  variant: number;
+  /** 충격점(방사형·교차형) — 플레이어 반쪽 좌표. 장식 전용(판정은 균열 폴리라인). */
+  impact?: Vec2;
 }
 
 export type MirrorGeom =
@@ -555,7 +571,7 @@ export function makeV1(
 // 8. M1 — 깨진 거울 (미러 고유)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** 한 줄 균열 — x 20..460을 40px 간격으로 끊고 y를 ±5px 흔든다. */
+/** 한 줄 균열 — x 20..460을 22px 간격으로 끊고 y를 ±5px 흔든다(기존 평행형). */
 function crackLine(spine: number, phase: number): Vec2[] {
   const points: Vec2[] = [];
   for (let x = MIRROR_M_SIDE_INSET; x <= ARENA.w - MIRROR_M_SIDE_INSET; x += 22) {
@@ -568,28 +584,163 @@ function crackLine(spine: number, phase: number): Vec2[] {
   return points;
 }
 
-/** 플레이어 반쪽·거울 반쪽의 균열 중심선(위→아래 순서는 화면 기준). */
+/** 플레이어 반쪽·거울 반쪽의 균열 중심선(위→아래 순서는 화면 기준, 평행형 비교 기준). */
 export function mirrorCrackSpines(playerSide: 'top' | 'bottom'): { player: number[]; mirror: number[] } {
   const top = [...MIRROR_M_TOP_SPINES];
   const bottom = top.map((y) => ARENA.h - y).reverse();
   return playerSide === 'top' ? { player: top, mirror: bottom } : { player: bottom, mirror: top };
 }
 
+// ── 균열 템플릿 (정규 좌표 = 위쪽 반쪽, x 20..460 · y 26..230) ──────────────
+// 모든 템플릿은 결정론적(변형 번호만 사용)이며, 인접 균열 간격과 통로는 하네스로 검증한다.
+// 플레이어가 아래쪽이면 y → 480 − y로 통째로 뒤집어 사용한다.
+
+const CRACK_Y_MIN = 26;
+const CRACK_Y_MAX = 230;
+const CRACK_X_MIN = 20;
+const CRACK_X_MAX = 460;
+
+interface CrackTemplate {
+  lines: Vec2[][];
+  impact?: Vec2;
+}
+
+function clampCrackPoint(x: number, y: number): Vec2 {
+  return { x: Math.min(CRACK_X_MAX, Math.max(CRACK_X_MIN, x)), y: Math.min(CRACK_Y_MAX, Math.max(CRACK_Y_MIN, y)) };
+}
+
+/** 두 점을 잇는 톱니 균열(가로·대각通用). steps개의 점, 수직 방향으로 ±amp 톱니. */
+function jaggedLine(from: Vec2, to: Vec2, steps: number, amp: number, phase: number, kinkAt = -1, kinkOffset = 0): Vec2[] {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const points: Vec2[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const sign = i % 2 === 0 ? 1 : -1;
+    // 시작점·끝점은 정확히 앵커(충격점·분기 시작점)에 둔다 — 가지가 주 균열에서 떠 보이지 않게.
+    const wobble = i === 0 || i === steps ? 0 : amp * sign * (0.55 + 0.45 * Math.sin(i * 1.9 + phase));
+    let kink = 0;
+    if (kinkAt >= 0 && t >= kinkAt) {
+      // 꺾임 — kinkAt 이후 오프셋이 한쪽으로 꺾여 유지된다(불규칙형).
+      const fade = Math.min(1, (t - kinkAt) / 0.06);
+      kink = kinkOffset * fade;
+    }
+    const off = wobble + kink;
+    points.push(clampCrackPoint(from.x + dx * t + nx * off, from.y + dy * t + ny * off));
+  }
+  return points;
+}
+
+/** 레이: 충격점에서 목표 방향으로 나가는 톱니 균열. */
+function rayLine(impact: Vec2, angle: number, length: number, steps: number, amp: number, phase: number): Vec2[] {
+  const to = { x: impact.x + Math.cos(angle) * length, y: impact.y + Math.sin(angle) * length };
+  return jaggedLine(impact, to, steps, amp, phase);
+}
+
+function crackTemplate(form: MirrorCrackForm, variant: number): CrackTemplate {
+  const v = Math.abs(Math.floor(variant)) % 4;
+  if (form === 'parallel') {
+    return { lines: [...MIRROR_M_TOP_SPINES].map((spine, i) => crackLine(spine, 0.6 + i * 1.7 + v * 0.9)) };
+  }
+  if (form === 'irregular') {
+    // 불규칙형 — 길이·각도·꺾임이 서로 다른 비대칭 균열 3줄. 간격은 ~78px 이상 유지.
+    const s = (v - 1) * 2;
+    return {
+      lines: [
+        jaggedLine({ x: 20, y: 56 + s }, { x: 446, y: 68 + s }, 20, 4, 0.7 + v),
+        jaggedLine({ x: 20, y: 146 - s }, { x: 460, y: 134 - s }, 21, 5, 1.9 + v, 0.52, 6),
+        jaggedLine({ x: 38, y: 222 + s }, { x: 460, y: 226 + s }, 20, 3.5, 3.1 + v, 0.36, -5),
+      ],
+    };
+  }
+  if (form === 'radial') {
+    // 방사형 — 충격점 하나에서 위쪽 반원으로 뻗는 5줄. 충격점은 분할선 근처(아래쪽).
+    const ix = 240 + (v - 1) * 18;
+    const impact = { x: ix, y: 214 };
+    const tilt = (v - 1) * 0.035;
+    const angles = [Math.PI + 0.18, Math.PI + 0.66, -Math.PI / 2, -0.66, -0.18].map((a) => a + tilt);
+    const lines = angles.map((a, i) => {
+      // 충격점에서 화면 경계까지 충분히 길게(최대 260px) 뻗되 clamp로 반쪽 안에 머문다.
+      return rayLine(impact, a, 260, 12, 3, 0.5 + i * 1.3 + v);
+    });
+    return { lines, impact };
+  }
+  if (form === 'branch') {
+    // 분기형 — 주 균열(완만한 대각)에서 작은 균열 3개가 갈라진다.
+    const s = (v - 1) * 6;
+    const main = jaggedLine({ x: 20, y: 168 + s }, { x: 460, y: 114 + s }, 22, 4, 0.9 + v);
+    const mid = (t: number): Vec2 => {
+      const i = Math.min(main.length - 1, Math.round(t * (main.length - 1)));
+      return main[i];
+    };
+    const a = mid(0.28);
+    const b = mid(0.62);
+    const c = mid(0.8);
+    const branchA = jaggedLine(a, { x: a.x - 48 - s, y: 76 }, 6, 2.5, 1.3 + v);
+    const branchB = jaggedLine(b, { x: b.x + 54 + s, y: 58 }, 6, 2.5, 2.7 + v);
+    const branchC = jaggedLine(c, { x: c.x + 56, y: 192 + s }, 5, 2.5, 4.1 + v);
+    return { lines: [main, branchA, branchB, branchC] };
+  }
+  // cross — 서로 다른 두 대각 균열이 교차하고, 교차점에서 분할선 쪽으로 줄기 균열이 뻗는다.
+  const s = (v - 1) * 5;
+  const d1 = jaggedLine({ x: 20, y: 56 + s }, { x: 460, y: 200 + s }, 22, 4, 0.6 + v);
+  const d2 = jaggedLine({ x: 20, y: 200 + s }, { x: 460, y: 56 + s }, 22, 4, 2.4 + v);
+  const cross = { x: 240, y: 128 + s };
+  const stem = jaggedLine(cross, { x: 240, y: 228 }, 5, 2.5, 3.3 + v);
+  return { lines: [d1, d2, stem], impact: cross };
+}
+
+/** 형태별 균열 줄 수(검증기·테스트 공용). */
+export function mirrorCrackFormLines(form: MirrorCrackForm): number {
+  return crackTemplate(form, 0).lines.length;
+}
+
+/** M1 형태 기본값(난이도별 대표 형태). easy 불규칙 → normal 방사 → hard 분기 → impossible 교차. */
+export const MIRROR_M1_FORM_BY_DIFFICULTY: Record<Difficulty, MirrorCrackForm> = {
+  easy: 'irregular',
+  normal: 'radial',
+  hard: 'branch',
+  impossible: 'cross',
+};
+
+/** 무한모드 사이클별 M1 형태 — 검증된 형태를 점진적으로 순환하고 변형 번호를 올린다. */
+export function mirrorEndlessM1Form(cycle: number): { form: MirrorCrackForm; variant: number } {
+  if (cycle <= 3) return { form: 'irregular', variant: 0 };
+  const ladder: MirrorCrackForm[] = ['radial', 'branch', 'cross'];
+  if (cycle <= 6) return { form: ladder[cycle - 4], variant: 0 };
+  const idx = (cycle - 3) % 4;
+  return { form: MIRROR_CRACK_FORMS.filter((f) => f !== 'parallel')[idx], variant: Math.floor((cycle - 3) / 4) };
+}
+
 /**
  * M1 공격 1회.
  *
  * - 수평 분할 y=240, 예고 시작 시점 플레이어가 있던 반쪽을 `side`로 **고정**한다(GPT 조건 ①).
- * - 거울 반쪽에 균열 3줄이 생기고(예고 0~24f), 플레이어 반쪽에는 y' = 480 − y로 반전한
+ * - 거울 반쪽에 균열(형태별 템플릿)이 생기고(예고 0~24f), 플레이어 반쪽에는 y' = 480 − y로 반전한
  *   점선 예고가 24~48f에 나타난다. 48~72f는 최종 회피 구간.
  * - 72f 뒤 플레이어 반쪽 균열이 34f 판정(피해 2). 어려움·불가능은 12f 뒤 거울 반쪽도 34f 판정.
+ * - 균열 형태는 `form`(기본: 난이도별 대표 형태)·`variant`로 결정론적으로 정해진다.
  */
-export function makeM1(warnStart: number, difficulty: Difficulty, player: Vec2, split = MIRROR_M_SPLIT): MirrorUnit {
+export function makeM1(
+  warnStart: number,
+  difficulty: Difficulty,
+  player: Vec2,
+  split = MIRROR_M_SPLIT,
+  opts: { form?: MirrorCrackForm; variant?: number } = {},
+): MirrorUnit {
   const playerSide: 'top' | 'bottom' = player.y >= split ? 'bottom' : 'top';
-  const spines = mirrorCrackSpines(playerSide);
-  const lines = spines.player.map((spine, i) => crackLine(spine, 0.6 + i * 1.7));
+  const form = opts.form ?? MIRROR_M1_FORM_BY_DIFFICULTY[difficulty];
+  const variant = opts.variant ?? 0;
+  const tpl = crackTemplate(form, variant);
+  const flip = (p: Vec2): Vec2 => ({ x: p.x, y: playerSide === 'top' ? p.y : ARENA.h - p.y });
+  const lines = tpl.lines.map((line) => line.map(flip));
   // 거울 반쪽 균열은 플레이어 반쪽 균열을 y' = 480 − y로 뒤집은 **같은 점**이다.
   // (따로 흔들면 "반전해서 따라온다"가 수치로 성립하지 않는다 — 검증 규칙 M1-반전)
-  const sourceLines = lines.map((line) => line.map((p) => ({ x: p.x, y: MIRROR_ARENA.h - p.y })));
+  const sourceLines = lines.map((line) => line.map((p) => ({ x: p.x, y: ARENA.h - p.y })));
+  const impact = tpl.impact ? flip(tpl.impact) : undefined;
   const geom: MirrorCracks = {
     kind: 'cracks',
     lines,
@@ -597,6 +748,9 @@ export function makeM1(warnStart: number, difficulty: Difficulty, player: Vec2, 
     split,
     half: MIRROR_M_HALF,
     side: playerSide,
+    form,
+    variant,
+    impact,
   };
   const first = warnStart + MIRROR_M_WARN;
   const activations: MirrorActivation[] = [
@@ -1139,6 +1293,7 @@ function buildBlockUnits(
   cloneCount: 1 | 2,
   player: Vec2,
   g1Index: number,
+  m1: { form: MirrorCrackForm; variant: number },
 ): BlockUnits {
   const units: MirrorUnit[] = [];
   const vertical = b.vertical ?? gearSlashOrientation(g1Index) === 'v';
@@ -1149,7 +1304,7 @@ function buildBlockUnits(
     if (b.id === 'C1') units.push(makeC1(entity, at, difficulty, stage, cloneCount));
     else if (b.id === 'G1') units.push(makeG1(entity, at, difficulty, vertical, player.x, sharedBars));
     else if (b.id === 'V1') units.push(makeV1(entity, at, difficulty, cloneCount, player));
-    else units.push(makeM1(at, difficulty, player));
+    else units.push(makeM1(at, difficulty, player, MIRROR_M_SPLIT, m1));
   });
   let end = 0;
   for (const u of units) {
@@ -1176,12 +1331,21 @@ export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 24
   let prevEnd = 0;
   let lastWarn = Number.NEGATIVE_INFINITY;
   let g1Index = 0;
+  let m1Ordinal = 0;
 
   const minWarnGap = plan.cycle >= 4 ? MIRROR_ENDLESS_NEW_WARNING_MIN : MIRROR_NEW_WARNING_MIN;
   for (const b of plan.blocks) {
     const start = Math.max(prevEnd + b.rest, lastWarn + minWarnGap, 0);
-    const built = buildBlockUnits(b, start, difficulty, plan.stage, delta, cloneCount, player, g1Index);
+    const m1Choice = plan.key.startsWith('endless-')
+      ? mirrorEndlessM1Form(plan.cycle)
+      : plan.key === 'rampage'
+        ? (m1Ordinal === 0 ? { form: 'cross' as MirrorCrackForm, variant: 1 } : { form: 'radial' as MirrorCrackForm, variant: 1 })
+        : plan.key.startsWith('practice-')
+          ? { form: MIRROR_M1_FORM_BY_DIFFICULTY[difficulty], variant: m1Ordinal % 4 }
+          : { form: MIRROR_M1_FORM_BY_DIFFICULTY[difficulty], variant: 0 };
+    const built = buildBlockUnits(b, start, difficulty, plan.stage, delta, cloneCount, player, g1Index, m1Choice);
     if (b.id === 'G1') g1Index += 1;
+    if (b.id === 'M1') m1Ordinal += 1;
     units.push(...built.units);
     blockUnits.push(built.units);
     prevEnd = Math.max(prevEnd, built.end);
@@ -1440,7 +1604,16 @@ export function validateMirrorProgram(program: MirrorProgram): MirrorViolation[]
   for (const u of program.units) {
     if (u.id !== 'M1' || u.hit.kind !== 'cracks') continue;
     const g = u.hit;
-    if (g.lines.length !== MIRROR_M_LINES) out.push({ rule: 'M1-균열', detail: `균열 ${g.lines.length}줄 ≠ 3` });
+    const formValid = MIRROR_CRACK_FORMS.includes(g.form);
+    if (!formValid) out.push({ rule: 'M1-형태', detail: `균열 형태 ${String(g.form)} 미지원` });
+    else if (g.lines.length !== mirrorCrackFormLines(g.form)) {
+      out.push({ rule: 'M1-균열', detail: `${g.form} 균열 ${g.lines.length}줄 ≠ ${mirrorCrackFormLines(g.form)}` });
+    }
+    if (!Number.isInteger(g.variant) || g.variant < 0) out.push({ rule: 'M1-형태', detail: `변형 번호 ${String(g.variant)}` });
+    if (g.impact) {
+      const ok = g.side === 'top' ? g.impact.y < g.split : g.impact.y > g.split;
+      if (!ok) out.push({ rule: 'M1-반쪽', detail: '충격점이 플레이어 반쪽 밖' });
+    }
     g.lines.forEach((line, k) => {
       const src = g.sourceLines[k];
       if (!src || src.length !== line.length) {
@@ -1453,6 +1626,10 @@ export function validateMirrorProgram(program: MirrorProgram): MirrorViolation[]
         }
         const inSide = g.side === 'top' ? p.y < g.split : p.y > g.split;
         if (!inSide) out.push({ rule: 'M1-반쪽', detail: `균열 ${k}점 ${i}(${p.y.toFixed(1)}) 가 플레이어 반쪽 밖` });
+        // 템플릿 여백 — 화면 끝·분할선에 닿지 않는다(x 10..470, 분할선에서 8px 이상 안쪽).
+        if (p.x < 10 || p.x > MIRROR_ARENA.w - 10 || Math.abs(p.y - g.split) < 8) {
+          out.push({ rule: 'M1-여백', detail: `균열 ${k}점 ${i}(${p.x.toFixed(1)},${p.y.toFixed(1)}) 가 여백 밖` });
+        }
       });
     });
     const twoSided = program.difficulty === 'hard' || program.difficulty === 'impossible';

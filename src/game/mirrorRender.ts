@@ -23,6 +23,7 @@ import {
   mirrorRingBullets,
   mirrorSingularityBullets,
   mirrorWarningAlive,
+  MIRROR_CRACK_FORM_LABEL,
   type MirrorCracks,
   type MirrorEntityId,
   type MirrorGeom,
@@ -247,7 +248,7 @@ function drawMirrorField(
   // 면 라벨(작게) — 어느 쪽이 거울인지 읽힌다.
   ctx.font = '11px system-ui, sans-serif';
   ctx.fillStyle = color(MIRROR_COLORS.shard, 0.65, opts.monochrome);
-  ctx.fillText('거울', 10, top ? 16 : MIRROR_ARENA.h - 10);
+  ctx.fillText(`거울 · ${MIRROR_CRACK_FORM_LABEL[g.form]}`, 10, top ? 16 : MIRROR_ARENA.h - 10);
   ctx.restore();
   void t;
 }
@@ -482,6 +483,16 @@ function drawCracksWarning(ctx: CanvasRenderingContext2D, unit: MirrorUnit, geom
       record.segments += Math.max(1, Math.round((line.length - 1) * echo));
     });
   }
+  // 충격점(방사형·교차형) — 균열이 뻗어 나온 자리를 옅은 고리로 표시한다(장식, 판정은 균열선).
+  if (geom.impact) {
+    const r = 8 + 4 * Math.max(0, 1 - elapsed / 72);
+    ctx.beginPath();
+    ctx.arc(geom.impact.x, geom.impact.y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = color(MIRROR_COLORS.crackWarn, 0.7, opts.monochrome);
+    ctx.lineWidth = lw(opts, 2);
+    ctx.stroke();
+    record.shapes += 1;
+  }
   // hard+ 2차(거울 반쪽도 깨진다) 예고 — 플레이어 쪽 판정이 시작되면 거울 쪽이 호박색으로 달아오른다.
   if (unit.activations.length > 1 && t >= unit.activations[0].start - 12) {
     geom.sourceLines.forEach((line) => {
@@ -489,7 +500,7 @@ function drawCracksWarning(ctx: CanvasRenderingContext2D, unit: MirrorUnit, geom
     });
     record.highlight = true;
   }
-  record.shapes = geom.sourceLines.length + (echo > 0 ? geom.lines.length : 0);
+  record.shapes = geom.sourceLines.length + (echo > 0 ? geom.lines.length : 0) + (geom.impact ? 1 : 0);
 }
 
 function drawWarningShape(ctx: CanvasRenderingContext2D, unit: MirrorUnit, t: number, opts: MirrorRenderOptions): WarningDrawRecord {
@@ -574,6 +585,15 @@ function drawHazards(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: n
     } else if (unit.hit.kind === 'cracks') {
       const lines = act.role === 'mirror' ? unit.hit.sourceLines : unit.hit.lines;
       const k = Math.min(1, (t - act.start) / MIRROR_M_ACTIVE);
+      if (unit.hit.impact) {
+        const base = unit.hit.impact;
+        // 거울 반쪽 판정이면 충격점도 y' = 480 − y로 뒤집는다.
+        const ip = act.role === 'mirror' ? { x: base.x, y: MIRROR_ARENA.h - base.y } : base;
+        ctx.beginPath();
+        ctx.arc(ip.x, ip.y, 8 + 26 * k, 0, Math.PI * 2);
+        ctx.fillStyle = color('#fde68a', 0.35 * (1 - k) + 0.15, opts.monochrome);
+        ctx.fill();
+      }
       for (const line of lines) {
         drawCrackLine(ctx, line, opts, { core: '#ffffff', alpha: 0.9, width: 3 });
         // 깨진 유리 조각 — 금 옆에 삼각 파편을 흔든다.

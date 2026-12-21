@@ -1,3 +1,40 @@
+## [2026-12-21] **Mirror Beta 6.1.0 라이브 배포** — C1 탄환 수명 복원 + M1 균열 다양화 (승찬님 승인)
+
+- 승찬님 승인("추천안대로 진행해")으로 `mirror-rework` → `origin/main` 머지·푸시: `9aca583..3a92a1c` (릴리스 커밋 `3a92a1c`).
+- 변경: `src/components/TitleScreen.tsx` 우하단 `Beta 6.0.0` → **`Beta 6.1.0`**, `src/components/PatchNotesModal.tsx` 최상단에 `Beta 6.1.0` 항목 추가(승인 초안 그대로), 라이브 검증 스크립트 `scripts/mirrorLiveQa610.mjs`.
+- 검증(릴리스 커밋): typecheck 통과 · eslint `src` 오류 0(기존 경고 1) · 전체 **4,855검사** 통과 · build **490.63kB / gzip 143.55kB** (`index-Ds3NrlLx.js`).
+- GitHub Actions Pages 배포 **`50776283218` success** → 라이브 https://surerjw.github.io/BBS/ 에서 Playwright 검증: 타이틀 `Beta 6.1.0` · 패치노트 최상단 `Beta 6.1.0`(미러 — 되감긴 시계 수명 복원 + 깨진 거울 균열 다양화) · 미러 보통 전투 진입(C1) · 연습 C1(되감긴 시계)·M1(깨진 거울 방사형: 균열 → 반전 점선 예고 → 파괴) · 기존 3보스(크로노·기어 나이트·보이드) 진입 · **콘솔 오류 0 · 실패 요청 0 · 운영 DB 쓰기 0**.
+- 라이브 스크린숏 15장: `docs/data/mirror-610/live/` (`01-title-beta610.png` · `01b-title-beta610-version.png` · `02-patch-notes-beta610.png` · `03~06` 미러 보통 · `07~10` 연습 C1 · `11~13` 연습 M1 · `14` 기존 3보스 복귀). 결과 JSON: `docs/data/mirror-610/live/result.json`.
+- 미검증 유지(완료 표기 금지): 사람 플레이 0판 · 안드로이드 실기기 0회 · 사운드 청취.
+
+## [2026-12-21] Mirror Beta 6.1.0 후보 — 릴리스 승인 요청 정리 (CMD-20261221-006, 로컬)
+
+- **신규 문서**: `docs/MIRROR_6_1_0_RELEASE_APPROVAL.md` — 릴리스 범위(C1 수명 수정 + M1 균열 다양화 = Beta 6.1.0 MINOR), 승인 시 적용할 버전 표기(`TitleScreen.tsx` Beta 6.1.0)·패치노트 초안(`PatchNotesModal.tsx`), 미배포 후보 확인 방법, 승인 요청 4항목(Mirror 배포 · Glitch 플레이 경로 · 피드백 후 조정 · DB/다음 보스 보류).
+- 체크리스트 문구 정정: 반격 경계 단위 테스트는 판정 경계만 증명하며 전체 승리·실패·저장 경로의 증거가 아님을 명시(그 경로는 `qa:mirror-battle` 15항목·직접 조작 증거).
+- 코드 변경 0줄 · 미배포 · build 489.41kB/gzip 143.16kB 유지.
+
+## [2026-12-21] Mirror Beta 6.1.0 후보 — CMD-20261221-005 사용자 검증 자료·체크리스트 보완 (로컬 `mirror-rework`)
+
+- **변형 0~3 미리보기 45장**: `scripts/mirrorM1VariantsQa.mjs`(`qa:mirror-m1-variants`) → `docs/data/mirror-m1-forms-20261221/variants/` (5형태 × 변형 0~3 × 38f/80f + 위쪽 반쪽 5장, 콘솔 0).
+- **모서리·벽 분리 기록**: `scripts/mirrorM1CornerRecord.ts`(`report:mirror-m1-corner`) → `corner-and-wall.json` — 벽 클램프 14px로 30px 위치 벽 여유 16px(<20). 공격 여유 20px 기준 19/19 통과, 벽+공격 11/19(실패 8곳은 30px 모서리·벽뿐, 기록 유지).
+- **반격 경계 테스트 +11**: `isPerfectTiming` 창 270/300f·progress 0.55~0.80 경계 → mirrorBoss **894검사**(전체 **4,855검사**).
+- **신규 문서**: `docs/MIRROR_6_1_0_USER_CHECKLIST.md`(사용자 판독 자료·직접 확인 순서·자동/사람 구분 회귀 체크리스트·승인 요청). 코드 동작 변경 0줄 · build 489.41kB/gzip 143.16kB 동일 · 미배포.
+
+## [2026-12-21] Mirror **Beta 6.1.0 로컬 후보** — C1 수명 복원 + M1 균열 다양화 통합 정리 (미배포)
+
+- **구성**: C1 탄환 수명 수정(`92ed739`, 원래 Beta 6.0.1 후보) + M1 균열 다양화(`afa5754`)를 묶어 MINOR 규칙상 **Beta 6.1.0 후보**로 정리(GPT CMD-20261221-003). 코드 표기는 `Beta 6.0.0` 유지 — 라이브·main 반영 0건, 배포는 승찬님 승인 후.
+- **후속 검증(CMD-003)**: M1 교차·분기점·충격점 렌더/판정 일치(모든 꼭짓점·중점 피해 2, 예고 도형 수 일치, 중앙선 고정) 테스트 +127(mirrorBoss **883검사**) · `scripts/mirrorM1ExtraMeasure.ts` → `docs/data/mirror-m1-forms-20261221/extra-measurements.json`(15 프로그램: 40px 지속 통로 15/15 · 대표 시작 5/5 · 프레임 최소 빈 원 225.0~320.0px · 중앙선·상단·하단 11곳 여유 20px 생존 · 모서리 2곳은 벽 클램프 14px 때문에 계측 여유 20px 미달, 공격 통로 아님).
+- **C1 회귀**: M1 커밋에서 C1 코드 0줄 변경 확인. 전체 **4,844검사** 통과(typecheck · eslint `src` 오류 0 · build 489.41kB/gzip 143.16kB). 기존 3보스 코드 0줄 · 운영 DB 0건.
+- **신규 문서**: `docs/MIRROR_6_1_0_CANDIDATE.md`(릴리스 범위·검증·승찬님 확인 자료·승인 경계·미검증). 미검증 유지: 사람 플레이 0판·안드로이드 실기기·사운드·S2 판독.
+
+## [2026-12-21] Mirror M1 「깨진 거울」 **균열 다양화**(로컬, CMD-20261221-001)
+
+- **사용자 원문**: *"미러 보스 고유 패턴을 그냥 평행 3줄 보다는 좀더 다채롭게 바뀌었으면 좋겠어."* · GPT_TO_PICKLE `CMD-20261221-001`.
+- **변경**: M1 균열을 평행 3줄 고정 → **형태 5종**(평행=비교 기준, 불규칙·방사·분기·교차 신규)의 결정론 템플릿 + 변형 0~3. 분할 y=240·반전 y'=480−y·반쪽 고정·타임라인(72f 예고→34f 판정·피해 2·hard+ 12f 뒤 2차)·40px 통로 기준 **불변**. 난이도 대표 형태: 쉬움 불규칙 / 보통 방사 / 어려움 분기 / 불가능 교차 · 연습 M1 기본=방사·강화=분기 · 무한 3~6사이클 순환 후 변형 +1 · 폭주 교차 v1·방사 v1.
+- **파일**: `src/game/mirrorBoss.ts`(템플릿·`makeM1(opts)`·검증기 M1-형태/균열/여백) · `src/game/mirrorRender.ts`(형태 라벨·충격점 고리·파괴 섬광) · `tests/mirrorBoss.test.ts`(+284→756)·`mirrorGenerator.test.ts`(+형태별 40px)·`mirrorRender.test.ts` · 신규 `scripts/mirrorM1FormsQa.mjs`·`mirrorM1PreviewEntry.ts` · 문서 `docs/MIRROR_M1_CRACK_FORMS_20261221.md` · 증거 `docs/data/mirror-m1-forms-20261221/`(22 미리보기 + 실제 전투 PC/모바일 캡처).
+- **검증**: mirrorBoss 756 · generator 166 · render 47 · battle 122 · rampage 31 모두 통과 · typecheck·eslint `src` 오류 0 · build 489.41kB/gzip 143.16kB · 단독 M1 5형태×변형 40px 지속 통로·시작 5/5 · 4단계 혼합 4난이도·무한 3~13사이클·폭주 위반 0·동시 공격 ≤2 · `qa:mirror-m1-forms` ok(콘솔 0·DB 0).
+- **미검증**: 사람 플레이 0판(형태별 판독성·난이도) · 안드로이드 실기기 · 사운드 변화 없음. 난이도별 다형태 동시 노출(보통 방사+분기)은 미구현(제안은 초안).
+- **배포**: 로컬 `mirror-rework` 커밋만 · main 반영·배포 0건(승인 대기).
 ## [2026-12-21] Glitch 인수인계 확인 — 사용자 플레이 체크리스트·안전지대 도달성 (CMD-20261221-006, 로컬)
 
 - **신규**: `docs/GLITCH_V1_USER_CHECKLIST.md`(쉬움→보통→어려움 체크리스트·접속 방법(승인 필요)·카드 첫 적용/피해 종료 표·점유율/무공격/안전지대 정의와 극값 귀속·2.6px/f 23/23 구성·기타 합격 조건과 미검증).
