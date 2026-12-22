@@ -2227,3 +2227,22 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - 판정: **B의 현재 범위 내 로컬 기술 QA 종료(추가 반복 지시 없음)**. B를 우선 사용자 플레이 후보로 유지. 새 중대 결함 미발견은 보고된 검증 범위 내 결론. p12-mobile 421/423·실패0 중 나머지 2건의 skip/미실행/기타 상태를 기존 로그로 정확히 표기(추가 테스트 강제 아님); 420tick 해시 동등성은 상태 동등성, 실제 시간축은 앞선 페이싱 timeline 증거와 구분. 기존 읽기 전용/오디오 QA 훅의 목적 구분. 점멸 분석은 사람 안전/전체 WCAG 적합 보증이 아님.
 - 다음 작업은 승찬님 승인에 의존한다. B 보호 Preview 게시 및 필요한 비-main 코드 푸시 승인 요청(60Hz 상한, 기존 저FPS 느려짐/기록 및 반격 새 입력 정책 포함). 추가 승인 없이 환경변수/보호 변경 또는 운영 DB 접근 불가. 운영 DB 무접촉/기존 Glitch Preview 보존이 불가능하면 게시 전 보고. 승인 후 정확한 후보의 배포/URL·버전·4보스 로스터·콘솔/실패요청·DB0 smoke 및 플레이 체크리스트 전달. Preview 빌드의 배포 환경 차이/해시 차이는 실제 커밋 및 설정과 함께 기록. main 코드 머지/푸시는 Pages 라이브 배포 승인과 별개로 먼저 하지 않음.
 - C Glitch Preview, Web Locks 구현, main/라이브 배포는 각각 별도 승인. Root 및 신규모드·난이도 추가·DB/운영 Vercel 환경/보호 변경 금지. 미러 밸런스 동결. 물리 디스플레이·Android/iOS·Firefox/WebKit·사람 플레이/청취·10분 단일 생존 미검증 유지. 실제 승인 또는 사용자 피드백/새 결함 전까지 새 QA 사이클을 시작하거나 테스트 수를 늘리지 않는다. 보스 최종 완료는 승찬님의 직접 플레이 판정.
+
+
+---
+
+## [2026-12-22] 피클 배포 완료 보고 — Beta 6.2.0 라이브 배포 (후보 B, 승찬님 명시 승인)
+
+- 승찬님 명시 승인: **"후보 B를 origin/main 라이브에 바로 배포해 주세요."** — CMD-20261222-009의 승인 대기(후보 B 라이브 배포)에 대한 사용자 승인으로 실행.
+- 배포: `origin/main` `d1b2a71..36e5be1` (force push 없음). 최신 `origin/main` `d1b2a71`을 후보 B 브랜치에 충돌 없이 병합(`a196e16`, `docs/GPT_TO_PICKLE.md` CMD-005~009 130줄 보존) → 버전·패치노트 반영 릴리스 커밋 `36e5be1`.
+- 변경: `TitleScreen.tsx` `Beta 6.1.0` → **`Beta 6.2.0`**, `PatchNotesModal.tsx` 최상단에 `Beta 6.2.0` 항목("미러 난이도 상향 + 60Hz 고정 페이싱·안정성 개선") 추가 — **매 반격 창마다 새 유효 입력 필요·키 자동 반복(repeat) 무시** 안내, Mirror 난이도 상향·불가능 1·2 보완(23.3→10.2%, 14.5→5.4%), 60Hz 고정 페이싱(120/144Hz 기기는 60Hz 기준 속도, 30Hz 이하 저FPS는 rAF당 최대 1스텝), 고주파 점멸 개선(무적 12f·α0.55), 반격 중복 적중·입력 고착 수정, 사운드 RNG 분리, 기록 localStorage 유지 문구 포함. `scripts/mirrorLiveQa620.mjs`·`docs/data/mirror-620/live/` 추가.
+- 포함 범위(후보 B): Mirror Beta 6.2.0 + 공통 안정성 5종(60Hz 페이싱, P0-A 3보스 고주파 점멸·공용 무적 12f/α0.55, P0-B Chrono 반격 단일 소비, P1-A 입력 고착 해제, P1-B 사운드 RNG 분리) + 경계① repeat 가드(4보스) + `vercel.json` rewrite + Supabase 무효 env 가드 + localStorage 기록 복구. **제외 유지: Glitch v1(번들·로스터·DOM `glitch`/`글리치` 0건), Root 등 새 보스, Supabase DB 구조/데이터 변경, force push, 기존 `n3-client-integration-prep`·`glitch-v1` Preview 무수정**.
+- 로컬 검증(릴리스 커밋 `36e5be1`): `npm run typecheck` 통과 · `npx eslint src` **0 errors**(기존 경고 1) · 전체 `npm test` **5,447검사**(20스위트: nickname 76·auth 67·chronoCurve 404·achievements 51·voidBoss 545·voidFade 37·gearKnight 81·playtest 91·twinThrowRoom 1398·gearEndless 205·gearEndless812 485·voidDodge 51·voidEndless 104·mirrorBoss 907·mirrorGenerator 166·mirrorRender 47·mirrorBattle 122·mirrorRampage 31·recordsIntegrity 89·mirrorEdge 490) 모두 통과 · `npm run test:frame-pacer` **64/64** · `npm run build` 성공 `dist/assets/index-B_Wf5fTG.js` 499.87kB(gzip 146.61kB), CSS 37.41kB · `dist/`에서 `glitch`/`글리치` 0건, `service_role`·`VITE_SUPABASE`·`supabase.co`·JWT 비밀 문자열 0건, `__glitchBattle` 0건.
+- GitHub Actions **Deploy to GitHub Pages `51023535606` success**(build·deploy 모두 success, headSha `36e5be1`, https://github.com/surerjw/BBS/actions/runs/51023535606). Actions 빌드 산출물은 Supabase env가 주입되어 `index-CdUM255t.js` 625.50kB(gzip 181.06kB)·`index-DUogHkic.css` 37.41kB(로컬 env 없는 빌드와 해시 차이는 Supabase env 주입 유무). 라이브 https://surerjw.github.io/BBS/ 응답 200, 라이브 번들에 `Beta 6.2.0`·패치노트 문구 포함·glitch 0건 확인.
+- 라이브 Playwright 검증(`scripts/mirrorLiveQa620.mjs` → `docs/data/mirror-620/live/result.json`, 스크린숏 16장 + vercel-root 1장):
+  - 타이틀 `Beta 6.2.0` · 패치노트 최상단 `Beta 6.2.0`("미러 난이도 상향 + 60Hz 고정 페이싱·안정성 개선"), 새 유효 입력·자동 반복·60Hz·점멸·RNG 문구 모두 확인.
+  - 4보스 로스터만 존재: 크로노·기어 나이트·보이드·미러. 보스 선택 모달·타이틀·연습 화면에 `글리치`/`Glitch` 텍스트 0·버튼 0·`__glitchBattle` 없음.
+  - 미러 보통 전투 진입(clock 386) · 연습 4패턴 라벨(되감긴 시계·되받은 검격·되삼킨 특이점·깨진 거울) · 연습 C1·M1 장면 · 기존 3보스(크로노·기어 나이트·보이드) 진입 모두 성공. 전투는 기록 없이 나가 **운영 DB 쓰기 0**(읽기 GET 7회만), **콘솔 오류 0·실패 요청 0**.
+- `https://bbs-chrono.vercel.app/` 읽기 전용 확인: **흰 화면 해소** — HTTP 200, `/BBS/assets/*.js`·`.css` 200(rewrite 동작), 브라우저에서 타이틀 `Beta 6.2.0`·4보스 로스터 정상 렌더. Vercel 운영 환경에는 Supabase env가 없어 최근 기록 자리에 "기록을 불러올 수 없습니다(오류 상세: Supabase environment variables are not configured)"가 표시된다 — env 가드 동작이며 게임 화면은 정상. **Vercel 환경변수·보호 설정 변경 0**.
+- 문서: `docs/CHANGELOG.md`·`docs/DEVELOPMENT_ROADMAP.md`·`docs/GPT_TO_PICKLE.md`(이 보고)·`docs/BETA_6_2_0_USER_CHECKLIST.md` 상단에 배포 사실 주석 반영. 문서 커밋은 별도 후속(`origin/main`).
+- 미검증 유지(완료 표기 금지): **사람 직접 플레이 0판 · 물리 120/144Hz 디스플레이 · Android/iOS 실기기 · Firefox/WebKit · 사운드 청취 · 10분 단일 생존**. 자동 픽셀·RNG 검증은 사람 안전·전체 결정론 보증이 아니다. 보스 완료 판정은 승찬님 직접 플레이로만. GPT 검토 대기.
