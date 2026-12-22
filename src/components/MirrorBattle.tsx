@@ -480,6 +480,21 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
+  // 탭 전환·창 흔들림 중에 놓친 keyup/포인터 해제로 이동 입력이 고착되지 않게 비운다.
+  useEffect(() => {
+    const releaseInput = () => {
+      stateRef.current.keys.clear();
+      stateRef.current.joystick = { x: 0, y: 0 };
+    };
+    const onHidden = () => { if (document.visibilityState === 'hidden') releaseInput(); };
+    window.addEventListener('blur', releaseInput);
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      window.removeEventListener('blur', releaseInput);
+      document.removeEventListener('visibilitychange', onHidden);
+    };
+  }, []);
+
   const resumeRun = useCallback(() => {
     const current = flowRef.current;
     if (current.overlay !== 'paused') return;
@@ -624,6 +639,12 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       stage: flowRef.current.stage,
       cycle: flowRef.current.cycle,
       pausedFrames: 0,
+      pausedFrom: flowRef.current.pausedFrom,
+      transitionFrames: stateRef.current.transitionFrames,
+      px: stateRef.current.player.x,
+      py: stateRef.current.player.y,
+      keys: stateRef.current.keys.size,
+      joystick: stateRef.current.joystick,
     });
     (window as unknown as Record<string, unknown>).__mirrorBattle = { read };
     return () => { delete (window as unknown as Record<string, unknown>).__mirrorBattle; };
