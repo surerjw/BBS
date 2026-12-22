@@ -1,3 +1,9 @@
+## [2026-12-22] CMD-20261222-004 P2 — Mirror 무한 장시간 · 다중 탭 기록 경쟁 QA (로컬 `mirror-rework`, 미배포)
+
+- Mirror 무한 **한 페이지 연속 재도전 10회(237.0초=3분 57초)** 실측(`scripts/longRunPerfQa.mjs` QA_BUDGET_MS): p50 16.7/p99 16.8ms·stall 0·heap 9.5MB 고정·리스너 고정·종료 후 rAF/리스너 잔존 0·AudioContext 1·오류 0 → 7/7. 도구 300초 제한으로 10분 단일 생존은 미검증.
+- 다중 탭(`scripts/multiTabRecordsQa.mjs` → `docs/data/p2-multitab-20261222/result.json`, **8/8**): quota 실패→B 저장→A 같은 세션 복귀 저장에서 최종 42,383ms·다른 키 보존, 같은 키 두 탭 순차 완료는 max 유지, storage 이벤트 수신 확인. **stale-write 경합은 storage 수준으로 유실 재현**(전체 파일 read-modify-write, 새 동기화 기능 미구현·해결안만 제시).
+- 사용자 체크리스트 `docs/BETA_6_2_0_USER_CHECKLIST.md`(라이브 Beta 6.1.0 vs 로컬 Beta 6.2.0 보완 후보·페이싱 격리 후보, 로컬 후보 URL 없음 명시). 상세 `docs/P2_LONGRUN_MULTITAB_20261222.md`.
+
 ## [2026-12-22] Mirror Beta 6.2.0 보완 후보 — 불가능 1·2단계 고정 안전지역 (CMD-20261222-004 P1, 로컬 `mirror-rework`, 미배포)
 
 - 변경(`src/game/mirrorBoss.ts` impossible-1/2 블록의 분신 발사체 배치·rest만): impossible-1 **고정 안전 23.3%→10.2%**(43.8%) · impossible-2 **14.5%→5.4%**(37.2%), 스폰 고정 안전 540f→358f/267f, 정지 완주 0px→최소 이동 3f(8px)/2f(5px). 공식 고정 안전은 Chrono 1.3%/1.7% 대비 잔여 격차 있음.

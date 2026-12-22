@@ -24,6 +24,7 @@ const CARD_NAME = TARGET === 'glitch' ? '글리치' : '미러';
 const HOOK = TARGET === 'glitch' ? '__glitchBattle' : '__mirrorBattle';
 const PLAN = (process.env.QA_PLANIES ?? (TARGET === 'glitch' ? 'easy:1' : 'mirror:1')).split(',').map((p) => { const [d, n] = p.split(':'); return { diff: d, runs: Number(n) }; });
 const DIFF_LABEL = { easy: '쉬움', normal: '보통', hard: '어려움', mirror: '무한' };
+const BUDGET_MS = Number(process.env.QA_BUDGET_MS ?? 0); // CMD-20261222-004 P2: 도구 타임아웃 안 단일 연속 세션 상한
 
 function startServer() {
   const server = createServer((req, res) => {
@@ -150,7 +151,9 @@ try {
   for (const { diff, runs } of PLAN) {
     const key = `${TARGET}:${diff}`;
     report.diffs[key] ||= { diff, runs: [] };
+    let budgetReached = false;
     for (let i = 0; i < runs; i += 1) {
+      if (BUDGET_MS > 0 && totalMs >= BUDGET_MS) { budgetReached = true; report.budgetReached = true; break; }
       // 첫 실행은 타이틀에서 진입, 이후는 결과 화면 '다시 도전' 사용
       if (i === 0) {
         await selectTargetAndDiff(page, diff);
@@ -169,11 +172,17 @@ try {
       await sleep(300);
       // 결과 화면에서 다시 도전
       const btn = page.getByRole('button', { name: '다시 도전' });
-      const hasRetry = i < runs - 1 ? await btn.count() : 0;
+      const hasRetry = (i < runs - 1 && !(BUDGET_MS > 0 && totalMs >= BUDGET_MS)) ? await btn.count() : 0;
       if (hasRetry > 0) { await btn.first().click(); await sleep(150); }
       const rec = { run: i + 1, diff, ms, end, during, fs, overlayAfter: end?.overlay };
       report.diffs[key].runs.push(rec);
+      report.totalBattleSec = +(((report.totalBattleSec ?? 0) + ms / 1000)).toFixed(1);
+      writeFileSync(join(OUT, 'result.json'), JSON.stringify(report, null, 2));
       console.log(`· ${key} #${i + 1}: ${end?.overlay} ${(ms / 1000).toFixed(1)}s frame p50=${fs.p50} p95=${fs.p95} p99=${fs.p99} stalls(>33/50/100)=${fs.stall33}/${fs.stall50}/${fs.stall100} heap=${during.heapMB}MB`);
+    }
+    if (budgetReached) {
+      const exitNow = page.locator('button:visible').filter({ hasText: /타이틀로|기록 없이 나가기/ });
+      if (await exitNow.count() > 0) { await exitNow.last().click().catch(() => {}); await sleep(250); const cf = page.locator('button:visible').filter({ hasText: '기록 없이 나가기' }); if (await cf.count() > 0) { await cf.first().click().catch(() => {}); await sleep(200); } }
     }
     // 다음 난이도로 나가기: 결과 화면 '타이틀로'
     // 결과 오버레이가 헤더를 덮으므로 화면에 보이는 버튼을 클릭한다(오버레이의 '타이틀로' → 무한은 필요 시 2단계 확인).
@@ -191,7 +200,8 @@ try {
   // 종료 후 기준선 복귀 확인
   const after = await page.evaluate(() => window.__perf.snapshot());
   report.afterExit = after;
-  report.totalBattleSec = +(((report.totalBattleSec ?? 0) + totalMs / 1000)).toFixed(1);
+
+  report.thisRun = { totalMs: Math.round(totalMs), runs: Object.values(report.diffs).flatMap((d) => d.runs).length, budgetMs: BUDGET_MS || null, budgetReached: !!report.budgetReached };
   // 판정
   const allFrames = Object.values(report.diffs).flatMap((d) => d.runs.flatMap((r) => r.fs ? [r.fs] : []));
   check('모든 실행이 승리/패배로 종료', Object.values(report.diffs).flatMap((d) => d.runs).every((r) => r.overlayAfter === 'victory' || r.overlayAfter === 'defeat'), Object.values(report.diffs).flatMap((d) => d.runs.map((r) => r.overlayAfter)));
