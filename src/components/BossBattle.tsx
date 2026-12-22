@@ -303,6 +303,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     const s = stateRef.current;
     if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return false;
     pausedFromRef.current = s.overlay;
+    // CMD-20261222-006 P1-A: 일시정지(탭 전환·가로 잠금) 시 잔여 이동 입력을 비운다(복귀 후 새 입력부터만 이동).
+    s.keys.clear();
+    s.joystick = { x: 0, y: 0 };
     // 일반·불가능 모드의 900ms 대기 중이면 예약을 보류한다(재개 시 남은 시간만 기다린다).
     holdNextAttack();
     clockRef.current.pause();
@@ -322,6 +325,31 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  // CMD-20261222-006 P1-A: 탭 전환·창 blur·탭 숨김·포인터 취소 중 놓친 keyup/포인터 해제로
+  // 이동 입력이 고착되지 않게 비운다(Mirror/Glitch 기존 clear-input 방식 재사용).
+  // 리스너는 1회만 등록하며, 언마운트(타이틀 복귀)·dispose에서 정리하고 잔여 입력도 비운다.
+  useEffect(() => {
+    const releaseInput = () => {
+      stateRef.current.keys.clear();
+      stateRef.current.joystick = { x: 0, y: 0 };
+    };
+    const releaseStick = () => { stateRef.current.joystick = { x: 0, y: 0 }; };
+    const onHidden = () => { if (document.visibilityState === 'hidden') releaseInput(); };
+    window.addEventListener('blur', releaseInput);
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('pagehide', releaseInput);
+    window.addEventListener('pointercancel', releaseStick);
+    window.addEventListener('lostpointercapture', releaseStick);
+    return () => {
+      window.removeEventListener('blur', releaseInput);
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', releaseInput);
+      window.removeEventListener('pointercancel', releaseStick);
+      window.removeEventListener('lostpointercapture', releaseStick);
+      releaseInput();
+    };
   }, []);
 
   const resumeRun = useCallback(() => {
@@ -852,6 +880,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     stateRef.current.counterFlash = 0;
     stateRef.current.counterHold = 0;
     stateRef.current.counterSpin = 0;
+    // CMD-20261222-006 P1-A: 재시작 시 잔여 이동 입력 0
+    stateRef.current.keys.clear();
+    stateRef.current.joystick = { x: 0, y: 0 };
     stateRef.current.fx = createFx();
     setSurvivalMs(0);
     stateRef.current.tick = 0;
