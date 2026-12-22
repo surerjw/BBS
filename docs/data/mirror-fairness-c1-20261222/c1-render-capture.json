@@ -1,0 +1,195 @@
+{
+  "startedAt": "2026-12-22T06:59:01.997Z",
+  "mode": "virtual rAF mock (physical display not measured)",
+  "scene": "Mirror 불가능 1단계(impossible-1) C1 정리 경계",
+  "hz": {
+    "60": {
+      "frames": [
+        {
+          "clock": 152,
+          "overlay": "bossTurn",
+          "bulletsPx": 2473,
+          "hp": 5
+        },
+        {
+          "clock": 153,
+          "overlay": "bossTurn",
+          "bulletsPx": 2477,
+          "hp": 5
+        },
+        {
+          "clock": 154,
+          "overlay": "bossTurn",
+          "bulletsPx": 439,
+          "hp": 5
+        },
+        {
+          "clock": 155,
+          "overlay": "bossTurn",
+          "bulletsPx": 439,
+          "hp": 5
+        },
+        {
+          "clock": 538,
+          "overlay": "bossTurn",
+          "bulletsPx": 3547,
+          "hp": 4
+        },
+        {
+          "clock": 539,
+          "overlay": "bossTurn",
+          "bulletsPx": 3527,
+          "hp": 4
+        },
+        {
+          "clock": 540,
+          "overlay": "playerTurn",
+          "bulletsPx": 512,
+          "hp": 4
+        }
+      ],
+      "finalOverlay": "defeat",
+      "errors": [],
+      "pageErrors": []
+    },
+    "120": {
+      "frames": [
+        {
+          "clock": 152,
+          "overlay": "bossTurn",
+          "bulletsPx": 2473,
+          "hp": 5
+        },
+        {
+          "clock": 153,
+          "overlay": "bossTurn",
+          "bulletsPx": 2477,
+          "hp": 5
+        },
+        {
+          "clock": 154,
+          "overlay": "bossTurn",
+          "bulletsPx": 439,
+          "hp": 5
+        },
+        {
+          "clock": 155,
+          "overlay": "bossTurn",
+          "bulletsPx": 439,
+          "hp": 5
+        },
+        {
+          "clock": 538,
+          "overlay": "bossTurn",
+          "bulletsPx": 3547,
+          "hp": 4
+        },
+        {
+          "clock": 539,
+          "overlay": "bossTurn",
+          "bulletsPx": 3527,
+          "hp": 4
+        },
+        {
+          "clock": 540,
+          "overlay": "playerTurn",
+          "bulletsPx": 512,
+          "hp": 4
+        }
+      ],
+      "finalOverlay": "defeat",
+      "errors": [],
+      "pageErrors": []
+    }
+  },
+  "checks": [
+    {
+      "name": "[60Hz] nextBlockStart 경계: clock 153 표시 탄 픽셀 > 154(정리 후) — 154=155 안정(잔여 정적 요소만)",
+      "ok": true,
+      "detail": {
+        "f152": 2473,
+        "f153": 2477,
+        "f154": 439,
+        "f155": 439,
+        "drop153": 2038
+      }
+    },
+    {
+      "name": "[60Hz] windowEnd 경계: clock 539 표시 탄 픽셀 > 540(창 종료 정리 후)",
+      "ok": true,
+      "detail": {
+        "f538": 3547,
+        "f539": 3527,
+        "f540": 512,
+        "drop539": 3015
+      }
+    },
+    {
+      "name": "[60Hz] 페이지·가상 루프 오류 0",
+      "ok": true,
+      "detail": {
+        "pageErrors": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "[120Hz] nextBlockStart 경계: clock 153 표시 탄 픽셀 > 154(정리 후) — 154=155 안정(잔여 정적 요소만)",
+      "ok": true,
+      "detail": {
+        "f152": 2473,
+        "f153": 2477,
+        "f154": 439,
+        "f155": 439,
+        "drop153": 2038
+      }
+    },
+    {
+      "name": "[120Hz] windowEnd 경계: clock 539 표시 탄 픽셀 > 540(창 종료 정리 후)",
+      "ok": true,
+      "detail": {
+        "f538": 3547,
+        "f539": 3527,
+        "f540": 512,
+        "drop539": 3015
+      }
+    },
+    {
+      "name": "[120Hz] 페이지·가상 루프 오류 0",
+      "ok": true,
+      "detail": {
+        "pageErrors": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "60/120Hz 같은 clock의 탄 픽셀 수 동일(경계 152·153·154·538·539·540)",
+      "ok": true,
+      "detail": {
+        "h60": {
+          "152": 2473,
+          "153": 2477,
+          "154": 439,
+          "155": 439,
+          "538": 3547,
+          "539": 3527,
+          "540": 512
+        },
+        "h120": {
+          "152": 2473,
+          "153": 2477,
+          "154": 439,
+          "155": 439,
+          "538": 3547,
+          "539": 3527,
+          "540": 512
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    "c1-frame-153.png",
+    "c1-frame-154.png"
+  ],
+  "passed": 7,
+  "failed": 0
+}

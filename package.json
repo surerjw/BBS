@@ -61,7 +61,8 @@
     "report:mirror-impossible-audit": "esbuild scripts/mirrorImpossibleAudit.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorImpossibleAudit.mjs --log-level=error && node --max-old-space-size=4096 .tmp-test/mirrorImpossibleAudit.mjs",
     "report:chrono-crosscheck": "esbuild scripts/chronoHarnessCrosscheck.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoHarnessCrosscheck.mjs --log-level=error && node .tmp-test/chronoHarnessCrosscheck.mjs",
     "qa:chrono-crosscheck": "node scripts/chronoHarnessCrossCheckQa.mjs",
-    "qa:multitab-records": "node scripts/multiTabRecordsQa.mjs"
+    "qa:multitab-records": "node scripts/multiTabRecordsQa.mjs",
+    "report:mirror-fairness-c1": "esbuild scripts/mirrorFairnessC1Audit.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorFairnessC1Audit.mjs && node .tmp-test/mirrorFairnessC1Audit.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

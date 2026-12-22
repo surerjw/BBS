@@ -1,3 +1,8 @@
+## [2026-12-22] CMD-20261222-005 P1·P2 — Mirror 공정성·C1 정합성 재검증 · 기록 경합 설계 비교 · 릴리스 체크리스트 (로컬 `mirror-rework`, 미배포)
+
+- **P1 Mirror(코드 변경 0, 현 보완 후보 `de4341a` 유지)**: `scripts/mirrorFairnessC1Audit.ts` → `docs/data/mirror-fairness-c1-20261222/audit.json`. 1f 2.6px 고해상도 재검증(공식 16px/4f 고정 안전 10.2%/5.36% vs 1f 11.04%/6.64%, 4f 위상 변동 ±0.26pp, 1f에서 위반된 공식 셀 2/1개, 16px이 놓친 안전 프레임 0, 얇은 고정 성분 31개는 가장자리). 강제 이탈 1f 정의 확정=이전 셀 tt−1 안전·머물면 tt 첫 피격 (imp-1 3곳·imp-2 2곳 전부 확인). 예고 후 지연 0/6/12/18f는 스폰·5개 시작점·warnStart 위치 모두 생존 가능(1f 정밀 강제 신규 조합 없음→완화 없음). 동시 공격 ≤2·maxClearance<20px 프레임 0(40px 통로 imp-1/20px imp-2는 G1 기하 예외, 중첩 전용 아님). C1 37유닛 정리 표시-충돌 계약 일관(불가능1 5/5·삭제 71발, 불가능2 2/2) + `scripts/mirrorC1CleanupQa.mjs` 60/120Hz 연속 렌더 캡처 7/7(clock 153→154 nextBlockStart: 2,477→439px, 539→540 windowEnd: 3,527→512px, 60=120Hz; `c1-frame-153/154.png`). 수명/페이드 변경은 제안만.
+- **P2 (문서만)**: 다중 탭 기록 경합 해결책 6종 비교(Web Locks 권장·IDB 트랜잭션·CAS 흉내·키 분할·BroadcastChannel·Supabase, 구현 0). 10분 단일 생존은 300초 하드 타임아웃 + 백그라운드 프로세스 종료 확인으로 **불가능→미검증 유지**(재도전 반복 안 함). 브랜치 변경 목록·적용/롤백 순서·릴리스 QA 체크리스트 → `docs/MIRROR_FAIRNESS_C1_CMD005_20261222.md`, `docs/P2_RECORD_RACE_LONGRUN_RELEASE_20261222.md`. 페이싱 P0(페이서·점멸 보정)은 격리 `tmp/refresh-pacing-20261222`에만 있음(`452c183`·`0f6ad82`).
+
 ## [2026-12-22] CMD-20261222-004 P2 — Mirror 무한 장시간 · 다중 탭 기록 경쟁 QA (로컬 `mirror-rework`, 미배포)
 
 - Mirror 무한 **한 페이지 연속 재도전 10회(237.0초=3분 57초)** 실측(`scripts/longRunPerfQa.mjs` QA_BUDGET_MS): p50 16.7/p99 16.8ms·stall 0·heap 9.5MB 고정·리스너 고정·종료 후 rAF/리스너 잔존 0·AudioContext 1·오류 0 → 7/7. 도구 300초 제한으로 10분 단일 생존은 미검증.

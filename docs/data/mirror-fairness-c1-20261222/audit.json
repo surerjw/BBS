@@ -1,0 +1,1153 @@
+{
+  "generatedAt": "2026-12-22T06:53:40.063Z",
+  "note": "Mirror 엔진 동일 함수(mirrorHitTest/frameClearance/mirrorRingBullets) 기반 오프라인 계측. 사람 체감·난이도 판정 대체 아님. 2.6px 격자 축 이동(대각 근사).",
+  "cases": {
+    "impossible-1": {
+      "stage": "impossible-1",
+      "window": 540,
+      "fairness": {
+        "validateViolations": 0,
+        "maxConcurrentAttacks": 2,
+        "framesWith2ConcurrentAttacks": 331
+      },
+      "highRes1f": {
+        "gridStepPx": 2.6,
+        "gridCells": 30276,
+        "frames": 540,
+        "officialFixedSafe16px4f": {
+          "pct": 10.2,
+          "cells": 80,
+          "total": 784,
+          "phaseVariantPct": [
+            {
+              "phase": 0,
+              "fixedSafePct": 10.2
+            },
+            {
+              "phase": 1,
+              "fixedSafePct": 10.46
+            },
+            {
+              "phase": 2,
+              "fixedSafePct": 10.33
+            },
+            {
+              "phase": 3,
+              "fixedSafePct": 10.2
+            }
+          ]
+        },
+        "highResFixedSafe1f": {
+          "cells": 3341,
+          "pctOfGrid": 11.04
+        },
+        "highResFixedCellsOutsideOfficial16pxTarget": 3263,
+        "highResFixedCellsWithin16pxOfOfficialTarget": 3026,
+        "officialFixedSafeCellsViolatedInHighRes1f": 2,
+        "framesWhereOfficial16pxHasNoSafeCellBut1fHasSafeCells": 0,
+        "minSafeCells1f": {
+          "frame": 494,
+          "cells": 15667,
+          "pct": 51.75
+        },
+        "fixedSafeComponents": [
+          {
+            "cells": 688,
+            "bbox": [
+              1,
+              110,
+              33,
+              153
+            ],
+            "widthPx": 85.8,
+            "heightPx": 114.4,
+            "bboxPx": [
+              17,
+              300,
+              100,
+              412
+            ]
+          },
+          {
+            "cells": 676,
+            "bbox": [
+              141,
+              119,
+              173,
+              154
+            ],
+            "widthPx": 85.8,
+            "heightPx": 93.6,
+            "bboxPx": [
+              381,
+              323,
+              464,
+              414
+            ]
+          },
+          {
+            "cells": 407,
+            "bbox": [
+              141,
+              157,
+              173,
+              173
+            ],
+            "widthPx": 85.8,
+            "heightPx": 44.2,
+            "bboxPx": [
+              381,
+              422,
+              464,
+              464
+            ]
+          },
+          {
+            "cells": 403,
+            "bbox": [
+              1,
+              155,
+              33,
+              173
+            ],
+            "widthPx": 85.8,
+            "heightPx": 49.4,
+            "bboxPx": [
+              17,
+              417,
+              100,
+              464
+            ]
+          },
+          {
+            "cells": 223,
+            "bbox": [
+              54,
+              147,
+              62,
+              173
+            ],
+            "widthPx": 23.4,
+            "heightPx": 70.2,
+            "bboxPx": [
+              154,
+              396,
+              175,
+              464
+            ]
+          },
+          {
+            "cells": 206,
+            "bbox": [
+              112,
+              147,
+              119,
+              173
+            ],
+            "widthPx": 20.8,
+            "heightPx": 70.2,
+            "bboxPx": [
+              305,
+              396,
+              323,
+              464
+            ]
+          },
+          {
+            "cells": 135,
+            "bbox": [
+              160,
+              110,
+              173,
+              129
+            ],
+            "widthPx": 36.4,
+            "heightPx": 52,
+            "bboxPx": [
+              430,
+              300,
+              464,
+              349
+            ]
+          },
+          {
+            "cells": 109,
+            "bbox": [
+              83,
+              139,
+              91,
+              173
+            ],
+            "widthPx": 23.4,
+            "heightPx": 91,
+            "bboxPx": [
+              230,
+              375,
+              251,
+              464
+            ]
+          }
+        ],
+        "thinFixedSafeComponentsUnder40px": 31
+      },
+      "minimalPath": {
+        "moveFrames": 3,
+        "distancePx": 8,
+        "directionChanges": 0
+      },
+      "forcedDepartures": {
+        "count": 3,
+        "definitionConfirmedAll1f": true,
+        "list": [
+          {
+            "timeTt": 358,
+            "from": [
+              240.20000000000002,
+              396.2
+            ],
+            "to": [
+              237.6,
+              396.2
+            ],
+            "dir": "left",
+            "prevFrameClearance": 0.9,
+            "stayHitAtTt": true,
+            "firstHitFrameIfStay": 358,
+            "marginFrames": 1,
+            "frameClearanceFirstUnsafeFrame": 358,
+            "stayDamageAtTt": 1,
+            "threateningUidsAtTt": [
+              4
+            ],
+            "definition": "marginFrames = (머물 경우 첫 피격 프레임) − (마지막 안전 프레임 tt−1). 1f = tt에 바로 피격 = tt가 마지막 출발 기회.",
+            "fromCellSafeAtTtMinus1": true
+          },
+          {
+            "timeTt": 359,
+            "from": [
+              237.6,
+              396.2
+            ],
+            "to": [
+              235,
+              396.2
+            ],
+            "dir": "left",
+            "prevFrameClearance": 0.95,
+            "stayHitAtTt": true,
+            "firstHitFrameIfStay": 359,
+            "marginFrames": 1,
+            "frameClearanceFirstUnsafeFrame": 359,
+            "stayDamageAtTt": 1,
+            "threateningUidsAtTt": [
+              4
+            ],
+            "definition": "marginFrames = (머물 경우 첫 피격 프레임) − (마지막 안전 프레임 tt−1). 1f = tt에 바로 피격 = tt가 마지막 출발 기회.",
+            "fromCellSafeAtTtMinus1": true
+          },
+          {
+            "timeTt": 361,
+            "from": [
+              235,
+              396.2
+            ],
+            "to": [
+              232.4,
+              396.2
+            ],
+            "dir": "left",
+            "prevFrameClearance": 0.74,
+            "stayHitAtTt": true,
+            "firstHitFrameIfStay": 361,
+            "marginFrames": 1,
+            "frameClearanceFirstUnsafeFrame": 361,
+            "stayDamageAtTt": 1,
+            "threateningUidsAtTt": [
+              4
+            ],
+            "definition": "marginFrames = (머물 경우 첫 피격 프레임) − (마지막 안전 프레임 tt−1). 1f = tt에 바로 피격 = tt가 마지막 출발 기회.",
+            "fromCellSafeAtTtMinus1": true
+          }
+        ]
+      },
+      "delayTests": {
+        "starts": [
+          {
+            "point": "spawn",
+            "at": [
+              240,
+              396
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 357,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "center",
+            "at": [
+              240,
+              300
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 148,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "bottom-left",
+            "at": [
+              60,
+              420
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 149,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "bottom-right",
+            "at": [
+              420,
+              420
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 150,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "below-body",
+            "at": [
+              240,
+              180
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 55,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "left-wall",
+            "at": [
+              40,
+              260
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 382,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          }
+        ],
+        "forcedDepartureProbes": [
+          {
+            "timeTt": 358,
+            "fromCell": [
+              240.20000000000002,
+              396.2
+            ],
+            "threateningUid": 4,
+            "warningStart": 191,
+            "stayAtTtPossible": false,
+            "firstMoveOptionsAtTt": [
+              {
+                "dir": "stay",
+                "possible": false
+              },
+              {
+                "dir": "right",
+                "possible": false
+              },
+              {
+                "dir": "left",
+                "possible": true
+              },
+              {
+                "dir": "down",
+                "possible": true
+              },
+              {
+                "dir": "up",
+                "possible": false
+              }
+            ],
+            "pathPosAtWarnStart": [
+              240.20000000000002,
+              396.2
+            ],
+            "warnStartDelayPossible": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            }
+          },
+          {
+            "timeTt": 359,
+            "fromCell": [
+              237.6,
+              396.2
+            ],
+            "threateningUid": 4,
+            "warningStart": 191,
+            "stayAtTtPossible": false,
+            "firstMoveOptionsAtTt": [
+              {
+                "dir": "stay",
+                "possible": false
+              },
+              {
+                "dir": "right",
+                "possible": false
+              },
+              {
+                "dir": "left",
+                "possible": true
+              },
+              {
+                "dir": "down",
+                "possible": true
+              },
+              {
+                "dir": "up",
+                "possible": false
+              }
+            ],
+            "pathPosAtWarnStart": [
+              240.20000000000002,
+              396.2
+            ],
+            "warnStartDelayPossible": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            }
+          },
+          {
+            "timeTt": 361,
+            "fromCell": [
+              235,
+              396.2
+            ],
+            "threateningUid": 4,
+            "warningStart": 191,
+            "stayAtTtPossible": false,
+            "firstMoveOptionsAtTt": [
+              {
+                "dir": "stay",
+                "possible": false
+              },
+              {
+                "dir": "right",
+                "possible": false
+              },
+              {
+                "dir": "left",
+                "possible": true
+              },
+              {
+                "dir": "down",
+                "possible": true
+              },
+              {
+                "dir": "up",
+                "possible": false
+              }
+            ],
+            "pathPosAtWarnStart": [
+              240.20000000000002,
+              396.2
+            ],
+            "warnStartDelayPossible": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            }
+          }
+        ]
+      },
+      "overlapCheck": {
+        "maxConcurrentAttacks": 2,
+        "framesWith2ConcurrentAttacks": 331,
+        "framesMaxClearanceUnder20px": 0,
+        "narrowFramesWith2PlusAttacks": 0,
+        "narrowByConcurrency": {},
+        "minMaxClearancePx": 43.2,
+        "minMaxClearanceFrame": 493,
+        "narrowSample": []
+      },
+      "c1Contract": {
+        "units": 5,
+        "allConsistent": true,
+        "totalOnScreenDeleted": 71,
+        "rows": [
+          {
+            "entity": "body",
+            "actStart": 30,
+            "assignedFrames": 124,
+            "rawLife": 324,
+            "tEnd": 154,
+            "cause": "nextBlockStart",
+            "onScreenBulletsAtLastVisibleFrame": 15,
+            "visibleFrameBefore": true,
+            "visibleFrameAfter": false,
+            "ownHitTestHitsAtLastVisibleFrame": 15,
+            "ownActivationAfter": false,
+            "hypotheticalBulletsIfNotClippedAtTEnd": 15,
+            "otherUnitHitsAtSamePositionsAtTEnd": 0,
+            "boundaryConsistent": true
+          },
+          {
+            "entity": "clone2",
+            "actStart": 54,
+            "assignedFrames": 100,
+            "rawLife": 360,
+            "tEnd": 154,
+            "cause": "nextBlockStart",
+            "onScreenBulletsAtLastVisibleFrame": 16,
+            "visibleFrameBefore": true,
+            "visibleFrameAfter": false,
+            "ownHitTestHitsAtLastVisibleFrame": 16,
+            "ownActivationAfter": false,
+            "hypotheticalBulletsIfNotClippedAtTEnd": 16,
+            "otherUnitHitsAtSamePositionsAtTEnd": 1,
+            "boundaryConsistent": true
+          },
+          {
+            "entity": "body",
+            "actStart": 221,
+            "assignedFrames": 168,
+            "rawLife": 302,
+            "tEnd": 389,
+            "cause": "nextBlockStart",
+            "onScreenBulletsAtLastVisibleFrame": 11,
+            "visibleFrameBefore": true,
+            "visibleFrameAfter": false,
+            "ownHitTestHitsAtLastVisibleFrame": 11,
+            "ownActivationAfter": false,
+            "hypotheticalBulletsIfNotClippedAtTEnd": 11,
+            "otherUnitHitsAtSamePositionsAtTEnd": 0,
+            "boundaryConsistent": true
+          },
+          {
+            "entity": "clone1",
+            "actStart": 245,
+            "assignedFrames": 144,
+            "rawLife": 322,
+            "tEnd": 389,
+            "cause": "nextBlockStart",
+            "onScreenBulletsAtLastVisibleFrame": 11,
+            "visibleFrameBefore": true,
+            "visibleFrameAfter": false,
+            "ownHitTestHitsAtLastVisibleFrame": 11,
+            "ownActivationAfter": false,
+            "hypotheticalBulletsIfNotClippedAtTEnd": 11,
+            "otherUnitHitsAtSamePositionsAtTEnd": 2,
+            "boundaryConsistent": true
+          },
+          {
+            "entity": "body",
+            "actStart": 476,
+            "assignedFrames": 64,
+            "rawLife": 306,
+            "tEnd": 540,
+            "cause": "windowEnd",
+            "onScreenBulletsAtLastVisibleFrame": 18,
+            "visibleFrameBefore": true,
+            "visibleFrameAfter": false,
+            "ownHitTestHitsAtLastVisibleFrame": 18,
+            "ownActivationAfter": false,
+            "hypotheticalBulletsIfNotClippedAtTEnd": 18,
+            "otherUnitHitsAtSamePositionsAtTEnd": 0,
+            "boundaryConsistent": true
+          }
+        ]
+      }
+    },
+    "impossible-2": {
+      "stage": "impossible-2",
+      "window": 540,
+      "fairness": {
+        "validateViolations": 0,
+        "maxConcurrentAttacks": 2,
+        "framesWith2ConcurrentAttacks": 291
+      },
+      "highRes1f": {
+        "gridStepPx": 2.6,
+        "gridCells": 30276,
+        "frames": 540,
+        "officialFixedSafe16px4f": {
+          "pct": 5.36,
+          "cells": 42,
+          "total": 784,
+          "phaseVariantPct": [
+            {
+              "phase": 0,
+              "fixedSafePct": 5.36
+            },
+            {
+              "phase": 1,
+              "fixedSafePct": 5.48
+            },
+            {
+              "phase": 2,
+              "fixedSafePct": 5.48
+            },
+            {
+              "phase": 3,
+              "fixedSafePct": 5.36
+            }
+          ]
+        },
+        "highResFixedSafe1f": {
+          "cells": 2009,
+          "pctOfGrid": 6.64
+        },
+        "highResFixedCellsOutsideOfficial16pxTarget": 1968,
+        "highResFixedCellsWithin16pxOfOfficialTarget": 1704,
+        "officialFixedSafeCellsViolatedInHighRes1f": 1,
+        "framesWhereOfficial16pxHasNoSafeCellBut1fHasSafeCells": 0,
+        "minSafeCells1f": {
+          "frame": 72,
+          "cells": 15916,
+          "pct": 52.57
+        },
+        "fixedSafeComponents": [
+          {
+            "cells": 407,
+            "bbox": [
+              141,
+              157,
+              173,
+              173
+            ],
+            "widthPx": 85.8,
+            "heightPx": 44.2,
+            "bboxPx": [
+              381,
+              422,
+              464,
+              464
+            ]
+          },
+          {
+            "cells": 260,
+            "bbox": [
+              5,
+              159,
+              28,
+              173
+            ],
+            "widthPx": 62.4,
+            "heightPx": 39,
+            "bboxPx": [
+              27,
+              427,
+              87,
+              464
+            ]
+          },
+          {
+            "cells": 240,
+            "bbox": [
+              141,
+              20,
+              173,
+              33
+            ],
+            "widthPx": 85.8,
+            "heightPx": 36.4,
+            "bboxPx": [
+              381,
+              66,
+              464,
+              100
+            ]
+          },
+          {
+            "cells": 137,
+            "bbox": [
+              141,
+              141,
+              166,
+              151
+            ],
+            "widthPx": 67.6,
+            "heightPx": 28.6,
+            "bboxPx": [
+              381,
+              381,
+              446,
+              407
+            ]
+          },
+          {
+            "cells": 126,
+            "bbox": [
+              154,
+              112,
+              173,
+              119
+            ],
+            "widthPx": 52,
+            "heightPx": 20.8,
+            "bboxPx": [
+              414,
+              305,
+              464,
+              323
+            ]
+          },
+          {
+            "cells": 112,
+            "bbox": [
+              141,
+              1,
+              170,
+              8
+            ],
+            "widthPx": 78,
+            "heightPx": 20.8,
+            "bboxPx": [
+              381,
+              17,
+              456,
+              35
+            ]
+          },
+          {
+            "cells": 107,
+            "bbox": [
+              83,
+              141,
+              86,
+              173
+            ],
+            "widthPx": 10.4,
+            "heightPx": 85.8,
+            "bboxPx": [
+              230,
+              381,
+              238,
+              464
+            ]
+          },
+          {
+            "cells": 105,
+            "bbox": [
+              54,
+              149,
+              62,
+              173
+            ],
+            "widthPx": 23.4,
+            "heightPx": 65,
+            "bboxPx": [
+              154,
+              401,
+              175,
+              464
+            ]
+          }
+        ],
+        "thinFixedSafeComponentsUnder40px": 31
+      },
+      "minimalPath": {
+        "moveFrames": 2,
+        "distancePx": 5,
+        "directionChanges": 0
+      },
+      "forcedDepartures": {
+        "count": 2,
+        "definitionConfirmedAll1f": true,
+        "list": [
+          {
+            "timeTt": 267,
+            "from": [
+              240.20000000000002,
+              396.2
+            ],
+            "to": [
+              237.6,
+              396.2
+            ],
+            "dir": "left",
+            "prevFrameClearance": 0.87,
+            "stayHitAtTt": true,
+            "firstHitFrameIfStay": 267,
+            "marginFrames": 1,
+            "frameClearanceFirstUnsafeFrame": 267,
+            "stayDamageAtTt": 1,
+            "threateningUidsAtTt": [
+              3
+            ],
+            "definition": "marginFrames = (머물 경우 첫 피격 프레임) − (마지막 안전 프레임 tt−1). 1f = tt에 바로 피격 = tt가 마지막 출발 기회.",
+            "fromCellSafeAtTtMinus1": true
+          },
+          {
+            "timeTt": 269,
+            "from": [
+              237.6,
+              396.2
+            ],
+            "to": [
+              235,
+              396.2
+            ],
+            "dir": "left",
+            "prevFrameClearance": 0.06,
+            "stayHitAtTt": true,
+            "firstHitFrameIfStay": 269,
+            "marginFrames": 1,
+            "frameClearanceFirstUnsafeFrame": 269,
+            "stayDamageAtTt": 1,
+            "threateningUidsAtTt": [
+              3
+            ],
+            "definition": "marginFrames = (머물 경우 첫 피격 프레임) − (마지막 안전 프레임 tt−1). 1f = tt에 바로 피격 = tt가 마지막 출발 기회.",
+            "fromCellSafeAtTtMinus1": true
+          }
+        ]
+      },
+      "delayTests": {
+        "starts": [
+          {
+            "point": "spawn",
+            "at": [
+              240,
+              396
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 266,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "center",
+            "at": [
+              240,
+              300
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 58,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "bottom-left",
+            "at": [
+              60,
+              420
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 402,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "bottom-right",
+            "at": [
+              420,
+              420
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 403,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "below-body",
+            "at": [
+              240,
+              180
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 46,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          },
+          {
+            "point": "left-wall",
+            "at": [
+              40,
+              260
+            ],
+            "safeAtFrame0": true,
+            "maxStayFramesBeforeMustMove": 56,
+            "possibleAtDelay": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            },
+            "firstMoveSurvivingChoices": [
+              "stay",
+              "right",
+              "left",
+              "down",
+              "up"
+            ]
+          }
+        ],
+        "forcedDepartureProbes": [
+          {
+            "timeTt": 267,
+            "fromCell": [
+              240.20000000000002,
+              396.2
+            ],
+            "threateningUid": 3,
+            "warningStart": 114,
+            "stayAtTtPossible": false,
+            "firstMoveOptionsAtTt": [
+              {
+                "dir": "stay",
+                "possible": false
+              },
+              {
+                "dir": "right",
+                "possible": false
+              },
+              {
+                "dir": "left",
+                "possible": true
+              },
+              {
+                "dir": "down",
+                "possible": true
+              },
+              {
+                "dir": "up",
+                "possible": false
+              }
+            ],
+            "pathPosAtWarnStart": [
+              240.20000000000002,
+              396.2
+            ],
+            "warnStartDelayPossible": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            }
+          },
+          {
+            "timeTt": 269,
+            "fromCell": [
+              237.6,
+              396.2
+            ],
+            "threateningUid": 3,
+            "warningStart": 114,
+            "stayAtTtPossible": false,
+            "firstMoveOptionsAtTt": [
+              {
+                "dir": "stay",
+                "possible": false
+              },
+              {
+                "dir": "right",
+                "possible": false
+              },
+              {
+                "dir": "left",
+                "possible": true
+              },
+              {
+                "dir": "down",
+                "possible": true
+              },
+              {
+                "dir": "up",
+                "possible": false
+              }
+            ],
+            "pathPosAtWarnStart": [
+              240.20000000000002,
+              396.2
+            ],
+            "warnStartDelayPossible": {
+              "0": true,
+              "6": true,
+              "12": true,
+              "18": true
+            }
+          }
+        ]
+      },
+      "overlapCheck": {
+        "maxConcurrentAttacks": 2,
+        "framesWith2ConcurrentAttacks": 291,
+        "framesMaxClearanceUnder20px": 0,
+        "narrowFramesWith2PlusAttacks": 0,
+        "narrowByConcurrency": {},
+        "minMaxClearancePx": 43.2,
+        "minMaxClearanceFrame": 72,
+        "narrowSample": []
+      },
+      "c1Contract": {
+        "units": 2,
+        "allConsistent": true,
+        "totalOnScreenDeleted": 15,
+        "rows": [
+          {
+            "entity": "body",
+            "actStart": 144,
+            "assignedFrames": 203,
+            "rawLife": 267,
+            "tEnd": 347,
+            "cause": "nextBlockStart",
+            "onScreenBulletsAtLastVisibleFrame": 6,
+            "visibleFrameBefore": true,
+            "visibleFrameAfter": false,
+            "ownHitTestHitsAtLastVisibleFrame": 6,
+            "ownActivationAfter": false,
+            "hypotheticalBulletsIfNotClippedAtTEnd": 6,
+            "otherUnitHitsAtSamePositionsAtTEnd": 1,
+            "boundaryConsistent": true
+          },
+          {
+            "entity": "clone1",
+            "actStart": 168,
+            "assignedFrames": 179,
+            "rawLife": 323,
+            "tEnd": 347,
+            "cause": "nextBlockStart",
+            "onScreenBulletsAtLastVisibleFrame": 9,
+            "visibleFrameBefore": true,
+            "visibleFrameAfter": false,
+            "ownHitTestHitsAtLastVisibleFrame": 9,
+            "ownActivationAfter": false,
+            "hypotheticalBulletsIfNotClippedAtTEnd": 9,
+            "otherUnitHitsAtSamePositionsAtTEnd": 0,
+            "boundaryConsistent": true
+          }
+        ]
+      }
+    }
+  }
+}
