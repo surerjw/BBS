@@ -1,0 +1,158 @@
+{
+  "target": "mirror",
+  "startedAt": "2026-12-22T01:13:06.730Z",
+  "stages": [
+    {
+      "label": "M1-practice-tail",
+      "frames": 300,
+      "durationSec": 4.98,
+      "cells": 64,
+      "activeCells": 64,
+      "maxCellHz": 2.41,
+      "worstCell": 51,
+      "maxCellAmp": 0.1032,
+      "globalHz": 1.91,
+      "globalCycles": 9.5,
+      "globalAmp": 0.0443,
+      "maxGlobalStep": 0.0437,
+      "maxCellStep": 0.0792,
+      "maxAreaFrac": 0.16,
+      "bigGlobalStepsPerSec": 0.2,
+      "topCells": [
+        {
+          "i": 35,
+          "hz": 0.8,
+          "amp": 0.1032,
+          "cycles": 4
+        },
+        {
+          "i": 36,
+          "hz": 1.1,
+          "amp": 0.0732,
+          "cycles": 5.5
+        },
+        {
+          "i": 27,
+          "hz": 1.91,
+          "amp": 0.0579,
+          "cycles": 9.5
+        },
+        {
+          "i": 34,
+          "hz": 1.1,
+          "amp": 0.0574,
+          "cycles": 5.5
+        },
+        {
+          "i": 37,
+          "hz": 0.8,
+          "amp": 0.0543,
+          "cycles": 4
+        },
+        {
+          "i": 33,
+          "hz": 0.8,
+          "amp": 0.0541,
+          "cycles": 4
+        }
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "name": "M1-clock10",
+      "clock": 10,
+      "stage": 1,
+      "overlay": "bossTurn",
+      "card": null
+    },
+    {
+      "name": "M1-clock24",
+      "clock": 25,
+      "stage": 1,
+      "overlay": "bossTurn",
+      "card": null
+    },
+    {
+      "name": "M1-clock40",
+      "clock": 40,
+      "stage": 1,
+      "overlay": "bossTurn",
+      "card": null
+    },
+    {
+      "name": "M1-clock56",
+      "clock": 56,
+      "stage": 1,
+      "overlay": "bossTurn",
+      "card": null
+    },
+    {
+      "name": "M1-clock70",
+      "clock": 70,
+      "stage": 1,
+      "overlay": "bossTurn",
+      "card": null
+    }
+  ],
+  "contrast": {
+    "m1": {
+      "bg": [
+        6,
+        8,
+        16
+      ],
+      "fg": [
+        255,
+        230,
+        233
+      ],
+      "ratio": 16.9
+    }
+  },
+  "checks": [
+    {
+      "name": "M1 균열 예고선 대비 ≥ 3:1 (실측 픽셀)",
+      "ok": true,
+      "detail": {
+        "bg": [
+          6,
+          8,
+          16
+        ],
+        "fg": [
+          255,
+          230,
+          233
+        ],
+        "ratio": 16.9
+      }
+    },
+    {
+      "name": "Mirror 콘솔·페이지 오류 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "[M1-practice-tail] 셀 최대 주기적 점멸 < 3Hz (실측 2.41Hz, 진폭≥0.008 셀 64개)",
+      "ok": true,
+      "detail": {
+        "maxCellHz": 2.41,
+        "worstCell": 51,
+        "maxCellAmp": 0.1032
+      }
+    },
+    {
+      "name": "[M1-practice-tail] 전체 화면 강한 전환 없음(평균 1프레임 ΔL 0.0437, 큰 변화 0.2회/s, 최대 면적 16%)",
+      "ok": true,
+      "detail": {
+        "maxGlobalStep": 0.0437,
+        "bigGlobalStepsPerSec": 0.2,
+        "maxAreaFrac": 0.16,
+        "maxCellStep": 0.0792
+      }
+    }
+  ],
+  "passed": 4,
+  "failed": 0
+}
