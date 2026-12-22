@@ -1,3 +1,10 @@
+## [2026-12-22] 품질 개선 2차 사이클 — P0-A/P0-B/P1-A/P1-B 감사 (CMD-20261222-002, 로컬, 미배포)
+
+- **P0-A 주사율 공정성**: 5개 전투 루프 모두 rAF 1회=게임 프레임 1스텝(타임스탬프/상한 없음). 가상 rAF 30/60/90/120/144Hz로 공격 450f·반격 270f·전환 54f·이동 2.6px/f은 불변, 실시간만 120Hz 2.0배·144Hz 2.4배(기록 survivalMs=inPlay×16.667 동일). 120Hz에서 Glitch 25f 점멸 2.4→4.8Hz 위험. **코드/기록 변경 0**, 고정 60 updates/s 상한(권장)·렌더 보간 대안 제안 → `docs/REFRESH_RATE_AUDIT_20261222.md`.
+- **P0-B QA 훅·릴리스 무결성**: `__clockTowerAudio`(SFX만)·`__mirrorBattle.read`·`__glitchBattle.read`(읽기 전용)·`?playtest=…`(recordTarget none·TEST 배지) 인벤토리, 상태 변이/기록 우회 0, dist 비밀·QA 산출물 0 → 게임 코드 변경 0. QA 빌드 분리 제안·브랜치 차이·통합 리허설(충돌 3건 해소·typecheck/build/단위/브라우저 smoke 통과)·릴리스 체크리스트 → `docs/QA_HOOK_RELEASE_AUDIT_20261222.md`.
+- **P1-A 기록 경계**: Mirror `190e7f2`(quota→메모리 병합·복귀 저장·손상 백업 정직 표기·무효 입력/키 위조 거부, tests 89·dbFailureQa fail/delay 8/8·records QA 15/15). Glitch `1821891` 이식(tests 91·records QA 12/12, dbFailureQa는 Mirror 전용) → `docs/P1_RECORDS_RECOVERY_AUDIT_20261222.md`.
+- **P1-B 성능·점멸**: `longRunPerfQa.mjs` Glitch 15회(easy/normal/hard 각 5회, 400.6s) p50 16.7/p99 16.8ms·stall 0·heap 9.5MB·리스너 고정·종료 후 잔존 0, Mirror 무한 3회(71s). `flickerHighRiskQa.mjs`(glitch-v1) 원본 픽셀 60Hz 2.5Hz(4~6Hz 픽셀 0) → 120Hz 모사 5.0Hz(4~6Hz 픽셀 79). 미검증: 사람 플레이·실기기·Firefox/WebKit·물리 120Hz → `docs/P1B_PERF_FLICKER_AUDIT_20261222.md`.
+
 ## [2026-12-22] Mirror 난이도 상향 **Beta 6.2.0 후보** (CMD-20261222-003 · 승찬님 실플레이 피드백 · 로컬 `mirror-rework`, 미배포)
 
 - 피드백: *"미러 보스의 난이도가 너무 쉬운 것 같아. 전체적인 난이도의 기준을 크로노 보스랑 맞추는게 좋을 것 같아."* — 60 업데이트/s 동일 조건 B0 비교(`scripts/balanceCompareReport.ts` → `docs/data/balance-20261222/b0-before.json`·`b2-after.json`): Mirror 활성 37~73%·최장 무공격 10~208f vs Chrono 75~100%·0~9f.
