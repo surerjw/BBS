@@ -429,7 +429,7 @@ export default function PatchNotesModal({ open, onClose }: { open: boolean; onCl
             type="button"
             onClick={onClose}
             aria-label="패치노트 닫기"
-            className="rounded-lg border border-slate-700 p-2 text-slate-400 transition-colors hover:border-amber-400/50 hover:text-amber-200"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-700 p-0 text-slate-400 transition-colors hover:border-amber-400/50 hover:text-amber-200"
           >
             <X className="h-5 w-5" />
           </button>

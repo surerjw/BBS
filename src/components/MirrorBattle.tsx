@@ -940,7 +940,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       </div>
 
       {showTouchControls && (
-        <div className="w-full max-w-[520px] flex justify-start px-2">
+        <div className="flex w-full max-w-[520px] shrink-0 justify-start px-2">
           <TouchJoystick onMove={(x, y) => { stateRef.current.joystick = { x, y }; }} />
         </div>
       )}
@@ -1018,18 +1018,18 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       </div>
 
       {isPractice && flow.overlay !== 'intro' && (
-        <div className="flex w-full max-w-[520px] items-center gap-2">
+        <div className="flex w-full max-w-[520px] flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={restartPattern}
-            className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10"
           >
             패턴 다시
           </button>
           <button
             type="button"
             onClick={togglePracticePause}
-            className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10"
           >
             {flow.overlay === 'paused' ? '재개' : '일시정지'}
           </button>
@@ -1037,7 +1037,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
             type="button"
             onClick={stepFrame}
             disabled={flow.overlay !== 'paused'}
-            className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10 disabled:opacity-40"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-teal-500/40 px-3 text-xs font-bold text-teal-200 hover:bg-teal-500/10 disabled:opacity-40"
           >
             +1f
           </button>
@@ -1050,9 +1050,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
 
       {flow.overlay === 'intro' && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#050810]/70 backdrop-blur-sm">
-          <div className="space-y-4 p-6 text-center">
-            <p className="text-3xl font-bold text-teal-200">거울의 수호자</p>
-            <h2 className="text-5xl font-black tracking-widest text-teal-300">미러</h2>
+          <div className="space-y-2 p-3 text-center sm:space-y-4 sm:p-6">
+            <p className="text-2xl font-bold text-teal-200 sm:text-3xl">거울의 수호자</p>
+            <h2 className="text-4xl font-black tracking-widest text-teal-300 sm:text-5xl">미러</h2>
             <p className="mx-auto max-w-xs text-sm leading-relaxed text-teal-100/70">{introText}</p>
             <p className="text-xs text-slate-400">
               다음: {nextStagePreview}단계 · 이번 판 {flow.hits}/{MIRROR_HITS_TO_WIN} 반격
