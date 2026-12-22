@@ -220,6 +220,8 @@ export function loadBestRecords(): BestRecordsFile {
     return memoryFile;
   }
   if (raw === null || raw === '') {
+    // 용량 초과 등으로 방금 메모리에만 보관한 기록이 있으면, 읽기가 가능해졌다는 이유로 지우지 않는다.
+    if (memoryFile && memoryFile.storage === 'memory') return memoryFile;
     memoryFile = emptyFile('local');
     return memoryFile;
   }
