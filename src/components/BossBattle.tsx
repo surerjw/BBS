@@ -213,6 +213,8 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     hurtFlash: number;
     overlay: string;
     counterTimer: number;
+    /** CMD-20261222-006 P0-B: 이번 반격 기회를 이미 동기 소비했는지(React state flush와 무관한 단일 소비 잠금) */
+    counterConsumed: boolean;
     counterFlash: number;
     /** 반격 결과 연출 후 다음 공격 창까지의 프레임 잠금(일시정지·탭 비활성에서 자연히 멈춘다) */
     counterHold: number;
@@ -258,6 +260,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     hurtFlash: 0,
     overlay: 'intro',
     counterTimer: 0,
+    counterConsumed: false,
     counterFlash: 0,
     counterHold: 0,
     lastAttackTick: 0,
@@ -368,6 +371,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     s.bullets = [];
     s.boss.blades = [];
     s.counterTimer = COUNTER_WINDOW;
+    s.counterConsumed = false; // 새 반격 기회 열림 — 이번 턴에 1회만 소비 가능
     s.counterFlash = 0;
     setTurn('player');
     setOverlay('playerTurn');
@@ -402,6 +406,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const startBossTurn = useCallback((kind: AttackKind) => {
     const s = stateRef.current;
     s.turn = 'boss';
+    s.counterConsumed = true; // 보스 턴 시작 = 이전 반격 기회 닫힘
     s.boss.attackKind = kind;
     // 무한모드는 HP 파생이 아니라 명시 상태(`stageNo`)가 단계의 유일한 출처다.
     const stage = mode === 'endless' ? s.stageNo : hpToStage(Math.max(BOSS_MAX_HP - s.bossHits * 4, 1));
@@ -595,6 +600,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     setUnlockedHidden([]);
     chronoTrackerRef.current = createChronoRampageTracker();
     cycle12ClearedRef.current = false;
+    stateRef.current.counterConsumed = false;
     if (mode === 'endless') {
       const start = initialChronoProgress();
       const s = stateRef.current;
@@ -718,15 +724,28 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    // CMD-20261222-006 P0-B: 유효성 검사를 통과한 직후 이번 반격 기회를 동기적으로 1회만 소비한다.
+    // React 렌더/effect의 overlay 동기화를 기다리지 않으므로 같은 프레임의 두 번째 Space·버튼·자동 반복은
+    // 여기서 막히고, 피해·효과음·전환·타이머·저장은 정확히 1회만 일어난다.
+    // 잘못된 입력(보스 턴·일시정지·인트로·다른 턴)은 위에서 이미 반환되어 기회를 소비하지 않는다.
+    if (s.counterConsumed) return;
+    const perfect = isPerfectTiming(s.counterTimer);
+    s.counterConsumed = true;
     sound.init();
     if (mode === 'endless') {
       // 무한모드의 반격은 사이클당 1회이며 보스 HP·승리 판정에 쓰지 않는다.
-      resolveEndlessCounterRef.current(isPerfectTiming(s.counterTimer));
+      resolveEndlessCounterRef.current(perfect);
       return;
     }
-    dealDamageToBoss(isPerfectTiming(s.counterTimer));
-    if (s.bossHits >= BOSS_HITS_TO_WIN) return;
+    dealDamageToBoss(perfect);
+    if (s.bossHits >= BOSS_HITS_TO_WIN) {
+      s.turn = 'boss';
+      s.overlay = 'victory';
+      return;
+    }
     s.boss.attackTimer = ATTACK_DURATION;
+    s.turn = 'boss';
+    s.overlay = 'bossTurn';
     setOverlay('bossTurn');
     setTurn('boss');
   }, [dealDamageToBoss, mode]);
@@ -735,6 +754,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const missCounter = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    s.counterConsumed = true; // 시간 초과로 닫힌 기회는 소비 처리
     if (mode === 'endless') {
       // 놓쳐도 3단계를 반복하지 않고 곧바로 4단계로 넘어간다(사이클 길이 예측 가능성).
       s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
@@ -828,6 +848,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     stateRef.current.cycleBanner = null;
     stateRef.current.timeReverseTimer = 0;
     stateRef.current.counterTimer = 0;
+    stateRef.current.counterConsumed = false;
     stateRef.current.counterFlash = 0;
     stateRef.current.counterHold = 0;
     stateRef.current.counterSpin = 0;
