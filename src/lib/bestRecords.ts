@@ -75,6 +75,11 @@ export interface SubmitResult {
 const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
 const MODES: BestRecordMode[] = ['normal', 'impossible', 'endless'];
 
+/** 이 버전이 기록을 저장·복원할 수 있는 보스인지(모르는 id는 저장하지 않고 복원 시 제외). */
+function isKnownBossId(value: unknown): value is BossId {
+  return value === 'chrono' || value === 'gearknight' || value === 'void' || value === 'mirror';
+}
+
 let memoryFile: BestRecordsFile | null = null;
 let warned = false;
 
@@ -117,7 +122,7 @@ export function bestKey(bossId: BossId, mode: BestRecordMode, difficulty: Diffic
 
 function clampStage(value: unknown): 1 | 2 | 3 | 4 {
   const n = Math.round(Number(value));
-  if (n <= 1) return 1;
+  if (!Number.isFinite(n) || n <= 1) return 1;
   if (n === 2) return 2;
   if (n === 3) return 3;
   return 4;
@@ -128,7 +133,7 @@ function isEntryLike(value: unknown): value is BestEntry {
   const entry = value as Record<string, unknown>;
   return (
     typeof entry.bossId === 'string' &&
-    (entry.bossId === 'chrono' || entry.bossId === 'gearknight' || entry.bossId === 'void' || entry.bossId === 'mirror') &&
+    isKnownBossId(entry.bossId) &&
     typeof entry.mode === 'string' &&
     MODES.includes(entry.mode as BestRecordMode) &&
     typeof entry.difficulty === 'string' &&
@@ -143,9 +148,8 @@ function normalizeEntry(value: BestEntry): BestEntry {
   const survivalMs = Math.max(0, Math.round(value.survivalMs));
   const achievedAt = typeof value.achievedAt === 'string' ? value.achievedAt : new Date().toISOString();
   return {
-    key: typeof value.key === 'string' && value.key.length > 0
-      ? value.key
-      : bestKey(value.bossId, value.mode, value.difficulty, value.metric === 'clearTime' ? 'clearTime' : 'survival'),
+    // 키는 항목의 보스·모드·난이도·지표에서 항상 다시 계산한다(손상·위조 키로 다른 기록을 덮지 않는다).
+    key: bestKey(value.bossId, value.mode, value.difficulty, value.metric === 'clearTime' ? 'clearTime' : 'survival'),
     bossId: value.bossId,
     mode: value.mode,
     difficulty: value.difficulty,
@@ -227,14 +231,47 @@ export function loadBestRecords(): BestRecordsFile {
   }
   const parsed = parseFile(raw);
   if (!parsed) {
-    // 손상: 덮어쓰기 전에 원문을 백업한다.
+    // 손상: 덮어쓰기 전에 원문을 백업한다. 백업 실패를 "보관했습니다"로 표시하지 않는다.
+    let backupSaved = false;
     try {
       storage.setItem(BEST_RECORDS_BACKUP_KEY, raw);
+      backupSaved = true;
     } catch {
       warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
     }
-    memoryFile = emptyFile('local', '기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.');
+    memoryFile = emptyFile('local', backupSaved
+      ? '기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.'
+      : '기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.');
     return memoryFile;
+  }
+  if (parsed.readOnly) {
+    memoryFile = parsed;
+    return parsed;
+  }
+  // 같은 세션에서 quota 등으로 메모리에만 보관한 기록이 있으면, 영구 기록과 키별로 합쳐 더 좋은 쪽을 남긴다.
+  if (memoryFile && memoryFile.storage === 'memory') {
+    const map = new Map(parsed.records.map((entry) => [entry.key, entry]));
+    let hasMemoryOnly = false;
+    for (const entry of memoryFile.records) {
+      const current = map.get(entry.key);
+      if (!current) {
+        map.set(entry.key, entry);
+        hasMemoryOnly = true;
+      } else if (isBetter(entry, current)) {
+        map.set(entry.key, entry);
+        hasMemoryOnly = true;
+      }
+    }
+    if (hasMemoryOnly) {
+      const merged: BestRecordsFile = {
+        ...parsed,
+        records: capRecords(Array.from(map.values())),
+        storage: 'memory',
+        notice: memoryFile.notice ?? parsed.notice,
+      };
+      // 저장이 다시 가능해졌으면 이 시점에 영구 반영을 시도한다(성공하면 storage local로 복귀).
+      return persist(merged);
+    }
   }
   memoryFile = parsed;
   return parsed;
@@ -301,14 +338,25 @@ function capRecords(records: BestEntry[]): BestEntry[] {
  */
 export function submitRun(result: RunResult): SubmitResult {
   const file = loadBestRecords();
-  const mode: BestRecordMode = result.mode === 'endless' ? 'endless' : result.mode === 'impossible' ? 'impossible' : 'normal';
+  const mode: BestRecordMode = result.mode === 'endless' ? 'endless' : result.mode === 'impossible' ? 'impossible' : result.mode === 'normal' ? 'normal' : (null as unknown as BestRecordMode);
+  const valid = isKnownBossId(result.bossId)
+    && mode !== null
+    && DIFFICULTIES.includes(result.difficulty)
+    && (result.outcome === 'victory' || result.outcome === 'defeat');
+  // 잘못된 보스/모드/난이도/결과는 저장하지 않는다(기존 기록은 그대로).
+  if (!valid) {
+    const best = file.records.find((entry) => entry.bossId === result.bossId && entry.mode === result.mode && entry.difficulty === result.difficulty) ?? null;
+    return { file, best, isNewBest: false };
+  }
   const key = bestKey(result.bossId, mode, result.difficulty, 'survival');
   const current = file.records.find((entry) => entry.key === key) ?? null;
 
   if (file.readOnly) return { file, best: current, isNewBest: false };
 
   const achievedAt = result.achievedAt ?? new Date().toISOString();
-  const survivalMs = Math.max(0, Math.round(result.survivalMs));
+  const survivalMs = Number.isFinite(result.survivalMs) ? Math.max(0, Math.round(result.survivalMs)) : 0;
+  const cycle = Number.isFinite(result.cycle) ? Math.max(1, Math.round(result.cycle)) : 1;
+  const hpLeft = Number.isFinite(result.hpLeft) ? Math.min(5, Math.max(0, Math.round(result.hpLeft))) : 0;
   const candidate: BestEntry = {
     key,
     bossId: result.bossId,
@@ -317,10 +365,10 @@ export function submitRun(result: RunResult): SubmitResult {
     metric: 'survival',
     survivalMs,
     survivalSeconds: Math.floor(survivalMs / 1000),
-    cycle: Math.max(1, Math.round(result.cycle)),
+    cycle,
     stage: clampStage(result.stage),
     reachVersion: result.reachVersion === 2 ? 2 : 1,
-    hpLeft: Math.min(5, Math.max(0, Math.round(result.hpLeft))),
+    hpLeft,
     outcome: result.outcome,
     achievedAt,
     updatedAt: achievedAt,

@@ -1,0 +1,93 @@
+{
+  "mode": "delay",
+  "dist": "/workspace/tmp-p1a-valid",
+  "startedAt": "2026-12-22T01:51:36.204Z",
+  "checks": [
+    {
+      "name": "전투 종료 결과 오버레이 도달",
+      "ok": true,
+      "detail": "defeat"
+    },
+    {
+      "name": "DB 응답 대기 중에도 결과 오버레이·버튼 표시",
+      "ok": true,
+      "detail": {
+        "hasRetry": true,
+        "hasTitle": true,
+        "overlay": "defeat"
+      }
+    },
+    {
+      "name": "DB 응답 후에도 오버레이 유지",
+      "ok": true,
+      "detail": "defeat"
+    },
+    {
+      "name": "DB 저장 POST 정확히 1회(중복 저장 0)",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "로컬 기록은 정확히 1건·결과 일치",
+      "ok": true,
+      "detail": {
+        "key": "mirror:normal:normal:survival",
+        "bossId": "mirror",
+        "mode": "normal",
+        "difficulty": "normal",
+        "metric": "survival",
+        "survivalMs": 29133,
+        "survivalSeconds": 29,
+        "cycle": 1,
+        "stage": 4,
+        "reachVersion": 1,
+        "hpLeft": 0,
+        "outcome": "defeat",
+        "achievedAt": "2026-12-22T01:52:09.286Z",
+        "updatedAt": "2026-12-22T01:52:09.286Z",
+        "schemaVersion": 1,
+        "synced": false,
+        "syncId": "d8782034-a0bd-4365-8a96-d78d7f02a332",
+        "syncedAt": null
+      }
+    },
+    {
+      "name": "결과 표시 전 POST 시작(오버레이가 DB 응답을 기다리지 않음)",
+      "ok": true,
+      "detail": {
+        "overlaySeenWhilePending": true,
+        "posts": 1
+      }
+    },
+    {
+      "name": "페이지 오류 0(JS 크래시 없음)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "지연 성공 시 저장 실패 콘솔 없음",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "result": {
+    "endOverlay": "defeat",
+    "immediate": {
+      "hasRetry": true,
+      "hasTitle": true,
+      "overlay": "defeat"
+    },
+    "afterOverlay": "defeat",
+    "posts": 1,
+    "dbOther": 1,
+    "records": 1,
+    "mine": {
+      "ms": 29133,
+      "outcome": "defeat"
+    },
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "passed": 8,
+  "failed": 0
+}

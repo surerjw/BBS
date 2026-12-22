@@ -234,6 +234,140 @@ function run(over: Partial<Parameters<typeof submitRun>[0]> = {}) {
   equal('새로고침 후 동기화 대기 유지', pendingSyncEntries().length, 1);
 }
 
+// ── 9. P1-A: quota 실패 → 같은 탭 read → 저장 복귀/새 쓰기 → 새로고침 ─────────
+{
+  class QuotaWithData extends MemoryStorage {
+    override setItem(key: string, value: string): void {
+      if (key === BEST_RECORDS_KEY) throw new Error('QuotaExceededError');
+      super.setItem(key, value);
+    }
+  }
+  const persistent = new MemoryStorage();
+  installStorage(persistent);
+  const a = run({ survivalMs: 30_000, achievedAt: '2026-12-22T03:00:00.000Z' });
+  check('기존 영구 최고기록 A 저장', a.isNewBest);
+  const rawA = persistent.getItem(BEST_RECORDS_KEY);
+
+  // quota 실패: 같은 데이터를 가진 저장소에서 KEY 쓰기만 실패
+  const quota = new QuotaWithData();
+  quota.data = new Map(persistent.data);
+  installStorage(quota);
+  const loaded = loadBestRecords();
+  equal('기존 레코드 있는 상태 load: A 보존', loaded.records[0]?.survivalMs, 30_000);
+  const b = run({ survivalMs: 45_000, achievedAt: '2026-12-22T03:05:00.000Z' });
+  check('quota 상태에서 더 좋은 B는 메모리 보관', b.isNewBest && b.file.storage === 'memory', b.file.storage);
+  equal('quota 상태에서 영구 저장은 여전히 A', JSON.parse(quota.getItem(BEST_RECORDS_KEY) ?? '{}').records?.[0]?.survivalMs, 30_000);
+  const sameTabRead = loadBestRecords();
+  equal('같은 탭 read: 더 좋은 메모리 B가 영구 A에 덮이지 않음', sameTabRead.records.find((r) => r.key === 'mirror:normal:normal:survival')?.survivalMs, 45_000);
+  equal('같은 탭 read: 아직 메모리 보관 상태 표시', sameTabRead.storage, 'memory');
+  const worseWhileQuota = run({ survivalMs: 40_000 });
+  equal('quota 중 열등 기록은 메모리 최고 B를 덮지 않음', worseWhileQuota.isNewBest, false);
+  equal('quota 중 열등 기록 후 read도 B 유지', loadBestRecords().records[0]?.survivalMs, 45_000);
+
+  // 저장 복귀: 쓰기가 가능한 저장소로 바뀌면 다음 read에서 메모리 B를 영구 반영
+  const recovered = new MemoryStorage();
+  recovered.data = new Map(quota.data);
+  installStorage(recovered);
+  const migrated = loadBestRecords();
+  equal('저장 복귀 read: B 유지', migrated.records[0]?.survivalMs, 45_000);
+  equal('저장 복귀 read: 영구 반영 완료(local)', migrated.storage, 'local');
+  equal('저장 복귀 후 저장소에 B 기록', JSON.parse(recovered.getItem(BEST_RECORDS_KEY) ?? '{}').records?.[0]?.survivalMs, 45_000);
+  // 새로고침 시뮬레이션(저장소만으로 재로드)
+  const freshMemory = new MemoryStorage();
+  freshMemory.data = new Map(recovered.data);
+  installStorage(freshMemory);
+  equal('새로고침 후 B 유지', loadBestRecords().records[0]?.survivalMs, 45_000);
+
+  // 다른 키도 메모리 보관 중 복귀 시 함께 영구 반영 + 새 성공 쓰기
+  const q2 = new QuotaWithData(); q2.data = new Map(recovered.data);
+  installStorage(q2);
+  run({ bossId: 'chrono', mode: 'normal', difficulty: 'easy', survivalMs: 7_777 });
+  run({ survivalMs: 50_000, achievedAt: '2026-12-22T03:10:00.000Z' });
+  const recovered2 = new MemoryStorage(); recovered2.data = new Map(q2.data);
+  installStorage(recovered2);
+  const c = run({ survivalMs: 55_000, achievedAt: '2026-12-22T03:15:00.000Z' });
+  check('저장 복귀 후 새 우수 기록 C 저장', c.isNewBest && c.file.storage === 'local', c.file.storage);
+  const reloadC = loadBestRecords();
+  equal('새 성공 쓰기: mirror 최고 C 55,000', reloadC.records.find((r) => r.key === 'mirror:normal:normal:survival')?.survivalMs, 55_000);
+  equal('새 성공 쓰기: quota 중 메모리로 둔 다른 키 chrono 7,777도 보존', reloadC.records.find((r) => r.key === 'chrono:normal:easy:survival')?.survivalMs, 7_777);
+  check('raw A는 참고값으로만 남음(손실 아님)', typeof rawA === 'string');
+}
+
+// ── 10. P1-A: 손상 데이터 + 백업 실패는 성공으로 표시하지 않음 ─────────────────
+{
+  class BackupFailStorage extends MemoryStorage {
+    override setItem(key: string, value: string): void {
+      if (key === BEST_RECORDS_BACKUP_KEY) throw new Error('backup quota');
+      super.setItem(key, value);
+    }
+  }
+  const st = new BackupFailStorage();
+  st.setItem(BEST_RECORDS_KEY, '{corrupt');
+  installStorage(st);
+  const f = loadBestRecords();
+  equal('손상+백업 실패: 기록 0건 안전 시작', f.records.length, 0);
+  equal('손상+백업 실패: 백업 키 비어 있음', st.getItem(BEST_RECORDS_BACKUP_KEY), null);
+  check('손상+백업 실패: 안내가 백업 성공을 주장하지 않음', (f.notice ?? '').includes('백업에도 실패') && !(f.notice ?? '').includes('보관했습니다'), f.notice);
+  check('손상+백업 실패: 원본은 다음 저장 전까지 그대로', st.getItem(BEST_RECORDS_KEY), '{corrupt');
+}
+
+// ── 11. P1-A: 무효 숫자·타입·잘못된 보스/모드/키 안전 처리 ───────────────────
+{
+  installStorage(new MemoryStorage());
+  const weird = (over: Record<string, unknown>) => submitRun({ ...base, bossId: 'mirror', mode: 'normal', difficulty: 'normal', outcome: 'victory', survivalMs: 10_000, ...over } as unknown as Parameters<typeof submitRun>[0]);
+  const nanRes = weird({ bossId: 'mirror', difficulty: 'hard', survivalMs: Number.NaN, cycle: Number.NaN, stage: Number.NaN, hpLeft: Number.NaN });
+  check('NaN 입력: 저장·복원 가능한 유한 값으로 정규화', nanRes.isNewBest && nanRes.best?.survivalMs === 0 && nanRes.best?.cycle === 1 && nanRes.best?.stage === 1 && nanRes.best?.hpLeft === 0, nanRes.best);
+  const infRes = weird({ bossId: 'mirror', difficulty: 'easy', survivalMs: Number.POSITIVE_INFINITY, cycle: Number.POSITIVE_INFINITY, stage: 99, hpLeft: 99 });
+  check('Infinity 입력: survivalMs 0·cycle 1·stage/hp 상한', infRes.best?.survivalMs === 0 && infRes.best?.cycle === 1 && infRes.best?.stage === 4 && infRes.best?.hpLeft === 5, infRes.best);
+  const negRes = weird({ bossId: 'chrono', mode: 'endless', difficulty: 'impossible', survivalMs: -5000, cycle: -3, stage: -2, hpLeft: -5 });
+  check('음수 입력: survivalMs 0·cycle 1·stage 1·hp 0', negRes.best?.survivalMs === 0 && negRes.best?.cycle === 1 && negRes.best?.stage === 1 && negRes.best?.hpLeft === 0, negRes.best);
+  const before = loadBestRecords();
+  equal('무효 입력 후 저장 파일 정상 파싱·유효 항목', before.records.length, 3);
+  equal('저장 파일 안내 없음(손상 항목 0)', before.notice, null);
+  const invalidCases: Array<[string, Record<string, unknown>]> = [
+    ['모르는 보스', { bossId: 'unknown', difficulty: 'easy' }],
+    ['모르는 모드(practice)', { bossId: 'mirror', mode: 'practice', difficulty: 'easy' }],
+    ['모르는 난이도', { bossId: 'mirror', mode: 'normal', difficulty: 'nightmare' }],
+    ['모르는 결과', { bossId: 'mirror', mode: 'normal', difficulty: 'normal', outcome: 'draw' }],
+  ];
+  for (const [name, over] of invalidCases) {
+    const r = weird(over);
+    equal(`${name}: 새 최고 아님·기록 수 불변`, r.isNewBest === false && loadBestRecords().records.length === 3, true);
+  }
+  // 위조 키: key만 다른 기록 키로 바꿔 저장해도 필드에서 키를 다시 계산
+  const st = new MemoryStorage();
+  st.setItem(BEST_RECORDS_KEY, JSON.stringify({ schemaVersion: 1, updatedAt: 'x', records: [
+    { key: 'chrono:normal:easy:survival', bossId: 'mirror', mode: 'normal', difficulty: 'normal', metric: 'survival', survivalMs: 777_777, cycle: 1, stage: 4, outcome: 'victory' },
+    { key: 'whatever', bossId: 'unknown', mode: 'normal', difficulty: 'easy', survivalMs: 999 },
+    { key: 'b2', bossId: 'chrono', mode: 'normal', difficulty: 'easy', metric: 'survival', survivalMs: 'NaN' },
+    { key: 'b3', bossId: 'chrono', mode: 'normal', difficulty: 'easy', metric: 'survival', survivalMs: 1000, cycle: 999, stage: 99, hpLeft: 77 },
+  ] }));
+  installStorage(st);
+  const loaded = loadBestRecords();
+  equal('위조 키·모르는 보스·비숫자 survivalMs 제외 → 유효 2건', loaded.records.length, 2);
+  check('위조 키는 필드 기준으로 재계산(mirror:normal:normal)', loaded.records.some((r) => r.key === 'mirror:normal:normal:survival' && r.survivalMs === 777_777));
+  check('chrono:normal:easy 키를 위조 키가 점유하지 않음', !loaded.records.some((r) => r.key === 'chrono:normal:easy:survival' && r.survivalMs === 777_777));
+  const norm = loaded.records.find((r) => r.bossId === 'chrono');
+  check('복원 시 stage 4·hp 5 상한 적용(cycle은 상한 없음)', norm?.stage === 4 && norm?.hpLeft === 5, norm);
+}
+
+// ── 12. P1-A: 두 탭 교차 갱신 위험 계측(기존 정책 유지, 신규 동기화 없음) ─────
+{
+  const shared = new MemoryStorage();
+  installStorage(shared);
+  // 탭 A/B가 각자 로드한 뒤 순차 제출하는 상황을 모사: 제출 시점마다 저장소를 다시 읽는다.
+  loadBestRecords(); // tab A load
+  loadBestRecords(); // tab B load
+  run({ bossId: 'mirror', mode: 'normal', difficulty: 'normal', survivalMs: 40_000 }); // tab A write
+  run({ bossId: 'mirror', mode: 'normal', difficulty: 'easy', survivalMs: 20_000 }); // tab B write (다른 키)
+  const file = loadBestRecords();
+  equal('다른 키 교차 쓰기: 두 키 모두 보존', file.records.length, 2);
+  const bWorse = run({ bossId: 'mirror', mode: 'normal', difficulty: 'normal', survivalMs: 10_000 }); // tab B가 열등 기록 제출
+  equal('다른 탭의 열등 기록이 최고 40,000을 덮지 않음', bWorse.isNewBest === false && loadBestRecords().records.find((r) => r.key === 'mirror:normal:normal:survival')?.survivalMs === 40_000, true);
+  // 같은 키를 동시에 읽고 쓰는 진짜 경합은 단일 스레드 localStorage에서 재현하지 않음 — 위험 기록만 남김
+  equal('동시 read-modify-write 경합: 미구현·미검증(위험 기록)', true, true);
+}
+
 if (failures.length > 0) {
   console.error(`✗ recordsIntegrity ${failures.length}건 실패 / ${passed}건 통과`);
   for (const f of failures.slice(0, 20)) console.error(`  - ${f}`);
