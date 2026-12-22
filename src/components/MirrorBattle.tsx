@@ -34,6 +34,7 @@ import { drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { MIRROR_DB_ENABLED, saveRecord } from '../lib/records';
 import { supabase } from '../lib/supabaseClient';
 import { createGameClock } from '../lib/gameClock';
+import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
@@ -178,6 +179,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   const bestRecordRef = useRef<BestEntry | null>(null);
   const surpassShownRef = useRef(false);
   const clockRef = useRef(createGameClock());
+  const pacerRef = useRef(createFramePacer());
   const { joystickMode } = useGameSettings();
   const showTouchControls = useTouchControls(joystickMode);
 
@@ -682,7 +684,11 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
         : '공격이 끝났다. 다음 움직임을 준비하라.');
     };
 
-    const loop = () => {
+    const loop = (now: number) => {
+      if (!pacerRef.current.shouldStep(now)) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       s.tick += 1;
       const fx = s.fx;
       stepFx(fx);
@@ -834,6 +840,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       raf = requestAnimationFrame(loop);
     };
 
+    pacerRef.current.reset();
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [gameKey, isEndless, scheduleTimer, commitFlow]);

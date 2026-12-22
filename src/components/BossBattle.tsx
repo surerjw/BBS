@@ -62,6 +62,7 @@ import {
 } from '../game/effects';
 import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
+import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
@@ -135,6 +136,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const savedRef = useRef(false);
   const [exitArmed, setExitArmed] = useState(false);
   const clockRef = useRef(createGameClock());
+  const pacerRef = useRef(createFramePacer());
   const chronoTrackerRef = useRef(createChronoRampageTracker());
   const cycle12ClearedRef = useRef(false);
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
@@ -846,7 +848,11 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     let raf = 0;
     const s = stateRef.current;
 
-    const loop = () => {
+    const loop = (now: number) => {
+      if (!pacerRef.current.shouldStep(now)) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       s.tick += 1;
       const fx = s.fx;
       stepFx(fx);
@@ -1151,6 +1157,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       raf = requestAnimationFrame(loop);
     };
 
+    pacerRef.current.reset();
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [gameKey, isPractice, practicePattern]);

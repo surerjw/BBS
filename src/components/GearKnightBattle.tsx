@@ -43,6 +43,7 @@ import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
+import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '../game/modes';
 import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
 import { achievementName, grantAchievement } from '../lib/achievements';
@@ -244,6 +245,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const bestRecordRef = useRef<BestEntry | null>(null);
   const surpassShownRef = useRef(false);
   const clockRef = useRef(createGameClock());
+  const pacerRef = useRef(createFramePacer());
   const rotorTrackerRef = useRef(createRotorTracker());
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn' | 'transition'>('bossTurn');
   const announcedStageRef = useRef(1);
@@ -1011,7 +1013,11 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       s.segmentTick += 1;
     };
 
-    const loop = () => {
+    const loop = (now: number) => {
+      if (!pacerRef.current.shouldStep(now)) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       s.tick += 1;
       // 프레임 시작 시점 HP. 히든 업적 판정에서 "이번 프레임 피해"를 구분하는 기준이다.
       const hpBefore = s.playerHp;
@@ -1181,6 +1187,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       raf = requestAnimationFrame(loop);
     };
 
+    pacerRef.current.reset();
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [gameKey, gearDifficulty, isPractice, mode, practicePattern, scheduleTimer]);

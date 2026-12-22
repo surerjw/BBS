@@ -58,6 +58,7 @@ import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import { saveRecord, VOID_DB_ENABLED } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
+import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
 import { achievementName, grantAchievement } from '../lib/achievements';
@@ -188,6 +189,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const bestRecordRef = useRef<BestEntry | null>(null);
   const surpassShownRef = useRef(false);
   const clockRef = useRef(createGameClock());
+  const pacerRef = useRef(createFramePacer());
   const bandTrackerRef = useRef(createVoidBandTracker());
   const pausedFromRef = useRef<'bossTurn' | 'playerTurn' | 'transition'>('bossTurn');
   const announcedStageRef = useRef(1);
@@ -903,7 +905,11 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       maintainPatterns();
     };
 
-    const loop = () => {
+    const loop = (now: number) => {
+      if (!pacerRef.current.shouldStep(now)) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       s.tick += 1;
       // 프레임 시작 시점 HP. 히든 업적의 무피격 판정 기준이다.
       const hpBefore = s.playerHp;
@@ -1079,6 +1085,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
       raf = requestAnimationFrame(loop);
     };
 
+    pacerRef.current.reset();
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [gameKey, isPractice, mode, practicePattern, voidDifficulty, scheduleTimer]);
