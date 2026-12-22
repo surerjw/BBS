@@ -110,6 +110,43 @@ const VOLUME_KEY = 'clocktower.sfx.volume';
 const DEFAULT_VOLUME = 0.7;
 const DEFAULT_BGM_VOLUME = 0.45;
 
+/**
+ * CMD-20261222-006 P1-B: 사운드 전용 난수원.
+ *
+ * 노이즈 버퍼 생성(1.5s×sampleRate ≈ 66,150회)·버스트 재생 오프셋이 게임의 `Math.random`을
+ * 소비하면 오디오 ON/OFF·해금·로딩 순서에 따라 게임 난수 수열(패턴·탄도)이 달라진다.
+ * 오디오 쪽은 이 독립 난수원만 쓴다 — 시드는 매 로드마다 새 엔트로피(crypto.getRandomValues,
+ * 없으면 시간 기반)이며 **고정 시드가 아니다**. 게임 RNG API·확률·수치는 바꾸지 않는다.
+ */
+function createAudioRandom(): () => number {
+  let state = 0x9e3779b9 >>> 0;
+  try {
+    const c = globalThis.crypto;
+    if (c && typeof c.getRandomValues === 'function') {
+      const buf = new Uint32Array(1);
+      c.getRandomValues(buf);
+      state = (buf[0] ^ (buf[0] >>> 16)) >>> 0 || 0x9e3779b9;
+    } else {
+      const now = typeof performance !== 'undefined' ? Math.floor(performance.now() * 1000) : 0;
+      state = ((Date.now() & 0xffffffff) ^ Math.imul(now & 0xffffffff, 0x85ebca6b)) >>> 0 || 0x9e3779b9;
+    }
+  } catch {
+    state = (Date.now() >>> 0) || 0x9e3779b9;
+  }
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let audioRandom: (() => number) | null = null;
+function nextAudioRandom(): number {
+  if (!audioRandom) audioRandom = createAudioRandom();
+  return audioRandom();
+}
+
 /** GitHub Pages 하위 경로에서도 찾을 수 있도록 Vite base를 붙인다. */
 const BGM_BASE = `${import.meta.env.BASE_URL}audio/`;
 const BGM_URLS: Record<BgmTrack, string> = {
@@ -831,7 +868,7 @@ class SoundEngine {
 
     // 버퍼 안의 임의 지점부터 재생해 반복되는 느낌을 줄인다.
     const maxOffset = Math.max(0, buffer.duration - spec.duration - 0.05);
-    const offset = Math.random() * maxOffset;
+    const offset = nextAudioRandom() * maxOffset; // P1-B: 게임 Math.random 미소비
     src.start(start, offset, spec.duration);
     src.stop(end + 0.02);
     src.onended = () => {
@@ -851,7 +888,7 @@ class SoundEngine {
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < length; i += 1) {
-      data[i] = Math.random() * 2 - 1;
+      data[i] = nextAudioRandom() * 2 - 1; // P1-B: 게임 Math.random 미소비
     }
     return buffer;
   }
