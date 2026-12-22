@@ -1096,14 +1096,17 @@ const block = (id: MirrorAttackId, entities: MirrorEntityId[], rest: number, ext
  * 수치는 `tests/mirrorDodgeHarness.ts`의 40px 통로·생존 계측으로 확인한다.
  */
 export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
-  // ── 쉬움: 같은 공격을 반복해 몸으로 익힌다. Δ52, 분신 1.
+  // ── 쉬움: 같은 공격을 반복해 몸으로 익힌다. Δ52, 분신 1. (CMD-20261222-003 B1: 같은 패턴 반복·단순 대기 감소)
   {
     key: 'easy-1',
     difficulty: 'easy',
     stage: 1,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [block('C1', ['body', 'clone1'], 0)],
+    blocks: [
+      block('C1', ['body', 'clone1'], 0),
+      block('C1', ['body', 'clone1'], 5),
+    ],
   },
   {
     key: 'easy-2',
@@ -1113,8 +1116,9 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     blocks: [
       block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
-      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
-      block('G1', ['body'], 30, { vertical: false }),
+      block('G1', ['body', 'clone1'], 10, { vertical: true, copyBars: true }),
+      block('G1', ['body'], 8, { vertical: false }),
+      block('G1', ['body'], 4, { vertical: true }),
     ],
   },
   {
@@ -1123,7 +1127,11 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     stage: 3,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+    blocks: [
+      block('V1', ['body'], 0),
+      block('C1', ['body'], -100),
+      block('V1', ['clone1'], -30),
+    ],
   },
   {
     key: 'easy-4',
@@ -1131,16 +1139,25 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     stage: 4,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [block('V1', ['body'], 0), block('M1', ['body'], 10), block('C1', ['body'], -30)],
+    blocks: [
+      block('V1', ['body'], 0),
+      block('G1', ['body'], -100, { vertical: true }),
+      block('M1', ['body'], -28),
+      block('C1', ['body'], -30),
+    ],
   },
-  // ── 보통: C1→G1→V1 소개 뒤 4종 혼합. Δ36.
+  // ── 보통: C1→G1→V1 소개 뒤 4종 혼합. Δ36. (학습 패턴 반복으로 빈 구간 축소)
   {
     key: 'normal-1',
     difficulty: 'normal',
     stage: 1,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [block('C1', ['body', 'clone1'], 0)],
+    blocks: [
+      block('C1', ['body', 'clone1'], 0),
+      block('C1', ['body', 'clone1'], -6),
+      block('C1', ['body'], -16),
+    ],
   },
   {
     key: 'normal-2',
@@ -1150,7 +1167,8 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     blocks: [
       block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
-      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
+      block('G1', ['body', 'clone1'], 20, { vertical: true, copyBars: true }),
+      block('G1', ['body', 'clone1'], 7, { vertical: false, copyBars: true }),
     ],
   },
   {
@@ -1159,7 +1177,11 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     stage: 3,
     cycle: 1,
     window: MIRROR_WINDOW.normal,
-    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+    blocks: [
+      block('V1', ['body'], 0),
+      block('C1', ['body'], -100),
+      block('V1', ['clone1'], -30),
+    ],
   },
   {
     key: 'normal-4',
@@ -1172,9 +1194,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
       block('M1', ['body'], -190),
       block('C1', ['body', 'clone1'], -60),
       block('G1', ['body'], -26, { vertical: true }),
+      block('G1', ['body'], -70, { vertical: false }),
     ],
   },
-  // ── 어려움: 3단계부터 분신 2. 4단계는 4종 전부. Δ26.
+  // ── 어려움: 3단계부터 분신 2. 4단계는 4종 전부. Δ26. (학습 패턴 조합·반복 압박 강화)
   {
     key: 'hard-1',
     difficulty: 'hard',
@@ -1182,7 +1205,11 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.normal,
     cloneCount: 1,
-    blocks: [block('C1', ['body', 'clone1'], 0)],
+    blocks: [
+      block('C1', ['body', 'clone1'], 0),
+      block('C1', ['body', 'clone1'], -6),
+      block('C1', ['body', 'clone1'], -6),
+    ],
   },
   {
     key: 'hard-2',
@@ -1193,7 +1220,8 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cloneCount: 1,
     blocks: [
       block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
-      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
+      block('G1', ['body', 'clone1'], 15, { vertical: true, copyBars: true }),
+      block('G1', ['body', 'clone1'], 6, { vertical: false, copyBars: true }),
     ],
   },
   {
@@ -1203,7 +1231,12 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.normal,
     cloneCount: 2,
-    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+    blocks: [
+      block('V1', ['body'], 0),
+      block('G1', ['body'], -100, { vertical: false }),
+      block('V1', ['clone1'], -7),
+      block('C1', ['body'], -196),
+    ],
   },
   {
     key: 'hard-4',
@@ -1215,11 +1248,11 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     blocks: [
       block('V1', ['body'], 0),
       block('M1', ['body'], -190),
-      block('C1', ['body', 'clone1'], -56),
-      block('G1', ['body'], -16, { vertical: false }),
+      block('C1', ['body', 'clone1'], -54),
+      block('G1', ['body', 'clone1'], -27, { vertical: true, copyBars: true }),
     ],
   },
-  // ── 불가능: 창 540f. 4단계는 4종 + 분신 복제. Δ24.
+  // ── 불가능: 창 540f. 4단계는 4종 + 분신 복제. Δ24. (반복·중첩 압박 강화)
   {
     key: 'impossible-1',
     difficulty: 'impossible',
@@ -1227,7 +1260,14 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.impossible,
     cloneCount: 2,
-    blocks: [block('C1', ['body', 'clone1'], 0)],
+    blocks: [
+      block('C1', ['body'], 0),
+      block('M1', ['body'], -60),
+      block('C1', ['body'], -32),
+      block('M1', ['body'], -40),
+      block('G1', ['body'], -52, { vertical: true }),
+      block('C1', ['body'], -77),
+    ],
   },
   {
     key: 'impossible-2',
@@ -1238,7 +1278,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cloneCount: 2,
     blocks: [
       block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
-      block('G1', ['body', 'clone1'], 50, { vertical: true, copyBars: true }),
+      block('C1', ['body'], -1),
+      block('G1', ['body'], -50, { vertical: true }),
+      block('M1', ['body'], -47),
+      block('G1', ['body'], -30, { vertical: false }),
     ],
   },
   {
@@ -1248,7 +1291,13 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.impossible,
     cloneCount: 2,
-    blocks: [block('V1', ['body'], 0), block('V1', ['clone1'], 10)],
+    blocks: [
+      block('V1', ['body'], 0),
+      block('G1', ['body'], -100, { vertical: false }),
+      block('C1', ['body', 'clone1'], -3),
+      block('V1', ['clone1'], -116),
+      block('C1', ['body'], -100),
+    ],
   },
   {
     key: 'impossible-4',
@@ -1260,8 +1309,9 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     blocks: [
       block('V1', ['body'], 0),
       block('M1', ['body'], -190),
-      block('C1', ['body', 'clone1'], -24),
-      block('G1', ['body', 'clone1'], -60, { vertical: true, copyBars: true }),
+      block('C1', ['body', 'clone1'], -54),
+      block('G1', ['body', 'clone1'], -30, { vertical: true, copyBars: true }),
+      block('C1', ['body', 'clone1'], -30),
     ],
   },
 ];
@@ -1409,17 +1459,27 @@ export function mirrorEndlessProgram(cycle: number, player: Vec2 = { x: 240, y: 
   // 사이클마다 세 패턴을 **직렬**로 쓴다(동시 공격 ≤2 유지, 특이점 단일).
   const blocks: MirrorBlock[] = [];
   if (cycle >= 5) {
+    // 무한 중후반(CMD-20261222-003 B1): V1·M1·C1/G1을 번갈아 중첩하고 후반 G1/원형 파도로 창 끝까지 압박.
     blocks.push(block('V1', ['body'], 0));
-    blocks.push(block('M1', ['body'], 20));
-    blocks.push(
-      cycle % 2 === 1
-        ? block('C1', ['body', 'clone1'], 20)
-        : block('G1', ['body', 'clone1'], 20, { vertical: false, copyBars: true }),
-    );
+    blocks.push(block('M1', ['body'], -120));
+    if (cycle % 2 === 1) {
+      blocks.push(block('C1', ['body', 'clone1'], -6));
+      blocks.push(block('G1', ['body'], 10, { vertical: true }));
+      blocks.push(block('M1', ['body'], -89));
+    } else {
+      blocks.push(block('G1', ['body', 'clone1'], -6, { vertical: false, copyBars: true }));
+      blocks.push(block('C1', ['body'], -30));
+      blocks.push(block('M1', ['body'], -50));
+    }
+  } else if (cycle >= 3) {
+    blocks.push(block('C1', ['body', 'clone1'], 0));
+    blocks.push(block('M1', ['body'], -100));
+    blocks.push(block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }));
+    blocks.push(block('C1', ['body', 'clone1'], -10));
   } else {
     blocks.push(block('C1', ['body', 'clone1'], 0));
-    if (cycle >= 3) blocks.push(block('M1', ['body'], 20));
     blocks.push(block('G1', ['body', 'clone1'], 20, { vertical: false, copyBars: true }));
+    blocks.push(block('C1', ['body', 'clone1'], 75));
   }
   return scheduleMirrorPlan(
     {
@@ -1467,13 +1527,15 @@ export function mirrorRampageProgram(player: Vec2 = { x: 240, y: 380 }): MirrorP
     // 2구간 — 기어 검격 + 깨진 거울
     block('G1', ['body', 'clone1'], 16, { vertical: false, copyBars: true }),
     block('M1', ['body'], -101),
+    block('M1', ['body'], -40),
     // 3구간 — 보이드 특이점 + 원형 탄막
-    block('V1', ['body'], -32),
-    block('C1', ['body', 'clone1'], 20),
-    // 4구간 — 네 패턴 겹침
-    block('M1', ['body'], -34),
+    block('V1', ['body'], -112),
+    block('C1', ['body', 'clone1'], -20),
+    // 4구간 — 네 패턴 겹침(중후반 M1·검격·특이점 추가 압박)
+    block('M1', ['body'], -50),
     block('G1', ['body', 'clone1'], -52, { vertical: true, copyBars: true }),
-    block('V1', ['clone1'], -60),
+    block('V1', ['clone1'], -100),
+    block('M1', ['body'], -116),
   ];
   const program = scheduleMirrorPlan(
     {

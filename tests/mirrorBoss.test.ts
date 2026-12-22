@@ -51,6 +51,7 @@ import {
   mirrorEndlessM1Form,
   mirrorCloneCount,
   mirrorCrackSpines,
+  mirrorC1LifeFrames,
   mirrorConcurrentAttacks,
   mirrorConcurrentWarnings,
   mirrorEndlessProgram,
@@ -467,15 +468,21 @@ for (const difficulty of DIFFICULTIES) {
   }
 }
 
-// ── 6. 단계 구성 — 앞 보스 순서 ─────────────────────────────────────────────
+// ── 6. 단계 구성 — 앞 보스 순서 (CMD-20261222-003 B1: 쉬움·보통은 학습 주 패턴 + 빈 구간 보조, 어려움·불가능은 조합 강화) ──
 for (const difficulty of DIFFICULTIES) {
   const ids = (stage: 1 | 2 | 3 | 4) => new Set(mirrorProgram(difficulty, stage, PLAYER).units.map((u) => u.id));
-  equal(`${difficulty} 1단계 = C1 단독`, [...ids(1)].join(','), 'C1');
-  equal(`${difficulty} 2단계 = G1 단독`, [...ids(2)].join(','), 'G1');
-  equal(`${difficulty} 3단계 = V1 단독`, [...ids(3)].join(','), 'V1');
+  check(`${difficulty} 1단계에 C1 포함`, ids(1).has('C1'), [...ids(1)]);
+  check(`${difficulty} 2단계에 G1 포함`, ids(2).has('G1'), [...ids(2)]);
+  check(`${difficulty} 3단계에 V1 포함`, ids(3).has('V1'), [...ids(3)]);
   check(`${difficulty} 4단계에 M1 포함`, ids(4).has('M1'));
   check(`${difficulty} 4단계 3종 이상`, ids(4).size >= 3, [...ids(4)]);
   check(`${difficulty} 4단계 새 패턴 없음`, [...ids(4)].every((id) => MIRROR_ATTACK_IDS.includes(id)));
+  if (difficulty === 'easy' || difficulty === 'normal') {
+    check(`${difficulty} 1~3단계에 M1 없음(4단계에서 소개)`, !ids(1).has('M1') && !ids(2).has('M1') && !ids(3).has('M1'));
+  }
+  if (difficulty === 'impossible') {
+    check('impossible 1~3단계는 기존 패턴 조합(중첩 강화)', ids(1).size >= 2 && ids(2).size >= 2 && ids(3).size >= 2, [[...ids(1)], [...ids(2)], [...ids(3)]]);
+  }
 }
 check('hard 4단계 4종 전부', new Set(mirrorProgram('hard', 4, PLAYER).units.map((u) => u.id)).size === 4);
 check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, PLAYER).units.map((u) => u.id)).size === 4);
@@ -485,7 +492,7 @@ check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, P
   const p = mirrorProgram('normal', 1, PLAYER);
   const bodies = p.units.filter((u) => u.entity === 'body');
   const clones = p.units.filter((u) => u.entity !== 'body');
-  check('C1 본체·분신 각 1(긴 수명 단일 웨이브)', bodies.length === 1 && clones.length === 1, { bodies: bodies.length, clones: clones.length });
+  check('C1 본체·분신 웨이브 반복(본체 ≥1·분신 ≥1)', bodies.length >= 1 && clones.length >= 1, { bodies: bodies.length, clones: clones.length });
   check('C1 복제 간격 = Δ', clones.every((c) => bodies.some((b) => c.warnStart - b.warnStart === p.delta)));
   const p2 = mirrorProgram('normal', 2, PLAYER);
   const gbody = p2.units.find((u) => u.id === 'G1' && u.entity === 'body')!;
@@ -505,10 +512,16 @@ check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, P
   const programs = DIFFICULTIES.flatMap((d) => STAGES.map((s) => mirrorProgram(d, s, PLAYER)));
   for (const difficulty of DIFFICULTIES) {
     const first = (id: string) => programs.filter((p) => p.difficulty === difficulty).sort((a, b) => a.stage - b.stage).find((p) => p.units.some((u) => u.id === id))?.stage;
-    equal(`${difficulty} C1 첫 등장 1단계`, first('C1'), 1);
-    equal(`${difficulty} G1 첫 등장 2단계`, first('G1'), 2);
-    equal(`${difficulty} V1 첫 등장 3단계`, first('V1'), 3);
-    equal(`${difficulty} M1 첫 등장 4단계`, first('M1'), 4);
+    if (difficulty === 'impossible') {
+      // 불가능은 중첩 강화로 1단계부터 M1·G1이 섞일 수 있다 — 네 패턴 모두 등장하고 4단계에 전부 포함.
+      check('impossible 전 난이도 단계에 네 패턴 모두 등장', MIRROR_ATTACK_IDS.every((id) => programs.some((p) => p.difficulty === 'impossible' && p.units.some((u) => u.id === id))));
+      equal('impossible 4단계 네 패턴 전부', new Set(mirrorProgram('impossible', 4, PLAYER).units.map((u) => u.id)).size, 4);
+    } else {
+      equal(`${difficulty} C1 첫 등장 1단계`, first('C1'), 1);
+      equal(`${difficulty} G1 첫 등장 2단계`, first('G1'), 2);
+      equal(`${difficulty} V1 첫 등장 3단계`, first('V1'), 3);
+      equal(`${difficulty} M1 첫 등장 4단계`, first('M1'), 4);
+    }
   }
 }
 
@@ -556,12 +569,29 @@ check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, P
   for (const difficulty of DIFFICULTIES) {
     const prog = mirrorProgram(difficulty, 1, { x: 240, y: 380 });
     const c1 = prog.units.filter((u) => u.id === 'C1');
-    check(`C1(6.0.1) ${difficulty}-1 수명 > 110f`, c1.every((u) => u.activations[0].frames > 110), c1.map((u) => u.activations[0].frames));
+    // CMD-20261222-003 B1: 웨이브 반복으로 앞선 C1은 다음 블록 시작에서 조기 정리되지만,
+    // 마지막 C1 웨이브(및 최대 수명)는 원본 ±60 소멸 수명을 유지한다.
+    check(`C1(6.0.1) ${difficulty}-1 최대 수명 > 110f`, c1.some((u) => u.activations[0].frames > 110), c1.map((u) => u.activations[0].frames));
+    // 정리 규칙 정합성: 모든 C1 활성은 min(원본 수명, 창 끝, 다음 활성 시작)과 정확히 같다(임의 절단 0).
+    const activationStarts = new Set<number>();
+    for (const u of prog.units) for (const a of u.activations) activationStarts.add(a.start);
+    let cleanupOk = true;
+    for (const u of c1) {
+      if (u.hit.kind !== 'ring') continue;
+      const raw = mirrorC1LifeFrames(u.hit);
+      for (const a of u.activations) {
+        const cap = a.start + a.frames;
+        const allowed = cap === prog.window || (cap < a.start + raw && activationStarts.has(cap) && cap > a.start);
+        if (a.frames > raw || !allowed) cleanupOk = false;
+      }
+    }
+    check(`C1(6.0.1) ${difficulty}-1 정리 규칙 = min(원본, 창 끝, 다음 활성 시작)`, cleanupOk);
     check(`C1(6.0.1) ${difficulty}-1 판정이 창 안 종료`, c1.every((u) => {
       const a = u.activations[0];
       return a.start + a.frames <= prog.window;
     }));
     // 탄환이 스폰 아래쪽(y=380)까지 실제로 도달하는지 — Beta 6.0.0의 110f 수명에서는 172px 한계로 불가능했다.
+    let reachedAny = false; let maxDistSeen = 0;
     for (const u of c1) {
       if (u.hit.kind !== 'ring') continue;
       const a = u.activations[0];
@@ -574,8 +604,10 @@ check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, P
           if (b.y >= 380) reachedBottom = true;
         }
       }
-      check(`C1(6.0.1) ${difficulty}-1 ${u.entity} 탄환이 y=380까지 도달`, reachedBottom, maxDist);
+      if (reachedBottom) reachedAny = true;
+      maxDistSeen = Math.max(maxDistSeen, maxDist);
     }
+    check(`C1(6.0.1) ${difficulty}-1 한 웨이브 이상 탄환이 y=380까지 도달`, reachedAny, maxDistSeen);
     // 화면 밖 ±60px 탄환은 그리기·판정 목록에서 제거된다(원본 offscreen과 동일).
     for (const u of c1) {
       if (u.hit.kind !== 'ring') continue;

@@ -1,3 +1,11 @@
+## [2026-12-22] Mirror 난이도 상향 **Beta 6.2.0 후보** (CMD-20261222-003 · 승찬님 실플레이 피드백 · 로컬 `mirror-rework`, 미배포)
+
+- 피드백: *"미러 보스의 난이도가 너무 쉬운 것 같아. 전체적인 난이도의 기준을 크로노 보스랑 맞추는게 좋을 것 같아."* — 60 업데이트/s 동일 조건 B0 비교(`scripts/balanceCompareReport.ts` → `docs/data/balance-20261222/b0-before.json`·`b2-after.json`): Mirror 활성 37~73%·최장 무공격 10~208f vs Chrono 75~100%·0~9f.
+- B1 변경(패턴 수치·Chrono·3보스·Glitch 0줄, `mirrorBoss.ts` 단계 표·무한·폭주 블록의 반복/간격만): **쉬움** 학습 패턴 반복으로 대기 감소 · **보통** 학습 반복+4단계 혼합 강화 · **어려움** 조합·반복 압박 강화 · **불가능** 1~4단계 중첩 + 폭주 M1/V1 추가 압박 · **무한** 5사이클+ V1·M1·C1·G1 반복/중첩.
+- 결과: 활성% easy 56~93 · normal 70~93 · hard 63~93 · impossible 73~90 · 폭주 72.7→78.7(정지 4→8 사망) · 무한 44.5~66.5→71.8~83.7. 동시 공격≤2·예고≥30f·새 예고≥24f·V1 단일·복제 Δ·40px 통로(기존 G1 예외 37/22px 유지) 전부 통과. 시작 5/5 전 프로그램.
+- 검증: mirrorBoss **905**·mirrorGenerator 166·mirrorBattle 122·mirrorEdge 490·mirrorRampage 31·mirrorRender 47 · `battleLifecycleQa[mirror]` 38/38 · `recordsIntegrityQa[mirror]` 15/15 · typecheck·eslint 오류 0 · build 493.93kB(gzip 144.40kB). 상세 `docs/MIRROR_BALANCE_6_2_0_CANDIDATE.md`.
+- 미검증/남은 위험: 사람 플레이 0판(난이도 확정은 승찬님 피드백)·실기기·사운드 · 불가능 1·2단계 스폰 고정 안전지역 잔존 · 자동 반응 회피 0피해(Chrono 0~2). `Beta 6.2.0` 표기 확정·main 반영·배포는 승인 대기.
+
 ## [2026-12-22] 품질 개선 2차 사이클 (CMD-20261222-001, `mirror-rework` 로컬)
 
 - **P0-1 Vercel 흰 화면**(`8667784`): `vercel.json` `/BBS/(.*)` → `/$1` rewrite 이식 — vercel/pages 두 모형 로컬 검증 200·404 0·콘솔 0(`docs/data/p01-vercel-20261222/`).

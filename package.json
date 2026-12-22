@@ -56,7 +56,8 @@
     "report:mirror-m1-corner": "esbuild scripts/mirrorM1CornerRecord.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorM1CornerRecord.mjs && node .tmp-test/mirrorM1CornerRecord.mjs",
     "qa:mirror-m1-variants": "node scripts/mirrorM1VariantsQa.mjs",
     "test:records": "esbuild tests/recordsIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsIntegrity.test.mjs && node .tmp-test/recordsIntegrity.test.mjs",
-    "test:mirror-edge": "esbuild tests/mirrorEdge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorEdge.test.mjs && node .tmp-test/mirrorEdge.test.mjs"
+    "test:mirror-edge": "esbuild tests/mirrorEdge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorEdge.test.mjs && node .tmp-test/mirrorEdge.test.mjs",
+    "report:balance-compare": "esbuild scripts/balanceCompareReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/balanceCompareReport.mjs && node .tmp-test/balanceCompareReport.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

@@ -166,10 +166,12 @@ function assertNoResidual(name: string, program: MirrorProgram): void {
     equal(`무한 ${cycle}사이클 창 600f`, p.window, 600);
     const v = validateMirrorProgram(p);
     check(`무한 ${cycle}사이클 규칙 위반 0`, v.length === 0, v.slice(0, 2));
-    // 네 패턴 모두 등장 + 홀수 C1 / 짝수 G1 선택 규칙
+    // 네 패턴 모두 등장 + 홀수는 C1 먼저 / 짝수는 G1 먼저(CMD-20261222-003 B1: 중후반 반복·중첩 강화)
     const ids = new Set(p.units.map((u) => u.id));
-    check(`무한 ${cycle}사이클 V1·M1 포함`, ids.has('V1') && ids.has('M1'), [...ids]);
-    check(`무한 ${cycle}사이클 ${cycle % 2 === 1 ? 'C1(홀수)' : 'G1(짝수)'} 선택`, cycle % 2 === 1 ? (ids.has('C1') && !ids.has('G1')) : (ids.has('G1') && !ids.has('C1')), [...ids]);
+    check(`무한 ${cycle}사이클 V1·M1·C1·G1 모두 포함`, ids.has('V1') && ids.has('M1') && ids.has('C1') && ids.has('G1'), [...ids]);
+    const c1First = Math.min(...p.units.filter((u) => u.id === 'C1').map((u) => u.warnStart));
+    const g1First = Math.min(...p.units.filter((u) => u.id === 'G1').map((u) => u.warnStart));
+    check(`무한 ${cycle}사이클 ${cycle % 2 === 1 ? 'C1(홀수) 먼저' : 'G1(짝수) 먼저'}`, cycle % 2 === 1 ? c1First < g1First : g1First < c1First, { c1First, g1First });
     let maxAtk = 0;
     for (let t = 0; t < p.window; t += 1) maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(p, t));
     check(`무한 ${cycle}사이클 동시 공격 ≤2`, maxAtk <= 2, maxAtk);
