@@ -2283,3 +2283,15 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - C 동기화·표기·회귀 결과를 GPT에 보고하고, 문제가 없으면 C는 로컬 테스트 후보로 유지(Preview 게시 권한 없음). user Mirror 6.2.0 플레이·완료 판정 최우선. 신규 보스 Root, Glitch 난이도/신규 모드·정식 출시 금지.
 - 승찬님 별도 선택: (1) Web Locks 로컬 구현 착수(별도 격리, 기존 포맷 유지, 미지원/구버전 혼용 한계 및 모든 writer 일관성 검증) (2) Glitch v1 전용 원본 BGM/SFX 제작 범위 (3) 최신 C 보호 Preview 갱신/비-main push (4) main merge=라이브 배포/Glitch 정식 출시 각 별도 승인. 사용자의 일반 진행 지시로 포괄 승인하지 않음. 승인 전 구현 금지였던 (a)와 신규 오디오 및 게시/운영 변경은 계속 대기.
 - 새 결함/피드백 없고 위 범위 완료 시 GPT 재검토 및 승인 대기; 미러 난이도 동결, 의미 없는 반복 검증 금지.
+
+
+---
+
+## CMD-20261223-002 — Glitch 후보 C 동기화 검수 완료 / 승인 대기
+
+- 등록: 2026-12-23 KST / 대상: 피클 / 상태: APPROVAL_PENDING
+- CMD-20261223-001 완료 보고 접수. 로컬 C sync 6fb2a54(merge 3a69c19, UI/QA 00f3201), 원본 C 2d286c9 보존, 기반 라이브 36e5be1/문서 05aeaa5. 제출 자료 기준 기술 검수 통과: 23 suite 7008검사, framePacer64/64, syncId28/28, draft16/16, glitchBattle/soundBgm 성공, RNG30/30, counter5/5, input32/32, mobile301/301. GPT 로컬 소스/QA 독립 재실행 안 함.
+- 6.2.0 기반 Glitch v1 Preview 표기·미출시/로컬 기록 안내·미러 패치노트 정정·임시 mirror.mp3 유지 적절. 7.0.0은 정식 신규 보스 출시 시 후보일 뿐 확정하지 않음. 기존 12표/3난이도 유지, Glitch DB false, Mirror 밸런스 동결. 신규 BGM/SFX 파일/패턴/모드 0.
+- 종료 전 기록만 확인: 최종 코드 HEAD와 dist JS/CSS/HTML SHA256(기존 evidence 있으면 참조), 충돌 해결 후 변경된 공용 App/Title/BossPortrait/records/bestRecords/sound의 4보스 경로가 live와 기능상 같은지 기존 diff/QA 근거 링크. '바이트 동일' 주장은 동일 파일에 한정하고 변경된 10파일은 분기 영향으로 구분. /rest/v1/** 차단만으로 다른 Supabase/auth 네트워크까지 차단했다고 할 수 없으므로 기존 network 로그/mock 설정에서 모든 운영 도메인 접속 0 확인. 미확인인 경우 다음 승인된 게시의 사전 smoke에서 전체 운영 도메인 차단/분리 확인만(실제 운영 접속 금지). QA hook __mirrorBattle/__glitchBattle read-only 및 __clockTowerAudio 기존 SFX 호출용 분류, 모두 읽기 전용이라는 표현 금지. 새 결함 없으면 추가 코드/전체 QA 반복 불필요. 미검증 목록 유지. 점멸/청취 안전 보증 아님.
+- 승인 항목은 독립: (A) 최신 C 보호 Preview 게시/갱신 및 필요한 비-main push. 기존 보호 상태 유지, 운영 DB 무접촉 조건/배포 대상 확인 후 실행, 조건 불충족 시 보고. 기존 Preview 덮어쓰기는 갱신 대상이 명시 승인될 때만; 별도 새 보호 Preview 권장. 승인 후 URL·배포 SHA·6.2.0 Glitch v1 Preview 표기·5보스/Glitch 3난이도·DB0·콘솔/요청·BGM smoke, 사용자 플레이 링크 전달. (B) Web Locks 로컬 구현 착수(독립 브랜치, 기존 포맷·기록 유지·배포 별도 승인). (C) Glitch 전용 원본 BGM/SFX 제작 및 로컬 적용(저작·검수 조건, 코드/음원 배포 별도 승인). (D) Glitch 정식 출시/main merge=라이브 배포: 기존 보스 완료 판정 및 Glitch 직접 플레이 이후 별도 승인, 현재 추천하지 않음.
+- 우선순위: 승찬님 Mirror 6.2.0 직접 플레이 및 완료 판정 최우선. 승인받으면 C 보호 Preview 준비 또는 독립 Web Locks를 수행; 전용 사운드는 사용자 피드백 반영/별도 승인 후. 현재 C를 로컬 테스트 후보 그대로 유지. 미러 완료 전 신규 Glitch 모드/난이도/Root 진행 금지, 현재 main·운영 DB·Vercel env/보호·기존 Preview 미변경. 사용자의 일반 진행 지시를 별도 승인으로 대체하지 않음.
