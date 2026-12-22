@@ -1,3 +1,14 @@
+## [2026-12-22] 품질 개선 2차 사이클 (CMD-20261222-001, `mirror-rework` 로컬)
+
+- **P0-1 Vercel 흰 화면**(`8667784`): `vercel.json` `/BBS/(.*)` → `/$1` rewrite 이식 — vercel/pages 두 모형 로컬 검증 200·404 0·콘솔 0(`docs/data/p01-vercel-20261222/`).
+- **P0-1 env 가드**(`5e96dbd`): `supabaseClient` 무효 URL 가드 — env 3종(누락·무효·더미) 앱 정상·콘솔 0.
+- **P1-1 생명주기**(`34d94de`): blur/hidden 입력 초기화·QA 훅 · `battleLifecycleQa` Mirror 38/38(`docs/data/p11-lifecycle-20261222-mirror/`).
+- **P1-2 소형 모바일**(`8ad3f0b`): 연습 툴바 wrap/44px·조이스틱 shrink-0·320×568 intro 축소·패치노트 닫기 44px · `smallMobileQa` Mirror 421/421(`docs/data/p12-mobile-20261222-mirror/`).
+- **P1-3 시인성·점멸**(`3c43cb7`): M1 대비 16.9:1·셀 최대 주기 2.41Hz(<3Hz)·색각 모사(`docs/data/p13-visibility-20261222-mirror/`), 코드 변경 0줄.
+- **P1-4 기록 무결성**(`752ae4d`): `bestRecords` quota 메모리 폴백 유지 수정 · 단위 53·브라우저 15/15(`docs/data/p14-records-20261222-mirror/`) · DB 쓰기 0.
+- **P2-1 엣지 케이스**(`4fad1a7`): `tests/mirrorEdge.test.ts` 490검사(잔존 0·C1 ±60·M1 예고/판정·무한 8/10/12/13/20·폭주 120/1320/1440·HP carryover) — 재현 결함 0·코드 변경 0줄.
+- **전체**: typecheck·eslint 오류 0(build `index-CcBR9ACE.js` 492.00kB/gzip 143.91kB) · 테스트 **5,398검사** 통과. 미검증: 사람 플레이·안드로이드 실기기·사운드 청취·색맹 판독 · `origin/main` 반영/배포 승인 대기. 상세 `docs/QUALITY_CYCLE_20261222.md`.
+
 ## [2026-12-21] Glitch 1차 **Vercel Preview 배포·검증** (`glitch-v1`, 승인 범위 · 미출시 후보)
 
 - **브랜치**: `origin/glitch-v1` 생성·푸시. 최신 `origin/main`(Beta 6.1.0)을 `glitch-v1`에 머지(`592ebb6`) — 문서·`package.json` 충돌은 양쪽 내용 보존, Glitch 코드 0줄 변경 · `GLITCH_DB_ENABLED=false` 유지 · 운영 DB 변경 0 · `main`·`n3-client-integration-prep` 무영향.
