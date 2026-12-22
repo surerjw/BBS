@@ -1,3 +1,11 @@
+## [2026-12-22] Mirror Beta 6.2.0 보완 후보 — 불가능 1·2단계 고정 안전지역 (CMD-20261222-004 P1, 로컬 `mirror-rework`, 미배포)
+
+- 변경(`src/game/mirrorBoss.ts` impossible-1/2 블록의 분신 발사체 배치·rest만): impossible-1 **고정 안전 23.3%→10.2%**(43.8%) · impossible-2 **14.5%→5.4%**(37.2%), 스폰 고정 안전 540f→358f/267f, 정지 완주 0px→최소 이동 3f(8px)/2f(5px). 공식 고정 안전은 Chrono 1.3%/1.7% 대비 잔여 격차 있음.
+- 불변: C1/G1/V1 원본 수치·M1 교차형·Δ24·동시공격≤2·예고≥30f·새 예고≥24f·V1 단일·40px 통로 impossible-1 40px·impossible-2 기존 G1 예외 20px(악화 없음)·시작 5/5 · validator 위반 0. 나머지 14단계·폭주·무한 수치 동일.
+- 계측 보강(`scripts/mirrorImpossibleAudit.ts` → `docs/data/mirror-impossible-20261222/audit.json`): 스폰/5개 시작점 도달 시간·최장 정지 가능 분포(784셀)·최소 이동/거리/방향 전환·강제 이탈 여유·C1 정리 원인별 수명/화면 내 삭제 탄 수(전체 37개: natural 0·nextBlockStart 26·windowEnd 11·삭제 434발)·reactive12 전지적 여부 분리(예고≥30f>지평12f).
+- Chrono 하네스 교차 확인(`scripts/chronoHarnessCrosscheck.ts`·`chronoHarnessCrossCheckQa.mjs`): 실제 Chrono 불가능 1단계 웨이브 tick [1,107,213,319,425,531]·창 540·반격 270·무적 ≥90f 일치, 정지 피해 0(시드 200 범위 0~4) → **6/6**.
+- 검증: mirrorBoss 907·mirrorGenerator 166·mirrorRender 47·mirrorBattle 122·mirrorRampage 31·mirrorEdge 490 · recordsIntegrityQa[mirror] 15/15 · battleLifecycleQa[mirror] 38/38 · typecheck·eslint 오류 0 · build 493.96kB. 미검증: 사람 플레이·실기기·사운드. 상세 `docs/MIRROR_IMPOSSIBLE_6_2_0_SUPPLEMENT.md`.
+
 ## [2026-12-22] 품질 개선 2차 사이클 — P0-A/P0-B/P1-A/P1-B 감사 (CMD-20261222-002, 로컬, 미배포)
 
 - **P0-A 주사율 공정성**: 5개 전투 루프 모두 rAF 1회=게임 프레임 1스텝(타임스탬프/상한 없음). 가상 rAF 30/60/90/120/144Hz로 공격 450f·반격 270f·전환 54f·이동 2.6px/f은 불변, 실시간만 120Hz 2.0배·144Hz 2.4배(기록 survivalMs=inPlay×16.667 동일). 120Hz에서 Glitch 25f 점멸 2.4→4.8Hz 위험. **코드/기록 변경 0**, 고정 60 updates/s 상한(권장)·렌더 보간 대안 제안 → `docs/REFRESH_RATE_AUDIT_20261222.md`.

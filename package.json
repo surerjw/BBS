@@ -57,7 +57,10 @@
     "qa:mirror-m1-variants": "node scripts/mirrorM1VariantsQa.mjs",
     "test:records": "esbuild tests/recordsIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsIntegrity.test.mjs && node .tmp-test/recordsIntegrity.test.mjs",
     "test:mirror-edge": "esbuild tests/mirrorEdge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorEdge.test.mjs && node .tmp-test/mirrorEdge.test.mjs",
-    "report:balance-compare": "esbuild scripts/balanceCompareReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/balanceCompareReport.mjs && node .tmp-test/balanceCompareReport.mjs"
+    "report:balance-compare": "esbuild scripts/balanceCompareReport.ts --bundle --platform=node --format=esm --outfile=.tmp-test/balanceCompareReport.mjs && node .tmp-test/balanceCompareReport.mjs",
+    "report:mirror-impossible-audit": "esbuild scripts/mirrorImpossibleAudit.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorImpossibleAudit.mjs --log-level=error && node --max-old-space-size=4096 .tmp-test/mirrorImpossibleAudit.mjs",
+    "report:chrono-crosscheck": "esbuild scripts/chronoHarnessCrosscheck.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoHarnessCrosscheck.mjs --log-level=error && node .tmp-test/chronoHarnessCrosscheck.mjs",
+    "qa:chrono-crosscheck": "node scripts/chronoHarnessCrossCheckQa.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

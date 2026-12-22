@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-22T04:41:44.956Z",
+  "spec": {
+    "difficulty": "impossible",
+    "stage": 1,
+    "kind": "mixed",
+    "window": 540,
+    "interval": 106,
+    "spawn": {
+      "x": 240,
+      "y": 410
+    },
+    "playerRadius": 7
+  },
+  "waveFormula": "interval = round(max(96 - stage*8, 64) * (540/450)) = 106; spawn if tick % interval === 1",
+  "expectedWaveTicks": [
+    1,
+    107,
+    213,
+    319,
+    425,
+    531
+  ],
+  "simWaveTicks": [
+    1,
+    107,
+    213,
+    319,
+    425,
+    531
+  ],
+  "samples": 200,
+  "stopPolicy": {
+    "firstHit": {
+      "nonNull": 141,
+      "min": 76,
+      "median": 190,
+      "p90": 406,
+      "max": 530
+    },
+    "hpLostEnd": {
+      "min": 0,
+      "median": 1,
+      "max": 4
+    },
+    "note": "시드 200개 분포. 실제 브라우저 1회 실행(임의 난수)의 첫 피격·누적 피해가 이 범위 안에 들고, 피해 이벤트 간격≥90f(무적 90f)면 하네스와 실제 루프가 같은 규칙을 따름을 교차 확인."
+  }
+}

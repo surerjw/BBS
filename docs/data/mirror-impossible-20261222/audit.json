@@ -1,0 +1,1599 @@
+{
+  "generatedAt": "2026-12-22T04:37:28.769Z",
+  "method": "Mirror 엔진 동일 함수(mirrorHitTest/frameClearance). 공식 고정 안전 16px 격자·4f 표본(balanceCompareReport와 동일) + 2.6px 이동 격자 공간·시간 DP.",
+  "note": "자동 계측은 사람 체감·난이도 적절 판정을 대신하지 않는다. Chrono는 balanceCompareReport(b2-after.json) 기준값.",
+  "cases": {
+    "impossible-1": {
+      "before(651f7ed 1차 후보)": {
+        "officialFixedSafe": {
+          "pct": 23.3,
+          "safeCells": 183,
+          "totalCells": 784,
+          "timeSamples": 135,
+          "regions": [
+            {
+              "cells": 32,
+              "bbox": [
+                20,
+                308,
+                100,
+                404
+              ]
+            },
+            {
+              "cells": 27,
+              "bbox": [
+                388,
+                308,
+                452,
+                404
+              ]
+            },
+            {
+              "cells": 14,
+              "bbox": [
+                20,
+                196,
+                100,
+                260
+              ]
+            },
+            {
+              "cells": 11,
+              "bbox": [
+                388,
+                212,
+                452,
+                276
+              ]
+            },
+            {
+              "cells": 10,
+              "bbox": [
+                20,
+                420,
+                100,
+                452
+              ]
+            },
+            {
+              "cells": 9,
+              "bbox": [
+                388,
+                20,
+                452,
+                36
+              ]
+            },
+            {
+              "cells": 9,
+              "bbox": [
+                20,
+                132,
+                84,
+                164
+              ]
+            },
+            {
+              "cells": 8,
+              "bbox": [
+                388,
+                84,
+                452,
+                100
+              ]
+            }
+          ]
+        },
+        "fairness": {
+          "violations": 0,
+          "violationList": [],
+          "maxConcurrentAttacks": 2,
+          "maxConcurrentWarnings": 2,
+          "warningCap": 4,
+          "minWarnFrames": 30,
+          "minNewWarningGap": 40,
+          "corridor": {
+            "margin": 20,
+            "width": 40,
+            "passedStarts": [
+              "center",
+              "bottom-left",
+              "bottom-right",
+              "below-body",
+              "left-wall"
+            ],
+            "failedStarts": []
+          }
+        },
+        "paths": {
+          "grid": {
+            "stepPx": 2.6,
+            "cols": 174,
+            "rows": 174,
+            "cells": 30276,
+            "note": "축 4방향+정지(1프레임=2.6px). 대각 이동은 축 이동 근사(프레임 2배)로 보수적."
+          },
+          "fixedSafeTargetCellsOnGrid": 179,
+          "stationary": {
+            "sampleCells16": 784,
+            "medianFrames": 270,
+            "p90Frames": 540,
+            "maxFrames": 540,
+            "maxAt": {
+              "x": 20,
+              "y": 20
+            },
+            "fixedSafeCells": 179,
+            "atSpawn": 540,
+            "atStarts": {
+              "center": 186,
+              "bottom-left": 186,
+              "bottom-right": 186,
+              "below-body": 139,
+              "left-wall": 350
+            }
+          },
+          "spawn": {
+            "reachFixedFrame": 4,
+            "survivesToEnd": true,
+            "aliveFrames": 540
+          },
+          "starts": {
+            "center": {
+              "reachFixedFrame": 29,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-left": {
+              "reachFixedFrame": 9,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-right": {
+              "reachFixedFrame": 6,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "below-body": {
+              "reachFixedFrame": 50,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "left-wall": {
+              "reachFixedFrame": 8,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            }
+          },
+          "minimalPath": {
+            "survivedThrough": 539,
+            "moveFrames": 0,
+            "distancePx": 0,
+            "moveBursts": 0,
+            "directionChanges": 0,
+            "minClearance": 10.8,
+            "forcedDepartures": 0,
+            "departureMarginMin": null,
+            "departureMarginMedian": null,
+            "departureMarginMax": null,
+            "departureSamples": 0
+          },
+          "survivedToFrame": 539
+        },
+        "c1Cleanup": [
+          {
+            "entity": "body",
+            "warnStart": 0,
+            "actStart": 30,
+            "assignedFrames": 122,
+            "rawLifeFrames": 324,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 16,
+            "message": "nextBlockStart로 202프레임 조기 정리 · 화면 내 탄 16발 삭제"
+          },
+          {
+            "entity": "body",
+            "warnStart": 200,
+            "actStart": 230,
+            "assignedFrames": 142,
+            "rawLifeFrames": 337,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 13,
+            "message": "nextBlockStart로 195프레임 조기 정리 · 화면 내 탄 13발 삭제"
+          },
+          {
+            "entity": "body",
+            "warnStart": 440,
+            "actStart": 470,
+            "assignedFrames": 70,
+            "rawLifeFrames": 337,
+            "cleanupCause": "windowEnd",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 18,
+            "message": "windowEnd로 267프레임 조기 정리 · 화면 내 탄 18발 삭제"
+          }
+        ],
+        "elapsedMs": 57546,
+        "units": [
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 0,
+            "acts": [
+              "30+122"
+            ]
+          },
+          {
+            "id": "M1",
+            "entity": "body",
+            "warnStart": 80,
+            "acts": [
+              "152+34",
+              "198+34"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 200,
+            "acts": [
+              "230+142"
+            ]
+          },
+          {
+            "id": "M1",
+            "entity": "body",
+            "warnStart": 300,
+            "acts": [
+              "372+34",
+              "418+34"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 400,
+            "acts": [
+              "436+45",
+              "448+45",
+              "460+45",
+              "472+45"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 440,
+            "acts": [
+              "470+70"
+            ]
+          }
+        ]
+      },
+      "after(CMD-004 보완 후보)": {
+        "officialFixedSafe": {
+          "pct": 10.2,
+          "safeCells": 80,
+          "totalCells": 784,
+          "timeSamples": 135,
+          "regions": [
+            {
+              "cells": 21,
+              "bbox": [
+                20,
+                308,
+                100,
+                404
+              ]
+            },
+            {
+              "cells": 16,
+              "bbox": [
+                388,
+                324,
+                452,
+                404
+              ]
+            },
+            {
+              "cells": 10,
+              "bbox": [
+                20,
+                420,
+                100,
+                452
+              ]
+            },
+            {
+              "cells": 8,
+              "bbox": [
+                308,
+                404,
+                324,
+                452
+              ]
+            },
+            {
+              "cells": 8,
+              "bbox": [
+                388,
+                436,
+                452,
+                452
+              ]
+            },
+            {
+              "cells": 4,
+              "bbox": [
+                164,
+                404,
+                164,
+                452
+              ]
+            },
+            {
+              "cells": 2,
+              "bbox": [
+                84,
+                276,
+                84,
+                292
+              ]
+            },
+            {
+              "cells": 2,
+              "bbox": [
+                452,
+                308,
+                452,
+                324
+              ]
+            }
+          ]
+        },
+        "fairness": {
+          "violations": 0,
+          "violationList": [],
+          "maxConcurrentAttacks": 2,
+          "maxConcurrentWarnings": 2,
+          "warningCap": 4,
+          "minWarnFrames": 30,
+          "minNewWarningGap": 24,
+          "corridor": {
+            "margin": 20,
+            "width": 40,
+            "passedStarts": [
+              "center",
+              "bottom-left",
+              "bottom-right",
+              "below-body",
+              "left-wall"
+            ],
+            "failedStarts": []
+          }
+        },
+        "paths": {
+          "grid": {
+            "stepPx": 2.6,
+            "cols": 174,
+            "rows": 174,
+            "cells": 30276,
+            "note": "축 4방향+정지(1프레임=2.6px). 대각 이동은 축 이동 근사(프레임 2배)로 보수적."
+          },
+          "fixedSafeTargetCellsOnGrid": 78,
+          "stationary": {
+            "sampleCells16": 784,
+            "medianFrames": 231,
+            "p90Frames": 493,
+            "maxFrames": 540,
+            "maxAt": {
+              "x": 452,
+              "y": 20
+            },
+            "fixedSafeCells": 78,
+            "atSpawn": 358,
+            "atStarts": {
+              "center": 154,
+              "bottom-left": 201,
+              "bottom-right": 201,
+              "below-body": 123,
+              "left-wall": 380
+            }
+          },
+          "spawn": {
+            "reachFixedFrame": 29,
+            "survivesToEnd": true,
+            "aliveFrames": 540
+          },
+          "starts": {
+            "center": {
+              "reachFixedFrame": 32,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-left": {
+              "reachFixedFrame": 9,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-right": {
+              "reachFixedFrame": 6,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "below-body": {
+              "reachFixedFrame": 72,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "left-wall": {
+              "reachFixedFrame": 5,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            }
+          },
+          "minimalPath": {
+            "survivedThrough": 539,
+            "moveFrames": 3,
+            "distancePx": 8,
+            "moveBursts": 2,
+            "directionChanges": 0,
+            "minClearance": 0.74,
+            "forcedDepartures": 3,
+            "departureMarginMin": 1,
+            "departureMarginMedian": 1,
+            "departureMarginMax": 1,
+            "departureSamples": 3
+          },
+          "survivedToFrame": 539
+        },
+        "c1Cleanup": [
+          {
+            "entity": "body",
+            "warnStart": 0,
+            "actStart": 30,
+            "assignedFrames": 124,
+            "rawLifeFrames": 324,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 15,
+            "message": "nextBlockStart로 200프레임 조기 정리 · 화면 내 탄 15발 삭제"
+          },
+          {
+            "entity": "clone2",
+            "warnStart": 24,
+            "actStart": 54,
+            "assignedFrames": 100,
+            "rawLifeFrames": 360,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 16,
+            "message": "nextBlockStart로 260프레임 조기 정리 · 화면 내 탄 16발 삭제"
+          },
+          {
+            "entity": "body",
+            "warnStart": 191,
+            "actStart": 221,
+            "assignedFrames": 168,
+            "rawLifeFrames": 302,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 11,
+            "message": "nextBlockStart로 134프레임 조기 정리 · 화면 내 탄 11발 삭제"
+          },
+          {
+            "entity": "clone1",
+            "warnStart": 215,
+            "actStart": 245,
+            "assignedFrames": 144,
+            "rawLifeFrames": 322,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 11,
+            "message": "nextBlockStart로 178프레임 조기 정리 · 화면 내 탄 11발 삭제"
+          },
+          {
+            "entity": "body",
+            "warnStart": 446,
+            "actStart": 476,
+            "assignedFrames": 64,
+            "rawLifeFrames": 306,
+            "cleanupCause": "windowEnd",
+            "producedBullets": 18,
+            "onScreenBulletsAtCleanup": 18,
+            "message": "windowEnd로 242프레임 조기 정리 · 화면 내 탄 18발 삭제"
+          }
+        ],
+        "elapsedMs": 84308,
+        "units": [
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 0,
+            "acts": [
+              "30+124"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "clone2",
+            "warnStart": 24,
+            "acts": [
+              "54+100"
+            ]
+          },
+          {
+            "id": "M1",
+            "entity": "body",
+            "warnStart": 82,
+            "acts": [
+              "154+34",
+              "200+34"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 191,
+            "acts": [
+              "221+168"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "clone1",
+            "warnStart": 215,
+            "acts": [
+              "245+144"
+            ]
+          },
+          {
+            "id": "M1",
+            "entity": "body",
+            "warnStart": 317,
+            "acts": [
+              "389+34",
+              "435+34"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 421,
+            "acts": [
+              "457+45",
+              "469+45",
+              "481+45",
+              "493+45"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 446,
+            "acts": [
+              "476+64"
+            ]
+          }
+        ]
+      }
+    },
+    "impossible-2": {
+      "before(651f7ed 1차 후보)": {
+        "officialFixedSafe": {
+          "pct": 14.5,
+          "safeCells": 114,
+          "totalCells": 784,
+          "timeSamples": 135,
+          "regions": [
+            {
+              "cells": 10,
+              "bbox": [
+                388,
+                20,
+                452,
+                52
+              ]
+            },
+            {
+              "cells": 10,
+              "bbox": [
+                20,
+                420,
+                100,
+                452
+              ]
+            },
+            {
+              "cells": 9,
+              "bbox": [
+                20,
+                20,
+                100,
+                36
+              ]
+            },
+            {
+              "cells": 9,
+              "bbox": [
+                20,
+                68,
+                68,
+                100
+              ]
+            },
+            {
+              "cells": 8,
+              "bbox": [
+                308,
+                404,
+                324,
+                452
+              ]
+            },
+            {
+              "cells": 8,
+              "bbox": [
+                388,
+                436,
+                452,
+                452
+              ]
+            },
+            {
+              "cells": 7,
+              "bbox": [
+                20,
+                308,
+                84,
+                324
+              ]
+            },
+            {
+              "cells": 7,
+              "bbox": [
+                20,
+                388,
+                84,
+                404
+              ]
+            }
+          ]
+        },
+        "fairness": {
+          "violations": 0,
+          "violationList": [],
+          "maxConcurrentAttacks": 2,
+          "maxConcurrentWarnings": 2,
+          "warningCap": 4,
+          "minWarnFrames": 30,
+          "minNewWarningGap": 24,
+          "corridor": {
+            "margin": 10,
+            "width": 20,
+            "passedStarts": [
+              "center",
+              "bottom-left",
+              "bottom-right",
+              "below-body",
+              "left-wall"
+            ],
+            "failedStarts": []
+          }
+        },
+        "paths": {
+          "grid": {
+            "stepPx": 2.6,
+            "cols": 174,
+            "rows": 174,
+            "cells": 30276,
+            "note": "축 4방향+정지(1프레임=2.6px). 대각 이동은 축 이동 근사(프레임 2배)로 보수적."
+          },
+          "fixedSafeTargetCellsOnGrid": 112,
+          "stationary": {
+            "sampleCells16": 784,
+            "medianFrames": 278,
+            "p90Frames": 540,
+            "maxFrames": 540,
+            "maxAt": {
+              "x": 20,
+              "y": 20
+            },
+            "fixedSafeCells": 112,
+            "atSpawn": 540,
+            "atStarts": {
+              "center": 243,
+              "bottom-left": 372,
+              "bottom-right": 372,
+              "below-body": 207,
+              "left-wall": 353
+            }
+          },
+          "spawn": {
+            "reachFixedFrame": 4,
+            "survivesToEnd": true,
+            "aliveFrames": 540
+          },
+          "starts": {
+            "center": {
+              "reachFixedFrame": 29,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-left": {
+              "reachFixedFrame": 9,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-right": {
+              "reachFixedFrame": 6,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "below-body": {
+              "reachFixedFrame": 53,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "left-wall": {
+              "reachFixedFrame": 9,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            }
+          },
+          "minimalPath": {
+            "survivedThrough": 539,
+            "moveFrames": 0,
+            "distancePx": 0,
+            "moveBursts": 0,
+            "directionChanges": 0,
+            "minClearance": 10.8,
+            "forcedDepartures": 0,
+            "departureMarginMin": null,
+            "departureMarginMedian": null,
+            "departureMarginMax": null,
+            "departureSamples": 0
+          },
+          "survivedToFrame": 539
+        },
+        "c1Cleanup": [
+          {
+            "entity": "body",
+            "warnStart": 140,
+            "actStart": 170,
+            "assignedFrames": 96,
+            "rawLifeFrames": 276,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 20,
+            "onScreenBulletsAtCleanup": 19,
+            "message": "nextBlockStart로 180프레임 조기 정리 · 화면 내 탄 19발 삭제"
+          }
+        ],
+        "elapsedMs": 55248,
+        "units": [
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 0,
+            "acts": [
+              "36+45",
+              "48+45",
+              "60+45",
+              "72+45"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "clone1",
+            "warnStart": 24,
+            "acts": [
+              "60+45",
+              "72+45",
+              "84+45",
+              "96+45"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 140,
+            "acts": [
+              "170+96"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 230,
+            "acts": [
+              "266+45",
+              "278+45",
+              "290+45",
+              "302+45"
+            ]
+          },
+          {
+            "id": "M1",
+            "entity": "body",
+            "warnStart": 300,
+            "acts": [
+              "372+34",
+              "418+34"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 422,
+            "acts": [
+              "458+45",
+              "470+45",
+              "482+45",
+              "494+45"
+            ]
+          }
+        ]
+      },
+      "after(CMD-004 보완 후보)": {
+        "officialFixedSafe": {
+          "pct": 5.4,
+          "safeCells": 42,
+          "totalCells": 784,
+          "timeSamples": 135,
+          "regions": [
+            {
+              "cells": 8,
+              "bbox": [
+                388,
+                436,
+                452,
+                452
+              ]
+            },
+            {
+              "cells": 6,
+              "bbox": [
+                36,
+                436,
+                84,
+                452
+              ]
+            },
+            {
+              "cells": 4,
+              "bbox": [
+                404,
+                84,
+                452,
+                84
+              ]
+            },
+            {
+              "cells": 4,
+              "bbox": [
+                420,
+                308,
+                452,
+                324
+              ]
+            },
+            {
+              "cells": 3,
+              "bbox": [
+                404,
+                20,
+                436,
+                20
+              ]
+            },
+            {
+              "cells": 3,
+              "bbox": [
+                388,
+                388,
+                420,
+                388
+              ]
+            },
+            {
+              "cells": 2,
+              "bbox": [
+                68,
+                324,
+                84,
+                324
+              ]
+            },
+            {
+              "cells": 1,
+              "bbox": [
+                36,
+                20,
+                36,
+                20
+              ]
+            }
+          ]
+        },
+        "fairness": {
+          "violations": 0,
+          "violationList": [],
+          "maxConcurrentAttacks": 2,
+          "maxConcurrentWarnings": 2,
+          "warningCap": 4,
+          "minWarnFrames": 30,
+          "minNewWarningGap": 24,
+          "corridor": {
+            "margin": 10,
+            "width": 20,
+            "passedStarts": [
+              "center",
+              "bottom-left",
+              "bottom-right",
+              "below-body",
+              "left-wall"
+            ],
+            "failedStarts": []
+          }
+        },
+        "paths": {
+          "grid": {
+            "stepPx": 2.6,
+            "cols": 174,
+            "rows": 174,
+            "cells": 30276,
+            "note": "축 4방향+정지(1프레임=2.6px). 대각 이동은 축 이동 근사(프레임 2배)로 보수적."
+          },
+          "fixedSafeTargetCellsOnGrid": 42,
+          "stationary": {
+            "sampleCells16": 784,
+            "medianFrames": 237,
+            "p90Frames": 383,
+            "maxFrames": 540,
+            "maxAt": {
+              "x": 36,
+              "y": 20
+            },
+            "fixedSafeCells": 42,
+            "atSpawn": 267,
+            "atStarts": {
+              "center": 133,
+              "bottom-left": 407,
+              "bottom-right": 407,
+              "below-body": 220,
+              "left-wall": 182
+            }
+          },
+          "spawn": {
+            "reachFixedFrame": 35,
+            "survivesToEnd": true,
+            "aliveFrames": 540
+          },
+          "starts": {
+            "center": {
+              "reachFixedFrame": 48,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-left": {
+              "reachFixedFrame": 9,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "bottom-right": {
+              "reachFixedFrame": 6,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "below-body": {
+              "reachFixedFrame": 50,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            },
+            "left-wall": {
+              "reachFixedFrame": 12,
+              "survivesToEnd": true,
+              "aliveFrames": 540
+            }
+          },
+          "minimalPath": {
+            "survivedThrough": 539,
+            "moveFrames": 2,
+            "distancePx": 5,
+            "moveBursts": 2,
+            "directionChanges": 0,
+            "minClearance": 0.06,
+            "forcedDepartures": 2,
+            "departureMarginMin": 1,
+            "departureMarginMedian": 1,
+            "departureMarginMax": 1,
+            "departureSamples": 2
+          },
+          "survivedToFrame": 539
+        },
+        "c1Cleanup": [
+          {
+            "entity": "body",
+            "warnStart": 114,
+            "actStart": 144,
+            "assignedFrames": 203,
+            "rawLifeFrames": 267,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 20,
+            "onScreenBulletsAtCleanup": 6,
+            "message": "nextBlockStart로 64프레임 조기 정리 · 화면 내 탄 6발 삭제"
+          },
+          {
+            "entity": "clone1",
+            "warnStart": 138,
+            "actStart": 168,
+            "assignedFrames": 179,
+            "rawLifeFrames": 323,
+            "cleanupCause": "nextBlockStart",
+            "producedBullets": 20,
+            "onScreenBulletsAtCleanup": 9,
+            "message": "nextBlockStart로 144프레임 조기 정리 · 화면 내 탄 9발 삭제"
+          }
+        ],
+        "elapsedMs": 110574,
+        "units": [
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 0,
+            "acts": [
+              "36+45",
+              "48+45",
+              "60+45",
+              "72+45"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "clone1",
+            "warnStart": 24,
+            "acts": [
+              "60+45",
+              "72+45",
+              "84+45",
+              "96+45"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "body",
+            "warnStart": 114,
+            "acts": [
+              "144+203"
+            ]
+          },
+          {
+            "id": "C1",
+            "entity": "clone1",
+            "warnStart": 138,
+            "acts": [
+              "168+179"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 311,
+            "acts": [
+              "347+45",
+              "359+45",
+              "371+45",
+              "383+45"
+            ]
+          },
+          {
+            "id": "M1",
+            "entity": "body",
+            "warnStart": 335,
+            "acts": [
+              "407+34",
+              "453+34"
+            ]
+          },
+          {
+            "id": "G1",
+            "entity": "body",
+            "warnStart": 416,
+            "acts": [
+              "452+45",
+              "464+45",
+              "476+45",
+              "488+45"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "c1CleanupAllStages": [
+    {
+      "stage": "easy-1",
+      "entity": "body",
+      "warnStart": 0,
+      "actStart": 30,
+      "assignedFrames": 197,
+      "rawLifeFrames": 357,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 6,
+      "onScreenBulletsAtCleanup": 4,
+      "message": "nextBlockStart로 160프레임 조기 정리 · 화면 내 탄 4발 삭제"
+    },
+    {
+      "stage": "easy-1",
+      "entity": "clone1",
+      "warnStart": 52,
+      "actStart": 82,
+      "assignedFrames": 145,
+      "rawLifeFrames": 355,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 6,
+      "onScreenBulletsAtCleanup": 5,
+      "message": "nextBlockStart로 210프레임 조기 정리 · 화면 내 탄 5발 삭제"
+    },
+    {
+      "stage": "easy-1",
+      "entity": "body",
+      "warnStart": 197,
+      "actStart": 227,
+      "assignedFrames": 223,
+      "rawLifeFrames": 313,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 6,
+      "onScreenBulletsAtCleanup": 4,
+      "message": "windowEnd로 90프레임 조기 정리 · 화면 내 탄 4발 삭제"
+    },
+    {
+      "stage": "easy-1",
+      "entity": "clone1",
+      "warnStart": 249,
+      "actStart": 279,
+      "assignedFrames": 171,
+      "rawLifeFrames": 334,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 6,
+      "onScreenBulletsAtCleanup": 3,
+      "message": "windowEnd로 163프레임 조기 정리 · 화면 내 탄 3발 삭제"
+    },
+    {
+      "stage": "easy-3",
+      "entity": "body",
+      "warnStart": 120,
+      "actStart": 150,
+      "assignedFrames": 200,
+      "rawLifeFrames": 368,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 16,
+      "onScreenBulletsAtCleanup": 8,
+      "message": "nextBlockStart로 168프레임 조기 정리 · 화면 내 탄 8발 삭제"
+    },
+    {
+      "stage": "easy-4",
+      "entity": "body",
+      "warnStart": 268,
+      "actStart": 298,
+      "assignedFrames": 152,
+      "rawLifeFrames": 360,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 18,
+      "onScreenBulletsAtCleanup": 14,
+      "message": "windowEnd로 208프레임 조기 정리 · 화면 내 탄 14발 삭제"
+    },
+    {
+      "stage": "normal-1",
+      "entity": "body",
+      "warnStart": 0,
+      "actStart": 30,
+      "assignedFrames": 170,
+      "rawLifeFrames": 250,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 8,
+      "onScreenBulletsAtCleanup": 5,
+      "message": "nextBlockStart로 80프레임 조기 정리 · 화면 내 탄 5발 삭제"
+    },
+    {
+      "stage": "normal-1",
+      "entity": "clone1",
+      "warnStart": 36,
+      "actStart": 66,
+      "assignedFrames": 134,
+      "rawLifeFrames": 281,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 8,
+      "onScreenBulletsAtCleanup": 4,
+      "message": "nextBlockStart로 147프레임 조기 정리 · 화면 내 탄 4발 삭제"
+    },
+    {
+      "stage": "normal-1",
+      "entity": "body",
+      "warnStart": 170,
+      "actStart": 200,
+      "assignedFrames": 160,
+      "rawLifeFrames": 268,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 8,
+      "onScreenBulletsAtCleanup": 6,
+      "message": "nextBlockStart로 108프레임 조기 정리 · 화면 내 탄 6발 삭제"
+    },
+    {
+      "stage": "normal-1",
+      "entity": "clone1",
+      "warnStart": 206,
+      "actStart": 236,
+      "assignedFrames": 124,
+      "rawLifeFrames": 319,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 8,
+      "onScreenBulletsAtCleanup": 6,
+      "message": "nextBlockStart로 195프레임 조기 정리 · 화면 내 탄 6발 삭제"
+    },
+    {
+      "stage": "normal-1",
+      "entity": "body",
+      "warnStart": 330,
+      "actStart": 360,
+      "assignedFrames": 90,
+      "rawLifeFrames": 278,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 8,
+      "onScreenBulletsAtCleanup": 8,
+      "message": "windowEnd로 188프레임 조기 정리 · 화면 내 탄 8발 삭제"
+    },
+    {
+      "stage": "normal-3",
+      "entity": "body",
+      "warnStart": 120,
+      "actStart": 150,
+      "assignedFrames": 200,
+      "rawLifeFrames": 303,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 20,
+      "onScreenBulletsAtCleanup": 8,
+      "message": "nextBlockStart로 103프레임 조기 정리 · 화면 내 탄 8발 삭제"
+    },
+    {
+      "stage": "normal-4",
+      "entity": "body",
+      "warnStart": 160,
+      "actStart": 190,
+      "assignedFrames": 156,
+      "rawLifeFrames": 289,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 33,
+      "onScreenBulletsAtCleanup": 20,
+      "message": "nextBlockStart로 133프레임 조기 정리 · 화면 내 탄 20발 삭제"
+    },
+    {
+      "stage": "normal-4",
+      "entity": "clone1",
+      "warnStart": 196,
+      "actStart": 226,
+      "assignedFrames": 120,
+      "rawLifeFrames": 335,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 33,
+      "onScreenBulletsAtCleanup": 20,
+      "message": "nextBlockStart로 215프레임 조기 정리 · 화면 내 탄 20발 삭제"
+    },
+    {
+      "stage": "hard-1",
+      "entity": "body",
+      "warnStart": 0,
+      "actStart": 30,
+      "assignedFrames": 160,
+      "rawLifeFrames": 236,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 7,
+      "onScreenBulletsAtCleanup": 4,
+      "message": "nextBlockStart로 76프레임 조기 정리 · 화면 내 탄 4발 삭제"
+    },
+    {
+      "stage": "hard-1",
+      "entity": "clone1",
+      "warnStart": 26,
+      "actStart": 56,
+      "assignedFrames": 134,
+      "rawLifeFrames": 290,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 7,
+      "onScreenBulletsAtCleanup": 3,
+      "message": "nextBlockStart로 156프레임 조기 정리 · 화면 내 탄 3발 삭제"
+    },
+    {
+      "stage": "hard-1",
+      "entity": "body",
+      "warnStart": 160,
+      "actStart": 190,
+      "assignedFrames": 160,
+      "rawLifeFrames": 240,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 7,
+      "onScreenBulletsAtCleanup": 3,
+      "message": "nextBlockStart로 80프레임 조기 정리 · 화면 내 탄 3발 삭제"
+    },
+    {
+      "stage": "hard-1",
+      "entity": "clone1",
+      "warnStart": 186,
+      "actStart": 216,
+      "assignedFrames": 134,
+      "rawLifeFrames": 232,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 7,
+      "onScreenBulletsAtCleanup": 4,
+      "message": "nextBlockStart로 98프레임 조기 정리 · 화면 내 탄 4발 삭제"
+    },
+    {
+      "stage": "hard-1",
+      "entity": "body",
+      "warnStart": 320,
+      "actStart": 350,
+      "assignedFrames": 100,
+      "rawLifeFrames": 207,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 7,
+      "onScreenBulletsAtCleanup": 6,
+      "message": "windowEnd로 107프레임 조기 정리 · 화면 내 탄 6발 삭제"
+    },
+    {
+      "stage": "hard-1",
+      "entity": "clone1",
+      "warnStart": 346,
+      "actStart": 376,
+      "assignedFrames": 74,
+      "rawLifeFrames": 236,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 7,
+      "onScreenBulletsAtCleanup": 7,
+      "message": "windowEnd로 162프레임 조기 정리 · 화면 내 탄 7발 삭제"
+    },
+    {
+      "stage": "hard-3",
+      "entity": "body",
+      "warnStart": 254,
+      "actStart": 284,
+      "assignedFrames": 166,
+      "rawLifeFrames": 282,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 18,
+      "onScreenBulletsAtCleanup": 9,
+      "message": "windowEnd로 116프레임 조기 정리 · 화면 내 탄 9발 삭제"
+    },
+    {
+      "stage": "hard-4",
+      "entity": "body",
+      "warnStart": 166,
+      "actStart": 196,
+      "assignedFrames": 145,
+      "rawLifeFrames": 299,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 30,
+      "onScreenBulletsAtCleanup": 18,
+      "message": "nextBlockStart로 154프레임 조기 정리 · 화면 내 탄 18발 삭제"
+    },
+    {
+      "stage": "hard-4",
+      "entity": "clone1",
+      "warnStart": 192,
+      "actStart": 222,
+      "assignedFrames": 119,
+      "rawLifeFrames": 377,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 30,
+      "onScreenBulletsAtCleanup": 21,
+      "message": "nextBlockStart로 258프레임 조기 정리 · 화면 내 탄 21발 삭제"
+    },
+    {
+      "stage": "impossible-1",
+      "entity": "body",
+      "warnStart": 0,
+      "actStart": 30,
+      "assignedFrames": 124,
+      "rawLifeFrames": 324,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 18,
+      "onScreenBulletsAtCleanup": 15,
+      "message": "nextBlockStart로 200프레임 조기 정리 · 화면 내 탄 15발 삭제"
+    },
+    {
+      "stage": "impossible-1",
+      "entity": "clone2",
+      "warnStart": 24,
+      "actStart": 54,
+      "assignedFrames": 100,
+      "rawLifeFrames": 360,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 18,
+      "onScreenBulletsAtCleanup": 16,
+      "message": "nextBlockStart로 260프레임 조기 정리 · 화면 내 탄 16발 삭제"
+    },
+    {
+      "stage": "impossible-1",
+      "entity": "body",
+      "warnStart": 191,
+      "actStart": 221,
+      "assignedFrames": 168,
+      "rawLifeFrames": 302,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 18,
+      "onScreenBulletsAtCleanup": 11,
+      "message": "nextBlockStart로 134프레임 조기 정리 · 화면 내 탄 11발 삭제"
+    },
+    {
+      "stage": "impossible-1",
+      "entity": "clone1",
+      "warnStart": 215,
+      "actStart": 245,
+      "assignedFrames": 144,
+      "rawLifeFrames": 322,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 18,
+      "onScreenBulletsAtCleanup": 11,
+      "message": "nextBlockStart로 178프레임 조기 정리 · 화면 내 탄 11발 삭제"
+    },
+    {
+      "stage": "impossible-1",
+      "entity": "body",
+      "warnStart": 446,
+      "actStart": 476,
+      "assignedFrames": 64,
+      "rawLifeFrames": 306,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 18,
+      "onScreenBulletsAtCleanup": 18,
+      "message": "windowEnd로 242프레임 조기 정리 · 화면 내 탄 18발 삭제"
+    },
+    {
+      "stage": "impossible-2",
+      "entity": "body",
+      "warnStart": 114,
+      "actStart": 144,
+      "assignedFrames": 203,
+      "rawLifeFrames": 267,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 20,
+      "onScreenBulletsAtCleanup": 6,
+      "message": "nextBlockStart로 64프레임 조기 정리 · 화면 내 탄 6발 삭제"
+    },
+    {
+      "stage": "impossible-2",
+      "entity": "clone1",
+      "warnStart": 138,
+      "actStart": 168,
+      "assignedFrames": 179,
+      "rawLifeFrames": 323,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 20,
+      "onScreenBulletsAtCleanup": 9,
+      "message": "nextBlockStart로 144프레임 조기 정리 · 화면 내 탄 9발 삭제"
+    },
+    {
+      "stage": "impossible-3",
+      "entity": "body",
+      "warnStart": 234,
+      "actStart": 264,
+      "assignedFrames": 138,
+      "rawLifeFrames": 273,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 22,
+      "onScreenBulletsAtCleanup": 14,
+      "message": "nextBlockStart로 135프레임 조기 정리 · 화면 내 탄 14발 삭제"
+    },
+    {
+      "stage": "impossible-3",
+      "entity": "clone1",
+      "warnStart": 258,
+      "actStart": 288,
+      "assignedFrames": 114,
+      "rawLifeFrames": 274,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 22,
+      "onScreenBulletsAtCleanup": 12,
+      "message": "nextBlockStart로 160프레임 조기 정리 · 화면 내 탄 12발 삭제"
+    },
+    {
+      "stage": "impossible-3",
+      "entity": "body",
+      "warnStart": 402,
+      "actStart": 432,
+      "assignedFrames": 108,
+      "rawLifeFrames": 267,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 22,
+      "onScreenBulletsAtCleanup": 17,
+      "message": "windowEnd로 159프레임 조기 정리 · 화면 내 탄 17발 삭제"
+    },
+    {
+      "stage": "impossible-4",
+      "entity": "body",
+      "warnStart": 166,
+      "actStart": 196,
+      "assignedFrames": 140,
+      "rawLifeFrames": 279,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 36,
+      "onScreenBulletsAtCleanup": 23,
+      "message": "nextBlockStart로 139프레임 조기 정리 · 화면 내 탄 23발 삭제"
+    },
+    {
+      "stage": "impossible-4",
+      "entity": "clone1",
+      "warnStart": 190,
+      "actStart": 220,
+      "assignedFrames": 116,
+      "rawLifeFrames": 322,
+      "cleanupCause": "nextBlockStart",
+      "producedBullets": 36,
+      "onScreenBulletsAtCleanup": 26,
+      "message": "nextBlockStart로 206프레임 조기 정리 · 화면 내 탄 26발 삭제"
+    },
+    {
+      "stage": "impossible-4",
+      "entity": "body",
+      "warnStart": 411,
+      "actStart": 441,
+      "assignedFrames": 99,
+      "rawLifeFrames": 281,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 36,
+      "onScreenBulletsAtCleanup": 32,
+      "message": "windowEnd로 182프레임 조기 정리 · 화면 내 탄 32발 삭제"
+    },
+    {
+      "stage": "impossible-4",
+      "entity": "clone1",
+      "warnStart": 435,
+      "actStart": 465,
+      "assignedFrames": 75,
+      "rawLifeFrames": 318,
+      "cleanupCause": "windowEnd",
+      "producedBullets": 36,
+      "onScreenBulletsAtCleanup": 34,
+      "message": "windowEnd로 243프레임 조기 정리 · 화면 내 탄 34발 삭제"
+    }
+  ],
+  "c1CleanupSummary": {
+    "totalC1Units": 37,
+    "natural": 0,
+    "nextBlockStart": 26,
+    "windowEnd": 11,
+    "totalDeletedOnScreen": 434
+  },
+  "chronoReference": {
+    "source": "docs/data/balance-20261222/b2-after.json",
+    "impossible1": {
+      "window": 540,
+      "warnPct": 0,
+      "activePct": 100,
+      "combinedPct": 100,
+      "longestGap": 0,
+      "waveCount": 6,
+      "peakGroups": 4,
+      "peakProjectiles": 59,
+      "totalProjectiles": 150,
+      "fixedSafePct": 1.3,
+      "minCorridorPx": 126
+    },
+    "impossible2": {
+      "window": 540,
+      "warnPct": 0,
+      "activePct": 100,
+      "combinedPct": 100,
+      "longestGap": 0,
+      "waveCount": 6,
+      "peakGroups": 6,
+      "peakProjectiles": 48,
+      "totalProjectiles": 78,
+      "fixedSafePct": 1.7,
+      "minCorridorPx": 108
+    },
+    "note": "Chrono 수치는 허용 공격종류 평균·시드 고정(별도 하네스). 상대 비교용."
+  }
+}

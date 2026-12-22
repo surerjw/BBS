@@ -1,0 +1,108 @@
+{
+  "startedAt": "2026-12-22T04:42:34.758Z",
+  "mode": "virtual-rAF 60Hz (물리 기기 실측 아님)",
+  "actual": {
+    "startTick": 0,
+    "endTick": 540,
+    "spawnTicks": [
+      1,
+      107,
+      213,
+      319,
+      425,
+      531
+    ],
+    "damage": [],
+    "counterStartVal": 270,
+    "counterSteps": 270,
+    "counterEndTimer": 0,
+    "finalOverlay": "bossTurn",
+    "finalCounterTimer": 0,
+    "finalTick": 810,
+    "vtErrors": [],
+    "pageErrors": []
+  },
+  "checks": [
+    {
+      "name": "실제 전투 공격 창 540스텝(불가능 1단계): tick 1→540 종료",
+      "ok": true,
+      "detail": {
+        "startTick": 0,
+        "endTick": 540
+      }
+    },
+    {
+      "name": "실제 웨이브 시작 tick = 하네스 공식 [1,107,213,319,425,531]",
+      "ok": true,
+      "detail": {
+        "actual": [
+          1,
+          107,
+          213,
+          319,
+          425,
+          531
+        ],
+        "sim": [
+          1,
+          107,
+          213,
+          319,
+          425,
+          531
+        ]
+      }
+    },
+    {
+      "name": "실제 반격 창 초기 270·소진 270스텝",
+      "ok": true,
+      "detail": {
+        "init": 270,
+        "steps": 270,
+        "endTimer": 0
+      }
+    },
+    {
+      "name": "실제 피해 이벤트 간격 ≥90f(무적 90f)·피해량 1/2",
+      "ok": true,
+      "detail": {
+        "damage": []
+      }
+    },
+    {
+      "name": "실제 정지 피해(첫 피격·누적 피해)가 하네스 시드 200개 분포 범위 안",
+      "ok": true,
+      "detail": {
+        "actual": {
+          "first": null,
+          "total": 0
+        },
+        "sim": {
+          "first": {
+            "nonNull": 141,
+            "min": 76,
+            "median": 190,
+            "p90": 406,
+            "max": 530
+          },
+          "hpLostEnd": {
+            "min": 0,
+            "median": 1,
+            "max": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "가상 루프·페이지 오류 0",
+      "ok": true,
+      "detail": {
+        "vt": [],
+        "page": []
+      }
+    }
+  ],
+  "conclusion": "하네스 웨이브 공식·창 길이·무적 규칙이 실제 Chrono Battle 루프와 일치(교차 확인). Random 호출 순서는 실행마다 달라 피해 시점은 분포 범위로 비교.",
+  "passed": 6,
+  "failed": 0
+}

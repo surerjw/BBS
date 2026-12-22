@@ -1253,6 +1253,8 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     ],
   },
   // ── 불가능: 창 540f. 4단계는 4종 + 분신 복제. Δ24. (반복·중첩 압박 강화)
+  // CMD-20261222-004 P1: 고정 안전지역 절반 이하 보완 — impossible-1/2 C1 블록에 분신 발사체(1·2) 배치 추가·
+  // 블록 배치(rest)만 조정. 원본 C1 수치·M1 교차형·G1 기하·Δ24·동시공격≤2·예고≥30f·완전 동일.
   {
     key: 'impossible-1',
     difficulty: 'impossible',
@@ -1261,12 +1263,12 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.impossible,
     cloneCount: 2,
     blocks: [
-      block('C1', ['body'], 0),
-      block('M1', ['body'], -60),
-      block('C1', ['body'], -32),
-      block('M1', ['body'], -40),
-      block('G1', ['body'], -52, { vertical: true }),
-      block('C1', ['body'], -77),
+      block('C1', ['body', 'clone2'], 0),
+      block('M1', ['body'], -82),
+      block('C1', ['body', 'clone1'], -43),
+      block('M1', ['body'], -38),
+      block('G1', ['body'], -48, { vertical: true }),
+      block('C1', ['body'], -92),
     ],
   },
   {
@@ -1278,10 +1280,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cloneCount: 2,
     blocks: [
       block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
-      block('C1', ['body'], -1),
-      block('G1', ['body'], -50, { vertical: true }),
-      block('M1', ['body'], -47),
-      block('G1', ['body'], -30, { vertical: false }),
+      block('C1', ['body', 'clone1'], -27),
+      block('G1', ['body'], 33, { vertical: true }),
+      block('M1', ['body'], -130),
+      block('G1', ['body'], -71, { vertical: false }),
     ],
   },
   {
