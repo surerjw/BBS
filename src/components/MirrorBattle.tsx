@@ -612,11 +612,13 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       }
       if (event.code === 'Space') {
         event.preventDefault();
+        // CMD-20261222-007 P0-B 경계 ①: OS 키 자동 반복(repeat)은 새 반격 입력이 아니다.
+        if (event.repeat) return;
         const current = flowRef.current;
         if (current.overlay === 'intro') startBattleRef.current();
         else if (current.overlay === 'playerTurn') attackBoss();
       }
-      if (event.code === 'Enter' && (flowRef.current.overlay === 'victory' || flowRef.current.overlay === 'defeat')) {
+      if (event.code === 'Enter' && !event.repeat && (flowRef.current.overlay === 'victory' || flowRef.current.overlay === 'defeat')) {
         resetGameRef.current();
       }
     };

@@ -831,6 +831,9 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       }
       if (e.code === 'Space') {
         e.preventDefault();
+        // CMD-20261222-007 P0-B 경계 ①: OS 키 자동 반복(repeat)은 새 반격 입력이 아니다 —
+        // Space를 누른 채 다음 반격 창을 맞아도 자동 소비되지 않고, 새로 누른 입력만 1회 소비한다.
+        if (e.repeat) return;
         const s = stateRef.current;
         if (s.overlay === 'intro') {
           startBattleRef.current();
@@ -838,7 +841,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
           attackBoss();
         }
       }
-      if (e.code === 'Enter' && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
+      if (e.code === 'Enter' && !e.repeat && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
         resetGameRef.current();
       }
     };
