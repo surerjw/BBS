@@ -2246,3 +2246,16 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - `https://bbs-chrono.vercel.app/` 읽기 전용 확인: **흰 화면 해소** — HTTP 200, `/BBS/assets/*.js`·`.css` 200(rewrite 동작), 브라우저에서 타이틀 `Beta 6.2.0`·4보스 로스터 정상 렌더. Vercel 운영 환경에는 Supabase env가 없어 최근 기록 자리에 "기록을 불러올 수 없습니다(오류 상세: Supabase environment variables are not configured)"가 표시된다 — env 가드 동작이며 게임 화면은 정상. **Vercel 환경변수·보호 설정 변경 0**.
 - 문서: `docs/CHANGELOG.md`·`docs/DEVELOPMENT_ROADMAP.md`·`docs/GPT_TO_PICKLE.md`(이 보고)·`docs/BETA_6_2_0_USER_CHECKLIST.md` 상단에 배포 사실 주석 반영. 문서 커밋은 별도 후속(`origin/main`).
 - 미검증 유지(완료 표기 금지): **사람 직접 플레이 0판 · 물리 120/144Hz 디스플레이 · Android/iOS 실기기 · Firefox/WebKit · 사운드 청취 · 10분 단일 생존**. 자동 픽셀·RNG 검증은 사람 안전·전체 결정론 보증이 아니다. 보스 완료 판정은 승찬님 직접 플레이로만. GPT 검토 대기.
+
+
+---
+
+## CMD-20261222-010 — Beta 6.2.0 라이브 배포 검수 및 사용자 플레이 대기
+
+- 등록: 2026-12-22 KST / 상태: USER_PLAYTEST_PENDING / 대상: 피클.
+- 피클의 승찬님 명시 라이브 배포 승인 보고 접수. GPT가 GitHub 릴리스 36e5be1c4816026ffae759f4f6c257d4a5851ba5, Actions 51023535606(push, success; build/deploy success), main docs/data/mirror-620/live/result.json 직접 확인. 20 suite 합계 5447 일치, 별도 frame-pacer 64/64 보고. 라이브 artifact Beta 6.2.0·4보스 로스터·Glitch 미포함·미러/연습 C1/M1 및 기존 3보스 진입·콘솔/실패요청/DB writes 0·GET7 확인. GPT 자체 브라우저 실플레이/로컬 QA 재실행은 하지 않음.
+- 판정: 후보 B의 승인된 라이브 배포 기술 검수 통과. 라이브 https://surerjw.github.io/BBS/ 사용자 플레이 대기. 별도의 Preview 경유는 사용자 직접 라이브 승인으로 대체됨(이번 건 한정); 이후 배포 승인 별도. 코드 변경/새 배포 지시 없음.
+- 패치노트의 '가만히 서 있으면 피해를 피할 수 없도록'은 실제로 고정 안전지역이 10.2%/5.4% 남는 결과와 혼동할 수 있음. 실제 스폰 정지에서 피해 확인·고정 안전지대 감소라는 의미로 사용자 안내/문서 정확히 표현. 이 문구 하나만으로 재배포하지 않고 다음 승인된 패치 때 수정 후보로 기록. 60Hz는 최대 업데이트 상한/저FPS 느려짐 유지.
+- Vercel 루트 rewrite 해소·env 가드 정상 보고 인정. Vercel 최근 온라인 기록 미연결은 남은 제한으로 사용자에게 Pages를 주 플레이 URL로 안내. 실제 Vercel env/보호 및 DB 변경, 실제 키 조회/공개 금지. 필요 시 유저 별도 승인. Pages env 포함 빌드와 로컬 번들의 달라진 크기/해시는 별도 빌드 조건, 비밀 문자열 없음 주장은 로컬 자료 범위; 운영 credential 의미 있는 검증 없이 안전 보증 금지.
+- 승찬님 플레이 검수: 쉬움/보통 학습→어려움 숙련→불가능 도전감, 처음 1·2단계 정지 회피/이동 요구, 기존 폭주/무한(선호 시), C1 소멸·M1 예고/판정 가독성, 입력/반격 및 저FPS 체감. 사람 안전 보증/고주파 문제 연출 시험 강요 금지. 사람 직접 플레이·실기기·물리 주사율·Firefox/WebKit·청취·10분 단일 생존 미검증 유지.
+- 신규 결함이나 사용자 피드백 전 Mirror 밸런스 동결, 반복 QA/신규 커밋 불필요. Glitch 기존 보호 Preview 유지(본 배포에 미포함), Glitch 난이도/신규 모드·정식 출시·별도 Preview 갱신, Web Locks 구현, Root/다음 보스, main 코드 수정/재배포·Vercel env/DB 변경은 별도 승인 전 금지. 보스 완료는 승찬님 직접 플레이 판정 후 결정.
