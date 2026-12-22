@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render && npm run test:mirror-battle && npm run test:mirror-rampage && npm run test:records",
+    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render && npm run test:mirror-battle && npm run test:mirror-rampage && npm run test:records && npm run test:mirror-edge",
     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
     "test:auth": "esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\"}' && node .tmp-test/auth.test.mjs",
     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
@@ -55,7 +55,8 @@
     "report:mirror-m1-extra": "esbuild scripts/mirrorM1ExtraMeasure.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorM1ExtraMeasure.mjs && node .tmp-test/mirrorM1ExtraMeasure.mjs",
     "report:mirror-m1-corner": "esbuild scripts/mirrorM1CornerRecord.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorM1CornerRecord.mjs && node .tmp-test/mirrorM1CornerRecord.mjs",
     "qa:mirror-m1-variants": "node scripts/mirrorM1VariantsQa.mjs",
-    "test:records": "esbuild tests/recordsIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsIntegrity.test.mjs && node .tmp-test/recordsIntegrity.test.mjs"
+    "test:records": "esbuild tests/recordsIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsIntegrity.test.mjs && node .tmp-test/recordsIntegrity.test.mjs",
+    "test:mirror-edge": "esbuild tests/mirrorEdge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorEdge.test.mjs && node .tmp-test/mirrorEdge.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
