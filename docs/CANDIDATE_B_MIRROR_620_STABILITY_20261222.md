@@ -4,6 +4,7 @@
 - 기준: `mirror-rework` `b2c2032`(후보 A와 동일한 Mirror Beta 6.2.0)
 - 구성: **Mirror Beta 6.2.0 + 공통 안정성 5종(60Hz 페이싱 · P0-A 3보스 점멸 · P0-B Chrono 반격 단일 소비 · P1-A 입력 고착 · P1-B 사운드 RNG 분리) + CMD-007 경계① repeat 가드**. **Glitch 미공개·미포함**.
 - `origin/main`·`mirror-rework`·`glitch-v1`·`main` 원본 브랜치, Vercel, 운영 DB, 과거 기록 **미수정**. 머지·푸시·배포 안 함.
+- 후속: GPT CMD-007 재검토 응답 `docs/GPT_REVIEW_CMD007_RESPONSE_20261222.md`, CMD-008 최종 증거·빌드 해시 `docs/CMD008_FINAL_EVIDENCE_20261222.md`(후보 B 우선 플레이 선정, 기술 QA 종료·승인 대기).
 
 ## 1. 커밋 구성(각각 독립 revert 가능)
 
