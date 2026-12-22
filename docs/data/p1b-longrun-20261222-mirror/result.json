@@ -1,0 +1,333 @@
+{
+  "target": "mirror",
+  "startedAt": "2026-12-22T02:43:03.420Z",
+  "env": "headless Chromium (Playwright), real rAF, single page sequential",
+  "sessions": [],
+  "diffs": {
+    "mirror:mirror": {
+      "diff": "mirror",
+      "runs": [
+        {
+          "run": 1,
+          "diff": "mirror",
+          "ms": 23666,
+          "end": {
+            "overlay": "defeat",
+            "stage": 1,
+            "cycle": 3,
+            "clock": 130
+          },
+          "during": {
+            "listeners": 25,
+            "listenerList": [
+              "pointerdown|o|0",
+              "touchstart|o|1",
+              "keydown|o|2",
+              "visibilitychange|anon|3",
+              "selectionchange|bound Pp|4",
+              "__playwright_global_listeners_check__|handleCustomEvent|6",
+              "mousemove|listener|7",
+              "pointerdown|listener|8",
+              "pointerup|listener|9",
+              "touchstart|listener|10",
+              "touchend|listener|11",
+              "touchcancel|listener|12",
+              "mousedown|listener|13",
+              "mouseup|listener|14",
+              "click|listener|15",
+              "auxclick|listener|16",
+              "dblclick|listener|17",
+              "contextmenu|listener|18",
+              "pointerdown|m|18",
+              "touchstart|p|19",
+              "visibilitychange|V|20",
+              "blur|V|21",
+              "visibilitychange|ee|22",
+              "keydown|V|23",
+              "keyup|ee|24"
+            ],
+            "timers": 2,
+            "rafs": 1,
+            "audioCtx": 1,
+            "heapMB": 9.5
+          },
+          "fs": {
+            "frames": 1419,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "stall33": 0,
+            "stall50": 0,
+            "stall100": 0
+          },
+          "overlayAfter": "defeat"
+        },
+        {
+          "run": 2,
+          "diff": "mirror",
+          "ms": 23699,
+          "end": {
+            "overlay": "defeat",
+            "stage": 1,
+            "cycle": 3,
+            "clock": 130
+          },
+          "during": {
+            "listeners": 25,
+            "listenerList": [
+              "pointerdown|o|0",
+              "touchstart|o|1",
+              "keydown|o|2",
+              "visibilitychange|anon|3",
+              "selectionchange|bound Pp|4",
+              "__playwright_global_listeners_check__|handleCustomEvent|6",
+              "mousemove|listener|7",
+              "pointerdown|listener|8",
+              "pointerup|listener|9",
+              "touchstart|listener|10",
+              "touchend|listener|11",
+              "touchcancel|listener|12",
+              "mousedown|listener|13",
+              "mouseup|listener|14",
+              "click|listener|15",
+              "auxclick|listener|16",
+              "dblclick|listener|17",
+              "contextmenu|listener|18",
+              "pointerdown|m|18",
+              "touchstart|p|19",
+              "visibilitychange|V|20",
+              "blur|V|21",
+              "visibilitychange|ee|22",
+              "keydown|V|23",
+              "keyup|ee|24"
+            ],
+            "timers": 2,
+            "rafs": 1,
+            "audioCtx": 1,
+            "heapMB": 9.5
+          },
+          "fs": {
+            "frames": 1421,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "stall33": 0,
+            "stall50": 0,
+            "stall100": 0
+          },
+          "overlayAfter": "defeat"
+        },
+        {
+          "run": 3,
+          "diff": "mirror",
+          "ms": 23685,
+          "end": {
+            "overlay": "defeat",
+            "stage": 1,
+            "cycle": 3,
+            "clock": 130
+          },
+          "during": {
+            "listeners": 25,
+            "listenerList": [
+              "pointerdown|o|0",
+              "touchstart|o|1",
+              "keydown|o|2",
+              "visibilitychange|anon|3",
+              "selectionchange|bound Pp|4",
+              "__playwright_global_listeners_check__|handleCustomEvent|6",
+              "mousemove|listener|7",
+              "pointerdown|listener|8",
+              "pointerup|listener|9",
+              "touchstart|listener|10",
+              "touchend|listener|11",
+              "touchcancel|listener|12",
+              "mousedown|listener|13",
+              "mouseup|listener|14",
+              "click|listener|15",
+              "auxclick|listener|16",
+              "dblclick|listener|17",
+              "contextmenu|listener|18",
+              "pointerdown|m|18",
+              "touchstart|p|19",
+              "visibilitychange|V|20",
+              "blur|V|21",
+              "visibilitychange|ee|22",
+              "keydown|V|23",
+              "keyup|ee|24"
+            ],
+            "timers": 2,
+            "rafs": 1,
+            "audioCtx": 1,
+            "heapMB": 9.5
+          },
+          "fs": {
+            "frames": 1420,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "stall33": 0,
+            "stall50": 0,
+            "stall100": 0
+          },
+          "overlayAfter": "defeat"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "모든 실행이 승리/패배로 종료",
+      "ok": true,
+      "detail": [
+        "defeat",
+        "defeat",
+        "defeat"
+      ]
+    },
+    {
+      "name": "종료 후 전투 루프 rAF·keyup/blur 리스너 잔존 0·타이머 기준선 수준",
+      "ok": true,
+      "detail": {
+        "baseline": {
+          "listeners": 6,
+          "listenerList": [
+            "pointerdown|o|0",
+            "touchstart|o|1",
+            "keydown|o|2",
+            "visibilitychange|anon|3",
+            "selectionchange|bound Pp|4",
+            "storage|o|5"
+          ],
+          "timers": 0,
+          "rafs": 1,
+          "audioCtx": 0,
+          "heapMB": 9.5
+        },
+        "after": {
+          "rafs": 1,
+          "listeners": 19,
+          "timers": 1,
+          "leftoverBattle": []
+        }
+      }
+    },
+    {
+      "name": "반복 재도전 사이 리스너 수 고정(누적 증가 0)",
+      "ok": true,
+      "detail": {
+        "counts": [
+          19
+        ]
+      }
+    },
+    {
+      "name": "AudioContext 중복 생성 0",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "페이지 오류 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "프레임 간격 p99 < 50ms(기준선 환경 headless Chromium)",
+      "ok": true,
+      "detail": [
+        16.8,
+        16.8,
+        16.8
+      ]
+    },
+    {
+      "name": "장시간 stall(>100ms) 총합이 실행 수 대비 과다하지 않음(실행당 평균 ≤2)",
+      "ok": true,
+      "detail": {
+        "stall100Total": 0,
+        "runs": 3
+      }
+    }
+  ],
+  "note": "자동 계측은 사람 체감·느린 기기 성능을 대신하지 않는다.",
+  "afterEachDiff": [
+    {
+      "after": "mirror:mirror",
+      "listeners": 19,
+      "listenerList": [
+        "selectionchange|bound Pp|4",
+        "__playwright_global_listeners_check__|handleCustomEvent|6",
+        "mousemove|listener|7",
+        "pointerdown|listener|8",
+        "pointerup|listener|9",
+        "touchstart|listener|10",
+        "touchend|listener|11",
+        "touchcancel|listener|12",
+        "mousedown|listener|13",
+        "mouseup|listener|14",
+        "click|listener|15",
+        "auxclick|listener|16",
+        "dblclick|listener|17",
+        "contextmenu|listener|18",
+        "pointerdown|m|18",
+        "touchstart|p|19",
+        "visibilitychange|ee|22",
+        "keydown|V|23",
+        "storage|o|18"
+      ],
+      "timers": 1,
+      "rafs": 1,
+      "audioCtx": 1,
+      "heapMB": 9.5
+    }
+  ],
+  "baseline": {
+    "listeners": 6,
+    "listenerList": [
+      "pointerdown|o|0",
+      "touchstart|o|1",
+      "keydown|o|2",
+      "visibilitychange|anon|3",
+      "selectionchange|bound Pp|4",
+      "storage|o|5"
+    ],
+    "timers": 0,
+    "rafs": 1,
+    "audioCtx": 0,
+    "heapMB": 9.5
+  },
+  "afterExit": {
+    "listeners": 19,
+    "listenerList": [
+      "selectionchange|bound Pp|4",
+      "__playwright_global_listeners_check__|handleCustomEvent|6",
+      "mousemove|listener|7",
+      "pointerdown|listener|8",
+      "pointerup|listener|9",
+      "touchstart|listener|10",
+      "touchend|listener|11",
+      "touchcancel|listener|12",
+      "mousedown|listener|13",
+      "mouseup|listener|14",
+      "click|listener|15",
+      "auxclick|listener|16",
+      "dblclick|listener|17",
+      "contextmenu|listener|18",
+      "pointerdown|m|18",
+      "touchstart|p|19",
+      "visibilitychange|ee|22",
+      "keydown|V|23",
+      "storage|o|18"
+    ],
+    "timers": 1,
+    "rafs": 1,
+    "audioCtx": 1,
+    "heapMB": 9.5
+  },
+  "totalBattleSec": 71,
+  "passed": 7,
+  "failed": 0
+}
