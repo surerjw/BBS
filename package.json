@@ -63,7 +63,15 @@
     "qa:chrono-crosscheck": "node scripts/chronoHarnessCrossCheckQa.mjs",
     "qa:multitab-records": "node scripts/multiTabRecordsQa.mjs",
     "report:mirror-fairness-c1": "esbuild scripts/mirrorFairnessC1Audit.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorFairnessC1Audit.mjs && node .tmp-test/mirrorFairnessC1Audit.mjs",
-    "test:frame-pacer": "esbuild tests/framePacer.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/framePacer.mjs --log-level=error && node .tmp-test/framePacer.mjs"
+    "test:frame-pacer": "esbuild tests/framePacer.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/framePacer.mjs --log-level=error && node .tmp-test/framePacer.mjs",
+    "qa:flicker-legacy": "node scripts/flickerLegacyBossQa.mjs",
+    "qa:flicker-local": "node scripts/flickerLocalQa.mjs",
+    "qa:invuln-readability": "node scripts/invulnReadabilityQa.mjs",
+    "qa:chrono-counter": "node scripts/chronoCounterConsumeQa.mjs",
+    "qa:input-stuck": "node scripts/inputStuckQa.mjs",
+    "qa:audio-rng": "node scripts/audioRngIsolationQa.mjs",
+    "qa:chrono-counter-boundary": "node scripts/chronoCounterBoundaryQa.mjs",
+    "qa:bestrecords-rng": "node scripts/bestRecordsRngQa.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

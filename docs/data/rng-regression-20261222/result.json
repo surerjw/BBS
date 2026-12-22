@@ -1,0 +1,172 @@
+{
+  "startedAt": "2026-12-22T08:59:26.566Z",
+  "mode": "virtual rAF pacer · fixed-seed game Math.random · local dist",
+  "ticks": 420,
+  "bosses": [
+    "mirror"
+  ],
+  "cases": {
+    "mirror": {
+      "on120": {
+        "finalTick": 420,
+        "guard": 839,
+        "activeCalls": 64,
+        "outcomeCalls": 0,
+        "outcomeTick": null,
+        "outcome": null,
+        "hash": 3179495017,
+        "samples": 84,
+        "lastRead": {
+          "overlay": "bossTurn",
+          "clock": 420,
+          "window": 450,
+          "counterTimer": 0,
+          "hp": 4,
+          "hits": 0,
+          "stage": 1,
+          "cycle": 1,
+          "transitionFrames": 0,
+          "px": 240,
+          "py": 396
+        },
+        "totalCalls": 64,
+        "errors": [],
+        "cfg": {
+          "id": "on120",
+          "hz": 120
+        },
+        "titleCalls": 2,
+        "beforeStartCalls": 2,
+        "pageErrors": []
+      },
+      "control120_uuid": {
+        "finalTick": 420,
+        "guard": 839,
+        "activeCalls": 64,
+        "outcomeCalls": 0,
+        "outcomeTick": null,
+        "outcome": null,
+        "hash": 3179495017,
+        "samples": 84,
+        "lastRead": {
+          "overlay": "bossTurn",
+          "clock": 420,
+          "window": 450,
+          "counterTimer": 0,
+          "hp": 4,
+          "hits": 0,
+          "stage": 1,
+          "cycle": 1,
+          "transitionFrames": 0,
+          "px": 240,
+          "py": 396
+        },
+        "totalCalls": 64,
+        "errors": [],
+        "cfg": {
+          "id": "control120_uuid",
+          "hz": 120,
+          "uuidMissing": true,
+          "seedRecords": "withSyncId"
+        },
+        "titleCalls": 2,
+        "beforeStartCalls": 2,
+        "pageErrors": []
+      },
+      "probe120_uuidMissing_seedNoSyncId": {
+        "finalTick": 420,
+        "guard": 839,
+        "activeCalls": 64,
+        "outcomeCalls": 0,
+        "outcomeTick": null,
+        "outcome": null,
+        "hash": 3179495017,
+        "samples": 84,
+        "lastRead": {
+          "overlay": "bossTurn",
+          "clock": 420,
+          "window": 450,
+          "counterTimer": 0,
+          "hp": 4,
+          "hits": 0,
+          "stage": 1,
+          "cycle": 1,
+          "transitionFrames": 0,
+          "px": 240,
+          "py": 396
+        },
+        "totalCalls": 64,
+        "errors": [],
+        "cfg": {
+          "id": "probe120_uuidMissing_seedNoSyncId",
+          "hz": 120,
+          "uuidMissing": true,
+          "seedRecords": "withoutSyncId"
+        },
+        "titleCalls": 42,
+        "beforeStartCalls": 42,
+        "pageErrors": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "[P1-B 후속 mirror] 대표 전투(보통 420틱) 엔진 상태 궤적 해시·최종 상태·활성 틱 Math.random 호출 수: 기준 vs UUID 없는 기록 시드 동일",
+      "ok": true,
+      "detail": {
+        "hash": [
+          3179495017,
+          3179495017,
+          3179495017
+        ],
+        "activeCalls": [
+          64,
+          64,
+          64
+        ],
+        "finalTick": [
+          420,
+          420,
+          420
+        ]
+      }
+    },
+    {
+      "name": "[P1-B 후속 mirror] bestRecords newSyncId(Math.random 폴백) 소비는 제목 로드 시점에만 발생(전투 활성 틱 추가 소비 0)",
+      "ok": true,
+      "detail": {
+        "titleCalls": {
+          "on120": 2,
+          "control_withSyncId": 2,
+          "probe_withoutSyncId": 42
+        },
+        "activeCalls": {
+          "base": 64,
+          "control": 64,
+          "probe": 64
+        }
+      }
+    },
+    {
+      "name": "[P1-B 후속 mirror] 페이지/게임 오류 0",
+      "ok": true,
+      "detail": [
+        {
+          "page": [],
+          "game": []
+        },
+        {
+          "page": [],
+          "game": []
+        },
+        {
+          "page": [],
+          "game": []
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-22T08:59:30.503Z",
+  "passed": 3,
+  "failed": 0
+}

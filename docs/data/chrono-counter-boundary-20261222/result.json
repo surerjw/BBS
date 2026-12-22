@@ -1,0 +1,257 @@
+{
+  "startedAt": "2026-12-22T08:57:12.121Z",
+  "mode": "virtual rAF mock · local dist · DB requests blocked/counted",
+  "cases": {
+    "heldAcrossNextTurn_120": {
+      "preHits": 0,
+      "afterHitHits": 1,
+      "afterHitOverlay": "bossTurn",
+      "reachedNext": true,
+      "guard": 450,
+      "repeatEvents": 150,
+      "atOpenOverlay": "playerTurn",
+      "atOpenTimer": 270,
+      "hitsBeforeRepeat": 1,
+      "afterOpenRepeatHits": 1,
+      "repeatConsumed": 0,
+      "freshHits": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "heldFromBossTurn_120": {
+      "startOverlay": "bossTurn",
+      "bossTurnAfter": {
+        "overlay": "bossTurn",
+        "hits": 0
+      },
+      "guard": 450,
+      "repeatEvents": 150,
+      "atOpen": {
+        "overlay": "playerTurn",
+        "timer": 270,
+        "hits": 0
+      },
+      "repeatConsumed": 0,
+      "freshHits": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "restartAfterCounter_120": {
+      "hit": {
+        "hits": 1,
+        "overlay": "bossTurn",
+        "timers900": 1,
+        "timerState": [
+          {
+            "fired": false,
+            "cleared": false
+          }
+        ]
+      },
+      "afterExit": {
+        "titleVisible": true,
+        "timerState": [
+          {
+            "fired": false,
+            "cleared": true
+          }
+        ],
+        "scene": "title"
+      },
+      "afterWait": {
+        "timerState": [
+          {
+            "fired": false,
+            "cleared": true
+          }
+        ],
+        "errors": []
+      },
+      "newIntro": {
+        "overlay": "intro",
+        "tick": 3,
+        "hits": 0
+      },
+      "newRun": {
+        "startOverlay": "bossTurn",
+        "hits": 1,
+        "overlay": "bossTurn",
+        "errors": []
+      },
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "transitionOverlap_120": {
+      "preHits": 0,
+      "afterFirst": {
+        "hits": 1,
+        "overlay": "bossTurn",
+        "turn": "boss"
+      },
+      "ignoredDuringBoss": 0,
+      "guard": 402,
+      "spamCount": 154,
+      "atOpen": {
+        "overlay": "playerTurn",
+        "timer": 270,
+        "hits": 1
+      },
+      "boundaryHits": 1,
+      "extraHits": 0,
+      "afterExtraOverlay": "bossTurn",
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "timeoutBoundaryOverlap_120": {
+      "beforeTimer": 1,
+      "beforeHits": 0,
+      "hitsDelta": 1,
+      "overlay": "bossTurn",
+      "turn": "boss",
+      "missed": false,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    }
+  },
+  "checks": [
+    {
+      "name": "[P0-B 경계 ①-a 120Hz] Space held + 자동 반복이 다음 반격 창 시작 시 자동 소비하지 않음",
+      "ok": true,
+      "detail": {
+        "preHits": 0,
+        "afterHitHits": 1,
+        "afterHitOverlay": "bossTurn",
+        "reachedNext": true,
+        "guard": 450,
+        "repeatEvents": 150,
+        "atOpenOverlay": "playerTurn",
+        "atOpenTimer": 270,
+        "hitsBeforeRepeat": 1,
+        "afterOpenRepeatHits": 1,
+        "repeatConsumed": 0,
+        "freshHits": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 경계 ①-b 120Hz] 보스 턴부터 Space held여도 새 반격 창은 새 입력(repeat 아님)으로만 1회 소비",
+      "ok": true,
+      "detail": {
+        "startOverlay": "bossTurn",
+        "bossTurnAfter": {
+          "overlay": "bossTurn",
+          "hits": 0
+        },
+        "guard": 450,
+        "repeatEvents": 150,
+        "atOpen": {
+          "overlay": "playerTurn",
+          "timer": 270,
+          "hits": 0
+        },
+        "repeatConsumed": 0,
+        "freshHits": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 경계 ② 120Hz] 반격 직후 타이틀로 이탈 시 900ms 전환 타이머 정리(clear) → 새 전투 인트로 유지·새 전투 2연타 1적중",
+      "ok": true,
+      "detail": {
+        "hit": {
+          "hits": 1,
+          "overlay": "bossTurn",
+          "timers900": 1,
+          "timerState": [
+            {
+              "fired": false,
+              "cleared": false
+            }
+          ]
+        },
+        "afterExit": {
+          "titleVisible": true,
+          "timerState": [
+            {
+              "fired": false,
+              "cleared": true
+            }
+          ],
+          "scene": "title"
+        },
+        "afterWait": {
+          "timerState": [
+            {
+              "fired": false,
+              "cleared": true
+            }
+          ],
+          "errors": []
+        },
+        "newIntro": {
+          "overlay": "intro",
+          "tick": 3,
+          "hits": 0
+        },
+        "newRun": {
+          "startOverlay": "bossTurn",
+          "hits": 1,
+          "overlay": "bossTurn",
+          "errors": []
+        }
+      }
+    },
+    {
+      "name": "[P0-B 경계 ③ 120Hz] 전환 경계에서 Space+버튼 연속 입력 겹침 → 턴당 1회만 소비·보스 턴 중 적중 0·추가 적중 0",
+      "ok": true,
+      "detail": {
+        "preHits": 0,
+        "afterFirst": {
+          "hits": 1,
+          "overlay": "bossTurn",
+          "turn": "boss"
+        },
+        "ignoredDuringBoss": 0,
+        "guard": 402,
+        "spamCount": 154,
+        "atOpen": {
+          "overlay": "playerTurn",
+          "timer": 270,
+          "hits": 1
+        },
+        "boundaryHits": 1,
+        "extraHits": 0,
+        "afterExtraOverlay": "bossTurn",
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 경계 ③-b 120Hz] 타임아웃 직전 같은 프레임 Space+버튼 → 1적중·타이밍 놓침과 충돌 없음",
+      "ok": true,
+      "detail": {
+        "beforeTimer": 1,
+        "beforeHits": 0,
+        "hitsDelta": 1,
+        "overlay": "bossTurn",
+        "turn": "boss",
+        "missed": false,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    }
+  ],
+  "updatedAt": "2026-12-22T08:57:33.215Z",
+  "passed": 5,
+  "failed": 0
+}

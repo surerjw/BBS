@@ -1,0 +1,989 @@
+{
+  "startedAt": "2026-12-22T08:56:14.485Z",
+  "mode": "virtual rAF mock · local dist · DB requests blocked/counted",
+  "cases": {
+    "doubleSpace_60": {
+      "hz": 60,
+      "pre": {
+        "overlay": "playerTurn",
+        "timer": 270,
+        "hits": 0,
+        "hp": 16
+      },
+      "sync": {
+        "overlay": "bossTurn",
+        "turn": "boss",
+        "hits": 1,
+        "hp": 12
+      },
+      "post": {
+        "overlay": "bossTurn",
+        "hits": 1,
+        "hp": 12,
+        "floats": [
+          "강타!"
+        ],
+        "turn": "boss"
+      },
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "floatDelta": {
+        "강타": 1,
+        "완벽": 0
+      },
+      "audioDelta": {
+        "osc": 1,
+        "buf": 1,
+        "gain": 2
+      },
+      "audioSyncDelta": {
+        "osc": 1
+      },
+      "timers900Delta": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "singleSpace_60": {
+      "hz": 60,
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "floats": [
+        "강타!"
+      ],
+      "audioDelta": {
+        "osc": 1,
+        "buf": 1,
+        "gain": 2
+      },
+      "timers900Delta": 1,
+      "overlay": "bossTurn",
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "doubleSpace_120": {
+      "hz": 120,
+      "pre": {
+        "overlay": "playerTurn",
+        "timer": 270,
+        "hits": 0,
+        "hp": 16
+      },
+      "sync": {
+        "overlay": "bossTurn",
+        "turn": "boss",
+        "hits": 1,
+        "hp": 12
+      },
+      "post": {
+        "overlay": "bossTurn",
+        "hits": 1,
+        "hp": 12,
+        "floats": [
+          "강타!"
+        ],
+        "turn": "boss"
+      },
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "floatDelta": {
+        "강타": 1,
+        "완벽": 0
+      },
+      "audioDelta": {
+        "osc": 1,
+        "buf": 1,
+        "gain": 2
+      },
+      "audioSyncDelta": {
+        "osc": 1
+      },
+      "timers900Delta": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "singleSpace_120": {
+      "hz": 120,
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "floats": [
+        "강타!"
+      ],
+      "audioDelta": {
+        "osc": 1,
+        "buf": 1,
+        "gain": 2
+      },
+      "timers900Delta": 1,
+      "overlay": "bossTurn",
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "doubleSpace_144": {
+      "hz": 144,
+      "pre": {
+        "overlay": "playerTurn",
+        "timer": 270,
+        "hits": 0,
+        "hp": 16
+      },
+      "sync": {
+        "overlay": "bossTurn",
+        "turn": "boss",
+        "hits": 1,
+        "hp": 12
+      },
+      "post": {
+        "overlay": "bossTurn",
+        "hits": 1,
+        "hp": 12,
+        "floats": [
+          "강타!"
+        ],
+        "turn": "boss"
+      },
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "floatDelta": {
+        "강타": 1,
+        "완벽": 0
+      },
+      "audioDelta": {
+        "osc": 1,
+        "buf": 1,
+        "gain": 2
+      },
+      "audioSyncDelta": {
+        "osc": 1
+      },
+      "timers900Delta": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "singleSpace_144": {
+      "hz": 144,
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "floats": [
+        "강타!"
+      ],
+      "audioDelta": {
+        "osc": 1,
+        "buf": 1,
+        "gain": 2
+      },
+      "timers900Delta": 1,
+      "overlay": "bossTurn",
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "perfectDouble_120": {
+      "hz": 120,
+      "timer": 100,
+      "preHits": 0,
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "완벽": 1,
+      "강타": 1,
+      "audioOscDelta": 3,
+      "timers900Delta": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "keyboardPlusButton_120": {
+      "button": "공격!",
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "강타": 1,
+      "syncOverlay": "bossTurn",
+      "syncTurn": "boss",
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "repeatHeld_120": {
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "강타": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "rapidTouches_120": {
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "강타": 1,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "invalidInput_120": {
+      "bossTurnSpaceHits": 0,
+      "preOverlay": "playerTurn",
+      "preTimer": 270,
+      "afterInvalid": {
+        "overlay": "playerTurn",
+        "timer": 269,
+        "hits": 0
+      },
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "pauseBoundary_120": {
+      "before": {
+        "overlay": "playerTurn",
+        "timer": 270
+      },
+      "paused": {
+        "overlay": "paused",
+        "timer": 270
+      },
+      "afterPausedSpace": {
+        "overlay": "paused",
+        "hits": 0
+      },
+      "resumed": {
+        "overlay": "playerTurn",
+        "timer": 270
+      },
+      "hitsDelta": 1,
+      "hpDelta": -4,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "nextTurn_120": {
+      "step1": {
+        "preHits": 0,
+        "hits": 1,
+        "hp": 12,
+        "overlay": "bossTurn"
+      },
+      "step2": {
+        "preHits": 1,
+        "hits": 2,
+        "hp": 8,
+        "overlay": "bossTurn",
+        "turn": "boss",
+        "messageHits": 1
+      },
+      "pageErrors": []
+    },
+    "missBoundary_120": {
+      "n": 539,
+      "gameSteps": 270,
+      "preTimer": 270,
+      "preOverlay": "playerTurn",
+      "missed": {
+        "overlay": "bossTurn",
+        "hit": 0,
+        "floats": [
+          "타이밍 놓침"
+        ]
+      },
+      "afterSpaceHits": 0,
+      "error": false,
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "victoryRestart_120": {
+      "turns": [
+        {
+          "turnNo": 1,
+          "pre": {
+            "overlay": "playerTurn",
+            "hits": 0,
+            "hp": 16,
+            "timer": 270
+          },
+          "post": {
+            "overlay": "bossTurn",
+            "hits": 1,
+            "hp": 12,
+            "turn": "boss",
+            "floats": [
+              "강타!"
+            ]
+          },
+          "hitsDelta": 1,
+          "hpDelta": -4,
+          "audioDelta": {
+            "osc": 1,
+            "buf": 1,
+            "gain": 2
+          },
+          "timers900Delta": 1,
+          "victoryFloats": 0
+        },
+        {
+          "turnNo": 2,
+          "pre": {
+            "overlay": "playerTurn",
+            "hits": 1,
+            "hp": 12,
+            "timer": 270
+          },
+          "post": {
+            "overlay": "bossTurn",
+            "hits": 2,
+            "hp": 8,
+            "turn": "boss",
+            "floats": [
+              "강타!"
+            ]
+          },
+          "hitsDelta": 1,
+          "hpDelta": -4,
+          "audioDelta": {
+            "osc": 1,
+            "buf": 1,
+            "gain": 2
+          },
+          "timers900Delta": 1,
+          "victoryFloats": 0
+        },
+        {
+          "turnNo": 3,
+          "pre": {
+            "overlay": "playerTurn",
+            "hits": 2,
+            "hp": 8,
+            "timer": 270
+          },
+          "post": {
+            "overlay": "bossTurn",
+            "hits": 3,
+            "hp": 4,
+            "turn": "boss",
+            "floats": [
+              "강타!"
+            ]
+          },
+          "hitsDelta": 1,
+          "hpDelta": -4,
+          "audioDelta": {
+            "osc": 1,
+            "buf": 1,
+            "gain": 2
+          },
+          "timers900Delta": 1,
+          "victoryFloats": 0
+        },
+        {
+          "turnNo": 4,
+          "pre": {
+            "overlay": "playerTurn",
+            "hits": 3,
+            "hp": 4,
+            "timer": 270
+          },
+          "post": {
+            "overlay": "victory",
+            "hits": 4,
+            "hp": 0,
+            "turn": "boss",
+            "floats": [
+              "강타!"
+            ]
+          },
+          "hitsDelta": 1,
+          "hpDelta": -4,
+          "audioDelta": {
+            "osc": 6,
+            "buf": 1,
+            "gain": 7
+          },
+          "timers900Delta": 0,
+          "victoryFloats": 0
+        }
+      ],
+      "afterWin": {
+        "preOverlay": "victory",
+        "postOverlay": "victory",
+        "hitsDelta": 0,
+        "audioDelta": {
+          "osc": 0,
+          "buf": 0
+        },
+        "timersDelta": 0
+      },
+      "restart": {
+        "dispatched": true,
+        "afterEnter": {
+          "overlay": "intro",
+          "tick": 0,
+          "turn": "boss",
+          "counterTimer": 0,
+          "bossHits": 0,
+          "bossHp": 16,
+          "floats": [
+            "강타!"
+          ]
+        }
+      },
+      "postRestart": {
+        "introOverlay": "bossTurn",
+        "preHits": 0,
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "overlay": "bossTurn"
+      },
+      "dbRequests": [],
+      "pageErrors": []
+    },
+    "other_gearknight_120": {
+      "boss": "gearknight",
+      "pre": {
+        "overlay": "playerTurn",
+        "hits": 0
+      },
+      "post": {
+        "overlay": "transition",
+        "hits": 1,
+        "hp": 12
+      },
+      "hitsDelta": 1,
+      "leftPlayerTurn": true,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "other_void_120": {
+      "boss": "void",
+      "pre": {
+        "overlay": "playerTurn",
+        "hits": 0
+      },
+      "post": {
+        "overlay": "transition",
+        "hits": 1,
+        "hp": null
+      },
+      "hitsDelta": 1,
+      "leftPlayerTurn": true,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    },
+    "other_mirror_120": {
+      "boss": "mirror",
+      "pre": {
+        "overlay": "playerTurn",
+        "hits": 0
+      },
+      "post": {
+        "overlay": "transition",
+        "hits": 1
+      },
+      "hitsDelta": 1,
+      "leftPlayerTurn": true,
+      "errors": [],
+      "pageErrors": [],
+      "dbRequests": []
+    }
+  },
+  "checks": [
+    {
+      "name": "[P0-B 60Hz] 같은 프레임 Space 2회 → 적중 1회·보스 HP -4·강타 표기 1회",
+      "ok": true,
+      "detail": {
+        "hz": 60,
+        "pre": {
+          "overlay": "playerTurn",
+          "timer": 270,
+          "hits": 0,
+          "hp": 16
+        },
+        "sync": {
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "hits": 1,
+          "hp": 12
+        },
+        "post": {
+          "overlay": "bossTurn",
+          "hits": 1,
+          "hp": 12,
+          "floats": [
+            "강타!"
+          ],
+          "turn": "boss"
+        },
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "floatDelta": {
+          "강타": 1,
+          "완벽": 0
+        },
+        "audioDelta": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "audioSyncDelta": {
+          "osc": 1
+        },
+        "timers900Delta": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 60Hz] 중복 SFX·900ms 타이머 0 — 단일 Space와 정확히 동일",
+      "ok": true,
+      "detail": {
+        "double": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "single": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "t": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 같은 프레임 Space 2회 → 적중 1회·보스 HP -4·강타 표기 1회",
+      "ok": true,
+      "detail": {
+        "hz": 120,
+        "pre": {
+          "overlay": "playerTurn",
+          "timer": 270,
+          "hits": 0,
+          "hp": 16
+        },
+        "sync": {
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "hits": 1,
+          "hp": 12
+        },
+        "post": {
+          "overlay": "bossTurn",
+          "hits": 1,
+          "hp": 12,
+          "floats": [
+            "강타!"
+          ],
+          "turn": "boss"
+        },
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "floatDelta": {
+          "강타": 1,
+          "완벽": 0
+        },
+        "audioDelta": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "audioSyncDelta": {
+          "osc": 1
+        },
+        "timers900Delta": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 중복 SFX·900ms 타이머 0 — 단일 Space와 정확히 동일",
+      "ok": true,
+      "detail": {
+        "double": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "single": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "t": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "[P0-B 144Hz] 같은 프레임 Space 2회 → 적중 1회·보스 HP -4·강타 표기 1회",
+      "ok": true,
+      "detail": {
+        "hz": 144,
+        "pre": {
+          "overlay": "playerTurn",
+          "timer": 270,
+          "hits": 0,
+          "hp": 16
+        },
+        "sync": {
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "hits": 1,
+          "hp": 12
+        },
+        "post": {
+          "overlay": "bossTurn",
+          "hits": 1,
+          "hp": 12,
+          "floats": [
+            "강타!"
+          ],
+          "turn": "boss"
+        },
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "floatDelta": {
+          "강타": 1,
+          "완벽": 0
+        },
+        "audioDelta": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "audioSyncDelta": {
+          "osc": 1
+        },
+        "timers900Delta": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 144Hz] 중복 SFX·900ms 타이머 0 — 단일 Space와 정확히 동일",
+      "ok": true,
+      "detail": {
+        "double": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "single": {
+          "osc": 1,
+          "buf": 1,
+          "gain": 2
+        },
+        "t": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 완벽 반격 구간 같은 프레임 Space 2회 → 1회 적중·완벽 표기 1회·HP -4",
+      "ok": true,
+      "detail": {
+        "hz": 120,
+        "timer": 100,
+        "preHits": 0,
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "완벽": 1,
+        "강타": 1,
+        "audioOscDelta": 3,
+        "timers900Delta": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] Space keydown + 공격 버튼 pointerdown 동시 → 1회만 적중",
+      "ok": true,
+      "detail": {
+        "button": "공격!",
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "강타": 1,
+        "syncOverlay": "bossTurn",
+        "syncTurn": "boss",
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] held·자동 반복(repeat)·keyup 후 재입력 → 1회만 적중",
+      "ok": true,
+      "detail": {
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "강타": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 공격 버튼 빠른 연속 터치 3회 → 1회만 적중",
+      "ok": true,
+      "detail": {
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "강타": 1,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 잘못된 입력(보스 턴 Space·keyup만·이동키·Enter)은 기회 미소비 → 이후 Space 정상 1회 적중",
+      "ok": true,
+      "detail": {
+        "bossTurnSpaceHits": 0,
+        "preOverlay": "playerTurn",
+        "preTimer": 270,
+        "afterInvalid": {
+          "overlay": "playerTurn",
+          "timer": 269,
+          "hits": 0
+        },
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 일시정지 중 Space 무효·기회 미소비·타이머 보존 → 복귀 후 2연타 1회 적중",
+      "ok": true,
+      "detail": {
+        "before": {
+          "overlay": "playerTurn",
+          "timer": 270
+        },
+        "paused": {
+          "overlay": "paused",
+          "timer": 270
+        },
+        "afterPausedSpace": {
+          "overlay": "paused",
+          "hits": 0
+        },
+        "resumed": {
+          "overlay": "playerTurn",
+          "timer": 270
+        },
+        "hitsDelta": 1,
+        "hpDelta": -4,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 다음 턴 정상: 1차 2연타 1적중 → 다음 반격 창 Space 1회 추가 적중(총 2·HP -8)",
+      "ok": true,
+      "detail": {
+        "step1": {
+          "preHits": 0,
+          "hits": 1,
+          "hp": 12,
+          "overlay": "bossTurn"
+        },
+        "step2": {
+          "preHits": 1,
+          "hits": 2,
+          "hp": 8,
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "messageHits": 1
+        }
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 반격 시간 초과 → 기회 닫힘(적중 0)·보스 재공격, 이후 Space 무효",
+      "ok": true,
+      "detail": {
+        "n": 539,
+        "gameSteps": 270,
+        "preTimer": 270,
+        "preOverlay": "playerTurn",
+        "missed": {
+          "overlay": "bossTurn",
+          "hit": 0,
+          "floats": [
+            "타이밍 놓침"
+          ]
+        },
+        "afterSpaceHits": 0,
+        "error": false,
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] 4개 반격 창 모두 2연타 → 각 1적중·HP 16→12→8→4→0(완벽/정상 동일 피해 4)",
+      "ok": true,
+      "detail": [
+        {
+          "turn": 1,
+          "hits": 1,
+          "hp": 12,
+          "delta": 1,
+          "overlay": "bossTurn"
+        },
+        {
+          "turn": 2,
+          "hits": 2,
+          "hp": 8,
+          "delta": 1,
+          "overlay": "bossTurn"
+        },
+        {
+          "turn": 3,
+          "hits": 3,
+          "hp": 4,
+          "delta": 1,
+          "overlay": "bossTurn"
+        },
+        {
+          "turn": 4,
+          "hits": 4,
+          "hp": 0,
+          "delta": 1,
+          "overlay": "victory"
+        }
+      ]
+    },
+    {
+      "name": "[P0-B 120Hz] 승리 공격 2연타 → 중복 타이머 0·추가 Space 무효·저장 요청 중복 0",
+      "ok": true,
+      "detail": {
+        "t4": {
+          "timers": 0,
+          "audio": {
+            "osc": 6,
+            "buf": 1,
+            "gain": 7
+          }
+        },
+        "afterWin": {
+          "preOverlay": "victory",
+          "postOverlay": "victory",
+          "hitsDelta": 0,
+          "audioDelta": {
+            "osc": 0,
+            "buf": 0
+          },
+          "timersDelta": 0
+        },
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 120Hz] Enter 재시작 → 인트로 → 새 전투 반격 창에서 2연타 1회 적중(소비 잠금 초기화)",
+      "ok": true,
+      "detail": {
+        "restart": {
+          "dispatched": true,
+          "afterEnter": {
+            "overlay": "intro",
+            "tick": 0,
+            "turn": "boss",
+            "counterTimer": 0,
+            "bossHits": 0,
+            "bossHp": 16,
+            "floats": [
+              "강타!"
+            ]
+          }
+        },
+        "postRestart": {
+          "introOverlay": "bossTurn",
+          "preHits": 0,
+          "hitsDelta": 1,
+          "hpDelta": -4,
+          "overlay": "bossTurn"
+        }
+      }
+    },
+    {
+      "name": "[P0-B 회귀 gearknight @120Hz] 같은 프레임 Space 2회 → 반격 1회만 적용",
+      "ok": true,
+      "detail": {
+        "boss": "gearknight",
+        "pre": {
+          "overlay": "playerTurn",
+          "hits": 0
+        },
+        "post": {
+          "overlay": "transition",
+          "hits": 1,
+          "hp": 12
+        },
+        "hitsDelta": 1,
+        "leftPlayerTurn": true,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 회귀 void @120Hz] 같은 프레임 Space 2회 → 반격 1회만 적용",
+      "ok": true,
+      "detail": {
+        "boss": "void",
+        "pre": {
+          "overlay": "playerTurn",
+          "hits": 0
+        },
+        "post": {
+          "overlay": "transition",
+          "hits": 1,
+          "hp": null
+        },
+        "hitsDelta": 1,
+        "leftPlayerTurn": true,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    },
+    {
+      "name": "[P0-B 회귀 mirror @120Hz] 같은 프레임 Space 2회 → 반격 1회만 적용",
+      "ok": true,
+      "detail": {
+        "boss": "mirror",
+        "pre": {
+          "overlay": "playerTurn",
+          "hits": 0
+        },
+        "post": {
+          "overlay": "transition",
+          "hits": 1
+        },
+        "hitsDelta": 1,
+        "leftPlayerTurn": true,
+        "errors": [],
+        "pageErrors": [],
+        "dbRequests": []
+      }
+    }
+  ],
+  "updatedAt": "2026-12-22T08:57:11.965Z",
+  "passed": 20,
+  "failed": 0
+}

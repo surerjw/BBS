@@ -1,0 +1,419 @@
+{
+  "startedAt": "2026-12-22T08:56:08.954Z",
+  "mode": "virtual rAF 60Hz mock (physical display not measured)",
+  "checks": [
+    {
+      "name": "[pc-1280] 피격 직후 무적 90f 시작·90f 내 소진(무적 시간 불변)",
+      "ok": true,
+      "detail": {
+        "invStart": 89,
+        "invEnd": 0,
+        "frames": 95
+      }
+    },
+    {
+      "name": "[pc-1280] 무적 토글 12f = 24f 주기(2.5Hz <3Hz), 1초 창 최대 왕복 ≤3",
+      "ok": true,
+      "detail": {
+        "toggles": [
+          6,
+          18,
+          30,
+          42,
+          54,
+          66,
+          78
+        ],
+        "periods": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "maxCyclesIn1s": 2
+      }
+    },
+    {
+      "name": "[pc-1280] 어두운 위상(alpha 0.55)도 배경 대비 판독 가능(평균 Δ≥12gray·최소 Δ≥8gray·밝은 픽셀 유지)",
+      "ok": true,
+      "detail": {
+        "dimContrast": 14.5,
+        "dimMinContrast": 14.4,
+        "dimBodyMaxAvg": 117,
+        "dimBrightPxAvg": 53
+      }
+    },
+    {
+      "name": "[pc-1280] 밝은 위상 대비 > 어두운 위상 대비·위치 고정·무적 종료 후 상시 표시",
+      "ok": true,
+      "detail": {
+        "brightContrast": 32.2,
+        "dimContrast": 14.5,
+        "posStable": true,
+        "afterInvuln": [
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          }
+        ]
+      }
+    },
+    {
+      "name": "[pc-1280] 콘솔·페이지 오류 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "[mobile-320] 피격 직후 무적 90f 시작·90f 내 소진(무적 시간 불변)",
+      "ok": true,
+      "detail": {
+        "invStart": 89,
+        "invEnd": 0,
+        "frames": 95
+      }
+    },
+    {
+      "name": "[mobile-320] 무적 토글 12f = 24f 주기(2.5Hz <3Hz), 1초 창 최대 왕복 ≤3",
+      "ok": true,
+      "detail": {
+        "toggles": [
+          6,
+          18,
+          30,
+          42,
+          54,
+          66,
+          78
+        ],
+        "periods": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "maxCyclesIn1s": 2
+      }
+    },
+    {
+      "name": "[mobile-320] 어두운 위상(alpha 0.55)도 배경 대비 판독 가능(평균 Δ≥12gray·최소 Δ≥8gray·밝은 픽셀 유지)",
+      "ok": true,
+      "detail": {
+        "dimContrast": 14.5,
+        "dimMinContrast": 14.4,
+        "dimBodyMaxAvg": 117,
+        "dimBrightPxAvg": 53
+      }
+    },
+    {
+      "name": "[mobile-320] 밝은 위상 대비 > 어두운 위상 대비·위치 고정·무적 종료 후 상시 표시",
+      "ok": true,
+      "detail": {
+        "brightContrast": 32.2,
+        "dimContrast": 14.5,
+        "posStable": true,
+        "afterInvuln": [
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          },
+          {
+            "invuln": 0,
+            "dim": false,
+            "bodyMean": 34.4
+          }
+        ]
+      }
+    },
+    {
+      "name": "[mobile-320] 콘솔·페이지 오류 0",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "pc-1280": {
+    "name": "pc-1280",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "dpr": 1,
+    "canvas": [
+      480,
+      480
+    ],
+    "frames": 95,
+    "invulnFrom": 89,
+    "invulnTo": 0,
+    "toggles": [
+      6,
+      18,
+      30,
+      42,
+      54,
+      66,
+      78
+    ],
+    "periods": [
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ],
+    "maxCyclesIn1s": 2,
+    "dimCount": 35,
+    "brightCount": 35,
+    "dimContrast": 14.5,
+    "dimMinContrast": 14.4,
+    "brightContrast": 32.2,
+    "dimBodyMaxAvg": 117,
+    "brightBodyMaxAvg": 214,
+    "dimBrightPxAvg": 53,
+    "brightBrightPxAvg": 134,
+    "posStable": true,
+    "afterInvulnFirst5": [
+      {
+        "i": 89,
+        "tick": 260,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 90,
+        "tick": 261,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 91,
+        "tick": 262,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 92,
+        "tick": 263,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 93,
+        "tick": 264,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      }
+    ],
+    "pageErrors": []
+  },
+  "mobile-320": {
+    "name": "mobile-320",
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "dpr": 2,
+    "canvas": [
+      480,
+      480
+    ],
+    "frames": 95,
+    "invulnFrom": 89,
+    "invulnTo": 0,
+    "toggles": [
+      6,
+      18,
+      30,
+      42,
+      54,
+      66,
+      78
+    ],
+    "periods": [
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ],
+    "maxCyclesIn1s": 2,
+    "dimCount": 35,
+    "brightCount": 35,
+    "dimContrast": 14.5,
+    "dimMinContrast": 14.4,
+    "brightContrast": 32.2,
+    "dimBodyMaxAvg": 117,
+    "brightBodyMaxAvg": 214,
+    "dimBrightPxAvg": 53,
+    "brightBrightPxAvg": 134,
+    "posStable": true,
+    "afterInvulnFirst5": [
+      {
+        "i": 89,
+        "tick": 260,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 90,
+        "tick": 261,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 91,
+        "tick": 262,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 92,
+        "tick": 263,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      },
+      {
+        "i": 93,
+        "tick": 264,
+        "invuln": 0,
+        "x": 240,
+        "y": 410,
+        "hp": 4,
+        "dim": false,
+        "bodyMean": 34.4,
+        "bodyMax": 214,
+        "bodyPx": 797,
+        "brightPx": 134,
+        "bgMean": 2.1,
+        "overlay": "bossTurn"
+      }
+    ],
+    "pageErrors": []
+  },
+  "updatedAt": "2026-12-22T08:56:14.311Z",
+  "passed": 10,
+  "failed": 0
+}
