@@ -224,7 +224,8 @@ export function drawVoidField(
   if (flip.phase !== 'idle') {
     // 탄환과 혼동되지 않도록 채운 삼각형 대신 테두리만 있는 큰 갈매기(chevron)를 쓴다.
     const warn = flip.phase === 'warn';
-    ctx.globalAlpha = warn ? 0.35 + 0.2 * Math.sin(tick * 0.4) : 0.55;
+    // CMD-20261222-006 P0-A: sin(tick*0.4) ≈ 3.8Hz 반복 전환을 없애고 경고 갈매기를 지속 표시한다(그리기 전용).
+    ctx.globalAlpha = 0.55;
     ctx.strokeStyle = warn ? 'rgba(250, 204, 21, 0.95)' : 'rgba(125, 211, 252, 0.9)';
     ctx.lineWidth = 3.2;
     const px = -flip.dirY;
@@ -255,8 +256,8 @@ export function drawVoidCollapseFade(ctx: CanvasRenderingContext2D, fade: VoidCo
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha = alpha;
-  // 수축 링
-  ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + 0.3 * Math.sin(tick * 0.3)})`;
+  // 수축 링 — CMD-20261222-006 P0-A: 0.3(≈2.86Hz, 1초 창 경계) → 0.2(≈1.91Hz) 완만한 변화
+  ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + 0.3 * Math.sin(tick * 0.2)})`;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(fade.x, fade.y, fade.radius, 0, TAU);
@@ -287,8 +288,8 @@ export function drawVoidCollapse(ctx: CanvasRenderingContext2D, engine: VoidEngi
     const progress = 1 - Math.max(0, c.charge) / 120;
     const radius = c.startRadius - (c.startRadius - 42) * progress;
     ctx.save();
-    // 수축 링
-    ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + 0.3 * Math.sin(tick * 0.3)})`;
+    // 수축 링 — CMD-20261222-006 P0-A: 0.3(≈2.86Hz, 1초 창 경계) → 0.2(≈1.91Hz) 완만한 변화
+    ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + 0.3 * Math.sin(tick * 0.2)})`;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(c.x, c.y, radius, 0, TAU);
@@ -335,15 +336,15 @@ export function drawVoidCollapse(ctx: CanvasRenderingContext2D, engine: VoidEngi
  * 240px 그대로이고, 여기서 그리는 것은 전부 렌더링뿐이다(판정·피해·벽 이동 없음).
  * 수축 중 테두리(보라 점선)와 혼동되지 않게 **호박색 경고**를 쓴다.
  */
-function drawVoidCompressWarn(ctx: CanvasRenderingContext2D, engine: VoidEngine, tick: number): void {
+function drawVoidCompressWarn(ctx: CanvasRenderingContext2D, engine: VoidEngine): void {
   const z = engine.compress;
   const rect = voidSafeRect(engine); // 예고 중 = 240px 전체 아레나
   const p = Math.min(1, Math.max(0, z.t) / VOID_COMPRESS_WARN_FRAMES);
-  const strobe = 0.5 + 0.5 * Math.sin(tick * 0.9);
+  // CMD-20261222-006 P0-A: sin(tick*0.9) ≈ 8.6Hz 스트로브를 없애고 진행도(p)에 따른 완만한 밝기 변화로 바꾼다.
   ctx.save();
 
   // 1) 아레나 가장자리를 따라 안쪽으로 말려드는 호박색 점선 (진행도만큼 오프셋을 당긴다)
-  ctx.globalAlpha = 0.55 + 0.4 * strobe * (0.4 + p * 0.6);
+  ctx.globalAlpha = 0.58 + 0.32 * p;
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 5;
   ctx.setLineDash([16, 10]);
@@ -379,7 +380,7 @@ function drawVoidCompressWarn(ctx: CanvasRenderingContext2D, engine: VoidEngine,
   }
 
   // 3) 상단 라벨 + 남은 예고 표시(3칸, 10f마다 하나씩) — 색으로 단계가 잰매 보이게 한다.
-  ctx.globalAlpha = 0.75 + 0.25 * strobe;
+  ctx.globalAlpha = 0.82 + 0.13 * p;
   ctx.fillStyle = '#fbbf24';
   ctx.font = 'bold 15px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -393,7 +394,8 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
   const warn = engine.orbit.warnTimer;
   if (orbit) {
     ctx.save();
-    const pulse = warn > 0 ? 0.55 + 0.45 * Math.sin(tick * 0.45) : 1;
+    // CMD-20261222-006 P0-A: sin(tick*0.45) ≈ 4.3Hz → 0.2(≈1.91Hz) 완만한 표시
+    const pulse = warn > 0 ? 0.55 + 0.45 * Math.sin(tick * 0.2) : 1;
     const glow = ctx.createRadialGradient(orbit.x, orbit.y, 4, orbit.x, orbit.y, orbit.radius * 1.6);
     glow.addColorStop(0, `rgba(14, 165, 233, ${0.3 * pulse})`);
     glow.addColorStop(1, 'rgba(2, 6, 23, 0)');
@@ -421,10 +423,12 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
     const preview = predictOrbitWave(engine);
     if (preview) {
       const remain = warn / VOID_ORBIT_WARN_FRAMES;
-      const blink = 0.45 + 0.55 * Math.abs(Math.sin(tick * 0.32));
+      // CMD-20261222-006 P0-A: |sin(tick*0.32)| ≈ 6.1Hz 점멸을 없애고 남은 예고 시간에 따른 완만한 밝기(glow)로 바꾼다.
+      // 예고 링·탄환 미리보기·남은 시간 호·라벨이 사라지지 않고 30f 동안 유지된다(그리기 전용).
+      const glow = 0.72 + 0.28 * remain;
       ctx.save();
       ctx.setLineDash([5, 7]);
-      ctx.strokeStyle = `rgba(103, 232, 249, ${0.5 * blink})`;
+      ctx.strokeStyle = `rgba(103, 232, 249, ${0.5 * glow})`;
       ctx.lineWidth = 1.4;
       for (const radius of [orbit.radius, orbit.radius + 22]) {
         ctx.beginPath();
@@ -433,19 +437,19 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
       }
       ctx.setLineDash([]);
       for (const b of preview.bullets) {
-        ctx.fillStyle = `rgba(165, 243, 252, ${0.35 + 0.45 * blink})`;
+        ctx.fillStyle = `rgba(165, 243, 252, ${0.35 + 0.45 * glow})`;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r * 0.9, 0, TAU);
         ctx.fill();
       }
       // 남은 예고 시간을 코어 주변 호로 표시한다(숫자를 읽지 않아도 줄어드는 것이 보이게).
-      ctx.strokeStyle = `rgba(250, 204, 21, ${0.8 * blink})`;
+      ctx.strokeStyle = `rgba(250, 204, 21, ${0.8 * glow})`;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(orbit.x, orbit.y, 24, -Math.PI / 2, -Math.PI / 2 + TAU * remain);
       ctx.stroke();
       // 새 공격이 시작된다는 것을 글자로도 알린다(상시 링 그림과 구분되게).
-      ctx.fillStyle = `rgba(250, 204, 21, ${0.85 * blink})`;
+      ctx.fillStyle = `rgba(250, 204, 21, ${0.85 * glow})`;
       ctx.font = 'bold 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('궤도 예고', orbit.x, orbit.y - 34);
@@ -469,7 +473,7 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
 
   const z = engine.compress;
   if (z.phase === 'warn') {
-    drawVoidCompressWarn(ctx, engine, tick);
+    drawVoidCompressWarn(ctx, engine);
   } else if (z.phase !== 'idle') {
     const rect = voidSafeRect(engine);
     ctx.save();
@@ -480,7 +484,8 @@ export function drawVoidStructures(ctx: CanvasRenderingContext2D, engine: VoidEn
     ctx.fillRect(0, rect.y, rect.x, rect.h);
     ctx.fillRect(rect.x + rect.w, rect.y, ARENA.w - rect.x - rect.w, rect.h);
 
-    const danger = Math.round(z.outTimer / 6) % 2 === 0 && z.outTimer > 0;
+    // CMD-20261222-006 P0-A: 6f 토글(5Hz) 적색↔남색 경계 전환을 없애고, 영역 밖 유예 중에는 붉은 경계를 지속 표시한다.
+    const danger = z.outTimer > 0;
     ctx.strokeStyle = danger ? 'rgba(248, 113, 113, 0.95)' : 'rgba(165, 180, 252, 0.85)';
     ctx.lineWidth = 2.5;
     ctx.setLineDash([10, 7]);

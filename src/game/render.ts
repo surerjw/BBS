@@ -316,9 +316,13 @@ export function drawPlayer(
   y: number,
   invuln: number,
 ): void {
-  const blink = invuln > 0 && Math.floor(invuln / 4) % 2 === 0;
+  // CMD-20261222-005 P0-2 합성 점멸: 무적 점멸을 4f→12f 토글(주기 24f = 2.5Hz <3Hz)로 낮춰
+  // 피격 직후 같은 위치에서 7.5Hz로 반복 전환되던 F-7 위반을 없앤다(그리기 전용 · 무적 시간 90f 불변).
+  // CMD-20261222-006 P0-A 판독성: 12f 토글에서 어두운 위상(12f=0.2s 지속)의 0.35 알파는 PC/320px 모두
+  // 배경 대비가 낮아(평균 7.8gray) 플레이어 위치를 읽기 어려웠으므로 0.55로 올린다(점멸 주기·무적 90f 불변, 그리기 전용).
+  const blink = invuln > 0 && Math.floor(invuln / 12) % 2 === 0;
   ctx.save();
-  ctx.globalAlpha = blink ? 0.35 : 1;
+  ctx.globalAlpha = blink ? 0.55 : 1;
   // 바닥 그림자
   ctx.fillStyle = 'rgba(2, 6, 23, 0.4)';
   ctx.beginPath();
@@ -1054,10 +1058,11 @@ export function drawBlades(ctx: CanvasRenderingContext2D, blades: WarningLine[])
 
     if (!l.fired) {
       // 예고: 금빛 선 + 순차 점등되는 시계 눈금
+      // CMD-20261222-006 P0-A: 8f 토글(3.75Hz)로 경고선 밝기가 반복 전환되던 것을 지속 표시로 바꾼다.
+      // 판정 기하·예고 시간·수치는 그대로이고 그리기 알파만 고정한다(경고선은 사라지지 않는다).
       const progress = Math.max(0, Math.min(1, 1 - l.timer / 60));
-      const flash = Math.floor(l.timer / 8) % 2 === 0;
       ctx.save();
-      ctx.globalAlpha = flash ? 0.5 : 0.28;
+      ctx.globalAlpha = 0.5;
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = l.width;
       ctx.beginPath();

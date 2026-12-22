@@ -1045,7 +1045,8 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       // 폭주 예열 2초: 수축하는 시계 링과 순차 점등되는 눈금
       if (rampageWarning) {
         const p = Math.max(0, Math.min(1, s.boss.patternTick / RAMPAGE_WARNING_DURATION));
-        const glow = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(s.tick * 0.32));
+        // CMD-20261222-006 P0-A: sin(tick*0.32) ≈ 3.06Hz → 0.2(≈1.91Hz) 완만한 예열 링
+        const glow = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(s.tick * 0.2));
         ctx.save();
         ctx.translate(s.boss.x, s.boss.y - 8);
         ctx.strokeStyle = `rgba(251, 191, 36, ${glow})`;

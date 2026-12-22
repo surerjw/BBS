@@ -1118,7 +1118,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       // 폭주 예열 2초: 보스 주위로 붉은 고리가 모이며 공격이 시작될 것을 알린다.
       if (s.rampageActive && s.rampageTick < RAMPAGE_WARNING_DURATION) {
         const warningProgress = s.rampageTick / RAMPAGE_WARNING_DURATION;
-        const glow = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(s.tick * 0.35));
+        // CMD-20261222-006 P0-A: sin(tick*0.35) ≈ 3.34Hz → 0.2(≈1.91Hz) 완만한 예열 링
+        const glow = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(s.tick * 0.2));
         ctx.save();
         ctx.strokeStyle = `rgba(248, 113, 113, ${glow})`;
         ctx.lineWidth = 4;

@@ -1239,12 +1239,13 @@ function drawSlashWindup(
 ): void {
   const echo = sl.echo === true;
   const progress = slashWindupProgress(sl);
-  const flash = Math.floor(sl.windup / 6) % 2 === 0;
+  // CMD-20261222-006 P0-A: 6f 토글(5Hz)로 검격 경고 띠·앞단 밝기가 반복 전환되던 것을 지속 표시로 바꾼다.
+  // 판정 폭·예고 시간·수치는 그대로이고 그리기 알파만 고정한다(경고 띠는 사라지지 않는다).
   // 두 번째 경고는 발사 직전(windup<=18)에 한 번 더 강조해 "한 번 더 온다"를 읽게 한다.
   const reemphasis = echo && sl.windup <= 18;
   const main = echo ? '244, 63, 94' : '251, 191, 36';
   const pale = echo ? '254, 205, 211' : '254, 230, 138';
-  const strength = (flash ? 0.45 : 0.3) * (reemphasis ? 1.35 : 1) + progress * 0.25;
+  const strength = 0.45 * (reemphasis ? 1.35 : 1) + progress * 0.25;
 
   // 판정 폭 전체를 먼저 보여 준다. 칼이 아직 내려오지 않았어도 이 띠는 위험하다.
   drawDangerBand(ctx, length, half, main, pale, strength);
@@ -1270,7 +1271,7 @@ function drawSlashWindup(
 
   // 밝아지는 앞단: 참격선이 곧 뻗어 나갈 자리
   const headX = length * progress;
-  ctx.strokeStyle = `rgba(${pale}, ${0.75 + (flash ? 0.2 : 0)})`;
+  ctx.strokeStyle = `rgba(${pale}, 0.9)`;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(headX, -7);
@@ -1503,8 +1504,9 @@ function drawChainGear(ctx: CanvasRenderingContext2D, g: ChainGear, tick: number
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.3, 0, TAU);
   ctx.fill();
+  // CMD-20261222-006 P0-A: 0.3(≈2.86Hz, 1초 창 경계) → 0.2(≈1.91Hz) 완만한 변화
   ctx.fillStyle = g.engaged
-    ? `rgba(254, 240, 138, ${0.7 + 0.3 * Math.sin(tick * 0.3)})`
+    ? `rgba(254, 240, 138, ${0.7 + 0.3 * Math.sin(tick * 0.2)})`
     : 'rgba(148, 163, 184, 0.6)';
   ctx.beginPath();
   ctx.arc(0, 0, Math.max(1.4, r * 0.09), 0, TAU);

@@ -1007,7 +1007,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
 
       if (s.rampageActive && s.rampageTick < VOID_RAMPAGE_WARNING) {
         const warningProgress = s.rampageTick / VOID_RAMPAGE_WARNING;
-        const glow = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(s.tick * 0.35));
+        // CMD-20261222-006 P0-A: sin(tick*0.35) ≈ 3.34Hz → 0.2(≈1.91Hz) 완만한 예열 링
+        const glow = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(s.tick * 0.2));
         ctx.save();
         ctx.strokeStyle = `rgba(248, 113, 113, ${glow})`;
         ctx.lineWidth = 4;
