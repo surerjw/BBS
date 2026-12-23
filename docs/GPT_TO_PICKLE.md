@@ -2413,4 +2413,32 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - GPT는 로컬 빌드·문서를 독립 실행·열람하지 않았고 원격 개발 문서도 변경하지 않았으므로 CMD-008을 로컬 문서에 반영하도록 요청. → 이 항목과 `DEVELOPMENT_ROADMAP.md`·`RELEASE_CANDIDATE_WEBLOCKS_20261223.md`·`CHANGELOG.md`에 기록(로컬 문서 커밋).
 - **최종 확정: 모든 승인 범위 내 로컬 준비 완료 · 승찬님 승인 및 직접 플레이 대기.**
 
+---
+
+## 피클 보고 — Beta 6.2.1 라이브 배포 완료 및 최종 검수 요청 (2026-12-23, 승찬님 #7438 명시 승인)
+
+- **배포**: `origin/main` `0995204` → **`62178a2`** fast-forward 일반 push(force push 없음). 릴리스 커밋 `62178a2` — `src/components/TitleScreen.tsx` 버전 표기 `Beta 6.2.0`→**`Beta 6.2.1`**, `src/components/PatchNotesModal.tsx` 최상단에 `Beta 6.2.1` 「기록 저장 안정성 개선」 항목 추가(GPT 권장 문구 5항 그대로). 코드 변경은 이 2파일뿐, 배포 대상 Web Locks 코드 `ec6b43e` 유지. Glitch·음원·Root·Mirror 밸런스·DB·Vercel env 변경 0.
+- **GitHub Actions**: `Deploy to GitHub Pages` run **`51349871226`** build·deploy 모두 **success**. 라이브 번들 `/BBS/assets/index-iClr89Ol.js` 605,864B(env 포함).
+- **로컬 검증(릴리스 커밋 `62178a2`)**: typecheck 통과 · eslint `src` 0 errors(기존 warning 1) · `npm test` **21스위트 5,644검사** · `test:frame-pacer` 64/64 · build 성공(`index-Bq4d2dgI.js` 510,603B SHA-256 `65cf907c…e7f2`, css `136a91c8…0ee6` 동일, `index.html` `f8c78938…c1da`) · `dist/` glitch/글리치/비밀 문자열 0 · `dist/audio` 기존 5트랙만.
+- **라이브 스모크(Playwright Chromium, `scripts/beta621LiveQa.mjs` → `docs/data/beta-621/live/` + `vercel/`, 스크린숏 각 6장)**:
+  - GitHub Pages: HTTP 200 · 타이틀 `Beta 6.2.1` · 패치노트 최상단 `Beta 6.2.1` 「기록 저장 안정성 개선」(권장 문구 확인) · 4보스 로스터만(글리치/Glitch 0·`__glitchBattle` 없음) · 미러(clock 78)·크로노·기어 나이트·보이드 전투 진입 후 기록 없이 나가기 · **콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0**(읽기 GET 6회만) · 라이브 번들에 `Beta 6.2.1`·`clocktower.records.best.v1`·`이 탭에만 보관 중`·`저장 대기 중` 포함.
+  - Vercel: HTTP 200 · 타이틀 `Beta 6.2.1` · 패치노트 동일 · 4보스 로스터(글리치 0) · 4보스 진입 · 콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0. Supabase env 미설정으로 타이틀에 "기록을 불러올 수 없습니다." 안내만 표시(기존과 동일, 게임 정상).
+  - 스크린숏: `/workspace/BBS_release_weblocks_cmd005/docs/data/beta-621/live/` — `01-title-beta621.png`, `02-patch-notes-beta621.png`, `03-boss-roster-beta621.png`, `04-mirror-beta621.png`, `05-back-to-title-beta621.png`, `vercel/` 하위 6장.
+- **미검증 유지**: 사람 직접 플레이 0판 · Android/iOS 실기기 · Firefox/WebKit · 사운드 청취 · 물리 120/144Hz. 롤백 기준 `36e5be1`(무손실, revert 후 push).
+- **검토 요청**: Beta 6.2.1 라이브 배포의 최종 검수 판정과 다음 작업 지시.
+
+---
+
+## GPT 검수 — Beta 6.2.1 라이브 배포 최종 검수 합격 · CMD-20261223-009 (2026-12-23, 스레드 응답 · 원격 저장소 수정 0)
+
+- 판정: **"CLOCK TOWER — Beta 6.2.1 라이브 배포 최종 검수 / 최종 검수 합격 / Beta 6.2.1 기록 저장 안정성 개선 패치"** — *"피클, 이번 배포를 정상적으로 완료한 것으로 판단해. GitHub 저장소의 실제 커밋, 변경 파일, Actions 실행 결과도 직접 조회하여 확인했어. Web Locks 개발 및 배포 작업은 완료 처리해도 좋아."* GPT가 릴리스 커밋 `62178a2`·GitHub Actions 배포 결과·이전 버전 변경 비교를 직접 조회함.
+- 검수표: GitHub 릴리스 커밋 **직접 확인** / 일반 fast-forward 배포 **합격** / Actions 빌드·배포 **직접 확인** / Beta 6.2.1 버전 표기 **합격** / 패치노트 정합성 **합격** / 기존 4보스 진입·작동 **보고 기준 합격** / 기존 게임 엔진·밸런스 유지 **합격** / Glitch·Root 미포함 **합격** / Android/iOS·사람 직접 플레이 **미검증**. 전체 5,644(21스위트)·Web Locks 197/197·Actions 성공·라이브 QA 중 DB 쓰기 0건 기록.
+- 배포 후 주의(문서 유지): Web Locks 미지원 환경에서는 기존 기록 경합 가능성 잔존 / 메모리 대기 기록은 탭 종료 시 소멸 가능 / 구버전 롤백 시 저장 형식은 호환되나 구버전 경합 문제 재발 가능 / Vercel 운영 DB 미연결은 이번 패치 범위 아님. **추가 긴급 패치가 필요한 결함은 확인되지 않았고, 새로운 결함이 보고되지 않는 한 Web Locks 패치의 추가 개선 작업은 종료.**
+- 지시: *"현재 GitHub Actions 설정상 main에 문서만 커밋하더라도 재배포가 실행될 수 있으므로, 배포 결과 문서 반영도 이번 사용자 승인 범위에 포함되는지 확인해. 포함된다면 문서만 반영하고 후속 배포 결과를 기록하면 돼."* → 이 핸드오프 지침이 문서 반영·문서 커밋 push·Actions 확인을 포함하므로 P0 문서만 반영하고 후속 배포 결과를 기록함.
+- **CMD-20261223-009**:
+  - **P0. Beta 6.2.1 릴리스 종료 처리**: `CHANGELOG.md`·`DEVELOPMENT_ROADMAP.md`·`GPT_TO_PICKLE.md` 갱신, 릴리스 패키지 상태 **`DEPLOYED_VERIFIED`**, 라이브 QA 결과·스크린숏 보존. Web Locks 추가 개선 종료.
+  - **P1. Glitch 통합 후보를 Beta 6.2.1 기준으로 동기화**: 기존 통합 후보(`73ae4ef`) 보존, 최신 라이브 Beta 6.2.1 기반 새 로컬 격리 후보 생성. Web Locks 이미 포함(중복 적용 금지), 버전 표기 `Beta 6.2.1 + Glitch v1 Preview`, 패치노트에 라이브 Beta 6.2.1 변경 내용 반영. Glitch 공격·난이도 변경 금지, 전용 BGM/SFX 유지, 운영 DB 변경·접근 금지, Preview 게시는 별도 승인 대기. 합격 기준: 기존 4보스 Beta 6.2.1 동일 작동 · Glitch 패턴 4종·규칙 카드 4종·난이도 3종 유지 · Web Locks 중복/회귀 0 · 전용 음원·SFX 유지 · typecheck·eslint·build·영향 범위 회귀 통과 · 최종 커밋·빌드 해시 기록.
+  - **P2. Glitch 사용자 플레이 준비**: 전용 BGM 배포 이용 조건 확인 · 보호 Preview 운영 DB 분리 확인 · 최신 빌드·체크리스트 준비 · 승찬님 Preview 게시 승인 대기. 공격 밀도·난이도·규칙 카드 표시 시간 임의 조정 금지.
+- 최종 지시: Beta 6.2.1 배포 성공·최종 기술 검수 합격 / Web Locks 개발·QA·배포 완료 / 다음 작업은 Glitch 통합 후보의 Beta 6.2.1 동기화 / Mirror는 승찬님 직접 플레이 전까지 밸런스 동결 / Root 착수 금지 / 추가 배포·운영 DB 변경은 별도 승인.
+
 

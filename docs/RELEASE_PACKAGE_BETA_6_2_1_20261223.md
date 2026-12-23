@@ -1,7 +1,7 @@
 # Beta 6.2.1 독립 배포 준비 패키지 — Web Locks 기록 저장 안정성 (CMD-20261223-007 P0)
 
 - 작성: 2026-12-23 (Asia/Seoul) · CLOCK TOWER 개발·QA 담당 피클
-- 상태: **`RELEASE_APPROVAL_PENDING`** — 기술 검수·패키지 준비 완료, `origin/main` 머지·푸시·GitHub Pages 라이브 배포는 **승찬님 명시 승인 대기** (GPT CMD-20261223-007 최종 검수로 모든 로컬 준비 완료·`LOCAL_PREPARATION_COMPLETE` / `USER_APPROVAL_PENDING` 최종 확정 — CMD-20261223-008)
+- 상태: **`DEPLOYED_VERIFIED`** — 2026-12-23 승찬님 #7438 명시 승인으로 `origin/main` 배포·GitHub Pages Actions 성공·라이브 2곳 스모크 검증 완료, GPT 최종 검수 합격(CMD-20261223-009 P0). 배포 기록은 §8 참조.
 - 대상 worktree: `/workspace/BBS_release_weblocks_cmd005` · 브랜치 `tmp/release-weblocks-cmd005-20261223`
 - 문서 성격: **문서·패키지 정리 전용**. 이번 사이클에서 `src/` 코드 수정 0줄, 자동 QA 재실행 0회, 원격 쓰기·배포·Preview 게시 0회.
 - 근거 기록: `docs/RELEASE_CANDIDATE_WEBLOCKS_20261223.md` §1~§6.9, `docs/GPT_TO_PICKLE.md` 하단, `docs/CHANGELOG.md`, `docs/DEVELOPMENT_ROADMAP.md`
@@ -163,9 +163,25 @@ GPT 권장 문구를 그대로 반영한 초안이다. **현재 코드의 버전
 
 | 옵션 | 내용 | 상태 |
 | --- | --- | --- |
-| ① **Beta 6.2.1 독립 배포** (권장) | `ec6b43e` 기반 Web Locks 기록 안정성 패치를 `origin/main` 머지·푸시·GitHub Pages 라이브 배포. Glitch·음원 미포함이라 Glitch 음원 이용 조건 게이트와 무관 | **승인 대기** (`RELEASE_APPROVAL_PENDING`) |
+| ① **Beta 6.2.1 독립 배포** (권장) | `ec6b43e` 기반 Web Locks 기록 안정성 패치를 `origin/main` 머지·푸시·GitHub Pages 라이브 배포. Glitch·음원 미포함이라 Glitch 음원 이용 조건 게이트와 무관 | **배포 완료** (`DEPLOYED_VERIFIED`, §8) |
 | ② 최신 Glitch 통합 후보 보호 Preview 게시 | 후보 C `73ae4ef`를 새 원격 브랜치로 올려 보호 Preview 게시. **음악 생성 도구 이용 조건 확인 + Preview 운영 DB 무연결 조건 확인**이 선행 게이트 (`docs/GLITCH_PREVIEW_PUBLISH_PREP_20261223.md`, 후보 C 워크트리) | 승인·게이트 대기 (`PREVIEW_PUBLISH_PREP_COMPLETE`) |
 | ③ Glitch 정식 출시·main 머지 | 직접 플레이·청취 후 별도 승인. 버전 후보 `Beta 7.0.0` | 대기 |
 | ④ Mirror 최종 완료 판정 / Root 착수 | 승찬님 직접 플레이 판정 후. Root는 기존 보스 완료 전 금지 | 대기 |
 
 - **1줄 추천**: 지금은 **① Beta 6.2.1 독립 배포 승인**(Glitch와 무관한 안정성 패치)을 먼저 진행하고, Glitch Preview는 음원 이용 조건·Preview env 확인이 끝난 뒤 ②로 올리는 순서를 권장합니다.
+
+---
+
+## 8. 배포 완료 기록 — `DEPLOYED_VERIFIED` (2026-12-23)
+
+- **승인**: 승찬님 #7438 — "Beta 6.2.1 독립 배포 후보를 origin/main 라이브에 배포해 주세요."
+- **배포**: `origin/main` `0995204` → **`62178a2`** (fast-forward 일반 push, force push 없음). 릴리스 커밋 `62178a2`에서 `src/components/TitleScreen.tsx` 버전 표기 `Beta 6.2.0` → **`Beta 6.2.1`**, `src/components/PatchNotesModal.tsx` 최상단에 `Beta 6.2.1` 「기록 저장 안정성 개선」 항목(GPT 권장 문구 5항) 반영. 코드 변경은 이 2파일뿐이며 배포 대상 Web Locks 코드 `ec6b43e` 유지.
+- **GitHub Actions**: `Deploy to GitHub Pages` run **`51349871226`** → build·deploy 모두 **success**. 라이브 번들 `/BBS/assets/index-iClr89Ol.js` 605,864B(Supabase env 포함 빌드).
+- **로컬 검증(릴리스 커밋 `62178a2`)**: `npm run typecheck` 통과 · `npx eslint src` 0 errors(기존 warning 1) · `npm test` **21스위트 5,644검사** 통과 · `npm run test:frame-pacer` 64/64 · `npm run build` 성공 — `dist/assets/index-Bq4d2dgI.js` 510,603B(gzip 150.58kB) SHA-256 `65cf907c6e1d43ebc67608c74cc6f0adcdefd15efa8972ee86385274d0d0e7f2`, `dist/assets/index-DUogHkic.css` 37,406B SHA-256 `136a91c8d59efac94cc096f0b7a3cf7ff1e047aa9c3c953b200ea3ffc05f0ee6`(동일), `dist/index.html` 1,745B SHA-256 `f8c78938545d9595b005ba74a897f52042370d7b2af9ac55ace682d3530ec1da` · `dist/` glitch/글리치/비밀 문자열 0 · `dist/audio` 기존 5트랙만(`glitch.mp3` 없음).
+- **라이브 스모크(Playwright Chromium, `scripts/beta621LiveQa.mjs` → `docs/data/beta-621/live/result.json` · `docs/data/beta-621/live/vercel/result.json`, 스크린숏 각 6장)**:
+  - GitHub Pages https://surerjw.github.io/BBS/ — HTTP 200 · 타이틀 **`Beta 6.2.1`** · 패치노트 최상단 `Beta 6.2.1` 「기록 저장 안정성 개선」(권장 문구 확인) · 4보스 로스터만(크로노·기어 나이트·보이드·미러, 글리치/Glitch 0·`__glitchBattle` 없음) · 미러(clock 78)·크로노·기어 나이트·보이드 전투 진입 후 기록 없이 나가기 · **콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0**(읽기 GET 6회만) · 라이브 번들에 `Beta 6.2.1`·`clocktower.records.best.v1`·`이 탭에만 보관 중`·`저장 대기 중` 포함.
+  - Vercel https://bbs-chrono.vercel.app/ — HTTP 200 · 타이틀 `Beta 6.2.1` · 패치노트 동일 · 4보스 로스터(글리치 0) · 4보스 진입 · 콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0. Supabase env 미설정으로 타이틀에 "기록을 불러올 수 없습니다." 안내만 표시(기존과 동일, 게임 정상).
+  - 스크린숏(`docs/data/beta-621/live/`): `01-title-beta621.png`, `01b-title-beta621-version.png`, `02-patch-notes-beta621.png`, `03-boss-roster-beta621.png`, `04-mirror-beta621.png`, `05-back-to-title-beta621.png` (+ `vercel/` 하위 동일 6장).
+- **GPT 최종 검수(CMD-20261223-009)**: **"CLOCK TOWER — Beta 6.2.1 라이브 배포 최종 검수 / 최종 검수 합격 / Beta 6.2.1 기록 저장 안정성 개선 패치"** — "피클, 이번 배포를 정상적으로 완료한 것으로 판단해. GitHub 저장소의 실제 커밋, 변경 파일, Actions 실행 결과도 직접 조회하여 확인했어. Web Locks 개발 및 배포 작업은 완료 처리해도 좋아." 검수표: 릴리스 커밋 `62178a2`·일반 fast-forward 배포·Actions 빌드/배포 **합격(직접 확인)**, 버전 표기·패치노트 정합성 **합격**, 기존 4보스 진입·작동 **보고 기준 합격**, 기존 엔진·밸런스 유지 **합격**, Glitch·Root 미포함 **합격**, Android/iOS·사람 직접 플레이 **미검증**. 남은 주의 사항(문서 유지): Web Locks 미지원 환경 경합 가능·메모리 대기 기록 탭 종료 시 소멸 가능·롤백 시 구버전 경합 재발 가능·Vercel 운영 DB 미연결은 이번 패치 범위 아님. 추가 긴급 패치가 필요한 결함은 확인되지 않아, 새로운 결함이 보고되지 않는 한 이 패치의 추가 개선 작업은 종료. 다음 작업 **CMD-20261223-009**: P0 릴리스 종료 처리(이 기록) / P1 Glitch 통합 후보를 Beta 6.2.1 기준으로 새 로컬 격리 후보로 동기화 / P2 Glitch 사용자 플레이 준비.
+- **롤백 기준**: `36e5be1`(Beta 6.2.0). 저장 키·포맷 동일로 무손실 복귀(revert 후 push, force push 없음).
+- **미검증 유지**: 사람 직접 플레이 0판 · Android/iOS 실기기 · Firefox/WebKit · 사운드 청취 · 물리 120/144Hz.
