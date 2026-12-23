@@ -4,6 +4,7 @@ import BossBattle from './components/BossBattle';
 import GearKnightBattle from './components/GearKnightBattle';
 import VoidBattle from './components/VoidBattle';
 import MirrorBattle from './components/MirrorBattle';
+import GlitchBattle from './components/GlitchBattle';
 import { sound } from './game/sound';
 import type { BossId } from './game/types';
 import { toOption, type BattleLaunch, type DifficultyOption } from './game/modes';
@@ -32,7 +33,9 @@ function App() {
             ? 'gearknight'
             : screen === 'void'
               ? 'void'
-              : 'mirror',
+              : screen === 'glitch'
+                ? 'glitch'
+                : 'mirror',
     );
   }, [screen]);
 
@@ -50,6 +53,8 @@ function App() {
     <GearKnightBattle onExit={() => setScreen('title')} launch={launch} />
   ) : screen === 'void' ? (
     <VoidBattle onExit={() => setScreen('title')} launch={launch} />
+  ) : screen === 'glitch' ? (
+    <GlitchBattle onExit={() => setScreen('title')} launch={launch} />
   ) : (
     <MirrorBattle onExit={() => setScreen('title')} launch={launch} />
   );

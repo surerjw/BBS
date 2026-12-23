@@ -521,7 +521,7 @@ R.missBoundary_120 = await withBattle('chrono', 120, (page) => page.evaluate(asy
 }
 
 // ── 9) 나머지 4보스 동일 입력 회귀: 같은 프레임 Space 2회 → 반격 1회만 ────────────────────
-for (const boss of (process.env.QA_OTHER_BOSSES ?? 'gearknight,void,mirror,glitch').split(',')) {
+for (const boss of ['gearknight', 'void', 'mirror', 'glitch']) {
   R[`other_${boss}_120`] = await withBattle(boss, 120, (page) => page.evaluate(async ({ boss }) => {
     const vt = window.__vt; const snap = () => vt.snap(boss);
     const reached = await vt.reachPlayerTurn(boss); if (!reached.ok) return { error: 'playerTurn not reached', reached };

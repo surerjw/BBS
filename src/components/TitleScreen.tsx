@@ -77,6 +77,11 @@ const MIRROR_DIFFICULTIES: { value: DifficultyOption; label: string; desc: strin
   { value: 'endless', label: '무한', desc: '생존 시간 기록', icon: Clock },
 ];
 
+// Glitch 1차 구현(2026-12-21) — 쉬움·보통·어려움만. 불가능·무한은 시간표 초안만 있고 UI 미노출(수치 미확정).
+const GLITCH_DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
+  ...DIFFICULTIES,
+];
+
 const BOSSES: Record<BossId, { title: string; name: string; en: string; description: string; difficulties: typeof DIFFICULTIES }> = {
   chrono: {
     title: '시계탑의 관리자',
@@ -106,6 +111,13 @@ const BOSSES: Record<BossId, { title: string; name: string; en: string; descript
     description: '앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러.',
     difficulties: MIRROR_DIFFICULTIES,
   },
+  glitch: {
+    title: '깨진 신호의 수호자',
+    name: '글리치',
+    en: 'Glitch',
+    description: '규칙 카드 한 장으로 전투의 규칙을 잠깐 바꾸는 깨진 신호, 글리치.',
+    difficulties: GLITCH_DIFFICULTIES,
+  },
 };
 
 export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'normal', onStart }: {
@@ -115,7 +127,6 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
 }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [loadError, setLoadError] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyOption>(initialOption);
   const [bestChrono, setBestChrono] = useState<BestEntry | null>(null);
   const [bestGear, setBestGear] = useState<BestEntry | null>(null);
@@ -151,14 +162,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   useEffect(() => {
     fetchRecords()
       .then(setRecords)
-      .catch((error: unknown) => {
-        const errorObject = error && typeof error === 'object' ? error as Record<string, unknown> : null;
-        const details = errorObject
-          ? [errorObject.message, errorObject.code, errorObject.details, errorObject.hint]
-              .filter((value): value is string => typeof value === 'string' && value.length > 0)
-              .join(' | ')
-          : '';
-        setLoadError(error instanceof Error ? error.message : details || String(error));
+      .catch(() => {
+        // 테스트 Preview(DB 무연결)에서는 서버 기록 조회가 항상 꺼져 있다 — 오류 상세 대신 로컬 저장 안내를 보여 준다.
         setLoadFailed(true);
       });
   }, []);
@@ -187,10 +192,12 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
     return subscribeBestRecords(() => refreshBest());
   }, [refreshBest]);
 
-  const bestFor = (id: BossId) =>
-    id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : id === 'mirror' ? bestMirror : bestGear;
+  // 무한모드 최고 기록은 무한모드를 지원하는 보스만 표시한다. Glitch는 무한모드 미지원이라 다른 보스 기록으로 폴백하지 않는다(CMD-20261223-011).
+  const bestFor = (id: BossId): BestEntry | null =>
+    id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : id === 'mirror' ? bestMirror : id === 'gearknight' ? bestGear : null;
 
   const startPractice = (tier: 'basic' | 'enhanced') => {
+    if (selectedPracticeBoss === 'glitch') return; // 글리치 1차에는 연습 모드 없음(후속)
     sound.init();
     onStart({
       bossId: selectedPracticeBoss,
@@ -361,6 +368,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 { id: 'gearknight' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-emerald-500/15 text-emerald-300' },
                 { id: 'void' as BossId, available: true, tag: '도전 가능', tagClass: 'bg-violet-500/15 text-violet-300' },
                 { id: 'mirror' as BossId, available: true, tag: '신규', tagClass: 'bg-teal-500/15 text-teal-300' },
+                { id: 'glitch' as BossId, available: true, tag: 'Preview', tagClass: 'bg-fuchsia-500/15 text-fuchsia-300' },
               ]).map(({ id, available, tag, tagClass }) => (
                 <button
                   key={id}
@@ -381,11 +389,13 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                     {BOSSES[id].name} <span className="text-sm font-medium text-amber-300/70">{BOSSES[id].en}</span>
                   </h2>
                   <p className="mt-1 text-sm text-slate-400">{BOSSES[id].description}</p>
-                  <p className="mt-2 text-xs text-cyan-300/80">
-                    {bestFor(id)
-                      ? `최고 생존 ${formatDuration(bestFor(id)!.survivalMs)} · ${formatReach(id, bestFor(id)!.cycle, bestFor(id)!.stage, bestFor(id)!.reachVersion)}`
-                      : '무한모드 기록 없음'}
-                  </p>
+                  {id !== 'glitch' && (
+                    <p className="mt-2 text-xs text-cyan-300/80">
+                      {bestFor(id)
+                        ? `최고 생존 ${formatDuration(bestFor(id)!.survivalMs)} · ${formatReach(id, bestFor(id)!.cycle, bestFor(id)!.stage, bestFor(id)!.reachVersion)}`
+                        : '무한모드 기록 없음'}
+                    </p>
+                  )}
                   <div className="mt-4 flex items-center justify-between text-xs text-amber-300">
                     <span>{selectedBoss === id ? '선택된 보스' : '플레이 가능'}</span>
                     <ChevronRight className="w-4 h-4" />
@@ -422,6 +432,16 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
               <p className="text-sm text-amber-100/60 leading-relaxed break-keep">
                 {boss.description} 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요.
               </p>
+              {selectedBoss === 'glitch' && (
+                <>
+                  <p className="rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 px-3 py-1 text-[11px] font-bold tracking-wide text-fuchsia-200">
+                    Glitch v1 Preview · 테스트 후보 (미출시 · 기록은 로컬 저장만)
+                  </p>
+                  <p className="rounded-full border border-amber-400/40 bg-amber-500/10 px-3 py-1 text-[11px] font-bold tracking-wide text-amber-200">
+                    음원 제외 테스트 Preview (임시 BGM 폴백)
+                  </p>
+                </>
+              )}
             </div>
 
             <button
@@ -453,9 +473,11 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 ))}
               </div>
             </div>
+            {selectedBoss !== 'glitch' && (
             <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(defaultPracticePattern(selectedBoss)); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
               <Cog className="w-5 h-5" /> 패턴 연습
             </button>
+            )}
             <button
               onClick={() => { sound.init(); onStart(toLaunch(difficulty, selectedBoss)); }}
               className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
@@ -469,7 +491,10 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 <History className="w-4 h-4" /> 최근 전투 기록
               </h2>
               {loadFailed ? (
-                <div className="text-xs text-rose-300 space-y-1"><p>기록을 불러올 수 없습니다.</p><p className="break-words text-[11px] text-slate-400">오류 상세: {loadError}</p></div>
+                <div className="text-xs text-amber-200/90 space-y-1">
+                  <p className="font-bold">테스트 Preview · 기록은 이 기기에만 저장됩니다.</p>
+                  <p className="break-words text-[11px] text-slate-500">서버 전투 기록 조회는 이 Preview에서 꺼져 있습니다(DB 무연결).</p>
+                </div>
               ) : records.length === 0 ? (
                 <p className="text-xs text-slate-500">아직 기록이 없습니다. 첫 도전의 주인공이 되어보세요!</p>
               ) : (
@@ -570,8 +595,10 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
       <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
       <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
 
-      <span className="absolute bottom-3 right-4 z-10 text-[11px] tracking-wider text-slate-400">
-        Beta 6.2.1
+      <span className="absolute bottom-3 right-4 z-10 text-right text-[11px] tracking-wider text-slate-400">
+        <span className="block">Beta 6.2.1</span>
+        <span className="block text-[10px] tracking-normal text-fuchsia-300/80">Glitch v1 Preview · 테스트 후보</span>
+        <span className="block text-[10px] tracking-normal text-amber-300/80">음원 제외 테스트 Preview (임시 BGM 폴백)</span>
       </span>
     </div>
   );

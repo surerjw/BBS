@@ -16,11 +16,11 @@
  * 10. 손상 JSON 백업(락 안) + 새 기록 저장, 락 상태 불명확(getter throw/request 없음) → 무락 쓰기 0
  * 11. markSynced syncId 경계(구 ACK가 새 최고 기록을 synced 처리하지 않음·중복/구형 id·구버전 누락 syncId 안정 ID)
  * 12. P1: pendingSave/pendingReason·bestSaveStateLabel·동일 탭 notification/루프 0·reconcileBestOutcome 수렴
- * 13. cap 48 유지 + 라이브 main 4보스 48조합(4×3×4) 전부 수용·글리치 id 미지원(로스터 4보스) 증거
+ * 13. cap 48 유지 + 5보스(글리치 포함) 조합 수 증거: 형식 격자 4보스(48) + 글리치 3 = 51조합 → 상한 48 유지(가장 오래된 3개 정리), 실제 UI 도달 15키
  * 14. 과거 저장 포맷 호환(마이그레이션 없음)
  * 15. CMD-20261223-006 P0① 락 획득 직전 같은 키 신규 최고 기록이 pendingOps를 교체해도 이전 콜백(정상 grant·늦은 grant)이 신규 op를 제거하지 않고 둘 다 순서대로 커밋
  * 16. CMD-20261223-006 P0② 두 탭(독립 모듈 인스턴스) 모두 quota 오류 → 동시 복구 시 락 직렬화로 최신 파일에 병합·각 1회만 영구 저장(유실·중복 0)
- * 17. CMD-20261223-006 P1 cap 48 재검토 근거: 타이틀 선택→(mode,difficulty) 5조합, submitRun은 survival만 생성, 4보스×5=20 상한·실제 도달 12키
+ * 17. CMD-20261223-006 P1 cap 48 재검토 근거: 타이틀 선택→(mode,difficulty) 5조합, submitRun은 survival만 생성, 4보스×5=20 + 글리치 3 상한·실제 도달 15키 (CMD-20261223-009 Beta 6.2.1 동기화 후보)
  */
 import {
   BEST_RECORDS_KEY,
@@ -927,7 +927,7 @@ async function main(): Promise<void> {
     void innerLoads;
   }
 
-  // ── 16. cap 48 유지 + 라이브 main 4보스 조합 수 증거: 4보스×3모드×4난이도=48조합 전부 수용, 글리치 id 거부(4보스 로스터) ──
+  // ── 16. cap 48 유지 + 5보스 조합 수 증거: 4보스(48) + 글리치 3 = 51조합 → 상한 48 유지(가장 오래된 3개 정리) ──
   {
     setLocks(undefined); // 미지원 동기 경로로 빠르게 조합 수만 검증
     const storage = new MemoryStorage();
@@ -941,12 +941,16 @@ async function main(): Promise<void> {
       run({ bossId, mode, difficulty, survivalMs: 1000 + i, achievedAt: stamp(i) });
       i += 1;
     }
+    equal('cap: 4보스 48조합 그대로 48건', loadBestRecords().records.length, 48);
+    for (const difficulty of ['easy', 'normal', 'hard'] as Difficulty[]) {
+      run({ bossId: 'glitch', mode: 'normal', difficulty, survivalMs: 2000 + i, achievedAt: stamp(i) });
+      i += 1;
+    }
     const capped = loadBestRecords();
-    check('cap: 라이브 main 4보스 48조합(4×3×4) 전부 수용·상한 48 유지', 4 * 3 * 4 === 48 && capped.records.length === 48, capped.records.length);
-    check('cap: 48조합 모두 고유 키로 보존(정리 0)', new Set(capped.records.map((e) => e.key)).size === 48);
-    const glitchRun = submitRun({ bossId: 'glitch' as unknown as BossId, mode: 'normal', difficulty: 'normal', outcome: 'victory', survivalMs: 20_000, hpLeft: 5, cycle: 1, stage: 4 });
-    equal('로스터: 라이브 main은 글리치 기록을 저장하지 않음(id 미지원)', glitchRun.isNewBest, false);
-    check('로스터: 저장 파일에 glitch·글리치 항목 0', !loadBestRecords().records.some((e) => String(e.bossId) === 'glitch'));
+    equal('cap: 글리치 3조합 추가(형식 격자 51조합) 후에도 상한 48 유지', capped.records.length, 48);
+    check('cap: 글리치 3조합은 보존', ['easy', 'normal', 'hard'].every((d) => capped.records.some((e) => e.key === `glitch:normal:${d}:survival`)), capped.records.filter((e) => e.bossId === 'glitch').map((e) => e.key));
+    check('cap: 가장 오래된 3개(chrono normal easy/normal/hard) 정리', !capped.records.some((e) => e.key === 'chrono:normal:easy:survival' || e.key === 'chrono:normal:normal:survival' || e.key === 'chrono:normal:hard:survival'));
+    check('cap: 5보스 로스터 계산 근거(4보스×3모드×4난이도=48, 글리치 UI 1모드×3난이도=3 → 51, 상한 48)', 4 * 3 * 4 + 1 * 3 === 51 && capped.records.length === 48);
   }
 
   // ── 17. P0① 락 획득 직전 같은 키 신규 기록이 pendingOps를 교체 → 이전 콜백은 신규 op를 제거하지 않는다 ──
@@ -1092,7 +1096,16 @@ async function main(): Promise<void> {
       const [mode, difficulty] = p.split(':') as ['normal' | 'impossible' | 'endless', Difficulty];
       actualKeys.add(bestKey(bossId, mode, difficulty));
     }
-    check('cap 조사: 실제 저장 경로 도달 키 = 12개(크로노 1 + 기어 1 + 보이드 5 + 미러 5), 48 상한 대비 여유 36', actualKeys.size === 12 && actualKeys.size <= 48, actualKeys.size);
+    check('cap 조사: 4보스 실제 저장 경로 도달 키 = 12개(크로노 1 + 기어 1 + 보이드 5 + 미러 5)', actualKeys.size === 12 && actualKeys.size <= 48, actualKeys.size);
+    // CMD-20261223-009 Beta 6.2.1 동기화 후보: 글리치 v1은 일반 모드 × 쉬움·보통·어려움 3키만(불가능·무한·연습 없음).
+    const glitchKeys = new Set<string>();
+    for (const option of ['easy', 'normal', 'hard'] as DifficultyOption[]) {
+      const launch = toLaunch(option, 'glitch');
+      glitchKeys.add(bestKey('glitch', launch.mode, launch.difficulty));
+    }
+    check('cap 조사: 글리치 실제 도달 키 = 3개(normal easy/normal/hard)', glitchKeys.size === 3 && ['glitch:normal:easy:survival', 'glitch:normal:normal:survival', 'glitch:normal:hard:survival'].every((k) => glitchKeys.has(k)), [...glitchKeys]);
+    const allKeys = new Set([...actualKeys, ...glitchKeys]);
+    check('cap 조사: 5보스(글리치 포함) 실제 저장 경로 도달 키 = 15개, 48 상한 대비 여유 33', allKeys.size === 15 && allKeys.size <= 48, allKeys.size);
   }
 
   // 마지막: 미지원 환경으로 되돌리기(다른 테스트에 영향 없음)

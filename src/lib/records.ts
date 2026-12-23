@@ -25,6 +25,9 @@ export const VOID_DB_ENABLED = true;
  */
 export const MIRROR_DB_ENABLED = true;
 
+/** Glitch 기록 DB 스위치 — 1차 구현은 로컬 기록만(DB 저장 없음). 별도 승인 전까지 false 유지. */
+export const GLITCH_DB_ENABLED = false;
+
 export interface TowerRecord {
   result: 'victory' | 'defeat';
   boss_id: BossId;
@@ -43,6 +46,7 @@ export async function saveRecord(record: {
   if (record.boss_id === 'void' && !VOID_DB_ENABLED) return;
   // Mirror는 DB CHECK 확장(S5) 전까지 어떤 경우에도 저장하지 않는다.
   if (record.boss_id === 'mirror' && !MIRROR_DB_ENABLED) return;
+  if (record.boss_id === 'glitch' && !GLITCH_DB_ENABLED) return;
   if (!supabase) throw new Error('Supabase environment variables are not configured.');
   const { error } = await supabase.from('clock_tower_records').insert(record);
   if (error) throw error;

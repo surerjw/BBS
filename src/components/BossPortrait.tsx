@@ -4,6 +4,7 @@ import { drawBoss } from '../game/render';
 import { drawGearKnightBoss } from '../game/gearKnightRender';
 import { drawVoidCore } from '../game/voidRender';
 import { drawMirrorScene } from '../game/mirrorRender';
+import { drawGlitchBoss } from '../game/glitchRender';
 import { mirrorProgram } from '../game/mirrorBoss';
 
 type BossPortraitProps = {
@@ -77,6 +78,12 @@ export default function BossPortrait({
         drawBoss(ctx, 0, 0, 16, tick, gears, 0, rage);
       } else if (boss === 'gearknight') {
         drawGearKnightBoss(ctx, 0, 0, tick, 0, rage);
+      } else if (boss === 'glitch') {
+        ctx.save();
+        ctx.fillStyle = '#050a12';
+        ctx.fillRect(-width, -height, width * 2, height * 2);
+        ctx.restore();
+        drawGlitchBoss(ctx, 0, -8, tick, true);
       } else {
         drawVoidCore(ctx, 0, 0, tick, 0, rage, 0);
       }

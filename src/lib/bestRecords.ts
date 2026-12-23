@@ -14,8 +14,9 @@ export const BEST_RECORDS_BACKUP_KEY = 'clocktower.records.best.v1.backup';
 export const BEST_SCHEMA_VERSION = 1;
 /**
  * 저장 항목 상한(48). 정책은 변경하지 않는다(CMD-20261223-005).
- * 라이브 main 로스터 4보스(크로노·기어 나이트·보이드·미러) × 3모드(일반·불가능·무한) × 4난이도 = 48조합이 정확히 상한이다.
- * (통합 후보 C의 글리치 확장은 이 독립 릴리스 후보 범위 밖이며, 라이브 main의 isKnownBossId는 4보스만 허용한다.)
+ * 형식 격자 4보스(크로노·기어 나이트·보이드·미러) × 3모드(일반·불가능·무한) × 4난이도 = 48조합 + 글리치 3조합 = 51조합.
+ * 실제 UI에서 도달하는 저장 키는 4보스 12키 + 글리치(일반 × 쉬움·보통·어려움) 3키 = 15키로 상한 이내다.
+ * 상한을 넘으면 가장 오래된 updatedAt 순으로 정리한다(capRecords). 라이브 main 4보스 범위는 48조합으로 상한 이내다.
  */
 const MAX_RECORDS = 48;
 
@@ -120,7 +121,7 @@ const MODES: BestRecordMode[] = ['normal', 'impossible', 'endless'];
 
 /** 이 버전이 기록을 저장·복원할 수 있는 보스인지(모르는 id는 저장하지 않고 복원 시 제외). */
 function isKnownBossId(value: unknown): value is BossId {
-  return value === 'chrono' || value === 'gearknight' || value === 'void' || value === 'mirror';
+  return value === 'chrono' || value === 'gearknight' || value === 'void' || value === 'mirror' || value === 'glitch';
 }
 
 let memoryFile: BestRecordsFile | null = null;

@@ -11,6 +11,8 @@
  *  - `AUTH_ENABLED`·`BEST_SYNC_ENABLED`는 계속 `false`다(DB 승인 전 상태 그대로).
  *    그래서 여기서 검증하는 것은 "승인 전 안전한 동작"과 "순수 함수 로직"이다.
  *    실제 익명 로그인·profiles 저장·서버 중복 판정·기록 동기화는 DB 승인 뒤 별도 QA다.
+ *  - 2026-12-23 음원 제외·DB 무연결 보호 Preview 브랜치에서는 가짜 환경변수를 주입해
+ *    번들해도 supabaseClient가 클라이언트를 만들지 않는다(생성 0개·supabase null).
  */
 import type { User } from '@supabase/supabase-js';
 import {
@@ -32,6 +34,7 @@ import {
 } from '../src/lib/auth';
 import { loadBestRecords, markSynced, pendingSyncEntries, submitRun } from '../src/lib/bestRecords';
 import { fakeSupabaseCreated, fakeSupabaseTouches, networkAttemptsMade } from './fakeSupabase';
+import { PREVIEW_DB_FORCE_DISABLED, supabase } from '../src/lib/supabaseClient';
 
 let passed = 0;
 const failures: string[] = [];
@@ -112,8 +115,9 @@ function installStorage(storage: Storage): void {
 // ── 1. 플래그와 가짜 클라이언트 ────────────────────────────────────────────
 equal('AUTH_ENABLED는 꺼져 있다(DB 승인 전)', AUTH_ENABLED, false);
 equal('BEST_SYNC_ENABLED는 꺼져 있다(DB 승인 전)', BEST_SYNC_ENABLED, false);
-equal('가짜 Supabase 클라이언트가 1개 만들어졌다', fakeSupabaseCreated().length, 1);
-check('클라이언트 생성 시 URL·키가 전달됐다(환경변수 경로 확인)', fakeSupabaseCreated()[0]?.hasKey === true, fakeSupabaseCreated());
+equal('가짜 Supabase 클라이언트 생성 0개(Preview 강제 DB 차단)', fakeSupabaseCreated().length, 0);
+equal('환경변수가 주입돼도 supabase는 null(클라이언트 미생성)', supabase, null);
+equal('Preview DB 강제 차단 플래그 켜짐', PREVIEW_DB_FORCE_DISABLED, true);
 equal('아직 클라이언트를 건드리지 않았다', fakeSupabaseTouches().length, 0);
 equal('isAuthAvailable()은 false', isAuthAvailable(), false);
 
@@ -124,10 +128,11 @@ const linkedUser = { is_anonymous: false } as unknown as User;
 equal('플래그 off + 사용자 없음 → disabled', authStateFrom(null, false), 'disabled');
 equal('플래그 off + 익명 사용자 → disabled', authStateFrom(anonymousUser, false), 'disabled');
 equal('인자 생략 시 실제 플래그(off) → disabled', authStateFrom(anonymousUser), 'disabled');
-equal('enabled + 사용자 없음 → signed-out', authStateFrom(null, true), 'signed-out');
-equal('enabled + undefined → signed-out', authStateFrom(undefined, true), 'signed-out');
-equal('enabled + 익명 → anonymous', authStateFrom(anonymousUser, true), 'anonymous');
-equal('enabled + 연결 계정 → linked', authStateFrom(linkedUser, true), 'linked');
+// Preview 강제 DB 차단(supabase === null)에서는 enabled 인자와 무관하게 unavailable로 수렴한다.
+equal('enabled + 사용자 없음 → unavailable(Preview DB 차단)', authStateFrom(null, true), 'unavailable');
+equal('enabled + undefined → unavailable(Preview DB 차단)', authStateFrom(undefined, true), 'unavailable');
+equal('enabled + 익명 → unavailable(Preview DB 차단)', authStateFrom(anonymousUser, true), 'unavailable');
+equal('enabled + 연결 계정 → unavailable(Preview DB 차단)', authStateFrom(linkedUser, true), 'unavailable');
 
 const allStates: AuthState[] = ['disabled', 'unavailable', 'signed-out', 'anonymous', 'linked'];
 for (const state of allStates) {

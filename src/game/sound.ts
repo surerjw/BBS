@@ -59,7 +59,14 @@ export type SfxName =
   | 'mirrorFire'
   | 'mirrorFireClone'
   | 'mirrorClone'
-  | 'mirrorPhase';
+  | 'mirrorPhase'
+  | 'glitchCard'
+  | 'glitchRule'
+  | 'glitchRewindFlip'
+  | 'glitchTileCharge'
+  | 'glitchTileBlast'
+  | 'glitchPacketSignal'
+  | 'glitchCounter';
 
 type ToneSpec = {
   type: OscillatorType;
@@ -89,7 +96,7 @@ type NoiseSpec = {
 
 type VoiceToken = { name: SfxName; released: boolean };
 
-export type BgmTrack = 'title' | 'chrono' | 'gearknight' | 'void' | 'mirror';
+export type BgmTrack = 'title' | 'chrono' | 'gearknight' | 'void' | 'mirror' | 'glitch';
 
 type SoundSettings = {
   /** 효과음과 배경음악을 함께 끄는 마스터 음소거 */
@@ -155,13 +162,23 @@ const BGM_URLS: Record<BgmTrack, string> = {
   gearknight: `${BGM_BASE}gearknight.mp3`,
   void: `${BGM_BASE}void.mp3`,
   mirror: `${BGM_BASE}mirror.mp3`,
+  glitch: `${BGM_BASE}glitch.mp3`,
 };
 /**
- * 음원이 아직 없는 트랙의 **임시 폴백**.
+ * 전용 음원 대신 임시로 빌려 쓰는 트랙의 **임시 자산 매핑**.
  *
- * `mirror.mp3`(오리지널 2성부 캐논)는 S4-D에서 별도 승인 후 제작한다.
- * 그 전까지 미러 전투는 같은 시계탑 홀의 크로노 트랙을 빌려 쓴다 —
- * 파일이 없으면 `fetch`가 실패해 무음이 되므로, 폴백을 명시해 둔다.
+ * 2026-12-23 **음원 제외 테스트 Preview**: AI 생성 음악(`glitch.mp3`)의 배포 이용 조건 확인 전까지
+ * `public/audio/glitch.mp3`를 빌드에서 제외했으므로, Glitch BGM은 기존 `mirror.mp3`를 임시로 요청한다.
+ * (`glitch.mp3` 요청·404 0 보장 — 첫 요청부터 `mirror.mp3`로 간다.)
+ * 논리 트랙 ID `glitch`·desired·token·설정은 그대로 유지한다.
+ */
+export const BGM_TEMP_ASSET: Partial<Record<BgmTrack, BgmTrack>> = {
+  glitch: 'mirror',
+};
+/**
+ * 음원 요청이 실패했을 때의 **오류 폴백**.
+ *
+ * `mirror.mp3`가 없는 구버전 배포에서는 미러 전투가 같은 시계탑 홀의 크로노 트랙을 빌려 쓴다.
  */
 export const BGM_FALLBACK: Partial<Record<BgmTrack, BgmTrack>> = {
   mirror: 'chrono',
@@ -217,6 +234,15 @@ const SFX_LIMITS: Record<SfxName, { cooldown: number; voices: number }> = {
   mirrorFireClone: { cooldown: 120, voices: 2 },
   mirrorClone: { cooldown: 420, voices: 1 },
   mirrorPhase: { cooldown: 500, voices: 1 },
+  // Glitch: 규칙 카드 등장·규칙 적용·G2 방향 전환·G3 충전/발동·G5 생성 직전 신호·반격.
+  // 정보를 싣는 음은 휴대폰 스피커 대역(450~2,600Hz) 안에서 리듬·음정 패턴으로 구분한다.
+  glitchCard: { cooldown: 300, voices: 1 },
+  glitchRule: { cooldown: 300, voices: 1 },
+  glitchRewindFlip: { cooldown: 120, voices: 2 },
+  glitchTileCharge: { cooldown: 250, voices: 2 },
+  glitchTileBlast: { cooldown: 120, voices: 3 },
+  glitchPacketSignal: { cooldown: 80, voices: 3 },
+  glitchCounter: { cooldown: 100, voices: 2 },
 };
 
 function readStoredSettings(): SoundSettings {
@@ -257,7 +283,7 @@ function readStoredSettings(): SoundSettings {
   }
 }
 
-class SoundEngine {
+export class SoundEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;
@@ -273,7 +299,7 @@ class SoundEngine {
   private bgmBuffers = new Map<BgmTrack, AudioBuffer>();
   private bgmDesired: BgmTrack | null = null;
   private bgmToken = 0;
-  private readonly bgmLoading = new Set<BgmTrack>();
+  private readonly bgmLoading = new Map<BgmTrack, Promise<AudioBuffer | null>>();
   private readonly groups = new Map<SfxName, { last: number; voices: number }>();
   private globalVoices = 0;
   private readonly listeners = new Set<() => void>();
@@ -405,32 +431,50 @@ class SoundEngine {
     void this.loadBgm(track, this.bgmToken);
   }
 
-  /** 디코딩된 버퍼를 준비하고 이어서 재생한다. 한 번에 한 곡만 메모리에 둔다. */
+  /**
+   * 디코딩된 버퍼를 준비하고 이어서 재생한다. 한 번에 한 곡만 메모리에 둔다.
+   * 같은 트랙 요청이 진행 중이면 그 약속을 함께 기다린다 — `A→B→A`처럼 빠르게 되돌아와도
+   * 먼저 시작된 요청의 옛 토큰이 무효라고 해서 새 전환이 영영 재생되지 않는 일이 없게 한다.
+   */
   private async loadBgm(track: BgmTrack, token: number): Promise<void> {
     const ctx = this.ctx;
     if (!ctx) return;
-    let buffer = this.bgmBuffers.get(track);
+    let buffer = this.bgmBuffers.get(track) ?? null;
     if (!buffer) {
-      if (this.bgmLoading.has(track)) return;
-      this.bgmLoading.add(track);
-      try {
-        let response = await fetch(BGM_URLS[track]);
-        // 음원이 없는 트랙(예: S4-D 전의 mirror.mp3)은 폴백 트랙 파일로 대신한다.
-        const fallback = BGM_FALLBACK[track];
-        if (!response.ok && fallback) response = await fetch(BGM_URLS[fallback]);
-        if (!response.ok) return;
-        const data = await response.arrayBuffer();
-        buffer = await ctx.decodeAudioData(data);
-      } catch {
-        return;
-      } finally {
-        this.bgmLoading.delete(track);
+      let pending = this.bgmLoading.get(track);
+      if (!pending) {
+        pending = this.fetchBgmBuffer(track, ctx);
+        this.bgmLoading.set(track, pending);
+        const settled = pending;
+        void pending.finally(() => {
+          if (this.bgmLoading.get(track) === settled) this.bgmLoading.delete(track);
+        });
       }
-      this.bgmBuffers.clear();
-      this.bgmBuffers.set(track, buffer);
+      buffer = await pending;
+      if (!buffer) return;
     }
     if (token !== this.bgmToken || this.bgmDesired !== track) return;
     this.startBuffer(buffer);
+  }
+
+  /** 실제 파일 요청·디코딩. 실패하면 null을 돌려주고 재시도 루프를 만들지 않는다. */
+  private async fetchBgmBuffer(track: BgmTrack, ctx: AudioContext): Promise<AudioBuffer | null> {
+    try {
+      // 임시 매핑이 있으면 첫 요청부터 그 실제 파일을 고른다(음원 제외 Preview: glitch → mirror.mp3).
+      const assetTrack = BGM_TEMP_ASSET[track] ?? track;
+      let response = await fetch(BGM_URLS[assetTrack]);
+      // 요청 실패 시에만 기존 오류 폴백(예: mirror.mp3가 없는 구버전 → chrono)을 쓴다.
+      const fallback = BGM_FALLBACK[assetTrack];
+      if (!response.ok && fallback) response = await fetch(BGM_URLS[fallback]);
+      if (!response.ok) return null;
+      const data = await response.arrayBuffer();
+      const buffer = await ctx.decodeAudioData(data);
+      this.bgmBuffers.clear();
+      this.bgmBuffers.set(track, buffer);
+      return buffer;
+    } catch {
+      return null;
+    }
   }
 
   private startBuffer(buffer: AudioBuffer): void {
@@ -679,6 +723,52 @@ class SoundEngine {
       case 'mirrorPhase':
         tone({ type: 'sine', from: 660, to: 990, duration: 0.28, attack: 0.01, gain: 0.06 });
         tone({ type: 'sine', from: 990, to: 1320, duration: 0.24, attack: 0.01, gain: 0.04, delay: 0.09 });
+        break;
+
+      // ---------------- 글리치 (규칙 변화·디지털 신호) ----------------
+      // 시각 왜곡이 아니라 '규칙이 바뀐다'는 정보를 귀에 남기는 소리. 정보음은 450~2,600Hz 중심.
+      // 1) 규칙 카드 등장 — 시스템 알림을 연상시키는 짧은 두 번의 상승 삑(A5→E6) + 초압축 틱.
+      case 'glitchCard':
+        tone({ type: 'square', from: 880, to: 880, duration: 0.055, attack: 0.002, gain: 0.07, filterType: 'lowpass', filterFrom: 3200 });
+        tone({ type: 'triangle', from: 1318, to: 1318, duration: 0.1, attack: 0.002, gain: 0.095, delay: 0.085, filterType: 'lowpass', filterFrom: 3600 });
+        noise({ duration: 0.025, attack: 0.001, gain: 0.03, filterType: 'highpass', filterFrom: 2400, q: 0.7 });
+        break;
+      // 2) 규칙 적용 — 카드가 사라지고 '적용 중'으로 바뀌는 순간: 3연 하강 계단음 + 짧은 대역 스윕.
+      case 'glitchRule':
+        tone({ type: 'square', from: 1480, to: 1480, duration: 0.05, attack: 0.002, gain: 0.07, filterType: 'bandpass', filterFrom: 1900, q: 1.2 });
+        tone({ type: 'square', from: 1245, to: 1245, duration: 0.05, attack: 0.002, gain: 0.07, delay: 0.06, filterType: 'bandpass', filterFrom: 1700, q: 1.2 });
+        tone({ type: 'square', from: 988, to: 988, duration: 0.06, attack: 0.002, gain: 0.07, delay: 0.12, filterType: 'bandpass', filterFrom: 1500, q: 1.2 });
+        tone({ type: 'triangle', from: 740, to: 494, duration: 0.18, attack: 0.004, gain: 0.085, delay: 0.185, filterType: 'lowpass', filterFrom: 2600 });
+        noise({ duration: 0.12, attack: 0.004, gain: 0.03, filterType: 'bandpass', filterFrom: 1200, filterTo: 2400, q: 1.1, delay: 0.185 });
+        break;
+      // 3) G2 왕복 공격 방향 전환 — 내려갔다가 되돌아오는 두 방향 스윕(되감기).
+      case 'glitchRewindFlip':
+        tone({ type: 'square', from: 1560, to: 760, duration: 0.075, attack: 0.002, gain: 0.06, filterType: 'bandpass', filterFrom: 1800, q: 1.1 });
+        tone({ type: 'triangle', from: 760, to: 1560, duration: 0.11, attack: 0.002, gain: 0.085, delay: 0.085, filterType: 'lowpass', filterFrom: 3200 });
+        break;
+      // 4a) G3 타일 충전 — 폭발 대기(충전 링) 동안 차오르는 상승음.
+      case 'glitchTileCharge':
+        tone({ type: 'triangle', from: 520, to: 1480, duration: 0.85, attack: 0.18, gain: 0.075, filterType: 'bandpass', filterFrom: 900, filterTo: 2200, q: 1.3 });
+        tone({ type: 'square', from: 1040, to: 1960, duration: 0.8, attack: 0.24, gain: 0.028, filterType: 'bandpass', filterFrom: 2400, q: 1.2 });
+        break;
+      // 4b) G3 타일 발동 — 저역 충격 + 디지털 파편 노이즈(충전과 명확히 구분).
+      case 'glitchTileBlast':
+        tone({ type: 'sine', from: 150, to: 55, duration: 0.28, attack: 0.001, gain: 0.15 });
+        tone({ type: 'square', from: 1760, to: 620, duration: 0.16, attack: 0.001, gain: 0.065, filterType: 'bandpass', filterFrom: 1900, q: 1.1 });
+        noise({ duration: 0.24, attack: 0.001, gain: 0.08, filterType: 'bandpass', filterFrom: 2400, filterTo: 900, q: 0.9 });
+        break;
+      // 5) G5 지연 생성 직전 신호음 — 같은 음의 아주 짧은 두 번 삑(패킷 도착 예고).
+      case 'glitchPacketSignal':
+        tone({ type: 'square', from: 1480, to: 1480, duration: 0.032, attack: 0.001, gain: 0.065, filterType: 'bandpass', filterFrom: 1800, q: 1.4 });
+        tone({ type: 'square', from: 1480, to: 1480, duration: 0.032, attack: 0.001, gain: 0.065, delay: 0.052, filterType: 'bandpass', filterFrom: 1800, q: 1.4 });
+        break;
+      // 6) 반격 — 끊기던 오류 신호 두 토막이 정리되어 맑은 5도(E5→E6)로 풀리는 느낌.
+      case 'glitchCounter':
+        noise({ duration: 0.07, attack: 0.002, gain: 0.05, filterType: 'bandpass', filterFrom: 900, filterTo: 2200, q: 1.2 });
+        tone({ type: 'square', from: 1318, to: 1318, duration: 0.04, attack: 0.001, gain: 0.06, filterType: 'bandpass', filterFrom: 1800, q: 1.3 });
+        tone({ type: 'square', from: 988, to: 988, duration: 0.04, attack: 0.001, gain: 0.055, delay: 0.05, filterType: 'bandpass', filterFrom: 1500, q: 1.3 });
+        tone({ type: 'triangle', from: 659, to: 659, duration: 0.26, attack: 0.004, gain: 0.095, delay: 0.1, filterType: 'lowpass', filterFrom: 3200 });
+        tone({ type: 'sine', from: 1318, to: 1318, duration: 0.22, attack: 0.004, gain: 0.05, delay: 0.1 });
         break;
 
       // ---------------- 보이드 (중력·공간) ----------------
@@ -1004,6 +1094,14 @@ export const sfx = {
   mirrorFireClone: () => sound.play('mirrorFireClone'),
   mirrorClone: () => sound.play('mirrorClone'),
   mirrorPhase: () => sound.play('mirrorPhase'),
+
+  glitchCard: () => sound.play('glitchCard'),
+  glitchRule: () => sound.play('glitchRule'),
+  glitchRewindFlip: () => sound.play('glitchRewindFlip'),
+  glitchTileCharge: () => sound.play('glitchTileCharge'),
+  glitchTileBlast: () => sound.play('glitchTileBlast'),
+  glitchPacketSignal: () => sound.play('glitchPacketSignal'),
+  glitchCounter: () => sound.play('glitchCounter'),
 };
 
 // 자동재생·무음 문제를 라이브에서 점검할 수 있는 진단용 핸들. 게임 동작에는 영향이 없다.

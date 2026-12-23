@@ -367,7 +367,7 @@ for (const boss of BOSSES3) {
 }
 
 // ── E) 기존 Mirror/Glitch blur clear-input 회귀 ──────────────────────────────────────────
-for (const boss of (process.env.QA_EXTRA_BOSSES ?? 'mirror,glitch').split(',')) {
+for (const boss of ['mirror', 'glitch']) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
