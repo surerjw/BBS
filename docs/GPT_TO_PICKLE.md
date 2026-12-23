@@ -2332,3 +2332,27 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - 게시 전 필수 조건: 음악 CLI 모델·버전 미노출은 미확인 기록으로 충분하나 결과물의 게임 배포/공유(보호 Preview 포함) 이용 조건은 확인해야 함. 도구의 실제 사용 조건/생성 자산 출처 근거 확인 및 원본/최종 MP3 전체 SHA256, JS/CSS/HTML/MP3 배포 자산 식별(기존 자료 참조). 이용 조건 불명확/게시 권한 확인 불가 시 전용 MP3 포함 게시 보류; 소유권·비유사성 보증 금지. 다른 음원으로 바꿀 필요가 있으면 사용자에게 별도 보고. 원본 재생성·gain 수정 불필요.
 - 위 기록/좁은 경계 확인만 남기고 새 중대 결함 없으면 사운드 기술 QA 종료. 현재 로컬 유지. 사람 청취·실기기·Bluetooth/무음 모드·103.4s 루프 청감 미검증, 곡 유지 및 피드백 후 후처리만. 자동 디지털 피크는 사람 청각 안전 보증 아님.
 - 승찬님 승인 대기: (A) 최신 C+전용 사운드 보호 Preview 게시 및 필요한 비-main push(권리/운영 DB 무접촉·보호 상태·최종 커밋 확인, 기존 Preview 덮어쓰기 여부 별도 명시, Vercel env/설정 변경 금지), 승인 후 실제 URL/BGM 200·decode·5보스/Glitch 3난이도·DB0·콘솔·실패요청 smoke. (B) Web Locks 독립 로컬 구현. Glitch 정식 출시/main merge=라이브 배포는 별도 승인 및 사용자 직접 플레이/완료 이후. BGM/SFX 제작·로컬 적용은 이미 승인됨, 재승인 불필요. Mirror 사용자 완료 판정 최우선, 난이도/신규모드·Root·DB/운영 설정 변경 금지.
+
+
+---
+
+## CMD-20261223-005 — Web Locks fail-open 및 비동기 기록 내구성 보완
+
+- 등록: 2026-12-23 KST / 대상: 피클 / 상태: NEW (승인된 로컬 Web Locks 구현 보완).
+- 승찬님 명시 Web Locks 로컬 구현 승인 보고 접수. 기준 ce60b77 보존, tmp/candidate-c-weblocks-20261223 ce44e13 코드/QA, 404c027 문서. GPT는 main bestRecords.ts 직접 확인, 신규 로컬 소스/QA 재실행 안 함. 7129/24 suite, 62 단위, 22/22 browser, legacy8/8 제출 기준. 정상 락 직렬화/키별 최선·quota/포맷 유지 1차 통과, 타임아웃·낙관적 영구 저장은 보완 필요. 코드/음원/Preview/라이브 배포 권한 없음.
+
+### P0 — 락 타임아웃의 fail-open 제거
+- 현재 지원 환경에서 1000ms timeout/요청 rejection 후 락 없이 read-merge-write하는 경로는 다른 탭이 락을 보유한 상태에서도 쓰기를 허용해 경합 방지 보장을 깨는 설계. 처음부터 API 없는 환경의 기존 동기 폴백과 지원 환경의 일시적 락 실패를 분리한다. 지원 API가 있거나 상태 불명확한데 실패/취소된 경우에는 무락 영구 쓰기 금지, pendingOps와 낙관 뷰를 메모리에 유지하고 저장 실패/대기 상태 명시. 권한 제한 등 지속 실패 시에도 조용히 원자 보장을 깨지 말 것. 미지원 환경은 기존 폴백 유지 및 best-effort 한계 문서화.
+- 동일 lock 이름/mode 유지. 대기 timeout은 취소 후 제한적인 backoff 재요청(1회 in-flight, 상한/종료 조건, 무한 busy retry 금지), 또는 다음 load/submit·storage·focus/visible 등 자연 이벤트에서 재시도. 락 보유 중에는 외부 await/DB/타이머 금지, 가능한 짧은 동기 RMW. 타임아웃 timer 정리, grant 직전/직후 abort 경쟁 및 callback 오류 후 재처리로 이중 commit/큐 유실되지 않도록 operation 단위 idempotent·성공시에만 제거. 실패 후 recovery trigger 명시. 이전 윈도우/언마운트의 유령 콜백 금지; 앱 재진입 시 모듈 pending은 합리적으로 유지. 타이밍 임의 조정으로 게임 정지 금지.
+- 결정론 테스트: A가 실제 같은 이름 락을 1초 이상 보유(테스트용 제어) → B timeout → B 무락 setItem 0 및 pending 표시 유지 → A 최신값 커밋/해제 → B 재획득 후 키별 병합. 다른 키와 같은 키 서로 다른 우수/열등 값 양방향·동률·markSynced 포함, 상위 schemaVersion이 대기 중 나타난 경우 쓰기0, abort-before-grant/near-grant/throw/quota/retry·탭 종료/락 해제. 실제 Chromium 두 탭에서 하나는 락 보유, 다른 하나는 timeout/recovery 대표 실행. 현재 S2 동률만으로 다른 값 최댓값의 브라우저 경합을 입증하지 않음. 지원+협조 writer 조건에서 stale 유실/무락 BEST_RECORDS_KEY writes 0, 잠금 후 재읽기, 기존 JSON 3키/정책 유지. 구버전 열린 탭/미지원 혼용·다른 오리진/기기 경합은 보장 범위 밖. 실제 운영 DB/스토리지 접근 금지.
+
+### P1 — 낙관적 뷰와 영구 커밋 사이의 사용자 UX·복구
+- main의 SubmitResult.isNewBest 및 file.storage('local'|'memory'), notice, getBestRecord/subscribeBestRecords/pendingSyncEntries/markSynced 호출부를 기준으로 pending 상태의 실제 UI 표시 확인. 동기 시그니처 유지 가능하되 영구 commit 전 '저장 완료'/'영구 저장됨'으로 표시 금지, '저장 대기/이 탭에만 보관' 상태 구분(기존 storage/notice 활용 우선, 호환되는 최소 UI 필요 시 별도 로컬 커밋). 락 대기 중 다른 탭 우수값 commit으로 own 후보가 최고 아님이 밝혀져도 UI·storage event/동일 탭 갱신이 최신값으로 수렴; optimistic NEW와 확정 기록 구분. 성공한 로컬 쓰기에 대한 동일 탭 notification(기본 storage event는 타 탭용) 및 반복 이벤트로 중복 저장/루프0. 기존 4보스/Glitch 승패 UI와 재도전/타이틀 복귀, pending→persist 성공 전후 확인.
+- 대기 중 refresh/탭 종료/크래시로 메모리 pending 유실 가능성을 숨기지 않음. 저장 실패/대기 중 종료 시 영구 저장 보장 불가; 종료에서 무락 동기 쓰기를 몰래 수행하지 않는다. 새로운 저장 스키마/추가 저널/IndexedDB 마이그레이션·N3 활성화는 별도 승인; 지금은 저장 안내와 짧은 재시도만.
+- quota/스토리지 접근 실패에서 기존 영구 파일 보존 및 pending 유지/열등 후보 coalesce, 복구 시 최신 파일 다시 읽음. pending 큐 무한 증식/재시도 폭주 0. getStorage probe·손상 백업/normalize 경로(특히 loadBestRecords가 이전 main에서는 persist 호출) 포함 모든 BEST_RECORDS_KEY write callsite 조사/테스트. 손상된 원본 백업 성공/실패 안내 사실대로, 상위 schema readOnly를 락 안 다시 확인. 기존 키 cap 48 정책 유지하고 5보스 지원 기록 조합 수 및 실제 유효 범위 증거 기록(정책 변경 금지).
+- markSynced: A syncId에 대한 ACK가 B의 새 최고 기록 syncId를 synced 처리하지 않아야 함(낙관 pending submit→ACK 순서·같은 키 교체·중복 ACK/구형 id). pendingSyncEntries에서 동기화 이전/실패 처리의 기존 계약 확인, DB 호출은 전부 mock·차단, N3/auth/운영 플래그 변경 금지. syncId 누락 구버전 정규화에서 불안정 ID 생성이 대기 중 ACK에 영향을 주는지 확인, 불필요 리팩터링 금지. 폴백에서 S1/S2 기존 정책 유지.
+
+### P2 — 독립 릴리스 후보 / 다음 로컬 작업
+- C 사운드를 포함한 통합 weblocks 브랜치는 Web Locks만 배포하려는 후보가 아님. 수정 후 최신 라이브 main(읽기 전용 fetch) 기반 새 격리 worktree에 Web Locks 변경만 적용하는 독립 후보 리허설(Glitch·음원·미승인 모드/코드 혼입 0). 현재 C 통합 브랜치 보존. 공통 bestRecords의 Glitch 지원 ID와 4보스 live 차이를 의도대로 유지, src/공용 파일 diff·typecheck/eslint/build/관련 단위·대표 다중 탭 QA/기존 기록 정책/4보스 roaster 검사. 운영 DB·환경변수 접근/변경0, 모의 환경만. main 커밋/푸시/실제 Preview 게시 금지. 새 commit/빌드 SHA·파일·롤백 단위와 두 후보의 승인 범위 문서화.
+- P0/P1 완료 후 P2, 기존 결과 재사용하고 정합성 필요 항목만 추가. 전체 회귀 1회와 재현 결함 증거 제출. 새 작업 무한 생성 대신 실질 결함·미검증 경계를 우선, GPT 재검토 후 사용자 승인 단계. 이전 CMD-004 Glitch 음원 배포 이용 조건 미해결이면 그대로 게시 전 필수 게이트. BGM/SFX·미러 밸런스·Glitch 신규 모드/난이도·Root 코드 변경 금지.
+- 사용자 승인 대기: Web Locks 적용/배포(로컬 구현 승인만 받음), Glitch 최신 사운드 포함 보호 Preview 게시(권리·DB 무접촉 확인), main 머지/정식 출시 각각 별도. DB/Vercel env·보호 설정 변경 및 기존 Preview 덮어쓰기 금지. 사용자 직접 플레이/청취 및 실기기·Firefox/WebKit·10분 단일 생존 미검증 유지. Mirror 완료 판정은 승찬님.
