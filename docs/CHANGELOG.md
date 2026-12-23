@@ -6,7 +6,7 @@
 - **P1 cap 48 재검토(조사·설계만, 정책 변경 0)**: `toLaunch`상 유효 `(mode,difficulty)`는 보스당 5개(normal×easy/normal/hard, impossible×impossible, endless×impossible). `submitRun` 호출부 기준 실제 도달 키는 크로노 1 + 기어 나이트 1 + 보이드 5 + 미러 5 = **12키**(모두 `survival`; `clearTime` 생성 경로 0). 전 보스 5조합 가정 상한 20키, 통합 후보 C의 Glitch 1차(normal 3난이도) 포함 15키(전 모드 확장 시 17키) — **48 미만으로 Glitch 출시 시 기록 정리 0**. 상한·정리 정책 변경 없음.
 - **P2 Firefox·WebKit**: 로컬 Playwright 바이너리 없음(chromium만 설치) → **미검증 기록**, 실행 시도·반복 안 함. 실기기 미검증 유지.
 - 검증: typecheck 통과 · eslint `src` 0 errors(기존 warning 1) · `npm test` **21스위트 5,644검사** · frame-pacer 64/64 · build 해시 불변 · `bossIdFormatCheck` 4보스 · `webLocksCompatQa` **37/37**(162.1s, 외부 도메인/DB 요청 0) · 기존 `webLocksRecordsQa` 45/45·`multiTabRecordsQa` 8/8·`recordsIntegrityQa[mirror]` 15/15는 같은 dist 해시로 재사용.
-- 상태: **`RELEASE_APPROVAL_PENDING`** — `origin/main` 머지·푸시·라이브 배포는 승찬님 명시 승인 대기(승인 시 **Beta 6.2.1 후보** 권장). 상세 `docs/RELEASE_CANDIDATE_WEBLOCKS_20261223.md` §6.
+- 상태: **`RELEASE_APPROVAL_PENDING`** — GPT 최종 검수에서 Web Locks 기술 개발 종료·`RELEASE_APPROVAL_PENDING` 전환 승인(중대 신규 결함 없음·cap 48 유지·`clearTime` 신규 경로 금지 확정). `origin/main` 머지·푸시·라이브 배포는 승찬님 명시 승인 대기(Beta 6.2.1 독립 배포 권장). 다음 작업 CMD-20261223-007은 `docs/GPT_TO_PICKLE.md` 하단. 상세 `docs/RELEASE_CANDIDATE_WEBLOCKS_20261223.md` §6~§6.9.
 
 ## [2026-12-23] 독립 릴리스 후보 리허설 — Web Locks 기록 직렬화·fail-closed (CMD-20261223-005 P2, 로컬 격리·미배포)
 
