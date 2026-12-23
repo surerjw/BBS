@@ -26,6 +26,18 @@ function renderEmphasis(text: string) {
 
 const PATCHES: PatchEntry[] = [
   {
+    version: 'Beta 6.2.2',
+    date: '2026.12.24',
+    title: '미러 보스 BGM 확장',
+    tag: '사운드',
+    icon: Sparkles,
+    changes: [
+      '**미러 보스 BGM 확장**: 기존 16초 루프를 59.4초 원본 풀버전으로 교체했습니다. 미러 전투에서 더 길게 이어지는 배경음악을 들을 수 있습니다.',
+      '다른 보스(크로노·기어 나이트·보이드)의 BGM과 전투·판정·난이도는 바뀌지 않았습니다.',
+      '기록 저장 구조와 기존 최고 기록은 그대로 유지됩니다.',
+    ],
+  },
+  {
     version: 'Beta 6.2.1',
     date: '2026.12.23',
     title: '기록 저장 안정성 개선',
