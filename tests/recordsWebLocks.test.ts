@@ -18,6 +18,9 @@
  * 12. P1: pendingSave/pendingReason·bestSaveStateLabel·동일 탭 notification/루프 0·reconcileBestOutcome 수렴
  * 13. cap 48 유지 + 라이브 main 4보스 48조합(4×3×4) 전부 수용·글리치 id 미지원(로스터 4보스) 증거
  * 14. 과거 저장 포맷 호환(마이그레이션 없음)
+ * 15. CMD-20261223-006 P0① 락 획득 직전 같은 키 신규 최고 기록이 pendingOps를 교체해도 이전 콜백(정상 grant·늦은 grant)이 신규 op를 제거하지 않고 둘 다 순서대로 커밋
+ * 16. CMD-20261223-006 P0② 두 탭(독립 모듈 인스턴스) 모두 quota 오류 → 동시 복구 시 락 직렬화로 최신 파일에 병합·각 1회만 영구 저장(유실·중복 0)
+ * 17. CMD-20261223-006 P1 cap 48 재검토 근거: 타이틀 선택→(mode,difficulty) 5조합, submitRun은 survival만 생성, 4보스×5=20 상한·실제 도달 12키
  */
 import {
   BEST_RECORDS_KEY,
@@ -37,8 +40,13 @@ import {
   submitRun,
   subscribeBestRecords,
 } from '../src/lib/bestRecords';
+import { bestKey } from '../src/lib/bestRecords';
 import type { BestEntry } from '../src/lib/bestRecords';
 import type { BossId, Difficulty } from '../src/game/types';
+import { toLaunch, type DifficultyOption } from '../src/game/modes';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
 
 let passed = 0;
 const failures: string[] = [];
@@ -263,6 +271,43 @@ class NearGrantLockManager {
       if (!signal) return;
       if (signal.aborted) onAbort();
       else signal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
+}
+
+/**
+ * 첫 요청만 1,000ms 타임아웃(abort)으로 실패 반환된 뒤 5ms 뒤에 늦게 grant 콜백을 실행하고,
+ * 이후 요청은 즉시 grant하는 가짜 락.
+ * "락 획득 직전 같은 키 신규 기록이 pendingOps를 교체한 상황에서 이전 콜백(늦은 grant)이 신규 op를 제거하지 않는지"를
+ * 실제 1,000ms 타임아웃 경로 그대로 짧게 검증하기 위한 것.
+ */
+class LateGrantOnceLockManager {
+  calls = 0;
+  aborts = 0;
+  lateCallbacks = 0;
+  request(_name: string, options: unknown, callback?: () => unknown): Promise<unknown> {
+    this.calls += 1;
+    const call = this.calls;
+    const signal = (options as { signal?: AbortSignal } | undefined)?.signal;
+    const cb = callback as () => unknown;
+    return new Promise((resolve, reject) => {
+      if (call > 1) {
+        setTimeout(() => { try { resolve(cb()); } catch (error) { reject(error); } }, 0);
+        return;
+      }
+      const onAbort = () => {
+        this.aborts += 1;
+        reject(new DOMException('aborted', 'AbortError'));
+        // 이미 grant가 결정된 뒤 늦게 콜백이 도착한 상황(락 보유 가정).
+        setTimeout(() => {
+          this.lateCallbacks += 1;
+          try { resolve(cb()); } catch (error) { reject(error); }
+        }, 5);
+      };
+      if (signal) {
+        if (signal.aborted) onAbort();
+        else signal.addEventListener('abort', onAbort, { once: true });
+      }
     });
   }
 }
@@ -902,6 +947,152 @@ async function main(): Promise<void> {
     const glitchRun = submitRun({ bossId: 'glitch' as unknown as BossId, mode: 'normal', difficulty: 'normal', outcome: 'victory', survivalMs: 20_000, hpLeft: 5, cycle: 1, stage: 4 });
     equal('로스터: 라이브 main은 글리치 기록을 저장하지 않음(id 미지원)', glitchRun.isNewBest, false);
     check('로스터: 저장 파일에 glitch·글리치 항목 0', !loadBestRecords().records.some((e) => String(e.bossId) === 'glitch'));
+  }
+
+  // ── 17. P0① 락 획득 직전 같은 키 신규 기록이 pendingOps를 교체 → 이전 콜백은 신규 op를 제거하지 않는다 ──
+  {
+    // (a) 정상 grant 경로: op1 배치(40,000)가 락 안에서 커밋된 뒤에도 교체된 신규 op2(50,000)가 큐에 남아 다음 락에서 커밋된다.
+    const storage = seedStorage(entryFor('chrono', 'normal', 'easy', 12_345));
+    installStorage(storage);
+    const gate = new GateLockManager();
+    setLocks(gate);
+    const r1 = run({ survivalMs: 40_000, achievedAt: '2026-12-23T11:00:00.000Z' });
+    check('교체(a): 첫 제출 40,000 낙관·pending', r1.isNewBest && r1.file.pendingSave === true);
+    equal('교체(a): 첫 락 요청 1건 대기(op1 배치 고정)', gate.pendingCount(), 1);
+    const r2 = run({ survivalMs: 50_000, achievedAt: '2026-12-23T11:00:01.000Z' });
+    check('교체(a): 락 요청 대기 중 같은 키 50,000 제출 → 낙관 뷰 40,000을 이겨 새 최고', r2.isNewBest && r2.best?.survivalMs === 50_000, { best: r2.best?.survivalMs });
+    check('교체(a): 교체 직후에도 새 락 요청 없음(1회 in-flight 유지)', gate.pendingCount() === 1);
+    equal('교체(a): 교체 시점까지 저장소 쓰기 0(무락 쓰기 0)', storage.keyWrites.length, 0);
+    gate.releaseNext(); // op1 콜백이 락 안에서 실행·커밋됨(구 값 40,000)
+    const op1Committed = await waitFor(() => recordByKey(storage, 'mirror:normal:normal:survival')?.survivalMs === 40_000, 800);
+    check('교체(a): 이전 콜백(op1)이 락 안에서 40,000을 커밋', op1Committed && storage.keyWrites.length === 1, { writes: storage.keyWrites.length });
+    const afterOld = loadBestRecords();
+    check('교체(a): 이전 콜백이 신규 대기 op를 잘못 제거하지 않음(pending 유지·낙관 50,000)', afterOld.pendingSave === true && afterOld.pendingReason === 'lock' && afterOld.records.find((e) => e.key === 'mirror:normal:normal:survival')?.survivalMs === 50_000, { pending: afterOld.pendingSave, reason: afterOld.pendingReason, view: afterOld.records.find((e) => e.key === 'mirror:normal:normal:survival')?.survivalMs });
+    equal('교체(a): 신규 배치 락 요청이 이어서 1건 대기', gate.pendingCount(), 1);
+    gate.releaseNext();
+    const settledA = await waitFor(() => recordByKey(storage, 'mirror:normal:normal:survival')?.survivalMs === 50_000 && loadBestRecords().pendingSave === false, 800);
+    await flush(20);
+    check('교체(a): 신규 기록 50,000이 다음 락에서 커밋 완료(pending 해소)', settledA, { stored: recordByKey(storage, 'mirror:normal:normal:survival')?.survivalMs, pending: loadBestRecords().pendingSave });
+    const writtenA = storage.keyWrites.map((raw) => (JSON.parse(raw).records as BestEntry[]).find((e) => e.key === 'mirror:normal:normal:survival')?.survivalMs);
+    check('교체(a): 커밋 순서 40,000→50,000 각 1회(유실 0·중복 커밋 0)', writtenA.length === 2 && writtenA[0] === 40_000 && writtenA[1] === 50_000, writtenA);
+    equal('교체(a): 시드 chrono 12,345 보존', recordByKey(storage, 'chrono:normal:easy:survival')?.survivalMs, 12_345);
+    equal('교체(a): 최종 락 요청 2회(교체로 인한 추가 재시도 0)', gate.calls.length, 2);
+  }
+  {
+    // (b) 늦은 grant 경로: op1의 요청은 1,000ms 타임아웃으로 실패 반환된 뒤 5ms 뒤에야 grant 콜백이 실행된다.
+    //     그 콜백은 op1만 제거하고 교체된 op2(50,000)를 제거하지 않아야 하며, 다음 재시도가 50,000을 커밋한다.
+    const storage = seedStorage(entryFor('chrono', 'normal', 'easy', 12_345));
+    installStorage(storage);
+    const late = new LateGrantOnceLockManager();
+    setLocks(late);
+    const r1 = run({ survivalMs: 40_000, achievedAt: '2026-12-23T11:10:00.000Z' });
+    check('교체(b): 첫 제출 40,000 낙관·pending', r1.isNewBest && r1.file.pendingSave === true);
+    await sleep(300); // op1 요청이 아직 대기 중(타임아웃 1,000ms 전)일 때 같은 키 신규 기록이 큐를 교체
+    const r2 = run({ survivalMs: 50_000, achievedAt: '2026-12-23T11:10:00.300Z' });
+    check('교체(b): 타임아웃 전 같은 키 50,000 제출 → 낙관 50,000', r2.isNewBest && r2.best?.survivalMs === 50_000);
+    equal('교체(b): 교체 시점까지 무락 쓰기 0', storage.keyWrites.length, 0);
+    const lateRan = await waitFor(() => late.lateCallbacks === 1, BEST_RECORDS_LOCK_TIMEOUT_MS + 600);
+    check('교체(b): 1,000ms 타임아웃 뒤 늦은 grant 콜백 1회 실행', lateRan && late.aborts === 1, { aborts: late.aborts, late: late.lateCallbacks });
+    await flush(10);
+    const afterLate = loadBestRecords();
+    check('교체(b): 늦은 콜백은 op1만 커밋(40,000)하고 신규 op2는 큐에 유지(pending·낙관 50,000)', lateRan && storage.keyWrites.length === 1 && afterLate.pendingSave === true && afterLate.records.find((e) => e.key === 'mirror:normal:normal:survival')?.survivalMs === 50_000, { writes: storage.keyWrites.length, pending: afterLate.pendingSave, view: afterLate.records.find((e) => e.key === 'mirror:normal:normal:survival')?.survivalMs });
+    const settledB = await waitFor(() => recordByKey(storage, 'mirror:normal:normal:survival')?.survivalMs === 50_000 && loadBestRecords().pendingSave === false, 2000);
+    await flush(30);
+    check('교체(b): 다음 재시도가 신규 기록 50,000을 커밋·pending 해소', settledB, { stored: recordByKey(storage, 'mirror:normal:normal:survival')?.survivalMs, pending: loadBestRecords().pendingSave });
+    const writtenB = storage.keyWrites.map((raw) => (JSON.parse(raw).records as BestEntry[]).find((e) => e.key === 'mirror:normal:normal:survival')?.survivalMs);
+    check('교체(b): 커밋 40,000→50,000 각 1회(신규 op 중복 커밋 0·유실 0)', writtenB.length === 2 && writtenB[0] === 40_000 && writtenB[1] === 50_000, writtenB);
+    equal('교체(b): 시드 보존', recordByKey(storage, 'chrono:normal:easy:survival')?.survivalMs, 12_345);
+    equal('교체(b): 락 요청 수 2회(타임아웃 1 + 재시도 1), 재시도 폭주 0', late.calls, 2);
+  }
+
+  // ── 18. P0② 두 탭 모두 quota 오류 → 동시 복구: 각 탭의 메모리 pending을 잠금 안에서 최신 파일에 병합·영구 저장 ──
+  {
+    const seed = entryFor('chrono', 'normal', 'easy', 12_345, { syncId: 'seed-two-tab' });
+    const shared = new ToggleStorage();
+    shared.rawSet(BEST_RECORDS_KEY, JSON.stringify({ schemaVersion: BEST_SCHEMA_VERSION, updatedAt: '2026-12-23T12:00:00.000Z', records: [seed] }));
+    shared.failKey = true; // 두 탭 모두 용량 초과 상태
+    installStorage(shared);
+    const locks = new SerialLockManager(4);
+    setLocks(locks);
+    // 서로 다른 모듈 인스턴스 = 서로 다른 탭(모듈 상태 pendingOps·memoryFile 분리, localStorage·navigator.locks는 전역으로 공유)
+    const esbuildBin = join(process.cwd(), 'node_modules', '.bin', 'esbuild');
+    for (const tag of ['A', 'B']) {
+      execFileSync(esbuildBin, ['src/lib/bestRecords.ts', '--bundle', '--platform=node', '--format=esm', `--outfile=.tmp-test/bestRecords-tab${tag}.mjs`, '--log-level=error'], { cwd: process.cwd(), stdio: 'pipe' });
+    }
+    const stamp = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+    const tabA = await import(`${pathToFileURL(join(process.cwd(), '.tmp-test', 'bestRecords-tabA.mjs')).href}?v=${stamp}`);
+    const tabB = await import(`${pathToFileURL(join(process.cwd(), '.tmp-test', 'bestRecords-tabB.mjs')).href}?v=${stamp}`);
+    check('두 탭 quota: 탭 모듈 2개가 서로 다른 인스턴스(같은 localStorage·락 공유)', tabA !== tabB && typeof tabA.submitRun === 'function' && typeof tabB.submitRun === 'function');
+    const aRun = tabA.submitRun({ bossId: 'mirror', mode: 'normal', difficulty: 'normal', outcome: 'defeat', survivalMs: 50_000, hpLeft: 3, cycle: 1, stage: 2, achievedAt: '2026-12-23T12:00:10.000Z' });
+    const bWorse = tabB.submitRun({ bossId: 'mirror', mode: 'normal', difficulty: 'normal', outcome: 'defeat', survivalMs: 40_000, hpLeft: 3, cycle: 1, stage: 2, achievedAt: '2026-12-23T12:00:11.000Z' });
+    const bOther = tabB.submitRun({ bossId: 'void', mode: 'endless', difficulty: 'impossible', outcome: 'defeat', survivalMs: 60_000, hpLeft: 0, cycle: 2, stage: 3, achievedAt: '2026-12-23T12:00:12.000Z' });
+    check('두 탭 quota: 두 탭 모두 낙관 제출(각자 새 최고로 판단)', aRun.isNewBest && bWorse.isNewBest && bOther.isNewBest);
+    const quotaA = await waitFor(() => { const v = tabA.loadBestRecords(); return v.pendingReason === 'storage' && v.storage === 'memory'; }, 1500);
+    const quotaB = await waitFor(() => { const v = tabB.loadBestRecords(); return v.pendingReason === 'storage' && v.storage === 'memory'; }, 1500);
+    check('두 탭 quota: 두 탭 모두 저장 실패 → storage=memory·pendingReason=storage', quotaA && quotaB);
+    equal('두 탭 quota: 실패한 쓰기는 영구 저장 성공 0', shared.keyWrites.length, 0);
+    const durableDuring = storedFile(shared);
+    check('두 탭 quota: 영구 저장소는 시드만(두 탭 기록 없음·기존 파일 보존)', durableDuring?.records.length === 1 && durableDuring.records[0]?.survivalMs === 12_345, durableDuring?.records.map((r) => `${r.key}=${r.survivalMs}`));
+    const viewA = tabA.loadBestRecords();
+    const viewB = tabB.loadBestRecords();
+    check('두 탭 quota: 탭 A 뷰는 자기 기록 50,000 유지·이 탭에만 보관 중', viewA.records.find((e: BestEntry) => e.key === 'mirror:normal:normal:survival')?.survivalMs === 50_000 && tabA.bestSaveStateLabel(viewA) === '이 탭에만 보관 중');
+    check('두 탭 quota: 탭 B 뷰는 40,000·60,000 유지', viewB.records.some((e: BestEntry) => e.key === 'mirror:normal:normal:survival' && e.survivalMs === 40_000) && viewB.records.some((e: BestEntry) => e.key === 'void:endless:impossible:survival' && e.survivalMs === 60_000));
+    // 동시 복구: 두 탭의 저장 공간이 동시에 비워짐 → 각자 backoff 재시도가 겹쳐 도착해도 배타 락이 직렬화한다.
+    shared.failKey = false;
+    tabA.loadBestRecords(); tabB.loadBestRecords();
+    const committed = await waitFor(() => {
+      const file = storedFile(shared);
+      const vA = tabA.loadBestRecords(); const vB = tabB.loadBestRecords();
+      return !!file && file.records.length === 3
+        && file.records.some((e) => e.key === 'mirror:normal:normal:survival' && e.survivalMs === 50_000)
+        && file.records.some((e) => e.key === 'void:endless:impossible:survival' && e.survivalMs === 60_000)
+        && vA.pendingSave === false && vA.storage === 'local' && vB.pendingSave === false && vB.storage === 'local';
+    }, 3000);
+    await flush(30);
+    const finalFile = storedFile(shared);
+    check('두 탭 동시 복구: 최종 파일 = 시드 + A 50,000(최댓값) + B 60,000 모두 보존(유실 0)', committed && finalFile?.records.length === 3, finalFile?.records.map((r) => `${r.key}=${r.survivalMs}`));
+    check('두 탭 동시 복구: 같은 키 mirror는 최댓값 50,000 1건만(중복 0·열등 40,000 미덮음)', finalFile?.records.filter((e) => e.key === 'mirror:normal:normal:survival').length === 1 && finalFile.records.find((e) => e.key === 'mirror:normal:normal:survival')?.survivalMs === 50_000);
+    equal('두 탭 동시 복구: 시드 chrono 12,345 보존', finalFile?.records.find((e) => e.key === 'chrono:normal:easy:survival')?.survivalMs, 12_345);
+    equal('두 탭 동시 복구: 성공 쓰기 정확히 2회(탭마다 1회·중복 커밋 0)', shared.keyWrites.length, 2);
+    equal('두 탭 동시 복구: 배타 락 동시 보유 0(maxActive=1)', locks.maxActive, 1);
+    check('두 탭 동시 복구: 모든 락 요청이 이름·mode=exclusive·signal', locks.calls.every((c) => c.name === BEST_RECORDS_LOCK_NAME && c.mode === 'exclusive' && c.hasSignal));
+    check('두 탭 동시 복구: 두 탭 최종 뷰 모두 확정 상태(pendingSave=false·storage=local)', tabA.loadBestRecords().pendingSave === false && tabB.loadBestRecords().pendingSave === false);
+    check('두 탭 동시 복구: 탭 A 뷰도 최종 파일 기준 최댓값 50,000', (tabA.loadBestRecords().records.find((e: BestEntry) => e.key === 'mirror:normal:normal:survival') as BestEntry | undefined)?.survivalMs === 50_000);
+  }
+
+  // ── 19. P1 cap 48 재검토(조사·설계 근거만, 정책 변경 0): 타이틀 선택→(mode,difficulty) 조합·metric 저장 경로 ──
+  {
+    setLocks(undefined);
+    const options: DifficultyOption[] = ['easy', 'normal', 'hard', 'impossible', 'endless'];
+    const pairs = new Set(options.map((option) => { const launch = toLaunch(option, 'mirror'); return `${launch.mode}:${launch.difficulty}`; }));
+    check('cap 조사: 타이틀 난이도 선택 5개 → 유효 (mode,difficulty) 조합은 정확히 5개', pairs.size === 5 && [...pairs].sort().join(',') === ['endless:impossible', 'impossible:impossible', 'normal:easy', 'normal:hard', 'normal:normal'].join(','), [...pairs]);
+    check('cap 조사: 일반 모드는 easy/normal/hard만, 불가능·무한은 difficulty=impossible만(toLaunch 매핑)', !pairs.has('normal:impossible') && !pairs.has('impossible:normal') && !pairs.has('endless:hard'));
+    const storage = new MemoryStorage();
+    installStorage(storage);
+    const bosses: BossId[] = ['chrono', 'gearknight', 'void', 'mirror'];
+    let i = 0;
+    for (const bossId of bosses) for (const p of pairs) {
+      const [mode, difficulty] = p.split(':') as ['normal' | 'impossible' | 'endless', Difficulty];
+      run({ bossId, mode, difficulty, survivalMs: 1000 + i, achievedAt: `2026-12-23T13:${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}.000Z` });
+      i += 1;
+    }
+    const files = loadBestRecords();
+    check('cap 조사: 4보스×5조합=20 상한(모든 보스가 모든 모드를 저장한다고 가정) 전부 수용·48 상한 미도달', files.records.length === 20 && files.records.length <= 48, files.records.length);
+    check('cap 조사: submitRun이 만든 키는 모두 metric=survival·clearTime 키 0(앱 코드에 clearTime 작성 경로 없음)', files.records.every((e) => e.metric === 'survival' && e.key.endsWith(':survival')) && !files.records.some((e) => e.key.endsWith(':clearTime')));
+    check('cap 조사: 20 키 모두 고유', new Set(files.records.map((e) => e.key)).size === 20);
+    // 실제 저장 호출부 기준(코드 근거, 롤백 후보 4보스): 크로노·기어 나이트는 무한 패배만 submitRun, 보이드·미러는 일반·불가능·무한 전부.
+    const actualWriters: Record<string, string[]> = {
+      chrono: ['endless:impossible'],
+      gearknight: ['endless:impossible'],
+      void: [...pairs],
+      mirror: [...pairs],
+    };
+    const actualKeys = new Set<string>();
+    for (const bossId of bosses) for (const p of actualWriters[bossId]) {
+      const [mode, difficulty] = p.split(':') as ['normal' | 'impossible' | 'endless', Difficulty];
+      actualKeys.add(bestKey(bossId, mode, difficulty));
+    }
+    check('cap 조사: 실제 저장 경로 도달 키 = 12개(크로노 1 + 기어 1 + 보이드 5 + 미러 5), 48 상한 대비 여유 36', actualKeys.size === 12 && actualKeys.size <= 48, actualKeys.size);
   }
 
   // 마지막: 미지원 환경으로 되돌리기(다른 테스트에 영향 없음)

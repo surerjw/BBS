@@ -1,0 +1,485 @@
+{
+  "startedAt": "2026-12-23T12:40:11.294Z",
+  "env": "headless Chromium · 로컬 dist(신버전) + /old/(Beta 6.2.0 로컬 빌드) 같은 오리진 다중 탭",
+  "dist": {
+    "new": {
+      "root": "/workspace/BBS_release_weblocks_cmd005/dist",
+      "assets": [
+        "assets/index-DbrMjbru.js",
+        "assets/index-DUogHkic.css"
+      ],
+      "sha256": {
+        "assets/index-DbrMjbru.js": "032a1e4e329a1faac37cefabef302ec39c626e7411a7b2fec8bbbf4acc3e51df",
+        "assets/index-DUogHkic.css": "136a91c8d59efac94cc096f0b7a3cf7ff1e047aa9c3c953b200ea3ffc05f0ee6",
+        "index.html": "c01af7e3aa117531f687d015c232aa996e1829fecadbf8c1fe3274155cc25503"
+      }
+    },
+    "old": {
+      "root": "/workspace/tmp-old620-dist",
+      "note": "Beta 6.2.0 (commit 36e5be1) 로컬 빌드 — 라이브 6.2.0과 같은 기록 코드(동기 RMW, Web Locks 미참여), env 없는 빌드",
+      "assets": [
+        "assets/index-B_Wf5fTG.js",
+        "assets/index-DUogHkic.css"
+      ],
+      "sha256": {
+        "assets/index-B_Wf5fTG.js": "25425ea63ec4a2f2a3b53fd879d05a3da1d1fbb6c6068d24132fe91dbad08958",
+        "assets/index-DUogHkic.css": "136a91c8d59efac94cc096f0b7a3cf7ff1e047aa9c3c953b200ea3ffc05f0ee6",
+        "index.html": "5127659724c7fcac1d80c6b27a40e9e28359fa7641745f0fab751f603b57eb9f"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "S9 브라우저 가용성: Chromium만 설치(Firefox·WebKit 바이너리 없음 → 미검증으로 기록)",
+      "ok": true,
+      "detail": {
+        "firefoxPath": "/workspace/.pw-browsers/firefox-1466/firefox/firefox",
+        "webkitPath": "/workspace/.pw-browsers/webkit_ubuntu20.04_x64_special-2092/pw_run.sh",
+        "ffInstalled": false,
+        "wkInstalled": false
+      }
+    },
+    {
+      "name": "S7 락 점유: 탭 H가 같은 이름 배타 락을 실제로 보유",
+      "ok": true
+    },
+    {
+      "name": "S7 종료 전: 대기 탭 결과 화면 \"최고 기록 갱신\"+\"저장 대기 중\" 표시",
+      "ok": true
+    },
+    {
+      "name": "S7 타임아웃: 대기 탭의 첫 락 요청이 1,000ms 후 AbortSignal로 취소",
+      "ok": true,
+      "detail": [
+        {
+          "name": "clocktower.records.best.v1",
+          "mode": "exclusive",
+          "hasSignal": true,
+          "at": 1798029661238,
+          "aborted": true,
+          "abortedAt": 1798029662241
+        }
+      ]
+    },
+    {
+      "name": "S7 종료 전: 대기 탭 무락 쓰기 0·저장소 시드만·pending 표시 유지",
+      "ok": true,
+      "detail": {
+        "writes": 0,
+        "records": 1
+      }
+    },
+    {
+      "name": "S7 점유 탭 종료 후: 락 해제 → 대기 탭이 재획득해 저장 완료·pending 표시 해소",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "disp": 42
+      }
+    },
+    {
+      "name": "S7 저장 기록: 생존 초가 결과 화면 생존 초와 일치·시드 보존·미러 키 1건",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "disp": 42,
+        "records": [
+          "chrono:normal:easy:survival=12345",
+          "mirror:endless:impossible:survival=42383"
+        ]
+      }
+    },
+    {
+      "name": "S7 쓰기는 점유 탭 종료 이후에만 발생(종료 전 무락 쓰기 0)",
+      "ok": true,
+      "detail": {
+        "closeAt": 1798029662261,
+        "okWrites": [
+          {
+            "at": 1798029662342,
+            "ok": true,
+            "mirrorMs": 42383,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "S7 락 요청: 이름·mode=exclusive·signal, 재시도 상한(초기 1+5) 이하",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "S7 오류 0: 대기 탭 페이지 예외·콘솔 오류 없음·점유 탭 페이지 예외 0",
+      "ok": true,
+      "detail": {
+        "consoleT": [],
+        "pageT": [],
+        "pageH": []
+      }
+    },
+    {
+      "name": "S7b 자동 재시도: 초기 1 + backoff 5회 = 6요청 모두 타임아웃 후 상한 도달",
+      "ok": true,
+      "detail": {
+        "callsAtExhaust": 6
+      }
+    },
+    {
+      "name": "S7b 소진 후: 추가 자동 락 요청 0(무한 busy retry 금지)",
+      "ok": true,
+      "detail": {
+        "callsAfterIdle": 6
+      }
+    },
+    {
+      "name": "S7b 소진 후: 무락 쓰기 0·저장 대기 표시 유지",
+      "ok": true,
+      "detail": {
+        "writes": 0
+      }
+    },
+    {
+      "name": "S7b 점유 탭 종료 후 자연 이벤트(focus) 재개 → 저장 완료·pending 해소",
+      "ok": true,
+      "detail": {
+        "autoAfterClose": false,
+        "focusUsed": true,
+        "stored": 42383,
+        "okWrites": [
+          {
+            "at": 1798029672460,
+            "ok": true,
+            "mirrorMs": 42383,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "S7b 저장 기록: 시드 보존·미러 키 1건·오류 0",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "S6 두 탭 quota: 두 탭 결과 화면 모두 \"이 탭에만 보관 중\"(영구 저장 아님)",
+      "ok": true,
+      "detail": {
+        "shownQuotaA": true,
+        "shownQuotaB": true,
+        "overlayA": "defeat",
+        "overlayB": "defeat"
+      }
+    },
+    {
+      "name": "S6 quota 동안: 영구 저장소 불변(시드만·두 탭 기록 미커밋)",
+      "ok": true,
+      "detail": [
+        "chrono:normal:easy:survival=12345"
+      ]
+    },
+    {
+      "name": "S6 quota 동안: 두 탭 모두 BEST_RECORDS_KEY 성공 쓰기 0(실패 시도만 기록)",
+      "ok": true,
+      "detail": {
+        "A": 2,
+        "B": 2,
+        "okA": 0,
+        "okB": 0
+      }
+    },
+    {
+      "name": "S6 동시 복구: 시드 + 미러 기록 영구 저장·두 탭 pending 표시 해소",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "dispA": 42,
+        "dispB": 42,
+        "records": [
+          "chrono:normal:easy:survival=12345",
+          "mirror:endless:impossible:survival=42383"
+        ]
+      }
+    },
+    {
+      "name": "S6 동시 복구: 미러 키 1건만(중복 0)·저장 생존 초 = 두 탭 화면 생존 초 최댓값",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "maxDisp": 42
+      }
+    },
+    {
+      "name": "S6 동시 복구: 시드 보존·기존 키 유지",
+      "ok": true,
+      "detail": [
+        "chrono:normal:easy:survival",
+        "mirror:endless:impossible:survival"
+      ]
+    },
+    {
+      "name": "S6 동시 복구: 성공 쓰기 = 탭마다 정확히 1회(총 2회·중복 커밋 0), 모두 복구 지시 이후",
+      "ok": true,
+      "detail": {
+        "okA": [
+          {
+            "at": 1798029722260,
+            "ok": true,
+            "mirrorMs": 42383,
+            "count": 2
+          }
+        ],
+        "okB": [
+          {
+            "at": 1798029722275,
+            "ok": true,
+            "mirrorMs": 42383,
+            "count": 2
+          }
+        ],
+        "recoverAt": 1798029722240
+      }
+    },
+    {
+      "name": "S6 동시 복구: 저장 포맷 기존과 동일(최상위 schemaVersion·updatedAt·records)",
+      "ok": true
+    },
+    {
+      "name": "S6 락 요청: 두 탭 모두 이름·mode=exclusive·AbortSignal 사용",
+      "ok": true,
+      "detail": {
+        "A": 3,
+        "B": 3
+      }
+    },
+    {
+      "name": "S6 오류 0: 두 탭 페이지 예외·콘솔 오류 없음",
+      "ok": true,
+      "detail": {
+        "A": [],
+        "B": [],
+        "pageA": [],
+        "pageB": []
+      }
+    },
+    {
+      "name": "S8 구버전 탭: Beta 6.2.0 빌드 렌더",
+      "ok": true,
+      "detail": "드 기록 없음\n\n크로노\n\n무한모드 기록 없음\n\n보이드\n\n무한모드 기록 없음\n\n미러\n\n무한모드 기록 없음\n\n방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다\nBeta 6.2.0"
+    },
+    {
+      "name": "S8(1) 구버전 탭: 플레이 완료 후 동기 경로로 저장(락 호출 0·기존 키/포맷 유지)",
+      "ok": true,
+      "detail": {
+        "oWrites": [
+          {
+            "at": 1798029772065,
+            "ok": true,
+            "mirrorMs": 42383,
+            "count": 2
+          }
+        ],
+        "oLockCalls": 0,
+        "oMs": 42383,
+        "dispO": 42
+      }
+    },
+    {
+      "name": "S8(1) 구버전 저장 포맷 동일: 최상위 schemaVersion·updatedAt·records, schemaVersion 1",
+      "ok": true
+    },
+    {
+      "name": "S8(2) 신버전 탭 제출은 락 콜백 실행 전까지 저장소를 쓰지 않음(게이트 대기)",
+      "ok": true,
+      "detail": {
+        "nHeld": true,
+        "overlay": "defeat",
+        "nWritesDuring": 0
+      }
+    },
+    {
+      "name": "S8(2) 구버전 탭 무락 커밋(77,777)을 신버전 탭이 락 안 재읽기·병합으로 보존(덮어쓰기 0)",
+      "ok": true,
+      "detail": {
+        "stored": 77777,
+        "records": [
+          "chrono:normal:easy:survival=12345",
+          "mirror:endless:impossible:survival=77777"
+        ]
+      }
+    },
+    {
+      "name": "S8(2) 신버전 탭 커밋: 락 안 쓰기(성공 1회)에 구버전 값 77,777 포함",
+      "ok": true,
+      "detail": [
+        {
+          "at": 1798029772336,
+          "ok": true,
+          "mirrorMs": 77777,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "S8(2) 신버전 탭 결과 화면이 최신 확정값(1:17)으로 수렴",
+      "ok": true,
+      "detail": "타이틀로\n거울의 수호자 미러\n사이클 5 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 5\n1단계\n생존 42초 / 최고 42초\n최고 대비\n도달 5사이클 1단계\n최고 5사이클 1단계\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n패배...\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n생존 42초 · 5사이클 1단계\n\n최고 기록 1:17\n\n다시 도전\n타이틀로"
+    },
+    {
+      "name": "S8(3) 두 탭 새로고침 후: 같은 저장 파일 로드·기록 보존(미러 77,777·시드)",
+      "ok": true,
+      "detail": {
+        "records": [
+          "chrono:normal:easy:survival=12345",
+          "mirror:endless:impossible:survival=77777"
+        ]
+      }
+    },
+    {
+      "name": "S8(3) 두 탭 모두 새로고침 후 정상 렌더·최고 기록 표시(1:17)",
+      "ok": true,
+      "detail": {
+        "oldHas": true,
+        "newHas": true
+      }
+    },
+    {
+      "name": "S8(3) 새로고침 후 오류 0(두 탭 페이지 예외·콘솔 오류 없음)",
+      "ok": true,
+      "detail": {
+        "consoleO": [],
+        "consoleN": [],
+        "pageO": [],
+        "pageN": []
+      }
+    },
+    {
+      "name": "외부 도메인 요청 0(모든 요청 host 기록)",
+      "ok": true,
+      "detail": {
+        "hosts": {
+          "127.0.0.1:4482": 66
+        },
+        "external": []
+      }
+    },
+    {
+      "name": "운영 DB(/rest/v1/**) 요청 0",
+      "ok": true,
+      "detail": {
+        "dbRequests": 0,
+        "dbBlocked": 0
+      }
+    }
+  ],
+  "scenarios": {
+    "browserAvailability": {
+      "chromium": "verified (기존 webLocksRecordsQa 45/45 + 이번 webLocksCompatQa S6~S8)",
+      "firefox": "미검증 — 로컬 Playwright Firefox 바이너리 없음(반복 시도 안 함)",
+      "webkit": "미검증 — 로컬 Playwright WebKit 바이너리 없음(반복 시도 안 함)",
+      "androidIosRealDevice": "사용자 확인 대기(미검증)"
+    },
+    "holderTabClosed": {
+      "overlay": "defeat",
+      "stored": 42383,
+      "disp": 42,
+      "lockCallsWhileWaiting": 2,
+      "abortedRequests": 1,
+      "writesAfterClose": [
+        {
+          "at": 1798029662342,
+          "ok": true,
+          "mirrorMs": 42383,
+          "count": 2
+        }
+      ],
+      "records": [
+        "chrono:normal:easy:survival=12345",
+        "mirror:endless:impossible:survival=42383"
+      ],
+      "note": "탭 H가 실제 배타 락을 보유한 채 페이지 종료(page.close)됨 → 브라우저가 락 해제 → 대기하던 탭 T가 backoff 재시도로 재획득해 저장 완료(종료 전 무락 쓰기 0)."
+    },
+    "exhaustedThenHolderClosed": {
+      "overlay": "defeat",
+      "lockCallsDuringWait": 6,
+      "autoAfterClose": false,
+      "focusUsed": true,
+      "stored": 42383,
+      "records": [
+        "chrono:normal:easy:survival=12345",
+        "mirror:endless:impossible:survival=42383"
+      ],
+      "note": "자동 재시도 6회를 모두 소진한 대기 탭은 점유 탭이 종료되어도 즉시 자동 재개하지 않고(관측값 autoAfterClose), 자연 이벤트(탭 복귀 focus)에서 재개되어 저장을 완료했다. 실제 사용자가 대기 탭으로 돌아오는 행동이 이 이벤트를 만든다. 자동 재시도 창(약 9초) 안에 점유 탭이 종료되면 S7처럼 자연 이벤트 없이 저장된다."
+    },
+    "twoTabQuotaRecovery": {
+      "dispA": 42,
+      "dispB": 42,
+      "stored": 42383,
+      "records": [
+        "chrono:normal:easy:survival=12345",
+        "mirror:endless:impossible:survival=42383"
+      ],
+      "okWritesA": [
+        {
+          "at": 1798029722260,
+          "ok": true,
+          "mirrorMs": 42383,
+          "count": 2
+        }
+      ],
+      "okWritesB": [
+        {
+          "at": 1798029722275,
+          "ok": true,
+          "mirrorMs": 42383,
+          "count": 2
+        }
+      ],
+      "failedAttemptsA": 2,
+      "failedAttemptsB": 2,
+      "note": "두 탭이 같은 시드에서 각자 낙관 기록(미러 무한)을 메모리에 보관하고 quota로 실패 → 동시 복구 후 배타 락으로 직렬화되어 각 탭 1회 쓰기·최댓값 1건·시드 보존."
+    },
+    "oldNewCoexistence": {
+      "oldPlayMs": 42383,
+      "oldWrites": 1,
+      "oldLockCalls": 0,
+      "injectedOldUnlockedMs": 77777,
+      "newMergedMs": 77777,
+      "newWrites": [
+        {
+          "at": 1798029772336,
+          "ok": true,
+          "mirrorMs": 77777,
+          "count": 2
+        }
+      ],
+      "recordsAfterReload": [
+        "chrono:normal:easy:survival=12345",
+        "mirror:endless:impossible:survival=77777"
+      ],
+      "note": "구버전(Beta 6.2.0) 탭은 Web Locks에 참여하지 않고 기존 동기 RMW로 같은 키·포맷에 저장한다. 신버전 탭은 락 콜백 안에서 최신 파일을 재읽기·병합하므로 구버전 탭의 무락 커밋(77,777)도 보존됐고, 새로고침 후 구버전 앱도 같은 파일을 그대로 읽어 최고 기록을 표시했다. 구버전 탭의 read→write 사이(같은 동기 호출 내)에 다른 맥락의 쓰기가 끼어드는 좁은 stale 창은 이론적으로 남지만(재현 불가·호환성 한계, 구현 결함 아님) 모든 탭을 새로고침하면 신버전끼리만 동작한다. 저장 동작의 새로고침 후 재확인은 S6·S7(둘 다 reload 후 플레이·저장)이 담당한다."
+    }
+  },
+  "requestHosts": {
+    "127.0.0.1:4482": 66
+  },
+  "externalRequests": [],
+  "dbRequests": [],
+  "dbBlocked": 0,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "notes": [],
+  "compatibility": {
+    "chromium": "verified (기존 webLocksRecordsQa 45/45 + 이번 webLocksCompatQa S6~S8)",
+    "firefox": "미검증 — 로컬 Playwright Firefox 바이너리 없음(반복 시도 안 함)",
+    "webkit": "미검증 — 로컬 Playwright WebKit 바이너리 없음(반복 시도 안 함)",
+    "androidIosRealDevice": "사용자 확인 대기(미검증)"
+  },
+  "passed": 37,
+  "failed": 0,
+  "durationSeconds": 162.1,
+  "finishedAt": "2026-12-23T12:42:53.444Z"
+}
