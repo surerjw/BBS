@@ -1,3 +1,10 @@
+## [2026-12-23] CMD-20261223-007 — **Beta 6.2.1 독립 배포 준비 패키지** (문서 전용 · 코드 0줄 · `RELEASE_APPROVAL_PENDING`)
+
+- 독립 후보 `tmp/release-weblocks-cmd005-20261223` / `/workspace/BBS_release_weblocks_cmd005` — 배포 대상 코드 `ec6b43e` 유지, `src/` 0줄·자동 QA 재실행 0·원격 쓰기·배포 0. 현물 빌드 해시 재확인: `dist/assets/index-DbrMjbru.js` 509,325 bytes SHA-256 `032a1e4e329a1faac37cefabef302ec39c626e7411a7b2fec8bbbf4acc3e51df` · css `index-DUogHkic.css` `136a91c8d59efac94cc096f0b7a3cf7ff1e047aa9c3c953b200ea3ffc05f0ee6` · `dist/index.html` `c01af7e3aa117531f687d015c232aa996e1829fecadbf8c1fe3274155cc25503` (CMD-005/006과 바이트 동일). `dist/audio/` 기존 5트랙만·glitch/비밀 문자열 0.
+- 신규 문서 `docs/RELEASE_PACKAGE_BETA_6_2_1_20261223.md`: 배포 대상 코드 `ec6b43e`·최종 빌드 SHA-256·CMD-005/006 기술 검수 증거(단위 197·Chromium 45/45·호환성 37/37·전체 5,644검사·frame-pacer 64/64)·GPT 최종 검수 인용·**Beta 6.2.1 패치노트 초안**(GPT 권장 문구) ·기존 탭 새로고침 안내·승인 후 배포 절차(`origin/main` 머지·푸시·GitHub Pages 배포·라이브 스모크)·롤백 절차(`36e5be1` 무손실 복귀 — 저장 키·포맷 동일)·기존 4보스 로직·밸런스 불변 체크리스트·승인 옵션 요약(1줄 추천: Beta 6.2.1 독립 배포 먼저).
+- 문서 정합성(버전·SHA·상태·cap 48): `docs/RELEASE_CANDIDATE_WEBLOCKS_20261223.md` §7 추가, `docs/DEVELOPMENT_ROADMAP.md` 맨 위 갱신, 이 항목. 버전 표기 후보 **`Beta 6.2.1`**(현재 코드 표기 `Beta 6.2.0`, 코드 반영은 승인 후), 상태 **`RELEASE_APPROVAL_PENDING`**(이 독립 후보) / **`PREVIEW_PUBLISH_PREP_COMPLETE`**(통합 후보 C `73ae4ef` — 후보 C 워크트리 `docs/GLITCH_PREVIEW_PUBLISH_PREP_20261223.md`), cap 48 정정값(실효 **12키**, Glitch 1차 포함 **15키**, 상한 48 유지·정리 0)으로 통일.
+- 미변경: `origin/main`·`origin/glitch-v1`·보호 Preview·Vercel env·Supabase 운영 DB·과거 기록 0. 미검증: Firefox/WebKit·실기기·운영 env 빌드 스모크·사람 직접 플레이.
+
 ## [2026-12-23] CMD-20261223-006 Web Locks 최종 호환성 검수 — 경계 테스트·구버전 공존·cap 48 재검토 (코드 변경 0 · 로컬 격리·미배포 · `RELEASE_APPROVAL_PENDING`)
 
 - 후보: 독립 릴리스 후보 `tmp/release-weblocks-cmd005-20261223` / `/workspace/BBS_release_weblocks_cmd005` (`ec6b43e` 코드 유지). **`src/` 0줄** — 빌드 `index-DbrMjbru.js` SHA-256 `032a1e4e…51df`·css `136a91c8…0ee6`·`index.html` `c01af7e3…5503`가 CMD-005와 바이트 동일. 추가한 것은 테스트(`tests/recordsWebLocks.test.ts` 155→**197검사**), `scripts/webLocksCompatQa.mjs`(신규 37검사), 증거 `docs/data/weblocks-20261223-cmd006-release/result.json`, 문서뿐.

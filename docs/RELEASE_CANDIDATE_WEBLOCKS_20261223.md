@@ -179,3 +179,13 @@
 - 다음 작업 **CMD-20261223-007**(Glitch 사용자 플레이 준비·전체 프로젝트 출시 준비로 전환): P0 Beta 6.2.1 독립 배포 준비(코드 수정·실제 배포 없이 배포 대상 `ec6b43e`·증거·최종 빌드 해시·패치노트 초안·기존 탭 새로고침 안내·승인 후 배포/롤백 절차·4보스 로직·밸런스 불변 확인) / P1 Glitch 통합 후보 최종 게시 준비(기능 추가 없이 음원 이용 조건 확인·자산 SHA-256·운영 DB 무연결 조건·Preview 차이·롤백·사용자 플레이·청취 체크리스트) / P2 전체 개발 문서 정합성 정리. 상세는 `docs/GPT_TO_PICKLE.md` 하단.
 - 승찬님 승인 대기: ① Web Locks Beta 6.2.1 독립 배포(배포 권장, `origin/main` 머지·푸시·라이브 배포는 승인 후) ② 최신 Glitch 보호 Preview 게시(CMD-004 음원 이용 조건 확인 후 권장) ③ Glitch 정식 출시·Mirror 최종 완료 판정·Root 착수는 각각 별도.
 
+---
+
+## 7. CMD-20261223-007 — Beta 6.2.1 독립 배포 준비 패키지 (문서 전용, 2026-12-23)
+
+- **상태: `RELEASE_APPROVAL_PENDING` 유지** — 코드 변경 0(`ec6b43e` 그대로), 자동 QA 재실행 0, 원격 쓰기·배포 0. 이 사이클은 `docs/RELEASE_PACKAGE_BETA_6_2_1_20261223.md` 작성과 문서 정합성 정리만 수행했다.
+- 배포 패키지 문서: `docs/RELEASE_PACKAGE_BETA_6_2_1_20261223.md` — 배포 대상 코드 `ec6b43e`, 최종 빌드 SHA-256(`index-DbrMjbru.js` `032a1e4e…51df`·`index-DUogHkic.css` `136a91c8…0ee6`·`index.html` `c01af7e3…5503`), CMD-005/006 검수 증거, Beta 6.2.1 패치노트 초안, 기존 탭 새로고침 안내, 승인 후 배포 절차(`main` 머지·푸시·Pages 배포·라이브 스모크), 롤백 절차(`36e5be1` 무손실 복귀), 4보스 로직·밸런스 불변 체크리스트.
+- 문서 정합성(버전·SHA·상태·cap 48): 버전 표기 후보 `Beta 6.2.1`(현재 코드 표기는 `Beta 6.2.0`, 반영은 승인 후), 코드 `ec6b43e`·빌드 해시 `032a1e4e…51df`(CMD-005/006/007 동일), 상태 `RELEASE_APPROVAL_PENDING`(이 독립 후보) / `PREVIEW_PUBLISH_PREP_COMPLETE`(통합 후보 C `73ae4ef` Glitch 게시 준비 — 후보 C 워크트리 `docs/GLITCH_PREVIEW_PUBLISH_PREP_20261223.md`), cap 48은 §6.3의 정정값(실효 12키, Glitch 1차 포함 15키, 상한 48 유지·정리 0)으로 통일.
+- 통합 후보 C(`/workspace/BBS_candidate_c_weblocks` `73ae4ef`, 코드 `c7e41f3`)는 이번 사이클에서 코드·빌드 변경 0이며, 문서 정합성 갱신만 반영한다.
+- 승인 옵션 요약: ① Beta 6.2.1 독립 배포(**권장** — Glitch·음원 미포함으로 음원 이용 조건 게이트와 무관) ② Glitch 통합 후보 보호 Preview 게시(음악 생성 도구 이용 조건 확인·Preview 운영 DB 무연결 조건 확인이 선행 게이트) ③ Glitch 정식 출시·main 머지(직접 플레이 후) ④ Mirror 완료 판정·Root 착수(별도).
+
