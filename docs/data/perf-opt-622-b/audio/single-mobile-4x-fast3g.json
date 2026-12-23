@@ -1,0 +1,875 @@
+{
+  "scenario": "single",
+  "env": "mobile-4x-fast3g",
+  "envNote": "headless Chromium 390x844 isMobile, CDP CPU 4x 제한, Fast 3G 모사(1.6Mbps/750kbps/RTT 150ms)",
+  "distDir": "/workspace/BBS_perf_opt_622_b/dist",
+  "runsRequested": 5,
+  "startedAt": "2026-12-23T17:50:19.341Z",
+  "notes": [
+    "오디오 코드·음원 변경 0 — 페이지 주입 계측(Resource Timing, decodeAudioData·createBufferSource.start 래핑)만 사용",
+    "headless Chromium(서버) 모사 측정이며 실제 모바일 실기기 청취/측정값이 아님",
+    "BGM 시작 = AudioBufferSourceNode.start 호출 시각 중 버퍼 길이 5초 초과(BGM 트랙 길이로 식별)"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "marks": {
+        "titleInteractiveMs": 1551
+      },
+      "clickTimes": {
+        "challenge": 5077,
+        "battleStart": 5350
+      },
+      "bgmPlayed": true,
+      "bgmStart": {
+        "t": 14933,
+        "duration": 59.35,
+        "channels": 2,
+        "loop": true
+      },
+      "challengeToBgmPlayMs": 9856,
+      "battleStartToBgmPlayMs": 9583,
+      "bgmPlayedBeforeBattleStart": false,
+      "starts": [
+        {
+          "t": 14933,
+          "duration": 59.35,
+          "track": "mirror"
+        }
+      ],
+      "decodes": [
+        {
+          "t": 14759.4,
+          "durMs": 172.9,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 15482.3,
+          "durMs": 245.1,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 3528,
+          "responseEndMs": 15453,
+          "durationMs": 11925,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 5089,
+          "responseEndMs": 14747,
+          "durationMs": 9658,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "mp3Concurrency": {
+        "titleVsMirrorOverlapMs": 9658,
+        "titleStart": 3528,
+        "mirrorStart": 5089,
+        "titleEnd": 15453,
+        "mirrorEnd": 14747
+      },
+      "framesLoading": {
+        "frames": 569,
+        "windowMs": 9464,
+        "avgFps": 60.1,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over25ms": 0,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "framesSteady": {
+        "frames": 235,
+        "windowMs": 4033,
+        "avgFps": 58.3,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 83.4,
+        "over25ms": 2,
+        "over50ms": 2,
+        "over100ms": 0
+      },
+      "framesSplitMs": 9464,
+      "longTasks": [
+        {
+          "t": 5066,
+          "dur": 50
+        }
+      ],
+      "audioState": "running",
+      "audioBgm": "mirror",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 19357
+    },
+    {
+      "run": 2,
+      "marks": {
+        "titleInteractiveMs": 1086
+      },
+      "clickTimes": {
+        "challenge": 4496,
+        "battleStart": 4663
+      },
+      "bgmPlayed": true,
+      "bgmStart": {
+        "t": 14407,
+        "duration": 59.35,
+        "channels": 2,
+        "loop": true
+      },
+      "challengeToBgmPlayMs": 9911,
+      "battleStartToBgmPlayMs": 9744,
+      "bgmPlayedBeforeBattleStart": false,
+      "starts": [
+        {
+          "t": 14407,
+          "duration": 59.35,
+          "track": "mirror"
+        }
+      ],
+      "decodes": [
+        {
+          "t": 14187.3,
+          "durMs": 218.8,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14857.7,
+          "durMs": 247.3,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2910,
+          "responseEndMs": 14831,
+          "durationMs": 11922,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4506,
+          "responseEndMs": 14164,
+          "durationMs": 9658,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "mp3Concurrency": {
+        "titleVsMirrorOverlapMs": 9658,
+        "titleStart": 2910,
+        "mirrorStart": 4506,
+        "titleEnd": 14831,
+        "mirrorEnd": 14164
+      },
+      "framesLoading": {
+        "frames": 576,
+        "windowMs": 9592,
+        "avgFps": 60.1,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over25ms": 0,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "framesSteady": {
+        "frames": 232,
+        "windowMs": 4033,
+        "avgFps": 57.5,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 116.7,
+        "over25ms": 2,
+        "over50ms": 2,
+        "over100ms": 1
+      },
+      "framesSplitMs": 9592,
+      "longTasks": [],
+      "audioState": "running",
+      "audioBgm": "mirror",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 18395
+    },
+    {
+      "run": 3,
+      "marks": {
+        "titleInteractiveMs": 1074
+      },
+      "clickTimes": {
+        "challenge": 4472,
+        "battleStart": 4690
+      },
+      "bgmPlayed": true,
+      "bgmStart": {
+        "t": 14369,
+        "duration": 59.35,
+        "channels": 2,
+        "loop": true
+      },
+      "challengeToBgmPlayMs": 9897,
+      "battleStartToBgmPlayMs": 9679,
+      "bgmPlayedBeforeBattleStart": false,
+      "starts": [
+        {
+          "t": 14369,
+          "duration": 59.35,
+          "track": "mirror"
+        }
+      ],
+      "decodes": [
+        {
+          "t": 14153.9,
+          "durMs": 214.7,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14861.1,
+          "durMs": 229,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2903,
+          "responseEndMs": 14823,
+          "durationMs": 11920,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4483,
+          "responseEndMs": 14141,
+          "durationMs": 9657,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "mp3Concurrency": {
+        "titleVsMirrorOverlapMs": 9658,
+        "titleStart": 2903,
+        "mirrorStart": 4483,
+        "titleEnd": 14823,
+        "mirrorEnd": 14141
+      },
+      "framesLoading": {
+        "frames": 575,
+        "windowMs": 9565,
+        "avgFps": 60.1,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over25ms": 0,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "framesSteady": {
+        "frames": 234,
+        "windowMs": 4033,
+        "avgFps": 58,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 100,
+        "over25ms": 2,
+        "over50ms": 2,
+        "over100ms": 0
+      },
+      "framesSplitMs": 9565,
+      "longTasks": [],
+      "audioState": "running",
+      "audioBgm": "mirror",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 18369
+    },
+    {
+      "run": 4,
+      "marks": {
+        "titleInteractiveMs": 1115
+      },
+      "clickTimes": {
+        "challenge": 4356,
+        "battleStart": 4550
+      },
+      "bgmPlayed": true,
+      "bgmStart": {
+        "t": 14219,
+        "duration": 59.35,
+        "channels": 2,
+        "loop": true
+      },
+      "challengeToBgmPlayMs": 9863,
+      "battleStartToBgmPlayMs": 9669,
+      "bgmPlayedBeforeBattleStart": false,
+      "starts": [
+        {
+          "t": 14219,
+          "duration": 59.35,
+          "track": "mirror"
+        }
+      ],
+      "decodes": [
+        {
+          "t": 14038.7,
+          "durMs": 179,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14854,
+          "durMs": 295,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2904,
+          "responseEndMs": 14829,
+          "durationMs": 11925,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4370,
+          "responseEndMs": 14027,
+          "durationMs": 9657,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "mp3Concurrency": {
+        "titleVsMirrorOverlapMs": 9657,
+        "titleStart": 2904,
+        "mirrorStart": 4370,
+        "titleEnd": 14829,
+        "mirrorEnd": 14027
+      },
+      "framesLoading": {
+        "frames": 575,
+        "windowMs": 9572,
+        "avgFps": 60.1,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over25ms": 0,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "framesSteady": {
+        "frames": 233,
+        "windowMs": 4033,
+        "avgFps": 57.8,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 133.3,
+        "over25ms": 2,
+        "over50ms": 1,
+        "over100ms": 1
+      },
+      "framesSplitMs": 9572,
+      "longTasks": [],
+      "audioState": "running",
+      "audioBgm": "mirror",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 18258
+    },
+    {
+      "run": 5,
+      "marks": {
+        "titleInteractiveMs": 1091
+      },
+      "clickTimes": {
+        "challenge": 4460,
+        "battleStart": 4662
+      },
+      "bgmPlayed": true,
+      "bgmStart": {
+        "t": 14300,
+        "duration": 59.35,
+        "channels": 2,
+        "loop": true
+      },
+      "challengeToBgmPlayMs": 9840,
+      "battleStartToBgmPlayMs": 9638,
+      "bgmPlayedBeforeBattleStart": false,
+      "starts": [
+        {
+          "t": 14300,
+          "duration": 59.35,
+          "track": "mirror"
+        }
+      ],
+      "decodes": [
+        {
+          "t": 14143.7,
+          "durMs": 155.4,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14842.1,
+          "durMs": 259.9,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2898,
+          "responseEndMs": 14824,
+          "durationMs": 11926,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4470,
+          "responseEndMs": 14127,
+          "durationMs": 9657,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "mp3Concurrency": {
+        "titleVsMirrorOverlapMs": 9657,
+        "titleStart": 2898,
+        "mirrorStart": 4470,
+        "titleEnd": 14824,
+        "mirrorEnd": 14127
+      },
+      "framesLoading": {
+        "frames": 573,
+        "windowMs": 9535,
+        "avgFps": 60.1,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over25ms": 0,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "framesSteady": {
+        "frames": 234,
+        "windowMs": 4033,
+        "avgFps": 58,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 99.9,
+        "over25ms": 3,
+        "over50ms": 1,
+        "over100ms": 0
+      },
+      "framesSplitMs": 9535,
+      "longTasks": [],
+      "audioState": "running",
+      "audioBgm": "mirror",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 18330
+    }
+  ],
+  "finishedAt": "2026-12-23T17:51:52.706Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "consoleErrorsTotal": 0,
+    "pageErrorsTotal": 0,
+    "dbRequestsTotal": 0,
+    "bgmPlayedRuns": 5,
+    "battleStartToBgmPlayMs": {
+      "median": 9669,
+      "worst": {
+        "min": 9583,
+        "max": 9744
+      }
+    },
+    "challengeToBgmPlayMs": {
+      "median": 9863,
+      "worst": {
+        "min": 9840,
+        "max": 9911
+      }
+    },
+    "bgmPlayedBeforeBattleStartRuns": 0,
+    "mirrorDownloadMs": {
+      "median": 9657,
+      "worst": {
+        "min": 9657,
+        "max": 9658
+      }
+    },
+    "titleDownloadMs": {
+      "median": 11925,
+      "worst": {
+        "min": 11920,
+        "max": 11926
+      }
+    },
+    "mirrorDecodeMs": {
+      "median": 179,
+      "worst": {
+        "min": 155.4,
+        "max": 218.8
+      }
+    },
+    "titleDecodeMs": {
+      "median": 247.3,
+      "worst": {
+        "min": 229,
+        "max": 295
+      }
+    },
+    "titleVsMirrorOverlapMs": {
+      "median": 9658,
+      "worst": {
+        "min": 9657,
+        "max": 9658
+      }
+    },
+    "framesLoading": {
+      "avgFps": {
+        "median": 60.1,
+        "worst": {
+          "min": 60.1,
+          "max": 60.1
+        }
+      },
+      "p95": {
+        "median": 16.7,
+        "worst": {
+          "min": 16.7,
+          "max": 16.8
+        }
+      },
+      "p99": {
+        "median": 16.8,
+        "worst": {
+          "min": 16.8,
+          "max": 16.8
+        }
+      },
+      "max": {
+        "median": 16.8,
+        "worst": {
+          "min": 16.8,
+          "max": 16.8
+        }
+      },
+      "over25ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "over50ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "framesSteady": {
+      "avgFps": {
+        "median": 58,
+        "worst": {
+          "min": 57.5,
+          "max": 58.3
+        }
+      },
+      "p95": {
+        "median": 16.7,
+        "worst": {
+          "min": 16.7,
+          "max": 16.8
+        }
+      },
+      "max": {
+        "median": 100,
+        "worst": {
+          "min": 83.4,
+          "max": 133.3
+        }
+      },
+      "over50ms": {
+        "median": 2,
+        "worst": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    "runsDetail": [
+      {
+        "run": 1,
+        "battleStartToBgmPlayMs": 9583,
+        "starts": [
+          {
+            "t": 14933,
+            "duration": 59.35,
+            "track": "mirror"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 3528,
+            "responseEndMs": 15453,
+            "durationMs": 11925,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 5089,
+            "responseEndMs": 14747,
+            "durationMs": 9658,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14759.4,
+            "durMs": 172.9,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 15482.3,
+            "durMs": 245.1,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 2,
+        "battleStartToBgmPlayMs": 9744,
+        "starts": [
+          {
+            "t": 14407,
+            "duration": 59.35,
+            "track": "mirror"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2910,
+            "responseEndMs": 14831,
+            "durationMs": 11922,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4506,
+            "responseEndMs": 14164,
+            "durationMs": 9658,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14187.3,
+            "durMs": 218.8,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14857.7,
+            "durMs": 247.3,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 3,
+        "battleStartToBgmPlayMs": 9679,
+        "starts": [
+          {
+            "t": 14369,
+            "duration": 59.35,
+            "track": "mirror"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2903,
+            "responseEndMs": 14823,
+            "durationMs": 11920,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4483,
+            "responseEndMs": 14141,
+            "durationMs": 9657,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14153.9,
+            "durMs": 214.7,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14861.1,
+            "durMs": 229,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 4,
+        "battleStartToBgmPlayMs": 9669,
+        "starts": [
+          {
+            "t": 14219,
+            "duration": 59.35,
+            "track": "mirror"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2904,
+            "responseEndMs": 14829,
+            "durationMs": 11925,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4370,
+            "responseEndMs": 14027,
+            "durationMs": 9657,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14038.7,
+            "durMs": 179,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14854,
+            "durMs": 295,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 5,
+        "battleStartToBgmPlayMs": 9638,
+        "starts": [
+          {
+            "t": 14300,
+            "duration": 59.35,
+            "track": "mirror"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2898,
+            "responseEndMs": 14824,
+            "durationMs": 11926,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4470,
+            "responseEndMs": 14127,
+            "durationMs": 9657,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14143.7,
+            "durMs": 155.4,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14842.1,
+            "durMs": 259.9,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      }
+    ]
+  }
+}

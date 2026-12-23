@@ -1,0 +1,3695 @@
+{
+  "candidate": "a",
+  "env": "desktop",
+  "envNote": "headless Chromium 1280x800, CPU/네트워크 제한 없음",
+  "distDir": "/workspace/BBS_perf_opt_622/dist",
+  "siteUrl": "http://127.0.0.1:38917/BBS/",
+  "runsRequested": 5,
+  "startedAt": "2026-12-23T17:30:29.864Z",
+  "notes": [
+    "env-less vite build 결과를 로컬 정적 서버(/BBS/, gzip, assets max-age=600)로 서빙 — 운영 DB·외부 요청 없음",
+    "headless Chromium(서버) 모사 측정이며 실제 모바일 실기기 값이 아님",
+    "entryMs = 보스전 도전 클릭 → 전투 인트로(전투 시작 버튼) 표시, totalToControlMs = 내비게이션 시작(performance.now 0) → 전투 시작 클릭 후 전투 진행 화면",
+    "각 회차는 시나리오마다 새 BrowserContext(빈 캐시)를 쓴다"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 120,
+            "titleInteractiveMs": 121,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-BaIvZXS2.js",
+                  "transferSize": 117393,
+                  "encodedBodySize": 117093,
+                  "decodedBodySize": 376629,
+                  "startMs": 28,
+                  "durationMs": 17
+                }
+              ],
+              "rawBytes": 376629,
+              "gzipBytes": 117393
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 34,
+            "introToControlMs": 97,
+            "totalToControlMs": 403,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-BFheexl4.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/BossBattle-BFheexl4.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 747
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 544.5,
+          "selectionToControlMs": 639.5,
+          "entry": {
+            "entryMs": 18,
+            "introToControlMs": 77,
+            "totalToControlMs": 2419,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2602
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1040.1,
+          "selectionToControlMs": 1121.1,
+          "entry": {
+            "entryMs": 16,
+            "introToControlMs": 65,
+            "totalToControlMs": 2852,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3027
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2043.9,
+          "selectionToControlMs": 2129.9,
+          "entry": {
+            "entryMs": 16,
+            "introToControlMs": 70,
+            "totalToControlMs": 3887,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10003,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.3,
+              "p95": 16.8,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5304748,
+          "scriptDurationAfterBattleMs": 478.5,
+          "wallMs": 14058
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 1597
+            },
+            {
+              "name": "보이드",
+              "t": 1650
+            },
+            {
+              "name": "기어 나이트",
+              "t": 1694
+            },
+            {
+              "name": "미러",
+              "t": 1744
+            }
+          ],
+          "selectionIntervalsMs": [
+            53,
+            44,
+            50
+          ],
+          "maxSelectionIntervalMs": 53,
+          "rapidTriggeredChunkPaths": [],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "shared": {
+              "index": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 24,
+            "introToControlMs": 70,
+            "totalToControlMs": 2850,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ]
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3002
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 15,
+            "introToControlMs": 62,
+            "totalToControlMs": 1397
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 12,
+            "introToControlMs": 59,
+            "totalToControlMs": 1975,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3",
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2147
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 0,
+          "firstAlertShown": true,
+          "firstAlertText": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+          "firstStatusShown": false,
+          "manualRetry": true,
+          "retryPhase": {
+            "alertGone": true,
+            "hasHeading": true,
+            "hasStart": true
+          },
+          "recovered": true,
+          "entryMsAfterRecovery": 379,
+          "totalToControlMs": 2006,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 2166
+        },
+        "stale404": {
+          "attemptsBeforeClick": 0,
+          "attemptsAtFirstAlert": 1,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 2,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 2,
+          "attemptsTotal": 3,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3615
+        }
+      }
+    },
+    {
+      "run": 2,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 60,
+            "titleInteractiveMs": 60,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-BaIvZXS2.js",
+                  "transferSize": 117393,
+                  "encodedBodySize": 117093,
+                  "decodedBodySize": 376629,
+                  "startMs": 7,
+                  "durationMs": 9
+                }
+              ],
+              "rawBytes": 376629,
+              "gzipBytes": 117393
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 37,
+            "introToControlMs": 54,
+            "totalToControlMs": 236,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-BFheexl4.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/BossBattle-BFheexl4.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 427
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 534,
+          "selectionToControlMs": 596,
+          "entry": {
+            "entryMs": 28,
+            "introToControlMs": 34,
+            "totalToControlMs": 2344,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2510
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1040.6,
+          "selectionToControlMs": 1118.6,
+          "entry": {
+            "entryMs": 27,
+            "introToControlMs": 51,
+            "totalToControlMs": 2851,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3019
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2037.1,
+          "selectionToControlMs": 2100.1,
+          "entry": {
+            "entryMs": 26,
+            "introToControlMs": 37,
+            "totalToControlMs": 3835,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10006,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.2,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 4632728,
+          "scriptDurationAfterBattleMs": 463.2,
+          "wallMs": 14010
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 1594
+            },
+            {
+              "name": "보이드",
+              "t": 1648
+            },
+            {
+              "name": "기어 나이트",
+              "t": 1694
+            },
+            {
+              "name": "미러",
+              "t": 1738
+            }
+          ],
+          "selectionIntervalsMs": [
+            54,
+            46,
+            44
+          ],
+          "maxSelectionIntervalMs": 54,
+          "rapidTriggeredChunkPaths": [],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "shared": {
+              "index": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 25,
+            "introToControlMs": 68,
+            "totalToControlMs": 2856,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ]
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3009
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 19,
+            "introToControlMs": 64,
+            "totalToControlMs": 1399
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 10,
+            "introToControlMs": 50,
+            "totalToControlMs": 1977,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3",
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2143
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 0,
+          "firstAlertShown": true,
+          "firstAlertText": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+          "firstStatusShown": false,
+          "manualRetry": true,
+          "retryPhase": {
+            "alertGone": true,
+            "hasHeading": true,
+            "hasStart": true
+          },
+          "recovered": true,
+          "entryMsAfterRecovery": 364,
+          "totalToControlMs": 1989,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 2152
+        },
+        "stale404": {
+          "attemptsBeforeClick": 0,
+          "attemptsAtFirstAlert": 1,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 2,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 2,
+          "attemptsTotal": 3,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3609
+        }
+      }
+    },
+    {
+      "run": 3,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 43,
+            "titleInteractiveMs": 43,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-BaIvZXS2.js",
+                  "transferSize": 117393,
+                  "encodedBodySize": 117093,
+                  "decodedBodySize": 376629,
+                  "startMs": 4,
+                  "durationMs": 8
+                }
+              ],
+              "rawBytes": 376629,
+              "gzipBytes": 117393
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 28,
+            "introToControlMs": 70,
+            "totalToControlMs": 217,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-BFheexl4.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/BossBattle-BFheexl4.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 400
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 539.8,
+          "selectionToControlMs": 622.8,
+          "entry": {
+            "entryMs": 19,
+            "introToControlMs": 64,
+            "totalToControlMs": 2365,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2530
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1039.2,
+          "selectionToControlMs": 1106.2,
+          "entry": {
+            "entryMs": 18,
+            "introToControlMs": 49,
+            "totalToControlMs": 2825,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2991
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2033.6,
+          "selectionToControlMs": 2113.6,
+          "entry": {
+            "entryMs": 17,
+            "introToControlMs": 63,
+            "totalToControlMs": 3838,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10006,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.2,
+              "p95": 16.8,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5319944,
+          "scriptDurationAfterBattleMs": 473.8,
+          "wallMs": 14014
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 1582
+            },
+            {
+              "name": "보이드",
+              "t": 1637
+            },
+            {
+              "name": "기어 나이트",
+              "t": 1682
+            },
+            {
+              "name": "미러",
+              "t": 1730
+            }
+          ],
+          "selectionIntervalsMs": [
+            55,
+            45,
+            48
+          ],
+          "maxSelectionIntervalMs": 55,
+          "rapidTriggeredChunkPaths": [],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "shared": {
+              "index": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 26,
+            "introToControlMs": 55,
+            "totalToControlMs": 2829,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ]
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2989
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 28,
+            "introToControlMs": 51,
+            "totalToControlMs": 1402
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 11,
+            "introToControlMs": 52,
+            "totalToControlMs": 1970,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3",
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2129
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 0,
+          "firstAlertShown": true,
+          "firstAlertText": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+          "firstStatusShown": false,
+          "manualRetry": true,
+          "retryPhase": {
+            "alertGone": true,
+            "hasHeading": true,
+            "hasStart": true
+          },
+          "recovered": true,
+          "entryMsAfterRecovery": 365,
+          "totalToControlMs": 2004,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 2172
+        },
+        "stale404": {
+          "attemptsBeforeClick": 0,
+          "attemptsAtFirstAlert": 1,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 2,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 2,
+          "attemptsTotal": 3,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3687
+        }
+      }
+    },
+    {
+      "run": 4,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 47,
+            "titleInteractiveMs": 47,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-BaIvZXS2.js",
+                  "transferSize": 117393,
+                  "encodedBodySize": 117093,
+                  "decodedBodySize": 376629,
+                  "startMs": 4,
+                  "durationMs": 9
+                }
+              ],
+              "rawBytes": 376629,
+              "gzipBytes": 117393
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 32,
+            "introToControlMs": 75,
+            "totalToControlMs": 228,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-BFheexl4.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/BossBattle-BFheexl4.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 412
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 532.6,
+          "selectionToControlMs": 596.6,
+          "entry": {
+            "entryMs": 28,
+            "introToControlMs": 36,
+            "totalToControlMs": 2332,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2499
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1036.9,
+          "selectionToControlMs": 1118.9,
+          "entry": {
+            "entryMs": 27,
+            "introToControlMs": 55,
+            "totalToControlMs": 2865,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3040
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2030.4,
+          "selectionToControlMs": 2095.4,
+          "entry": {
+            "entryMs": 13,
+            "introToControlMs": 52,
+            "totalToControlMs": 3844,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10005,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.3,
+              "p95": 16.8,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5290932,
+          "scriptDurationAfterBattleMs": 471.2,
+          "wallMs": 14022
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 1591
+            },
+            {
+              "name": "보이드",
+              "t": 1644
+            },
+            {
+              "name": "기어 나이트",
+              "t": 1691
+            },
+            {
+              "name": "미러",
+              "t": 1736
+            }
+          ],
+          "selectionIntervalsMs": [
+            53,
+            47,
+            45
+          ],
+          "maxSelectionIntervalMs": 53,
+          "rapidTriggeredChunkPaths": [],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "shared": {
+              "index": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 25,
+            "introToControlMs": 64,
+            "totalToControlMs": 2835,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ]
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2997
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 27,
+            "introToControlMs": 52,
+            "totalToControlMs": 1426
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 12,
+            "introToControlMs": 52,
+            "totalToControlMs": 1993,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3",
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2152
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 0,
+          "firstAlertShown": true,
+          "firstAlertText": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+          "firstStatusShown": false,
+          "manualRetry": true,
+          "retryPhase": {
+            "alertGone": true,
+            "hasHeading": true,
+            "hasStart": true
+          },
+          "recovered": true,
+          "entryMsAfterRecovery": 378,
+          "totalToControlMs": 1991,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 2151
+        },
+        "stale404": {
+          "attemptsBeforeClick": 0,
+          "attemptsAtFirstAlert": 1,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 2,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 2,
+          "attemptsTotal": 3,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3682
+        }
+      }
+    },
+    {
+      "run": 5,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 49,
+            "titleInteractiveMs": 49,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-BaIvZXS2.js",
+                  "transferSize": 117393,
+                  "encodedBodySize": 117093,
+                  "decodedBodySize": 376629,
+                  "startMs": 4,
+                  "durationMs": 9
+                }
+              ],
+              "rawBytes": 376629,
+              "gzipBytes": 117393
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 38,
+            "introToControlMs": 52,
+            "totalToControlMs": 200,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-BFheexl4.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/BossBattle-BFheexl4.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 382
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 537,
+          "selectionToControlMs": 597,
+          "entry": {
+            "entryMs": 27,
+            "introToControlMs": 33,
+            "totalToControlMs": 2333,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2499
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1036.9,
+          "selectionToControlMs": 1119.9,
+          "entry": {
+            "entryMs": 28,
+            "introToControlMs": 55,
+            "totalToControlMs": 2846,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3008
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2039.6,
+          "selectionToControlMs": 2103.6,
+          "entry": {
+            "entryMs": 18,
+            "introToControlMs": 46,
+            "totalToControlMs": 3829,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadChunkPaths": [],
+            "preloadChunkCount": 0,
+            "chunksBeforeSelection": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ],
+            "entryChunkCount": 1,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 0,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 0,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 0
+              },
+              "shared": {
+                "index": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10009,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.2,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5225984,
+          "scriptDurationAfterBattleMs": 458.2,
+          "wallMs": 14008
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 1600
+            },
+            {
+              "name": "보이드",
+              "t": 1653
+            },
+            {
+              "name": "기어 나이트",
+              "t": 1696
+            },
+            {
+              "name": "미러",
+              "t": 1741
+            }
+          ],
+          "selectionIntervalsMs": [
+            53,
+            43,
+            45
+          ],
+          "maxSelectionIntervalMs": 53,
+          "rapidTriggeredChunkPaths": [],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "shared": {
+              "index": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 26,
+            "introToControlMs": 39,
+            "totalToControlMs": 2790,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "entryChunkPaths": [
+              "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+              "/BBS/assets/RotateNotice-oZbnVvQh.js"
+            ]
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2962
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 18,
+            "introToControlMs": 63,
+            "totalToControlMs": 1407
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 12,
+            "introToControlMs": 52,
+            "totalToControlMs": 1975,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3",
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2144
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 0,
+          "firstAlertShown": true,
+          "firstAlertText": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+          "firstStatusShown": false,
+          "manualRetry": true,
+          "retryPhase": {
+            "alertGone": true,
+            "hasHeading": true,
+            "hasStart": true
+          },
+          "recovered": true,
+          "entryMsAfterRecovery": 385,
+          "totalToControlMs": 2013,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 2178
+        },
+        "stale404": {
+          "attemptsBeforeClick": 0,
+          "attemptsAtFirstAlert": 1,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 2,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 2,
+          "attemptsTotal": 3,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "/BBS/assets/index-BaIvZXS2.js",
+            "/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "/BBS/assets/RotateNotice-oZbnVvQh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:38917/BBS/assets/index-BaIvZXS2.js:9:266369)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:38917/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3694
+        }
+      }
+    }
+  ],
+  "finishedAt": "2026-12-23T17:33:05.575Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "coldLoad": {
+      "titleTextMs": {
+        "median": 49,
+        "worst": {
+          "min": 43,
+          "max": 120
+        }
+      },
+      "titleInteractiveMs": {
+        "median": 49,
+        "worst": {
+          "min": 43,
+          "max": 121
+        }
+      },
+      "initialJsRawBytes": {
+        "median": 376629,
+        "worst": {
+          "min": 376629,
+          "max": 376629
+        }
+      },
+      "initialJsGzipBytes": {
+        "median": 117393,
+        "worst": {
+          "min": 117393,
+          "max": 117393
+        }
+      },
+      "initialCssRawBytes": {
+        "median": 37947,
+        "worst": {
+          "min": 37947,
+          "max": 37947
+        }
+      },
+      "initialJsFiles": [
+        [
+          "/BBS/assets/index-BaIvZXS2.js"
+        ],
+        [
+          "/BBS/assets/index-BaIvZXS2.js"
+        ],
+        [
+          "/BBS/assets/index-BaIvZXS2.js"
+        ],
+        [
+          "/BBS/assets/index-BaIvZXS2.js"
+        ],
+        [
+          "/BBS/assets/index-BaIvZXS2.js"
+        ]
+      ],
+      "audioRequestedOnColdLoad": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "immediate": {
+      "entryMs": {
+        "median": 34,
+        "worst": {
+          "min": 28,
+          "max": 38
+        }
+      },
+      "introToControlMs": {
+        "median": 70,
+        "worst": {
+          "min": 52,
+          "max": 97
+        }
+      },
+      "totalToControlMs": {
+        "median": 228,
+        "worst": {
+          "min": 200,
+          "max": 403
+        }
+      },
+      "preloadBeforeChallenge": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "chunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "chunksAfterClick": [
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ]
+    },
+    "delay500": {
+      "entryMs": {
+        "median": 27,
+        "worst": {
+          "min": 18,
+          "max": 28
+        }
+      },
+      "introToControlMs": {
+        "median": 36,
+        "worst": {
+          "min": 33,
+          "max": 77
+        }
+      },
+      "selectionToControlMs": {
+        "median": 597,
+        "worst": {
+          "min": 596,
+          "max": 639.5
+        }
+      },
+      "totalToControlMs": {
+        "median": 2344,
+        "worst": {
+          "min": 2332,
+          "max": 2419
+        }
+      },
+      "preloadChunkCount": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "entryChunkCount": {
+        "median": 1,
+        "worst": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "unnecessaryBossChunksAfterSelection": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherBossChunksNotFinal": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "preloadedWhileDefaultSelected": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "selectionToChallengeMs": {
+        "median": 537,
+        "worst": {
+          "min": 532.6,
+          "max": 544.5
+        }
+      },
+      "preloadChunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ]
+    },
+    "delay1000": {
+      "entryMs": {
+        "median": 27,
+        "worst": {
+          "min": 16,
+          "max": 28
+        }
+      },
+      "introToControlMs": {
+        "median": 55,
+        "worst": {
+          "min": 49,
+          "max": 65
+        }
+      },
+      "selectionToControlMs": {
+        "median": 1118.9,
+        "worst": {
+          "min": 1106.2,
+          "max": 1121.1
+        }
+      },
+      "totalToControlMs": {
+        "median": 2851,
+        "worst": {
+          "min": 2825,
+          "max": 2865
+        }
+      },
+      "preloadChunkCount": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "entryChunkCount": {
+        "median": 1,
+        "worst": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "unnecessaryBossChunksAfterSelection": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherBossChunksNotFinal": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "preloadedWhileDefaultSelected": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "selectionToChallengeMs": {
+        "median": 1039.2,
+        "worst": {
+          "min": 1036.9,
+          "max": 1040.6
+        }
+      },
+      "preloadChunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ]
+    },
+    "delay2000": {
+      "entryMs": {
+        "median": 17,
+        "worst": {
+          "min": 13,
+          "max": 26
+        }
+      },
+      "introToControlMs": {
+        "median": 52,
+        "worst": {
+          "min": 37,
+          "max": 70
+        }
+      },
+      "selectionToControlMs": {
+        "median": 2103.6,
+        "worst": {
+          "min": 2095.4,
+          "max": 2129.9
+        }
+      },
+      "totalToControlMs": {
+        "median": 3838,
+        "worst": {
+          "min": 3829,
+          "max": 3887
+        }
+      },
+      "preloadChunkCount": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "entryChunkCount": {
+        "median": 1,
+        "worst": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "unnecessaryBossChunksAfterSelection": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherBossChunksNotFinal": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "preloadedWhileDefaultSelected": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "selectionToChallengeMs": {
+        "median": 2037.1,
+        "worst": {
+          "min": 2030.4,
+          "max": 2043.9
+        }
+      },
+      "preloadChunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ],
+      "frames": {
+        "avgFps": {
+          "median": 60.1,
+          "worst": {
+            "min": 60.1,
+            "max": 60.1
+          }
+        },
+        "p95": {
+          "median": 16.7,
+          "worst": {
+            "min": 16.7,
+            "max": 16.8
+          }
+        },
+        "p99": {
+          "median": 16.8,
+          "worst": {
+            "min": 16.8,
+            "max": 16.8
+          }
+        },
+        "max": {
+          "median": 16.8,
+          "worst": {
+            "min": 16.8,
+            "max": 16.8
+          }
+        },
+        "over25ms": {
+          "median": 0,
+          "worst": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        "over50ms": {
+          "median": 0,
+          "worst": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        "first3sMax": {
+          "median": 16.8,
+          "worst": {
+            "min": 16.8,
+            "max": 16.8
+          }
+        },
+        "overlayAtEnd": [
+          "playing",
+          "playing",
+          "playing",
+          "playing",
+          "playing"
+        ]
+      }
+    },
+    "rapidSwitch": {
+      "selectionIntervalsMs": [
+        [
+          53,
+          44,
+          50
+        ],
+        [
+          54,
+          46,
+          44
+        ],
+        [
+          55,
+          45,
+          48
+        ],
+        [
+          53,
+          47,
+          45
+        ],
+        [
+          53,
+          43,
+          45
+        ]
+      ],
+      "maxSelectionIntervalMs": {
+        "median": 53,
+        "worst": {
+          "min": 53,
+          "max": 55
+        }
+      },
+      "rapidTriggeredBossChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "requestsBeforeChallengeBoss": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "entryMs": {
+        "median": 25,
+        "worst": {
+          "min": 24,
+          "max": 26
+        }
+      },
+      "totalToControlMs": {
+        "median": 2835,
+        "worst": {
+          "min": 2790,
+          "max": 2856
+        }
+      },
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ],
+      "unnecessaryBossChunks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finalMirrorRequests": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "reentry": {
+      "firstEntryMs": {
+        "median": 19,
+        "worst": {
+          "min": 15,
+          "max": 28
+        }
+      },
+      "entryMs": {
+        "median": 12,
+        "worst": {
+          "min": 10,
+          "max": 12
+        }
+      },
+      "introToControlMs": {
+        "median": 52,
+        "worst": {
+          "min": 50,
+          "max": 59
+        }
+      },
+      "totalToControlMs": {
+        "median": 1975,
+        "worst": {
+          "min": 1970,
+          "max": 1993
+        }
+      },
+      "newBossChunkCount": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "newJsRequests": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "leftToTitleAll": true
+    },
+    "unstableAbort": {
+      "attemptsBeforeClick": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstAlertShown": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "manualRetry": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "recoveredAll": true,
+      "attemptsTotal": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "entryMsAfterRecovery": {
+        "median": 378,
+        "worst": {
+          "min": 364,
+          "max": 385
+        }
+      },
+      "totalToControlMs": {
+        "median": 2004,
+        "worst": {
+          "min": 1989,
+          "max": 2013
+        }
+      },
+      "consoleErrorCounts": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "pageErrorCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stale404": {
+      "attemptsBeforeClick": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "attemptsAtFirstAlert": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "firstAlertReloadHint": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "preservedAll": true,
+      "attemptsAtSecondAlert": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "secondAlertGuidanceAll": true,
+      "attemptsBeforeReloadedClick": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "attemptsTotal": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "afterReloadAll": true,
+      "consoleErrorCounts": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "pageErrorCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "integrity": {
+      "consoleErrorsNormalScenarios": [],
+      "pageErrorsAll": [],
+      "dbRequestsTotal": [],
+      "normalScenarios": [
+        "immediate",
+        "delay500",
+        "delay1000",
+        "delay2000",
+        "rapidSwitch",
+        "reentry"
+      ],
+      "coldAudioRequestedRuns": 0,
+      "mp3AllByIdle": {
+        "immediate": [
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ]
+        ],
+        "delay1000": [
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ]
+        ],
+        "rapid": [
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ]
+        ]
+      }
+    }
+  }
+}

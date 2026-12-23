@@ -1,0 +1,456 @@
+{
+  "scenario": "reenterLoading",
+  "env": "mobile-4x-fast3g",
+  "envNote": "headless Chromium 390x844 isMobile, CDP CPU 4x 제한, Fast 3G 모사(1.6Mbps/750kbps/RTT 150ms)",
+  "distDir": "/workspace/BBS_perf_opt_622_b/dist",
+  "runsRequested": 5,
+  "startedAt": "2026-12-23T17:54:14.903Z",
+  "notes": [
+    "오디오 코드·음원 변경 0 — 페이지 주입 계측(Resource Timing, decodeAudioData·createBufferSource.start 래핑)만 사용",
+    "headless Chromium(서버) 모사 측정이며 실제 모바일 실기기 청취/측정값이 아님",
+    "BGM 시작 = AudioBufferSourceNode.start 호출 시각 중 버퍼 길이 5초 초과(BGM 트랙 길이로 식별)"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "reenterClickT": 5519,
+      "mirrorBgmStartedAfterReentry": false,
+      "bgmStarts": [],
+      "decodes": [
+        {
+          "t": 14543.9,
+          "durMs": 186,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 15285,
+          "durMs": 261.6,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 3340,
+          "responseEndMs": 15261,
+          "durationMs": 11922,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4866,
+          "responseEndMs": 14527,
+          "durationMs": 9661,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "audioBgm": "mirror",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 46815
+    },
+    {
+      "run": 2,
+      "reenterClickT": 5260,
+      "mirrorBgmStartedAfterReentry": false,
+      "bgmStarts": [],
+      "decodes": [
+        {
+          "t": 14328.1,
+          "durMs": 169,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14957.8,
+          "durMs": 264.3,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 3003,
+          "responseEndMs": 14928,
+          "durationMs": 11924,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4656,
+          "responseEndMs": 14313,
+          "durationMs": 9658,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "audioBgm": "mirror",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 46264
+    },
+    {
+      "run": 3,
+      "reenterClickT": 4902,
+      "mirrorBgmStartedAfterReentry": false,
+      "bgmStarts": [],
+      "decodes": [
+        {
+          "t": 13998.7,
+          "durMs": 180.9,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14783.8,
+          "durMs": 232.7,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2842,
+          "responseEndMs": 14763,
+          "durationMs": 11921,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4322,
+          "responseEndMs": 13983,
+          "durationMs": 9661,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "audioBgm": "mirror",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 45903
+    },
+    {
+      "run": 4,
+      "reenterClickT": 4891,
+      "mirrorBgmStartedAfterReentry": false,
+      "bgmStarts": [],
+      "decodes": [
+        {
+          "t": 14012.1,
+          "durMs": 169,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14840.5,
+          "durMs": 251.2,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2897,
+          "responseEndMs": 14818,
+          "durationMs": 11922,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4337,
+          "responseEndMs": 13992,
+          "durationMs": 9655,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "audioBgm": "mirror",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 45907
+    },
+    {
+      "run": 5,
+      "reenterClickT": 5060,
+      "mirrorBgmStartedAfterReentry": false,
+      "bgmStarts": [],
+      "decodes": [
+        {
+          "t": 14132.6,
+          "durMs": 186.7,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 14817.7,
+          "durMs": 267.2,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2868,
+          "responseEndMs": 14794,
+          "durationMs": 11926,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4457,
+          "responseEndMs": 14119,
+          "durationMs": 9661,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        }
+      ],
+      "audioBgm": "mirror",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 46135
+    }
+  ],
+  "finishedAt": "2026-12-23T17:58:06.497Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "consoleErrorsTotal": 0,
+    "pageErrorsTotal": 0,
+    "dbRequestsTotal": 0,
+    "mirrorBgmStartedAfterReentryRuns": 0,
+    "runsDetail": [
+      {
+        "run": 1,
+        "mirrorBgmStartedAfterReentry": false,
+        "bgmStarts": [],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 3340,
+            "responseEndMs": 15261,
+            "durationMs": 11922,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4866,
+            "responseEndMs": 14527,
+            "durationMs": 9661,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14543.9,
+            "durMs": 186,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 15285,
+            "durMs": 261.6,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 2,
+        "mirrorBgmStartedAfterReentry": false,
+        "bgmStarts": [],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 3003,
+            "responseEndMs": 14928,
+            "durationMs": 11924,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4656,
+            "responseEndMs": 14313,
+            "durationMs": 9658,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14328.1,
+            "durMs": 169,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14957.8,
+            "durMs": 264.3,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 3,
+        "mirrorBgmStartedAfterReentry": false,
+        "bgmStarts": [],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2842,
+            "responseEndMs": 14763,
+            "durationMs": 11921,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4322,
+            "responseEndMs": 13983,
+            "durationMs": 9661,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 13998.7,
+            "durMs": 180.9,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14783.8,
+            "durMs": 232.7,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 4,
+        "mirrorBgmStartedAfterReentry": false,
+        "bgmStarts": [],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2897,
+            "responseEndMs": 14818,
+            "durationMs": 11922,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4337,
+            "responseEndMs": 13992,
+            "durationMs": 9655,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14012.1,
+            "durMs": 169,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14840.5,
+            "durMs": 251.2,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      },
+      {
+        "run": 5,
+        "mirrorBgmStartedAfterReentry": false,
+        "bgmStarts": [],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2868,
+            "responseEndMs": 14794,
+            "durationMs": 11926,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4457,
+            "responseEndMs": 14119,
+            "durationMs": 9661,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          }
+        ],
+        "decodes": [
+          {
+            "t": 14132.6,
+            "durMs": 186.7,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 14817.7,
+            "durMs": 267.2,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,3845 @@
+{
+  "candidate": "b",
+  "env": "mobile-4x-fast3g",
+  "envNote": "headless Chromium 390x844 isMobile, CDP CPU 4x 제한, Fast 3G 모사(1.6Mbps/750kbps/RTT 150ms)",
+  "distDir": "/workspace/BBS_perf_opt_622_b/dist",
+  "siteUrl": "http://127.0.0.1:43117/BBS/",
+  "runsRequested": 5,
+  "startedAt": "2026-12-23T17:40:16.114Z",
+  "notes": [
+    "env-less vite build 결과를 로컬 정적 서버(/BBS/, gzip, assets max-age=600)로 서빙 — 운영 DB·외부 요청 없음",
+    "headless Chromium(서버) 모사 측정이며 실제 모바일 실기기 값이 아님",
+    "entryMs = 보스전 도전 클릭 → 전투 인트로(전투 시작 버튼) 표시, totalToControlMs = 내비게이션 시작(performance.now 0) → 전투 시작 클릭 후 전투 진행 화면",
+    "각 회차는 시나리오마다 새 BrowserContext(빈 캐시)를 쓴다"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 1355,
+            "titleInteractiveMs": 1356,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-CcQXxFZK.js",
+                  "transferSize": 117741,
+                  "encodedBodySize": 117441,
+                  "decodedBodySize": 377604,
+                  "startMs": 340,
+                  "durationMs": 776
+                }
+              ],
+              "rawBytes": 377604,
+              "gzipBytes": 117741
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 438,
+            "introToControlMs": 607,
+            "totalToControlMs": 2743,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-CqQaL91h.js",
+              "/BBS/assets/RotateNotice-B2EzeN4R.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3273
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 557.2,
+          "selectionToControlMs": 803.2,
+          "entry": {
+            "entryMs": 80,
+            "introToControlMs": 166,
+            "totalToControlMs": 4194,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4389
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1053.1,
+          "selectionToControlMs": 1236.1,
+          "entry": {
+            "entryMs": 55,
+            "introToControlMs": 128,
+            "totalToControlMs": 4582,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4793
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2046.1,
+          "selectionToControlMs": 2240.1,
+          "entry": {
+            "entryMs": 61,
+            "introToControlMs": 133,
+            "totalToControlMs": 5608,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 590,
+            "durationMs": 10014,
+            "avgFps": 58.9,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 100.1,
+            "over25ms": 3,
+            "over50ms": 2,
+            "over100ms": 1,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.1,
+              "p95": 16.8,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5880728,
+          "scriptDurationAfterBattleMs": 1622.6,
+          "wallMs": 15840
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 1,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1,
+            "RotateNotice": 1,
+            "gearKnightCurve": 1,
+            "achievementTrackers": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 2839
+            },
+            {
+              "name": "보이드",
+              "t": 2965
+            },
+            {
+              "name": "기어 나이트",
+              "t": 3048
+            },
+            {
+              "name": "미러",
+              "t": 3150
+            }
+          ],
+          "selectionIntervalsMs": [
+            126,
+            83,
+            102
+          ],
+          "maxSelectionIntervalMs": 126,
+          "rapidTriggeredChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "shared": {
+              "index": 1,
+              "RotateNotice": 1,
+              "gearKnightCurve": 1,
+              "achievementTrackers": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 67,
+            "introToControlMs": 92,
+            "totalToControlMs": 4364,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": []
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4568
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 55,
+            "introToControlMs": 113,
+            "totalToControlMs": 2998
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 25,
+            "introToControlMs": 119,
+            "totalToControlMs": 3723,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3932
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 1,
+          "firstAlertShown": false,
+          "firstAlertText": null,
+          "firstStatusShown": false,
+          "manualRetry": false,
+          "retryPhase": null,
+          "recovered": true,
+          "entryMsAfterRecovery": 367,
+          "totalToControlMs": 3628,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3825
+        },
+        "stale404": {
+          "attemptsBeforeClick": 1,
+          "attemptsAtFirstAlert": 2,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 3,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 4,
+          "attemptsTotal": 4,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/mirror.mp3 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/title.mp3 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 6983
+        }
+      }
+    },
+    {
+      "run": 2,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 1106,
+            "titleInteractiveMs": 1107,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-CcQXxFZK.js",
+                  "transferSize": 117741,
+                  "encodedBodySize": 117441,
+                  "decodedBodySize": 377604,
+                  "startMs": 172,
+                  "durationMs": 777
+                }
+              ],
+              "rawBytes": 377604,
+              "gzipBytes": 117741
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 441,
+            "introToControlMs": 620,
+            "totalToControlMs": 2446,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-CqQaL91h.js",
+              "/BBS/assets/RotateNotice-B2EzeN4R.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2720
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 552.2,
+          "selectionToControlMs": 715.2,
+          "entry": {
+            "entryMs": 71,
+            "introToControlMs": 92,
+            "totalToControlMs": 4182,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4380
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1058.8,
+          "selectionToControlMs": 1323.8,
+          "entry": {
+            "entryMs": 99,
+            "introToControlMs": 166,
+            "totalToControlMs": 4518,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4728
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2070.5,
+          "selectionToControlMs": 2313.5,
+          "entry": {
+            "entryMs": 86,
+            "introToControlMs": 157,
+            "totalToControlMs": 5744,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 594,
+            "durationMs": 10010,
+            "avgFps": 59.4,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 116.7,
+            "over25ms": 2,
+            "over50ms": 1,
+            "over100ms": 1,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.2,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5849476,
+          "scriptDurationAfterBattleMs": 1767.3,
+          "wallMs": 15978
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 1,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1,
+            "RotateNotice": 1,
+            "gearKnightCurve": 1,
+            "achievementTrackers": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 2791
+            },
+            {
+              "name": "보이드",
+              "t": 2916
+            },
+            {
+              "name": "기어 나이트",
+              "t": 3025
+            },
+            {
+              "name": "미러",
+              "t": 3152
+            }
+          ],
+          "selectionIntervalsMs": [
+            125,
+            109,
+            127
+          ],
+          "maxSelectionIntervalMs": 127,
+          "rapidTriggeredChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "shared": {
+              "index": 1,
+              "RotateNotice": 1,
+              "gearKnightCurve": 1,
+              "achievementTrackers": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 68,
+            "introToControlMs": 95,
+            "totalToControlMs": 4383,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": []
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4586
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 72,
+            "introToControlMs": 94,
+            "totalToControlMs": 3078
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 22,
+            "introToControlMs": 87,
+            "totalToControlMs": 3771,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3972
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 1,
+          "firstAlertShown": false,
+          "firstAlertText": null,
+          "firstStatusShown": false,
+          "manualRetry": false,
+          "retryPhase": null,
+          "recovered": true,
+          "entryMsAfterRecovery": 360,
+          "totalToControlMs": 3609,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3803
+        },
+        "stale404": {
+          "attemptsBeforeClick": 1,
+          "attemptsAtFirstAlert": 2,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 3,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 4,
+          "attemptsTotal": 4,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/title.mp3 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/mirror.mp3 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 7253
+        }
+      }
+    },
+    {
+      "run": 3,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 1104,
+            "titleInteractiveMs": 1105,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-CcQXxFZK.js",
+                  "transferSize": 117741,
+                  "encodedBodySize": 117441,
+                  "decodedBodySize": 377604,
+                  "startMs": 174,
+                  "durationMs": 777
+                }
+              ],
+              "rawBytes": 377604,
+              "gzipBytes": 117741
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 456,
+            "introToControlMs": 622,
+            "totalToControlMs": 2457,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-CqQaL91h.js",
+              "/BBS/assets/RotateNotice-B2EzeN4R.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2721
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 553.7,
+          "selectionToControlMs": 752.7,
+          "entry": {
+            "entryMs": 62,
+            "introToControlMs": 137,
+            "totalToControlMs": 4083,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4288
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1056.3,
+          "selectionToControlMs": 1254.3,
+          "entry": {
+            "entryMs": 63,
+            "introToControlMs": 135,
+            "totalToControlMs": 4478,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4667
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2068.8,
+          "selectionToControlMs": 2271.8,
+          "entry": {
+            "entryMs": 79,
+            "introToControlMs": 124,
+            "totalToControlMs": 5704,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 591,
+            "durationMs": 10006,
+            "avgFps": 59.1,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 99.9,
+            "over25ms": 2,
+            "over50ms": 2,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.3,
+              "p95": 16.8,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5889864,
+          "scriptDurationAfterBattleMs": 1932.9,
+          "wallMs": 15925
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 1,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1,
+            "RotateNotice": 1,
+            "gearKnightCurve": 1,
+            "achievementTrackers": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 2813
+            },
+            {
+              "name": "보이드",
+              "t": 2923
+            },
+            {
+              "name": "기어 나이트",
+              "t": 3012
+            },
+            {
+              "name": "미러",
+              "t": 3122
+            }
+          ],
+          "selectionIntervalsMs": [
+            110,
+            89,
+            110
+          ],
+          "maxSelectionIntervalMs": 110,
+          "rapidTriggeredChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "shared": {
+              "index": 1,
+              "RotateNotice": 1,
+              "gearKnightCurve": 1,
+              "achievementTrackers": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 51,
+            "introToControlMs": 90,
+            "totalToControlMs": 4325,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": []
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4522
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 57,
+            "introToControlMs": 85,
+            "totalToControlMs": 3085
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 24,
+            "introToControlMs": 101,
+            "totalToControlMs": 3783,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 3992
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 1,
+          "firstAlertShown": false,
+          "firstAlertText": null,
+          "firstStatusShown": false,
+          "manualRetry": false,
+          "retryPhase": null,
+          "recovered": true,
+          "entryMsAfterRecovery": 383,
+          "totalToControlMs": 3701,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3917
+        },
+        "stale404": {
+          "attemptsBeforeClick": 1,
+          "attemptsAtFirstAlert": 2,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 3,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 4,
+          "attemptsTotal": 4,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/title.mp3 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/mirror.mp3 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 7241
+        }
+      }
+    },
+    {
+      "run": 4,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 1100,
+            "titleInteractiveMs": 1101,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-CcQXxFZK.js",
+                  "transferSize": 117741,
+                  "encodedBodySize": 117441,
+                  "decodedBodySize": 377604,
+                  "startMs": 171,
+                  "durationMs": 777
+                }
+              ],
+              "rawBytes": 377604,
+              "gzipBytes": 117741
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 431,
+            "introToControlMs": 663,
+            "totalToControlMs": 2461,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-CqQaL91h.js",
+              "/BBS/assets/RotateNotice-B2EzeN4R.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2743
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 556.7,
+          "selectionToControlMs": 793.7,
+          "entry": {
+            "entryMs": 80,
+            "introToControlMs": 157,
+            "totalToControlMs": 4229,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4457
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1061.2,
+          "selectionToControlMs": 1265.2,
+          "entry": {
+            "entryMs": 56,
+            "introToControlMs": 148,
+            "totalToControlMs": 4748,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4947
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2054.1,
+          "selectionToControlMs": 2220.1,
+          "entry": {
+            "entryMs": 54,
+            "introToControlMs": 112,
+            "totalToControlMs": 5443,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 591,
+            "durationMs": 10015,
+            "avgFps": 59,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 133.4,
+            "over25ms": 2,
+            "over50ms": 2,
+            "over100ms": 1,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.1,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5800296,
+          "scriptDurationAfterBattleMs": 1497.7,
+          "wallMs": 15674
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 1,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1,
+            "RotateNotice": 1,
+            "gearKnightCurve": 1,
+            "achievementTrackers": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 2830
+            },
+            {
+              "name": "보이드",
+              "t": 2954
+            },
+            {
+              "name": "기어 나이트",
+              "t": 3050
+            },
+            {
+              "name": "미러",
+              "t": 3124
+            }
+          ],
+          "selectionIntervalsMs": [
+            124,
+            96,
+            74
+          ],
+          "maxSelectionIntervalMs": 124,
+          "rapidTriggeredChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "shared": {
+              "index": 1,
+              "RotateNotice": 1,
+              "gearKnightCurve": 1,
+              "achievementTrackers": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 57,
+            "introToControlMs": 102,
+            "totalToControlMs": 4328,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": []
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4525
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 66,
+            "introToControlMs": 130,
+            "totalToControlMs": 3104
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 31,
+            "introToControlMs": 107,
+            "totalToControlMs": 3835,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4045
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 1,
+          "firstAlertShown": false,
+          "firstAlertText": null,
+          "firstStatusShown": false,
+          "manualRetry": false,
+          "retryPhase": null,
+          "recovered": true,
+          "entryMsAfterRecovery": 369,
+          "totalToControlMs": 3675,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3869
+        },
+        "stale404": {
+          "attemptsBeforeClick": 1,
+          "attemptsAtFirstAlert": 2,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 3,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 4,
+          "attemptsTotal": 4,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/title.mp3 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/mirror.mp3 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 7118
+        }
+      }
+    },
+    {
+      "run": 5,
+      "scenarios": {
+        "immediate": {
+          "coldLoad": {
+            "titleTextMs": 1080,
+            "titleInteractiveMs": 1082,
+            "initialJs": {
+              "files": [
+                {
+                  "path": "/BBS/assets/index-CcQXxFZK.js",
+                  "transferSize": 117741,
+                  "encodedBodySize": 117441,
+                  "decodedBodySize": 377604,
+                  "startMs": 170,
+                  "durationMs": 778
+                }
+              ],
+              "rawBytes": 377604,
+              "gzipBytes": 117741
+            },
+            "initialCss": {
+              "rawBytes": 37947,
+              "gzipBytes": 7234
+            },
+            "initialAudio": []
+          },
+          "entry": {
+            "entryMs": 438,
+            "introToControlMs": 657,
+            "totalToControlMs": 2465,
+            "chunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunksAfterClick": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "chunkPathsBeforeClick": [],
+            "chunkPathsAfterClick": [
+              "/BBS/assets/BossBattle-CqQaL91h.js",
+              "/BBS/assets/RotateNotice-B2EzeN4R.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "preloadBeforeChallenge": 0
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 2739
+        },
+        "delay500": {
+          "delayRequestedMs": 500,
+          "selectionToChallengeMs": 575,
+          "selectionToControlMs": 832,
+          "entry": {
+            "entryMs": 90,
+            "introToControlMs": 167,
+            "totalToControlMs": 4366,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4569
+        },
+        "delay1000": {
+          "delayRequestedMs": 1000,
+          "selectionToChallengeMs": 1057.5,
+          "selectionToControlMs": 1246.5,
+          "entry": {
+            "entryMs": 62,
+            "introToControlMs": 127,
+            "totalToControlMs": 4736,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4943
+        },
+        "delay2000": {
+          "delayRequestedMs": 2000,
+          "selectionToChallengeMs": 2060,
+          "selectionToControlMs": 2291,
+          "entry": {
+            "entryMs": 76,
+            "introToControlMs": 155,
+            "totalToControlMs": 5555,
+            "preloadChunksBeforeClick": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "preloadChunkPaths": [
+              "/BBS/assets/MirrorBattle-D94-omeh.js"
+            ],
+            "preloadChunkCount": 1,
+            "chunksBeforeSelection": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "preloadedWhileDefaultSelected": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": [],
+            "entryChunkCount": 0,
+            "unnecessaryBossChunksAfterSelection": 0,
+            "otherBossChunksNotFinal": 1,
+            "requestsBeforeChallenge": {
+              "boss": {
+                "chrono": 1,
+                "gearknight": 0,
+                "void": 0,
+                "mirror": 1
+              },
+              "shared": {
+                "index": 1,
+                "RotateNotice": 1,
+                "gearKnightCurve": 1,
+                "achievementTrackers": 1
+              },
+              "index": 0
+            }
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "frames": {
+            "frameCount": 590,
+            "durationMs": 10010,
+            "avgFps": 59,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 166.6,
+            "over25ms": 2,
+            "over50ms": 1,
+            "over100ms": 1,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.2,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "heapAfterBattle": 5771280,
+          "scriptDurationAfterBattleMs": 1632.9,
+          "wallMs": 15780
+        },
+        "rapidSwitch": {
+          "beforeRapidChunks": {
+            "chrono": 1,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 0
+          },
+          "beforeRapidShared": {
+            "index": 1,
+            "RotateNotice": 1,
+            "gearKnightCurve": 1,
+            "achievementTrackers": 1
+          },
+          "selections": [
+            {
+              "name": "미러",
+              "t": 2775
+            },
+            {
+              "name": "보이드",
+              "t": 2886
+            },
+            {
+              "name": "기어 나이트",
+              "t": 2995
+            },
+            {
+              "name": "미러",
+              "t": 3104
+            }
+          ],
+          "selectionIntervalsMs": [
+            111,
+            109,
+            109
+          ],
+          "maxSelectionIntervalMs": 111,
+          "rapidTriggeredChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "rapidTriggeredBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "requestsBeforeChallenge": {
+            "boss": {
+              "chrono": 1,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 1
+            },
+            "shared": {
+              "index": 1,
+              "RotateNotice": 1,
+              "gearKnightCurve": 1,
+              "achievementTrackers": 1
+            },
+            "index": 0
+          },
+          "entry": {
+            "entryMs": 58,
+            "introToControlMs": 106,
+            "totalToControlMs": 4324,
+            "entryChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "entryChunkPaths": []
+          },
+          "allSinceRapidBossChunks": {
+            "chrono": 0,
+            "gearknight": 0,
+            "void": 0,
+            "mirror": 1
+          },
+          "unnecessaryBossChunks": 0,
+          "finalMirrorRequests": 1,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4537
+        },
+        "reentry": {
+          "firstEntry": {
+            "entryMs": 78,
+            "introToControlMs": 106,
+            "totalToControlMs": 3172
+          },
+          "leftToTitle": true,
+          "reentry": {
+            "entryMs": 25,
+            "introToControlMs": 102,
+            "totalToControlMs": 3886,
+            "newBossChunkCount": 0,
+            "newBossChunks": {
+              "chrono": 0,
+              "gearknight": 0,
+              "void": 0,
+              "mirror": 0
+            },
+            "newJsRequests": []
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "mp3Requested": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "dbRequests": [],
+          "wallMs": 4080
+        },
+        "unstableAbort": {
+          "attemptsBeforeClick": 1,
+          "firstAlertShown": false,
+          "firstAlertText": null,
+          "firstStatusShown": false,
+          "manualRetry": false,
+          "retryPhase": null,
+          "recovered": true,
+          "entryMsAfterRecovery": 377,
+          "totalToControlMs": 3780,
+          "attemptsTotal": 2,
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "entryChunkPaths": [
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: net::ERR_FAILED"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_FAILED"
+          ],
+          "dbRequests": [],
+          "wallMs": 3985
+        },
+        "stale404": {
+          "attemptsBeforeClick": 1,
+          "attemptsAtFirstAlert": 2,
+          "firstAlert": {
+            "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+            "reloadHint": false
+          },
+          "diffBefore": true,
+          "preserved": {
+            "hasMirrorTitle": true,
+            "diffSelected": true
+          },
+          "attemptsAtSecondAlert": 3,
+          "secondAlert": {
+            "reloadHint": true,
+            "hasReloadButton": true
+          },
+          "attemptsBeforeReloadedClick": 4,
+          "attemptsTotal": 4,
+          "afterReload": {
+            "alertVisible": false,
+            "heading": true
+          },
+          "jsRequests": [
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "/BBS/assets/index-CcQXxFZK.js",
+            "/BBS/assets/BossBattle-CqQaL91h.js",
+            "/BBS/assets/RotateNotice-B2EzeN4R.js",
+            "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "/BBS/assets/MirrorBattle-D94-omeh.js"
+          ],
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)",
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+            "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:43117/BBS/assets/index-CcQXxFZK.js:9:266436)"
+          ],
+          "pageErrors": [],
+          "failedRequests": [
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/mirror.mp3 · net::ERR_ABORTED",
+            "GET http://127.0.0.1:43117/BBS/audio/title.mp3 · net::ERR_ABORTED"
+          ],
+          "dbRequests": [],
+          "wallMs": 7114
+        }
+      }
+    }
+  ],
+  "finishedAt": "2026-12-23T17:44:14.127Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "coldLoad": {
+      "titleTextMs": {
+        "median": 1104,
+        "worst": {
+          "min": 1080,
+          "max": 1355
+        }
+      },
+      "titleInteractiveMs": {
+        "median": 1105,
+        "worst": {
+          "min": 1082,
+          "max": 1356
+        }
+      },
+      "initialJsRawBytes": {
+        "median": 377604,
+        "worst": {
+          "min": 377604,
+          "max": 377604
+        }
+      },
+      "initialJsGzipBytes": {
+        "median": 117741,
+        "worst": {
+          "min": 117741,
+          "max": 117741
+        }
+      },
+      "initialCssRawBytes": {
+        "median": 37947,
+        "worst": {
+          "min": 37947,
+          "max": 37947
+        }
+      },
+      "initialJsFiles": [
+        [
+          "/BBS/assets/index-CcQXxFZK.js"
+        ],
+        [
+          "/BBS/assets/index-CcQXxFZK.js"
+        ],
+        [
+          "/BBS/assets/index-CcQXxFZK.js"
+        ],
+        [
+          "/BBS/assets/index-CcQXxFZK.js"
+        ],
+        [
+          "/BBS/assets/index-CcQXxFZK.js"
+        ]
+      ],
+      "audioRequestedOnColdLoad": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "immediate": {
+      "entryMs": {
+        "median": 438,
+        "worst": {
+          "min": 431,
+          "max": 456
+        }
+      },
+      "introToControlMs": {
+        "median": 622,
+        "worst": {
+          "min": 607,
+          "max": 663
+        }
+      },
+      "totalToControlMs": {
+        "median": 2461,
+        "worst": {
+          "min": 2446,
+          "max": 2743
+        }
+      },
+      "preloadBeforeChallenge": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "chunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "chunksAfterClick": [
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ]
+    },
+    "delay500": {
+      "entryMs": {
+        "median": 80,
+        "worst": {
+          "min": 62,
+          "max": 90
+        }
+      },
+      "introToControlMs": {
+        "median": 157,
+        "worst": {
+          "min": 92,
+          "max": 167
+        }
+      },
+      "selectionToControlMs": {
+        "median": 793.7,
+        "worst": {
+          "min": 715.2,
+          "max": 832
+        }
+      },
+      "totalToControlMs": {
+        "median": 4194,
+        "worst": {
+          "min": 4083,
+          "max": 4366
+        }
+      },
+      "preloadChunkCount": {
+        "median": 1,
+        "worst": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "entryChunkCount": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "unnecessaryBossChunksAfterSelection": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherBossChunksNotFinal": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "preloadedWhileDefaultSelected": [
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "selectionToChallengeMs": {
+        "median": 556.7,
+        "worst": {
+          "min": 552.2,
+          "max": 575
+        }
+      },
+      "preloadChunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ],
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ]
+    },
+    "delay1000": {
+      "entryMs": {
+        "median": 62,
+        "worst": {
+          "min": 55,
+          "max": 99
+        }
+      },
+      "introToControlMs": {
+        "median": 135,
+        "worst": {
+          "min": 127,
+          "max": 166
+        }
+      },
+      "selectionToControlMs": {
+        "median": 1254.3,
+        "worst": {
+          "min": 1236.1,
+          "max": 1323.8
+        }
+      },
+      "totalToControlMs": {
+        "median": 4582,
+        "worst": {
+          "min": 4478,
+          "max": 4748
+        }
+      },
+      "preloadChunkCount": {
+        "median": 1,
+        "worst": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "entryChunkCount": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "unnecessaryBossChunksAfterSelection": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherBossChunksNotFinal": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "preloadedWhileDefaultSelected": [
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "selectionToChallengeMs": {
+        "median": 1057.5,
+        "worst": {
+          "min": 1053.1,
+          "max": 1061.2
+        }
+      },
+      "preloadChunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ],
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ]
+    },
+    "delay2000": {
+      "entryMs": {
+        "median": 76,
+        "worst": {
+          "min": 54,
+          "max": 86
+        }
+      },
+      "introToControlMs": {
+        "median": 133,
+        "worst": {
+          "min": 112,
+          "max": 157
+        }
+      },
+      "selectionToControlMs": {
+        "median": 2271.8,
+        "worst": {
+          "min": 2220.1,
+          "max": 2313.5
+        }
+      },
+      "totalToControlMs": {
+        "median": 5608,
+        "worst": {
+          "min": 5443,
+          "max": 5744
+        }
+      },
+      "preloadChunkCount": {
+        "median": 1,
+        "worst": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "entryChunkCount": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "unnecessaryBossChunksAfterSelection": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherBossChunksNotFinal": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "preloadedWhileDefaultSelected": [
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "selectionToChallengeMs": {
+        "median": 2060,
+        "worst": {
+          "min": 2046.1,
+          "max": 2070.5
+        }
+      },
+      "preloadChunksBeforeClick": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ],
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "frames": {
+        "avgFps": {
+          "median": 59,
+          "worst": {
+            "min": 58.9,
+            "max": 59.4
+          }
+        },
+        "p95": {
+          "median": 16.8,
+          "worst": {
+            "min": 16.8,
+            "max": 16.8
+          }
+        },
+        "p99": {
+          "median": 16.8,
+          "worst": {
+            "min": 16.8,
+            "max": 16.8
+          }
+        },
+        "max": {
+          "median": 116.7,
+          "worst": {
+            "min": 99.9,
+            "max": 166.6
+          }
+        },
+        "over25ms": {
+          "median": 2,
+          "worst": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        "over50ms": {
+          "median": 2,
+          "worst": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        "first3sMax": {
+          "median": 16.8,
+          "worst": {
+            "min": 16.8,
+            "max": 16.8
+          }
+        },
+        "overlayAtEnd": [
+          "playing",
+          "playing",
+          "playing",
+          "playing",
+          "playing"
+        ]
+      }
+    },
+    "rapidSwitch": {
+      "selectionIntervalsMs": [
+        [
+          126,
+          83,
+          102
+        ],
+        [
+          125,
+          109,
+          127
+        ],
+        [
+          110,
+          89,
+          110
+        ],
+        [
+          124,
+          96,
+          74
+        ],
+        [
+          111,
+          109,
+          109
+        ]
+      ],
+      "maxSelectionIntervalMs": {
+        "median": 124,
+        "worst": {
+          "min": 110,
+          "max": 127
+        }
+      },
+      "rapidTriggeredBossChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ],
+      "requestsBeforeChallengeBoss": [
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 1
+        }
+      ],
+      "entryMs": {
+        "median": 58,
+        "worst": {
+          "min": 51,
+          "max": 68
+        }
+      },
+      "totalToControlMs": {
+        "median": 4328,
+        "worst": {
+          "min": 4324,
+          "max": 4383
+        }
+      },
+      "entryChunks": [
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 0,
+          "mirror": 0
+        }
+      ],
+      "unnecessaryBossChunks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finalMirrorRequests": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "reentry": {
+      "firstEntryMs": {
+        "median": 66,
+        "worst": {
+          "min": 55,
+          "max": 78
+        }
+      },
+      "entryMs": {
+        "median": 25,
+        "worst": {
+          "min": 22,
+          "max": 31
+        }
+      },
+      "introToControlMs": {
+        "median": 102,
+        "worst": {
+          "min": 87,
+          "max": 119
+        }
+      },
+      "totalToControlMs": {
+        "median": 3783,
+        "worst": {
+          "min": 3723,
+          "max": 3886
+        }
+      },
+      "newBossChunkCount": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "newJsRequests": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "leftToTitleAll": true
+    },
+    "unstableAbort": {
+      "attemptsBeforeClick": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "firstAlertShown": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "manualRetry": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "recoveredAll": true,
+      "attemptsTotal": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "entryMsAfterRecovery": {
+        "median": 369,
+        "worst": {
+          "min": 360,
+          "max": 383
+        }
+      },
+      "totalToControlMs": {
+        "median": 3675,
+        "worst": {
+          "min": 3609,
+          "max": 3780
+        }
+      },
+      "consoleErrorCounts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "pageErrorCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "stale404": {
+      "attemptsBeforeClick": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "attemptsAtFirstAlert": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "firstAlertReloadHint": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "preservedAll": true,
+      "attemptsAtSecondAlert": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "secondAlertGuidanceAll": true,
+      "attemptsBeforeReloadedClick": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "attemptsTotal": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "afterReloadAll": true,
+      "consoleErrorCounts": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "pageErrorCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "integrity": {
+      "consoleErrorsNormalScenarios": [],
+      "pageErrorsAll": [],
+      "dbRequestsTotal": [],
+      "normalScenarios": [
+        "immediate",
+        "delay500",
+        "delay1000",
+        "delay2000",
+        "rapidSwitch",
+        "reentry"
+      ],
+      "coldAudioRequestedRuns": 0,
+      "mp3AllByIdle": {
+        "immediate": [
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/chrono.mp3"
+          ]
+        ],
+        "delay1000": [
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ]
+        ],
+        "rapid": [
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ]
+        ]
+      }
+    }
+  }
+}

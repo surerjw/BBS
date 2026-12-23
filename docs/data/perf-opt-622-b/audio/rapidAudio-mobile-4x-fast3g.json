@@ -1,0 +1,1105 @@
+{
+  "scenario": "rapidAudio",
+  "env": "mobile-4x-fast3g",
+  "envNote": "headless Chromium 390x844 isMobile, CDP CPU 4x 제한, Fast 3G 모사(1.6Mbps/750kbps/RTT 150ms)",
+  "distDir": "/workspace/BBS_perf_opt_622_b/dist",
+  "runsRequested": 5,
+  "startedAt": "2026-12-23T17:51:56.093Z",
+  "notes": [
+    "오디오 코드·음원 변경 0 — 페이지 주입 계측(Resource Timing, decodeAudioData·createBufferSource.start 래핑)만 사용",
+    "headless Chromium(서버) 모사 측정이며 실제 모바일 실기기 청취/측정값이 아님",
+    "BGM 시작 = AudioBufferSourceNode.start 호출 시각 중 버퍼 길이 5초 초과(BGM 트랙 길이로 식별)"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "bgmStarts": [
+        {
+          "t": 26542,
+          "duration": 89.21,
+          "track": "void"
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 26542,
+        "duration": 89.21,
+        "track": "void"
+      },
+      "battleStartToVoidBgmMs": 18987,
+      "challengeVoidToVoidBgmMs": 19232,
+      "mirrorBgmPlayed": false,
+      "mirrorStart": null,
+      "decodes": [
+        {
+          "t": 18445.7,
+          "durMs": 183.3,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 19868.6,
+          "durMs": 285.3,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        },
+        {
+          "t": 26274.4,
+          "durMs": 266.8,
+          "bytes": 2148765,
+          "duration": 89.208,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 3500,
+          "responseEndMs": 19829,
+          "durationMs": 16329,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 5065,
+          "responseEndMs": 18435,
+          "durationMs": 13370,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        },
+        {
+          "file": "void.mp3",
+          "startMs": 7319,
+          "responseEndMs": 26227,
+          "durationMs": 18909,
+          "transferSize": 2149065,
+          "decodedBodySize": 2148765
+        }
+      ],
+      "mp3Overlaps": [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13370
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12510
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11116
+        }
+      ],
+      "concurrentMp3AtVoidEntry": [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      "audioBgm": "void",
+      "audioState": "running",
+      "clicks": [
+        {
+          "t": 3523,
+          "text": "보스 변경"
+        },
+        {
+          "t": 3943,
+          "text": "신규미러 Mirror앞선 수호자의 문법을 되"
+        },
+        {
+          "t": 5054,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 5525,
+          "text": "타이틀로"
+        },
+        {
+          "t": 5937,
+          "text": "보스 변경"
+        },
+        {
+          "t": 6175,
+          "text": "도전 가능보이드 Void중력과 공간을 비트는"
+        },
+        {
+          "t": 7310,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 7555,
+          "text": "전투 시작"
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 27475
+    },
+    {
+      "run": 2,
+      "bgmStarts": [
+        {
+          "t": 25935,
+          "duration": 89.21,
+          "track": "void"
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 25935,
+        "duration": 89.21,
+        "track": "void"
+      },
+      "battleStartToVoidBgmMs": 19102,
+      "challengeVoidToVoidBgmMs": 19270,
+      "mirrorBgmPlayed": false,
+      "mirrorStart": null,
+      "decodes": [
+        {
+          "t": 17881.1,
+          "durMs": 187.2,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 19254.5,
+          "durMs": 268.4,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        },
+        {
+          "t": 25668.9,
+          "durMs": 264.8,
+          "bytes": 2148765,
+          "duration": 89.208,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2886,
+          "responseEndMs": 19225,
+          "durationMs": 16339,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4467,
+          "responseEndMs": 17859,
+          "durationMs": 13393,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        },
+        {
+          "file": "void.mp3",
+          "startMs": 6672,
+          "responseEndMs": 25614,
+          "durationMs": 18942,
+          "transferSize": 2149065,
+          "decodedBodySize": 2148765
+        }
+      ],
+      "mp3Overlaps": [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13392
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12553
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11187
+        }
+      ],
+      "concurrentMp3AtVoidEntry": [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      "audioBgm": "void",
+      "audioState": "running",
+      "clicks": [
+        {
+          "t": 2898,
+          "text": "보스 변경"
+        },
+        {
+          "t": 3334,
+          "text": "신규미러 Mirror앞선 수호자의 문법을 되"
+        },
+        {
+          "t": 4454,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 4928,
+          "text": "타이틀로"
+        },
+        {
+          "t": 5342,
+          "text": "보스 변경"
+        },
+        {
+          "t": 5543,
+          "text": "도전 가능보이드 Void중력과 공간을 비트는"
+        },
+        {
+          "t": 6665,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 6833,
+          "text": "전투 시작"
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 26777
+    },
+    {
+      "run": 3,
+      "bgmStarts": [
+        {
+          "t": 25884,
+          "duration": 89.21,
+          "track": "void"
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 25884,
+        "duration": 89.21,
+        "track": "void"
+      },
+      "battleStartToVoidBgmMs": 19207,
+      "challengeVoidToVoidBgmMs": 19391,
+      "mirrorBgmPlayed": false,
+      "mirrorStart": null,
+      "decodes": [
+        {
+          "t": 17660.4,
+          "durMs": 194.5,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 19335.9,
+          "durMs": 296.7,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        },
+        {
+          "t": 25618,
+          "durMs": 264.4,
+          "bytes": 2148765,
+          "duration": 89.208,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2824,
+          "responseEndMs": 19295,
+          "durationMs": 16471,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4269,
+          "responseEndMs": 17645,
+          "durationMs": 13376,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        },
+        {
+          "file": "void.mp3",
+          "startMs": 6499,
+          "responseEndMs": 25556,
+          "durationMs": 19057,
+          "transferSize": 2149065,
+          "decodedBodySize": 2148765
+        }
+      ],
+      "mp3Overlaps": [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13376
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12796
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11146
+        }
+      ],
+      "concurrentMp3AtVoidEntry": [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      "audioBgm": "void",
+      "audioState": "running",
+      "clicks": [
+        {
+          "t": 2832,
+          "text": "보스 변경"
+        },
+        {
+          "t": 3145,
+          "text": "신규미러 Mirror앞선 수호자의 문법을 되"
+        },
+        {
+          "t": 4259,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 4686,
+          "text": "타이틀로"
+        },
+        {
+          "t": 5104,
+          "text": "보스 변경"
+        },
+        {
+          "t": 5373,
+          "text": "도전 가능보이드 Void중력과 공간을 비트는"
+        },
+        {
+          "t": 6493,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 6677,
+          "text": "전투 시작"
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 26665
+    },
+    {
+      "run": 4,
+      "bgmStarts": [
+        {
+          "t": 25883,
+          "duration": 89.21,
+          "track": "void"
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 25883,
+        "duration": 89.21,
+        "track": "void"
+      },
+      "battleStartToVoidBgmMs": 18975,
+      "challengeVoidToVoidBgmMs": 19171,
+      "mirrorBgmPlayed": false,
+      "mirrorStart": null,
+      "decodes": [
+        {
+          "t": 17974.1,
+          "durMs": 196.5,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 19215.7,
+          "durMs": 272,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        },
+        {
+          "t": 25671.8,
+          "durMs": 209.7,
+          "bytes": 2148765,
+          "duration": 89.208,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2896,
+          "responseEndMs": 19181,
+          "durationMs": 16286,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4548,
+          "responseEndMs": 17952,
+          "durationMs": 13404,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        },
+        {
+          "file": "void.mp3",
+          "startMs": 6719,
+          "responseEndMs": 25624,
+          "durationMs": 18905,
+          "transferSize": 2149065,
+          "decodedBodySize": 2148765
+        }
+      ],
+      "mp3Overlaps": [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13404
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12462
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11233
+        }
+      ],
+      "concurrentMp3AtVoidEntry": [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      "audioBgm": "void",
+      "audioState": "running",
+      "clicks": [
+        {
+          "t": 2908,
+          "text": "보스 변경"
+        },
+        {
+          "t": 3409,
+          "text": "신규미러 Mirror앞선 수호자의 문법을 되"
+        },
+        {
+          "t": 4538,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 4967,
+          "text": "타이틀로"
+        },
+        {
+          "t": 5366,
+          "text": "보스 변경"
+        },
+        {
+          "t": 5605,
+          "text": "도전 가능보이드 Void중력과 공간을 비트는"
+        },
+        {
+          "t": 6712,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 6908,
+          "text": "전투 시작"
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 26449
+    },
+    {
+      "run": 5,
+      "bgmStarts": [
+        {
+          "t": 26009,
+          "duration": 89.21,
+          "track": "void"
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 26009,
+        "duration": 89.21,
+        "track": "void"
+      },
+      "battleStartToVoidBgmMs": 18851,
+      "challengeVoidToVoidBgmMs": 19148,
+      "mirrorBgmPlayed": false,
+      "mirrorStart": null,
+      "decodes": [
+        {
+          "t": 17844.6,
+          "durMs": 187.2,
+          "bytes": 950482,
+          "duration": 59.35,
+          "channels": 2
+        },
+        {
+          "t": 19184.4,
+          "durMs": 251.1,
+          "bytes": 1393101,
+          "duration": 87,
+          "channels": 2
+        },
+        {
+          "t": 25699.3,
+          "durMs": 307.5,
+          "bytes": 2148765,
+          "duration": 89.208,
+          "channels": 2
+        }
+      ],
+      "mp3": [
+        {
+          "file": "title.mp3",
+          "startMs": 2914,
+          "responseEndMs": 19166,
+          "durationMs": 16252,
+          "transferSize": 1393401,
+          "decodedBodySize": 1393101
+        },
+        {
+          "file": "mirror.mp3",
+          "startMs": 4515,
+          "responseEndMs": 17831,
+          "durationMs": 13316,
+          "transferSize": 950782,
+          "decodedBodySize": 950482
+        },
+        {
+          "file": "void.mp3",
+          "startMs": 6868,
+          "responseEndMs": 25646,
+          "durationMs": 18779,
+          "transferSize": 2149065,
+          "decodedBodySize": 2148765
+        }
+      ],
+      "mp3Overlaps": [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13316
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12298
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 10963
+        }
+      ],
+      "concurrentMp3AtVoidEntry": [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      "audioBgm": "void",
+      "audioState": "running",
+      "clicks": [
+        {
+          "t": 2926,
+          "text": "보스 변경"
+        },
+        {
+          "t": 3379,
+          "text": "신규미러 Mirror앞선 수호자의 문법을 되"
+        },
+        {
+          "t": 4504,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 4944,
+          "text": "타이틀로"
+        },
+        {
+          "t": 5373,
+          "text": "보스 변경"
+        },
+        {
+          "t": 5724,
+          "text": "도전 가능보이드 Void중력과 공간을 비트는"
+        },
+        {
+          "t": 6861,
+          "text": "보스전 도전"
+        },
+        {
+          "t": 7158,
+          "text": "전투 시작"
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "wallMs": 26636
+    }
+  ],
+  "finishedAt": "2026-12-23T17:54:10.731Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "consoleErrorsTotal": 0,
+    "pageErrorsTotal": 0,
+    "dbRequestsTotal": 0,
+    "voidBgmPlayedRuns": 5,
+    "mirrorBgmPlayedRuns": 0,
+    "battleStartToVoidBgmMs": {
+      "median": 18987,
+      "worst": {
+        "min": 18851,
+        "max": 19207
+      }
+    },
+    "challengeVoidToVoidBgmMs": {
+      "median": 19232,
+      "worst": {
+        "min": 19148,
+        "max": 19391
+      }
+    },
+    "concurrentMp3AtVoidEntry": [
+      [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      [
+        "title.mp3",
+        "mirror.mp3"
+      ],
+      [
+        "title.mp3",
+        "mirror.mp3"
+      ]
+    ],
+    "mp3Overlaps": [
+      [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13370
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12510
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11116
+        }
+      ],
+      [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13392
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12553
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11187
+        }
+      ],
+      [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13376
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12796
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11146
+        }
+      ],
+      [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13404
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12462
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 11233
+        }
+      ],
+      [
+        {
+          "a": "title.mp3",
+          "b": "mirror.mp3",
+          "overlapMs": 13316
+        },
+        {
+          "a": "title.mp3",
+          "b": "void.mp3",
+          "overlapMs": 12298
+        },
+        {
+          "a": "mirror.mp3",
+          "b": "void.mp3",
+          "overlapMs": 10963
+        }
+      ]
+    ],
+    "runsDetail": [
+      {
+        "run": 1,
+        "bgmStarts": [
+          {
+            "t": 26542,
+            "duration": 89.21,
+            "track": "void"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 3500,
+            "responseEndMs": 19829,
+            "durationMs": 16329,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 5065,
+            "responseEndMs": 18435,
+            "durationMs": 13370,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          },
+          {
+            "file": "void.mp3",
+            "startMs": 7319,
+            "responseEndMs": 26227,
+            "durationMs": 18909,
+            "transferSize": 2149065,
+            "decodedBodySize": 2148765
+          }
+        ],
+        "decodes": [
+          {
+            "t": 18445.7,
+            "durMs": 183.3,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 19868.6,
+            "durMs": 285.3,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          },
+          {
+            "t": 26274.4,
+            "durMs": 266.8,
+            "bytes": 2148765,
+            "duration": 89.208,
+            "channels": 2
+          }
+        ],
+        "voidBgmPlayed": true
+      },
+      {
+        "run": 2,
+        "bgmStarts": [
+          {
+            "t": 25935,
+            "duration": 89.21,
+            "track": "void"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2886,
+            "responseEndMs": 19225,
+            "durationMs": 16339,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4467,
+            "responseEndMs": 17859,
+            "durationMs": 13393,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          },
+          {
+            "file": "void.mp3",
+            "startMs": 6672,
+            "responseEndMs": 25614,
+            "durationMs": 18942,
+            "transferSize": 2149065,
+            "decodedBodySize": 2148765
+          }
+        ],
+        "decodes": [
+          {
+            "t": 17881.1,
+            "durMs": 187.2,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 19254.5,
+            "durMs": 268.4,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          },
+          {
+            "t": 25668.9,
+            "durMs": 264.8,
+            "bytes": 2148765,
+            "duration": 89.208,
+            "channels": 2
+          }
+        ],
+        "voidBgmPlayed": true
+      },
+      {
+        "run": 3,
+        "bgmStarts": [
+          {
+            "t": 25884,
+            "duration": 89.21,
+            "track": "void"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2824,
+            "responseEndMs": 19295,
+            "durationMs": 16471,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4269,
+            "responseEndMs": 17645,
+            "durationMs": 13376,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          },
+          {
+            "file": "void.mp3",
+            "startMs": 6499,
+            "responseEndMs": 25556,
+            "durationMs": 19057,
+            "transferSize": 2149065,
+            "decodedBodySize": 2148765
+          }
+        ],
+        "decodes": [
+          {
+            "t": 17660.4,
+            "durMs": 194.5,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 19335.9,
+            "durMs": 296.7,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          },
+          {
+            "t": 25618,
+            "durMs": 264.4,
+            "bytes": 2148765,
+            "duration": 89.208,
+            "channels": 2
+          }
+        ],
+        "voidBgmPlayed": true
+      },
+      {
+        "run": 4,
+        "bgmStarts": [
+          {
+            "t": 25883,
+            "duration": 89.21,
+            "track": "void"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2896,
+            "responseEndMs": 19181,
+            "durationMs": 16286,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4548,
+            "responseEndMs": 17952,
+            "durationMs": 13404,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          },
+          {
+            "file": "void.mp3",
+            "startMs": 6719,
+            "responseEndMs": 25624,
+            "durationMs": 18905,
+            "transferSize": 2149065,
+            "decodedBodySize": 2148765
+          }
+        ],
+        "decodes": [
+          {
+            "t": 17974.1,
+            "durMs": 196.5,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 19215.7,
+            "durMs": 272,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          },
+          {
+            "t": 25671.8,
+            "durMs": 209.7,
+            "bytes": 2148765,
+            "duration": 89.208,
+            "channels": 2
+          }
+        ],
+        "voidBgmPlayed": true
+      },
+      {
+        "run": 5,
+        "bgmStarts": [
+          {
+            "t": 26009,
+            "duration": 89.21,
+            "track": "void"
+          }
+        ],
+        "mp3": [
+          {
+            "file": "title.mp3",
+            "startMs": 2914,
+            "responseEndMs": 19166,
+            "durationMs": 16252,
+            "transferSize": 1393401,
+            "decodedBodySize": 1393101
+          },
+          {
+            "file": "mirror.mp3",
+            "startMs": 4515,
+            "responseEndMs": 17831,
+            "durationMs": 13316,
+            "transferSize": 950782,
+            "decodedBodySize": 950482
+          },
+          {
+            "file": "void.mp3",
+            "startMs": 6868,
+            "responseEndMs": 25646,
+            "durationMs": 18779,
+            "transferSize": 2149065,
+            "decodedBodySize": 2148765
+          }
+        ],
+        "decodes": [
+          {
+            "t": 17844.6,
+            "durMs": 187.2,
+            "bytes": 950482,
+            "duration": 59.35,
+            "channels": 2
+          },
+          {
+            "t": 19184.4,
+            "durMs": 251.1,
+            "bytes": 1393101,
+            "duration": 87,
+            "channels": 2
+          },
+          {
+            "t": 25699.3,
+            "durMs": 307.5,
+            "bytes": 2148765,
+            "duration": 89.208,
+            "channels": 2
+          }
+        ],
+        "voidBgmPlayed": true
+      }
+    ]
+  }
+}

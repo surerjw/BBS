@@ -1,0 +1,301 @@
+{
+  "startedAt": "2026-12-23T18:02:42.179Z",
+  "distDir": "/workspace/BBS_perf_opt_622_b/dist",
+  "checks": [
+    {
+      "name": "cold-no-boss-chunk-at-interactive",
+      "pass": true,
+      "detail": "jsRequests=[\"/BBS/assets/index-CcQXxFZK.js\"]"
+    },
+    {
+      "name": "preload-after-interactive",
+      "pass": true,
+      "detail": "{\"preloaded\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0},\"delayAfterInteractiveMs\":266,\"resourceStarts\":{\"BossBattle\":443}}"
+    },
+    {
+      "name": "preload-no-battle-mount",
+      "pass": true,
+      "detail": "{\"billsBefore\":{\"canvas\":1,\"start\":false,\"status\":false,\"h1Count\":1,\"mp3\":0},\"billsAfter\":{\"canvas\":1,\"start\":false,\"status\":false,\"h1Count\":1,\"mp3\":0}}"
+    },
+    {
+      "name": "preload-no-audio-or-mp3-before-gesture",
+      "pass": true,
+      "detail": "{\"audioState\":\"none\",\"audioBgm\":\"title\",\"mp3Entries\":0,\"mp3Requests\":[]}"
+    },
+    {
+      "name": "preload-flow-no-errors-or-db",
+      "pass": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+    },
+    {
+      "name": "entry-reuses-preload-promise-chrono",
+      "pass": true,
+      "detail": "{\"before\":1,\"after\":1,\"entryMs\":148,\"bossCounts\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0}}"
+    },
+    {
+      "name": "select-mirror-preloads-only-mirror",
+      "pass": true,
+      "detail": "{\"afterSelect\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":1},\"uiBeforeEntry\":{\"start\":false,\"status\":false,\"canvas\":1}}"
+    },
+    {
+      "name": "entry-does-not-refetch-preloaded-chunk",
+      "pass": true,
+      "detail": "{\"afterEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":1},\"mirrorRequests\":[\"/BBS/assets/MirrorBattle-D94-omeh.js\"]}"
+    },
+    {
+      "name": "select-preload-battle-works-and-clean",
+      "pass": true,
+      "detail": "{\"canvas\":true,\"consoleErrors\":[],\"pageErrors\":[]}"
+    },
+    {
+      "name": "boss-select-preload-isolation-chrono",
+      "pass": true,
+      "detail": "{\"boss\":\"chrono\",\"beforeEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0},\"expectedBefore\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0},\"afterEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0},\"onlySelected\":true,\"noExtra\":true}"
+    },
+    {
+      "name": "boss-select-preload-isolation-gearknight",
+      "pass": true,
+      "detail": "{\"boss\":\"gearknight\",\"beforeEntry\":{\"chrono\":1,\"gearknight\":1,\"void\":0,\"mirror\":0},\"expectedBefore\":{\"chrono\":1,\"gearknight\":1,\"void\":0,\"mirror\":0},\"afterEntry\":{\"chrono\":1,\"gearknight\":1,\"void\":0,\"mirror\":0},\"onlySelected\":true,\"noExtra\":true}"
+    },
+    {
+      "name": "boss-select-preload-isolation-void",
+      "pass": true,
+      "detail": "{\"boss\":\"void\",\"beforeEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":1,\"mirror\":0},\"expectedBefore\":{\"chrono\":1,\"gearknight\":0,\"void\":1,\"mirror\":0},\"afterEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":1,\"mirror\":0},\"onlySelected\":true,\"noExtra\":true}"
+    },
+    {
+      "name": "boss-select-preload-isolation-mirror",
+      "pass": true,
+      "detail": "{\"boss\":\"mirror\",\"beforeEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":1},\"expectedBefore\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":1},\"afterEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":1},\"onlySelected\":true,\"noExtra\":true}"
+    },
+    {
+      "name": "rapid-switch-debounce-only-final-boss",
+      "pass": true,
+      "detail": "{\"beforeRapid\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0},\"afterRapid\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":1},\"intervals\":[53,45,54]}"
+    },
+    {
+      "name": "rapid-switch-entry-uses-preloaded",
+      "pass": true,
+      "detail": "{\"afterEntry\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":1}}"
+    },
+    {
+      "name": "immediate-entry-no-duplicate-request",
+      "pass": true,
+      "detail": "{\"bossCounts\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0},\"jsRequests\":[\"/BBS/assets/index-CcQXxFZK.js\",\"/BBS/assets/BossBattle-CqQaL91h.js\",\"/BBS/assets/RotateNotice-B2EzeN4R.js\",\"/BBS/assets/gearKnightCurve-CaP2730I.js\",\"/BBS/assets/achievementTrackers-Cd48iBQc.js\"]}"
+    },
+    {
+      "name": "double-click-single-start",
+      "pass": true,
+      "detail": "{\"mirrorReqs\":1,\"st\":{\"headingCount\":1,\"startButtons\":1,\"status\":false,\"alert\":false}}"
+    },
+    {
+      "name": "preload-failure-silent-on-title",
+      "pass": true,
+      "detail": "{\"attemptsAfterPreloadFail\":1,\"onTitle\":{\"alert\":false,\"titleOk\":true,\"loading\":false},\"pageErrors\":[]}"
+    },
+    {
+      "name": "preload-failure-entry-auto-recovers-with-retry-query",
+      "pass": true,
+      "detail": "{\"attempts\":2,\"retryUrls\":[\"/BBS/assets/MirrorBattle-D94-omeh.js\",\"/BBS/assets/MirrorBattle-D94-omeh.js?retry=1\"],\"recovered\":{\"alert\":false,\"heading\":true},\"consoleErrors\":1,\"pageErrors\":[]}"
+    },
+    {
+      "name": "stale-404-preload-fails-silently",
+      "pass": true,
+      "detail": "{\"attempts\":1,\"titleAfterPreload404\":{\"alert\":false,\"titleOk\":true}}"
+    },
+    {
+      "name": "stale-404-shows-error-screen-not-white",
+      "pass": true,
+      "detail": "{\"attemptsAtFirstAlert\":2,\"firstError\":{\"text\":\"Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침\",\"reloadHint\":false,\"hasRetry\":true,\"hasTitleReturn\":true,\"hasReload\":true,\"white\":false}}"
+    },
+    {
+      "name": "error-title-return-preserves-boss-and-difficulty",
+      "pass": true,
+      "detail": "{\"diffBefore\":true,\"preserved\":{\"hasMirrorTitle\":true,\"diffSelected\":true}}"
+    },
+    {
+      "name": "second-failure-shows-reload-guidance",
+      "pass": true,
+      "detail": "{\"attemptsAtSecondAlert\":3,\"secondError\":{\"reloadHint\":true,\"hasReload\":true}}"
+    },
+    {
+      "name": "page-reload-recovers-from-stale-chunk",
+      "pass": true,
+      "detail": "{\"attempts\":4,\"attemptsBeforeClick\":4,\"afterReload\":{\"alert\":false,\"heading\":true},\"pageErrors\":[]}"
+    },
+    {
+      "name": "playtest-direct-launch-?playtest=8",
+      "pass": true,
+      "detail": "{\"bc\":{\"chrono\":0,\"gearknight\":1,\"void\":0,\"mirror\":0},\"ownCount\":1}"
+    },
+    {
+      "name": "playtest-direct-launch-?playtest=mirror-rampage",
+      "pass": true,
+      "detail": "{\"bc\":{\"chrono\":0,\"gearknight\":0,\"void\":0,\"mirror\":1},\"ownCount\":1}"
+    },
+    {
+      "name": "mobile-preload-selected-boss-only",
+      "pass": true,
+      "detail": "{\"atInteractive\":{\"chrono\":0,\"gearknight\":0,\"void\":0,\"mirror\":0},\"after\":{\"chrono\":1,\"gearknight\":0,\"void\":0,\"mirror\":0}}"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-title-after-preload",
+      "file": "docs/data/perf-opt-622-b/validation/01-title-after-preload.png"
+    },
+    {
+      "name": "02-error-404-after-preload",
+      "file": "docs/data/perf-opt-622-b/validation/02-error-404-after-preload.png"
+    },
+    {
+      "name": "03-after-reload-recovered",
+      "file": "docs/data/perf-opt-622-b/validation/03-after-reload-recovered.png"
+    }
+  ],
+  "consoleErrorsByTest": {
+    "preload-flow": [],
+    "entry-reuse-chrono": [],
+    "select-preload": [],
+    "all-bosses-chrono": [],
+    "all-bosses-gearknight": [],
+    "all-bosses-void": [],
+    "all-bosses-mirror": [],
+    "rapid-switch": [],
+    "immediate-entry": [],
+    "double-click": [],
+    "preload-abort": [
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "stale-404": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:37545/BBS/assets/MirrorBattle-D94-omeh.js?retry=1",
+      "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:37545/BBS/assets/MirrorBattle-D94-omeh.js?retry=1 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:37545/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:37545/BBS/assets/index-CcQXxFZK.js:9:266436)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:37545/BBS/assets/MirrorBattle-D94-omeh.js?retry=2",
+      "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:37545/BBS/assets/MirrorBattle-D94-omeh.js?retry=2 \n    at Lazy\n    at Suspense\n    at Mg (http://127.0.0.1:37545/BBS/assets/index-CcQXxFZK.js:9:265987)\n    at Tg (http://127.0.0.1:37545/BBS/assets/index-CcQXxFZK.js:9:266436)"
+    ],
+    "playtest-?playtest=8": [],
+    "playtest-?playtest=mirror-rampage": [],
+    "mobile-preload": []
+  },
+  "pageErrorsByTest": {
+    "preload-flow": [],
+    "entry-reuse-chrono": [],
+    "select-preload": [],
+    "all-bosses-chrono": [],
+    "all-bosses-gearknight": [],
+    "all-bosses-void": [],
+    "all-bosses-mirror": [],
+    "rapid-switch": [],
+    "immediate-entry": [],
+    "double-click": [],
+    "preload-abort": [],
+    "stale-404": [],
+    "playtest-?playtest=8": [],
+    "playtest-?playtest=mirror-rampage": [],
+    "mobile-preload": []
+  },
+  "dbRequests": [],
+  "notes": [
+    "headless Chromium(서버) 로컬 정적 서버 검증 — 운영 DB·외부 네트워크 없음",
+    "청크 실패는 Playwright route interception으로 모사(네트워크 abort 1회 / 삭제된 청크 404)"
+  ],
+  "bossPreload": [
+    {
+      "boss": "chrono",
+      "beforeEntry": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 0
+      },
+      "expectedBefore": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 0
+      },
+      "afterEntry": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 0
+      },
+      "onlySelected": true,
+      "noExtra": true
+    },
+    {
+      "boss": "gearknight",
+      "beforeEntry": {
+        "chrono": 1,
+        "gearknight": 1,
+        "void": 0,
+        "mirror": 0
+      },
+      "expectedBefore": {
+        "chrono": 1,
+        "gearknight": 1,
+        "void": 0,
+        "mirror": 0
+      },
+      "afterEntry": {
+        "chrono": 1,
+        "gearknight": 1,
+        "void": 0,
+        "mirror": 0
+      },
+      "onlySelected": true,
+      "noExtra": true
+    },
+    {
+      "boss": "void",
+      "beforeEntry": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 1,
+        "mirror": 0
+      },
+      "expectedBefore": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 1,
+        "mirror": 0
+      },
+      "afterEntry": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 1,
+        "mirror": 0
+      },
+      "onlySelected": true,
+      "noExtra": true
+    },
+    {
+      "boss": "mirror",
+      "beforeEntry": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 1
+      },
+      "expectedBefore": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 1
+      },
+      "afterEntry": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 1
+      },
+      "onlySelected": true,
+      "noExtra": true
+    }
+  ],
+  "finishedAt": "2026-12-23T18:03:18.408Z",
+  "passed": 27,
+  "failed": 0
+}
