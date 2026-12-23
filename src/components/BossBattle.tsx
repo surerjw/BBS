@@ -64,7 +64,7 @@ import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
-import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { useGameSettings } from '../lib/settings';
 import { sfx, sound } from '../game/sound';
@@ -125,7 +125,22 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
   const [survivalMs, setSurvivalMs] = useState(0);
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
-  const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
+  const [runOutcome, setRunOutcome] = useState<(BestRecordOutcome & { survivalMs: number; cycle: number; stage: number }) | null>(null);
+  const runOutcomeKey = runOutcome?.key ?? null;
+  // 락 대기 중 다른 탭의 더 좋은 기록/커밋 결과에 맞춰 결과 화면을 수렴시킨다(낙관 후보 → 확정 기록 구분).
+  useEffect(() => {
+    if (!runOutcomeKey) return undefined;
+    return subscribeBestRecords((file) => {
+      setRunOutcome((prev) => {
+        if (!prev || prev.key !== runOutcomeKey) return prev;
+        const next = reconcileBestOutcome(prev, file);
+        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage
+          && next.best?.syncId === prev.best?.syncId && next.best?.survivalMs === prev.best?.survivalMs
+          && next.best?.cycle === prev.best?.cycle && next.best?.stage === prev.best?.stage && next.best?.synced === prev.best?.synced) return prev;
+        return { ...prev, ...next };
+      });
+    });
+  }, [runOutcomeKey]);
   const [bossHits, setBossHits] = useState(0);
   // 크로노 무한모드 진행 표시용(사이클/단계). 실제 판정 값은 stateRef가 갖는다.
   const [progress, setProgress] = useState<{ cycle: number; stageNo: 1 | 2 | 3 | 4 }>({ cycle: 1, stageNo: 1 });
@@ -737,7 +752,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         const cycle = s.cycle;
         const submitted = submitRun({ bossId: 'chrono', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage, reachVersion: 2 });
         setBestRecord(submitted.best);
-        setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
+        setRunOutcome({ ...outcomeFromSubmit(submitted, bestKey('chrono', 'endless', difficulty)), survivalMs, cycle, stage });
         setMessage(`크로노의 시간 속에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('chrono', cycle, stage, 2)}`);
       } else {
         setMessage('크로노의 시간 속에 갇혔다... 다시 도전하자.');
@@ -1431,6 +1446,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
                 <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
                   {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
                 </p>
+                {runOutcome.pendingSave && (
+                  <p className="text-xs font-normal text-amber-200/70">{bestSaveStateLabel(runOutcome)}</p>
+                )}
               </div>
             )}
             {unlockedHidden.length > 0 && (

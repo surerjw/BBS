@@ -36,7 +36,7 @@ import { supabase } from '../lib/supabaseClient';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
-import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -163,13 +163,26 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   const [message, setMessage] = useState('거울의 수호자 미러가 모습을 드러냈다!');
   const [survivalMs, setSurvivalMs] = useState(0);
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
-  const [runOutcome, setRunOutcome] = useState<{
-    isNewBest: boolean;
-    best: BestEntry | null;
+  const [runOutcome, setRunOutcome] = useState<(BestRecordOutcome & {
     survivalMs: number;
     cycle: number;
     stage: number;
-  } | null>(null);
+  }) | null>(null);
+  const runOutcomeKey = runOutcome?.key ?? null;
+  // 락 대기 중 다른 탭의 더 좋은 기록/커밋 결과에 맞춰 결과 화면을 수렴시킨다(낙관 후보 → 확정 기록 구분).
+  useEffect(() => {
+    if (!runOutcomeKey) return undefined;
+    return subscribeBestRecords((file) => {
+      setRunOutcome((prev) => {
+        if (!prev || prev.key !== runOutcomeKey) return prev;
+        const next = reconcileBestOutcome(prev, file);
+        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage
+          && next.best?.syncId === prev.best?.syncId && next.best?.survivalMs === prev.best?.survivalMs
+          && next.best?.cycle === prev.best?.cycle && next.best?.stage === prev.best?.stage && next.best?.synced === prev.best?.synced) return prev;
+        return { ...prev, ...next };
+      });
+    });
+  }, [runOutcomeKey]);
   const [exitArmed, setExitArmed] = useState(false);
   const [surpassFlash, setSurpassFlash] = useState(false);
   /** HUD의 남은 시간·하트 표시를 주기적으로 갱신하기 위한 틱(250ms). */
@@ -342,8 +355,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       });
       setBestRecord(submitted.best);
       setRunOutcome({
-        isNewBest: submitted.isNewBest,
-        best: submitted.best,
+        ...outcomeFromSubmit(submitted, bestKey('mirror', 'endless', difficulty)),
         survivalMs: survivalMsValue,
         cycle: reach.cycle,
         stage: reach.stage,
@@ -1122,6 +1134,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
                 <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-teal-100/70'}>
                   {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
                 </p>
+                {runOutcome.pendingSave && (
+                  <p className="text-xs font-normal text-amber-200/70">{bestSaveStateLabel(runOutcome)}</p>
+                )}
               </div>
             )}
             {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}

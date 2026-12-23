@@ -17,7 +17,7 @@ import {
   type BattleLaunch,
   type DifficultyOption,
 } from '../game/modes';
-import { getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
+import { bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
 import { achievementName, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
 
 const GEAR_PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
@@ -123,6 +123,8 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
   const [bestMirror, setBestMirror] = useState<BestEntry | null>(null);
   const [localVoid, setLocalVoid] = useState<BestEntry[]>([]);
   const [bestNotice, setBestNotice] = useState<string | null>(null);
+  // 영구 커밋 전에는 '저장 대기/이 탭에만 보관'을 보여 주고, 커밋이 끝나면 사라진다.
+  const [bestSaveHint, setBestSaveHint] = useState<string | null>(null);
   // 해금된 히든 업적(획득 전에는 아무것도 노출하지 않는다)
   const [hiddenUnlocks, setHiddenUnlocks] = useState<AchievementUnlock[]>([]);
   const [showBossSelect, setShowBossSelect] = useState(false);
@@ -177,6 +179,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
         .slice(0, 3),
     );
     setBestNotice(file.notice);
+    setBestSaveHint(bestSaveStateLabel(file));
   }, []);
 
   useEffect(() => {
@@ -535,6 +538,7 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
                 })}
               </div>
               {bestNotice && <p className="mt-1 text-[11px] text-amber-300/70">{bestNotice}</p>}
+              {bestSaveHint && <p className="mt-1 text-[11px] text-amber-200/80">{bestSaveHint}</p>}
             </div>
 
             {hiddenUnlocks.length > 0 && (

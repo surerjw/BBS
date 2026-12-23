@@ -62,7 +62,7 @@ import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
 import { achievementName, grantAchievement } from '../lib/achievements';
-import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -179,7 +179,22 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const [survivalMs, setSurvivalMs] = useState(0);
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
   const [surpassFlash, setSurpassFlash] = useState(false);
-  const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
+  const [runOutcome, setRunOutcome] = useState<(BestRecordOutcome & { survivalMs: number; cycle: number; stage: number }) | null>(null);
+  const runOutcomeKey = runOutcome?.key ?? null;
+  // 락 대기 중 다른 탭의 더 좋은 기록/커밋 결과에 맞춰 결과 화면을 수렴시킨다(낙관 후보 → 확정 기록 구분).
+  useEffect(() => {
+    if (!runOutcomeKey) return undefined;
+    return subscribeBestRecords((file) => {
+      setRunOutcome((prev) => {
+        if (!prev || prev.key !== runOutcomeKey) return prev;
+        const next = reconcileBestOutcome(prev, file);
+        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage
+          && next.best?.syncId === prev.best?.syncId && next.best?.survivalMs === prev.best?.survivalMs
+          && next.best?.cycle === prev.best?.cycle && next.best?.stage === prev.best?.stage && next.best?.synced === prev.best?.synced) return prev;
+        return { ...prev, ...next };
+      });
+    });
+  }, [runOutcomeKey]);
   // 이번 판에서 해금한 히든 업적 이름(결과 화면 한 줄 표시용)
   const [unlockedHidden, setUnlockedHidden] = useState<string[]>([]);
   const [exitArmed, setExitArmed] = useState(false);
@@ -729,7 +744,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
         const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
         const submitted = submitRun({ bossId: 'void', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
         setBestRecord(submitted.best);
-        setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
+        setRunOutcome({ ...outcomeFromSubmit(submitted, bestKey('void', 'endless', difficulty)), survivalMs, cycle, stage });
         setMessage(`공허에 삼켜졌다... 생존 ${formatDuration(survivalMs)} · ${formatReach('void', cycle, stage)}`);
       } else {
         setMessage(isPlaytestVoid
@@ -1370,6 +1385,9 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
                 <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-violet-100/70'}>
                   {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
                 </p>
+                {runOutcome.pendingSave && (
+                  <p className="text-xs font-normal text-amber-200/70">{bestSaveStateLabel(runOutcome)}</p>
+                )}
                 {runOutcome.best && (
                   <p className="text-xs text-violet-200/70">
                     최고 도달 {formatReach('void', runOutcome.best.cycle, runOutcome.best.stage)}

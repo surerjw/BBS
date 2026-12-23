@@ -1,3 +1,11 @@
+## [2026-12-23] 독립 릴리스 후보 리허설 — Web Locks 기록 직렬화·fail-closed (CMD-20261223-005 P2, 로컬 격리·미배포)
+
+- 기준 `origin/main` `0995204`(Beta 6.2.0 코드 `36e5be1` + 문서) 위에 **Web Locks 기록 변경만** 올린 독립 후보. worktree `/workspace/BBS_release_weblocks_cmd005` · 브랜치 `tmp/release-weblocks-cmd005-20261223`. Glitch·전용 음원·미승인 모드/스크립트 혼입 0(`dist/` glitch 문자열 0, `dist/audio` 기존 5트랙만).
+- 포함: `src/lib/bestRecords.ts`(락 안 read-merge-write, **타임아웃·거부·상태 불명확 시 무락 쓰기 금지**·pending 유지·제한적 backoff 5회·자연 이벤트 재시도, quota 보호, 상위 schemaVersion 읽기 전용, `markSynced` syncId 경계, 구버전 누락 syncId 안정 ID), 4보스 무한 결과 화면+TitleScreen의 **'저장 대기 중/이 탭에만 보관 중'** 최소 표시와 동일 탭 알림 수렴, `tests/recordsWebLocks.test.ts`(155검사), `scripts/webLocksRecordsQa.mjs`(45검사), `package.json` test 스크립트만. 저장 키·포맷·산식·cap 48 유지(마이그레이션 0), 4보스 외 id 거부 유지.
+- 검증: typecheck 통과 · eslint `src` 오류 0(기존 경고 1) · **21스위트 5,602검사**(기존 main 5,447 + 155) · frame-pacer 64/64 · build `index-DbrMjbru.js` 509.33kB(gzip 150.20kB, SHA-256 `032a1e4e…51df`) · css `index-DUogHkic.css` SHA-256 `136a91c8…0ee6` · `bossIdFormatCheck` 4보스 통과 · `webLocksRecordsQa` **45/45**(락 보유/타임아웃/복구·무락 쓰기 0·최댓값 병합·타이틀 pending 해소·외부/DB 요청 0) · `multiTabRecordsQa` 8/8 · `recordsIntegrityQa[mirror]` 15/15. 증거 `docs/data/weblocks-20261223-cmd005-release/`.
+- 미배포·`origin/main` 무변경. 승인 범위: 통합 후보 C(Glitch·음원 포함, `c7e41f3`)와 별개 후보. 상세 `docs/RELEASE_CANDIDATE_WEBLOCKS_20261223.md`.
+- 미검증: 실기기·Firefox/WebKit/Safari·물리 120/144Hz·운영 env 포함 빌드 스모크·사람 직접 플레이. 타임아웃 중 새로고침/탭 종료 시 미커밋 pending 소멸 가능.
+
 ## [2026-12-22] **Beta 6.2.0 라이브 배포** — 후보 B(Mirror 난이도 상향 + 공통 안정성 5종 + 경계① repeat 가드) (승찬님 명시 승인)
 
 - 승찬님 승인("후보 B를 origin/main 라이브에 바로 배포해 주세요.")으로 후보 B `tmp/candidate-b-mirror-620-stability-20261222`를 `origin/main`에 반영: `d1b2a71..36e5be1` (릴리스 커밋 `36e5be1`, 병합 커밋 `a196e16`에서 최신 `origin/main` `d1b2a71` 문서 이력 보존). force push 없음.

@@ -47,7 +47,7 @@ import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '../game/modes';
 import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
 import { achievementName, grantAchievement } from '../lib/achievements';
-import { getBestRecord, submitRun, type BestEntry } from '../lib/bestRecords';
+import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -235,7 +235,22 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
   // 최고 기록을 실제로 넘어선 순간에만 잠깐 뜨는 알림(GPT 검수 P2: 상시 표시 금지)
   const [surpassFlash, setSurpassFlash] = useState(false);
-  const [runOutcome, setRunOutcome] = useState<{ isNewBest: boolean; best: BestEntry | null; survivalMs: number; cycle: number; stage: number } | null>(null);
+  const [runOutcome, setRunOutcome] = useState<(BestRecordOutcome & { survivalMs: number; cycle: number; stage: number }) | null>(null);
+  const runOutcomeKey = runOutcome?.key ?? null;
+  // 락 대기 중 다른 탭의 더 좋은 기록/커밋 결과에 맞춰 결과 화면을 수렴시킨다(낙관 후보 → 확정 기록 구분).
+  useEffect(() => {
+    if (!runOutcomeKey) return undefined;
+    return subscribeBestRecords((file) => {
+      setRunOutcome((prev) => {
+        if (!prev || prev.key !== runOutcomeKey) return prev;
+        const next = reconcileBestOutcome(prev, file);
+        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage
+          && next.best?.syncId === prev.best?.syncId && next.best?.survivalMs === prev.best?.survivalMs
+          && next.best?.cycle === prev.best?.cycle && next.best?.stage === prev.best?.stage && next.best?.synced === prev.best?.synced) return prev;
+        return { ...prev, ...next };
+      });
+    });
+  }, [runOutcomeKey]);
   // 이번 판에서 해금한 히든 업적 이름(결과 화면 한 줄 표시용)
   const [unlockedHidden, setUnlockedHidden] = useState<string[]>([]);
   const [exitArmed, setExitArmed] = useState(false);
@@ -777,12 +792,12 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
         if (isPlaytest) {
           // 테스트 진입은 저장·비교·돌파 표시를 모두 건너뛴다(recordTarget 'none').
-          setRunOutcome({ isNewBest: false, best: null, survivalMs, cycle, stage });
+          setRunOutcome({ key: '', submittedSyncId: null, best: null, isNewBest: false, pendingSave: false, storage: 'local', survivalMs, cycle, stage });
           setMessage(`[TEST] 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
         } else {
           const submitted = submitRun({ bossId: 'gearknight', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
           setBestRecord(submitted.best);
-          setRunOutcome({ isNewBest: submitted.isNewBest, best: submitted.best, survivalMs, cycle, stage });
+          setRunOutcome({ ...outcomeFromSubmit(submitted, bestKey('gearknight', 'endless', difficulty)), survivalMs, cycle, stage });
           setMessage(`기어의 톱니에 갇혔다... 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
         }
       } else {
@@ -1466,6 +1481,9 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
                         최고 도달 {formatReach('gearknight', runOutcome.best.cycle, runOutcome.best.stage)}
                         {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
                       </p>
+                    )}
+                    {runOutcome.pendingSave && (
+                      <p className="text-xs font-normal text-amber-200/70">{bestSaveStateLabel(runOutcome)}</p>
                     )}
                   </>
                 )}

@@ -12,11 +12,38 @@ import type { RunMode } from '../game/modes';
 export const BEST_RECORDS_KEY = 'clocktower.records.best.v1';
 export const BEST_RECORDS_BACKUP_KEY = 'clocktower.records.best.v1.backup';
 export const BEST_SCHEMA_VERSION = 1;
-/** 4보스 × 3모드 × 4난이도 상한(여유 포함) */
+/**
+ * 저장 항목 상한(48). 정책은 변경하지 않는다(CMD-20261223-005).
+ * 라이브 main 로스터 4보스(크로노·기어 나이트·보이드·미러) × 3모드(일반·불가능·무한) × 4난이도 = 48조합이 정확히 상한이다.
+ * (통합 후보 C의 글리치 확장은 이 독립 릴리스 후보 범위 밖이며, 라이브 main의 isKnownBossId는 4보스만 허용한다.)
+ */
 const MAX_RECORDS = 48;
+
+/**
+ * 기록 저장 직렬화용 Web Locks 이름.
+ * 같은 오리진의 모든 탭이 같은 이름의 배타 락 안에서 읽기→최신값 재파싱→병합→쓰기를 수행한다.
+ * 저장 키(`BEST_RECORDS_KEY`)·포맷과는 별개이며 저장 데이터에는 아무 흔적도 남기지 않는다.
+ */
+export const BEST_RECORDS_LOCK_NAME = 'clocktower.records.best.v1';
+/**
+ * 잠금 대기 상한(ms). 락 안에서는 localStorage 읽기·병합·쓰기(수 ms)만 하므로 짧게 잡는다.
+ * 상한을 넘기면 요청을 취소(AbortSignal)하고 **잠금 없이 쓰지 않는다**. pendingOps를 메모리에 유지한 채
+ * 아래 제한적 backoff로 다시 요청하거나, 다음 load/submit/storage/focus/visible 이벤트에서 재시도한다.
+ */
+export const BEST_RECORDS_LOCK_TIMEOUT_MS = 1000;
+/**
+ * 락 획득 실패(타임아웃·거부·상태 불명확) 후 자동 재요청 간격(ms).
+ * 한 번에 1건만 in-flight로 유지하고, 이 배열 길이만큼(총 5회) 실패하면 자동 재시도를 멈춘다(무한 busy retry 금지).
+ * 이후에는 자연 이벤트(loadBestRecords·submitRun·markSynced·storage·focus·visibility)로만 다시 깨운다.
+ */
+export const BEST_RECORDS_RETRY_DELAYS_MS = [100, 200, 400, 800, 1600] as const;
+/** 자동 재시도를 모두 소진한 뒤 loadBestRecords 호출로 다시 깨울 때의 최소 간격(ms) — 렌더/조회로 인한 연속 재요청 방지. */
+export const BEST_RECORDS_NATURAL_RETRY_COOLDOWN_MS = 1500;
 
 export type BestMetric = 'survival' | 'clearTime';
 export type BestRecordMode = 'normal' | 'impossible' | 'endless';
+/** 저장 대기 사유: 'lock' = 락 대기·타임아웃·거부·상태 불명확, 'storage' = 용량 초과·저장소 접근 실패 */
+export type BestRecordsPendingReason = 'lock' | 'storage';
 
 export interface BestEntry {
   key: string;
@@ -46,9 +73,25 @@ export interface BestRecordsFile {
   records: BestEntry[];
   /** 상위 schemaVersion을 만나면 쓰지 않고 읽기 전용으로 둔다. */
   readOnly: boolean;
+  /** 'local' = localStorage를 쓸 수 있는 상태(커밋 대기 중이면 pendingSave 참고), 'memory' = 이 탭 메모리에만 보관 */
   storage: 'local' | 'memory';
+  /** 아직 영구 저장소에 커밋되지 않은 로컬 변경(pendingOps)이 남아 있으면 true. 화면에는 '저장 대기/이 탭에만 보관'으로 구분한다. */
+  pendingSave: boolean;
+  /** 저장 대기 사유. pendingSave가 false면 null */
+  pendingReason: BestRecordsPendingReason | null;
   /** 화면에 한 줄로 보여 줄 안내(손상 복구 등). 없으면 null */
   notice: string | null;
+}
+
+/** 전투 결과 화면에서 낙관적 제출 결과와 확정/타 탭 기록을 구분하기 위한 값. */
+export interface BestRecordOutcome {
+  key: string;
+  /** 이번 판이 새 최고로 제출됐을 때의 syncId(낙관 후보 식별자). 새 최고가 아니면 null. */
+  submittedSyncId: string | null;
+  best: BestEntry | null;
+  isNewBest: boolean;
+  pendingSave: boolean;
+  storage: 'local' | 'memory';
 }
 
 export interface RunResult {
@@ -83,11 +126,53 @@ function isKnownBossId(value: unknown): value is BossId {
 let memoryFile: BestRecordsFile | null = null;
 let warned = false;
 
+/**
+ * Web Locks 를 쓸 수 있는 환경에서, 아직 저장소에 반영되지 않은 로컬 변경(제출·동기화 표시)의 큐.
+ * 각 항목은 자기 완결적 변경(더 좋은 기록 후보 1건 또는 syncId별 동기화 표시)이라
+ * 잠금 안에서 최신 저장소 파일에 다시 적용해도 안전하다(멱등).
+ */
+type PendingEntryOp = { id: number; type: 'entry'; entry: BestEntry };
+type PendingSyncOp = { id: number; type: 'markSynced'; marks: { syncId: string; syncedAt: string }[] };
+type PendingOp = PendingEntryOp | PendingSyncOp;
+type CommitStatus = 'written' | 'memory' | 'skip' | 'error';
+
+let pendingOps: PendingOp[] = [];
+let opSeq = 0;
+let draining = false;
+let pendingReason: BestRecordsPendingReason | null = null;
+let retryAttempts = 0;
+let retryExhausted = false;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let lastDrainEndedAt = 0;
+let notifying = false;
+let lastNotifiedSnapshot = '';
+const localListeners = new Set<(file: BestRecordsFile) => void>();
+let naturalTriggersInstalled = false;
+
 function warnOnce(message: string): void {
   if (warned) return;
   warned = true;
   // 저장 실패를 조용히 넘기지 않는다(개발 콘솔 1회 경고).
   console.warn(`[bestRecords] ${message}`);
+}
+
+function pendingFields(): { pendingSave: boolean; pendingReason: BestRecordsPendingReason | null } {
+  if (pendingOps.length === 0) return { pendingSave: false, pendingReason: null };
+  return { pendingSave: true, pendingReason: pendingReason ?? 'lock' };
+}
+
+/** 화면에 보여 줄 저장 상태 한 줄. 커밋 전에 '저장 완료'로 표시하지 않도록 이 함수만 쓴다. */
+export function bestSaveStateLabel(file: { storage: 'local' | 'memory'; pendingSave: boolean; readOnly?: boolean }): string | null {
+  if (file.readOnly) return null;
+  if (file.storage === 'memory') return '이 탭에만 보관 중';
+  if (file.pendingSave) return '저장 대기 중';
+  return null;
+}
+
+function unrefTimer(timer: ReturnType<typeof setTimeout> | null): void {
+  if (timer === null) return;
+  const maybe = timer as unknown as { unref?: () => void };
+  if (typeof maybe.unref === 'function') maybe.unref();
 }
 
 function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null = null): BestRecordsFile {
@@ -97,6 +182,8 @@ function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null 
     records: [],
     readOnly: false,
     storage,
+    pendingSave: false,
+    pendingReason: null,
     notice,
   };
 }
@@ -146,26 +233,36 @@ function isEntryLike(value: unknown): value is BestEntry {
 
 function normalizeEntry(value: BestEntry): BestEntry {
   const survivalMs = Math.max(0, Math.round(value.survivalMs));
-  const achievedAt = typeof value.achievedAt === 'string' ? value.achievedAt : new Date().toISOString();
+  // 원문에 achievedAt이 없으면 파싱 시각으로 채우지만, 구버전용 안정 syncId에는 원문 값만 쓴다(파싱마다 달라지지 않게).
+  const rawAchievedAt = typeof value.achievedAt === 'string' ? value.achievedAt : '';
+  const achievedAt = rawAchievedAt || new Date().toISOString();
+  const key = bestKey(value.bossId, value.mode, value.difficulty, value.metric === 'clearTime' ? 'clearTime' : 'survival');
+  const outcome = value.outcome === 'victory' ? 'victory' : 'defeat';
+  const cycle = Math.max(1, Math.round(Number(value.cycle) || 1));
+  const stage = clampStage(value.stage);
   return {
     // 키는 항목의 보스·모드·난이도·지표에서 항상 다시 계산한다(손상·위조 키로 다른 기록을 덮지 않는다).
-    key: bestKey(value.bossId, value.mode, value.difficulty, value.metric === 'clearTime' ? 'clearTime' : 'survival'),
+    key,
     bossId: value.bossId,
     mode: value.mode,
     difficulty: value.difficulty,
     metric: value.metric === 'clearTime' ? 'clearTime' : 'survival',
     survivalMs,
     survivalSeconds: Math.floor(survivalMs / 1000),
-    cycle: Math.max(1, Math.round(Number(value.cycle) || 1)),
-    stage: clampStage(value.stage),
+    cycle,
+    stage,
     reachVersion: value.reachVersion === 2 ? 2 : 1,
     hpLeft: Math.min(5, Math.max(0, Math.round(Number(value.hpLeft) || 0))),
-    outcome: value.outcome === 'victory' ? 'victory' : 'defeat',
+    outcome,
     achievedAt,
     updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : achievedAt,
     schemaVersion: typeof value.schemaVersion === 'number' ? value.schemaVersion : BEST_SCHEMA_VERSION,
     synced: value.synced === true,
-    syncId: typeof value.syncId === 'string' && value.syncId.length > 0 ? value.syncId : newSyncId(),
+    // syncId가 없는 구버전 항목은 파싱할 때마다 새 난수 ID를 만들면 대기 중 ACK(syncId)가 재파싱 후 빗나간다.
+    // 원문의 안정적인 필드에서 결정론적으로 만든 ID를 쓴다(첫 성공 저장 때 그 값 그대로 파일에 기록된다).
+    syncId: typeof value.syncId === 'string' && value.syncId.length > 0
+      ? value.syncId
+      : `legacy-${key}-${survivalMs}-${cycle}-${stage}-${outcome}-${rawAchievedAt}`,
     syncedAt: typeof value.syncedAt === 'string' ? value.syncedAt : null,
   };
 }
@@ -201,6 +298,8 @@ function parseFile(raw: string): BestRecordsFile | null {
     records: valid,
     readOnly,
     storage: 'local',
+    pendingSave: false,
+    pendingReason: null,
     notice: readOnly
       ? '더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.'
       : dropped > 0
@@ -209,7 +308,7 @@ function parseFile(raw: string): BestRecordsFile | null {
   };
 }
 
-export function loadBestRecords(): BestRecordsFile {
+function loadBestRecordsBase(): BestRecordsFile {
   const storage = getStorage();
   if (!storage) {
     if (!memoryFile) memoryFile = emptyFile('memory');
@@ -224,8 +323,9 @@ export function loadBestRecords(): BestRecordsFile {
     return memoryFile;
   }
   if (raw === null || raw === '') {
-    // 용량 초과 등으로 방금 메모리에만 보관한 기록이 있으면, 읽기가 가능해졌다는 이유로 지우지 않는다.
-    if (memoryFile && memoryFile.storage === 'memory') return memoryFile;
+    // 용량 초과 등으로 방금 메모리에만 보관한 기록이 있거나 아직 커밋 대기 중인 변경이 있으면,
+    // 저장 키가 비었다는 이유로 메모리 뷰를 지우지 않는다(pendingOps가 있으면 loadBestRecords가 다시 적용한다).
+    if (memoryFile && (memoryFile.storage === 'memory' || pendingOps.length > 0)) return memoryFile;
     memoryFile = emptyFile('local');
     return memoryFile;
   }
@@ -249,7 +349,11 @@ export function loadBestRecords(): BestRecordsFile {
     return parsed;
   }
   // 같은 세션에서 quota 등으로 메모리에만 보관한 기록이 있으면, 영구 기록과 키별로 합쳐 더 좋은 쪽을 남긴다.
+  // 단 Web Locks 를 쓸 수 있는 환경에서는 미확정 변경을 pendingOps로 병합하므로 여기서 잠금 밖 동기 persist를 하지 않는다.
   if (memoryFile && memoryFile.storage === 'memory') {
+    // Web Locks 를 쓸 수 있거나 상태 불명확인 환경에서는 미확정 변경을 pendingOps 로 병합하므로
+    // 여기서 잠금 밖 동기 persist(BEST_RECORDS_KEY 쓰기)를 하지 않는다. 미지원 환경만 기존 동기 병합을 유지한다.
+    if (!isLegacySyncAllowed() || pendingOps.length > 0) return parsed;
     const map = new Map(parsed.records.map((entry) => [entry.key, entry]));
     let hasMemoryOnly = false;
     for (const entry of memoryFile.records) {
@@ -277,8 +381,34 @@ export function loadBestRecords(): BestRecordsFile {
   return parsed;
 }
 
+function computeView(allowNaturalRetry: boolean): BestRecordsFile {
+  const base = loadBestRecordsBase();
+  if (base.readOnly) {
+    if (allowNaturalRetry && pendingOps.length > 0) requestNaturalRetry(false);
+    return base;
+  }
+  if (pendingOps.length === 0) return base;
+  const { file: view } = applyOpsToFile(base, pendingOps);
+  const stillMemory = base.storage === 'memory' || memoryFile?.storage === 'memory';
+  const result: BestRecordsFile = {
+    ...view,
+    storage: stillMemory ? 'memory' : view.storage,
+    notice: view.notice ?? base.notice,
+    ...pendingFields(),
+  };
+  memoryFile = result;
+  // 보류된 변경이 있으면 이 기회에 재요청한다(단, 자동 backoff 예정이 있으면 그 복제를 따른다).
+  if (allowNaturalRetry) requestNaturalRetry(false);
+  return result;
+}
+
+export function loadBestRecords(): BestRecordsFile {
+  return computeView(true);
+}
+
+/** 미지원 환경(동기 폴백) 전용으로만 호출한다. Web Locks 지원/불명확 환경에서는 호출 금지. */
 function persist(file: BestRecordsFile): BestRecordsFile {
-  const next: BestRecordsFile = { ...file, storage: 'local' };
+  const next: BestRecordsFile = { ...file, storage: 'local', pendingSave: false, pendingReason: null };
   if (file.readOnly) return next;
   const storage = getStorage();
   if (!storage) {
@@ -300,6 +430,449 @@ function persist(file: BestRecordsFile): BestRecordsFile {
     return memoryFile;
   }
 }
+
+// ── Web Locks 기반 직렬화(읽기→최신값 재파싱→병합→쓰기) ───────────────────────
+
+/**
+ * navigator.locks 환경 분류.
+ * - available: LockManager.request 를 쓸 수 있다 → 반드시 락 안에서만 BEST_RECORDS_KEY 를 쓴다.
+ * - unsupported: navigator.locks 자체가 없다(구형 브라우저·Node) → 기존 동기 RMW 폴백(best-effort).
+ * - unclear: API 객체는 있는데 접근이 던지거나 request 가 함수가 아니다 → **상태 불명확으로 보고 락 없이 쓰지 않는다**.
+ */
+type LockEnvironment =
+  | { kind: 'available'; locks: LockManager }
+  | { kind: 'unsupported' }
+  | { kind: 'unclear' };
+
+function lockEnvironment(): LockEnvironment {
+  let nav: unknown;
+  try {
+    nav = (globalThis as unknown as { navigator?: unknown }).navigator;
+  } catch {
+    return { kind: 'unsupported' };
+  }
+  if (!nav || typeof nav !== 'object') return { kind: 'unsupported' };
+  let locks: unknown;
+  try {
+    locks = (nav as { locks?: unknown }).locks;
+  } catch {
+    return { kind: 'unclear' };
+  }
+  if (locks === undefined || locks === null) return { kind: 'unsupported' };
+  if (typeof (locks as { request?: unknown }).request !== 'function') return { kind: 'unclear' };
+  return { kind: 'available', locks: locks as LockManager };
+}
+
+/** 미지원 환경(navigator.locks 없음)만 기존 동기 폴백을 허용한다. */
+function isLegacySyncAllowed(): boolean {
+  return lockEnvironment().kind === 'unsupported';
+}
+
+
+/** 두 레코드 목록을 키별로 합친다. 같은 키는 더 좋은 기록을 남기고, 같은 기록의 동기화 표시는 OR로 보존한다. */
+function mergeRecords(base: BestEntry[], incoming: BestEntry[]): BestEntry[] {
+  const map = new Map(base.map((entry) => [entry.key, entry]));
+  for (const entry of incoming) {
+    const current = map.get(entry.key);
+    if (!current || isBetter(entry, current)) {
+      map.set(entry.key, entry);
+    } else if (current.syncId === entry.syncId && entry.synced && !current.synced) {
+      map.set(entry.key, { ...current, synced: true, syncedAt: entry.syncedAt ?? current.syncedAt });
+    }
+  }
+  return capRecords(Array.from(map.values()));
+}
+
+/** 미반영 변경(제출 후보·동기화 표시)을 파일에 적용한다. 변경이 없으면 changed=false. */
+function applyOpsToFile(file: BestRecordsFile, ops: PendingOp[]): { file: BestRecordsFile; changed: boolean } {
+  const map = new Map(file.records.map((entry) => [entry.key, entry]));
+  let updatedAt = file.updatedAt;
+  let notice = file.notice;
+  let changed = false;
+  for (const op of ops) {
+    if (op.type === 'entry') {
+      const current = map.get(op.entry.key) ?? null;
+      if (isBetter(op.entry, current)) {
+        map.set(op.entry.key, op.entry);
+        if (op.entry.updatedAt > updatedAt) updatedAt = op.entry.updatedAt;
+        notice = null;
+        changed = true;
+      }
+    } else {
+      for (const [key, record] of Array.from(map.entries())) {
+        const hit = op.marks.find((mark) => mark.syncId === record.syncId);
+        if (hit && (!record.synced || record.syncedAt !== hit.syncedAt)) {
+          map.set(key, { ...record, synced: true, syncedAt: hit.syncedAt });
+          changed = true;
+        }
+      }
+    }
+  }
+  return { file: { ...file, updatedAt, records: capRecords(Array.from(map.values())), notice }, changed };
+}
+
+/** 락 안에서 실행할 배치: 최신 저장소를 다시 읽어 파싱→병합→저장 포맷 그대로 쓰기. */
+function commitBatch(batch: PendingOp[]): CommitStatus {
+  try {
+    return commitBatchInner(batch);
+  } catch {
+    // 예기치 않은 예외: 부분 쓰기 없이 실패를 돌려준다(호출자가 큐를 유지하고 재시도).
+    warnOnce('기록 저장 중 예기치 않은 오류가 발생했습니다.');
+    return 'error';
+  }
+}
+
+function commitBatchInner(batch: PendingOp[]): CommitStatus {
+  const storage = getStorage();
+  const fallbackToMemory = (): CommitStatus => {
+    const fallback = memoryFile ?? emptyFile('memory');
+    const { file: view } = applyOpsToFile({ ...fallback, storage: 'memory' }, batch);
+    memoryFile = { ...view, storage: 'memory' };
+    return 'memory';
+  };
+  if (!storage) {
+    warnOnce('localStorage를 쓸 수 없어 이번 세션 동안만 기록을 유지합니다.');
+    return fallbackToMemory();
+  }
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(BEST_RECORDS_KEY);
+  } catch {
+    warnOnce('localStorage를 읽지 못해 이번 세션 동안만 기록을 유지합니다.');
+    return fallbackToMemory();
+  }
+  let parsed: BestRecordsFile | null = null;
+  if (raw !== null && raw !== '') {
+    parsed = parseFile(raw);
+    if (!parsed) {
+      // 손상: 덮어쓰기 전에 원문을 백업한다(loadBestRecords와 같은 규칙).
+      let backupSaved = false;
+      try {
+        storage.setItem(BEST_RECORDS_BACKUP_KEY, raw);
+        backupSaved = true;
+      } catch {
+        warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
+      }
+      parsed = emptyFile('local', backupSaved
+        ? '기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.'
+        : '기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.');
+    }
+  }
+  let base: BestRecordsFile;
+  if (parsed) {
+    base = parsed;
+    // quota 등으로 메모리에만 있던 기록이 있으면 최신 영구 기록과 키별로 합친다.
+    if (memoryFile && memoryFile.storage === 'memory' && memoryFile.records.length > 0) {
+      base = { ...parsed, records: mergeRecords(parsed.records, memoryFile.records) };
+    }
+  } else {
+    base = { ...(memoryFile ?? emptyFile('local')), storage: 'local' };
+  }
+  if (base.readOnly) {
+    memoryFile = base;
+    return 'skip';
+  }
+  const { file: merged } = applyOpsToFile(base, batch);
+  const next: BestRecordsFile = { ...merged, storage: 'local' };
+  try {
+    storage.setItem(BEST_RECORDS_KEY, JSON.stringify({
+      schemaVersion: next.schemaVersion,
+      updatedAt: next.updatedAt,
+      records: next.records,
+    }));
+    memoryFile = next;
+    return 'written';
+  } catch {
+    warnOnce('기록을 저장하지 못했습니다(용량 초과 또는 사생활 모드).');
+    memoryFile = { ...next, storage: 'memory' };
+    return 'memory';
+  }
+}
+
+function isAbortLike(error: unknown): boolean {
+  if (!error) return false;
+  const name = (error as { name?: unknown }).name;
+  return name === 'AbortError' || name === 'TimeoutError';
+}
+
+type LockAttempt =
+  | { kind: 'granted'; status: CommitStatus }
+  | { kind: 'timeout' }
+  | { kind: 'rejected' };
+
+/**
+ * 배타 락을 요청하고(대기 상한 AbortSignal) **락 안에서만** commitBatch를 실행한다.
+ * 락을 얻지 못하면(타임아웃·거부·동기 예외) 어떤 경우에도 잠금 없이 쓰지 않고 실패를 돌려준다(fail-closed).
+ * - 콜백은 동기 RMW만 한다(내부 await/DB/타이머 없음, 진입 시 타임아웃 타이머 해지).
+ * - abort와 grant가 엇갈리는 경쟁에서도 이중 commit·큐 유실이 없도록, abort로 이미 반환한 뒤 늦게 grant된 콜백은
+ *   락 안 커밋이 성공했을 때만 그 op id를 큐에서 제거한다(op 내용은 멱등).
+ * - 콜백 예외는 commitBatch가 'error'로 바꿔 반환하므로 큐를 제거하지 않는다.
+ */
+function requestLockCommit(locks: LockManager, batch: PendingOp[]): Promise<LockAttempt> {
+  return new Promise<LockAttempt>((resolve) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let granted = false;
+    let done = false;
+    let status: CommitStatus = 'error';
+
+    const settle = (outcome: LockAttempt): void => {
+      if (done) return;
+      done = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      resolve(outcome);
+    };
+
+    const onGranted = (): CommitStatus => {
+      granted = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      try {
+        status = commitBatch(batch);
+      } catch {
+        warnOnce('기록 저장 중 예기치 않은 오류가 발생했습니다.');
+        status = 'error';
+      }
+      if (done) {
+        // 이미 타임아웃으로 실패 반환한 뒤의 늦은 grant: 락 안 커밋은 유효하다(무락 쓰기 아님).
+        if (status === 'written' || status === 'skip') {
+          removePendingByIds(batch);
+          if (pendingOps.length === 0) {
+            pendingReason = null;
+            resetRetryState();
+          } else {
+            pendingReason = pendingReason ?? 'lock';
+          }
+          decorateMemory();
+          scheduleNotify();
+        } else if (status === 'memory') {
+          pendingReason = 'storage';
+          scheduleNotify();
+        }
+      }
+      return status;
+    };
+
+    if (controller) {
+      timer = setTimeout(() => {
+        timer = null;
+        if (!granted) controller.abort();
+      }, BEST_RECORDS_LOCK_TIMEOUT_MS);
+      unrefTimer(timer);
+    }
+    const options: LockOptions = controller ? { mode: 'exclusive', signal: controller.signal } : { mode: 'exclusive' };
+    let promise: Promise<unknown>;
+    try {
+      promise = locks.request(BEST_RECORDS_LOCK_NAME, options, () => onGranted()) as Promise<unknown>;
+    } catch (error) {
+      settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      return;
+    }
+    Promise.resolve(promise).then(
+      () => {
+        if (granted) settle({ kind: 'granted', status });
+        else settle({ kind: 'rejected' });
+      },
+      (error) => {
+        if (granted) settle({ kind: 'granted', status });
+        else settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      },
+    );
+  });
+}
+
+function removePendingByIds(batch: PendingOp[]): void {
+  if (batch.length === 0) return;
+  const done = new Set(batch.map((op) => op.id));
+  pendingOps = pendingOps.filter((op) => !done.has(op.id));
+}
+
+function resetRetryState(): void {
+  retryAttempts = 0;
+  retryExhausted = false;
+  if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
+}
+
+/** memoryFile 캐시에 현재 저장 대기 상태를 반영한다(pendingOps가 남아 있으면 pending 표시). */
+function decorateMemory(): void {
+  if (!memoryFile) return;
+  memoryFile = { ...memoryFile, ...pendingFields() };
+}
+
+/** 실패 후 제한적 backoff 재시도를 예약한다(1회 in-flight, 상한·소진 시 정지). */
+function scheduleRetry(): void {
+  if (pendingOps.length === 0 || draining) return;
+  if (retryTimer !== null) return;
+  if (retryExhausted) return;
+  if (retryAttempts >= BEST_RECORDS_RETRY_DELAYS_MS.length) {
+    // 자동 재시도 소진: 다음 자연 이벤트(load/submit/storage/focus/visible)까지 대기한다(무한 busy retry 금지).
+    retryExhausted = true;
+    return;
+  }
+  const delay = BEST_RECORDS_RETRY_DELAYS_MS[retryAttempts];
+  retryAttempts += 1;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    kickDrain();
+  }, delay);
+  unrefTimer(retryTimer);
+}
+
+/** 즉시 drain을 시작한다(이미 진행 중이면 아무것도 하지 않는다 — 동시 1회 in-flight). */
+function kickDrain(): void {
+  if (draining || pendingOps.length === 0) return;
+  if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
+  void drainLoop();
+}
+
+/** submitRun·markSynced 같은 새 로컬 변경이 큐에 들어올 때: 재시도 예산을 초기화하고 지금 시도한다. */
+function startDrainForWrite(): void {
+  retryExhausted = false;
+  retryAttempts = 0;
+  if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
+  kickDrain();
+}
+
+/**
+ * 자연 이벤트(storage·focus·visibility·online 또는 loadBestRecords)에서 재시도한다.
+ * - 이미 backoff 타이머가 예약돼 있으면 그 시각을 따른다(이벤트 폭주로 인한 연속 재요청 방지).
+ * - 자동 재시도를 소진한 뒤에는, 실제 사용자 이벤트(force)만 즉시 깨우고
+ *   loadBestRecords 호출은 쿨다운 간격을 둔다(렌더/조회로 인한 무한 재시도 방지).
+ */
+function requestNaturalRetry(force: boolean): void {
+  if (pendingOps.length === 0 || draining || retryTimer !== null) return;
+  if (!retryExhausted) {
+    // 자동 재시도 예산은 남았는데 타이머가 없는 경우(드물다) — 지금 한 번 시도한다.
+    kickDrain();
+    return;
+  }
+  if (!force && Date.now() - lastDrainEndedAt < BEST_RECORDS_NATURAL_RETRY_COOLDOWN_MS) return;
+  retryExhausted = false;
+  retryAttempts = 0;
+  kickDrain();
+}
+
+/**
+ * 보류된 변경을 순서대로 락 안에서 커밋한다.
+ * - navigator.locks 지원(또는 상태 불명확): 락을 얻었을 때만 쓴다. 타임아웃·거부·불명확 → 무락 쓰기 금지, pending 유지+backoff.
+ * - 미지원(navigator.locks 없음)만: 기존 동기 RMW 폴백(best-effort, 동시 탭 경합 범위 밖).
+ * - quota로 저장하지 못하면 메모리 기록을 유지한 채 큐를 남겨 재시도한다.
+ * 어떤 경우에도 예외를 밖으로 던져 앱을 멈추지 않는다.
+ */
+async function drainLoop(): Promise<void> {
+  draining = true;
+  let blocked: 'lock' | 'storage' | null = null;
+  try {
+    while (pendingOps.length > 0) {
+      const batch = pendingOps.slice();
+      const env = lockEnvironment();
+      if (env.kind === 'unsupported') {
+        // 미지원 환경(구형 브라우저·Node): 기존 동기 read-merge-write 그대로.
+        const status = commitBatch(batch);
+        if (status === 'written' || status === 'skip') { removePendingByIds(batch); continue; }
+        blocked = status === 'memory' ? 'storage' : 'storage';
+        break;
+      }
+      if (env.kind === 'unclear') {
+        // API 상태 불명확: 락 없이 영구 쓰기 금지.
+        warnOnce('기록 저장 잠금 상태를 확인할 수 없어 저장을 보류합니다(다음에 다시 시도).');
+        blocked = 'lock';
+        break;
+      }
+      const attempt = await requestLockCommit(env.locks, batch);
+      if (attempt.kind === 'granted') {
+        if (attempt.status === 'written' || attempt.status === 'skip') { removePendingByIds(batch); continue; }
+        if (attempt.status === 'memory') { blocked = 'storage'; break; }
+        // 'error': 콜백 예외 — 큐 유지, 재시도.
+        blocked = 'lock';
+        break;
+      }
+      // timeout/rejected: 무락 영구 쓰기 금지. pending 유지.
+      warnOnce(attempt.kind === 'timeout'
+        ? '기록 저장 잠금 대기 시간이 초과되어 저장을 보류합니다(다음에 다시 시도).'
+        : '기록 저장 잠금을 얻지 못해 저장을 보류합니다(다음에 다시 시도).');
+      blocked = 'lock';
+      break;
+    }
+  } catch {
+    warnOnce('기록 저장 중 예기치 않은 오류가 발생했습니다.');
+    if (pendingOps.length > 0) blocked = pendingReason ?? 'lock';
+  } finally {
+    draining = false;
+    lastDrainEndedAt = Date.now();
+    if (pendingOps.length > 0) {
+      if (blocked !== null) pendingReason = blocked;
+      decorateMemory();
+      scheduleRetry();
+    } else {
+      pendingReason = null;
+      resetRetryState();
+      decorateMemory();
+    }
+    notifyLocal();
+  }
+}
+
+function stateSnapshot(): string {
+  const pf = pendingFields();
+  const file = memoryFile;
+  return [pf.pendingSave, pf.pendingReason, pendingOps.length, file?.storage ?? '', file?.updatedAt ?? '', file?.records.length ?? 0, file?.records.map((r) => `${r.key}:${r.survivalMs}:${r.synced ? 1 : 0}:${r.syncedAt ?? ''}`).join('|')].join('~');
+}
+
+/**
+ * 이 탭의 구독자에게 최신 뷰를 알린다(기본 storage 이벤트는 다른 탭에만 발화하므로 성공한 로컬 쓰기도 이 경로로 알린다).
+ * 같은 상태를 반복 알리지 않고(스냅샷 비교), 알림 중 리스너가 다시 조회해도 재진입하지 않는다(반복 이벤트 루프 0).
+ */
+function notifyLocal(force = false): void {
+  if (localListeners.size === 0 || notifying) return;
+  const snapshot = stateSnapshot();
+  if (!force && snapshot === lastNotifiedSnapshot) return;
+  lastNotifiedSnapshot = snapshot;
+  notifying = true;
+  try {
+    const view = memoryFile ?? computeView(false);
+    for (const listener of Array.from(localListeners)) {
+      try {
+        listener(view);
+      } catch {
+        // 리스너 예외가 저장 흐름을 막지 않는다.
+      }
+    }
+  } finally {
+    notifying = false;
+  }
+}
+
+function scheduleNotify(): void {
+  // 이미 알림 중이거나 콜백 바로 안에서 부른 경우를 대비해 마이크로태스크로 미룬다(락 보유 중 외부 작업 금지).
+  queueMicrotask(() => {
+    decorateMemory();
+    notifyLocal();
+  });
+}
+
+function installNaturalTriggers(): void {
+  if (naturalTriggersInstalled) return;
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  naturalTriggersInstalled = true;
+  const wake = () => requestNaturalRetry(true);
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== null && event.key !== BEST_RECORDS_KEY) return;
+    // 다른 탭의 커밋을 이 탭 뷰에 반영한다.
+    computeView(false);
+    wake();
+    notifyLocal(true);
+  });
+  window.addEventListener('focus', wake);
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('online', wake);
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) wake();
+    });
+  }
+}
+
+installNaturalTriggers();
 
 export function getBestRecord(
   bossId: BossId,
@@ -382,6 +955,22 @@ export function submitRun(result: RunResult): SubmitResult {
     return { file, best: current, isNewBest: false };
   }
 
+  // Web Locks 지원(또는 상태 불명확) 환경: 변경을 큐에 넣어 락 안에서 최신 저장소에 병합·저장한다.
+  // 지원 환경에서 락을 못 얻으면 잠금 없이 쓰지 않고 기다린다(fail-closed).
+  // 반환값은 기다리지 않고 즉시 보여 줄 로컬 낙관 뷰다(최종 반영은 잠금 안 재병합 결과).
+  if (!isLegacySyncAllowed()) {
+    // 같은 키의 아직 커밋되지 않은 이전 후보는 더 좋은 새 후보로 대체한다(같은 키 op 1개 유지 — 큐 무한 증식 방지).
+    pendingOps = pendingOps.filter((op) => !(op.type === 'entry' && op.entry.key === key));
+    const op: PendingEntryOp = { id: ++opSeq, type: 'entry', entry: candidate };
+    pendingOps.push(op);
+    pendingReason = pendingReason ?? 'lock';
+    const { file: optimistic } = applyOpsToFile(file, [op]);
+    memoryFile = { ...optimistic, ...pendingFields() };
+    startDrainForWrite();
+    return { file: memoryFile, best: candidate, isNewBest: true };
+  }
+
+  // 미지원 환경(구형 브라우저·Node 등): 기존 동기 read-merge-write 동작을 그대로 유지한다.
   const records = capRecords([...file.records.filter((entry) => entry.key !== key), candidate]);
   const next = persist({ ...file, updatedAt: candidate.updatedAt, records, notice: null });
   return { file: next, best: candidate, isNewBest: true };
@@ -391,6 +980,22 @@ export function submitRun(result: RunResult): SubmitResult {
 export function markSynced(entries: { syncId: string; syncedAt: string }[]): BestRecordsFile {
   const file = loadBestRecords();
   if (file.readOnly) return file;
+  if (!isLegacySyncAllowed()) {
+    const marks = entries.map((entry) => ({ syncId: entry.syncId, syncedAt: entry.syncedAt }));
+    // 완전히 같은 표시(같은 syncId·같은 시각)가 이미 대기 중이면 중복으로 쌓지 않는다.
+    const alreadyPending = marks.length > 0 && marks.every((mark) => pendingOps.some((op) => op.type === 'markSynced'
+      && op.marks.some((m) => m.syncId === mark.syncId && m.syncedAt === mark.syncedAt)));
+    let optimistic = file;
+    if (marks.length > 0 && !alreadyPending) {
+      const op: PendingSyncOp = { id: ++opSeq, type: 'markSynced', marks };
+      pendingOps.push(op);
+      pendingReason = pendingReason ?? 'lock';
+      optimistic = applyOpsToFile(file, [op]).file;
+      memoryFile = { ...optimistic, ...pendingFields() };
+      startDrainForWrite();
+    }
+    return memoryFile && pendingOps.length > 0 ? memoryFile : { ...optimistic, ...pendingFields() };
+  }
   const byId = new Map(entries.map((entry) => [entry.syncId, entry.syncedAt]));
   const records = file.records.map((entry) => {
     const syncedAt = byId.get(entry.syncId);
@@ -403,12 +1008,43 @@ export function pendingSyncEntries(): BestEntry[] {
   return loadBestRecords().records.filter((entry) => !entry.synced);
 }
 
-/** 다른 탭이 기록을 바꾸면 메모리 사본을 다시 읽는다. */
+/**
+ * 다른 탭이 기록을 바꾸면(storage 이벤트)과 이 탭의 로컬 쓰기/상태 변경 시 구독자에게 알린다.
+ * window storage 이벤트는 같은 탭 쓰기에는 발화하지 않으므로, 이 탭 커밋 성공도 notifyLocal로 전달된다.
+ */
 export function subscribeBestRecords(listener: (file: BestRecordsFile) => void): () => void {
-  if (typeof window === 'undefined') return () => {};
-  const handler = (event: StorageEvent) => {
-    if (event.key === null || event.key === BEST_RECORDS_KEY) listener(loadBestRecords());
+  installNaturalTriggers();
+  localListeners.add(listener);
+  return () => {
+    localListeners.delete(listener);
   };
-  window.addEventListener('storage', handler);
-  return () => window.removeEventListener('storage', handler);
+}
+
+/** 제출 결과를 화면 상태로 바꿀 때 쓴다(낙관 후보와 확정 기록을 구분). */
+export function outcomeFromSubmit(result: SubmitResult, key: string): BestRecordOutcome {
+  return {
+    key: result.best?.key ?? key,
+    submittedSyncId: result.isNewBest ? (result.best?.syncId ?? null) : null,
+    best: result.best,
+    isNewBest: result.isNewBest,
+    pendingSave: result.file.pendingSave,
+    storage: result.file.storage,
+  };
+}
+
+/**
+ * 최신 파일 뷰(낙관 뷰 포함)로 결과 화면을 다시 맞춘다.
+ * - 락 대기 중 다른 탭의 더 좋은 기록이 커밋되면 이번 판 후보가 최고가 아니게 되어 isNewBest=false, best=최신 기록으로 수렴한다.
+ * - 아직 커밋 전이면 pendingSave=true로 남고, 커밋이 끝나면 false가 된다.
+ */
+export function reconcileBestOutcome(outcome: BestRecordOutcome, file: BestRecordsFile): BestRecordOutcome {
+  const best = file.records.find((entry) => entry.key === outcome.key) ?? null;
+  const isNewBest = outcome.submittedSyncId !== null && best !== null && best.syncId === outcome.submittedSyncId;
+  return {
+    ...outcome,
+    best,
+    isNewBest,
+    pendingSave: file.pendingSave,
+    storage: file.storage,
+  };
 }
