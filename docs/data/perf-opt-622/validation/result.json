@@ -1,0 +1,239 @@
+{
+  "startedAt": "2026-12-23T17:00:31.230Z",
+  "distDir": "/workspace/BBS_perf_opt_622/dist",
+  "checks": [
+    {
+      "name": "cold-title-no-boss-chunk",
+      "pass": true,
+      "detail": "cold chunk requests (index 제외): [] / all: {\"index-BaIvZXS2.js\":1}"
+    },
+    {
+      "name": "loading-screen-visible",
+      "pass": true,
+      "detail": "{\"text\":\"Now Loading미러 전투 준비 중전투 화면을 불러오고 있습니다. 로딩이 끝나면 전투 시작 버튼이 나타납니다.취소하고 타이틀로\",\"canvasCount\":0,\"hasStartButton\":false,\"hasBossHeading\":false}"
+    },
+    {
+      "name": "loading-no-battle-ui-or-canvas",
+      "pass": true,
+      "detail": "{\"text\":\"Now Loading미러 전투 준비 중전투 화면을 불러오고 있습니다. 로딩이 끝나면 전투 시작 버튼이 나타납니다.취소하고 타이틀로\",\"canvasCount\":0,\"hasStartButton\":false,\"hasBossHeading\":false}"
+    },
+    {
+      "name": "battle-mounted-after-chunk",
+      "pass": true,
+      "detail": "{\"loadingGone\":true,\"canvasCount\":1,\"h1Count\":1}"
+    },
+    {
+      "name": "only-needed-chunks-requested",
+      "pass": true,
+      "detail": "{\"index-BaIvZXS2.js\":1,\"MirrorBattle-DHhyOMcS.js\":1,\"RotateNotice-oZbnVvQh.js\":1}"
+    },
+    {
+      "name": "battle-waits-for-start-button",
+      "pass": true,
+      "detail": "{\"beforeStart\":{\"hasStart\":true,\"hasOverlayIntro\":true},\"afterStart\":{\"hasStart\":false,\"hasCanvas\":1}}"
+    },
+    {
+      "name": "cancel-returns-to-title-keeps-selection",
+      "pass": true,
+      "detail": "타이틀에 미러 선택 유지"
+    },
+    {
+      "name": "late-previous-chunk-does-not-start-battle",
+      "pass": true,
+      "detail": "{\"afterLateChunk\":{\"headingTexts\":[\"시계탑의 관리자 크로노\"],\"mirrorStartVisible\":false},\"mirrorReqCount\":1}"
+    },
+    {
+      "name": "double-click-single-start",
+      "pass": true,
+      "detail": "{\"gearChunkReqs\":1,\"state\":{\"gearHeadingCount\":1,\"startButtons\":1,\"statusVisible\":false,\"alertVisible\":false}}"
+    },
+    {
+      "name": "failure-shows-error-screen-not-white",
+      "pass": true,
+      "detail": "{\"text\":\"Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침\",\"whiteBackground\":false,\"hasRetry\":true,\"hasTitleReturn\":true,\"hasReload\":true}"
+    },
+    {
+      "name": "retry-refetches-and-starts-battle",
+      "pass": true,
+      "detail": "{\"mirrorAttempts\":2,\"recovered\":{\"alertGone\":true,\"heading\":true,\"canvas\":1}}"
+    },
+    {
+      "name": "error-title-return-preserves-boss-and-difficulty",
+      "pass": true,
+      "detail": "{\"diffSelectedBefore\":true,\"preserved\":{\"hasMirrorTitle\":true,\"diffSelected\":true}}"
+    },
+    {
+      "name": "second-failure-shows-reload-guidance",
+      "pass": true,
+      "detail": "{\"firstError\":{\"text\":\"Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침\",\"reloadHint\":false},\"secondError\":{\"reloadHint\":true,\"hasReloadButton\":true},\"mirror404Count\":2}"
+    },
+    {
+      "name": "page-reload-recovers-from-stale-chunk",
+      "pass": true,
+      "detail": "{\"mirror404Count\":2,\"afterReload\":{\"alertVisible\":false,\"heading\":true}}"
+    },
+    {
+      "name": "boss-chunk-isolation-크로노",
+      "pass": true,
+      "detail": "{\"cold\":[],\"after\":[\"BossBattle-BFheexl4.js\",\"RotateNotice-oZbnVvQh.js\",\"gearKnightCurve-CaP2730I.js\",\"achievementTrackers-Cd48iBQc.js\"]}"
+    },
+    {
+      "name": "boss-chunk-isolation-기어 나이트",
+      "pass": true,
+      "detail": "{\"cold\":[],\"after\":[\"GearKnightBattle-B8mDEJar.js\",\"gearKnightCurve-CaP2730I.js\",\"RotateNotice-oZbnVvQh.js\",\"achievementTrackers-Cd48iBQc.js\"]}"
+    },
+    {
+      "name": "boss-chunk-isolation-보이드",
+      "pass": true,
+      "detail": "{\"cold\":[],\"after\":[\"VoidBattle-yDu79TAw.js\",\"RotateNotice-oZbnVvQh.js\",\"achievementTrackers-Cd48iBQc.js\"]}"
+    },
+    {
+      "name": "boss-chunk-isolation-미러",
+      "pass": true,
+      "detail": "{\"cold\":[],\"after\":[\"MirrorBattle-DHhyOMcS.js\",\"RotateNotice-oZbnVvQh.js\"]}"
+    },
+    {
+      "name": "mobile-loading-screen-layout",
+      "pass": true,
+      "detail": "{\"width\":390,\"height\":844,\"text\":\"Now Loading보이드 전투 준비 중전투 화면을 불러오고 있습니다. 로딩이 끝나면 전투 시작 버튼이 나타납니다.취소하고 타이틀로\"}"
+    },
+    {
+      "name": "playtest-direct-launch-?playtest=8",
+      "pass": true,
+      "detail": "{\"chunks\":[\"GearKnightBattle-B8mDEJar.js\",\"gearKnightCurve-CaP2730I.js\",\"RotateNotice-oZbnVvQh.js\",\"achievementTrackers-Cd48iBQc.js\"]}"
+    },
+    {
+      "name": "playtest-direct-launch-?playtest=mirror-rampage",
+      "pass": true,
+      "detail": "{\"chunks\":[\"MirrorBattle-DHhyOMcS.js\",\"RotateNotice-oZbnVvQh.js\"]}"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-loading-mirror",
+      "file": "docs/data/perf-opt-622/validation/01-loading-mirror.png"
+    },
+    {
+      "name": "02-error-network",
+      "file": "docs/data/perf-opt-622/validation/02-error-network.png"
+    },
+    {
+      "name": "03-retry-success",
+      "file": "docs/data/perf-opt-622/validation/03-retry-success.png"
+    },
+    {
+      "name": "04-error-404",
+      "file": "docs/data/perf-opt-622/validation/04-error-404.png"
+    },
+    {
+      "name": "05-error-404-second",
+      "file": "docs/data/perf-opt-622/validation/05-error-404-second.png"
+    },
+    {
+      "name": "06-after-reload-recovered",
+      "file": "docs/data/perf-opt-622/validation/06-after-reload-recovered.png"
+    },
+    {
+      "name": "07-mobile-loading-void",
+      "file": "docs/data/perf-opt-622/validation/07-mobile-loading-void.png"
+    }
+  ],
+  "consoleErrorsByTest": {
+    "loading-state": [],
+    "loading-cancel-switch": [],
+    "double-click": [],
+    "chunk-failure-retry": [
+      "Failed to load resource: net::ERR_FAILED",
+      "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:44321/BBS/assets/MirrorBattle-DHhyOMcS.js",
+      "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:44321/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:44321/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:44321/BBS/assets/index-BaIvZXS2.js:9:266369)"
+    ],
+    "stale-chunk-404": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:44321/BBS/assets/MirrorBattle-DHhyOMcS.js",
+      "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:44321/BBS/assets/MirrorBattle-DHhyOMcS.js \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:44321/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:44321/BBS/assets/index-BaIvZXS2.js:9:266369)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:44321/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1",
+      "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:44321/BBS/assets/MirrorBattle-DHhyOMcS.js?retry=1 \n    at Lazy\n    at Suspense\n    at Sg (http://127.0.0.1:44321/BBS/assets/index-BaIvZXS2.js:9:265920)\n    at wg (http://127.0.0.1:44321/BBS/assets/index-BaIvZXS2.js:9:266369)"
+    ],
+    "all-bosses-크로노": [],
+    "all-bosses-기어 나이트": [],
+    "all-bosses-보이드": [],
+    "all-bosses-미러": [],
+    "mobile-loading-ui": [],
+    "playtest-?playtest=8": [],
+    "playtest-?playtest=mirror-rampage": []
+  },
+  "pageErrorsByTest": {
+    "loading-state": [],
+    "loading-cancel-switch": [],
+    "double-click": [],
+    "chunk-failure-retry": [],
+    "stale-chunk-404": [],
+    "all-bosses-크로노": [],
+    "all-bosses-기어 나이트": [],
+    "all-bosses-보이드": [],
+    "all-bosses-미러": [],
+    "mobile-loading-ui": [],
+    "playtest-?playtest=8": [],
+    "playtest-?playtest=mirror-rampage": []
+  },
+  "dbRequests": [],
+  "notes": [
+    "headless Chromium(서버) 로컬 정적 서버 검증 — 운영 DB·외부 네트워크 없음",
+    "청크 실패는 Playwright route interception으로 모사(네트워크 abort 1회 / 삭제된 청크 404)"
+  ],
+  "bossChunks": [
+    {
+      "boss": "크로노",
+      "cold": [],
+      "after": [
+        "BossBattle-BFheexl4.js",
+        "RotateNotice-oZbnVvQh.js",
+        "gearKnightCurve-CaP2730I.js",
+        "achievementTrackers-Cd48iBQc.js"
+      ],
+      "loaded": true,
+      "expectedOk": true,
+      "forbiddenOk": true
+    },
+    {
+      "boss": "기어 나이트",
+      "cold": [],
+      "after": [
+        "GearKnightBattle-B8mDEJar.js",
+        "gearKnightCurve-CaP2730I.js",
+        "RotateNotice-oZbnVvQh.js",
+        "achievementTrackers-Cd48iBQc.js"
+      ],
+      "loaded": true,
+      "expectedOk": true,
+      "forbiddenOk": true
+    },
+    {
+      "boss": "보이드",
+      "cold": [],
+      "after": [
+        "VoidBattle-yDu79TAw.js",
+        "RotateNotice-oZbnVvQh.js",
+        "achievementTrackers-Cd48iBQc.js"
+      ],
+      "loaded": true,
+      "expectedOk": true,
+      "forbiddenOk": true
+    },
+    {
+      "boss": "미러",
+      "cold": [],
+      "after": [
+        "MirrorBattle-DHhyOMcS.js",
+        "RotateNotice-oZbnVvQh.js"
+      ],
+      "loaded": true,
+      "expectedOk": true,
+      "forbiddenOk": true
+    }
+  ],
+  "finishedAt": "2026-12-23T17:00:43.693Z",
+  "passed": 21,
+  "failed": 0
+}

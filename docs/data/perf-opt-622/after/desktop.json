@@ -1,0 +1,1348 @@
+{
+  "label": "after",
+  "env": "desktop",
+  "envNote": "headless Chromium 1280x800, CPU/네트워크 제한 없음",
+  "distDir": "/workspace/BBS_perf_opt_622/dist",
+  "siteUrl": "http://127.0.0.1:33361/BBS/",
+  "runsRequested": 5,
+  "startedAt": "2026-12-23T17:00:49.952Z",
+  "notes": [
+    "env-less vite build 결과를 로컬 정적 서버(/BBS/)로 서빙 — 운영 DB·외부 요청 없음",
+    "headless Chromium(서버) 모사 측정이며 실제 모바일 실기기 값이 아님",
+    "rAF 프레임 간격·JS heap은 참고값(서버 headless)",
+    "CDP Tracing(devtools.timeline,v8,v8.execute,disabled-by-default-v8.compile)은 콜드 로딩 구간에만 켬"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 192,
+          "titleInteractiveMs": 193,
+          "navWallMs": 248,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 210
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 210
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 106,
+            "loadEventMs": 109,
+            "transferSize": 933,
+            "encodedBodySize": 633,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-BaIvZXS2.js",
+                "transferSize": 117393,
+                "encodedBodySize": 117093,
+                "decodedBodySize": 376629,
+                "durationMs": 10
+              }
+            ],
+            "rawBytes": 376629,
+            "gzipBytes": 117393
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 13.2,
+            "evaluateModuleMs": 34.6,
+            "callFunctionMs": 103.1,
+            "compileCodeMs": 27.1,
+            "parseProgramMs": 9.8,
+            "preParseMs": 8,
+            "compileIgnitionMs": 7.2
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 86.4,
+            "taskDurationMs": 234.3,
+            "layoutDurationMs": 52.8,
+            "recalcStyleDurationMs": 7.3,
+            "jsHeapUsedSize": 3263636,
+            "jsHeapTotalSize": 6176768,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-BaIvZXS2.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [
+            {
+              "start": 137,
+              "dur": 58
+            }
+          ],
+          "consoleErrorsSoFar": 0
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 80,
+          "scriptDeltaMs": 8.9,
+          "taskDeltaMs": 51.9,
+          "jsHeapAfter": 4773672,
+          "newServerHits": {
+            "/assets/MirrorBattle-DHhyOMcS.js": 1,
+            "/assets/RotateNotice-oZbnVvQh.js": 1,
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "mirrorBattle": {
+          "battleStartMs": 43,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10004,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.3,
+              "p95": 16.8,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "beforeStart": 5012396,
+            "samples": [
+              {
+                "label": "battle+0s",
+                "jsHeapUsedSize": 5400836,
+                "nodes": 750
+              },
+              {
+                "label": "battle+10s",
+                "jsHeapUsedSize": 5607736,
+                "nodes": 126
+              }
+            ],
+            "deltaBytesFromStart": 206900
+          },
+          "audio": {
+            "decodes": [
+              {
+                "t": 462,
+                "durMs": 160,
+                "bytes": 1393101,
+                "duration": 87
+              },
+              {
+                "t": 627,
+                "durMs": 111,
+                "bytes": 950482,
+                "duration": 59.350204081632654
+              }
+            ],
+            "resources": [
+              {
+                "path": "/BBS/audio/title.mp3",
+                "transferSize": 1393401,
+                "encodedBodySize": 1393101,
+                "decodedBodySize": 1393101,
+                "startTimeMs": 420,
+                "responseEndMs": 436,
+                "durationMs": 16
+              },
+              {
+                "path": "/BBS/audio/mirror.mp3",
+                "transferSize": 950782,
+                "encodedBodySize": 950482,
+                "decodedBodySize": 950482,
+                "startTimeMs": 601,
+                "responseEndMs": 612,
+                "durationMs": 11
+              }
+            ]
+          }
+        },
+        "mirrorReentry": {
+          "enterMs": 60,
+          "scriptDeltaMs": 3.9,
+          "taskDeltaMs": 20.9,
+          "jsHeapAfter": 5539556,
+          "newServerHits": {
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoFirstEntry": {
+          "enterMs": 61,
+          "scriptDeltaMs": 7,
+          "taskDeltaMs": 25.5,
+          "jsHeapAfter": 5565380,
+          "newServerHits": {
+            "/assets/BossBattle-BFheexl4.js": 1,
+            "/assets/gearKnightCurve-CaP2730I.js": 1,
+            "/assets/achievementTrackers-Cd48iBQc.js": 1,
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoReentry": {
+          "enterMs": 40,
+          "scriptDeltaMs": 3,
+          "taskDeltaMs": 13.4,
+          "jsHeapAfter": 5321940,
+          "newServerHits": {},
+          "longTasks": []
+        }
+      },
+      "screenshots": [
+        "mirror-intro-1.png"
+      ]
+    },
+    {
+      "run": 2,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 75,
+          "titleInteractiveMs": 75,
+          "navWallMs": 109,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 89
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 89
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 31,
+            "loadEventMs": 32,
+            "transferSize": 933,
+            "encodedBodySize": 633,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-BaIvZXS2.js",
+                "transferSize": 117393,
+                "encodedBodySize": 117093,
+                "decodedBodySize": 376629,
+                "durationMs": 12
+              }
+            ],
+            "rawBytes": 376629,
+            "gzipBytes": 117393
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 7.5,
+            "evaluateModuleMs": 5.2,
+            "callFunctionMs": 24.9,
+            "compileCodeMs": 15,
+            "parseProgramMs": 3.7,
+            "preParseMs": 7.7,
+            "compileIgnitionMs": 4
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 33.3,
+            "taskDurationMs": 104.4,
+            "layoutDurationMs": 31.1,
+            "recalcStyleDurationMs": 3,
+            "jsHeapUsedSize": 3295068,
+            "jsHeapTotalSize": 6963200,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-BaIvZXS2.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [],
+          "consoleErrorsSoFar": 0
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 77,
+          "scriptDeltaMs": 9.2,
+          "taskDeltaMs": 48.3,
+          "jsHeapAfter": 4866924,
+          "newServerHits": {
+            "/assets/MirrorBattle-DHhyOMcS.js": 1,
+            "/assets/RotateNotice-oZbnVvQh.js": 1,
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "mirrorBattle": {
+          "battleStartMs": 39,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10012,
+            "avgFps": 60,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.1,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "beforeStart": 5053416,
+            "samples": [
+              {
+                "label": "battle+0s",
+                "jsHeapUsedSize": 5503772,
+                "nodes": 750
+              },
+              {
+                "label": "battle+10s",
+                "jsHeapUsedSize": 4847596,
+                "nodes": 122
+              }
+            ],
+            "deltaBytesFromStart": -656176
+          },
+          "audio": {
+            "decodes": [
+              {
+                "t": 259,
+                "durMs": 138,
+                "bytes": 1393101,
+                "duration": 87
+              },
+              {
+                "t": 418,
+                "durMs": 95,
+                "bytes": 950482,
+                "duration": 59.350204081632654
+              }
+            ],
+            "resources": [
+              {
+                "path": "/BBS/audio/title.mp3",
+                "transferSize": 1393401,
+                "encodedBodySize": 1393101,
+                "decodedBodySize": 1393101,
+                "startTimeMs": 231,
+                "responseEndMs": 237,
+                "durationMs": 6
+              },
+              {
+                "path": "/BBS/audio/mirror.mp3",
+                "transferSize": 950782,
+                "encodedBodySize": 950482,
+                "decodedBodySize": 950482,
+                "startTimeMs": 409,
+                "responseEndMs": 413,
+                "durationMs": 4
+              }
+            ]
+          }
+        },
+        "mirrorReentry": {
+          "enterMs": 62,
+          "scriptDeltaMs": 5.4,
+          "taskDeltaMs": 27.1,
+          "jsHeapAfter": 5619480,
+          "newServerHits": {
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoFirstEntry": {
+          "enterMs": 76,
+          "scriptDeltaMs": 9.5,
+          "taskDeltaMs": 49.3,
+          "jsHeapAfter": 4350096,
+          "newServerHits": {
+            "/assets/BossBattle-BFheexl4.js": 1,
+            "/assets/gearKnightCurve-CaP2730I.js": 1,
+            "/assets/achievementTrackers-Cd48iBQc.js": 1,
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoReentry": {
+          "enterMs": 64,
+          "scriptDeltaMs": 6.6,
+          "taskDeltaMs": 38.9,
+          "jsHeapAfter": 5477300,
+          "newServerHits": {
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        }
+      },
+      "screenshots": [
+        "mirror-intro-2.png"
+      ]
+    },
+    {
+      "run": 3,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 62,
+          "titleInteractiveMs": 63,
+          "navWallMs": 79,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 86
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 86
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 26,
+            "loadEventMs": 26,
+            "transferSize": 933,
+            "encodedBodySize": 633,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-BaIvZXS2.js",
+                "transferSize": 117393,
+                "encodedBodySize": 117093,
+                "decodedBodySize": 376629,
+                "durationMs": 10
+              }
+            ],
+            "rawBytes": 376629,
+            "gzipBytes": 117393
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 7.7,
+            "evaluateModuleMs": 4.9,
+            "callFunctionMs": 20,
+            "compileCodeMs": 13.7,
+            "parseProgramMs": 3.4,
+            "preParseMs": 7.4,
+            "compileIgnitionMs": 3.7
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 26.9,
+            "taskDurationMs": 78.7,
+            "layoutDurationMs": 16.1,
+            "recalcStyleDurationMs": 2.5,
+            "jsHeapUsedSize": 3359048,
+            "jsHeapTotalSize": 6963200,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-BaIvZXS2.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [],
+          "consoleErrorsSoFar": 0
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 71,
+          "scriptDeltaMs": 8.6,
+          "taskDeltaMs": 44.1,
+          "jsHeapAfter": 4889696,
+          "newServerHits": {
+            "/assets/MirrorBattle-DHhyOMcS.js": 1,
+            "/assets/RotateNotice-oZbnVvQh.js": 1,
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "mirrorBattle": {
+          "battleStartMs": 39,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10008,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.2,
+              "p95": 16.8,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "beforeStart": 5028208,
+            "samples": [
+              {
+                "label": "battle+0s",
+                "jsHeapUsedSize": 5474384,
+                "nodes": 750
+              },
+              {
+                "label": "battle+10s",
+                "jsHeapUsedSize": 4393644,
+                "nodes": 118
+              }
+            ],
+            "deltaBytesFromStart": -1080740
+          },
+          "audio": {
+            "decodes": [
+              {
+                "t": 223,
+                "durMs": 132,
+                "bytes": 1393101,
+                "duration": 87
+              },
+              {
+                "t": 383,
+                "durMs": 89,
+                "bytes": 950482,
+                "duration": 59.350204081632654
+              }
+            ],
+            "resources": [
+              {
+                "path": "/BBS/audio/title.mp3",
+                "transferSize": 1393401,
+                "encodedBodySize": 1393101,
+                "decodedBodySize": 1393101,
+                "startTimeMs": 197,
+                "responseEndMs": 202,
+                "durationMs": 4
+              },
+              {
+                "path": "/BBS/audio/mirror.mp3",
+                "transferSize": 950782,
+                "encodedBodySize": 950482,
+                "decodedBodySize": 950482,
+                "startTimeMs": 365,
+                "responseEndMs": 369,
+                "durationMs": 4
+              }
+            ]
+          }
+        },
+        "mirrorReentry": {
+          "enterMs": 51,
+          "scriptDeltaMs": 3.6,
+          "taskDeltaMs": 17.9,
+          "jsHeapAfter": 5281132,
+          "newServerHits": {
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoFirstEntry": {
+          "enterMs": 62,
+          "scriptDeltaMs": 7.6,
+          "taskDeltaMs": 38.4,
+          "jsHeapAfter": 4351496,
+          "newServerHits": {
+            "/assets/BossBattle-BFheexl4.js": 1,
+            "/assets/gearKnightCurve-CaP2730I.js": 1,
+            "/assets/achievementTrackers-Cd48iBQc.js": 1,
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoReentry": {
+          "enterMs": 45,
+          "scriptDeltaMs": 4.1,
+          "taskDeltaMs": 23.8,
+          "jsHeapAfter": 5384092,
+          "newServerHits": {
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        }
+      },
+      "screenshots": [
+        "mirror-intro-3.png"
+      ]
+    },
+    {
+      "run": 4,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 62,
+          "titleInteractiveMs": 62,
+          "navWallMs": 79,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 75
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 75
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 28,
+            "loadEventMs": 28,
+            "transferSize": 933,
+            "encodedBodySize": 633,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-BaIvZXS2.js",
+                "transferSize": 117393,
+                "encodedBodySize": 117093,
+                "decodedBodySize": 376629,
+                "durationMs": 11
+              }
+            ],
+            "rawBytes": 376629,
+            "gzipBytes": 117393
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 8.2,
+            "evaluateModuleMs": 4.9,
+            "callFunctionMs": 19.6,
+            "compileCodeMs": 14.2,
+            "parseProgramMs": 3.3,
+            "preParseMs": 6.8,
+            "compileIgnitionMs": 3.8
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 26.2,
+            "taskDurationMs": 77.5,
+            "layoutDurationMs": 17.4,
+            "recalcStyleDurationMs": 2.6,
+            "jsHeapUsedSize": 3222772,
+            "jsHeapTotalSize": 6176768,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-BaIvZXS2.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [],
+          "consoleErrorsSoFar": 0
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 73,
+          "scriptDeltaMs": 7.3,
+          "taskDeltaMs": 39.4,
+          "jsHeapAfter": 4691044,
+          "newServerHits": {
+            "/assets/MirrorBattle-DHhyOMcS.js": 1,
+            "/assets/RotateNotice-oZbnVvQh.js": 1,
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "mirrorBattle": {
+          "battleStartMs": 33,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10004,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.3,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "beforeStart": 4868404,
+            "samples": [
+              {
+                "label": "battle+0s",
+                "jsHeapUsedSize": 5322124,
+                "nodes": 750
+              },
+              {
+                "label": "battle+10s",
+                "jsHeapUsedSize": 4267024,
+                "nodes": 118
+              }
+            ],
+            "deltaBytesFromStart": -1055100
+          },
+          "audio": {
+            "decodes": [
+              {
+                "t": 222,
+                "durMs": 142,
+                "bytes": 1393101,
+                "duration": 87
+              },
+              {
+                "t": 369,
+                "durMs": 88,
+                "bytes": 950482,
+                "duration": 59.350204081632654
+              }
+            ],
+            "resources": [
+              {
+                "path": "/BBS/audio/title.mp3",
+                "transferSize": 1393401,
+                "encodedBodySize": 1393101,
+                "decodedBodySize": 1393101,
+                "startTimeMs": 197,
+                "responseEndMs": 202,
+                "durationMs": 5
+              },
+              {
+                "path": "/BBS/audio/mirror.mp3",
+                "transferSize": 950782,
+                "encodedBodySize": 950482,
+                "decodedBodySize": 950482,
+                "startTimeMs": 348,
+                "responseEndMs": 353,
+                "durationMs": 5
+              }
+            ]
+          }
+        },
+        "mirrorReentry": {
+          "enterMs": 48,
+          "scriptDeltaMs": 3.1,
+          "taskDeltaMs": 16.2,
+          "jsHeapAfter": 5180560,
+          "newServerHits": {
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoFirstEntry": {
+          "enterMs": 66,
+          "scriptDeltaMs": 8.4,
+          "taskDeltaMs": 35.6,
+          "jsHeapAfter": 5960576,
+          "newServerHits": {
+            "/assets/BossBattle-BFheexl4.js": 1,
+            "/assets/gearKnightCurve-CaP2730I.js": 1,
+            "/assets/achievementTrackers-Cd48iBQc.js": 1,
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoReentry": {
+          "enterMs": 59,
+          "scriptDeltaMs": 5.4,
+          "taskDeltaMs": 32.2,
+          "jsHeapAfter": 5090600,
+          "newServerHits": {
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        }
+      },
+      "screenshots": [
+        "mirror-intro-4.png"
+      ]
+    },
+    {
+      "run": 5,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 69,
+          "titleInteractiveMs": 69,
+          "navWallMs": 86,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 89
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 89
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 28,
+            "loadEventMs": 28,
+            "transferSize": 933,
+            "encodedBodySize": 633,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-BaIvZXS2.js",
+                "transferSize": 117393,
+                "encodedBodySize": 117093,
+                "decodedBodySize": 376629,
+                "durationMs": 8
+              }
+            ],
+            "rawBytes": 376629,
+            "gzipBytes": 117393
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 7.4,
+            "evaluateModuleMs": 5.5,
+            "callFunctionMs": 43.4,
+            "compileCodeMs": 15,
+            "parseProgramMs": 3.7,
+            "preParseMs": 7.5,
+            "compileIgnitionMs": 3.9
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 29.4,
+            "taskDurationMs": 82.6,
+            "layoutDurationMs": 19.3,
+            "recalcStyleDurationMs": 2.8,
+            "jsHeapUsedSize": 3239688,
+            "jsHeapTotalSize": 6963200,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-BaIvZXS2.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [],
+          "consoleErrorsSoFar": 0
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 73,
+          "scriptDeltaMs": 9,
+          "taskDeltaMs": 53.6,
+          "jsHeapAfter": 4642472,
+          "newServerHits": {
+            "/assets/MirrorBattle-DHhyOMcS.js": 1,
+            "/assets/RotateNotice-oZbnVvQh.js": 1,
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "mirrorBattle": {
+          "battleStartMs": 45,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10013,
+            "avgFps": 60,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0,
+            "first3s": {
+              "frames": 181,
+              "avgFps": 60.1,
+              "p95": 16.7,
+              "max": 16.8,
+              "over50ms": 0
+            }
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "beforeStart": 4828968,
+            "samples": [
+              {
+                "label": "battle+0s",
+                "jsHeapUsedSize": 5277892,
+                "nodes": 750
+              },
+              {
+                "label": "battle+10s",
+                "jsHeapUsedSize": 4290832,
+                "nodes": 118
+              }
+            ],
+            "deltaBytesFromStart": -987060
+          },
+          "audio": {
+            "decodes": [
+              {
+                "t": 220,
+                "durMs": 138,
+                "bytes": 1393101,
+                "duration": 87
+              },
+              {
+                "t": 379,
+                "durMs": 90,
+                "bytes": 950482,
+                "duration": 59.350204081632654
+              }
+            ],
+            "resources": [
+              {
+                "path": "/BBS/audio/title.mp3",
+                "transferSize": 1393401,
+                "encodedBodySize": 1393101,
+                "decodedBodySize": 1393101,
+                "startTimeMs": 200,
+                "responseEndMs": 203,
+                "durationMs": 4
+              },
+              {
+                "path": "/BBS/audio/mirror.mp3",
+                "transferSize": 950782,
+                "encodedBodySize": 950482,
+                "decodedBodySize": 950482,
+                "startTimeMs": 369,
+                "responseEndMs": 373,
+                "durationMs": 5
+              }
+            ]
+          }
+        },
+        "mirrorReentry": {
+          "enterMs": 52,
+          "scriptDeltaMs": 4.2,
+          "taskDeltaMs": 20.9,
+          "jsHeapAfter": 5206356,
+          "newServerHits": {
+            "/audio/mirror.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoFirstEntry": {
+          "enterMs": 58,
+          "scriptDeltaMs": 7.1,
+          "taskDeltaMs": 30.5,
+          "jsHeapAfter": 5962500,
+          "newServerHits": {
+            "/assets/BossBattle-BFheexl4.js": 1,
+            "/assets/gearKnightCurve-CaP2730I.js": 1,
+            "/assets/achievementTrackers-Cd48iBQc.js": 1,
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        },
+        "chronoReentry": {
+          "enterMs": 57,
+          "scriptDeltaMs": 5.5,
+          "taskDeltaMs": 31.8,
+          "jsHeapAfter": 5077764,
+          "newServerHits": {
+            "/audio/chrono.mp3": 1
+          },
+          "longTasks": []
+        }
+      },
+      "screenshots": [
+        "mirror-intro-5.png"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-23T17:01:52.318Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "coldLoad": {
+      "titleTextMs": {
+        "median": 69,
+        "worst": {
+          "min": 62,
+          "max": 192
+        }
+      },
+      "titleInteractiveMs": {
+        "median": 69,
+        "worst": {
+          "min": 62,
+          "max": 193
+        }
+      },
+      "initialJsRawBytes": {
+        "median": 376629,
+        "worst": {
+          "min": 376629,
+          "max": 376629
+        }
+      },
+      "initialJsGzipBytes": {
+        "median": 117393,
+        "worst": {
+          "min": 117393,
+          "max": 117393
+        }
+      },
+      "scriptDurationMs": {
+        "median": 29.4,
+        "worst": {
+          "min": 26.2,
+          "max": 86.4
+        }
+      },
+      "taskDurationMs": {
+        "median": 82.6,
+        "worst": {
+          "min": 77.5,
+          "max": 234.3
+        }
+      },
+      "backgroundParseMs": {
+        "median": 7.7,
+        "worst": {
+          "min": 7.4,
+          "max": 13.2
+        }
+      },
+      "evaluateModuleMs": {
+        "median": 5.2,
+        "worst": {
+          "min": 4.9,
+          "max": 34.6
+        }
+      },
+      "callFunctionMs": {
+        "median": 24.9,
+        "worst": {
+          "min": 19.6,
+          "max": 103.1
+        }
+      },
+      "compileCodeMs": {
+        "median": 15,
+        "worst": {
+          "min": 13.7,
+          "max": 27.1
+        }
+      },
+      "jsHeapUsedSize": {
+        "median": 3263636,
+        "worst": {
+          "min": 3222772,
+          "max": 3359048
+        }
+      }
+    },
+    "entries": {
+      "mirrorFirstMs": {
+        "median": 73,
+        "worst": {
+          "min": 71,
+          "max": 80
+        }
+      },
+      "mirrorReentryMs": {
+        "median": 52,
+        "worst": {
+          "min": 48,
+          "max": 62
+        }
+      },
+      "chronoFirstMs": {
+        "median": 62,
+        "worst": {
+          "min": 58,
+          "max": 76
+        }
+      },
+      "chronoReentryMs": {
+        "median": 57,
+        "worst": {
+          "min": 40,
+          "max": 64
+        }
+      },
+      "mirrorFirstScriptDeltaMs": {
+        "median": 8.9,
+        "worst": {
+          "min": 7.3,
+          "max": 9.2
+        }
+      },
+      "chronoFirstScriptDeltaMs": {
+        "median": 7.6,
+        "worst": {
+          "min": 7,
+          "max": 9.5
+        }
+      }
+    },
+    "battle": {
+      "avgFps": {
+        "median": 60.1,
+        "worst": {
+          "min": 60,
+          "max": 60.1
+        }
+      },
+      "p95FrameMs": {
+        "median": 16.7,
+        "worst": {
+          "min": 16.7,
+          "max": 16.8
+        }
+      },
+      "p99FrameMs": {
+        "median": 16.8,
+        "worst": {
+          "min": 16.8,
+          "max": 16.8
+        }
+      },
+      "maxFrameMs": {
+        "median": 16.8,
+        "worst": {
+          "min": 16.8,
+          "max": 16.8
+        }
+      },
+      "over25ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "over50ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "over100ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "heapUsedAtStart": {
+        "median": 5400836,
+        "worst": {
+          "min": 5277892,
+          "max": 5503772
+        }
+      },
+      "heapDelta10s": {
+        "median": -987060,
+        "worst": {
+          "min": -1080740,
+          "max": 206900
+        }
+      },
+      "battleStartMs": {
+        "median": 39,
+        "worst": {
+          "min": 33,
+          "max": 45
+        }
+      }
+    },
+    "audio": {
+      "mirrorDecodeMs": {
+        "median": 90,
+        "worst": {
+          "min": 88,
+          "max": 111
+        }
+      },
+      "titleDecodeMs": {
+        "median": 138,
+        "worst": {
+          "min": 132,
+          "max": 160
+        }
+      },
+      "mirrorDownloadMs": {
+        "median": 5,
+        "worst": {
+          "min": 4,
+          "max": 11
+        }
+      },
+      "titleDownloadMs": {
+        "median": 5,
+        "worst": {
+          "min": 4,
+          "max": 16
+        }
+      }
+    },
+    "integrity": {
+      "consoleErrorsTotal": 0,
+      "pageErrorsTotal": 0,
+      "failedRequestsTotal": 0,
+      "dbRequestsTotal": 0,
+      "coldAudioRequestedRuns": 0,
+      "mirrorFirstNewHits": [
+        {
+          "/assets/MirrorBattle-DHhyOMcS.js": 1,
+          "/assets/RotateNotice-oZbnVvQh.js": 1,
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/assets/MirrorBattle-DHhyOMcS.js": 1,
+          "/assets/RotateNotice-oZbnVvQh.js": 1,
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/assets/MirrorBattle-DHhyOMcS.js": 1,
+          "/assets/RotateNotice-oZbnVvQh.js": 1,
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/assets/MirrorBattle-DHhyOMcS.js": 1,
+          "/assets/RotateNotice-oZbnVvQh.js": 1,
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/assets/MirrorBattle-DHhyOMcS.js": 1,
+          "/assets/RotateNotice-oZbnVvQh.js": 1,
+          "/audio/mirror.mp3": 1
+        }
+      ],
+      "mirrorReentryNewHits": [
+        {
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/audio/mirror.mp3": 1
+        },
+        {
+          "/audio/mirror.mp3": 1
+        }
+      ],
+      "chronoFirstNewHits": [
+        {
+          "/assets/BossBattle-BFheexl4.js": 1,
+          "/assets/gearKnightCurve-CaP2730I.js": 1,
+          "/assets/achievementTrackers-Cd48iBQc.js": 1,
+          "/audio/chrono.mp3": 1
+        },
+        {
+          "/assets/BossBattle-BFheexl4.js": 1,
+          "/assets/gearKnightCurve-CaP2730I.js": 1,
+          "/assets/achievementTrackers-Cd48iBQc.js": 1,
+          "/audio/chrono.mp3": 1
+        },
+        {
+          "/assets/BossBattle-BFheexl4.js": 1,
+          "/assets/gearKnightCurve-CaP2730I.js": 1,
+          "/assets/achievementTrackers-Cd48iBQc.js": 1,
+          "/audio/chrono.mp3": 1
+        },
+        {
+          "/assets/BossBattle-BFheexl4.js": 1,
+          "/assets/gearKnightCurve-CaP2730I.js": 1,
+          "/assets/achievementTrackers-Cd48iBQc.js": 1,
+          "/audio/chrono.mp3": 1
+        },
+        {
+          "/assets/BossBattle-BFheexl4.js": 1,
+          "/assets/gearKnightCurve-CaP2730I.js": 1,
+          "/assets/achievementTrackers-Cd48iBQc.js": 1,
+          "/audio/chrono.mp3": 1
+        }
+      ],
+      "chronoReentryNewHits": [
+        {},
+        {
+          "/audio/chrono.mp3": 1
+        },
+        {
+          "/audio/chrono.mp3": 1
+        },
+        {
+          "/audio/chrono.mp3": 1
+        },
+        {
+          "/audio/chrono.mp3": 1
+        }
+      ]
+    }
+  }
+}
