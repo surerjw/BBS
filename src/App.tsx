@@ -52,6 +52,12 @@ function extractChunkUrl(error: unknown, boss: BossId): string | null {
 
 type BattleProps = { onExit: () => void; launch: BattleLaunch };
 type BattleComponent = ComponentType<BattleProps>;
+type BattleModule = { default: BattleComponent };
+
+/** 선택 보스 사전 로딩 디바운스(ms) — 빠른 보스 전환 중간 보스 요청을 줄인다(CMD-20261224-004). */
+const PRELOAD_DEBOUNCE_MS = 200;
+/** 첫 타이틀 진입: 조작 가능해진 뒤 유휴 시점에 예약한다. 유휴가 늦으면 이 시간 뒤 실행. */
+const PRELOAD_IDLE_TIMEOUT_MS = 600;
 
 const BOSS_NAME: Record<BossId, string> = {
   chrono: '크로노',
@@ -71,7 +77,6 @@ const BATTLE_LOADERS: Record<BossId, () => Promise<{ default: BattleComponent }>
   void: () => import('./components/VoidBattle'),
   mirror: () => import('./components/MirrorBattle'),
 };
-
 /** 로딩 중 화면 — 전투 컴포넌트가 마운트되기 전이라 입력·공격·전투 시계는 아직 시작되지 않는다. */
 function BattleLoading({ boss, onCancel }: { boss: BossId; onCancel: () => void }) {
   return (
@@ -224,9 +229,37 @@ function App() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   // 보스별 누적 실패 횟수 — 같은 보스가 다시 실패하면(타이틀 복귀 후 포함) 새로고침 안내를 보여 준다.
   const [failureCounts, setFailureCounts] = useState<Partial<Record<BossId, number>>>({});
+  // 타이틀 화면에서 현재 선택된 보스 — 이 보스 1종만 사전 로딩한다.
+  const [titleBoss, setTitleBoss] = useState<BossId>(launch.bossId);
   // 같은 화면 전환을 연달아 두 번 처리하지 않도록(빠른 연속 클릭 이중 시작 방지) 현재 화면을 즉시 반영한다.
   const screenRef = useRef<'title' | BossId>(screen);
   const lazyCacheRef = useRef<{ key: string; component: LazyExoticComponent<BattleComponent> } | null>(null);
+  // 보스별 전투 모듈 로딩 Promise 캐시 — 사전 로딩과 실제 진입이 같은 Promise를 재사용한다(중복 다운로드 0).
+  const battleLoadRef = useRef<Partial<Record<BossId, Promise<BattleModule>>>>({});
+  // 한번 실패한 모듈 URL은 브라우저 모듈 맵에 남아 같은 URL 재요청이 즉시 거부될 수 있어(Chrome),
+  // 실패를 본 보스는 이후 캐시 회피 쿼리(?retry=N)를 붙여 다시 내려받는다. 기저 URL은 여기 보관한다.
+  const chunkFallbackRef = useRef<Partial<Record<BossId, { baseUrl: string; nonce: number }>>>({});
+  // 사전 로딩이 실패한 보스는 타이틀에서 자동으로 다시 시도하지 않는다(게임 진행을 막지 않는다).
+  const preloadFailedRef = useRef<Set<BossId>>(new Set());
+  const initialIdleScheduledRef = useRef(false);
+
+  /** 보스 전투 모듈을 한 번만 내려받도록 Promise를 캐시한다. 실패하면 캐시에서 지워 재시도가 새로 요청하게 한다. */
+  const startBattleLoad = useCallback((boss: BossId): Promise<BattleModule> => {
+    const cached = battleLoadRef.current[boss];
+    if (cached) return cached;
+    const promise = BATTLE_LOADERS[boss]().catch((err: unknown) => {
+      if (battleLoadRef.current[boss] === promise) delete battleLoadRef.current[boss];
+      const baseUrl = extractChunkUrl(err, boss);
+      if (baseUrl) chunkFallbackRef.current[boss] = { baseUrl, nonce: 0 };
+      throw err;
+    });
+    battleLoadRef.current[boss] = promise;
+    return promise;
+  }, []);
+
+  const handleBossSelect = useCallback((boss: BossId) => {
+    setTitleBoss(boss);
+  }, []);
 
   const goTitle = useCallback(() => {
     screenRef.current = 'title';
@@ -234,6 +267,40 @@ function App() {
     setLoadAttempt(0);
     setScreen('title');
   }, []);
+
+  // 선택 보스 1종 사전 로딩. 타이틀이 조작 가능해진 뒤(첫 진입은 유휴 시점, 이후는 디바운스) 동적 import만 한다.
+  // 전투 컴포넌트를 마운트하지 않으므로 공격·기록·DB 요청·BGM 전환은 일어나지 않는다.
+  useEffect(() => {
+    if (screen !== 'title') return;
+    if (battleLoadRef.current[titleBoss] || preloadFailedRef.current.has(titleBoss)) return;
+    let cancelled = false;
+    let timer: number | null = null;
+    let idleId: number | null = null;
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        if (battleLoadRef.current[titleBoss] || preloadFailedRef.current.has(titleBoss)) return;
+        startBattleLoad(titleBoss).catch(() => {
+          preloadFailedRef.current.add(titleBoss);
+        });
+      }, PRELOAD_DEBOUNCE_MS);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (!initialIdleScheduledRef.current && typeof w.requestIdleCallback === 'function') {
+      initialIdleScheduledRef.current = true;
+      idleId = w.requestIdleCallback(schedule, { timeout: PRELOAD_IDLE_TIMEOUT_MS });
+    } else {
+      schedule();
+    }
+    return () => {
+      cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
+      if (idleId !== null && typeof w.cancelIdleCallback === 'function') w.cancelIdleCallback(idleId);
+    };
+  }, [screen, titleBoss, startBattleLoad]);
 
   // 화면마다 다른 BGM. 같은 곡이면 엔진이 무시하고, 곡이 바뀌면 크로스페이드한다.
   useEffect(() => {
@@ -273,26 +340,29 @@ function App() {
     }
   }, [activeBoss]);
   // (보스, 시도)마다 새 lazy 컴포넌트 — 재시도가 실패한 import를 다시 요청한다.
-  // 한번 실패한 모듈 URL은 브라우저 모듈 맵에 남아 같은 URL 재요청이 즉시 거부될 수 있어(Chrome),
-  // 실패를 본 보스는 이후 캐시 회피 쿼리를 붙인 URL로 다시 내려받는다.
-  const chunkFallbackRef = useRef<Partial<Record<BossId, { baseUrl: string; nonce: number }>>>({});
   let LazyBattle: LazyExoticComponent<BattleComponent> | null = null;
   if (activeBoss) {
     const key = `${activeBoss}:${loadAttempt}`;
     if (!lazyCacheRef.current || lazyCacheRef.current.key !== key) {
-      const fallback = chunkFallbackRef.current[activeBoss];
-      let loader: () => Promise<{ default: BattleComponent }>;
-      if (fallback) {
-        fallback.nonce += 1;
-        const url = `${fallback.baseUrl}${fallback.baseUrl.includes('?') ? '&' : '?'}retry=${fallback.nonce}`;
-        loader = () => import(/* @vite-ignore */ url) as Promise<{ default: BattleComponent }>;
+      const cached = battleLoadRef.current[activeBoss];
+      let loader: () => Promise<BattleModule>;
+      if (cached) {
+        // 사전 로딩(또는 직전 로딩)과 같은 Promise를 재사용한다 — 추가 다운로드 0.
+        loader = () => cached;
       } else {
-        loader = () =>
-          BATTLE_LOADERS[activeBoss]().catch((err: unknown) => {
-            const baseUrl = extractChunkUrl(err, activeBoss);
-            if (baseUrl) chunkFallbackRef.current[activeBoss] = { baseUrl, nonce: 0 };
-            throw err;
-          });
+        const fallback = chunkFallbackRef.current[activeBoss];
+        if (fallback) {
+          fallback.nonce += 1;
+          const url = `${fallback.baseUrl}${fallback.baseUrl.includes('?') ? '&' : '?'}retry=${fallback.nonce}`;
+          loader = () =>
+            (import(/* @vite-ignore */ url) as Promise<BattleModule>).then((mod) => {
+              // 재시도 성공 결과는 캐시에 남겨, 이후 재입장에서 같은 청크를 다시 받지 않는다.
+              if (!battleLoadRef.current[activeBoss]) battleLoadRef.current[activeBoss] = Promise.resolve(mod);
+              return mod;
+            });
+        } else {
+          loader = () => startBattleLoad(activeBoss);
+        }
       }
       lazyCacheRef.current = { key, component: lazy(loader) };
     }
@@ -300,7 +370,12 @@ function App() {
   }
 
   return screen === 'title' || !LazyBattle || !activeBoss ? (
-    <TitleScreen initialBoss={launch.bossId} initialOption={option} onStart={start} />
+    <TitleScreen
+      initialBoss={launch.bossId}
+      initialOption={option}
+      onStart={start}
+      onBossSelect={handleBossSelect}
+    />
   ) : (
     <BattleErrorBoundary
       key={`${activeBoss}:${loadAttempt}`}

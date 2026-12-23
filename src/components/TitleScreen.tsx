@@ -108,10 +108,17 @@ const BOSSES: Record<BossId, { title: string; name: string; en: string; descript
   },
 };
 
-export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'normal', onStart }: {
+export default function TitleScreen({
+  initialBoss = 'chrono',
+  initialOption = 'normal',
+  onStart,
+  onBossSelect,
+}: {
   initialBoss?: BossId;
   initialOption?: DifficultyOption;
   onStart: (launch: BattleLaunch) => void;
+  /** 현재 선택된 보스가 바뀔 때 알려 준다(선택 보스 사전 로딩용, CMD-20261224-004). */
+  onBossSelect?: (boss: BossId) => void;
 }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -147,6 +154,11 @@ export default function TitleScreen({ initialBoss = 'chrono', initialOption = 'n
     id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'C1' : 'throw';
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
+
+  // 선택된 보스 변화를 상위(App)에 알려 선택 보스 사전 로딩을 예약하게 한다. 게임 동작에는 영향 없다.
+  useEffect(() => {
+    onBossSelect?.(selectedBoss);
+  }, [onBossSelect, selectedBoss]);
 
   useEffect(() => {
     fetchRecords()
