@@ -1,13 +1,213 @@
-import { useEffect, useState } from 'react';
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ErrorInfo,
+  type LazyExoticComponent,
+  type ReactNode,
+} from 'react';
 import TitleScreen from './components/TitleScreen';
-import BossBattle from './components/BossBattle';
-import GearKnightBattle from './components/GearKnightBattle';
-import VoidBattle from './components/VoidBattle';
-import MirrorBattle from './components/MirrorBattle';
 import { sound } from './game/sound';
 import type { BossId } from './game/types';
 import { toOption, type BattleLaunch, type DifficultyOption } from './game/modes';
 import { parsePlaytestLaunch } from './game/playtest';
+
+const BOSS_CHUNK_PREFIX: Record<BossId, string> = {
+  chrono: 'BossBattle',
+  gearknight: 'GearKnightBattle',
+  void: 'VoidBattle',
+  mirror: 'MirrorBattle',
+};
+
+/**
+ * 동적 import 실패에서 청크 URL을 찾는다. Chrome·Firefox는 오류 메시지에 URL을 담아 준다.
+ * URL이 없는 브라우저는 Resource Timing의 실패 항목(responseStatus 0)에서 보스 청크 이름으로 찾는다.
+ */
+function extractChunkUrl(error: unknown, boss: BossId): string | null {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  const patterns = [
+    /Failed to fetch dynamically imported module:\s*(\S+)/,
+    /error loading dynamically imported module:\s*(\S+)/,
+    /Importing a module script failed[^:]*:\s*(\S+)/,
+  ];
+  for (const re of patterns) {
+    const m = message.match(re);
+    if (m && /^https?:\/\//.test(m[1])) return m[1].split('?')[0];
+  }
+  if (typeof performance !== 'undefined') {
+    const prefix = `/assets/${BOSS_CHUNK_PREFIX[boss]}-`;
+    const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      const name = entries[i].name;
+      if (name.includes(prefix) && /\.js(\?|$)/.test(name)) return name.split('?')[0];
+    }
+  }
+  return null;
+}
+
+type BattleProps = { onExit: () => void; launch: BattleLaunch };
+type BattleComponent = ComponentType<BattleProps>;
+
+const BOSS_NAME: Record<BossId, string> = {
+  chrono: '크로노',
+  gearknight: '기어 나이트',
+  void: '보이드',
+  mirror: '미러',
+};
+
+/**
+ * 전투 컴포넌트 4종을 보스별 동적 import 청크로 분리한다(CMD-20261224-003 P1).
+ * Vite가 청크를 나누려면 import 안의 경로가 리터럴이어야 하므로 보스별로 따로 적는다.
+ * 타이틀 번들에는 전투 컴포넌트가 들어가지 않고, 선택한 보스의 청크만 그때 내려받는다.
+ */
+const BATTLE_LOADERS: Record<BossId, () => Promise<{ default: BattleComponent }>> = {
+  chrono: () => import('./components/BossBattle'),
+  gearknight: () => import('./components/GearKnightBattle'),
+  void: () => import('./components/VoidBattle'),
+  mirror: () => import('./components/MirrorBattle'),
+};
+
+/** 로딩 중 화면 — 전투 컴포넌트가 마운트되기 전이라 입력·공격·전투 시계는 아직 시작되지 않는다. */
+function BattleLoading({ boss, onCancel }: { boss: BossId; onCancel: () => void }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="min-h-screen w-full bg-slate-950 text-slate-100 flex items-center justify-center px-6 py-10"
+    >
+      <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
+        <div
+          aria-hidden="true"
+          className="h-10 w-10 rounded-full border-2 border-amber-300/25 border-t-amber-300 animate-spin"
+        />
+        <p className="text-[11px] tracking-[0.32em] text-amber-200/60 uppercase">Now Loading</p>
+        <h1 className="text-2xl font-black break-keep">
+          {BOSS_NAME[boss]} <span className="text-amber-400">전투 준비 중</span>
+        </h1>
+        <p className="text-sm leading-relaxed text-slate-400 break-keep">
+          전투 화면을 불러오고 있습니다. 로딩이 끝나면 전투 시작 버튼이 나타납니다.
+        </p>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="mt-2 inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-900/80 px-5 py-2.5 text-sm font-bold text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-200"
+        >
+          취소하고 타이틀로
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** 로딩 실패(청크 요청 오류 포함) 화면 — 흰 화면에 갇히지 않도록 타이틀 복귀·재시도·새로고침을 제공한다. */
+function BattleErrorScreen({
+  boss,
+  failedCount,
+  onRetry,
+  onExit,
+}: {
+  boss: BossId;
+  failedCount: number;
+  onRetry: () => void;
+  onExit: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="min-h-screen w-full bg-slate-950 text-slate-100 flex items-center justify-center px-6 py-10"
+    >
+      <div className="flex w-full max-w-md flex-col items-center gap-4 text-center">
+        <p className="text-[11px] tracking-[0.32em] text-rose-300/70 uppercase">Load Failed</p>
+        <h1 className="text-2xl font-black break-keep">
+          <span className="text-rose-300">{BOSS_NAME[boss]}</span> 전투를 불러오지 못했습니다
+        </h1>
+        <p className="text-sm leading-relaxed text-slate-400 break-keep">
+          전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.
+          {failedCount >= 2 && (
+            <>
+              {' '}여러 번 실패했다면 페이지를 새로고침해 최신 버전을 받아 주세요.
+            </>
+          )}
+        </p>
+        <div className="mt-2 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center justify-center rounded-xl border border-amber-400/60 bg-amber-500/15 px-5 py-2.5 text-sm font-bold text-amber-100 transition-colors hover:border-amber-300 hover:bg-amber-500/25"
+          >
+            다시 시도
+          </button>
+          <button
+            type="button"
+            onClick={onExit}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-900/80 px-5 py-2.5 text-sm font-bold text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-200"
+          >
+            타이틀로 돌아가기
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-900/80 px-5 py-2.5 text-sm font-bold text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-200"
+          >
+            페이지 새로고침
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type BattleErrorBoundaryProps = {
+  boss: BossId;
+  failedCount: number;
+  onRetry: () => void;
+  onExit: () => void;
+  onFailure: () => void;
+  children: ReactNode;
+};
+
+type BattleErrorBoundaryState = { error: Error | null };
+
+/**
+ * 동적 import 실패·전투 렌더 오류를 잡는다. 부모가 key를 바꾸면 새로 마운트되며,
+ * 재시도 시에는 새 `lazy()` 컴포넌트가 만들어져 실패한 import를 다시 요청한다
+ * (React.lazy는 한 컴포넌트 인스턴스의 거부된 약속을 캐시하므로 그대로 다시 쓰면 안 된다).
+ */
+class BattleErrorBoundary extends Component<BattleErrorBoundaryProps, BattleErrorBoundaryState> {
+  state: BattleErrorBoundaryState = { error: null };
+  private reported = false;
+
+  static getDerivedStateFromError(error: Error): BattleErrorBoundaryState {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    if (!this.reported) {
+      this.reported = true;
+      this.props.onFailure();
+    }
+    console.error('[battle-load] 전투 화면 오류', error, info.componentStack);
+  }
+
+  render(): ReactNode {
+    if (this.state.error) {
+      return (
+        <BattleErrorScreen
+          boss={this.props.boss}
+          failedCount={this.props.failedCount}
+          onRetry={this.props.onRetry}
+          onExit={this.props.onExit}
+        />
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function App() {
   // `?playtest=8|10|12`로 들어오면 타이틀을 건너뛰고 Gear Knight 관찰 모드로 바로 시작한다.
@@ -20,6 +220,20 @@ function App() {
   );
   // 타이틀로 돌아왔을 때 직전 선택(난이도 카드)을 그대로 복원한다(B-04).
   const [option, setOption] = useState<DifficultyOption>('normal');
+  // 로딩 실패 후 "다시 시도" 횟수. 값이 바뀌면 새 lazy 컴포넌트와 새 에러 바운더리를 만든다.
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  // 보스별 누적 실패 횟수 — 같은 보스가 다시 실패하면(타이틀 복귀 후 포함) 새로고침 안내를 보여 준다.
+  const [failureCounts, setFailureCounts] = useState<Partial<Record<BossId, number>>>({});
+  // 같은 화면 전환을 연달아 두 번 처리하지 않도록(빠른 연속 클릭 이중 시작 방지) 현재 화면을 즉시 반영한다.
+  const screenRef = useRef<'title' | BossId>(screen);
+  const lazyCacheRef = useRef<{ key: string; component: LazyExoticComponent<BattleComponent> } | null>(null);
+
+  const goTitle = useCallback(() => {
+    screenRef.current = 'title';
+    lazyCacheRef.current = null;
+    setLoadAttempt(0);
+    setScreen('title');
+  }, []);
 
   // 화면마다 다른 BGM. 같은 곡이면 엔진이 무시하고, 곡이 바뀌면 크로스페이드한다.
   useEffect(() => {
@@ -36,22 +250,70 @@ function App() {
     );
   }, [screen]);
 
-  const start = (next: BattleLaunch) => {
+  const start = useCallback((next: BattleLaunch) => {
+    // 타이틀에서만 출발한다. 로딩 중이거나 이미 전투 화면이면 무시해 이중 시작을 막는다.
+    if (screenRef.current !== 'title') return;
+    screenRef.current = next.bossId;
+    lazyCacheRef.current = null;
+    setLoadAttempt(0);
     setLaunch(next);
     setOption(toOption(next));
     setScreen(next.bossId);
-  };
+  }, []);
 
-  return screen === 'title' ? (
+  const retryLoad = useCallback(() => {
+    if (screenRef.current === 'title') return;
+    setLoadAttempt((n) => n + 1);
+  }, []);
+
+  const activeBoss = screen === 'title' ? null : screen;
+  const noteFailure = useCallback(() => {
+    if (activeBoss) {
+      setFailureCounts((c) => ({ ...c, [activeBoss]: (c[activeBoss] ?? 0) + 1 }));
+    }
+  }, [activeBoss]);
+  // (보스, 시도)마다 새 lazy 컴포넌트 — 재시도가 실패한 import를 다시 요청한다.
+  // 한번 실패한 모듈 URL은 브라우저 모듈 맵에 남아 같은 URL 재요청이 즉시 거부될 수 있어(Chrome),
+  // 실패를 본 보스는 이후 캐시 회피 쿼리를 붙인 URL로 다시 내려받는다.
+  const chunkFallbackRef = useRef<Partial<Record<BossId, { baseUrl: string; nonce: number }>>>({});
+  let LazyBattle: LazyExoticComponent<BattleComponent> | null = null;
+  if (activeBoss) {
+    const key = `${activeBoss}:${loadAttempt}`;
+    if (!lazyCacheRef.current || lazyCacheRef.current.key !== key) {
+      const fallback = chunkFallbackRef.current[activeBoss];
+      let loader: () => Promise<{ default: BattleComponent }>;
+      if (fallback) {
+        fallback.nonce += 1;
+        const url = `${fallback.baseUrl}${fallback.baseUrl.includes('?') ? '&' : '?'}retry=${fallback.nonce}`;
+        loader = () => import(/* @vite-ignore */ url) as Promise<{ default: BattleComponent }>;
+      } else {
+        loader = () =>
+          BATTLE_LOADERS[activeBoss]().catch((err: unknown) => {
+            const baseUrl = extractChunkUrl(err, activeBoss);
+            if (baseUrl) chunkFallbackRef.current[activeBoss] = { baseUrl, nonce: 0 };
+            throw err;
+          });
+      }
+      lazyCacheRef.current = { key, component: lazy(loader) };
+    }
+    LazyBattle = lazyCacheRef.current.component;
+  }
+
+  return screen === 'title' || !LazyBattle || !activeBoss ? (
     <TitleScreen initialBoss={launch.bossId} initialOption={option} onStart={start} />
-  ) : screen === 'chrono' ? (
-    <BossBattle onExit={() => setScreen('title')} launch={launch} />
-  ) : screen === 'gearknight' ? (
-    <GearKnightBattle onExit={() => setScreen('title')} launch={launch} />
-  ) : screen === 'void' ? (
-    <VoidBattle onExit={() => setScreen('title')} launch={launch} />
   ) : (
-    <MirrorBattle onExit={() => setScreen('title')} launch={launch} />
+    <BattleErrorBoundary
+      key={`${activeBoss}:${loadAttempt}`}
+      boss={activeBoss}
+      failedCount={failureCounts[activeBoss] ?? 0}
+      onRetry={retryLoad}
+      onExit={goTitle}
+      onFailure={noteFailure}
+    >
+      <Suspense fallback={<BattleLoading boss={activeBoss} onCancel={goTitle} />}>
+        <LazyBattle onExit={goTitle} launch={launch} />
+      </Suspense>
+    </BattleErrorBoundary>
   );
 }
 
