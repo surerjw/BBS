@@ -1,0 +1,71 @@
+{
+  "phase": "prefix",
+  "startedAt": "2026-12-23T14:28:52.498Z",
+  "checks": [
+    {
+      "name": "재현(수정 전): 기어 나이트 무한 기록이 글리치 카드에 표시됨",
+      "ok": true,
+      "detail": "Preview 글리치 Glitch 규칙 카드 한 장으로 전투의 규칙을 잠깐 바꾸는 깨진 신호, 글리치. 최고 생존 1:11 · 3사이클 2단계 플레이 가능"
+    },
+    {
+      "name": "재현(수정 전): 기어 나이트 카드에도 같은 기록 표시",
+      "ok": true,
+      "detail": "도전 가능 기어 나이트 Gear Knight 거대 기어 검을 휘두르는 기계 기사, 기어 나이트. 최고 생존 1:11 · 3사이클 2단계 플레이 가능"
+    },
+    {
+      "name": "재현(수정 전): 콘솔/DB 요청 0",
+      "ok": true,
+      "detail": {
+        "ce": [],
+        "db": []
+      }
+    },
+    {
+      "name": "콘솔·페이지 오류 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "실패 요청 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "운영 DB(Supabase) 요청·쓰기 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "로컬 외 모든 도메인 요청 0",
+      "ok": true,
+      "detail": {
+        "hosts": {
+          "127.0.0.1:4411": 7
+        },
+        "external": []
+      }
+    }
+  ],
+  "shots": [
+    "01-prefix-boss-select.png",
+    "02-prefix-glitch-card.png"
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "dbRequests": [],
+  "requestHosts": {
+    "127.0.0.1:4411": 7
+  },
+  "externalRequests": [],
+  "prefixCards": {
+    "chrono": "도전 가능 크로노 Chrono 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 무한모드 기록 없음 선택된 보스",
+    "gearknight": "도전 가능 기어 나이트 Gear Knight 거대 기어 검을 휘두르는 기계 기사, 기어 나이트. 최고 생존 1:11 · 3사이클 2단계 플레이 가능",
+    "void": "도전 가능 보이드 Void 중력과 공간을 비트는 특이점의 주인, 보이드. 무한모드 기록 없음 플레이 가능",
+    "mirror": "신규 미러 Mirror 앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러. 무한모드 기록 없음 플레이 가능",
+    "glitch": "Preview 글리치 Glitch 규칙 카드 한 장으로 전투의 규칙을 잠깐 바꾸는 깨진 신호, 글리치. 최고 생존 1:11 · 3사이클 2단계 플레이 가능"
+  },
+  "passed": 7,
+  "failed": 0,
+  "ok": true,
+  "finishedAt": "2026-12-23T14:28:56.062Z"
+}

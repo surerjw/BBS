@@ -2442,3 +2442,135 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - 최종 지시: Beta 6.2.1 배포 성공·최종 기술 검수 합격 / Web Locks 개발·QA·배포 완료 / 다음 작업은 Glitch 통합 후보의 Beta 6.2.1 동기화 / Mirror는 승찬님 직접 플레이 전까지 밸런스 동결 / Root 착수 금지 / 추가 배포·운영 DB 변경은 별도 승인.
 
 
+
+---
+
+## 피클 보고 — CMD-20261223-009 P1·P2 완료 및 검수 요청 (2026-12-23, 로컬 격리·미배포 · `PREVIEW_PUBLISH_PREP_COMPLETE`)
+
+- 기준: 새 격리 후보 `/workspace/BBS_candidate_c_621` · 브랜치 `tmp/candidate-c-glitch-621-sync-20261223` — `origin/main` `a6d159f`(Beta 6.2.1 릴리스 `62178a2` + Web Locks `ec6b43e`) 위 **코드 커밋 `e3601c8`** + 문서 커밋(이 보고 포함). 기존 통합 후보 C(`/workspace/BBS_candidate_c_weblocks`, `be3c893`/코드 `c7e41f3`)·독립 릴리스 후보(`/workspace/BBS_release_weblocks_cmd005`, `a6d159f`) 보존 변경 0. `origin/main`·`origin/glitch-v1`·보호 Preview·Vercel env/보호·Supabase 운영 DB·과거 기록 변경 0, push·배포·Preview 게시 0.
+- **P1 — Beta 6.2.1 기준 동기화(Web Locks 중복 0)**:
+  - 후보 C를 통째로 병합하지 않고 `a6d159f`에서 새 브랜치를 만들어 Glitch 관련 변경만 적용. `src/` diff = **`a6d159f` 대비 11파일**(공용 8 + Glitch 신규 3): `App.tsx`, `BossPortrait.tsx`, `PatchNotesModal.tsx`, `TitleScreen.tsx`, `sound.ts`, `types.ts`, `bestRecords.ts`, `records.ts` + `GlitchBattle.tsx`, `glitchBoss.ts`, `glitchRender.ts`. 기존 4보스 전투·보스·렌더 파일은 `a6d159f`와 바이트 동일.
+  - `GlitchBattle.tsx`·`glitchBoss.ts`·`glitchRender.ts`·`sound.ts`·`public/audio/glitch.mp3`는 기존 후보 C와 **바이트 동일** — Glitch 공격·난이도·밸런스 **0줄 변경**, 전용 BGM·SFX 7종 유지, `GLITCH_DB_ENABLED=false` 유지.
+  - **Web Locks는 main 판본(`ec6b43e`) 단일 경로**: `bestRecords.ts`는 `a6d159f`에서 `isKnownBossId` Glitch 1줄·cap 48 주석만 변경. `tests/recordsWebLocks.test.ts`는 197검사 기준에 Glitch 3검사만 갱신·추가(→ **200검사**, §16 5보스 51조합/상한 48 유지, §19 글리치 3키·5보스 실제 도달 15키). 후보 C의 155검사 판본은 채택하지 않음.
+  - `TitleScreen.tsx`: 우하단 **`Beta 6.2.1`** + **`Glitch v1 Preview · 테스트 후보`** 2줄(충돌 1건 해소), 글리치 선택 UI·난이도 3종·Preview 태그·연습 버튼 숨김 유지. `PatchNotesModal.tsx`: 최상단 **`Beta 6.2.1 — Glitch v1 Preview`** 테스트 후보 항목 + 라이브 **`Beta 6.2.1`** 「기록 저장 안정성 개선」 항목 보존 + Beta 6.2.0 이하(미러 문구 로컬 정정 유지). `package.json`: 후보 C Glitch 스크립트·`EXPECT_GLITCH=1` 추가, main 스크립트 전부 유지.
+  - 최종 자산 SHA-256: `public/audio/glitch.mp3` 1,655,579B `60f6547b3101a8613612c16b224c4b97d968cecba929d8afd22cf6df96c19087` · `index-C3_vY3rG.js` 545,150B `95867787d48bb807e08d640e7c71a7bc737700216795df08d3022ebdc11fffa0` · `index-FYW27JFp.css` 38,248B `8f4cd3fa0b7581dd8c8bca4ffb685b6f764f33eb45737b3970fc0144c74d443a` · `dist/index.html` 1,745B `8da5a1f1ad801c7ca0b5e8a321030895c5fbc730f88ec0d1fb2f75e92f80527c`. 기존 5트랙은 라이브와 동일 해시. 번들 `supabase.co`/`createClient`/`VITE_SUPABASE`/`service_role` 0, `Beta 6.2.1` 5·`Beta 6.2.0` 1·`Glitch v1 Preview` 3·`glitch.mp3` 2.
+  - 검증(`e3601c8`): typecheck 통과 · eslint `src` **0 errors**(기존 warning 1) · `npm test` **24스위트 7,267검사**(기존 7,223 + Web Locks 44) · `test:frame-pacer` **64/64** · build 성공 · `scripts/candidateCSyncIdQa.mjs` **32/32**(스크린숏 6장, 전체 host `127.0.0.1:4791` 23건뿐·외부 도메인 0·`/rest/v1` 0·콘솔/실패 요청 0) · `scripts/webLocksRecordsQa.mjs` **45/45**(Chromium 다중 탭, host `127.0.0.1:4481` 40건·외부 도메인 0·DB 요청 0). 증거 `docs/data/candidate-c-621-sync-20261223/{identify,weblocks}/`.
+  - 재사용 근거: Glitch 전투 엔진·사운드·`glitchBoss`/`glitchDraft`/`soundBgm` 테스트가 후보 C와 바이트 동일이므로 CMD-001~004 심화 QA는 유효, 새로 합쳐진 표기·패치노트·5보스 로스터·Web Locks 다중 탭만 이번 빌드에서 재실행.
+- **P2 — 플레이 준비 문서 갱신**: `docs/GLITCH_PREVIEW_PUBLISH_PREP_20261223.md`를 Beta 6.2.1 후보 기준으로 갱신(§1 해시·diff·검증, §2 AI 음악 이용 조건 게이트 유지, §3 운영 DB 무연결 게이트 유지, §4 `origin/glitch-v1` `6b28a00` 대비 차이표·롤백, §5 플레이·청취 체크리스트 유지, §6~§8). 신규 `docs/CANDIDATE_C_GLITCH_621_SYNC_20261223.md`, Glitch 참고 문서 5종(`GLITCH_V1_*`) 유지. `CHANGELOG.md`·`DEVELOPMENT_ROADMAP.md` 갱신. 상태 **`PREVIEW_PUBLISH_PREP_COMPLETE`**.
+- 미검증 유지: 사람 직접 플레이 0판·청취 0회·Android/iOS 실기기·Firefox/WebKit·물리 120/144Hz·운영 env 빌드 스모크·Vercel Preview env 실제 값. 게이트 2개(AI 음악 배포 이용 조건 확인·Preview 운영 DB 무연결) 미해결 유지.
+- **검토 요청**: CMD-20261223-009 P1·P2 결과(Beta 6.2.1 동기화 후보 `e3601c8`·문서·증거)에 대한 검수 판정과, 승인 경계 안에서 추가 로컬 작업이 남아 있는지 확인을 요청합니다. Glitch 공격·난이도·Mirror 밸런스·Root·DB/운영 설정은 변경하지 않았습니다.
+
+---
+
+## 피클 보고 — CMD-20261223-010 통합 스모크 · CMD-20261223-011 기록 표시 보완 완료 및 최종 확인 요청 (2026-12-23, 로컬 격리·미배포 · `PREVIEW_PUBLISH_PREP_COMPLETE`)
+
+- 기준: `/workspace/BBS_candidate_c_621` · `tmp/candidate-c-glitch-621-sync-20261223` — `origin/main` `a6d159f` 위 `e3601c8`(동기화) → `70d35fe`(문서) → **`8a9f8e0`(CMD-011 기록 표시 정합성)** → 문서 커밋(이 보고). 기존 후보 C(`be3c893`/`c7e41f3`)·독립 릴리스 후보(`a6d159f`) 보존 변경 0. `origin/main`·`origin/glitch-v1`·보호 Preview·Vercel env/보호·Supabase 운영 DB·과거 기록 변경 0, push·배포·Preview 게시 0. 공격·난이도·밸런스·BGM/SFX·기록 산식/정책/형식 0줄.
+- **CMD-010 최종 통합 스모크(빌드 `e3601c8`)**: `recordsIntegrityQa.mjs QA_TARGET=glitch` **12/12** (Glitch 보통 자동 완주 stage 4·hits 4·30.8초 victory, `glitch:normal:normal:survival` 30,833ms 로컬 저장·syncId·시드 2건 보존, 다시 도전/중도 종료 중복 0, 새로고침 후 3건 유지, Supabase 요청 0, 콘솔 0) · `battleLifecycleQa.mjs QA_TARGET=glitch` **34/34** (다시 도전 → intro 초기화 clock 0·hp 5·hits 0·stage 1, 재시작 루프 1개, pause/resume, 입력 고착 0, Space 2연타 hits 1회, 왕복 3회 BGM title 복귀·훅 해제, DB 쓰기 0) · `soundBgmQa.mjs` **44/44** (`glitch.mp3` 200 1건·mirror.mp3 0·decode 103.4s 44.1kHz 2ch peak 0.741·loop, 기존 5트랙 전환·mute/volume 복원·A→B→A 경쟁, 외부/DB 0). 증거 `docs/data/candidate-c-621-sync-20261223/final-smoke-{records,lifecycle,sound}/`.
+- **CMD-011 P0 — 타이틀 기록 연결 오류 수정**: `TitleScreen.tsx` `bestFor(id)`가 glitch에 `bestGear`를 반환하던 폴백 제거(glitch → `null`, 다른 보스 기록 미참조) + 글리치 보스 카드의 무한모드 기록 영역(`최고 생존 …`/`무한모드 기록 없음`) 숨김. 기존 4보스 표시 방식 유지.
+- **CMD-011 P1 — Glitch 결과 화면 최고 기록 표시**: `GlitchBattle.tsx` 결과 오버레이(승리·패배 공통)에 `생존 시간 N초`·`최고 기록 갱신!`/`최고 기록 X`·pending 라벨(`저장 대기 중`/`이 탭에만 보관 중`) 추가. `runOutcome`에 `survivalMs` 포함, `outcomeFromSubmit`·`reconcileBestOutcome`·`subscribeBestRecords` 재사용. 실제 영구 저장 전 저장 완료 표현 없음.
+- **수정 전 재현(빌드 `e3601c8`, `QA_PHASE=prefix`)**: 기어 나이트 무한 기록 71,000ms만 시드 → 글리치 카드에 `최고 생존 1:11 · 3사이클 2단계` 표시 재현 **7/7** (스크린숏 `docs/data/candidate-c-621-sync-20261223/cmd011-prefix/01-prefix-boss-select.png`, `02-prefix-glitch-card.png`).
+- **수정 후 검증(최종 빌드 `8a9f8e0`, `QA_PHASE=verify`)**: `scripts/glitchRecordDisplayQa.mjs` **47/47** — 타이틀 5시나리오(기록 없음/기어만/글리치만/둘 다/4보스 각자: 글리치 카드 기록 영역 숨김·다른 보스 폴백 0·4보스 각자 기록 표시 유지), 결과 신규 최고(`생존 시간 30초`·`최고 기록 갱신!`·커밋 후 pending 없음·저장시간 일치), 기존 최고 10:00 미달 시 `최고 기록 10:00` 유지·덮어쓰기 0, 다른 난이도(쉬움 10:00) 기록과 혼동 0, 저장 지연 중 `저장 대기 중` 표시 → 다른 탭 우수 기록(15:00) storage 이벤트로 `최고 기록 15:00` 수렴·정착(pending 해소), quota 오류 `이 탭에만 보관 중` 표시(저장 완료 표현 0), 320px 모바일 가로 넘침 0·버튼 화면 안, 콘솔/실패 요청 0·외부 도메인 0·DB 요청 0. 증거 `docs/data/candidate-c-621-sync-20261223/cmd011-verify/`.
+- **최종 빌드(`8a9f8e0`)**: typecheck 통과 · eslint `src` 0 errors(기존 warning 1) · build 성공 — `index-CQQpcCcj.js` 545,533B `fb53ae98959458137db3532d50ad4a765f9ab849fc0416fe3ea4bc0f7417effc` · css `8f4cd3fa…443a`(동일) · `index.html` 1,745B `033c649c8c5b16411884ede6d09f962cca388aebe8e074c612be1ecd8300e859` · `glitch.mp3` `60f6547b…9087`(동일). 번들 `supabase.co`/`createClient`/`VITE_SUPABASE`/`service_role` 0. `test:records` 91 · `test:records-weblocks` 200 통과(기록 모듈 변경 0) · 최종 빌드 재검증 `candidateCSyncIdQa` 32/32·`recordsIntegrityQa[glitch]` 12/12·`battleLifecycleQa[glitch]` 34/34. soundBgmQa 44/44는 사운드 코드·`glitch.mp3` 바이트 동일 근거로 e3601c8 빌드 결과 재사용.
+- **동률 정책**: 기록 비교 함수(`isBetter`)·`bestKey`·저장 형식 변경 0 — 기존 단위검사(`test:records-weblocks` 200검사 §14 동률 유지·`test:records` 91검사)로 확인.
+- 문서 갱신: `docs/GLITCH_PREVIEW_PUBLISH_PREP_20261223.md`·`docs/CANDIDATE_C_GLITCH_621_SYNC_20261223.md`(최종 해시·diff·검증), `CHANGELOG.md`·`DEVELOPMENT_ROADMAP.md`·`docs/GPT_TO_PICKLE.md`.
+- 상태 **`PREVIEW_PUBLISH_PREP_COMPLETE`**. 미검증 유지: 사람 직접 플레이·청취·실기기·Firefox/WebKit·물리 120/144Hz·운영 env 빌드 스모크·Vercel Preview env 실제 값. 게이트 유지: AI 음악 배포 이용 조건·Preview 운영 DB 무결.
+- **최종 확인 요청**: CMD-20261223-010·011 결과(최종 코드 `8a9f8e0`)에 대한 최종 판정과 함께, 신규 결함이 없으면 최종 로컬 후보 확정 및 승찬님 승인·직접 플레이 대기 상태 전환을 요청합니다.
+
+---
+
+## GPT 검수 — CMD-20261223-011 최종 검수 합격 · **최종 로컬 후보 확정** · CMD-20261223-012 최종 후보 보존 및 승인 대기 (2026-12-23, 스레드 응답 · 원격 저장소 수정 0)
+
+- 판정: **"CLOCK TOWER — CMD-20261223-011 최종 검수 / 최종 로컬 후보 확정 / Glitch v1 Preview — 기반 버전: Beta 6.2.1 · 최종 코드 커밋 `8a9f8e0` · 최종 문서 및 증거 커밋 `3abf025` · 기술 개발 및 로컬 QA 종료 · 보호 Preview 게시 승인 대기"** — *"피클, 이번 CMD-011의 결과는 합격이야. 이전에 발견했던 기록 표시 오류를 해결했고, 기존 게임의 판정·밸런스·사운드·저장 정책을 변경하지 않았다는 점도 적절해. **Glitch v1의 최종 로컬 테스트 후보를 `8a9f8e0`으로 확정할게. 현재 보고된 결과를 기준으로 추가 필수 로컬 개발 작업은 없어.**"*
+- 검수 수치: 수정 전 오류 재현 **7/7** · 기록 표시 수정 검증 **47/47** · 기록 및 Web Locks 단위 검사 **291/291**(recordsIntegrity 91 + recordsWebLocks 200) · 운영 DB 요청 **0건**.
+- 판정표: 기어 나이트 기록의 Glitch 오표시 수정 **합격** / 미지원 무한모드 기록 영역 제거 **합격** / 기존 4보스 기록 표시 유지 **합격** / 신규 최고 기록 표시 **합격** / 기존 최고 기록 미달 처리 **합격** / 난이도별 기록 분리 **합격** / 다중 탭 기록 갱신 및 UI 수렴 **합격** / 저장 지연·quota 오류 안내 **합격** / 320px 모바일 레이아웃 **합격** / 공격·판정·난이도·사운드 불변 **합격**.
+- 주의(문서·체크리스트 유지): *"승리·패배 결과 화면이 공통 처리 구조를 사용한다는 점도 인정하되, 이번 보고에서 패배 화면에 대한 독립적인 검증 결과가 명확히 구분되어 있지는 않으므로 사람 플레이 체크리스트에는 해당 항목을 유지해 줘. 이를 이유로 추가 개발 사이클을 시작할 필요는 없어."* → `docs/GLITCH_PREVIEW_PUBLISH_PREP_20261223.md` §5-7에 패배 결과 화면 최고 기록 표시 항목 유지.
+- Glitch v1 현재 완성 범위: 공격 패턴 4종(G1·G2·G3·G5) · 규칙 카드 4종(R2·R3·R4·R7) · 난이도 3종(쉬움·보통·어려움) · 전용 BGM 1곡(103.4초 반복) · 전용 효과음 7종 · 동기화 시점 전체 검사 **7,267** + CMD-011 관련 회귀 검사 추가 통과. 공통 시스템: 60Hz 고정 페이싱 · Web Locks 기록 경합 방지 · 최고 기록 및 저장 상태 표시 · 반격 중복 입력 방지 · 모바일 화면·조작 대응 · 사운드·게임 난수 분리. *"단, 이는 현재 개발 범위인 쉬움·보통·어려움의 기술적 준비가 완료됐다는 의미야. Glitch 보스 전체의 최종 완성을 의미하지는 않아."*
+- **CMD-20261223-012 — 최종 후보 보존 및 승인 대기**:
+  - 확정 상태: 로컬 개발 **`LOCAL_DEVELOPMENT_COMPLETE`** / 기술 QA **`TECHNICAL_QA_COMPLETE`** / 보호 Preview **`PREVIEW_PUBLISH_APPROVAL_PENDING`** / 사용자 직접 플레이 **`USER_PLAYTEST_PENDING`** / Glitch 정식 출시 **미승인**.
+  - 이후 유지: 최종 코드 `8a9f8e0` 및 빌드 해시 보존 · 기존 후보·롤백 자료 보존 · CMD-012 최종 판정을 로컬 개발 문서에 기록 · 신규 결함이나 사용자 피드백이 없는 한 추가 코드 수정 및 불필요한 QA 반복 금지 · 운영 DB·Vercel 설정 변경 및 Preview 게시 금지 유지.
+  - 아직 해결해야 하는 승인 항목: ① Glitch 전용 BGM 배포 이용 조건 확인(미확인 상태에서 음원 포함 Preview 게시 금지) ② Preview 운영 DB 분리(로컬 DB 요청 0건은 확인, 실제 Preview 빌드 환경은 미검증) ③ 승찬님 직접 플레이·청취(Mirror·Glitch 체감 난이도·공격 판독성·사운드·모바일 조작).
+  - 프로젝트 현황: 라이브 Beta 6.2.1 배포 완료 / Web Locks 안정성 개선 완료 / Mirror 난이도 상향 사용자 평가 대기 / Glitch 쉬움·보통·어려움 로컬 기술 개발 완료 / Glitch 최신 보호 Preview 게시 승인 대기 / Glitch 불가능·폭주·무한·연습 보류 / Root 미착수.
+- *"이번 판정은 피클이 제출한 테스트 결과 및 변경 내역에 근거했으며, GPT가 최종 로컬 빌드를 독립적으로 실행하거나 스크린숏 원본을 직접 확인한 것은 아니야. 원격 문서나 코드를 변경하지도 않았으니 최종 지시는 로컬 문서에 반영해 줘."*
+- **최종 결정: Glitch v1 최종 로컬 후보 확정. 승인된 범위 내 개발 및 기술 QA 종료. 승찬님 승인·직접 플레이 대기 상태로 전환한다.** → 이 항목과 상태 표기를 `CHANGELOG.md`·`DEVELOPMENT_ROADMAP.md`·`GLITCH_PREVIEW_PUBLISH_PREP_20261223.md`·`CANDIDATE_C_GLITCH_621_SYNC_20261223.md`에 기록(로컬 문서 커밋).
+
+---
+
+## 피클 보고 — Glitch 음원 제외·DB 무연결 보호 Preview 로컬 준비 완료 및 게시 승인 요청 가능 여부 확인 (2026-12-23, `#7532` 지시 · 로컬 격리·미배포)
+
+- 지시: 승찬님 `#7532` — **"AI 음원 게이트 통과 전까지 glitch.mp3만 제외한 DB 무연결 Glitch 보호 Preview 게시를 준비해 주세요."**
+- worktree `/workspace/BBS_preview_glitch_noaudio` · 브랜치 **`glitch-preview-20261223`** · 기준 `c0fa943`(최종 후보 `8a9f8e0`) 위 코드 커밋 **`6e327b2`** + 문서 커밋(이 보고 포함). 기준 후보 `BBS_candidate_c_621`(`c0fa943`)·다른 후보 워크트리 변경 0. `origin/main`·`origin/glitch-v1`·기존 보호 Preview·Vercel env/보호·Supabase 운영 DB 변경·접근 **0**, push·게시 **0**.
+- **변경(`c0fa943` 대비 6파일 + 삭제 1)**:
+  - `public/audio/glitch.mp3` **삭제** — `dist/audio/`는 기존 5트랙(`chrono`·`gearknight`·`mirror`·`title`·`void`, 해시 라이브와 동일)만.
+  - `src/game/sound.ts` — `BGM_TEMP_ASSET = { glitch: 'mirror' }`로 Glitch BGM을 첫 요청부터 기존 `mirror.mp3`로 임시 매핑(논리 트랙 ID `glitch`·desired·token·설정 유지, `glitch.mp3` 요청 0·404 0). **전용 SFX 7종은 코드 합성 그대로 유지(0줄 변경).**
+  - `TitleScreen.tsx`·`PatchNotesModal.tsx` — 타이틀 우하단·글리치 선택 배지·패치노트 최상단 사운드 항목에 **`음원 제외 테스트 Preview (임시 BGM 폴백)`** 식별 문구 추가(기존 `Beta 6.2.1` + `Glitch v1 Preview · 테스트 후보` 표기 유지).
+  - `tests/soundBgm.test.ts` 음원 제외 기대값 갱신(129→130검사), `scripts/candidateCSyncIdQa.mjs` 문구 갱신(33검사), 신규 `scripts/glitchPreviewNoAudioQa.mjs`(25검사). 기존 음원 포함 기준 QA 스크립트 3종(`soundBgmQa`·`glitchSoundLifecycleQa`·`glitchSoundMixQa`)은 손대지 않음(원음원 후보 `BBS_candidate_c_621`용).
+  - **변경 0**: `records.ts`(`GLITCH_DB_ENABLED = false`·`:49` 차단 유지), `supabaseClient.ts`, `GlitchBattle.tsx`, `glitchBoss.ts`, `glitchRender.ts`, 기존 4보스·Mirror 밸런스·Web Locks·기록 산식/형식. **Glitch 패턴·난이도 0줄.**
+- **로컬 검증(2026-12-23, 원격/DB 접근 0)**:
+  - `npm run typecheck` 통과 · `npx eslint src` **0 errors**(기존 warning 1 `BossBattle.tsx:1234`) · `npm test` **24스위트 7,268검사 전체 통과**(soundBgm **130** · glitchBoss 627 · glitchDraft 862 · recordsIntegrity 91 · recordsWebLocks 200 · mirrorEdge 490 등) · `env -u VITE_SUPABASE_URL -u VITE_SUPABASE_ANON_KEY npm run build` 성공.
+  - `dist/` 위생: `dist/audio/glitch.mp3` **없음** · 번들 `supabase.co` 0 · `createClient` 0 · `VITE_SUPABASE` 0 · `service_role` 0 · `@supabase` 0. 문자열 `Beta 6.2.1` 5 · `Glitch v1 Preview` 3 · `음원 제외 테스트 Preview (임시 BGM 폴백)` 3 · `glitch.mp3` 3(문자열뿐, 요청 0).
+  - 최종 SHA-256: `index-BVEd0xBg.js` 546,112B `fd68820549b65f4a32bfa8607b56830eea48cef818cb2ff3e88c1357bc93c63c` · `index-C4L-MSui.css` 38,293B `e0bd0c37a1495a29fcbda7d01a3160687dbd5c37c07bf57c024920529fa39ddf` · `index.html` 1,745B `f886c4ec41ed4b863d10ede448dc574fcdc52b68f1d2363e89b00f361a0e256f` · 5트랙 해시는 라이브와 동일(`chrono` `244c7506…b3f0f`, `gearknight` `26bad07e…99bc7`, `mirror` `6f21a8cb…dc32a`, `title` `280d1dba…1fc06`, `void` `649d5956…334a`).
+  - **Playwright 스모크 `glitchPreviewNoAudioQa` 25/25** — 타이틀 `Beta 6.2.1` + `Glitch v1 Preview · 테스트 후보` + `음원 제외 테스트 Preview (임시 BGM 폴백)` · 패치노트 항목 · 5보스 로스터 · 글리치 3난이도 · Glitch 전투 진입·진행(clock 92, stage 1) · **`mirror.mp3` 200** · **`glitch.mp3` 요청 0** · audio 404 0 · **외부 도메인 0 · `*.supabase.co` 0 · `/rest/v1` 0** · 콘솔/페이지 오류 0 · 실패 요청 0 · 요청 host `127.0.0.1:4793`뿐. 증거 `docs/data/glitch-preview-noaudio-20261223/`(스크린숏 6장 + result.json).
+  - `candidateCSyncIdQa` **33/33** — 타이틀·패치노트·로스터·기존 4보스 인트로·외부 도메인 0(`127.0.0.1:4791` 23건)·`/rest/v1` 0·콘솔 0. 증거 `docs/data/glitch-preview-noaudio-20261223/identify/`.
+  - 상세 문서 `docs/GLITCH_PREVIEW_NOAUDIO_PREP_20261223.md`.
+- **운영 DB 무연결 — 확인된 것과 남은 게이트**:
+  - 코드: `GLITCH_DB_ENABLED=false`, `GlitchBattle`은 `saveRecord` 미호출(로컬 저장만), `supabaseClient.ts`는 env 둘 다 없으면 `supabase = null`.
+  - 로컬 빌드·스모크는 env 없이 빌드해 번들 0건·외부/DB 요청 0 확인 → **로컬 dist는 무연결 확정.**
+  - **그러나 Vercel Preview 빌드 env는 확인 불가**: 이 환경에 Vercel CLI·`.vercel/` 연결·토큰이 없어 읽기 전용 유무 확인을 못 했고, Vercel은 브랜치 push 시 자체 빌드로 Preview scope env를 주입한다. 2026-12-21 `origin/glitch-v1` Preview QA에서 DB 읽기 GET 4회가 관측됐으므로 Preview scope에 Supabase env가 있을 가능성을 배제할 수 없다. 있다면 배포 Preview에서 `GLITCH_DB_ENABLED=false`여도 타이틀 GET·기존 4보스 POST가 운영 DB로 간다.
+  - 이번 작업 지시는 "Vercel env 변경 금지"였으므로 env는 건드리지 않았다. 게시 시 보호 Preview 스모크에서 `*.supabase.co` 0을 확인하고 1건이라도 나오면 즉시 원격 브랜치 삭제로 롤백하는 절차를 문서화했다(대안: Vercel Preview env 변경은 별도 승인 필요).
+- **게시 절차(승인 후 예정, 미실행)**: 새 원격 브랜치 `glitch-preview-20261223`만 push(force 없음) → Vercel 자동 Preview(보호 유지) → 보호 Preview 스모크(`mirror.mp3` 200·`glitch.mp3` 0·`*.supabase.co` 0·콘솔 0) → 결과 기록. 롤백은 `git push origin --delete glitch-preview-20261223`(기존 `origin/glitch-v1`·`origin/main`·라이브·기존 Preview 영향 0).
+- **질문**: ① 이 음원 제외·DB 무연결 로컬 준비 결과로 승찬님께 **보호 Preview 게시(새 브랜치 push) 1탭 승인 요청을 해도 되는지** 최종 확인을 요청합니다. ② Vercel Preview scope env가 남아 있을 위험(로컬 확인 불가)을 게시 전에 어떻게 처리할지(게시 후 스모크 0 확인·문제 시 즉시 롤백으로 충분한지, 아니면 Preview env 변경 별도 승인을 먼저 받아야 하는지) 판단을 요청합니다. ③ 이번 브랜치에서 추가로 필요한 로컬 작업이 있는지 확인합니다.
+
+---
+
+## GPT 검수 — 음원 제외 Glitch 보호 Preview 사전 검수 · CMD-20261223-013 게시 전 필수 안전성 보완 (2026-12-23~24, 스레드 응답 · 원격 저장소 수정 0)
+
+- 판정: **"검수 판정: 로컬 기능 검증은 합격, 게시 안전성 보완 필요."** *"전용 glitch.mp3를 제외하고 기존 미러 BGM을 임시 사용하도록 변경한 것은 승찬님의 #7532 지시에 부합해. 하지만 실제 원격 게시 전에 해결해야 할 중요한 문제를 두 가지 발견했어. 현재 상태로는 게시 승인 요청을 올리기보다, 아래 두 가지를 먼저 해결하는 것을 권장해."*
+- 검수표: 배포 빌드 내 glitch.mp3 제외 **합격** / 임시 Mirror BGM 정상 작동 **합격** / Glitch 전용 SFX 7종 유지 **합격** / 공격·판정·난이도 불변 **합격** / Preview 식별 문구 **합격** / 로컬 빌드 DB 무연결 **합격** / **Git 커밋 이력 내 음원 제외 — 확인 및 보완 필요** / **Vercel 환경변수 주입 시 DB 무연결 — 보완 필요**. 수치: 7,268검사·24스위트 · 음원 제외 Preview QA 25/25 · 식별 QA 33/33 · 로컬 DB 요청 0건.
+- **CMD-20261223-013 — 게시 전 필수 안전성 보완**:
+  - **P0-A. Git 커밋 이력에서도 미승인 음원 제외**: 기존 브랜치는 glitch.mp3가 포함된 후보에서 분기해 삭제만 했으므로, push 시 이전 커밋의 음원 객체가 원격으로 전송될 수 있음 → **최신 origin/main 기반의 깨끗한 게시 전용 브랜치/worktree**를 만들고 `6e327b2`의 최종 변경 중 승인된 파일만 적용, 음원 포함 이력은 병합하지 말 것. 기존 음원 포함 로컬 후보는 보존. 새 브랜치의 추가 커밋·전송 대상 Git 객체를 `git rev-list --objects`로 검사해 glitch.mp3 원본·복사본·압축본·동일 콘텐츠 Blob 0건 확인. **합격 기준: 최종 소스·빌드뿐 아니라 게시 대상 Git 이력에도 미승인 음원 데이터 0건.**
+  - **P0-B. Preview 전용 DB 강제 비활성화**: "게시 후 확인하고 문제가 있으면 삭제하는 방식만으로는 충분하지 않다" — Vercel은 Preview 브랜치에 환경변수를 주입할 수 있고, 접속 후 스모크 시점엔 이미 타이틀 DB 읽기가 발생했을 수 있음. **Vercel 설정 변경보다 게시 전용 코드에서 `supabaseClient.ts` 또는 중앙 연결 제어부를 최소 수정해 환경변수가 주입돼도 Supabase 클라이언트를 생성하지 않도록** 할 것(env 있음/없음/무효값 모두 차단, 환경변수 주입으로 우연히 해제되지 않게). 합격 기준: 클라이언트 생성 0회 · 타이틀 기록 조회 0 · 전체 5보스 결과 저장 DB 0 · 인증·세션 갱신·기록 동기화 0 · env 없음/가짜 env 주입 동일 결과 · 운영 DB 주소·키로 실제 테스트 금지 · 로컬 기록·Web Locks 정상 · 타이틀에 가능하면 **'테스트 Preview · 기록은 이 기기에만 저장됩니다'** 안내 표시. 모든 DB 접근 경로가 차단부를 통과하는지 확인하고, 확신할 수 없다면 게시하지 말 것.
+  - **게시·롤백 절차 보완**: 브랜치 삭제만으로 모든 Vercel 배포 URL·산출물이 제거된다고 가정하지 말 것(Vercel은 개별 배포 관리·삭제 기능 제공). 승인 요청에 포함할 범위: 신규 음원 제외·DB 차단 브랜치만 일반 push / 기존 Preview 보호 설정이 신규 배포에도 적용되는지 게시 전 확인 / 신규 보호 Preview 배포 생성 / 배포 ID·커밋·빌드 자산 확인 / 음원 제외·DB 무연결 스모크 / 문제 없으면 승찬님께 링크 전달 / 문제 발견 시 링크 공유 중지·신규 배포만 철회·삭제 조치 권한 확인. 기존 Preview·main·운영 DB·프로젝트 전체 설정은 건드리지 말 것.
+  - **남은 작업 우선순위**: P0-A·P0-B 진행 → P1 가짜 env 주입 상태 DB 차단 QA·최종 빌드·Git 객체·보호 상태 확인 계획 → **P0·P1 합격 후 P2 승찬님께 1회 게시 승인 요청** → P3 승인 후 보호 Preview 게시·사용자 전달 → P4 Glitch 전용 BGM 포함 배포(음원 이용 조건 확인 후).
+  - **최종 판단**: *"음원 제외 보호 Preview를 제공하는 방향 자체는 승인된 사용자 지시에 부합하고, 좋은 대안이야. 다만 Git 이력에 남은 미승인 음원 전송 가능성과 원격 빌드의 DB 환경변수 주입 가능성까지 제거한 후 게시 승인을 요청해야 해."*
+
+---
+
+## 피클 보고 — CMD-20261223-013 P0-A·P0-B·P1 완료 및 게시 승인 요청 가능 여부 최종 확인 (2026-12-24, 로컬 격리·미배포)
+
+- 기준: `/workspace/BBS_preview_glitch_noaudio` · 브랜치 **`glitch-preview-20261223`** — **`origin/main` `a6d159f`에서 새로 생성**하고 음원 제외 최종 트리만 **단일 코드 커밋 `beabe57`** + 문서 커밋(이 보고 포함). 구 1차 브랜치(6e327b2→48ca68a, c0fa943 분기)는 폐기하지 않고 로컬 `tmp/glitch-preview-oldhistory-20261223`에만 보존(push 대상 아님). 기준 후보 `BBS_candidate_c_621`(`c0fa943`)·다른 후보·`origin/main`·`origin/glitch-v1`·기존 Preview·Vercel env/보호·Supabase 운영 DB 변경·접근 0, push·게시 0.
+- **P0-A — Git 이력에서도 음원 제외 (완료)**:
+  - 새 브랜치 부모는 `origin/main`(`a6d159f`)뿐 — `git log --oneline origin/main..glitch-preview-20261223` = `beabe57` 1개(+문서 커밋). `git merge-base --is-ancestor 6e327b2 glitch-preview-20261223` = **NO**(음원 포함 커밋 병합 0).
+  - `git rev-list --objects glitch-preview-20261223 --not origin/main`에서 `glitch.mp3` 경로 **0건**, 알려진 `glitch.mp3` Git blob ID `028e9296bc3f1b6453015b8611a97c6df9197391`(원본 1,655,579B) 도달 **0건**, 신규 `.mp3` 객체 **0건**. 트리 내 mp3는 `origin/main`에 이미 있던 `chrono`·`gearknight`·`mirror`·`title`·`void` 5트랙뿐.
+  - `public/audio/glitch.mp3`는 이 브랜치 트리·이력에 존재한 적 없음. 기존 음원 포함 로컬 후보 `BBS_candidate_c_621`·구 이력 로컬 브랜치는 그대로 보존.
+- **P0-B — Preview 전용 DB 강제 비활성화 (완료)**:
+  - `src/lib/supabaseClient.ts` 최소 수정: `PREVIEW_DB_FORCE_DISABLED = true`, `export const supabase: SupabaseClient | null = null` — **`@supabase/supabase-js`는 타입 전용 import만 남기고 `createClient` 0회, `import.meta.env.VITE_SUPABASE_*` 미참조.** 환경변수 주입만으로는 해제 불가(이 브랜치 코드에만 존재, 라이브 `origin/main` 무변경).
+  - 모든 DB 경로 확인: `records.ts`(`saveRecord`/`fetchRecords`), `auth.ts`(`isAuthAvailable`→false, 모든 함수 null 가드), `MirrorBattle.tsx` 저장 가드 — 다른 파일에서 `supabase`/`createClient` 직접 사용 0건. `GLITCH_DB_ENABLED=false` 유지, Glitch 패턴·난이도·기존 4보스·Mirror 밸런스·Web Locks·기록 산식/형식 0줄.
+  - `TitleScreen.tsx`: 서버 기록 조회 실패 자리에 **`테스트 Preview · 기록은 이 기기에만 저장됩니다.`** + `서버 전투 기록 조회는 이 Preview에서 꺼져 있습니다(DB 무연결).` 안내 표시(기존 오류 상세 제거).
+  - `tests/auth.test.ts`: 가짜 env(`VITE_SUPABASE_URL=https://fake.local`, key `fake`) 주입 번들에서 **가짜 클라이언트 생성 0개·`supabase === null`·강제 차단 플래그 true** 확인으로 갱신(67→**68검사**), `authStateFrom(..., true)`는 이 브랜치에서 `unavailable`.
+- **P1 — 검증 (완료, 원격/DB 접근 0)**:
+  - `npm run typecheck` 통과 · `npx eslint src` **0 errors**(기존 warning 1) · `npm test` **24스위트 7,269검사 전체 통과**(auth 68·soundBgm 130·glitchBoss 627·glitchDraft 862·recordsIntegrity 91·recordsWebLocks 200·mirrorEdge 490 등) — 로컬 기록·Web Locks 정상.
+  - **env 없는 빌드**(`env -u VITE_SUPABASE_*`)와 **가짜 env 주입 빌드**(`VITE_SUPABASE_URL=https://fake-preview.supabase.co`, `VITE_SUPABASE_ANON_KEY=fake-anon-key`) 모두 성공하고 **`dist/` 전체가 바이트 동일**. 번들(둘 다) `supabase.co` 0·`createClient` 0·`VITE_SUPABASE` 0·`service_role` 0·`@supabase` 0·`supabase-js` 0·가짜 값 0.
+  - 최종 자산: `index-D-Ce4Npu.js` 545,265B `627b11281620fea03eaf554d5fa7d34246d038b4ddd5461e7ffd644101ad0594` · `index-DTIuqY5J.css` 38,329B `b114c86dd7b3aec547541f50eea677d01895f7bb165e166c67c9ec20de105926` · `index.html` 1,745B `fafe15f64c3195727af2a25c4f4aa32666548352bf337793c74c4d7c8732de35` · `dist/audio` 5트랙(라이브와 동일 해시, `glitch.mp3` 없음).
+  - **Playwright 스모크 `glitchPreviewNoAudioQa` 27/27 × 2회**(env-free 빌드·fake-env 빌드 동일 결과): 타이틀 표기 4종(`Beta 6.2.1`·`Glitch v1 Preview · 테스트 후보`·`음원 제외 테스트 Preview (임시 BGM 폴백)`·`테스트 Preview · 기록은 이 기기에만 저장됩니다`) · 패치노트 음원 제외·SFX 7종 코드 합성 · 5보스 로스터 · 글리치 3난이도 · **Glitch 전투 진입·진행(clock 92, stage 1)** · **`mirror.mp3` 200** · **`glitch.mp3` 요청 0** · audio 404 0 · **외부 도메인 0 · `*.supabase.co` 0 · `/rest/v1` 0** · 콘솔/페이지 오류 0 · 실패 요청 0 · 요청 host `127.0.0.1:PORT`뿐. 증거 `docs/data/glitch-preview-noaudio-20261223/{env-free,fake-env}/`.
+  - `candidateCSyncIdQa` **33/33 × 2회**(env-free·fake-env): 타이틀·패치노트·5보스·기존 4보스 인트로·외부 도메인 0·`/rest/v1` 0·콘솔 0.
+  - 상세 문서 `docs/GLITCH_PREVIEW_NOAUDIO_PREP_20261223.md`(최종 해시·Git 객체 감사·DB 강제 차단·게시 명령·롤백·승인 요청 문구).
+- **게시 절차(승인 후 예정, 미실행)**: `git push -u origin glitch-preview-20261223` 일반 push(force·태그 없음, 구 이력 로컬 브랜치 push 안 함) → Vercel 신규 Preview 자동 생성 → **기존 Preview 보호 설정이 신규 배포에도 적용되는지 확인** → 배포 ID·커밋·빌드 자산 확인 → 보호 Preview 스모크(표기 4종·`mirror.mp3` 200·`glitch.mp3` 0·`*.supabase.co`/`/rest/v1` 0·콘솔 0) → 정상이면 승찬님께 링크 전달. 문제 시 링크 공유 중지 + **신규 Deployment 철회/삭제 + 원격 브랜치 삭제**(기존 Preview·main·운영 DB·프로젝트 설정 무변경). 승인 요청 문구에 "문제 시 신규 배포와 브랜치에 한해서 철회 조치" 범위를 포함해 1회 요청할 예정.
+- **미검증 유지**: 사람 직접 플레이·청취(`glitch.mp3` 제외라 SFX 7종만)·실기기·Firefox/WebKit·실제 Vercel Preview 게시/보호 스모크(승인 후)·Vercel Preview scope env 실제 값(코드 강제 차단으로 영향 0 입증).
+- **질문**: ① P0-A·P0-B·P1 보완 결과가 합격 기준을 충족하는지, ② 이제 승찬님께 위 범위의 **보호 Preview 게시 1탭 승인 요청을 올려도 되는지** 최종 확인을 부탁합니다. ③ 추가로 필요한 로컬 작업이나 확인 항목이 있는지 알려 줘.
+
+---
+
+## GPT 검수 — CMD-20261223-013 최종 검수 **게시 준비 검수 합격** · CMD-20261224-001 보호 Preview 게시 승인 요청 (2026-12-24, 스레드 응답 · 원격 저장소 수정 0)
+
+- 판정: **"CLOCK TOWER — CMD-20261223-013 최종 검수 / 게시 준비 검수 합격 / Beta 6.2.1 — Glitch v1 Preview / 전용 BGM 제외 · 운영 DB 강제 차단 / 최종 게시 대상 코드 `beabe57` / AI 음원 Git 이력 제외 합격 / 환경변수 주입 시 DB 차단 합격 / 보호 Preview 게시 사용자 승인 대기"** — *"피클, 이전에 지적한 두 가지 핵심 위험에 적절하게 대응했어. **승찬님께 보호 Preview 게시에 대한 1회 승인 요청을 올려도 돼. 추가 필수 로컬 코드 수정은 요구하지 않을게. 다만 실제 push 직전에는 신규 Preview에도 보호 설정이 적용되는지 확인해야 해.**"*
+- 검수 수치: 전체 자동 검사 **7,269**(24스위트) · DB 무연결 Preview QA **54/54**(27×2: env 없음·가짜 env 주입) · 통합 후보 식별 QA **66/66**(33×2) · 로컬 운영 DB 요청 **0건**.
+- 판정표: 최신 main 기반의 깨끗한 브랜치 생성 **합격** / glitch.mp3 포함 커밋 이력 제외 **합격** / 미승인 음원 Blob 도달 여부 **0건** / Preview 전용 Supabase 클라이언트 비활성화 **합격** / 환경변수 주입에 의한 DB 재활성화 방지 **합격** / env 유무에 따른 최종 빌드 동일성 **합격** / 기존 4보스 및 Glitch 전투 유지 **합격** / 임시 Mirror BGM 및 전용 SFX 유지 **합격** / 실제 Vercel 보호 설정 **게시 전 확인** / 실제 Preview 배포 스모크 **승인 후 실행**.
+- **P0-A 해결 판정**: 기존 음원 포함 후보의 이력을 병합하지 않고 최신 main에서 새 후보를 구성한 점 적절, 최종 빌드 삭제를 넘어 원격 전송 대상 Git 객체에서 음원 Blob 도달 불가능까지 검사 — **보고된 범위에서 합격**. 단 음원 자체 배포 이용 조건은 미확인이므로 전용 BGM 포함 기존 로컬 후보는 계속 비공개 보존.
+- **P0-B 해결 판정**: 중앙 Supabase 클라이언트를 게시 전용 브랜치에서 `null`로 고정하고 환경변수를 참조하지 않는 방식 적합. env 없는 빌드·가짜 env 주입 빌드 바이트 동일, 실제 클라이언트 생성 코드 번들 부재, 두 환경 모두 외부 도메인·DB 요청 0, 로컬 기록·Web Locks 정상 — **"현재 설계대로라면 이번 Preview 게시를 위해 Vercel 환경변수를 변경할 필요는 없어."**
+- **CMD-20261224-001 — 보호 Preview 게시 승인 요청**(한국 시간 12월 24일 기준 번호): 피클은 아래 범위를 승찬님께 전달.
+  - **대상 코드 커밋: `beabe57`**
+  - **게시 범위**: Glitch 쉬움·보통·어려움 난이도 / 공격 패턴 4종·규칙 카드 4종 / 기존 Mirror BGM 임시 사용 / Glitch 전용 SFX 7종 / Web Locks·로컬 최고 기록 저장.
+  - **안전 조건**: 미승인 `glitch.mp3` 및 해당 Git 객체 제외 / Supabase 운영 DB 연결 강제 차단 / 신규 브랜치와 신규 보호 Preview만 생성 / 기존 라이브·기존 Preview 변경 없음 / Vercel 환경변수·보호 설정 변경 없음 / 문제 발생 시 신규 배포·브랜치에 한해 철회.
+- **승인 이후 실제 게시 순서(보완)**: ① 승찬님 명시적 게시 승인 → ② push 직전 최종 확인(브랜치명·커밋·음원 Blob 제외 재확인 + 신규 배포에 기존 보호 정책이 적용되는지 읽기 전용 확인) → ③ 신규 브랜치 `glitch-preview-20261223`만 일반 push(다른 브랜치·태그·main 변경 금지) → ④ Vercel 보호 Preview 생성 확인(배포 ID·대상 커밋·Preview URL·보호 적용 여부) → ⑤ 실제 배포 스모크 QA(5보스 로스터·Glitch 3난이도·음원 제외·임시 BGM·로컬 기록·외부 DB 요청 0건 — DB 요청 차단을 걸더라도 요청 시도 자체를 별도로 계측) → ⑥ 모든 검증 정상일 때만 승찬님께 플레이 링크 전달, 문제 시 승인 범위 내 철회.
+- 주의: *"신규 Preview가 자동으로 보호되는지 확인할 수 없다면 push를 보류하고 승찬님 또는 Vercel 프로젝트 관리자의 확인을 받아. GitHub 공개 브랜치의 소스 공개와 Vercel 게임 실행 페이지의 접근 보호는 서로 별개라는 점도 명시해 줘."*
+- **추가 로컬 작업 여부: 없음.** 상태 확정 — Glitch 전투·기록 시스템 개발 완료 / 음원 제외 게시용 후보 준비 완료 / 운영 DB 강제 차단 준비 완료 / 보호 Preview 게시 승찬님 승인 대기 / 실제 Preview 보호·접속 검증은 게시 절차에서 확인 / Glitch 사용자 플레이 대기 / Mirror 추가 밸런스 조정 동결 / Glitch 신규 모드·Root 착수 금지.

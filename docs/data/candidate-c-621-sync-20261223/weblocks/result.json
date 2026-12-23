@@ -1,0 +1,483 @@
+{
+  "startedAt": "2026-12-23T14:13:03.148Z",
+  "env": "headless Chromium · 로컬 dist · 한 context(같은 localStorage) 다중 탭",
+  "dist": {
+    "assets": [
+      "assets/index-C3_vY3rG.js",
+      "assets/index-FYW27JFp.css"
+    ],
+    "sha256": {
+      "assets/index-C3_vY3rG.js": "95867787d48bb807e08d640e7c71a7bc737700216795df08d3022ebdc11fffa0",
+      "assets/index-FYW27JFp.css": "8f4cd3fa0b7581dd8c8bca4ffb685b6f764f33eb45737b3970fc0144c74d443a",
+      "index.html": "8da5a1f1ad801c7ca0b5e8a321030895c5fbc730f88ec0d1fb2f75e92f80527c"
+    }
+  },
+  "checks": [
+    {
+      "name": "S0 브라우저: navigator.locks.request 지원·계측 래퍼 설치",
+      "ok": true,
+      "detail": {
+        "available": true,
+        "hasLocks": true
+      }
+    },
+    {
+      "name": "S1 실제 플레이 제출이 Web Locks 요청으로 이어져 게이트에 걸림",
+      "ok": true,
+      "detail": {
+        "held": true,
+        "overlay": "defeat",
+        "approxMs": 2383
+      }
+    },
+    {
+      "name": "S1 락 요청 이름·mode=exclusive·AbortSignal",
+      "ok": true,
+      "detail": [
+        {
+          "name": "clocktower.records.best.v1",
+          "mode": "exclusive",
+          "hasSignal": true,
+          "at": 1798035231756,
+          "aborted": false
+        }
+      ]
+    },
+    {
+      "name": "S1 락 콜백 실행 전: A 기록은 아직 저장되지 않음(쓰기가 락 안으로 미뤄짐)",
+      "ok": true,
+      "detail": [
+        "chrono:normal:easy:survival"
+      ]
+    },
+    {
+      "name": "S1 다른 탭(시뮬레이션) 기록이 A의 락 콜백 직전 저장소에 커밋됨",
+      "ok": true,
+      "detail": 55555
+    },
+    {
+      "name": "S1 락 안 최신값 재읽기·병합: A 신기록 + 다른 탭 기록 + 시드 모두 보존(유실 0)",
+      "ok": true,
+      "detail": {
+        "records": [
+          "chrono:normal:easy:survival=12345",
+          "void:endless:impossible:survival=55555",
+          "mirror:endless:impossible:survival=42383"
+        ]
+      }
+    },
+    {
+      "name": "S1 저장 포맷 기존과 동일(최상위 schemaVersion·updatedAt·records)",
+      "ok": true,
+      "detail": [
+        "schemaVersion",
+        "updatedAt",
+        "records"
+      ]
+    },
+    {
+      "name": "S1 저장된 A 기록의 초(floor)가 화면 결과 문구의 생존 시간과 일치",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "shownA1": 42
+      }
+    },
+    {
+      "name": "S1 저장된 A 기록 = 이 탭이 실제로 쓴 최댓값",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "maxWrittenA1": 42383,
+        "writeLogA1": [
+          {
+            "at": 1798035185061,
+            "mirrorMs": null,
+            "count": 1
+          },
+          {
+            "at": 1798035232030,
+            "mirrorMs": 42383,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "S2 두 탭 동시 완료: 최종 기록 = 두 탭이 실제로 쓴 최댓값(열등 기록이 덮지 않음)",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "maxWritten2": 42383,
+        "mergedWriteLog": [
+          {
+            "at": 1798035280327,
+            "mirrorMs": 42383,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "S2 두 탭의 저장 시퀀스 단조 비감소(최고 기록 유지)",
+      "ok": true,
+      "detail": [
+        42383
+      ]
+    },
+    {
+      "name": "S2 저장된 최종 기록의 초(floor)가 두 탭 화면 생존 시간의 최댓값과 일치",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "displayA2": 42,
+        "displayB2": 42
+      }
+    },
+    {
+      "name": "S2 시드 키 보존",
+      "ok": true
+    },
+    {
+      "name": "S2 두 탭 중 저장을 시도한 탭은 배타 락 요청(이름·mode·signal), 동률이면 기존 기록 유지",
+      "ok": true,
+      "detail": {
+        "A": 1,
+        "B": 0,
+        "newBestShownA2": true,
+        "newBestShownB2": false
+      }
+    },
+    {
+      "name": "S2 같은 키 항목은 1건만 유지",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "오류 0(락 지원 탭 A·B): 페이지 예외·콘솔 오류 없음",
+      "ok": true,
+      "detail": {
+        "A": [],
+        "B": [],
+        "pageA": [],
+        "pageB": []
+      }
+    },
+    {
+      "name": "S3 미지원 환경 구성: navigator.locks 없음",
+      "ok": true,
+      "detail": {
+        "hasLocks": false,
+        "removeError": null
+      }
+    },
+    {
+      "name": "S3 폴백: 플레이 완료 후 기존 동기 경로로 기록 저장(화면 생존 초와 일치)",
+      "ok": true,
+      "detail": {
+        "shownF": 42,
+        "stored": 42383
+      }
+    },
+    {
+      "name": "S3 폴백: 다른 키(chrono 시드) 보존",
+      "ok": true
+    },
+    {
+      "name": "S3 폴백: 오류 0(페이지 예외·콘솔 오류 없음)",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    },
+    {
+      "name": "S4 락 점유: 탭 A가 같은 이름 배타 락을 실제로 보유",
+      "ok": true
+    },
+    {
+      "name": "S4 B 제출 직후: 결과 화면에 최고 기록 갱신+저장 대기 표시(영구 저장 완료 표기 아님)",
+      "ok": true,
+      "detail": "타이틀로\n거울의 수호자 미러\n사이클 5 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 5\n1단계\n생존 42초 / 최고 42초\n최고 대비\n도달 5사이클 1단계\n최고 5사이클 1단계\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n패배...\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n생존 42초 · 5사이클 1단계\n\n최고 기록 갱신!\n\n저장 대기 중\n\n다시 도전\n타이틀로"
+    },
+    {
+      "name": "S4 타임아웃: B의 락 요청이 1,000ms 후 AbortSignal로 취소(aborted=true)",
+      "ok": true,
+      "detail": [
+        {
+          "name": "clocktower.records.best.v1",
+          "mode": "exclusive",
+          "hasSignal": true,
+          "at": 1798035375900,
+          "aborted": true,
+          "abortedAt": 1798035376900
+        }
+      ]
+    },
+    {
+      "name": "S4 B 무락 BEST_RECORDS_KEY 쓰기 0(락 점유 중)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "S4 락 점유 중 저장소 불변: 시드만 있고 B 기록은 아직 없음",
+      "ok": true,
+      "detail": [
+        "chrono:normal:easy:survival=12345"
+      ]
+    },
+    {
+      "name": "S4 타임아웃 뒤에도 B 화면은 저장 대기 표시 유지",
+      "ok": true
+    },
+    {
+      "name": "S4 해제 후 재획득: B가 저장을 마치고 화면이 타 탭 우수값으로 수렴(최고 기록 갱신 사라짐·저장 대기 해소)",
+      "ok": true,
+      "detail": "타이틀로\n거울의 수호자 미러\n사이클 5 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 5\n1단계\n생존 42초 / 최고 42초\n최고 대비\n도달 5사이클 1단계\n최고 5사이클 1단계\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n패배...\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n생존 42초 · 5사이클 1단계\n\n최고 기록 1:00\n\n다시 도전\n타이틀로"
+    },
+    {
+      "name": "S4 병합 결과: 같은 키 최댓값 60,000 보존(B의 42,383이 덮지 않음)",
+      "ok": true,
+      "detail": {
+        "mirror": 60000,
+        "records": [
+          "chrono:normal:easy:survival=12345",
+          "void:endless:impossible:survival=55555",
+          "mirror:endless:impossible:survival=60000"
+        ]
+      }
+    },
+    {
+      "name": "S4 병합 결과: 다른 키 void 55,555·시드 chrono 12,345 모두 보존",
+      "ok": true
+    },
+    {
+      "name": "S4 B 쓰기: 락 해제 전 무락 쓰기 0·해제 후 락 안 커밋 쓰기 1회 이상",
+      "ok": true,
+      "detail": {
+        "releaseAt4": 1798035376923,
+        "writeLogT4": [
+          {
+            "at": 1798035377004,
+            "mirrorMs": 60000,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "S4 B 락 요청: 모두 이름·mode=exclusive·signal, 재시도 상한 이하",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "S5 락 점유: 탭 A가 배타 락을 다시 보유",
+      "ok": true
+    },
+    {
+      "name": "S5 타임아웃: B 락 요청 취소(aborted=true)",
+      "ok": true
+    },
+    {
+      "name": "S5 B 무락 BEST_RECORDS_KEY 쓰기 0(락 점유 중)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "S5 타임아웃 중 결과 화면: 최고 기록 갱신+저장 대기 표시",
+      "ok": true
+    },
+    {
+      "name": "S5 타이틀 복귀(커밋 전): 최고 기록 영역에 저장 대기 표시·낙관 기록 42초 표시",
+      "ok": true,
+      "detail": "OCK TOWER\n\n거울의 수호자 미러\n\n앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요.\n\n보스 변경\n\n난이도 선택 · 미러\n\n쉬움\n4단계 · 느린 탄막\n보통\n4단계 · 기본 패턴\n어려움\n4단계 · 복합 패턴\n불가능\n4단계 · 복제 겹침\n무한\n생존 시간 기록\n패턴 연습\n보스전 도전\n최근 전투 기록\n\n기록을 불러올 수 없습니다.\n\n오류 상세: Supabase environment variables are not configured.\n\n최고 생존 기록 · 무한모드\n\n생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.\n\n기어 나이트\n\n무한모드 기록 없음\n\n크로노\n\n무한모드 기록 없음\n\n보이드\n\n무한모드 기록 없음\n\n미러\n\n42초 · 5사이클 1단계\n\n저장 대기 중\n\n방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다\nBeta 6.2.1\nGlitch v1 Preview · 테스트 후보"
+    },
+    {
+      "name": "S5 해제 후 재획득: 타이틀 화면의 저장 대기 표시가 사라지고 B 우수값 42초가 확정 표시",
+      "ok": true,
+      "detail": "\n\nCLOCK TOWER\n\n거울의 수호자 미러\n\n앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요.\n\n보스 변경\n\n난이도 선택 · 미러\n\n쉬움\n4단계 · 느린 탄막\n보통\n4단계 · 기본 패턴\n어려움\n4단계 · 복합 패턴\n불가능\n4단계 · 복제 겹침\n무한\n생존 시간 기록\n패턴 연습\n보스전 도전\n최근 전투 기록\n\n기록을 불러올 수 없습니다.\n\n오류 상세: Supabase environment variables are not configured.\n\n최고 생존 기록 · 무한모드\n\n생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.\n\n기어 나이트\n\n1:06 · 1사이클 2단계\n\n크로노\n\n무한모드 기록 없음\n\n보이드\n\n무한모드 기록 없음\n\n미러\n\n42초 · 5사이클 1단계\n\n방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다\nBeta 6.2.1\nGlitch v1 Preview · 테스트 후보"
+    },
+    {
+      "name": "S5 병합 결과: 같은 키 최댓값 = B의 실제 기록 42,383(>30,000, A의 30,000을 이김)",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "syncId": "ad110ccc-17d6-46f8-b854-9ea2a58a0fd0"
+      }
+    },
+    {
+      "name": "S5 저장값 초(floor)가 결과 화면 생존 초(42)와 일치",
+      "ok": true,
+      "detail": {
+        "stored": 42383,
+        "overlay": "defeat"
+      }
+    },
+    {
+      "name": "S5 병합 결과: 다른 키 gearknight 66,000·시드 chrono 12,345 보존",
+      "ok": true
+    },
+    {
+      "name": "S5 B 쓰기: 락 해제 전 0·해제 후 락 안 커밋 쓰기 1회 이상",
+      "ok": true,
+      "detail": {
+        "releaseAt5": 1798035425985,
+        "writeLogT5": [
+          {
+            "at": 1798035425986,
+            "mirrorMs": 42383,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "S5 B 락 요청: 모두 이름·mode=exclusive·signal, 재시도 상한 이하",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "S5 오류 0(H·T): 페이지 예외·콘솔 오류 없음",
+      "ok": true,
+      "detail": {
+        "consoleH": [],
+        "consoleT": [],
+        "pageH": [],
+        "pageT": []
+      }
+    },
+    {
+      "name": "외부 도메인 요청 0(모든 요청 host 기록)",
+      "ok": true,
+      "detail": {
+        "hosts": {
+          "127.0.0.1:4481": 40
+        },
+        "external": []
+      }
+    },
+    {
+      "name": "운영 DB(/rest/v1/**) 요청 0",
+      "ok": true,
+      "detail": {
+        "dbRequests": 0,
+        "dbBlocked": 0
+      }
+    }
+  ],
+  "scenarios": {
+    "gateMerge": {
+      "shownSurvivalSeconds": 42,
+      "storedMirrorMs": 42383,
+      "writeLogA": [
+        {
+          "at": 1798035185061,
+          "mirrorMs": null,
+          "count": 1
+        },
+        {
+          "at": 1798035232030,
+          "mirrorMs": 42383,
+          "count": 3
+        }
+      ],
+      "injectedVoidMs": 55555,
+      "recordsAfter": [
+        {
+          "key": "chrono:normal:easy:survival",
+          "survivalMs": 12345
+        },
+        {
+          "key": "void:endless:impossible:survival",
+          "survivalMs": 55555
+        },
+        {
+          "key": "mirror:endless:impossible:survival",
+          "survivalMs": 42383
+        }
+      ],
+      "locksCallsInA": [
+        {
+          "name": "clocktower.records.best.v1",
+          "mode": "exclusive",
+          "hasSignal": true,
+          "at": 1798035231756,
+          "aborted": false
+        }
+      ],
+      "note": "A가 스냅숏을 읽은 뒤 다른 탭 기록이 저장소에 커밋되었고, A의 락 콜백은 그 이후에 실행됐다. 락 안 재읽기·병합으로 두 기록 모두 보존됨. 수정 전에는 이 창에서 A의 전체 파일 덮어쓰기로 다른 탭 기록이 유실됐다(구 P2 QA S4)."
+    },
+    "twoTabConcurrent": {
+      "displayA2": 42,
+      "displayB2": 42,
+      "maxWritten2": 42383,
+      "stored": 42383,
+      "mergedWriteLog": [
+        {
+          "at": 1798035280327,
+          "mirrorMs": 42383,
+          "count": 2
+        }
+      ],
+      "locksCallsA": 1,
+      "locksCallsB": 0,
+      "newBestShownA2": true,
+      "newBestShownB2": false,
+      "records": [
+        "chrono:normal:easy:survival=12345",
+        "mirror:endless:impossible:survival=42383"
+      ],
+      "note": "두 탭의 자연 패배 생존 시간이 같아 동률 규칙(기존 유지)으로 한 탭만 락 저장을 수행했다. 서로 다른 키/다른 값의 병합 보존은 S1(결정론적 stale-write 창)과 단위 테스트에서 검증."
+    },
+    "fallback": {
+      "shownF": 42,
+      "stored": 42383,
+      "records": [
+        "chrono:normal:easy:survival=12345",
+        "mirror:endless:impossible:survival=42383"
+      ],
+      "fallbackStaleWindowStillPossible": true
+    },
+    "timeoutRecoveryAWin": {
+      "abortedRequests": 1,
+      "lockCallsB": 2,
+      "writesBWhileHeld": 0,
+      "writesBTotal": 1,
+      "storedMirror": 60000,
+      "records": [
+        "chrono:normal:easy:survival=12345",
+        "void:endless:impossible:survival=55555",
+        "mirror:endless:impossible:survival=60000"
+      ],
+      "finalTextTail": "의 수호자 미러\n사이클 5 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 5\n1단계\n생존 42초 / 최고 42초\n최고 대비\n도달 5사이클 1단계\n최고 5사이클 1단계\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n패배...\n\n거울에 삼켜졌다... 생존 42초 · 5사이클 1단계\n\n생존 42초 · 5사이클 1단계\n\n최고 기록 1:00\n\n다시 도전\n타이틀로",
+      "note": "A가 락 보유 중 B는 타임아웃 후에도 저장소를 건드리지 않고 저장 대기만 표시했다. A 해제 후 B가 재획득해 병합했고 더 좋은 A 값(60,000)이 보존되며 B 화면이 최신값으로 수렴했다."
+    },
+    "timeoutRecoveryBWin": {
+      "runT5overlay": "defeat",
+      "storedMirror": 42383,
+      "titlePendingText": "nment variables are not configured.\n\n최고 생존 기록 · 무한모드\n\n생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.\n\n기어 나이트\n\n무한모드 기록 없음\n\n크로노\n\n무한모드 기록 없음\n\n보이드\n\n무한모드 기록 없음\n\n미러\n\n42초 · 5사이클 1단계\n\n저장 대기 중\n\n방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다\nBeta 6.2.1\nGlitch v1 Preview · 테스트 후보",
+      "writesBTotal": 1,
+      "records": [
+        "chrono:normal:easy:survival=12345",
+        "gearknight:endless:impossible:survival=66000",
+        "mirror:endless:impossible:survival=42383"
+      ],
+      "finalTextTail": "vironment variables are not configured.\n\n최고 생존 기록 · 무한모드\n\n생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.\n\n기어 나이트\n\n1:06 · 1사이클 2단계\n\n크로노\n\n무한모드 기록 없음\n\n보이드\n\n무한모드 기록 없음\n\n미러\n\n42초 · 5사이클 1단계\n\n방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다\nBeta 6.2.1\nGlitch v1 Preview · 테스트 후보",
+      "note": "A의 열등 값(30,000)을 B의 타임아웃 대기 기록(42,383)이 재획득 병합에서 이겨 최댓값으로 저장됐다. 타이틀로 복귀한 pending 상태에서도 저장 대기 표시가 보이고 커밋 후 해소됐다."
+    }
+  },
+  "requestHosts": {
+    "127.0.0.1:4481": 40
+  },
+  "externalRequests": [],
+  "dbRequests": [],
+  "dbBlocked": 0,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "notes": [
+    "폴백(navigator.locks 미지원)은 기존 동기 read-modify-write를 유지하므로 저장소 수준 stale-write 유실 창이 남는다(lostA=true, 한계로 문서화)."
+  ],
+  "passed": 45,
+  "failed": 0,
+  "finishedAt": "2026-12-23T14:17:05.999Z"
+}
