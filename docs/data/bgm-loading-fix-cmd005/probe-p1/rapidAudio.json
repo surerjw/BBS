@@ -1,0 +1,590 @@
+{
+  "scenario": "rapidAudio",
+  "env": "mobile-4x-fast3g",
+  "envNote": "headless Chromium 390x844 isMobile, CDP CPU 4x 제한, Fast 3G 모사(1.6Mbps/750kbps/RTT 150ms)",
+  "distDir": "/workspace/tmp-bgm-cmd005-p1-dist",
+  "runsRequested": 5,
+  "startedAt": "2026-12-23T23:18:14.056Z",
+  "notes": [
+    "headless Chromium(서버) 모사 측정 — 실제 모바일 실기기/청취 측정값 아님",
+    "BGM 시작 = AudioBufferSourceNode.start 호출 중 버퍼 길이 5초 초과(길이로 트랙 식별)",
+    "전송 바이트·요청·취소는 CDP Network(dataReceived 합) 기준 — 취소된 요청의 부분 전송량 포함"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "bgmStarts": [
+        {
+          "t": 19571,
+          "duration": 89.2,
+          "url": null,
+          "loop": true
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 19571,
+        "duration": 89.2,
+        "url": null,
+        "loop": true
+      },
+      "battleStartToVoidBgmMs": 11407,
+      "challengeVoidToVoidBgmMs": 11672,
+      "mirrorBgmPlayed": false,
+      "decodes": [
+        {
+          "t": 19208.2,
+          "url": "http://127.0.0.1:41283/BBS/audio/void.mp3",
+          "bytes": 2148765,
+          "durMs": 361.9,
+          "duration": 89.2,
+          "ok": true
+        }
+      ],
+      "net": {
+        "totalBytes": 3015267,
+        "totalRequests": 3,
+        "canceledRequests": 2,
+        "maxConcurrent": 2,
+        "overlaps": [
+          {
+            "a": "title.mp3",
+            "b": "mirror.mp3",
+            "overlapMs": 1161
+          },
+          {
+            "a": "title.mp3",
+            "b": "void.mp3",
+            "overlapMs": 710
+          }
+        ],
+        "byFile": {
+          "title.mp3": {
+            "requests": 1,
+            "bytes": 769584,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              4802
+            ]
+          },
+          "mirror.mp3": {
+            "requests": 1,
+            "bytes": 96918,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              1161
+            ]
+          },
+          "void.mp3": {
+            "requests": 1,
+            "bytes": 2148765,
+            "completed": 1,
+            "canceled": 0,
+            "failed": 0,
+            "durationMs": [
+              11173
+            ]
+          }
+        }
+      },
+      "audioBgm": "void",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbRequests": [],
+      "wallMs": 20861
+    },
+    {
+      "run": 2,
+      "bgmStarts": [
+        {
+          "t": 18589,
+          "duration": 89.2,
+          "url": null,
+          "loop": true
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 18589,
+        "duration": 89.2,
+        "url": null,
+        "loop": true
+      },
+      "battleStartToVoidBgmMs": 11475,
+      "challengeVoidToVoidBgmMs": 11693,
+      "mirrorBgmPlayed": false,
+      "decodes": [
+        {
+          "t": 18214.2,
+          "url": "http://127.0.0.1:41283/BBS/audio/void.mp3",
+          "bytes": 2148765,
+          "durMs": 373.8,
+          "duration": 89.2,
+          "ok": true
+        }
+      ],
+      "net": {
+        "totalBytes": 2963919,
+        "totalRequests": 3,
+        "canceledRequests": 2,
+        "maxConcurrent": 2,
+        "overlaps": [
+          {
+            "a": "title.mp3",
+            "b": "mirror.mp3",
+            "overlapMs": 1092
+          },
+          {
+            "a": "title.mp3",
+            "b": "void.mp3",
+            "overlapMs": 702
+          }
+        ],
+        "byFile": {
+          "title.mp3": {
+            "requests": 1,
+            "bytes": 722736,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              4525
+            ]
+          },
+          "mirror.mp3": {
+            "requests": 1,
+            "bytes": 92418,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              1092
+            ]
+          },
+          "void.mp3": {
+            "requests": 1,
+            "bytes": 2148765,
+            "completed": 1,
+            "canceled": 0,
+            "failed": 0,
+            "durationMs": [
+              11173
+            ]
+          }
+        }
+      },
+      "audioBgm": "void",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbRequests": [],
+      "wallMs": 19510
+    },
+    {
+      "run": 3,
+      "bgmStarts": [
+        {
+          "t": 18691,
+          "duration": 89.2,
+          "url": null,
+          "loop": true
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 18691,
+        "duration": 89.2,
+        "url": null,
+        "loop": true
+      },
+      "battleStartToVoidBgmMs": 11421,
+      "challengeVoidToVoidBgmMs": 11672,
+      "mirrorBgmPlayed": false,
+      "decodes": [
+        {
+          "t": 18339.9,
+          "url": "http://127.0.0.1:41283/BBS/audio/void.mp3",
+          "bytes": 2148765,
+          "durMs": 349.5,
+          "duration": 89.2,
+          "ok": true
+        }
+      ],
+      "net": {
+        "totalBytes": 2984919,
+        "totalRequests": 3,
+        "canceledRequests": 2,
+        "maxConcurrent": 2,
+        "overlaps": [
+          {
+            "a": "title.mp3",
+            "b": "mirror.mp3",
+            "overlapMs": 1137
+          },
+          {
+            "a": "title.mp3",
+            "b": "void.mp3",
+            "overlapMs": 711
+          }
+        ],
+        "byFile": {
+          "title.mp3": {
+            "requests": 1,
+            "bytes": 740736,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              4633
+            ]
+          },
+          "mirror.mp3": {
+            "requests": 1,
+            "bytes": 95418,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              1138
+            ]
+          },
+          "void.mp3": {
+            "requests": 1,
+            "bytes": 2148765,
+            "completed": 1,
+            "canceled": 0,
+            "failed": 0,
+            "durationMs": [
+              11179
+            ]
+          }
+        }
+      },
+      "audioBgm": "void",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbRequests": [],
+      "wallMs": 19640
+    },
+    {
+      "run": 4,
+      "bgmStarts": [
+        {
+          "t": 18622,
+          "duration": 89.2,
+          "url": null,
+          "loop": true
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 18622,
+        "duration": 89.2,
+        "url": null,
+        "loop": true
+      },
+      "battleStartToVoidBgmMs": 11444,
+      "challengeVoidToVoidBgmMs": 11659,
+      "mirrorBgmPlayed": false,
+      "decodes": [
+        {
+          "t": 18273,
+          "url": "http://127.0.0.1:41283/BBS/audio/void.mp3",
+          "bytes": 2148765,
+          "durMs": 348.1,
+          "duration": 89.2,
+          "ok": true
+        }
+      ],
+      "net": {
+        "totalBytes": 2977419,
+        "totalRequests": 3,
+        "canceledRequests": 2,
+        "maxConcurrent": 2,
+        "overlaps": [
+          {
+            "a": "title.mp3",
+            "b": "mirror.mp3",
+            "overlapMs": 1126
+          },
+          {
+            "a": "title.mp3",
+            "b": "void.mp3",
+            "overlapMs": 709
+          }
+        ],
+        "byFile": {
+          "title.mp3": {
+            "requests": 1,
+            "bytes": 733236,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              4591
+            ]
+          },
+          "mirror.mp3": {
+            "requests": 1,
+            "bytes": 95418,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              1126
+            ]
+          },
+          "void.mp3": {
+            "requests": 1,
+            "bytes": 2148765,
+            "completed": 1,
+            "canceled": 0,
+            "failed": 0,
+            "durationMs": [
+              11174
+            ]
+          }
+        }
+      },
+      "audioBgm": "void",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbRequests": [],
+      "wallMs": 19494
+    },
+    {
+      "run": 5,
+      "bgmStarts": [
+        {
+          "t": 18678,
+          "duration": 89.2,
+          "url": null,
+          "loop": true
+        }
+      ],
+      "voidBgmPlayed": true,
+      "voidBgmStart": {
+        "t": 18678,
+        "duration": 89.2,
+        "url": null,
+        "loop": true
+      },
+      "battleStartToVoidBgmMs": 11465,
+      "challengeVoidToVoidBgmMs": 11680,
+      "mirrorBgmPlayed": false,
+      "decodes": [
+        {
+          "t": 18322.9,
+          "url": "http://127.0.0.1:41283/BBS/audio/void.mp3",
+          "bytes": 2148765,
+          "durMs": 353,
+          "duration": 89.2,
+          "ok": true
+        }
+      ],
+      "net": {
+        "totalBytes": 2983419,
+        "totalRequests": 3,
+        "canceledRequests": 2,
+        "maxConcurrent": 2,
+        "overlaps": [
+          {
+            "a": "title.mp3",
+            "b": "mirror.mp3",
+            "overlapMs": 1135
+          },
+          {
+            "a": "title.mp3",
+            "b": "void.mp3",
+            "overlapMs": 712
+          }
+        ],
+        "byFile": {
+          "title.mp3": {
+            "requests": 1,
+            "bytes": 740736,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              4630
+            ]
+          },
+          "mirror.mp3": {
+            "requests": 1,
+            "bytes": 93918,
+            "completed": 0,
+            "canceled": 1,
+            "failed": 1,
+            "durationMs": [
+              1135
+            ]
+          },
+          "void.mp3": {
+            "requests": 1,
+            "bytes": 2148765,
+            "completed": 1,
+            "canceled": 0,
+            "failed": 0,
+            "durationMs": [
+              11177
+            ]
+          }
+        }
+      },
+      "audioBgm": "void",
+      "audioState": "running",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbRequests": [],
+      "wallMs": 19646
+    }
+  ],
+  "finishedAt": "2026-12-23T23:19:53.899Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "consoleErrorsTotal": 0,
+    "pageErrorsTotal": 0,
+    "dbRequestsTotal": 0,
+    "totalMp3Bytes": {
+      "median": 2983419,
+      "worst": {
+        "min": 2963919,
+        "max": 3015267
+      }
+    },
+    "totalMp3Requests": {
+      "median": 3,
+      "worst": {
+        "min": 3,
+        "max": 3
+      }
+    },
+    "canceledMp3Requests": {
+      "median": 2,
+      "worst": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    "maxConcurrentMp3": {
+      "median": 2,
+      "worst": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    "maxOverlapMs": {
+      "median": 1135,
+      "worst": {
+        "min": 1092,
+        "max": 1161
+      }
+    },
+    "byFileBytes": {
+      "title.mp3": {
+        "median": 740736,
+        "max": {
+          "min": 722736,
+          "max": 769584
+        }
+      },
+      "mirror.mp3": {
+        "median": 95418,
+        "max": {
+          "min": 92418,
+          "max": 96918
+        }
+      },
+      "void.mp3": {
+        "median": 2148765,
+        "max": {
+          "min": 2148765,
+          "max": 2148765
+        }
+      },
+      "chrono.mp3": {
+        "median": null,
+        "max": null
+      }
+    },
+    "byFileRequests": {
+      "title.mp3": {
+        "median": 1,
+        "max": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "mirror.mp3": {
+        "median": 1,
+        "max": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "void.mp3": {
+        "median": 1,
+        "max": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "chrono.mp3": {
+        "median": null,
+        "max": null
+      }
+    },
+    "byFileCanceled": {
+      "title.mp3": {
+        "median": 1,
+        "max": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "mirror.mp3": {
+        "median": 1,
+        "max": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "void.mp3": {
+        "median": 0,
+        "max": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "chrono.mp3": {
+        "median": null,
+        "max": null
+      }
+    },
+    "voidBgmPlayedRuns": 5,
+    "mirrorBgmPlayedRuns": 0,
+    "battleStartToVoidBgmMs": {
+      "median": 11444,
+      "worst": {
+        "min": 11407,
+        "max": 11475
+      }
+    },
+    "challengeVoidToVoidBgmMs": {
+      "median": 11672,
+      "worst": {
+        "min": 11659,
+        "max": 11693
+      }
+    }
+  }
+}

@@ -50,10 +50,11 @@ const DURATION: Record<BgmTrack, number> = { title: 87.0, chrono: 87.0, gearknig
 
 type Env = {
   fetchLog: string[];
+  aborted: string[];
   decoded: string[];
   sources: FakeSource[];
   gains: GainRec[];
-  timers: (() => void)[];
+  timers: Map<number, () => void>;
   storage: Map<string, string>;
   setAvailable: (urls: string[]) => void;
   setResponder: (fn: (url: string) => Promise<FakeResponse> | FakeResponse) => void;
@@ -89,10 +90,12 @@ function paramRec(rec: GainRec) {
 
 function setupEnv(preset?: Record<string, unknown>): Env {
   const fetchLog: string[] = [];
+  const aborted: string[] = [];
   const decoded: string[] = [];
   const sources: FakeSource[] = [];
   const gains: GainRec[] = [];
-  const timers: (() => void)[] = [];
+  const timers = new Map<number, () => void>();
+  let nextTimerId = 1;
   const storage = new Map<string, string>();
   if (preset) storage.set('clocktower.audio.v2', JSON.stringify(preset));
   let available = new Set<string>();
@@ -153,8 +156,8 @@ function setupEnv(preset?: Record<string, unknown>): Env {
 
   const win = {
     AudioContext: function () { return makeCtx(); },
-    setTimeout: (fn: () => void) => { timers.push(fn); return timers.length; },
-    clearTimeout: () => {},
+    setTimeout: (fn: () => void) => { const id = nextTimerId; nextTimerId += 1; timers.set(id, fn); return id; },
+    clearTimeout: (id: number) => { timers.delete(id); },
     addEventListener: () => {},
     localStorage: {
       getItem: (k: string) => (storage.has(k) ? storage.get(k)! : null),
@@ -166,22 +169,29 @@ function setupEnv(preset?: Record<string, unknown>): Env {
 
   (globalThis as unknown as { window: unknown }).window = win;
   (globalThis as unknown as { document: unknown }).document = doc;
-  (globalThis as unknown as { fetch: unknown }).fetch = (input: unknown) => {
+  (globalThis as unknown as { fetch: unknown }).fetch = (input: unknown, init?: { signal?: AbortSignal }) => {
     const url = String(input);
     fetchLog.push(url);
-    try {
-      return Promise.resolve(responder(url));
-    } catch (err) {
-      return Promise.reject(err);
-    }
+    const signal = init?.signal;
+    return new Promise<FakeResponse>((resolve, reject) => {
+      if (signal?.aborted) { aborted.push(url); reject(new Error('AbortError')); return; }
+      const onAbort = () => { aborted.push(url); reject(new Error('AbortError')); };
+      signal?.addEventListener('abort', onAbort, { once: true });
+      let result: Promise<FakeResponse> | FakeResponse;
+      try { result = responder(url); } catch (err) { signal?.removeEventListener('abort', onAbort); reject(err); return; }
+      Promise.resolve(result).then(
+        (res) => { signal?.removeEventListener('abort', onAbort); if (signal?.aborted) { reject(new Error('AbortError')); return; } resolve(res); },
+        (err) => { signal?.removeEventListener('abort', onAbort); reject(err); },
+      );
+    });
   };
 
   return {
-    fetchLog, decoded, sources, gains, timers, storage,
+    fetchLog, aborted, decoded, sources, gains, timers, storage,
     setAvailable: (urls: string[]) => { available = new Set(urls); responder = (url) => (available.has(url) ? okResponse(url) : notFound()); },
     setResponder: (fn) => { responder = fn; },
     setDecodeFail: (v: boolean) => { decodeFail = v; },
-    flushTimers: () => { const list = timers.splice(0); for (const fn of list) fn(); },
+    flushTimers: () => { const list = [...timers.entries()]; timers.clear(); for (const [, fn] of list) fn(); },
   };
 }
 
@@ -439,6 +449,76 @@ async function main(): Promise<void> {
     equal('S8: BGM 로딩·재생·SFX 경로에서 게임 Math.random 소비 0', randomCalls, 0);
     equal('S8: 미러 BGM은 정상 재생(1회)', env.sources.filter((s) => s.started && s.buffer?.url === TRACK_URLS.mirror).length, 1);
     check('S8: sfx 헬퍼는 기존 인터페이스 유지', typeof sfx.uiClick === 'function' && typeof sfx.mirrorPhase === 'function');
+  }
+
+  // ── P1-a. 최신 재생 대상 우선: 바뀐 뒤 유예(700ms) 지나면 이전 곡 다운로드 취소 ─────────────
+  {
+    const env = setupEnv();
+    const dTitle = deferred();
+    const dMirror = deferred();
+    env.setResponder((url) => (url === TRACK_URLS.title ? dTitle.promise : url === TRACK_URLS.mirror ? dMirror.promise : notFound()));
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    engine.setBgm('mirror');
+    equal('P1-a: 곡별 요청 1회씩', env.fetchLog.join(','), `${TRACK_URLS.title},${TRACK_URLS.mirror}`);
+    equal('P1-a: 유예 전에는 취소 없음', env.aborted.length, 0);
+    env.flushTimers(); // 700ms 유예 경과
+    await flush();
+    equal('P1-a: 유예 후 이전 곡(title) 다운로드 취소', env.aborted.join(','), TRACK_URLS.title);
+    equal('P1-a: 취소돼도 새 곡(mirror) 요청은 유지·중복 없음', env.fetchLog.filter((u) => u === TRACK_URLS.mirror).length, 1);
+    dMirror.resolve(okResponse(TRACK_URLS.mirror));
+    await flush();
+    equal('P1-a: 최신 곡(mirror) 정상 재생 1회', env.sources.length, 1);
+    equal('P1-a: 재생 버퍼 = mirror.mp3', env.sources[0]?.buffer?.url, TRACK_URLS.mirror);
+  }
+
+  // ── P1-b. 같은 곡 재선택(유예 안): 취소하지 않고 진행 중 다운로드 재사용 ──────────────────
+  {
+    const env = setupEnv();
+    const dTitle = deferred();
+    const dMirror = deferred();
+    env.setResponder((url) => (url === TRACK_URLS.title ? dTitle.promise : url === TRACK_URLS.mirror ? dMirror.promise : notFound()));
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    engine.setBgm('mirror'); // title 취소 예약
+    engine.setBgm('title'); // 유예 안 재선택 → 취소 거둠, mirror 취소 예약
+    env.flushTimers();
+    await flush();
+    equal('P1-b: 유예 안 재선택된 title은 취소되지 않음', env.aborted.includes(TRACK_URLS.title), false);
+    equal('P1-b: 더 이상 원하지 않는 mirror만 취소', env.aborted.join(','), TRACK_URLS.mirror);
+    equal('P1-b: title 재다운로드 없음(요청 1회 유지)', env.fetchLog.filter((u) => u === TRACK_URLS.title).length, 1);
+    dTitle.resolve(okResponse(TRACK_URLS.title));
+    await flush();
+    equal('P1-b: 재선택된 title 정상 재생 1회', env.sources.length, 1);
+    equal('P1-b: 재생 버퍼 = title.mp3', env.sources[0]?.buffer?.url, TRACK_URLS.title);
+  }
+
+  // ── P1-c. 취소된 곡을 다시 선택하면 새 요청으로 재시도·정상 재생 ─────────────────────────
+  {
+    const env = setupEnv();
+    let titleCalls = 0;
+    const dTitle1 = deferred();
+    const dMirror = deferred();
+    env.setResponder((url) => {
+      if (url === TRACK_URLS.mirror) return dMirror.promise;
+      if (url !== TRACK_URLS.title) return notFound();
+      titleCalls += 1;
+      return titleCalls === 1 ? dTitle1.promise : okResponse(url);
+    });
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    engine.setBgm('mirror');
+    env.flushTimers(); // title 취소
+    await flush();
+    equal('P1-c: title 취소됨', env.aborted.join(','), TRACK_URLS.title);
+    engine.setBgm('title'); // 취소 뒤 다시 선택 → 새 요청
+    await flush();
+    equal('P1-c: 다시 선택 시 새 요청(총 2회)', env.fetchLog.filter((u) => u === TRACK_URLS.title).length, 2);
+    equal('P1-c: 새 요청으로 title 정상 재생 1회', env.sources.filter((s) => s.buffer?.url === TRACK_URLS.title).length, 1);
+    equal('P1-c: desired = title', engine.getCurrentBgm(), 'title');
   }
 
   if (failures.length > 0) {

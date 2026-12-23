@@ -166,6 +166,12 @@ const BGM_URLS: Record<BgmTrack, string> = {
 export const BGM_FALLBACK: Partial<Record<BgmTrack, BgmTrack>> = {
   mirror: 'chrono',
 };
+/**
+ * CMD-20261224-005 P1: 재생 대상이 바뀐 뒤 이전 곡 다운로드를 취소하기까지의 유예(ms).
+ * 같은 곡을 곧바로 다시 고르는 경우(예: 미러 → 타이틀 → 즉시 미러 재입장)에 취소·재다운로드를
+ * 반복하지 않고 진행 중 다운로드를 그대로 재사용하게 한다.
+ */
+const BGM_ABORT_GRACE_MS = 700;
 /** 전역 동시 발음 상한 — 폭주 구간에서도 오디오 스레드가 포화되지 않게 한다. */
 const MAX_GLOBAL_VOICES = 14;
 
@@ -277,6 +283,9 @@ export class SoundEngine {
   private bgmPlayedToken = -1;
   /** 곡별 진행 중 다운로드·디코드 Promise 재사용 — 같은 곡 중복 요청 시 다운로드/디코드 0. */
   private readonly bgmLoading = new Map<BgmTrack, Promise<AudioBuffer | null>>();
+  /** P1: 곡별 다운로드 취소 제어와 유예 타이머 — 최신 재생 대상이 아닌 다운로드에 대역폭을 낭비하지 않는다. */
+  private readonly bgmAbort = new Map<BgmTrack, AbortController>();
+  private readonly bgmAbortTimers = new Map<BgmTrack, number>();
   private readonly groups = new Map<SfxName, { last: number; voices: number }>();
   private globalVoices = 0;
   private readonly listeners = new Set<() => void>();
@@ -402,8 +411,12 @@ export class SoundEngine {
     this.bgmToken += 1;
     if (!track) {
       this.fadeOutBgm();
+      this.scheduleStaleAborts(null);
       return;
     }
+    // P1: 다시 선택된 곡은 취소 예약을 거두고, 더 이상 원하지 않는 곡들의 다운로드는 유예 뒤 취소한다.
+    this.clearAbortTimer(track);
+    this.scheduleStaleAborts(track);
     // AudioContext는 첫 사용자 제스처에서 init()이 만들고, 그때 이 곡을 불러온다.
     void this.loadBgm(track, this.bgmToken);
   }
@@ -424,11 +437,14 @@ export class SoundEngine {
     if (!buffer) {
       let pending = this.bgmLoading.get(track);
       if (!pending) {
-        pending = this.fetchBgmBuffer(track, ctx);
+        const controller = new AbortController();
+        pending = this.fetchBgmBuffer(track, ctx, controller.signal);
         this.bgmLoading.set(track, pending);
+        this.bgmAbort.set(track, controller);
         const settled = pending;
         void pending.finally(() => {
           if (this.bgmLoading.get(track) === settled) this.bgmLoading.delete(track);
+          if (this.bgmAbort.get(track) === controller) this.bgmAbort.delete(track);
         });
       }
       buffer = (await pending) ?? undefined;
@@ -440,20 +456,54 @@ export class SoundEngine {
     this.startBuffer(buffer);
   }
 
+  /** P1: 최신 재생 대상이 아닌 진행 중 다운로드에 유예 뒤 취소를 예약한다(유예 중 재선택되면 취소하지 않음). */
+  private scheduleStaleAborts(keep: BgmTrack | null): void {
+    for (const track of this.bgmLoading.keys()) {
+      if (track === keep) continue;
+      if (this.bgmAbortTimers.has(track)) continue;
+      if (!this.bgmAbort.has(track)) continue;
+      const timer = window.setTimeout(() => {
+        this.bgmAbortTimers.delete(track);
+        if (this.bgmDesired === track) return; // 유예 중 다시 선택됐으면 유지
+        this.cancelBgmFetch(track);
+      }, BGM_ABORT_GRACE_MS);
+      this.bgmAbortTimers.set(track, timer);
+    }
+  }
+
+  private clearAbortTimer(track: BgmTrack): void {
+    const timer = this.bgmAbortTimers.get(track);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      this.bgmAbortTimers.delete(track);
+    }
+  }
+
+  /** 진행 중 다운로드를 취소한다. 취소된 Promise는 null로 정리되고, 그 곡이 다시 선택되면 새 요청을 시작한다. */
+  private cancelBgmFetch(track: BgmTrack): void {
+    const controller = this.bgmAbort.get(track);
+    if (!controller) return;
+    this.bgmAbort.delete(track);
+    // 매핑을 먼저 비워, 취소 직후 같은 곡이 다시 선택되면 취소될 Promise가 아니라 새 요청을 잡게 한다.
+    this.bgmLoading.delete(track);
+    controller.abort();
+  }
+
   /**
-   * 실제 파일 요청·디코딩(곡별 1회). 실패하면 null을 돌려주고 재시도 루프를 만들지 않는다(기존 복구 정책 유지).
-   * 성공한 버퍼는 지금 원하는 곡일 때만 최신 캐시로 보관해, 오래된 곡의 늦은 완료가 현재 곡 캐시를
-   * 덮어쓰지 않게 한다.
+   * 실제 파일 요청·디코딩(곡별 1회). 실패(취소 포함)하면 null을 돌려주고 재시도 루프를 만들지 않는다(기존 복구 정책 유지).
+   * 성공한 버퍼는 지금 원하는 곡이고 취소되지 않았을 때만 최신 캐시로 보관해, 오래된 곡의 늦은 완료가
+   * 현재 곡 캐시를 덮어쓰지 않게 한다.
    */
-  private async fetchBgmBuffer(track: BgmTrack, ctx: AudioContext): Promise<AudioBuffer | null> {
+  private async fetchBgmBuffer(track: BgmTrack, ctx: AudioContext, signal: AbortSignal): Promise<AudioBuffer | null> {
     try {
-      let response = await fetch(BGM_URLS[track]);
+      let response = await fetch(BGM_URLS[track], { signal });
       // 음원이 없는 트랙(예: S4-D 전의 mirror.mp3)은 폴백 트랙 파일로 대신한다.
       const fallback = BGM_FALLBACK[track];
-      if (!response.ok && fallback) response = await fetch(BGM_URLS[fallback]);
+      if (!response.ok && fallback) response = await fetch(BGM_URLS[fallback], { signal });
       if (!response.ok) return null;
       const data = await response.arrayBuffer();
       const buffer = await ctx.decodeAudioData(data);
+      if (signal.aborted) return null;
       if (this.bgmDesired === track) {
         this.bgmBuffers.clear();
         this.bgmBuffers.set(track, buffer);
