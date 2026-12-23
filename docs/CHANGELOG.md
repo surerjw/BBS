@@ -1,3 +1,13 @@
+## [2026-12-23] CMD-20261223-006 Web Locks 최종 호환성 검수 — 경계 테스트·구버전 공존·cap 48 재검토 (코드 변경 0 · 로컬 격리·미배포 · `RELEASE_APPROVAL_PENDING`)
+
+- 후보: 독립 릴리스 후보 `tmp/release-weblocks-cmd005-20261223` / `/workspace/BBS_release_weblocks_cmd005` (`ec6b43e` 코드 유지). **`src/` 0줄** — 빌드 `index-DbrMjbru.js` SHA-256 `032a1e4e…51df`·css `136a91c8…0ee6`·`index.html` `c01af7e3…5503`가 CMD-005와 바이트 동일. 추가한 것은 테스트(`tests/recordsWebLocks.test.ts` 155→**197검사**), `scripts/webLocksCompatQa.mjs`(신규 37검사), 증거 `docs/data/weblocks-20261223-cmd006-release/result.json`, 문서뿐.
+- **P0 락 재시도 경계·탭 종료(합격)**: ① 락 획득 직전 같은 키 새 최고 기록이 `pendingOps`를 교체해도 이전 콜백(정상 grant·1,000ms 타임아웃 뒤 늦은 grant)이 새 op를 제거하지 않음 — `batch = pendingOps.slice()`+id 기반 제거, 단위 §17 커밋 순서 40,000→50,000 각 1회·이중/무락 0. ② 두 탭 모두 quota 실패 → 동시 복구: 독립 모듈 인스턴스 2개 단위 §18 + Chromium S6(두 탭 "이 탭에만 보관 중"·영구 파일 시드만·성공 쓰기 0 → 복구 후 탭마다 1회 총 2회·최댓값 42,383 1건·시드 보존). ③ 실제 락 점유 탭 `page.close()` 종료 후 대기 탭이 재획득해 저장 완료(Chromium S7, 종료 전 무락 쓰기 0) / 자동 재시도 6회 소진 뒤에는 종료만으로 자동 재개하지 않고 탭 복귀 focus에서 재개되어 저장(S7b, 한계 명시).
+- **P1 구버전(Beta 6.2.0 `36e5be1` 로컬 빌드)·신버전 공존(Chromium S8)**: 구버전 탭은 같은 키·포맷에 동기 RMW 저장(락 호출 0) / 구버전 탭의 무락 커밋 77,777을 신버전 탭이 락 안 재읽기·병합으로 보존(덮어쓰기 0·결과 화면 `최고 기록 1:17` 수렴) / 두 탭 모두 새로고침 후 같은 파일 로드·타이틀에 `최고 생존 1:17` 표시·오류 0. 구버전 탭 경합의 좁은 stale 창은 호환성 한계로 기록. 업데이트 안내 문구 정리(강제 새로고침·강제 종료·초기화 구현 0).
+- **P1 cap 48 재검토(조사·설계만, 정책 변경 0)**: `toLaunch`상 유효 `(mode,difficulty)`는 보스당 5개(normal×easy/normal/hard, impossible×impossible, endless×impossible). `submitRun` 호출부 기준 실제 도달 키는 크로노 1 + 기어 나이트 1 + 보이드 5 + 미러 5 = **12키**(모두 `survival`; `clearTime` 생성 경로 0). 전 보스 5조합 가정 상한 20키, 통합 후보 C의 Glitch 1차(normal 3난이도) 포함 15키(전 모드 확장 시 17키) — **48 미만으로 Glitch 출시 시 기록 정리 0**. 상한·정리 정책 변경 없음.
+- **P2 Firefox·WebKit**: 로컬 Playwright 바이너리 없음(chromium만 설치) → **미검증 기록**, 실행 시도·반복 안 함. 실기기 미검증 유지.
+- 검증: typecheck 통과 · eslint `src` 0 errors(기존 warning 1) · `npm test` **21스위트 5,644검사** · frame-pacer 64/64 · build 해시 불변 · `bossIdFormatCheck` 4보스 · `webLocksCompatQa` **37/37**(162.1s, 외부 도메인/DB 요청 0) · 기존 `webLocksRecordsQa` 45/45·`multiTabRecordsQa` 8/8·`recordsIntegrityQa[mirror]` 15/15는 같은 dist 해시로 재사용.
+- 상태: **`RELEASE_APPROVAL_PENDING`** — `origin/main` 머지·푸시·라이브 배포는 승찬님 명시 승인 대기(승인 시 **Beta 6.2.1 후보** 권장). 상세 `docs/RELEASE_CANDIDATE_WEBLOCKS_20261223.md` §6.
+
 ## [2026-12-23] 독립 릴리스 후보 리허설 — Web Locks 기록 직렬화·fail-closed (CMD-20261223-005 P2, 로컬 격리·미배포)
 
 - 기준 `origin/main` `0995204`(Beta 6.2.0 코드 `36e5be1` + 문서) 위에 **Web Locks 기록 변경만** 올린 독립 후보. worktree `/workspace/BBS_release_weblocks_cmd005` · 브랜치 `tmp/release-weblocks-cmd005-20261223`. Glitch·전용 음원·미승인 모드/스크립트 혼입 0(`dist/` glitch 문자열 0, `dist/audio` 기존 5트랙만).
