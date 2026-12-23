@@ -257,7 +257,7 @@ function readStoredSettings(): SoundSettings {
   }
 }
 
-class SoundEngine {
+export class SoundEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;
@@ -273,7 +273,10 @@ class SoundEngine {
   private bgmBuffers = new Map<BgmTrack, AudioBuffer>();
   private bgmDesired: BgmTrack | null = null;
   private bgmToken = 0;
-  private readonly bgmLoading = new Set<BgmTrack>();
+  /** 재생을 이미 시작한 토큰 — 같은 토큰으로 init()이 다시 불려도 중복 재생하지 않는다. */
+  private bgmPlayedToken = -1;
+  /** 곡별 진행 중 다운로드·디코드 Promise 재사용 — 같은 곡 중복 요청 시 다운로드/디코드 0. */
+  private readonly bgmLoading = new Map<BgmTrack, Promise<AudioBuffer | null>>();
   private readonly groups = new Map<SfxName, { last: number; voices: number }>();
   private globalVoices = 0;
   private readonly listeners = new Set<() => void>();
@@ -405,32 +408,60 @@ class SoundEngine {
     void this.loadBgm(track, this.bgmToken);
   }
 
-  /** 디코딩된 버퍼를 준비하고 이어서 재생한다. 한 번에 한 곡만 메모리에 둔다. */
+  /**
+   * 디코딩된 버퍼를 준비하고 이어서 재생한다. 한 번에 한 곡만 메모리에 둔다.
+   *
+   * CMD-20261224-005 P0: 재생 의도(현재 대상 트랙 `bgmDesired`·`bgmToken`)와 로딩 중 데이터
+   * (`bgmLoading`의 곡별 Promise)를 분리한다. 같은 곡이 로딩 중 다시 요청되면(예: 미러 → 타이틀 →
+   * 즉시 미러 재입장) 진행 중인 요청을 중복 생성하지 않고 그 Promise에 새 재생 의도를 연결한다.
+   * 완료 순간 최신 토큰이고 원하는 곡일 때만 정확히 한 번 재생하며, 오래된 곡의 로딩 결과는
+   * 현재 재생을 덮어쓰지 않는다.
+   */
   private async loadBgm(track: BgmTrack, token: number): Promise<void> {
     const ctx = this.ctx;
     if (!ctx) return;
     let buffer = this.bgmBuffers.get(track);
     if (!buffer) {
-      if (this.bgmLoading.has(track)) return;
-      this.bgmLoading.add(track);
-      try {
-        let response = await fetch(BGM_URLS[track]);
-        // 음원이 없는 트랙(예: S4-D 전의 mirror.mp3)은 폴백 트랙 파일로 대신한다.
-        const fallback = BGM_FALLBACK[track];
-        if (!response.ok && fallback) response = await fetch(BGM_URLS[fallback]);
-        if (!response.ok) return;
-        const data = await response.arrayBuffer();
-        buffer = await ctx.decodeAudioData(data);
-      } catch {
-        return;
-      } finally {
-        this.bgmLoading.delete(track);
+      let pending = this.bgmLoading.get(track);
+      if (!pending) {
+        pending = this.fetchBgmBuffer(track, ctx);
+        this.bgmLoading.set(track, pending);
+        const settled = pending;
+        void pending.finally(() => {
+          if (this.bgmLoading.get(track) === settled) this.bgmLoading.delete(track);
+        });
       }
-      this.bgmBuffers.clear();
-      this.bgmBuffers.set(track, buffer);
+      buffer = (await pending) ?? undefined;
+      if (!buffer) return;
     }
     if (token !== this.bgmToken || this.bgmDesired !== track) return;
+    if (this.bgmPlayedToken === token) return;
+    this.bgmPlayedToken = token;
     this.startBuffer(buffer);
+  }
+
+  /**
+   * 실제 파일 요청·디코딩(곡별 1회). 실패하면 null을 돌려주고 재시도 루프를 만들지 않는다(기존 복구 정책 유지).
+   * 성공한 버퍼는 지금 원하는 곡일 때만 최신 캐시로 보관해, 오래된 곡의 늦은 완료가 현재 곡 캐시를
+   * 덮어쓰지 않게 한다.
+   */
+  private async fetchBgmBuffer(track: BgmTrack, ctx: AudioContext): Promise<AudioBuffer | null> {
+    try {
+      let response = await fetch(BGM_URLS[track]);
+      // 음원이 없는 트랙(예: S4-D 전의 mirror.mp3)은 폴백 트랙 파일로 대신한다.
+      const fallback = BGM_FALLBACK[track];
+      if (!response.ok && fallback) response = await fetch(BGM_URLS[fallback]);
+      if (!response.ok) return null;
+      const data = await response.arrayBuffer();
+      const buffer = await ctx.decodeAudioData(data);
+      if (this.bgmDesired === track) {
+        this.bgmBuffers.clear();
+        this.bgmBuffers.set(track, buffer);
+      }
+      return buffer;
+    } catch {
+      return null;
+    }
   }
 
   private startBuffer(buffer: AudioBuffer): void {
