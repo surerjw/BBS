@@ -16,7 +16,6 @@
  */
 import { hpToStage, type Difficulty } from './types';
 import {
-  MIRROR_ATTACK_IDS,
   MIRROR_RAMPAGE_WARMUP,
   MIRROR_RAMPAGE_WINDOW,
   MIRROR_BODY,
@@ -25,13 +24,19 @@ import {
   mirrorProgram,
   mirrorRampageProgram,
   scheduleMirrorPlan,
-  type MirrorAttackId,
   type MirrorBlock,
   type MirrorEntityId,
   type MirrorProgram,
   type Vec2,
 } from './mirrorBoss';
 import type { RunMode } from './modes';
+import {
+  MIRROR_PRACTICE_PATTERNS,
+  MIRROR_ATTACK_LABEL,
+  type MirrorAttackId,
+} from './mirrorTitleMeta';
+
+export { MIRROR_PRACTICE_PATTERNS, MIRROR_ATTACK_LABEL };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. 상수 — 기존 보스와 같은 값 (§11-1)
@@ -355,17 +360,6 @@ export function mirrorPracticeProgramFor(
   }
   return mirrorPracticeProgram(config.pattern, config.tier, player);
 }
-
-/** 연습 모드에서 고를 수 있는 패턴(로스터 B1~B5). */
-export const MIRROR_PRACTICE_PATTERNS: MirrorAttackId[] = MIRROR_ATTACK_IDS;
-
-/** 패턴 이름 — 화면 표기 단일출처(타이틀 연습·전투 헤더). */
-export const MIRROR_ATTACK_LABEL: Record<MirrorAttackId, { name: string; desc: string }> = {
-  C1: { name: '되감긴 시계', desc: '크로노의 원형 탄막 — 사방으로 퍼지는 링' },
-  G1: { name: '되받은 검격', desc: '기어 나이트의 검격 — 화면을 가로지르는 띠' },
-  V1: { name: '되삼킨 특이점', desc: '보이드의 특이점 — 4방향 통로를 남긴 폭발' },
-  M1: { name: '깨진 거울', desc: '화면 반 분할 — 반대편 균열이 위아래 반전되어 온다' },
-};
 
 /**
  * 연습용 단일 패턴 프로그램.

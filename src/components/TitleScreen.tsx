@@ -8,8 +8,7 @@ import SettingsModal from './SettingsModal';
 import PatchNotesModal from './PatchNotesModal';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
-import type { MirrorAttackId } from '../game/mirrorBoss';
-import { MIRROR_ATTACK_LABEL, MIRROR_PRACTICE_PATTERNS } from '../game/mirrorBattleFlow';
+import { MIRROR_ATTACK_LABEL, MIRROR_PRACTICE_PATTERNS, type MirrorAttackId } from '../game/mirrorTitleMeta';
 import {
   formatDuration,
   formatReach,

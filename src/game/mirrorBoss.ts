@@ -25,9 +25,12 @@
 
 import { ARENA, difficultySpeed, stageSpeed, type Difficulty } from './types';
 import { MIRROR_BODY, MIRROR_CLONE_ANCHORS, type MirrorEntityId } from './mirrorEntityPrimitives';
+import { MIRROR_ATTACK_IDS, type MirrorAttackId } from './mirrorTitleMeta';
 
 export { MIRROR_BODY, MIRROR_CLONE_ANCHORS } from './mirrorEntityPrimitives';
 export type { MirrorEntityId } from './mirrorEntityPrimitives';
+export { MIRROR_ATTACK_IDS } from './mirrorTitleMeta';
+export type { MirrorAttackId } from './mirrorTitleMeta';
 
 const TAU = Math.PI * 2;
 
@@ -136,8 +139,6 @@ export const MIRROR_M_TOP_SPINES = [54, 140, 226] as const;
 // 2. 타입
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type MirrorAttackId = 'C1' | 'G1' | 'V1' | 'M1';
-export const MIRROR_ATTACK_IDS: MirrorAttackId[] = ['C1', 'G1', 'V1', 'M1'];
 
 export interface Vec2 {
   x: number;
