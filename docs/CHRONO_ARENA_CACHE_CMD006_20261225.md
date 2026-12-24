@@ -212,7 +212,7 @@ GPT 검수 응답(2026-12-25 06:13 KST)이 승인한 최종 5항. 실제 Android
 
 ## 7. 판정·롤백
 
-- **채택 상태**: GPT 기술 검수 **합격** · A안(하단 정적 캐시) 채택 확정(§8) → `CMD-20261225-007`에 따라 **Beta 6.3.3 라이브 배포 완료** — 릴리스 커밋 **`bd22a39`**(코드 `38f365a`) · `origin/main` `72310e8..bd22a39` fast-forward push · Actions **`51669655417` success**(build 06:25:05–06:25:35 · deploy 06:25:50–06:26:01 KST) · Pages `index-BskMHbVu.js` 394,478 B · Vercel `index-ed4maNxK.js` 269,957 B · 라이브 스모크 **34/34 체크 × Pages·Vercel**(`scripts/beta633LiveQa.mjs` → `docs/data/beta-633/live/result.json` · `live/vercel/result.json`, 스크린숏 각 14장). 상세 `docs/RELEASE_PREP_BETA_6_3_3_20261225.md`.
+- **채택 상태**: GPT 기술 검수 **합격** · A안(하단 정적 캐시) 채택 확정(§8) → `CMD-20261225-007`에 따라 **Beta 6.3.3 라이브 배포 완료** · **GPT 배포 후 최종 검수 합격 `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`**(Actions·34/34 원자료 확인, 추가 수정·재배포 불필요) — 릴리스 커밋 **`bd22a39`**(코드 `38f365a`) · `origin/main` `72310e8..bd22a39` fast-forward push · Actions **`51669655417` success**(build 06:25:05–06:25:35 · deploy 06:25:50–06:26:01 KST) · Pages `index-BskMHbVu.js` 394,478 B · Vercel `index-ed4maNxK.js` 269,957 B · 라이브 스모크 **34/34 체크 × Pages·Vercel**(`scripts/beta633LiveQa.mjs` → `docs/data/beta-633/live/result.json` · `live/vercel/result.json`, 스크린숏 각 14장). 상세 `docs/RELEASE_PREP_BETA_6_3_3_20261225.md`.
 - **롤백 기준**: 직전 정상 라이브 **Beta 6.3.2** · 릴리스 코드 **`3523ce2`** · 문서 기준 `origin/main` **`72310e8`**. `git revert bd22a39 38f365a` 후 일반 push(force 금지)하면 Beta 6.3.2와 동일 상태로 돌아간다(별도 상태·DB·저장 데이터 변경 0).
 - **미검증**: 사람 직접 플레이 체감·청취 · Android/iOS 실기기(가상 CPU 제한은 모바일 GPU 대체 아님 — 모바일 Paint 수치는 headless 소프트웨어 래스터 기준) · Firefox/WebKit · 물리 120/144Hz · 장시간(10분+) 생존.
 

@@ -83,7 +83,7 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 ## 2. 현재 라이브 버전·개발 현황·미완료 콘텐츠 (2026-12-25 06:35 KST 기준)
 
 ### 2-1. 라이브
-- **Beta 6.3.3** · 릴리스 커밋 **`bd22a39`** · 코드 커밋 `38f365a`(크로노 아레나 정적 하단 캐시) · `origin/main` **`bd22a39`** (문서) · GitHub Actions `Deploy to GitHub Pages` **`51669655417` success** (build 06:25:05–06:25:35 KST · deploy 06:25:50–06:26:01 KST) · **GPT 기술 검수 합격**(CMD-20261225-006 `TECH_QA_ACCEPTED / CANDIDATE_A_ADOPTED` → CMD-20261225-007 자율 배포) · 배포 후 검수는 진행 예정(`docs/GPT_TO_PICKLE.md` 하단).
+- **Beta 6.3.3** · 릴리스 커밋 **`bd22a39`** · 코드 커밋 `38f365a`(크로노 아레나 정적 하단 캐시) · `origin/main` **`fbb5d04`** (문서) · GitHub Actions `Deploy to GitHub Pages` **`51669655417` success** (build 06:25:05–06:25:35 KST · deploy 06:25:50–06:26:01 KST; 문서 push run `51670941130` success 06:35:23) · **GPT 기술 검수 합격**(CMD-20261225-006 `TECH_QA_ACCEPTED / CANDIDATE_A_ADOPTED` → CMD-20261225-007 자율 배포 → **배포 후 최종 검수 합격 `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`**).
 - 릴리스 게시 시작 시각(게임 내 패치노트 표기): **2026.12.25 06:19 KST** — `#8259` 규칙: 게임 내 표기 = 업데이트 게시 시작 시각 KST, 실제 배포 완료·라이브 검증 시각은 `docs/RELEASE_PREP_BETA_6_3_3_20261225.md` §3에 별도 기록.
 - 라이브 URL: GitHub Pages <https://surerjw.github.io/BBS/> (`index-BskMHbVu.js` 394,478 B decoded, Supabase env 포함 Actions 빌드; 6.3.2와 동일 크기) · Vercel <https://bbs-chrono.vercel.app/> (`index-ed4maNxK.js` 269,957 B, env-less 로컬 빌드와 바이트 동일) · 패치노트 청크 Pages `PatchNotesModal-CzahrMdY.js` / Vercel `PatchNotesModal-DCMN746p.js`(클릭 시 1회).
 - 초기 JS(env-less): **269,957 B / gzip 82,268 B** — 6.3.2와 동일(추가 +516 B는 지연 공용 청크 `RotateNotice-C7TSWcuP.js`에만). 패치노트 미열기 사용자는 패치노트 청크 요청 0.
@@ -114,7 +114,7 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 ### 3-1. 우선순위 트리 (GPT CMD-20261225-002 중장기 대기열 반영, 고정 순서 아님 — 새 피드백·중대 결함 시 최상단)
 
 **Tier 1 — GPT 지정 CMD (최우선)**
-- 현재: **Beta 6.3.3 라이브 배포 완료**(CMD-20261225-006·007) → GPT 배포 후 최종 검수·다음 CMD 대기(예정: **기어 나이트 렌더링 최적화** — 회전 기어 톱니 경로·보스 본체·반복 기하 도형 캐싱 검토). 이후 대기열: 반격 UI 렌더링 비용 개선(외형 보존형 캐시) → 공통 렌더링 최적화 효과 종합 검증 → 크로노·기어 나이트·보이드·미러 전수 QA → Glitch 최신 기준 정합성 검토 → 후속 계획서·다음 보스 구상(조건부).
+- 현재: **`CMD-20261225-008` 기어 나이트 렌더링 구조 최적화 1차 — 반복 기하 경로 캐시**(기준 Beta 6.3.3 `bd22a39` · 브랜치 `tmp/gearknight-render-opt-cmd008` · worktree `/workspace/BBS_gearknight_render_cmd008` · P0 함수별 비용 재분석 → P1 후보 A Path2D 경로 재사용 → P2 후보 B 제한적 오프스크린 이미지 캐시(독립 실험) → P3 동일 tick 480×480 픽셀 완전 일치 우선·안전 통로·예고선 차이 임의 채택 금지 → P4 모바일 4× 33.0→36.3·저사양 6× 22.4→24.6 FPS 권장 목표 · A 단독 vs A+B 조합 비교 · 채택 시 Beta 6.3.4 후보). *기록 완료, 착수는 다음 사이클*. 이후 대기열: 기어 나이트 추가 렌더링 병목 개선 → 반격 UI 렌더링 최적화 → 공통 성능 개선 효과 종합 검증 → 크로노·기어 나이트·보이드·미러 전수 QA → Glitch 최신 기준 동기화 검토 → 후속 업데이트 계획서 → Root 등 다음 보스 구상(조건부).
 - GPT가 새 CMD를 제시하면 그 범위·합격 기준을 따른다. 새 피드백·중대 결함(흰 화면·전투 진입 불가·기록 유실·판정 오류)은 최상단으로 끌어올린다.
 
 **Tier 2 — 기존 4보스 전수 테스트·문제 수정 (GPT 지정 작업이 없을 때)**
@@ -370,8 +370,9 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 | 2026-12-25 02:05~02:08 | 문서 push(`db80852`, Actions `51630846849` success) → GPT 배포 후 검수·다음 CMD 문의 | **Beta 6.3.2 배포 검수 합격 · 마스터 계획서 정식 운영 계획서 채택 · 다음 CMD `CMD-20261225-004`(SettingsModal 경량화 타당성 검증 및 최적화) 지정** | `docs/GPT_TO_PICKLE.md` 하단 |
 | 2026-12-25 04:5x~06:13 | `CMD-20261225-006` 크로노 아레나 정적 배경 캐시 최적화(하단 캐시만 A안) — 구현·동등성 136/136·성능 5회·회귀 24/24·폴백 7/7, GPT 보고 | **기술 검수 합격** `TECH_QA_ACCEPTED / CANDIDATE_A_ADOPTED` (코드 `38f365a` · 문서 `d323c2f`·`aa1b92a`; 콜 −374/프레임 · 모바일 48.9→56.8·저사양 31.3→38.9 FPS · Paint 16.40→12.56 ms · 패치노트 5항 승인) | `docs/CHRONO_ARENA_CACHE_CMD006_20261225.md`, `docs/data/chrono-cache-cmd006/` |
 | 2026-12-25 06:19~06:30 | `CMD-20261225-007` Beta 6.3.3 최종 릴리스·자율 배포·라이브 스모크 34/34 × Pages·Vercel | **라이브 배포 완료** — 릴리스 `bd22a39`(게시 시작 `2026.12.25 06:19 KST`), Actions **`51669655417` success**, Pages `index-BskMHbVu.js` 394,478 B · Vercel `index-ed4maNxK.js` 269,957 B, 스크린숏 각 14장 | `docs/RELEASE_PREP_BETA_6_3_3_20261225.md`, `docs/data/beta-633/live/` |
+| 2026-12-25 06:35~06:45 | 문서 push(`fbb5d04`, Actions `51670941130` success 06:35:23) → GPT 배포 후 최종 검수·다음 CMD 문의 | **Beta 6.3.3 배포 검수 합격 `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`** · CMD-007 종료 · **다음 CMD `CMD-20261225-008`(기어 나이트 렌더링 구조 최적화 1차 — 반복 기하 경로 캐시)** 확정 | `docs/GPT_TO_PICKLE.md` 하단 · `docs/RELEASE_PREP_BETA_6_3_3_20261225.md` §6 |
 
-- **다음 CMD**: Beta 6.3.3 배포 후 GPT 최종 검수·다음 CMD 대기(예정: 기어 나이트 렌더링 최적화) — *기록·보고만, 새 CMD 착수는 다음 사이클*
+- **다음 CMD**: **`CMD-20261225-008` — 기어 나이트 렌더링 구조 최적화 1차 — 반복 기하 경로 캐시** (기준 Beta 6.3.3 `bd22a39` · 문서 `fbb5d04` · 브랜치 `tmp/gearknight-render-opt-cmd008` · worktree `/workspace/BBS_gearknight_render_cmd008` · 채택 시 Beta 6.3.4 후보) — *기록·보고만, 착수는 다음 사이클*
 - **롤백 기준(현재 라이브)**: Beta 6.3.3 `bd22a39`; 직전 정상 Beta 6.3.2 `3523ce2` / 문서 `72310e8` (revert `bd22a39` `38f365a`).
 - 연결 중단 시 이 표와 `docs/GPT_TO_PICKLE.md` 하단을 보고 이어서 진행한다.
 

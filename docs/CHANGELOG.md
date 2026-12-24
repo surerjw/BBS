@@ -22,6 +22,8 @@
 - **라이브 스모크 11항목**(`scripts/beta632LiveQa.mjs` → `docs/data/beta-632/live/result.json` · `live/vercel/result.json`, 스크린숏 각 9장, Pages 02:03:44–02:04:05 · Vercel 02:04:08–02:04:28 KST) — **Pages·Vercel 모두 통과**: ① 타이틀 `Beta 6.3.2` · 패치노트 최상단 Beta 6.3.2 「패치노트 로딩 최적화」 태그 `성능`·날짜 `2026.12.25 02:01 KST`·5항 일치·33개 항목(Beta 6.3.1은 `2026.12.25` 그대로) ② 미열기 패치노트 청크 0 ③ 최초 열기 정상(청크 1회) ④ 닫기·재열기 누적 1(중복 0) ⑤ 33개 항목 유지 ⑥ 4보스 로스터·빠른 변경 후 최종 보스 1회·미러 불가능/재입장·3보스 진입 정상 ⑦ 초상화 정상 ⑧ `mirror.mp3` 200·950,482 B·59.35 s·재입장 재생 2회 ⑨ 콘솔/페이지 오류 0·실패 요청 0 ⑩ 운영 DB 쓰기 0(Pages GET 7·Vercel GET 0) ⑪ Glitch 0.
 - **롤백 기준 Beta 6.3.1 `e89dc0e`(문서 `09541c5`)** — `3523ce2`·`b45e52a`와 경량화 코드(`bbce4d4`·`d283b41`) revert 후 일반 push(force 없음). 배포 후 롤백 시 Beta 6.3.2 버전 표기·신규 패치노트까지 포함해 복구 범위를 결정한다. 미검증 유지: 사람 직접 플레이·청취·실기기·Firefox/WebKit·물리 120/144Hz. 상세 `docs/RELEASE_PREP_BETA_6_3_2_20261225.md`.
 
+- **GPT 배포 후 최종 검수: 합격 — `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`** (Actions build·deploy·릴리스 `bd22a39` 변경 파일·Pages/Vercel 34/34 원자료 직접 확인 · 자율 배포 게이트 10항·배포 직전 보완 3종 합격 · 추가 수정·재배포 불필요). `CMD-20261225-007` 종료 → **다음 작업 `CMD-20261225-008` 기어 나이트 렌더링 구조 최적화 1차 — 반복 기하 경로 캐시**(기준 Beta 6.3.3 `bd22a39` · 브랜치 `tmp/gearknight-render-opt-cmd008` · worktree `/workspace/BBS_gearknight_render_cmd008` · 후보 A Path2D 우선·B 오프스크린 독립 실험 · 채택 시 Beta 6.3.4 후보) — **기록·보고만, 착수는 다음 사이클**.
+
 ## [2026-12-25] **Beta 6.3.1 라이브 배포** — 타이틀 화면 및 전투 로딩 최적화 (승찬님 00:41 KST 명시 승인)
 
 - 승찬님 승인(**"Beta 6.3.1(48b1bd1)에 버전 표기·패치노트를 반영해 origin/main 라이브에 배포해 주세요."**)으로 `tmp/performance-entry-cmd014`를 `origin/main`에 반영: `6d0208e..e89dc0e` fast-forward 일반 push(force push 없음). 시작 전 `git fetch origin main`으로 기준 `origin/main` **`6d0208e`**(Beta 6.3.0) 유지 확인 후 진행.
