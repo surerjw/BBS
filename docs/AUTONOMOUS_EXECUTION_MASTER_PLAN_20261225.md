@@ -360,8 +360,9 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 | 시각(KST) | 작업 | 상태 | 산출물·커밋 |
 |---|---|---|---|
 | 2026-12-25 01:00~01:09 | P0 마스터 계획서 작성(git fetch origin `09541c5` 확인, worktree `/workspace/BBS_patchnotes_cmd002` · 브랜치 `tmp/performance-patchnotes-cmd002` 생성, 커밋 `73423ac`) → GPT 스레드에 `#8259` 원문·계획서 요약 전달·검수 요청 | **합격** `MASTER_PLAN_ACCEPTED_AT_SUMMARY_LEVEL / CMD002_IMPLEMENTATION_READY` · 필수 보완 5건·`#8259` 확정 규칙 반영 | 이 문서 |
-| (예정) | P1~P4 `CMD-20261225-002` PatchNotesModal 동적 로딩 | 대기 | `docs/PERFORMANCE_PATCHNOTES_CMD002_20261225.md`, `docs/data/patchnotes-cmd002/` |
-| (예정) | P5 Beta 6.3.2 자율 배포 | 대기 | `docs/RELEASE_PREP_BETA_6_3_2_20261225.md`, `docs/data/beta-632/live/` |
+| 2026-12-25 01:10~02:0x | P1~P4 `CMD-20261225-002` PatchNotesModal 단독 동적 로딩 구현·QA·성능 | **기술 검수 합격** `TECH_QA_ACCEPTED` (커밋 `d283b41` 코드 · `5928eaa` 문서/원자료; 초기 JS 303,510→268,916 B, QA 10/10) | `docs/PERFORMANCE_PATCHNOTES_CMD002_20261225.md`, `docs/data/patchnotes-cmd002/` |
+| 2026-12-25 02:0x~02:2x | `CMD-20261225-003` P0 최종 접근성 경계(모달 내부 포커스·닫힘 복원·배경 조작 비간섭) 보강 | **통과** — 포커스 가둠·복원 (`bbce4d4`), QA 11/11, 최종 JS 269,957 B(−11.06%), 모바일 첫 열기 +228.7 ms(로딩 UI 28.6 ms 표시) | `docs/data/patchnotes-cmd002/` |
+| (다음) | P5 Beta 6.3.2 자율 배포 | 진행 예정 — 최종 접근성 경계 확인 후 자율 배포 | `docs/RELEASE_PREP_BETA_6_3_2_20261225.md`, `docs/data/beta-632/live/` |
 
 - **다음 CMD**: `CMD-20261225-002` — PatchNotesModal 동적 로딩 최적화 (기준 Beta 6.3.1 `e89dc0e` · 예정 Beta 6.3.2)
 - **롤백 기준(현재 라이브)**: Beta 6.3.1 `e89dc0e` / 문서 `09541c5`; Beta 6.3.2 배포 후 직전 정상 기준도 동일.
