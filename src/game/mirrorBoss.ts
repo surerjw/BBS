@@ -100,9 +100,23 @@ const MIRROR_C_PLACE = 110;
 export const MIRROR_C_BULLET_R = 7;
 export const MIRROR_C_BULLET_R_MID = 8;
 
-/** V1 — 보이드 차지 120f(원본 값이 곧 예고)와 폭발 판정 창 100f. */
+/** V1 — 보이드 차지 120f(원본 값이 곧 예고)와 폭발 판정 창. */
 export const MIRROR_V_CHARGE = 120;
-export const MIRROR_V_BLAST_LIFE = 100;
+/**
+ * V1 폭발탄·파편 수명 — Beta 6.3.0 P3(CMD-20261224-008): Void 원본 수명 상한
+ * (blast 420f · shard 300f)을 각각 분리해 반영했다. 기존에는 100f 공용이었다.
+ * 중력 효과는 추가하지 않는다(GPT 지시 — 수명만 복원). 수·속도·피해는 원본 값 그대로다.
+ * 실제 수명은 공격 창 종료와 V1-단일 규칙(다음 V1 경고는 앞 V1 판정 종료 뒤)에 맞춰 더 짧아질 수 있다
+ * (scheduleMirrorPlan의 V1 수명 정리 참조).
+ */
+export const MIRROR_V_BLAST_LIFE = 420;
+export const MIRROR_V_SHARD_LIFE = 300;
+/**
+ * V1 블록 **배치 간격 계산용** 명목 길이(프레임).
+ * Beta 6.2.x 시간표(rest)가 이 슬롯(차지 120 + 폭발 100) 기준으로 짜여 있어, P3에서 수명을 늘려도
+ * 다음 블록의 시작 위치는 이 명목값으로 계산한다(C1의 MIRROR_C_PLACE와 같은 역할).
+ */
+const MIRROR_V_PLACE = 100;
 /** 안전 통로 4방향(45/135/225/315°) 반각 15° — 원본 `COLLAPSE_GAP_HALF_DEG`. */
 export const MIRROR_V_GAP_HALF_DEG = 15;
 export const MIRROR_V_START_RADIUS = 170;
@@ -586,7 +600,7 @@ export function makeV1(
     hit: geom,
     activations: [
       { start: blastStart, frames: MIRROR_V_BLAST_LIFE, damage: voidBlastDamage(difficulty), role: 'blast' },
-      { start: blastStart, frames: MIRROR_V_BLAST_LIFE, damage: 1, role: 'shard' },
+      { start: blastStart, frames: MIRROR_V_SHARD_LIFE, damage: 1, role: 'shard' },
     ],
   };
 }
@@ -1242,10 +1256,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.normal,
     blocks: [
-      block('G1', ['body'], 0, { vertical: true }),
-      block('C1', ['body'], -30),
-      block('M1', ['body'], -110),
-      block('V1', ['body'], -38),
+      block('V1', ['body'], 0),
+      block('C1', ['body'], -100),
+      block('G1', ['body'], -110, { vertical: true }),
+      block('M1', ['body'], -62),
     ],
   },
   // ── 보통: C1→G1→V1 소개 뒤 4종 혼합. Δ36. (학습 패턴 반복으로 빈 구간 축소)
@@ -1293,10 +1307,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     blocks: [
       block('G1', ['body'], 0, { vertical: true }),
-      block('V1', ['body'], -81),
-      block('G1', ['body'], -184, { vertical: false }),
-      block('M1', ['body'], -124),
-      block('C1', ['body', 'clone1'], -48),
+      block('G1', ['body'], -81, { vertical: false }),
+      block('V1', ['body'], -69),
+      block('C1', ['body', 'clone1'], -196),
+      block('M1', ['body'], 49),
     ],
   },
   // ── 어려움: 3단계부터 분신 2. 4단계는 4종 전부. Δ26. (학습 패턴 조합·반복 압박 강화)
@@ -1348,10 +1362,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     cloneCount: 2,
     blocks: [
-      block('C1', ['body', 'clone1'], 0),
-      block('V1', ['body'], -116),
-      block('M1', ['body'], -72),
-      block('G1', ['body', 'clone1'], -61, { vertical: true, copyBars: true }),
+      block('M1', ['body'], 0),
+      block('G1', ['body', 'clone1'], -62, { vertical: true, copyBars: true }),
+      block('V1', ['body'], -93),
+      block('C1', ['body', 'clone1'], -183),
     ],
   },
   // ── 불가능: 창 540f. 4단계는 4종 + 분신 복제. Δ24. (반복·중첩 압박 강화)
@@ -1413,9 +1427,9 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     blocks: [
       block('C1', ['body', 'clone1'], 0),
       block('M1', ['body'], -116),
-      block('V1', ['body'], -120),
-      block('G1', ['body', 'clone1'], -19, { vertical: true, copyBars: true }),
-      block('C1', ['body', 'clone1'], -54),
+      block('G1', ['body', 'clone1'], 81, { vertical: true, copyBars: true }),
+      block('V1', ['body'], -93),
+      block('C1', ['body', 'clone1'], -172),
     ],
   },
 ];
@@ -1463,7 +1477,7 @@ function buildBlockUnits(
   let end = 0;
   for (const u of units) {
     for (const a of u.activations) {
-      const frames = u.id === 'C1' ? Math.min(a.frames, MIRROR_C_PLACE) : a.frames;
+      const frames = u.id === 'C1' ? Math.min(a.frames, MIRROR_C_PLACE) : u.id === 'V1' ? Math.min(a.frames, MIRROR_V_PLACE) : a.frames;
       end = Math.max(end, a.start + frames);
     }
   }
@@ -1519,6 +1533,21 @@ export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 24
       a.frames = Math.max(1, Math.min(raw, window - a.start));
     }
   }
+
+  // V1 특이점 수명(Beta 6.3.0 P3 — V1-A: V1 2회 구성 유지 + 원본 수명 상한 적용).
+  // 폭발탄 420f·파편 300f 상한을 공격 창 종료와 V1-단일 규칙(다음 V1 경고는 앞 V1 판정 종료 뒤에만 시작)에
+  // 맞춰 자른다: 첫 V1의 판정은 다음 V1 경고 시작 시점에 끝너고, 마지막 V1은 창 끝에 맞춤다.
+  // 이렇게 하면 V1-단일 규칙을 자동으로 지키면서 V1을 2회 유지한다(V1-B는 1회+상한 전체, 별도 비교 후보).
+  const v1Units = units.filter((u) => u.id === 'V1' && u.hit.kind === 'singularity').sort((a, b) => a.warnStart - b.warnStart);
+  for (let i = 0; i < v1Units.length; i += 1) {
+    const u = v1Units[i];
+    const nextWarn = i + 1 < v1Units.length ? v1Units[i + 1].warnStart : window;
+    const cap = Math.min(window, nextWarn);
+    for (const a of u.activations) {
+      const life = a.role === 'shard' ? MIRROR_V_SHARD_LIFE : MIRROR_V_BLAST_LIFE;
+      a.frames = Math.max(1, Math.min(life, cap - a.start));
+    }
+  }
   void blockUnits;
 
   units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
@@ -1560,42 +1589,45 @@ export function mirrorEndlessParams(cycle: number): MirrorEndlessParams {
 export function mirrorEndlessProgram(cycle: number, player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
   const params = mirrorEndlessParams(cycle);
   // Beta 6.3.0 P2 — C1 수명 복원(다음 블록 컷 제거)에 맞춰 블록 순서·rest를 재배치했다.
+  // Beta 6.3.0 P3 — V1-A(V1 수명 상한 420/300, V1-단일 유지)에 맞춰 V1 포함 사이클(5+) 시간표를 다시 짰다.
+  //   V1 수명이 길어져 V1이 활성인 동안 2유닛 블록(C1/G1 복제)이 동시에 '현재'로 잡히지 않도록,
+  //   2유닛 블록을 V1의 이전 블록으로 옮겼다(홀수: G1→C1→V1→M1·M1, 짝수: M1·M1→G1→V1→C1).
   // 델타(24/21/20/18)·분신 수·새 예고 간격이 사이클마다 달라 같은 블록 목록이라도 성립하는 rest가 다르므로,
   // 파라미터 구간별로 검증된 시간표를 둔다(1~20 사이클 validateMirrorProgram 위반 0, 동시 활성 ≤3).
   const blocks: MirrorBlock[] = [];
   if (cycle >= 8) {
     // 무한 후반(8+): Δ18 · 분신 2. 홀수는 C1 먼저 / 짝수는 G1 먼저(CMD-20261222-003 B1).
     if (cycle % 2 === 1) {
-      blocks.push(block('V1', ['body'], 0));
-      blocks.push(block('M1', ['body'], -202));
-      blocks.push(block('C1', ['body', 'clone1'], -48));
-      blocks.push(block('G1', ['body'], -122, { vertical: true }));
-      blocks.push(block('M1', ['body'], -77));
+      blocks.push(block('C1', ['body', 'clone1'], 0));
+      blocks.push(block('G1', ['body'], -110, { vertical: true }));
+      blocks.push(block('V1', ['body'], -99));
+      blocks.push(block('M1', ['body'], 50));
+      blocks.push(block('M1', ['body'], -72));
     } else {
-      blocks.push(block('V1', ['body'], 0));
-      blocks.push(block('M1', ['body'], -202));
+      blocks.push(block('M1', ['body'], 0));
+      blocks.push(block('M1', ['body'], -134));
       blocks.push(block('G1', ['body', 'clone1'], -54, { vertical: false, copyBars: true }));
-      blocks.push(block('C1', ['body'], -48));
-      blocks.push(block('M1', ['body'], -122));
+      blocks.push(block('V1', ['body'], -99));
+      blocks.push(block('C1', ['body'], -169));
     }
   } else if (cycle === 7) {
-    blocks.push(block('V1', ['body'], 0));
-    blocks.push(block('M1', ['body'], -202));
-    blocks.push(block('C1', ['body', 'clone1'], -50));
-    blocks.push(block('G1', ['body'], -122, { vertical: true }));
-    blocks.push(block('M1', ['body'], -77));
+    blocks.push(block('C1', ['body', 'clone1'], 0));
+    blocks.push(block('G1', ['body'], -112, { vertical: true }));
+    blocks.push(block('V1', ['body'], -98));
+    blocks.push(block('M1', ['body'], 49));
+    blocks.push(block('M1', ['body'], -72));
   } else if (cycle === 6) {
-    blocks.push(block('V1', ['body'], 0));
-    blocks.push(block('M1', ['body'], -202));
-    blocks.push(block('G1', ['body', 'clone1'], -56, { vertical: false, copyBars: true }));
-    blocks.push(block('C1', ['body'], -50));
-    blocks.push(block('M1', ['body'], -122));
+    blocks.push(block('M1', ['body'], 0));
+    blocks.push(block('M1', ['body'], -134));
+    blocks.push(block('G1', ['body', 'clone1'], -54, { vertical: false, copyBars: true }));
+    blocks.push(block('V1', ['body'], -99));
+    blocks.push(block('C1', ['body'], -171));
   } else if (cycle === 5) {
-    blocks.push(block('V1', ['body'], 0));
-    blocks.push(block('M1', ['body'], -202));
-    blocks.push(block('C1', ['body', 'clone1'], -51));
-    blocks.push(block('G1', ['body'], -122, { vertical: true }));
-    blocks.push(block('M1', ['body'], -77));
+    blocks.push(block('C1', ['body', 'clone1'], 0));
+    blocks.push(block('G1', ['body'], -113, { vertical: true }));
+    blocks.push(block('V1', ['body'], -99));
+    blocks.push(block('M1', ['body'], 50));
+    blocks.push(block('M1', ['body'], -72));
   } else if (cycle === 4) {
     blocks.push(block('C1', ['body', 'clone1'], 0));
     blocks.push(block('M1', ['body'], -122));
@@ -1652,24 +1684,25 @@ export const MIRROR_RAMPAGE_PHASES = [
 export function mirrorRampageProgram(player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
   const w = MIRROR_RAMPAGE_WARMUP;
   // Beta 6.3.0 P2 — C1 수명 복원(다음 블록 컷 제거)에 맞춰 rest·블록 순서를 재배치했다.
-  // 4구간(예열 120 · 1구간 원형 탄막 · 2구간 검격+거울 · 3구간 특이점+원형 · 4구간 네 패턴)은 유지하고,
-  // 4구간에서 V1 clone1(특이점 단일)을 G1보다 먼저 둔다.
+  // Beta 6.3.0 P3 — V1-A(V1 수명 상한 420/300, V1-단일 유지)에 맞춰 재배치:
+  //   V1 본체는 748f 예고(폭발 868~1288 = 420f), V1 복제는 창 끝 1300f 예고(폭발 1420~1440 = 20f).
+  //   4구간(예열 120 · 1구간 원형 탄막 · 2구간 검격+거울 · 3구간 특이점+원형 · 4구간 네 패턴)은 유지한다.
   const blocks: MirrorBlock[] = [
     // 1구간 — 크로노 원형 탄막 복제 연쇄
     block('C1', ['body', 'clone1'], w),
     block('C1', ['body', 'clone1'], 135),
-    // 2구간 — 기어 검격 + 깨진 거울
-    block('G1', ['body', 'clone1'], 117, { vertical: false, copyBars: true }),
-    block('M1', ['body'], -93),
-    block('M1', ['body'], -128),
-    // 3구간 — 보이드 특이점 + 원형 탄막
-    block('V1', ['body'], -128),
-    block('C1', ['body', 'clone1'], -54),
-    // 4구간 — 네 패턴 겹침(거울 · 특이점 복제 · 검격)
+    // 2구간 — 깨진 거울 2연속
     block('M1', ['body'], -116),
     block('M1', ['body'], -72),
-    block('V1', ['clone1'], -120),
-    block('G1', ['body', 'clone1'], -60, { vertical: true, copyBars: true }),
+    // 3구간 — 기어 검격 + 보이드 특이점(본체) + 원형 탄막
+    block('G1', ['body', 'clone1'], 1, { vertical: false, copyBars: true }),
+    block('V1', ['body'], -93),
+    block('C1', ['body', 'clone1'], -181),
+    // 4구간 — 네 패턴 겹침(거울 · 검격 · 특이점 복제 · 거울)
+    block('M1', ['body'], 97),
+    block('G1', ['body', 'clone1'], 11, { vertical: true, copyBars: true }),
+    block('M1', ['body'], -93),
+    block('V1', ['clone1'], -128),
   ];
   const program = scheduleMirrorPlan(
     {

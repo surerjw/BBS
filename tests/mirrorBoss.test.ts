@@ -31,7 +31,9 @@ import {
   MIRROR_MAX_RESIDUAL_C1_UNITS,
   MIRROR_NEW_WARNING_MIN,
   MIRROR_RAMPAGE_WINDOW,
+  MIRROR_V_BLAST_LIFE,
   MIRROR_V_CHARGE,
+  MIRROR_V_SHARD_LIFE,
   MIRROR_WARN_MIN,
   MIRROR_WINDOW,
   chronoRadialCount,
@@ -75,6 +77,7 @@ import {
   type MirrorProgram,
 } from '../src/game/mirrorBoss';
 import { drawMirrorWarnings } from '../src/game/mirrorRender';
+import { mirrorPracticeProgram } from '../src/game/mirrorBattleFlow';
 import { PERFECT_FROM, PERFECT_TO, isPerfectTiming } from '../src/game/counter';
 
 let passed = 0;
@@ -711,6 +714,83 @@ equal('불가능 분신 2', mirrorCloneCount('impossible', 1), 2);
   equal('P2 클론 발사 전 웨이브는 잔존 0(현재로 계산)', JSON.stringify([pend140.current, pend140.residualC1]), JSON.stringify([2, 0]));
   const pend190 = mirrorConcurrencyAt(pending, 190);
   check('P2 발사 완료 뒤에는 잔존으로 전환', pend190.residualC1 >= 1 && pend190.current >= 1, pend190);
+}
+
+// ── 14. P3 — V1 특이점 수명 상한 복원 (V1-A, Beta 6.3.0 CMD-20261224-008) ───────
+// 폭발탄 420f · 파편 300f(Void 원본 상한)을 분리 적용하되, 공격 창 종료와 V1-단일 규칙(다음 V1 경고는 앞 V1 판정 종료 뒤)
+// 에 맞춰 자른다. V1 2회 구성(3단계)은 유지(V1-A), 중력은 추가하지 않는다.
+{
+  equal('P3 V1 폭발탄 수명 상한 420', MIRROR_V_BLAST_LIFE, 420);
+  equal('P3 V1 파편 수명 상한 300', MIRROR_V_SHARD_LIFE, 300);
+
+  const programs: Array<{ key: string; program: MirrorProgram }> = [];
+  for (const difficulty of DIFFICULTIES) for (const stage of STAGES) programs.push({ key: `${difficulty}-${stage}`, program: mirrorProgram(difficulty, stage, PLAYER) });
+  programs.push({ key: 'rampage', program: mirrorRampageProgram(PLAYER) });
+  for (let cycle = 1; cycle <= 8; cycle += 1) programs.push({ key: `endless-${cycle}`, program: mirrorEndlessProgram(cycle, PLAYER) });
+  for (const pattern of ['C1', 'G1', 'V1', 'M1'] as const) for (const tier of ['basic', 'enhanced'] as const) programs.push({ key: `practice-${pattern}-${tier}`, program: mirrorPracticeProgram(pattern, tier, PLAYER) });
+
+  let lifeRuleOk = true;
+  let singleOk = true;
+  let windowOk = true;
+  let shardOk = true;
+  let anyLong = false;
+  let maxBlast = 0;
+  let linearOk = true;
+  for (const { program } of programs) {
+    const v1s = program.units.filter((u) => u.id === 'V1').sort((a, b) => a.warnStart - b.warnStart);
+    for (let i = 0; i < v1s.length; i += 1) {
+      const u = v1s[i];
+      const nextWarn = i + 1 < v1s.length ? v1s[i + 1].warnStart : program.window;
+      const cap = Math.min(program.window, nextWarn);
+      const blast = u.activations.find((a) => a.role === 'blast')!;
+      const shard = u.activations.find((a) => a.role === 'shard')!;
+      const wantBlast = Math.max(1, Math.min(MIRROR_V_BLAST_LIFE, cap - blast.start));
+      const wantShard = Math.max(1, Math.min(MIRROR_V_SHARD_LIFE, cap - shard.start));
+      if (blast.frames !== wantBlast || shard.frames !== wantShard) lifeRuleOk = false;
+      if (blast.frames > MIRROR_V_BLAST_LIFE || shard.frames > MIRROR_V_SHARD_LIFE) lifeRuleOk = false;
+      if (blast.start + blast.frames > program.window || shard.start + shard.frames > program.window) windowOk = false;
+      if (shard.frames > blast.frames) shardOk = false;
+      if (blast.frames > 100) anyLong = true;
+      maxBlast = Math.max(maxBlast, blast.frames);
+      // 중력 미추가 — 폭발 초기 3프레임 변위가 일정(등속 직선)해야 한다.
+      if (u.hit.kind === 'singularity') {
+        const b1 = mirrorSingularityBullets(u.hit, blast.start + 1, blast.start, 'blast');
+        const b2 = mirrorSingularityBullets(u.hit, blast.start + 2, blast.start, 'blast');
+        const b3 = mirrorSingularityBullets(u.hit, blast.start + 3, blast.start, 'blast');
+        if (b1.length !== b2.length || b2.length !== b3.length) linearOk = false;
+        else {
+          for (let k = 0; k < b1.length; k += 1) {
+            const d1x = b2[k].x - b1[k].x; const d1y = b2[k].y - b1[k].y;
+            const d2x = b3[k].x - b2[k].x; const d2y = b3[k].y - b2[k].y;
+            if (Math.abs(d1x - d2x) > 1e-6 || Math.abs(d1y - d2y) > 1e-6) linearOk = false;
+          }
+        }
+      }
+    }
+    for (let i = 1; i < v1s.length; i += 1) {
+      const prevEnd = Math.max(...v1s[i - 1].activations.map((a) => a.start + a.frames));
+      if (v1s[i].warnStart < prevEnd) singleOk = false;
+    }
+  }
+  check('P3 전 프로그램 V1 수명 = min(상한 420/300, 창·다음 V1 경고 컷)', lifeRuleOk);
+  check('P3 전 프로그램 V1 판정 창 안 종료', windowOk);
+  check('P3 파편 수명 ≤ 폭발탄 수명', shardOk);
+  check('P3 V1-단일 규칙 유지(다음 V1 경고 ≥ 앞 V1 판정 종료)', singleOk);
+  check('P3 V1 수명이 100f보다 늘어난 프로그램 존재', anyLong, maxBlast);
+  check('P3 중력 미추가 — 특이점 탄환 등속 직선', linearOk);
+
+  const v1BlastLives = (difficulty: Difficulty, stage: 1 | 2 | 3 | 4) =>
+    mirrorProgram(difficulty, stage, PLAYER).units.filter((u) => u.id === 'V1').sort((a, b) => a.warnStart - b.warnStart).map((u) => u.activations.find((a) => a.role === 'blast')!.frames);
+  equal('P3 easy-3 V1 2회 유지', v1BlastLives('easy', 3).length, 2);
+  equal('P3 impossible-3 V1 2회 유지', v1BlastLives('impossible', 3).length, 2);
+  equal('P3 easy-4 V1 폭발탄 330f', v1BlastLives('easy', 4)[0], 330);
+  equal('P3 normal-4 V1 폭발탄 270f', v1BlastLives('normal', 4)[0], 270);
+  equal('P3 hard-4 V1 폭발탄 190f', v1BlastLives('hard', 4)[0], 190);
+  check('P3 impossible-3 복제 V1 폭발탄 200f', v1BlastLives('impossible', 3)[1] === 200, v1BlastLives('impossible', 3));
+  const endless5V1 = mirrorEndlessProgram(5, PLAYER).units.find((u) => u.id === 'V1')!.activations.find((a) => a.role === 'blast')!.frames;
+  equal('P3 endless-5 V1 폭발탄 414f', endless5V1, 414);
+  const rampV1 = mirrorRampageProgram(PLAYER).units.filter((u) => u.id === 'V1').sort((a, b) => a.warnStart - b.warnStart);
+  equal('P3 rampage V1 본체 폭발탄 420f', rampV1[0].activations.find((a) => a.role === 'blast')!.frames, 420);
 }
 
 // ── 결과 ────────────────────────────────────────────────────────────────────
