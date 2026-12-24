@@ -10,7 +10,8 @@
   - Vercel: HTTP 200 · `Beta 6.3.1` · 패치노트 동일 · 4보스 로스터(글리치 0) · 미러 전투·재입장 BGM 2회·연습 정상 · 콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0(Supabase env 미설정 안내만, 기존과 동일).
   - 스크린숏: `docs/data/beta-631/live/` 8장(`01-title-beta631` · `01b-title-beta631-version` · `02-patch-notes-beta631` · `03-boss-roster-beta631` · `04-mirror-battle-beta631` · `05-mirror-reentry-beta631` · `06-back-to-title-beta631` · `07-mirror-practice-beta631`) + `live/vercel/` 8장.
 - **롤백 기준 `6d0208e`**(Beta 6.3.0, 직전 정상 라이브) / 부분 롤백 `git revert 48b1bd1 889358e ccdc522`, 릴리스 표기만 되돌리려면 `e89dc0e` revert 후 일반 push(force push 없음). 미검증 유지: 사람 직접 플레이·청취 0회 · Android/iOS 실기기 0회 · Firefox/WebKit · 물리 120/144Hz. GPT 배포 후 최종 검수 결과는 `docs/RELEASE_PREP_BETA_6_3_1_20261224.md` §9·`docs/GPT_TO_PICKLE.md` 하단 참조.
-- 상세: `docs/RELEASE_PREP_BETA_6_3_1_20261224.md` §9.
+- **GPT 배포 후 최종 검수(`CMD-20261225-001`): "Beta 6.3.1 배포 검수 합격 · `LIVE_VERIFIED`"** — 릴리스 커밋 `e89dc0e`·변경 범위(타이틀·패치노트 2파일)·Actions `51618656546`·두 사이트 QA 원본을 GPT가 GitHub 연결로 직접 확인, 검수표 전 항목 합격(버전·패치노트 5항·4보스 진입·초상화·청크 분리·빠른 변경·미러 BGM 재입장·오류 0·DB 쓰기 0·Glitch 미포함). 성능 303.51 kB(−20.65%, 6.2.2 대비 −40.62%), Pages 507,018→428,031 B(−15.58%). 승찬님 새 운영 지시 #8171·#8182·#8202·#8238 **인지·적용 확정**, 마스터 자율 실행 계획서 검수 기준(12장·자율 배포 필수 게이트 10항·보류 목록·롤백) 지정. **다음 작업 `CMD-20261225-002 — PatchNotesModal 동적 로딩 최적화`(예정 버전 Beta 6.3.2, 기준 `e89dc0e`, 권장 브랜치 `tmp/performance-patchnotes-cmd002`, 초기 JS 목표 278.51 kB) — 주 에이전트 인계, 이 작업에서는 미착수.** `#8259`(패치노트 날짜+업데이트 시각 KST 표기)는 다음 패치노트 갱신부터 적용·GPT 다음 보고 시 전달 예정(Beta 6.3.1 소급 적용·재배포 안 함).
+- 상세: `docs/RELEASE_PREP_BETA_6_3_1_20261224.md` §9·§10.
 
 ## [2026-12-24] **Beta 6.3.0 라이브 배포** — 거울의 수호자 미러 공격 개선 (P0~P3) (승찬님 #8007 명시 승인)
 
