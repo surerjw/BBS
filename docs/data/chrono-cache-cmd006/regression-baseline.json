@@ -1,0 +1,295 @@
+{
+  "label": "baseline",
+  "distDir": "/workspace/BBS_chrono_cache_cmd006/dist-baseline",
+  "generatedAt": "2026-12-24T20:54:47.003Z",
+  "checks": [
+    {
+      "name": "Glitch 미포함·4보스 로스터",
+      "ok": true,
+      "evidence": {
+        "glitchText": false
+      }
+    },
+    {
+      "name": "보스 진입: 크로노",
+      "ok": true,
+      "evidence": {
+        "boss": "chrono",
+        "tick": 68,
+        "overlay": "bossTurn",
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "chrono.mp3"
+        ],
+        "canvasCreateDelta": 1
+      }
+    },
+    {
+      "name": "보스 진입: 기어 나이트",
+      "ok": true,
+      "evidence": {
+        "boss": "gearknight",
+        "tick": 68,
+        "overlay": "bossTurn",
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "gearknight.mp3"
+        ],
+        "canvasCreateDelta": 1
+      }
+    },
+    {
+      "name": "보스 진입: 보이드",
+      "ok": true,
+      "evidence": {
+        "boss": "void",
+        "tick": 68,
+        "overlay": "bossTurn",
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "void.mp3"
+        ],
+        "canvasCreateDelta": 1
+      }
+    },
+    {
+      "name": "보스 진입: 미러",
+      "ok": true,
+      "evidence": {
+        "boss": "mirror",
+        "tick": 67,
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "mirror.mp3"
+        ],
+        "canvasCreateDelta": 1
+      }
+    },
+    {
+      "name": "캐시 캔버스 생성 수(전투 캔버스 외: 크로노 첫 진입 +1 · 3보스 +0)",
+      "ok": false,
+      "evidence": {
+        "chrono": 1,
+        "gearknight": 1,
+        "void": 1,
+        "mirror": 1
+      }
+    },
+    {
+      "name": "크로노 난이도 진입: 쉬움",
+      "ok": true,
+      "evidence": {
+        "tick": 62,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 난이도 진입: 보통",
+      "ok": true,
+      "evidence": {
+        "tick": 61,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 난이도 진입: 어려움",
+      "ok": true,
+      "evidence": {
+        "tick": 64,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 난이도 진입: 불가능",
+      "ok": true,
+      "evidence": {
+        "tick": 61,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 난이도 진입: 무한",
+      "ok": true,
+      "evidence": {
+        "tick": 66,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 연습 진입: 시곗바늘 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 43,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 연습 진입: 방사형 탄막 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 45,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 연습 진입: 모래시계 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 43,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 연습 진입: 검격 레이저 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 43,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "크로노 1차 진입 → 타이틀 복귀 → 재입장 정상",
+      "ok": true,
+      "evidence": {
+        "firstTick": 79,
+        "reTick": 85
+      }
+    },
+    {
+      "name": "크로노 재입장: BGM chrono.mp3 재요청",
+      "ok": true,
+      "evidence": {
+        "first": 11,
+        "reentry": 12
+      }
+    },
+    {
+      "name": "크로노 재입장: 캐시 캔버스 추가 생성 0(전투 캔버스 1개만)",
+      "ok": true,
+      "evidence": {
+        "before": 3,
+        "after": 4
+      }
+    },
+    {
+      "name": "타이틀 최고 기록 표시(무한모드)",
+      "ok": true,
+      "evidence": {
+        "found": [
+          "42초"
+        ]
+      }
+    },
+    {
+      "name": "콘솔 오류 0",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "name": "페이지 오류 0",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "name": "실패 요청 0",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "name": "운영 DB 요청 0",
+      "ok": true,
+      "evidence": {
+        "db": 0,
+        "writes": 0
+      }
+    },
+    {
+      "name": "BGM 요청 기록(보스별)",
+      "ok": true,
+      "evidence": {
+        "tracks": [
+          "title.mp3",
+          "chrono.mp3",
+          "gearknight.mp3",
+          "void.mp3",
+          "mirror.mp3"
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "dbRequests": [],
+  "dbWrites": [],
+  "mp3Requests": [
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "void.mp3",
+    "title.mp3",
+    "title.mp3",
+    "mirror.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3"
+  ],
+  "canvasCreate": {
+    "chrono": 1,
+    "gearknight": 1,
+    "void": 1,
+    "mirror": 1
+  },
+  "summary": {
+    "checks": 24,
+    "pass": 23,
+    "fail": 1
+  }
+}

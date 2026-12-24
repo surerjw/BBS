@@ -1,0 +1,1452 @@
+{
+  "env": "mobile",
+  "label": "모바일 390×844 dpr2 · CPU 4× · 1.6Mbps/93.75kbps · RTT 150ms",
+  "generatedAt": "2026-12-24T20:27:25.044Z",
+  "bosses": {
+    "chrono": {
+      "scenario": "chrono-impossible-1",
+      "windowMs": 9000,
+      "runs": [
+        {
+          "env": "mobile",
+          "envLabel": "모바일 390×844 dpr2 · CPU 4× · 1.6Mbps/93.75kbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "chrono-impossible-1",
+          "boss": "chrono",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 4.27,
+            "after": 4.42,
+            "delta": 0.15
+          },
+          "metricsDelta": {
+            "taskMs": 8974.03,
+            "scriptMs": 1471.87,
+            "layoutMs": 3.47,
+            "styleMs": 0.57,
+            "layoutCount": 2,
+            "styleCount": 2,
+            "nodes": 117,
+            "documents": 1,
+            "eventListeners": 184
+          },
+          "longTasks": [
+            112,
+            124
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 2,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 64,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 358,
+                  "cssH": 358,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 390,
+                "h": 844
+              },
+              "bodyText": 80
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 29,
+                "createOscillator": 17,
+                "createBiquadFilter": 26,
+                "createBufferSource": 10
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 10,
+              "startedOsc": 17
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1
+            }
+          },
+          "dom": {
+            "elements": 64,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 358,
+                "cssH": 358,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "bodyText": 80
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 29,
+              "createOscillator": 17,
+              "createBiquadFilter": 26,
+              "createBufferSource": 10
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 10,
+            "startedOsc": 17
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [
+              {
+                "url": "http://127.0.0.1:4390/BBS/audio/title.mp3",
+                "err": "net::ERR_ABORTED"
+              }
+            ],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 9,
+            "audio": [
+              "title.mp3",
+              "chrono.mp3"
+            ]
+          },
+          "wallMs": 12659,
+          "frames": 436,
+          "callbacksAll": 436,
+          "seconds": 9.08,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 435,
+            "avg": 20.77,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 33.4,
+            "max": 66.7
+          },
+          "gapMs": {
+            "n": 435,
+            "avg": 17.57,
+            "p50": 13.8,
+            "p95": 30.6,
+            "p99": 32.7,
+            "max": 63
+          },
+          "drops": {
+            "gt25": 104,
+            "gt33": 33,
+            "gt50": 1,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 436,
+            "avg": 3.2,
+            "p50": 3.2,
+            "p95": 4.7,
+            "p99": 6,
+            "max": 12.9
+          },
+          "drawMs": {
+            "n": 436,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 4139.44,
+            "max": 5268,
+            "total": 1804798
+          },
+          "opTotals": {
+            "createLinearGradient": 2616,
+            "set:fillStyle": 117890,
+            "fillRect": 1754,
+            "createRadialGradient": 3488,
+            "save": 35016,
+            "translate": 29271,
+            "set:strokeStyle": 109912,
+            "set:lineWidth": 109912,
+            "beginPath": 254677,
+            "arc": 131018,
+            "stroke": 144773,
+            "moveTo": 223470,
+            "lineTo": 296438,
+            "restore": 35016,
+            "strokeRect": 872,
+            "rotate": 27963,
+            "set:globalAlpha": 95470,
+            "closePath": 28652,
+            "fill": 118624,
+            "bezierCurveTo": 1744,
+            "quadraticCurveTo": 22392,
+            "set:shadowColor": 3438,
+            "set:shadowBlur": 6054,
+            "set:lineCap": 1744,
+            "ellipse": 1644,
+            "set:font": 436,
+            "set:textAlign": 436,
+            "fillText": 78
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 36,
+            "tickLast": 469,
+            "tickDelta": 433,
+            "renderFrames": 436,
+            "callbacks": 436,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 58,
+            "blades": 0,
+            "particles": 16,
+            "floats": 1,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 0,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9045,
+            "boss": "chrono",
+            "tick": 469,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 1,
+            "attackKind": "mixed",
+            "patternTick": 449,
+            "attackTimer": 91,
+            "bullets": 50,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "mobile",
+          "envLabel": "모바일 390×844 dpr2 · CPU 4× · 1.6Mbps/93.75kbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "chrono-impossible-1",
+          "boss": "chrono",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 4.26,
+            "after": 4.56,
+            "delta": 0.3
+          },
+          "metricsDelta": {
+            "taskMs": 8964.14,
+            "scriptMs": 1350.59,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "layoutCount": 0,
+            "styleCount": 0,
+            "nodes": 117,
+            "documents": 1,
+            "eventListeners": 184
+          },
+          "longTasks": [
+            74,
+            65
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 3,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 64,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 358,
+                  "cssH": 358,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 390,
+                "h": 844
+              },
+              "bodyText": 80
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 25,
+                "createOscillator": 15,
+                "createBiquadFilter": 22,
+                "createBufferSource": 8
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 8,
+              "startedOsc": 15
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1
+            }
+          },
+          "dom": {
+            "elements": 64,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 358,
+                "cssH": 358,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "bodyText": 80
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 25,
+              "createOscillator": 15,
+              "createBiquadFilter": 22,
+              "createBufferSource": 8
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 8,
+            "startedOsc": 15
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [
+              {
+                "url": "http://127.0.0.1:4390/BBS/audio/title.mp3",
+                "err": "net::ERR_ABORTED"
+              }
+            ],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 9,
+            "audio": [
+              "title.mp3",
+              "chrono.mp3"
+            ]
+          },
+          "wallMs": 12377,
+          "frames": 452,
+          "callbacksAll": 452,
+          "seconds": 9.07,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 451,
+            "avg": 20.03,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 33.4,
+            "max": 66.7
+          },
+          "gapMs": {
+            "n": 451,
+            "avg": 17.22,
+            "p50": 14,
+            "p95": 30.5,
+            "p99": 32.5,
+            "max": 62.9
+          },
+          "drops": {
+            "gt25": 88,
+            "gt33": 34,
+            "gt50": 1,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 452,
+            "avg": 2.81,
+            "p50": 2.9,
+            "p95": 3.9,
+            "p99": 4.9,
+            "max": 5.8
+          },
+          "drawMs": {
+            "n": 452,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 4156.95,
+            "max": 5214,
+            "total": 1878940
+          },
+          "opTotals": {
+            "createLinearGradient": 2712,
+            "set:fillStyle": 122944,
+            "fillRect": 1808,
+            "createRadialGradient": 3616,
+            "save": 35524,
+            "translate": 30602,
+            "set:strokeStyle": 114300,
+            "set:lineWidth": 114300,
+            "beginPath": 265296,
+            "arc": 136202,
+            "stroke": 150538,
+            "moveTo": 233248,
+            "lineTo": 309212,
+            "restore": 35524,
+            "strokeRect": 904,
+            "rotate": 29246,
+            "set:globalAlpha": 99222,
+            "closePath": 30340,
+            "fill": 123798,
+            "bezierCurveTo": 1808,
+            "quadraticCurveTo": 23532,
+            "set:shadowColor": 3566,
+            "set:shadowBlur": 6278,
+            "set:lineCap": 1808,
+            "ellipse": 1708,
+            "set:font": 452,
+            "set:textAlign": 452
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 37,
+            "tickLast": 485,
+            "tickDelta": 448,
+            "renderFrames": 452,
+            "callbacks": 452,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 59,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 0,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9037,
+            "boss": "chrono",
+            "tick": 485,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 1,
+            "attackKind": "mixed",
+            "patternTick": 465,
+            "attackTimer": 75,
+            "bullets": 48,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "mobile",
+          "envLabel": "모바일 390×844 dpr2 · CPU 4× · 1.6Mbps/93.75kbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "chrono-impossible-1",
+          "boss": "chrono",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 4.26,
+            "after": 4.59,
+            "delta": 0.33
+          },
+          "metricsDelta": {
+            "taskMs": 8996.65,
+            "scriptMs": 1426.91,
+            "layoutMs": 1.51,
+            "styleMs": 0.11,
+            "layoutCount": 1,
+            "styleCount": 1,
+            "nodes": 117,
+            "documents": 1,
+            "eventListeners": 184
+          },
+          "longTasks": [
+            103,
+            78
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 2,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 64,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 358,
+                  "cssH": 358,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 390,
+                "h": 844
+              },
+              "bodyText": 80
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 27,
+                "createOscillator": 16,
+                "createBiquadFilter": 24,
+                "createBufferSource": 9
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 9,
+              "startedOsc": 16
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1
+            }
+          },
+          "dom": {
+            "elements": 64,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 358,
+                "cssH": 358,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "bodyText": 80
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 27,
+              "createOscillator": 16,
+              "createBiquadFilter": 24,
+              "createBufferSource": 9
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 9,
+            "startedOsc": 16
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [
+              {
+                "url": "http://127.0.0.1:4390/BBS/audio/title.mp3",
+                "err": "net::ERR_ABORTED"
+              }
+            ],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 9,
+            "audio": [
+              "title.mp3",
+              "chrono.mp3"
+            ]
+          },
+          "wallMs": 12387,
+          "frames": 440,
+          "callbacksAll": 440,
+          "seconds": 9.1,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 439,
+            "avg": 20.65,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 33.4,
+            "max": 66.7
+          },
+          "gapMs": {
+            "n": 439,
+            "avg": 17.59,
+            "p50": 13.9,
+            "p95": 30.5,
+            "p99": 32.5,
+            "max": 63.5
+          },
+          "drops": {
+            "gt25": 102,
+            "gt33": 31,
+            "gt50": 1,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 440,
+            "avg": 3.07,
+            "p50": 3.1,
+            "p95": 4.4,
+            "p99": 5.1,
+            "max": 13.7
+          },
+          "drawMs": {
+            "n": 440,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 4167.36,
+            "max": 5269,
+            "total": 1833638
+          },
+          "opTotals": {
+            "createLinearGradient": 2640,
+            "set:fillStyle": 120521,
+            "fillRect": 1765,
+            "createRadialGradient": 3520,
+            "save": 35130,
+            "translate": 29803,
+            "set:strokeStyle": 111213,
+            "set:lineWidth": 111213,
+            "beginPath": 258930,
+            "arc": 132935,
+            "stroke": 146423,
+            "moveTo": 226925,
+            "lineTo": 301031,
+            "restore": 35130,
+            "strokeRect": 880,
+            "rotate": 28483,
+            "set:globalAlpha": 97192,
+            "closePath": 29852,
+            "fill": 121307,
+            "bezierCurveTo": 1760,
+            "quadraticCurveTo": 23066,
+            "set:shadowColor": 3470,
+            "set:shadowBlur": 6110,
+            "set:lineCap": 1760,
+            "ellipse": 1660,
+            "set:font": 440,
+            "set:textAlign": 440,
+            "fillText": 39
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 37,
+            "tickLast": 473,
+            "tickDelta": 436,
+            "renderFrames": 440,
+            "callbacks": 440,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 60,
+            "blades": 0,
+            "particles": 16,
+            "floats": 1,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 0,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9063,
+            "boss": "chrono",
+            "tick": 473,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 1,
+            "attackKind": "mixed",
+            "patternTick": 453,
+            "attackTimer": 87,
+            "bullets": 50,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "mobile",
+          "envLabel": "모바일 390×844 dpr2 · CPU 4× · 1.6Mbps/93.75kbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "chrono-impossible-1",
+          "boss": "chrono",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 4.26,
+            "after": 4.56,
+            "delta": 0.3
+          },
+          "metricsDelta": {
+            "taskMs": 9030.95,
+            "scriptMs": 1339.88,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "layoutCount": 0,
+            "styleCount": 0,
+            "nodes": 117,
+            "documents": 1,
+            "eventListeners": 184
+          },
+          "longTasks": [
+            103,
+            70
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 3,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 64,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 358,
+                  "cssH": 358,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 390,
+                "h": 844
+              },
+              "bodyText": 80
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 25,
+                "createOscillator": 15,
+                "createBiquadFilter": 22,
+                "createBufferSource": 8
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 8,
+              "startedOsc": 15
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1
+            }
+          },
+          "dom": {
+            "elements": 64,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 358,
+                "cssH": 358,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "bodyText": 80
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 25,
+              "createOscillator": 15,
+              "createBiquadFilter": 22,
+              "createBufferSource": 8
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 8,
+            "startedOsc": 15
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [
+              {
+                "url": "http://127.0.0.1:4390/BBS/audio/title.mp3",
+                "err": "net::ERR_ABORTED"
+              }
+            ],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 9,
+            "audio": [
+              "title.mp3",
+              "chrono.mp3"
+            ]
+          },
+          "wallMs": 12403,
+          "frames": 456,
+          "callbacksAll": 456,
+          "seconds": 9.13,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 455,
+            "avg": 20,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 33.4,
+            "max": 66.6
+          },
+          "gapMs": {
+            "n": 455,
+            "avg": 17.2,
+            "p50": 13.9,
+            "p95": 30.8,
+            "p99": 32.7,
+            "max": 62.9
+          },
+          "drops": {
+            "gt25": 88,
+            "gt33": 37,
+            "gt50": 1,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 456,
+            "avg": 2.79,
+            "p50": 2.9,
+            "p95": 4,
+            "p99": 4.7,
+            "max": 6.2
+          },
+          "drawMs": {
+            "n": 456,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 4168.35,
+            "max": 5269,
+            "total": 1900768
+          },
+          "opTotals": {
+            "createLinearGradient": 2736,
+            "set:fillStyle": 124646,
+            "fillRect": 1824,
+            "createRadialGradient": 3648,
+            "save": 35928,
+            "translate": 30962,
+            "set:strokeStyle": 115434,
+            "set:lineWidth": 115434,
+            "beginPath": 268414,
+            "arc": 137864,
+            "stroke": 152026,
+            "moveTo": 235858,
+            "lineTo": 312606,
+            "restore": 35928,
+            "strokeRect": 912,
+            "rotate": 29594,
+            "set:globalAlpha": 100546,
+            "closePath": 30832,
+            "fill": 125508,
+            "bezierCurveTo": 1824,
+            "quadraticCurveTo": 23852,
+            "set:shadowColor": 3598,
+            "set:shadowBlur": 6334,
+            "set:lineCap": 1824,
+            "ellipse": 1724,
+            "set:font": 456,
+            "set:textAlign": 456
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 38,
+            "tickLast": 490,
+            "tickDelta": 452,
+            "renderFrames": 456,
+            "callbacks": 456,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 60,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 0,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9104,
+            "boss": "chrono",
+            "tick": 490,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 1,
+            "attackKind": "mixed",
+            "patternTick": 470,
+            "attackTimer": 70,
+            "bullets": 46,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "mobile",
+          "envLabel": "모바일 390×844 dpr2 · CPU 4× · 1.6Mbps/93.75kbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "chrono-impossible-1",
+          "boss": "chrono",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 4.26,
+            "after": 4.57,
+            "delta": 0.31
+          },
+          "metricsDelta": {
+            "taskMs": 8958.67,
+            "scriptMs": 1448.91,
+            "layoutMs": 3.89,
+            "styleMs": 0.47,
+            "layoutCount": 2,
+            "styleCount": 2,
+            "nodes": 117,
+            "documents": 1,
+            "eventListeners": 184
+          },
+          "longTasks": [
+            83,
+            66,
+            54
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 3,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 64,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 358,
+                  "cssH": 358,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 390,
+                "h": 844
+              },
+              "bodyText": 80
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 29,
+                "createOscillator": 17,
+                "createBiquadFilter": 26,
+                "createBufferSource": 10
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 10,
+              "startedOsc": 17
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1
+            }
+          },
+          "dom": {
+            "elements": 64,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 358,
+                "cssH": 358,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "bodyText": 80
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 29,
+              "createOscillator": 17,
+              "createBiquadFilter": 26,
+              "createBufferSource": 10
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 10,
+            "startedOsc": 17
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [
+              {
+                "url": "http://127.0.0.1:4390/BBS/audio/title.mp3",
+                "err": "net::ERR_ABORTED"
+              }
+            ],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 9,
+            "audio": [
+              "title.mp3",
+              "chrono.mp3"
+            ]
+          },
+          "wallMs": 12336,
+          "frames": 443,
+          "callbacksAll": 443,
+          "seconds": 9.07,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 442,
+            "avg": 20.47,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 33.4,
+            "max": 83.3
+          },
+          "gapMs": {
+            "n": 442,
+            "avg": 17.39,
+            "p50": 13.8,
+            "p95": 30.5,
+            "p99": 31.1,
+            "max": 79
+          },
+          "drops": {
+            "gt25": 98,
+            "gt33": 30,
+            "gt50": 1,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 443,
+            "avg": 3.09,
+            "p50": 3,
+            "p95": 4.4,
+            "p99": 5.3,
+            "max": 14.9
+          },
+          "drawMs": {
+            "n": 443,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 4180.5,
+            "max": 5389,
+            "total": 1851963
+          },
+          "opTotals": {
+            "createLinearGradient": 2658,
+            "set:fillStyle": 122119,
+            "fillRect": 1782,
+            "createRadialGradient": 3544,
+            "save": 35886,
+            "translate": 30051,
+            "set:strokeStyle": 112034,
+            "set:lineWidth": 112034,
+            "beginPath": 261509,
+            "arc": 134502,
+            "stroke": 147502,
+            "moveTo": 228750,
+            "lineTo": 303415,
+            "restore": 35886,
+            "strokeRect": 886,
+            "rotate": 28722,
+            "set:globalAlpha": 98550,
+            "closePath": 30163,
+            "fill": 122867,
+            "bezierCurveTo": 1772,
+            "quadraticCurveTo": 23277,
+            "set:shadowColor": 3494,
+            "set:shadowBlur": 6152,
+            "set:lineCap": 1772,
+            "ellipse": 1672,
+            "set:font": 443,
+            "set:textAlign": 443,
+            "fillText": 78
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 37,
+            "tickLast": 477,
+            "tickDelta": 440,
+            "renderFrames": 443,
+            "callbacks": 443,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 61,
+            "blades": 0,
+            "particles": 16,
+            "floats": 1,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 0,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9041,
+            "boss": "chrono",
+            "tick": 477,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 1,
+            "attackKind": "mixed",
+            "patternTick": 456,
+            "attackTimer": 84,
+            "bullets": 48,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "generatedAt": "2026-12-24T20:37:32.926Z",
+  "distDir": "/workspace/BBS_chrono_cache_cmd006/dist-composite",
+  "env": "390×844 dpr2 isMobile · CDP CPU 4× · headless Chromium(소프트웨어 렌더)",
+  "traceMs": 2000,
+  "runs": 3,
+  "summary": {
+    "PaintAvgMs": {
+      "median": 11,
+      "min": 10.99,
+      "max": 11.26
+    },
+    "PaintN": {
+      "median": 120,
+      "min": 120,
+      "max": 120
+    },
+    "FireAnimationFrameAvgMs": {
+      "median": 2.35,
+      "min": 2.3,
+      "max": 2.35
+    },
+    "rAFp50": {
+      "median": 16.7,
+      "min": 16.7,
+      "max": 16.7
+    },
+    "rAFp95": {
+      "median": 16.8,
+      "min": 16.8,
+      "max": 16.8
+    }
+  },
+  "results": [
+    {
+      "label": "chrono-impossible1 mobile cpu4 #1",
+      "cpu": 4,
+      "rAFgap": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      },
+      "FireAnimationFrame": {
+        "n": 120,
+        "avgMs": 2.35,
+        "totalMs": 281.6
+      },
+      "Paint": {
+        "n": 120,
+        "avgMs": 11,
+        "totalMs": 1319.9
+      },
+      "Layout": null,
+      "UpdateLayoutTree": null,
+      "top": [
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "n": 119,
+          "avgMs": 14.28,
+          "totalMs": 1699.7
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "n": 120,
+          "avgMs": 11.66,
+          "totalMs": 1398.9
+        },
+        {
+          "name": "LocalFrameView::RunPaintLifecyclePhase",
+          "n": 120,
+          "avgMs": 11.39,
+          "totalMs": 1367.1
+        },
+        {
+          "name": "Blink.Paint.UpdateTime",
+          "n": 120,
+          "avgMs": 11.16,
+          "totalMs": 1338.7
+        },
+        {
+          "name": "Paint",
+          "n": 120,
+          "avgMs": 11,
+          "totalMs": 1319.9
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "n": 120,
+          "avgMs": 2.39,
+          "totalMs": 287
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "n": 120,
+          "avgMs": 2.39,
+          "totalMs": 286.4
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "n": 120,
+          "avgMs": 2.38,
+          "totalMs": 285.7
+        },
+        {
+          "name": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+          "n": 120,
+          "avgMs": 2.35,
+          "totalMs": 281.8
+        },
+        {
+          "name": "FireAnimationFrame",
+          "n": 120,
+          "avgMs": 2.35,
+          "totalMs": 281.6
+        }
+      ]
+    },
+    {
+      "label": "chrono-impossible1 mobile cpu4 #2",
+      "cpu": 4,
+      "rAFgap": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      },
+      "FireAnimationFrame": {
+        "n": 119,
+        "avgMs": 2.35,
+        "totalMs": 280.2
+      },
+      "Paint": {
+        "n": 120,
+        "avgMs": 11.26,
+        "totalMs": 1351
+      },
+      "Layout": null,
+      "UpdateLayoutTree": null,
+      "top": [
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "n": 119,
+          "avgMs": 14.76,
+          "totalMs": 1755.9
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "n": 120,
+          "avgMs": 12.03,
+          "totalMs": 1443.2
+        },
+        {
+          "name": "LocalFrameView::RunPaintLifecyclePhase",
+          "n": 120,
+          "avgMs": 11.63,
+          "totalMs": 1395.8
+        },
+        {
+          "name": "Blink.Paint.UpdateTime",
+          "n": 120,
+          "avgMs": 11.39,
+          "totalMs": 1366.7
+        },
+        {
+          "name": "Paint",
+          "n": 120,
+          "avgMs": 11.26,
+          "totalMs": 1351
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "n": 119,
+          "avgMs": 2.42,
+          "totalMs": 288.4
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "n": 119,
+          "avgMs": 2.41,
+          "totalMs": 286.6
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "n": 119,
+          "avgMs": 2.4,
+          "totalMs": 285.5
+        },
+        {
+          "name": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+          "n": 119,
+          "avgMs": 2.36,
+          "totalMs": 280.6
+        },
+        {
+          "name": "FireAnimationFrame",
+          "n": 119,
+          "avgMs": 2.35,
+          "totalMs": 280.2
+        }
+      ]
+    },
+    {
+      "label": "chrono-impossible1 mobile cpu4 #3",
+      "cpu": 4,
+      "rAFgap": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      },
+      "FireAnimationFrame": {
+        "n": 121,
+        "avgMs": 2.3,
+        "totalMs": 278.3
+      },
+      "Paint": {
+        "n": 120,
+        "avgMs": 10.99,
+        "totalMs": 1319
+      },
+      "Layout": null,
+      "UpdateLayoutTree": null,
+      "top": [
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "n": 120,
+          "avgMs": 14.32,
+          "totalMs": 1718.4
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "n": 120,
+          "avgMs": 11.67,
+          "totalMs": 1400.5
+        },
+        {
+          "name": "LocalFrameView::RunPaintLifecyclePhase",
+          "n": 120,
+          "avgMs": 11.35,
+          "totalMs": 1361.6
+        },
+        {
+          "name": "Blink.Paint.UpdateTime",
+          "n": 120,
+          "avgMs": 11.13,
+          "totalMs": 1335.6
+        },
+        {
+          "name": "Paint",
+          "n": 120,
+          "avgMs": 10.99,
+          "totalMs": 1319
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "n": 121,
+          "avgMs": 2.38,
+          "totalMs": 287.9
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "n": 121,
+          "avgMs": 2.36,
+          "totalMs": 286
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "n": 121,
+          "avgMs": 2.36,
+          "totalMs": 285.1
+        },
+        {
+          "name": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+          "n": 121,
+          "avgMs": 2.3,
+          "totalMs": 278.6
+        },
+        {
+          "name": "FireAnimationFrame",
+          "n": 121,
+          "avgMs": 2.3,
+          "totalMs": 278.3
+        }
+      ]
+    }
+  ]
+}
