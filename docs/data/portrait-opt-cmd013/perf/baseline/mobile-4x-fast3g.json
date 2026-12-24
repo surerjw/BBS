@@ -1,0 +1,1403 @@
+{
+  "label": "baseline",
+  "env": "mobile-4x-fast3g",
+  "envNote": "headless Chromium 390x844 isMobile, CDP CPU 4x 제한, Fast 3G 모사(1.6Mbps/750kbps/RTT 150ms)",
+  "distDir": "/workspace/cmd013-evidence/baseline-dist",
+  "siteUrl": "http://127.0.0.1:38423/BBS/",
+  "runsRequested": 5,
+  "startedAt": "2026-12-24T11:19:16.806Z",
+  "notes": [
+    "env-less vite build 결과를 로컬 정적 서버(/BBS/)로 서빙 — 운영 DB·외부 요청 없음",
+    "headless Chromium(서버) 모사 측정이며 실제 모바일 실기기 값이 아님",
+    "rAF 프레임 간격·JS heap은 참고값(서버 headless)",
+    "CDP Tracing(devtools.timeline,v8,v8.execute,disabled-by-default-v8.compile)은 콜드 로딩 구간에만 켬"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [
+        "GET http://127.0.0.1:38423/BBS/audio/title.mp3 · net::ERR_ABORTED"
+      ],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 1385,
+          "titleInteractiveMs": 1389,
+          "portraitFirstPaintMs": 1541,
+          "navWallMs": 1604,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 1411
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 1411
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 1172,
+            "loadEventMs": 1172,
+            "transferSize": 930,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-C01was3r.js",
+                "transferSize": 119086,
+                "decodedBodySize": 382515,
+                "durationMs": 788
+              }
+            ],
+            "rawBytes": 382515,
+            "gzipBytes": 119086
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 614,
+            "evaluateModuleMs": 46.6,
+            "callFunctionMs": 354.8,
+            "compileCodeMs": 110.9,
+            "parseProgramMs": 39.4,
+            "preParseMs": 12.4,
+            "compileIgnitionMs": 27.6
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 267.3,
+            "taskDurationMs": 833.5,
+            "layoutDurationMs": 121.4,
+            "recalcStyleDurationMs": 25.7,
+            "jsHeapUsedSize": 3093104,
+            "jsHeapTotalSize": 8273920,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-C01was3r.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [
+            {
+              "start": 1125,
+              "dur": 53
+            },
+            {
+              "start": 1180,
+              "dur": 77
+            },
+            {
+              "start": 1262,
+              "dur": 137
+            },
+            {
+              "start": 1444,
+              "dur": 69
+            }
+          ]
+        },
+        "timeline": {
+          "titleInteractiveAtMs": 1712,
+          "atTitleInteractive": {
+            "transferBytes": 119086,
+            "decodedBytes": 382515,
+            "requests": 1
+          },
+          "plus1s": {
+            "atMs": 2728,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "plus3s": {
+            "atMs": 4742,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "preloadComplete": {
+            "entry": {
+              "path": "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "startTimeMs": 1831,
+              "responseEndMs": 2094,
+              "durationMs": 264,
+              "transferSize": 12061,
+              "decodedBodySize": 35141
+            },
+            "completeMs": 2094,
+            "jsPaths": [
+              "/BBS/assets/index-C01was3r.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "atMs": 4746,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "bossChunks": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js"
+            ]
+          }
+        },
+        "bossSwitch": {
+          "gridOpenMs": 393,
+          "selectGearKnightMs": 328,
+          "selectMirrorMs": 183
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 410,
+          "scriptDeltaMs": 35.8,
+          "taskDeltaMs": 140.1,
+          "newServerHits": {
+            "/assets/MirrorBattle-C0G_bvXl.js": 1,
+            "/audio/mirror.mp3": 1
+          }
+        },
+        "mirrorBattle": {
+          "battleStartMs": 66,
+          "frames": {
+            "frameCount": 600,
+            "durationMs": 10004,
+            "avgFps": 60,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 33.4,
+            "over25ms": 1,
+            "over50ms": 0,
+            "over100ms": 0
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "scriptBeforeStartMs": 781.4,
+            "scriptAtStartMs": 801.6,
+            "scriptAt10sMs": 1366.2,
+            "heapAtStart": 6004584,
+            "heapAt10s": 6684116,
+            "heapDeltaBytes": 679532
+          },
+          "jsAtBattleInteractive": {
+            "atMs": 6508,
+            "transferBytes": 160089,
+            "decodedBytes": 494657,
+            "requests": 7,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+              "/BBS/assets/GearKnightBattle-CZvKtQ1s.js",
+              "/BBS/assets/MirrorBattle-C0G_bvXl.js"
+            ]
+          },
+          "mp3Resources": [
+            {
+              "path": "/BBS/audio/title.mp3",
+              "transferSize": 300,
+              "decodedBodySize": 0,
+              "responseEndMs": 6570,
+              "durationMs": 1607
+            },
+            {
+              "path": "/BBS/audio/mirror.mp3",
+              "transferSize": 950782,
+              "decodedBodySize": 950482,
+              "responseEndMs": 11072,
+              "durationMs": 5203
+            }
+          ]
+        },
+        "mirrorReentry": {
+          "reentryMs": 81,
+          "newServerHits": {}
+        }
+      },
+      "screenshots": []
+    },
+    {
+      "run": 2,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [
+        "GET http://127.0.0.1:38423/BBS/audio/title.mp3 · net::ERR_ABORTED"
+      ],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 1099,
+          "titleInteractiveMs": 1100,
+          "portraitFirstPaintMs": 1169,
+          "navWallMs": 1190,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 1110
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 1110
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 986,
+            "loadEventMs": 986,
+            "transferSize": 930,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-C01was3r.js",
+                "transferSize": 119086,
+                "decodedBodySize": 382515,
+                "durationMs": 787
+              }
+            ],
+            "rawBytes": 382515,
+            "gzipBytes": 119086
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 615.8,
+            "evaluateModuleMs": 17.2,
+            "callFunctionMs": 144.6,
+            "compileCodeMs": 56.2,
+            "parseProgramMs": 12.9,
+            "preParseMs": 11.2,
+            "compileIgnitionMs": 14.1
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 107,
+            "taskDurationMs": 327.9,
+            "layoutDurationMs": 55.3,
+            "recalcStyleDurationMs": 10.2,
+            "jsHeapUsedSize": 3318280,
+            "jsHeapTotalSize": 6176768,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-C01was3r.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [
+            {
+              "start": 1039,
+              "dur": 65
+            }
+          ]
+        },
+        "timeline": {
+          "titleInteractiveAtMs": 1274,
+          "atTitleInteractive": {
+            "transferBytes": 119086,
+            "decodedBytes": 382515,
+            "requests": 1
+          },
+          "plus1s": {
+            "atMs": 2276,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "plus3s": {
+            "atMs": 4287,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "preloadComplete": {
+            "entry": {
+              "path": "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "startTimeMs": 1456,
+              "responseEndMs": 1720,
+              "durationMs": 264,
+              "transferSize": 12061,
+              "decodedBodySize": 35141
+            },
+            "completeMs": 1720,
+            "jsPaths": [
+              "/BBS/assets/index-C01was3r.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "atMs": 4292,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "bossChunks": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js"
+            ]
+          }
+        },
+        "bossSwitch": {
+          "gridOpenMs": 266,
+          "selectGearKnightMs": 262,
+          "selectMirrorMs": 168
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 409,
+          "scriptDeltaMs": 31.6,
+          "taskDeltaMs": 115.8,
+          "newServerHits": {
+            "/assets/MirrorBattle-C0G_bvXl.js": 1,
+            "/audio/mirror.mp3": 1
+          }
+        },
+        "mirrorBattle": {
+          "battleStartMs": 65,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10007,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "scriptBeforeStartMs": 538,
+            "scriptAtStartMs": 556.1,
+            "scriptAt10sMs": 1158.1,
+            "heapAtStart": 5987056,
+            "heapAt10s": 5481392,
+            "heapDeltaBytes": -505664
+          },
+          "jsAtBattleInteractive": {
+            "atMs": 5849,
+            "transferBytes": 160089,
+            "decodedBytes": 494657,
+            "requests": 7,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+              "/BBS/assets/GearKnightBattle-CZvKtQ1s.js",
+              "/BBS/assets/MirrorBattle-C0G_bvXl.js"
+            ]
+          },
+          "mp3Resources": [
+            {
+              "path": "/BBS/audio/title.mp3",
+              "transferSize": 300,
+              "decodedBodySize": 0,
+              "responseEndMs": 5918,
+              "durationMs": 1466
+            },
+            {
+              "path": "/BBS/audio/mirror.mp3",
+              "transferSize": 950782,
+              "decodedBodySize": 950482,
+              "responseEndMs": 10420,
+              "durationMs": 5202
+            }
+          ]
+        },
+        "mirrorReentry": {
+          "reentryMs": 83,
+          "newServerHits": {}
+        }
+      },
+      "screenshots": []
+    },
+    {
+      "run": 3,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [
+        "GET http://127.0.0.1:38423/BBS/audio/title.mp3 · net::ERR_ABORTED"
+      ],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 1090,
+          "titleInteractiveMs": 1091,
+          "portraitFirstPaintMs": 1177,
+          "navWallMs": 1211,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 1101
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 1101
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 980,
+            "loadEventMs": 980,
+            "transferSize": 930,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-C01was3r.js",
+                "transferSize": 119086,
+                "decodedBodySize": 382515,
+                "durationMs": 788
+              }
+            ],
+            "rawBytes": 382515,
+            "gzipBytes": 119086
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 616,
+            "evaluateModuleMs": 19.2,
+            "callFunctionMs": 166.1,
+            "compileCodeMs": 55,
+            "parseProgramMs": 13.3,
+            "preParseMs": 12,
+            "compileIgnitionMs": 13.5
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 115.5,
+            "taskDurationMs": 351.2,
+            "layoutDurationMs": 66.9,
+            "recalcStyleDurationMs": 10.8,
+            "jsHeapUsedSize": 3294156,
+            "jsHeapTotalSize": 6176768,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-C01was3r.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [
+            {
+              "start": 1018,
+              "dur": 77
+            }
+          ]
+        },
+        "timeline": {
+          "titleInteractiveAtMs": 1276,
+          "atTitleInteractive": {
+            "transferBytes": 119086,
+            "decodedBytes": 382515,
+            "requests": 1
+          },
+          "plus1s": {
+            "atMs": 2289,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "plus3s": {
+            "atMs": 4292,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "preloadComplete": {
+            "entry": {
+              "path": "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "startTimeMs": 1427,
+              "responseEndMs": 1690,
+              "durationMs": 263,
+              "transferSize": 12061,
+              "decodedBodySize": 35141
+            },
+            "completeMs": 1690,
+            "jsPaths": [
+              "/BBS/assets/index-C01was3r.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "atMs": 4305,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "bossChunks": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js"
+            ]
+          }
+        },
+        "bossSwitch": {
+          "gridOpenMs": 287,
+          "selectGearKnightMs": 249,
+          "selectMirrorMs": 165
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 415,
+          "scriptDeltaMs": 34.4,
+          "taskDeltaMs": 123.9,
+          "newServerHits": {
+            "/assets/MirrorBattle-C0G_bvXl.js": 1,
+            "/audio/mirror.mp3": 1
+          }
+        },
+        "mirrorBattle": {
+          "battleStartMs": 66,
+          "frames": {
+            "frameCount": 602,
+            "durationMs": 10020,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "scriptBeforeStartMs": 531.8,
+            "scriptAtStartMs": 552.8,
+            "scriptAt10sMs": 1345.8,
+            "heapAtStart": 5999656,
+            "heapAt10s": 5358528,
+            "heapDeltaBytes": -641128
+          },
+          "jsAtBattleInteractive": {
+            "atMs": 5838,
+            "transferBytes": 160089,
+            "decodedBytes": 494657,
+            "requests": 7,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+              "/BBS/assets/GearKnightBattle-CZvKtQ1s.js",
+              "/BBS/assets/MirrorBattle-C0G_bvXl.js"
+            ]
+          },
+          "mp3Resources": [
+            {
+              "path": "/BBS/audio/title.mp3",
+              "transferSize": 300,
+              "decodedBodySize": 0,
+              "responseEndMs": 5898,
+              "durationMs": 1440
+            },
+            {
+              "path": "/BBS/audio/mirror.mp3",
+              "transferSize": 950782,
+              "decodedBodySize": 950482,
+              "responseEndMs": 10397,
+              "durationMs": 5201
+            }
+          ]
+        },
+        "mirrorReentry": {
+          "reentryMs": 102,
+          "newServerHits": {}
+        }
+      },
+      "screenshots": []
+    },
+    {
+      "run": 4,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [
+        "GET http://127.0.0.1:38423/BBS/audio/title.mp3 · net::ERR_ABORTED"
+      ],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 1079,
+          "titleInteractiveMs": 1080,
+          "portraitFirstPaintMs": 1168,
+          "navWallMs": 1210,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 1090
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 1090
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 987,
+            "loadEventMs": 988,
+            "transferSize": 930,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-C01was3r.js",
+                "transferSize": 119086,
+                "decodedBodySize": 382515,
+                "durationMs": 787
+              }
+            ],
+            "rawBytes": 382515,
+            "gzipBytes": 119086
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 615.7,
+            "evaluateModuleMs": 18.6,
+            "callFunctionMs": 147.7,
+            "compileCodeMs": 58,
+            "parseProgramMs": 14.8,
+            "preParseMs": 11,
+            "compileIgnitionMs": 17.6
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 120.8,
+            "taskDurationMs": 378.3,
+            "layoutDurationMs": 51.5,
+            "recalcStyleDurationMs": 9,
+            "jsHeapUsedSize": 3049452,
+            "jsHeapTotalSize": 8536064,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-C01was3r.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [
+            {
+              "start": 1023,
+              "dur": 61
+            }
+          ]
+        },
+        "timeline": {
+          "titleInteractiveAtMs": 1317,
+          "atTitleInteractive": {
+            "transferBytes": 119086,
+            "decodedBytes": 382515,
+            "requests": 1
+          },
+          "plus1s": {
+            "atMs": 2320,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "plus3s": {
+            "atMs": 4334,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "preloadComplete": {
+            "entry": {
+              "path": "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "startTimeMs": 1488,
+              "responseEndMs": 1750,
+              "durationMs": 262,
+              "transferSize": 12061,
+              "decodedBodySize": 35141
+            },
+            "completeMs": 1750,
+            "jsPaths": [
+              "/BBS/assets/index-C01was3r.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "atMs": 4354,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "bossChunks": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js"
+            ]
+          }
+        },
+        "bossSwitch": {
+          "gridOpenMs": 315,
+          "selectGearKnightMs": 317,
+          "selectMirrorMs": 172
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 901,
+          "scriptDeltaMs": 56.1,
+          "taskDeltaMs": 240,
+          "newServerHits": {
+            "/assets/MirrorBattle-C0G_bvXl.js": 1,
+            "/audio/mirror.mp3": 1
+          }
+        },
+        "mirrorBattle": {
+          "battleStartMs": 81,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10003,
+            "avgFps": 60.1,
+            "p50": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "scriptBeforeStartMs": 597,
+            "scriptAtStartMs": 615.8,
+            "scriptAt10sMs": 1256,
+            "heapAtStart": 4950968,
+            "heapAt10s": 5984660,
+            "heapDeltaBytes": 1033692
+          },
+          "jsAtBattleInteractive": {
+            "atMs": 6467,
+            "transferBytes": 160089,
+            "decodedBytes": 494657,
+            "requests": 7,
+            "newFiles": [
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+              "/BBS/assets/GearKnightBattle-CZvKtQ1s.js",
+              "/BBS/assets/MirrorBattle-C0G_bvXl.js"
+            ]
+          },
+          "mp3Resources": [
+            {
+              "path": "/BBS/audio/title.mp3",
+              "transferSize": 300,
+              "decodedBodySize": 0,
+              "responseEndMs": 6031,
+              "durationMs": 1477
+            },
+            {
+              "path": "/BBS/audio/mirror.mp3",
+              "transferSize": 950782,
+              "decodedBodySize": 950482,
+              "responseEndMs": 10532,
+              "durationMs": 5205
+            }
+          ]
+        },
+        "mirrorReentry": {
+          "reentryMs": 101,
+          "newServerHits": {}
+        }
+      },
+      "screenshots": []
+    },
+    {
+      "run": 5,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [
+        "GET http://127.0.0.1:38423/BBS/audio/title.mp3 · net::ERR_ABORTED"
+      ],
+      "dbRequests": [],
+      "phases": {
+        "coldLoad": {
+          "titleTextMs": 1105,
+          "titleInteractiveMs": 1105,
+          "portraitFirstPaintMs": 1202,
+          "navWallMs": 1242,
+          "paint": [
+            {
+              "name": "first-paint",
+              "startTime": 1119
+            },
+            {
+              "name": "first-contentful-paint",
+              "startTime": 1119
+            }
+          ],
+          "navigation": {
+            "domContentLoadedMs": 996,
+            "loadEventMs": 996,
+            "transferSize": 930,
+            "decodedBodySize": 1745
+          },
+          "initialJs": {
+            "requests": 1,
+            "files": [
+              {
+                "path": "/BBS/assets/index-C01was3r.js",
+                "transferSize": 119086,
+                "decodedBodySize": 382515,
+                "durationMs": 786
+              }
+            ],
+            "rawBytes": 382515,
+            "gzipBytes": 119086
+          },
+          "initialCss": {
+            "rawBytes": 37947,
+            "gzipBytes": 7234
+          },
+          "audioRequestedOnColdLoad": [],
+          "jsTrace": {
+            "backgroundParseMs": 616.5,
+            "evaluateModuleMs": 27.5,
+            "callFunctionMs": 168.7,
+            "compileCodeMs": 62.9,
+            "parseProgramMs": 13.7,
+            "preParseMs": 9.3,
+            "compileIgnitionMs": 16.9
+          },
+          "cdpMetrics": {
+            "scriptDurationMs": 147,
+            "taskDurationMs": 458.4,
+            "layoutDurationMs": 59.4,
+            "recalcStyleDurationMs": 10.4,
+            "jsHeapUsedSize": 3138520,
+            "jsHeapTotalSize": 8536064,
+            "nodes": 398,
+            "documents": 3
+          },
+          "serverHits": {
+            "/index.html": 1,
+            "/assets/index-C01was3r.js": 1,
+            "/assets/index-kwkn_4ya.css": 1
+          },
+          "longTasks": [
+            {
+              "start": 1040,
+              "dur": 70
+            }
+          ]
+        },
+        "timeline": {
+          "titleInteractiveAtMs": 1397,
+          "atTitleInteractive": {
+            "transferBytes": 119086,
+            "decodedBytes": 382515,
+            "requests": 1
+          },
+          "plus1s": {
+            "atMs": 2401,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "plus3s": {
+            "atMs": 4416,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ]
+          },
+          "preloadComplete": {
+            "entry": {
+              "path": "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "startTimeMs": 1488,
+              "responseEndMs": 1746,
+              "durationMs": 259,
+              "transferSize": 12061,
+              "decodedBodySize": 35141
+            },
+            "completeMs": 1746,
+            "jsPaths": [
+              "/BBS/assets/index-C01was3r.js",
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+            ],
+            "atMs": 4435,
+            "transferBytes": 139282,
+            "decodedBytes": 436186,
+            "requests": 5,
+            "bossChunks": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js"
+            ]
+          }
+        },
+        "bossSwitch": {
+          "gridOpenMs": 373,
+          "selectGearKnightMs": 292,
+          "selectMirrorMs": 193
+        },
+        "mirrorFirstEntry": {
+          "enterMs": 415,
+          "scriptDeltaMs": 35.9,
+          "taskDeltaMs": 120.7,
+          "newServerHits": {
+            "/assets/MirrorBattle-C0G_bvXl.js": 1,
+            "/audio/mirror.mp3": 1
+          }
+        },
+        "mirrorBattle": {
+          "battleStartMs": 78,
+          "frames": {
+            "frameCount": 601,
+            "durationMs": 10013,
+            "avgFps": 60,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.8,
+            "over25ms": 0,
+            "over50ms": 0,
+            "over100ms": 0
+          },
+          "overlayAtEnd": "playing",
+          "longTasks": [],
+          "heap": {
+            "scriptBeforeStartMs": 692.2,
+            "scriptAtStartMs": 712.8,
+            "scriptAt10sMs": 1446.5,
+            "heapAtStart": 4959400,
+            "heapAt10s": 4711184,
+            "heapDeltaBytes": -248216
+          },
+          "jsAtBattleInteractive": {
+            "atMs": 6217,
+            "transferBytes": 160089,
+            "decodedBytes": 494657,
+            "requests": 7,
+            "newFiles": [
+              "/BBS/assets/BossBattle-BEnBCl_x.js",
+              "/BBS/assets/RotateNotice-RRL9sCzl.js",
+              "/BBS/assets/gearKnightCurve-CaP2730I.js",
+              "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+              "/BBS/assets/GearKnightBattle-CZvKtQ1s.js",
+              "/BBS/assets/MirrorBattle-C0G_bvXl.js"
+            ]
+          },
+          "mp3Resources": [
+            {
+              "path": "/BBS/audio/title.mp3",
+              "transferSize": 300,
+              "decodedBodySize": 0,
+              "responseEndMs": 6280,
+              "durationMs": 1620
+            },
+            {
+              "path": "/BBS/audio/mirror.mp3",
+              "transferSize": 950782,
+              "decodedBodySize": 950482,
+              "responseEndMs": 10784,
+              "durationMs": 5204
+            }
+          ]
+        },
+        "mirrorReentry": {
+          "reentryMs": 109,
+          "newServerHits": {}
+        }
+      },
+      "screenshots": []
+    }
+  ],
+  "finishedAt": "2026-12-24T11:20:41.737Z",
+  "aggregate": {
+    "validRuns": 5,
+    "errors": [],
+    "coldLoad": {
+      "titleTextMs": {
+        "median": 1099,
+        "worst": {
+          "min": 1079,
+          "max": 1385
+        }
+      },
+      "titleInteractiveMs": {
+        "median": 1100,
+        "worst": {
+          "min": 1080,
+          "max": 1389
+        }
+      },
+      "portraitFirstPaintMs": {
+        "median": 1177,
+        "worst": {
+          "min": 1168,
+          "max": 1541
+        }
+      },
+      "initialJsRawBytes": {
+        "median": 382515,
+        "worst": {
+          "min": 382515,
+          "max": 382515
+        }
+      },
+      "initialJsGzipBytes": {
+        "median": 119086,
+        "worst": {
+          "min": 119086,
+          "max": 119086
+        }
+      },
+      "scriptDurationMs": {
+        "median": 120.8,
+        "worst": {
+          "min": 107,
+          "max": 267.3
+        }
+      },
+      "taskDurationMs": {
+        "median": 378.3,
+        "worst": {
+          "min": 327.9,
+          "max": 833.5
+        }
+      },
+      "backgroundParseMs": {
+        "median": 615.8,
+        "worst": {
+          "min": 614,
+          "max": 616.5
+        }
+      },
+      "evaluateModuleMs": {
+        "median": 19.2,
+        "worst": {
+          "min": 17.2,
+          "max": 46.6
+        }
+      },
+      "callFunctionMs": {
+        "median": 166.1,
+        "worst": {
+          "min": 144.6,
+          "max": 354.8
+        }
+      },
+      "compileCodeMs": {
+        "median": 58,
+        "worst": {
+          "min": 55,
+          "max": 110.9
+        }
+      },
+      "jsHeapUsedSize": {
+        "median": 3138520,
+        "worst": {
+          "min": 3049452,
+          "max": 3318280
+        }
+      }
+    },
+    "timeline": {
+      "jsAtTitleTransferBytes": {
+        "median": 119086,
+        "worst": {
+          "min": 119086,
+          "max": 119086
+        }
+      },
+      "jsAtTitleDecodedBytes": {
+        "median": 382515,
+        "worst": {
+          "min": 382515,
+          "max": 382515
+        }
+      },
+      "jsPlus1sTransferBytes": {
+        "median": 139282,
+        "worst": {
+          "min": 139282,
+          "max": 139282
+        }
+      },
+      "jsPlus1sDecodedBytes": {
+        "median": 436186,
+        "worst": {
+          "min": 436186,
+          "max": 436186
+        }
+      },
+      "jsPlus3sTransferBytes": {
+        "median": 139282,
+        "worst": {
+          "min": 139282,
+          "max": 139282
+        }
+      },
+      "jsPlus3sDecodedBytes": {
+        "median": 436186,
+        "worst": {
+          "min": 436186,
+          "max": 436186
+        }
+      },
+      "preloadCompleteMs": {
+        "median": 1746,
+        "worst": {
+          "min": 1690,
+          "max": 2094
+        }
+      },
+      "jsAtPreloadTransferBytes": {
+        "median": 139282,
+        "worst": {
+          "min": 139282,
+          "max": 139282
+        }
+      },
+      "jsAtPreloadDecodedBytes": {
+        "median": 436186,
+        "worst": {
+          "min": 436186,
+          "max": 436186
+        }
+      },
+      "jsAtBattleTransferBytes": {
+        "median": 160089,
+        "worst": {
+          "min": 160089,
+          "max": 160089
+        }
+      },
+      "jsAtBattleDecodedBytes": {
+        "median": 494657,
+        "worst": {
+          "min": 494657,
+          "max": 494657
+        }
+      }
+    },
+    "bossSwitch": {
+      "gridOpenMs": {
+        "median": 315,
+        "worst": {
+          "min": 266,
+          "max": 393
+        }
+      },
+      "selectGearKnightMs": {
+        "median": 292,
+        "worst": {
+          "min": 249,
+          "max": 328
+        }
+      },
+      "selectMirrorMs": {
+        "median": 172,
+        "worst": {
+          "min": 165,
+          "max": 193
+        }
+      }
+    },
+    "entries": {
+      "mirrorFirstMs": {
+        "median": 415,
+        "worst": {
+          "min": 409,
+          "max": 901
+        }
+      },
+      "mirrorFirstScriptDeltaMs": {
+        "median": 35.8,
+        "worst": {
+          "min": 31.6,
+          "max": 56.1
+        }
+      },
+      "mirrorReentryMs": {
+        "median": 101,
+        "worst": {
+          "min": 81,
+          "max": 109
+        }
+      },
+      "battleStartMs": {
+        "median": 66,
+        "worst": {
+          "min": 65,
+          "max": 81
+        }
+      }
+    },
+    "battle": {
+      "avgFps": {
+        "median": 60.1,
+        "worst": {
+          "min": 60,
+          "max": 60.1
+        }
+      },
+      "p95FrameMs": {
+        "median": 16.7,
+        "worst": {
+          "min": 16.7,
+          "max": 16.8
+        }
+      },
+      "p99FrameMs": {
+        "median": 16.8,
+        "worst": {
+          "min": 16.8,
+          "max": 16.8
+        }
+      },
+      "maxFrameMs": {
+        "median": 16.8,
+        "worst": {
+          "min": 16.8,
+          "max": 33.4
+        }
+      },
+      "over25ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "over50ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "over100ms": {
+        "median": 0,
+        "worst": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "heapAtStart": {
+        "median": 5987056,
+        "worst": {
+          "min": 4950968,
+          "max": 6004584
+        }
+      },
+      "heapDelta10s": {
+        "median": -248216,
+        "worst": {
+          "min": -641128,
+          "max": 1033692
+        }
+      }
+    },
+    "integrity": {
+      "consoleErrorsTotal": 0,
+      "pageErrorsTotal": 0,
+      "failedRequestsTotal": 5,
+      "dbRequestsTotal": 0,
+      "coldAudioRequestedRuns": 0,
+      "coldBossChunkRuns": 0,
+      "preloadBossChunks": [
+        [
+          "/BBS/assets/BossBattle-BEnBCl_x.js"
+        ],
+        [
+          "/BBS/assets/BossBattle-BEnBCl_x.js"
+        ],
+        [
+          "/BBS/assets/BossBattle-BEnBCl_x.js"
+        ],
+        [
+          "/BBS/assets/BossBattle-BEnBCl_x.js"
+        ],
+        [
+          "/BBS/assets/BossBattle-BEnBCl_x.js"
+        ]
+      ],
+      "consoleErrorSamples": []
+    }
+  }
+}

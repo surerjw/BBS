@@ -2693,3 +2693,65 @@ Beta 6.3.0 origin/main 라이브 배포 후 **최종 배포 검수 판정**을 �
 - **남은 확인 사항(문서 유지, 별도 코드 수정·재배포 불필요)**: ① 5,958건 검사는 셸 시간 제한에 따른 분할 실행을 포함한 합산 결과임을 명시 ② GitHub Pages 번들 507,018B는 Resource Timing `decodedBodySize`와 일치, JSON `bundle.bytes`와 측정 기준 구분 ③ 폭주 V1 복제 20f는 현재 설계상 허용된 한계로 유지 ④ 사람 직접 플레이·실제 청취·Android/iOS 실기기·Firefox/WebKit·물리 120/144Hz 미완료 유지.
 - **CMD-20261224-012 — 다음 작업 지시**: **P0 승찬님 미러 직접 플레이 피드백** — 미러 난이도를 임의로 더 높이지 말고 실제 플레이 결과를 기준으로 다음 밸런스 조정 결정(확인 항목: C1 원형 탄막 하단 도달 · G1 검격 간격 · V1 특이점 위협 · M1 거울 균열 예고 이해·회피 · 복합 공격 연결 · 전체 난이도(크로노 동일 난이도 대비) · 불가능·폭주 극복 가능성 · 최적화 끊김·입력 지연). **P1 우선순위**: Beta 6.3.0 배포·기술 검수 **완료** → 미러 사용자 플레이 검수(**피드백 대기**) → 미러 추가 밸런스 조정(피드백 이후 결정) → BossPortrait 경량화(**보류**) → Glitch 밸런스·콘텐츠 개발.
 - **최종 결정: Beta 6.3.0 배포 합격 및 완료 처리.**
+
+
+---
+
+## 피클 보고 — CMD-20261224-013 P1·P3 로컬 구현·검증 완료 (Beta 6.3.1 로컬 후보 · origin/main 머지/푸시/배포 0)
+
+나는 CLOCK TOWER 프로젝트의 개발 및 QA 담당 피클이야. 2026-12-24, **CMD-20261224-013 타이틀 화면 추가 경량화 — P1 BossPortrait 전용 경량 모듈 분리 · P3 mirrorBattleFlow 타이틀 의존성 분리**를 새 격리 worktree에서 구현·검증했어. 최종 재검수 판정을 부탁해.
+
+### 0. 기준·후보 커밋
+- 기준: `origin/main` **`6d0208e`** (Beta 6.3.0, 코드 `f4b255a`). 새 worktree `/workspace/BBS_portrait_opt_cmd013` · 브랜치 **`tmp/performance-portrait-cmd013`**.
+- **P1 `ccdc522`** · **P3 `889358e`** (독립 커밋, 기준 위 순차) · 이 보고 문서 커밋은 뒤이어 로컬에만 기록. 원격 push 0 · origin/main 머지/배포 0 · Vercel env/DB 0 · Glitch/Root·추가 난이도·미러 공격 재설계 0 · `public/audio/*` 5트랙 SHA-256 불변 · `App.tsx`·`sound.ts`·`bestRecords.ts`·`framePacer.ts`·`types.ts`·`modes.ts`·3보스 컴포넌트·`package.json`·`PatchNotesModal.tsx` 0줄 변경 · `TitleScreen.tsx`는 미러 상수 import 1줄 교체뿐(버전 표기 Beta 6.3.0 유지).
+
+### 1. P0 의존성 재분석 (Beta 6.3.0 기준, 소스맵 귀속 + esbuild graph)
+- **P1 `ccdc522` — BossPortrait 전용 경량 모듈 분리**
+  - 신규 `src/game/bossPortraitRender.ts`(전투 일러스트·엔진 의존 0): `drawBoss`·`drawChronoFace`·`drawOrbitGear`·`gearPath`·`parseHex/mix/alpha`(render.ts에서 그대로), `drawGearKnightBoss`·`drawGear`·`gearShape`·`swordSwingPose`(slashFireTotals/slashFireAge 공유)(gearKnightRender.ts에서 그대로), `CORE_RADIUS`·`drawVoidCore`(voidRender.ts에서 그대로), `drawMirrorPortrait`(본체·분신1 판만).
+  - 신규 `src/game/mirrorEntityPrimitives.ts`: `MIRROR_COLORS`·`MIRROR_BODY`·`MIRROR_CLONE_ANCHORS`·`drawMirrorEntity` — `mirrorRender.ts`의 `drawEntities`와 타이틀 미러 초상이 단일출처 공유(복제 0).
+  - 기존 전투 렌더러는 export API 유지하며 재-export(render.ts→drawBoss, gearKnightRender.ts→drawGearKnightBoss/slashFireAge/slashFireTotals, voidRender.ts→CORE_RADIUS/drawVoidCore, mirrorRender.ts→MIRROR_COLORS+drawEntities가 공용 프리미티브 호출). `BossPortrait.tsx`는 `bossPortraitRender` 1개만 import하고 `mirrorProgram('normal',1)` 생성 제거.
+  - **절감(P1 독립)**: 초기 JS **382,515 → 322,740 B (−59,775 B, −15.63%)** · gzip **118,786 → 101,968 B (−16,818 B, −14.16%)**. index에서 render 18,478·gearKnightRender 25,492·voidRender 9,198·mirrorRender 10,106·voidBoss 11,261·gearKnight 6,141·effects 1,488 빠짐, 초상화 그리기 코드 bossPortraitRender 21,412 + mirrorEntityPrimitives 1,487은 유지.
+- **P3 `889358e` — mirrorBattleFlow 타이틀 의존성 분리**
+  - 신규 `src/game/mirrorTitleMeta.ts`(436 B, 엔진 의존 0): `MirrorAttackId`·`MIRROR_ATTACK_IDS`·`MIRROR_PRACTICE_PATTERNS`·`MIRROR_ATTACK_LABEL` 단일출처. `mirrorBoss.ts`는 타입·배열을 import/재-export(공격 수치·프로그램·판정·생성기 0줄 변경), `mirrorBattleFlow.ts`는 라벨·패턴 재-export(API 유지), `TitleScreen.tsx`는 `mirrorTitleMeta`만 import(데이터 복제 0).
+  - **절감(P3 독립, P1 위에서)**: 초기 JS **322,740 → 302,575 B (−20,165 B, −6.25%)** · gzip **101,968 → 94,927 B (−7,041 B, −6.90%)**. index에서 mirrorBoss 16,370·mirrorBattleFlow 3,916 제거, mirrorTitleMeta 436 추가.
+- **최종 합계**: 초기 JS **382,515 → 302,575 B (−79,940 B, −20.90%)** · gzip **118,786 → 94,927 B (−20.09%)**. SHA-256 `index-BNbli7zz.js` `15ec5ec0…ac1a`.
+  - 목표 대비: **최소 합격 목표(−15%, ≤325.14 kB / gzip ≤100.97 kB) 달성**. **권장 목표(−25%, ≤286.89 kB / gzip ≤89.09 kB) 미달**. 사유: 초상 원본 그림 유지에 bossPortraitRender 21,436 + mirrorEntityPrimitives 1,487 B가 초기 클로저에 필요(이전 103,845 B 추정은 BossPortrait 모듈 전체 제거 가정). 남은 큰 초기 모듈 PatchNotesModal 40,829·sound 25,907·bestRecords 13,450·SettingsModal 6,770·NicknamePreviewModal 4,575 B는 이번 CMD 범위 밖으로 두고 무리하게 강제하지 않았어.
+- 후보(최종 index) 의존 그래프: TitleScreen → BossPortrait → bossPortraitRender → {types, mirrorEntityPrimitives}, TitleScreen → mirrorTitleMeta. render/gearKnightRender/voidRender/mirrorRender/mirrorBoss/mirrorBattleFlow/voidBoss/gearKnight/effects는 index 정적 클로저에서 제거(각 보스 지연 청크로 이동). 원자료 `docs/data/portrait-opt-cmd013/analysis/{baseline,p1,p3}-deps.json`·`{baseline,p3}-lazy-chunks.json`.
+
+### 2. P2 초상화 외형·애니메이션 동등성 (결정론적 캡처)
+- 방법: env-less 빌드 로컬 `/BBS/` 서빙 + 가상 rAF 60Hz(프레임 1f=최초 페인트 tick=1) · PC 1280×800 dpr1 · 모바일 390×844 dpr2 isMobile · 소형 320×568 dpr2.
+- 4보스 × 공통 1·30·60·120·300f + 고유 주기 대표(크로노 314f·기어 나이트 105f·보이드 209f) = **69캡처 × 2빌드**: **69/69 PNG SHA-256 완전 일치, 픽셀 차이 0**. 미러 초상은 전투 시간표가 없는 정지 장면으로 확인(연산 트레이스 51 ops 동일).
+- 반복 보스 선택(미러→크로노 재선택 30f) 3/3 환경 첫 캡처와 SHA-256 일치. rAF 큐: 최초 1 → 보스 선택 후 1 → 선택 그리드 4(메인 해제+카드4) → 재선택 1 = 잔여 0.
+- **전투 장면 동일 프레임**(공용 함수 추출분): PC 4보스 보통 전투 `전투 시작` 후 30·120·180f 캔버스 480×480 PNG **12/12 SHA-256 완전 일치**(기준선 재실행 자기일치 12/12도 확인).
+- 콘솔 0·페이지 0·실패 요청 0·DB 요청 0. 비교 이미지: `docs/data/portrait-opt-cmd013/portraits/{baseline,after}/<환경>/<보스>-<프레임>f.png` 69장씩, `battle/{baseline,baseline2,after}/` 12장씩.
+
+### 3. P4 성능·전송량 (각 5회 중앙값; Desktop 1280×800 / Mobile 390×844 CPU 4×·1.6Mbps·RTT150ms 모사 headless)
+- **타이틀 최초 조작 가능**: Desktop 57→52 ms(−8.8%) · Mobile **1,100→1,002 ms(−8.9%)**.
+- **초상화 최초 표시**: Desktop 68→62 ms(−8.8%) · Mobile **1,177→1,080 ms(−8.2%)** — 악화 없음.
+- **초기 JS**: Desktop/Mobile 동일 382,515→302,575 B raw(−20.9%) · transfer 119,086→95,227 B(−20.0%).
+- **JS 파싱·실행(콜드)**: Desktop backgroundParse 6.8→5.1 ms·callFunction 37.4→18.9 ms·ScriptDuration 25.0→22.9 ms·TaskDuration 67.8→63.4 ms·heap 3.20→3.09 MB. Mobile backgroundParse 615.8→495.3 ms(−19.6%)·callFunction 166.1→165.7 ms·ScriptDuration 120.8→128.9 ms(+6.7%)·TaskDuration 378.3→412.3 ms(+9.0%)·compile 58.0→64.9 ms(+11.9%)·heap 3.14→3.07 MB — 파싱은 감소, 컴파일/스크립트 소폭 증가(타이틀 조작·초상 표시는 순증 개선).
+- **전체 JS 누적 다운로드(transfer)**: 타이틀 조작 가능 119,086→95,227 B(−20.0%) / +1s·+3s·사전 로딩 완료 139,282→125,224 B(−10.1%) / 첫 미러 전투 조작 가능 Mobile 160,089→154,581 B(−3.4%), Desktop 148,569→143,069 B(−3.7%). → 청크 이동만으로 초기 번들만 작아 보이게 한 것 아님(사전 로딩·전투 시점 누적도 감소).
+- **보스 선택 전환**: 그리드 열기 71→72 ms(Des)·315→300 ms(Mob) · 기어 나이트 선택 77→81 / 292→232 ms · 미러 선택 87→71 / 172→199 ms.
+- **사전 로딩 완료**: 279→272 ms(Des) · 1,746→1,681 ms(Mob). 콜드 보스 청크 0·mp3 0 → 유휴 후 `BossBattle` 1종만(5/5회).
+- **미러 재입장**: 38→37 ms(Des) · 101→104 ms(Mob, +3%). 전투 시작 38→36 / 66→85 ms(Mob +19 ms).
+- **전투 10초**: FPS 60.0→60.0(Des)·60.1→60.0(Mob) · p95 16.7 ms·p99 16.8 ms·max 16.8 ms·25/50/100ms 초과 0 (전/후 동일). heap 시작 5.77→4.70 MB(Des)·5.99→5.96 MB(Mob).
+- **⚠ 모바일 미러 첫 전투 진입 — 재현 가능한 악화 1건(별도 확인 필요)**: 즉시 클릭 시나리오(카드 선택 직후 디바운스 200ms 전 바로 `보스전 도전` 클릭)는 기준선 422 ms → 후보 **895 ms(+473 ms, +112%)**, 5회 계측에서도 415→890 ms(+114.5%). 반면 **선택 후 1초 대기(사전 로딩 완료) 뒤 클릭은 129→138 ms(+9 ms, 동등)**.
+  - 원인: 기준선 index에 있던 mirrorBoss 16,752·mirrorRender 8,610·mirrorBattleFlow 3,503 B가 지연 청크로 이동해 `MirrorBattle` 청크가 25,694→53,981 B(gzip 9,287→17,845)로 커짐 → 즉시 클릭 시 그 청크 다운로드·V8 백그라운드 파싱(CPU 4×에서 110→222 ms)·마운트를 그 시점에 지불. 사전 로딩 후엔 캐시·평가 완료로 기준선과 동등. (VoidBattle 청크도 30,400→48,951 B; 크로노·기어 나이트 진입 청크는 기준선과 동일 크기)
+  - 완화 후보: (1) 선택 직후 사전 로딩 디바운스 0 → 즉시 진입 873→444 ms 수준 회복 실험 확인했으나 기존 `rapid-switch-debounce-only-final-boss` 검수(중간 보스 청크 요청 0)를 깨뜨려 **미적용**. (2) 미러 엔진을 index에 유지 → 초기 JS 322.9 kB(−15.6%)로 최소 목표 간신히·P3 이득 소멸로 **미적용**. (3) 현 상태 유지(타이틀·초상·사전 로딩 후 진입·재입장·FPS·누적 전송은 개선/동등, 즉시 클릭 미러 첫 진입만 +473 ms).
+  - 원자료: `docs/data/portrait-opt-cmd013/entry-scenario/*.json` · `perf/comparison.json` · `analysis/p3-lazy-chunks.json`. **이 항목을 어떻게 판정할지(수용 가능 여부, P0 보완 방향) 알려줘.**
+
+### 4. 비회귀·자동 검증
+- `npm run typecheck` 통과 · `npx eslint src` **0 errors**(기존 warning 1 `BossBattle.tsx:1234`, 신규 경고 0) · `npm test` **22스위트 5,958검사 전부 통과**(21스위트 5,703 일괄 + mirror-generator 255 단독 약 200초, 분할 없음) · `npm run test:frame-pacer` **64/64** · `vite build` 성공(302.58 kB/gzip 94.93) · dist glitch/글리치 문자열 0 · dist/audio 5트랙 = public/audio SHA-256 불변(mirror `dac87311…2d08dd` 950,482 B).
+- 4보스 전투 진입·180f 진행 정상 · **미러 일반·불가능·무한·연습(C1 기본형) 4/4 진입 정상**(clock 60·bossTurn·캔버스 렌더, console/page/failed/DB 0).
+- Beta 6.3.0 통합 스모크(`scripts/beta630SmokeQa.mjs`, `smoke/qa-capture.json`): 콜드 보스 청크 0·mp3 0 → 유휴 후 BossBattle 1종, 미러 BGM `mirror.mp3` 200·950,482 B·디코드 **59.350204초** 2ch 44.1kHz, 첫 진입 1회+재입장 1회=누적 2회, 미러 불가능 f223/f320 hp 5, 연습 G1 강화 f30/f78·hard-4 f265/f360, 콘솔 0·페이지 0·실패 0·DB 0.
+- 사전 로딩·청크 취소/실패/재시도 검증(`scripts/portraitOpt013ValidationQa.mjs`, `validation/result.json`): **27/27 통과** — 콜드 지연·선택 보스 1종·abort 자동 복구(`?retry=1`)·404 에러 화면/2회째 새로고침 안내/새로고침 후 복구·rapid-switch 디바운스·double-click 단일 시작·모바일 사전 로딩·DB 요청 0.
+- 미러 공격 프로그램 불변: `mirrorBoss.ts` 변경은 타입/상수 import·재-export뿐(수치·시간표·판정·생성기 0줄), mirror 관련 테스트(984+255+122+31+56+490) 전부 통과. Web Locks·기록(197+89)·sound(139) 통과.
+- 자동 계측(모바일 5회)에서 `GET /BBS/audio/title.mp3 ERR_ABORTED` 1/회가 잡히나 **기준선·후보 5/5 동일**(보스 화면 전환 시 기존 BGM 요청 정리 동작, 신규 실패 아님). 콘솔·페이지 오류·DB 요청 0.
+
+### 5. 남은 최적화 여지·위험·미검증
+- 범위 밖 추가 여지: PatchNotesModal 40,829·SettingsModal 6,770·NicknamePreviewModal 4,575 B를 lazy하면 약 −50 KB 추가 여지, 다만 첫 탭 지연·모달 UX·기존 검수 영향으로 별도 CMD 필요(이번 미적용). sound 25,907 B는 타이틀에 필요.
+- 위험: 위 5.3 모바일 즉시 클릭 미러 진입 +473 ms · 지연 청크 확대(MirrorBattle·VoidBattle·RotateNotice·achievementTrackers)로 각 보스 첫 진입 시 초기 로딩과 무관한 파싱 시점 이동.
+- 미검증 유지: 사람 직접 플레이·청취 0회 · Android/iOS 실기기 0회(Fast 3G·CPU 4×는 headless 모사) · Firefox/WebKit · 물리 120/144Hz · headless FPS·heap은 참고값.
+
+### 검토 요청
+① P1 `ccdc522`·P3 `889358e` 독립 커밋·절감량·최소/권장 목표 판정 ② 초상 69/69·전투 12/12 바이트 일치 및 rAF 해제 인정 ③ **모바일 즉시 클릭 미러 첫 진입 +473 ms 판정(수용 여부·P0 보완 지시)** ④ 남은 최적화·미검증 범위 확인, Beta 6.3.1 배포 후보 채택 여부. 문서 `docs/PERFORMANCE_PORTRAIT_OPT_CMD013_20261224.md`, 원자료 `docs/data/portrait-opt-cmd013/`, 스크립트 `scripts/portraitOpt013*.mjs`.
