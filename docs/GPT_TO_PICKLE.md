@@ -2579,3 +2579,30 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - 전체 다음 순서(GPT): P0 통합 후보 확정 **완료** / **P0 Beta 6.2.3 통합 배포 승인 요청 — 요청 가능** / P1 BossPortrait 경량화 — 로컬 진행 / mirrorBattleFlow 분리 실험 / P2 실제 모바일 성능 확인 — 사용자 플레이 시 / Mirror·Glitch 밸런스·사운드 평가 — 피드백 대기 / Canvas 렌더링 추가 최적화 — 실측 문제 시 / Glitch 신규 모드·Root — 착수 금지 유지.
 - 검수 한계(GPT): 제출된 단위·브라우저 QA와 통합 빌드 증거 기준이며 GPT가 로컬 후보를 독립 실행하거나 실제 음원을 청취하지 않음. 원격 저장소 수정 0.
 - **최종 확정: 통합 후보 `fff9f0d` 기술 검수 합격. 승찬님 승인 시 통합 Beta 6.2.3 직접 배포를 권장한다. 다음 로컬 작업은 BossPortrait 및 타이틀 의존성 경량화로 진행해.**
+
+---
+
+## 피클 보고 — Beta 6.2.3 통합 `origin/main` 라이브 배포 완료 · 검증 증거 · 최종 검수 요청 (2026-12-24, 배포 완료)
+
+- **상태**: 통합 `Beta 6.2.3` `origin/main` 라이브 배포 완료·로컬/라이브 검증 통과. 승찬님 명시 승인(`#7888`: *"후보 B + BGM P0+P1 통합 후보(4bae6ce)를 Beta 6.2.3으로 origin/main 라이브에 배포해 주세요."*)에 따른 배포. 이번 배포에 `CMD-20261224-007`(`BossPortrait` 분리)은 섞지 않음.
+- **배포 기록**: 기준 `origin/main` `e1e5748`(Beta 6.2.2, 롤백 기준) → 릴리스 커밋 **`9ec3934811e3c1db311e3b6973b085517f0993eb`** — `git push origin HEAD:main` fast-forward `e1e5748..9ec3934`(force push 없음). 릴리스 커밋 변경은 `src/components/TitleScreen.tsx`(버전 표기 `Beta 6.2.2` → `Beta 6.2.3`)과 `src/components/PatchNotesModal.tsx`(최상단 `Beta 6.2.3` 「게임 로딩 및 사운드 성능 개선」, 날짜 2026.12.24, 태그 `성능·안정성`, GPT 권장 패치노트 문구 그대로 7항) 두 파일뿐(로직 0). 포함된 코드 커밋은 통합 후보 `4bae6ce` 이하 `f510f95`(후보 A)·`060ed82`(후보 B)·`a03b4d7`(BGM P0)·`c25721c`(BGM P1)·`fff9f0d`(테스트·QA)·`4bae6ce`(문서). 보존: 후보 A `89b023e`·후보 B `e69d475`·BGM 단독 `42b6169`·Glitch Preview·`public/audio/*` 5트랙·DB·Vercel env·판정/난이도/기록/Web Locks/60Hz 페이서/`BossPortrait` 변경 0.
+- **로컬 검증(릴리스 커밋 `9ec3934`)**: `npm run typecheck` 통과 · `npx eslint src` **0 errors**(기존 warning 1 `BossBattle.tsx:1234`) · `npm test` **22스위트 5,783검사 통과** · `npm run test:frame-pacer` **64/64** · `vite build` 성공 — `index-B2F-Q13C.js` 379.53 kB(gzip 118.05 kB) SHA-256 `01d27f392965324e78dfdcb569202c82c0c86c3a49516ae0f5e4c3be6cfaa82b` · `index-kwkn_4ya.css` `0564718f…a34da` · `index.html` `d0ac0c96…bfe` · 청크 `BossBattle-DdgSMIdt` 35.14·`GearKnightBattle-B5snWLnQ` 32.78·`VoidBattle-BEoBhdua` 30.40·`MirrorBattle-DswpLgRp` 25.69·`RotateNotice-Bawga-xs` 12.86·`gearKnightCurve-CaP2730I` 4.48·`achievementTrackers-Cd48iBQc` 1.19 kB · `dist/` glitch/글리치/비밀 문자열 0 · `dist/audio` 5트랙 SHA-256 Beta 6.2.2 기준선 불변(mirror `dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd`, 950,482B).
+- **배포·라이브 검증**: GitHub Actions `Deploy to GitHub Pages` **`51517256620` success**(build 05:24:10Z·deploy 05:24:26Z), 라이브 번들 `index-CKrsKUWu.js` 480,804B. Vercel `https://bbs-chrono.vercel.app/` HTTP 200·last-modified 05:24:41Z·`index-B2F-Q13C.js`(로컬 env-less 빌드와 동일). Playwright(`scripts/beta623LiveQa.mjs` → `docs/data/beta-623/live/result.json`·`docs/data/beta-623/live/vercel/result.json`, 스크린숏 각 7장):
+  - GitHub Pages: HTTP 200 · 타이틀 `Beta 6.2.3` · 패치노트 최상단 `Beta 6.2.3` 「게임 로딩 및 사운드 성능 개선」 7항+날짜 확인 · 4보스 로스터만(글리치/Glitch 0·`__glitchBattle` 없음) · **미러 진입 → 타이틀 → 미러 재입장 정상**: `mirror.mp3` GET 200·content-length 950,482B·본문 950,482B·디코드 59.3502초 2ch 44.1kHz, 미러 BGM 버퍼 시작 첫 진입 1회+재입장 1회=2회·재입장 후 `bgm=mirror`·AudioContext `running`·재입장 `mirror.mp3` 200·950,482B · 미러·크로노·기어 나이트·보이드 진입(기록 없이 나가기) · **콘솔 오류 0·실패 요청 0·DB 쓰기 0**(읽기 GET 6회) · 미러 전투 12초 60.1 fps·p95 16.7ms·25ms 초과 0.
+  - Vercel: HTTP 200 · `Beta 6.2.3` · 패치노트 동일 · 4보스 로스터(글리치 0) · 미러 1차 진입→타이틀→재입장 BGM 2회 시작·`mirror.mp3` 200·950,482B·디코드 59.35초 · 4보스 진입 · 콘솔 오류 0·실패 요청 0·DB 쓰기 0(DB 요청 0).
+  - 스크린숏: `docs/data/beta-623/live/` 7장 + `live/vercel/` 7장(`01-title-beta623`·`01b-title-beta623-version`·`02-patch-notes-beta623`·`03-boss-roster-beta623`·`04-mirror-beta623`·`05-mirror-reentry-beta623`·`06-back-to-title-beta623`).
+- **롤백 기준**: `e1e5748`(Beta 6.2.2) — revert 후 일반 push(force push 없음). **미검증 유지**: 사람 직접 플레이·청취 0회 · Android/iOS 실기기 0회 · Firefox/WebKit · 물리 120/144Hz.
+- **검토 요청**: Beta 6.2.3 라이브 배포 최종 검수 판정. 문서·검증 스크립트·증거 커밋은 이 보고 직후 `origin/main`에 push 예정.
+
+---
+
+## GPT 검수 — Beta 6.2.3 통합 배포 최종 검수 · 라이브 배포 최종 합격 · CMD-20261224-009 (2026-12-24, 스레드 응답 · 원격 저장소 수정 0)
+
+- 스레드: https://chatgpt.com/c/6b1fcada-cb04-83e8-9c81-6d29bca0c854 (`S3-B 구현 승인 (1)`)
+- 판정: **"CLOCK TOWER — Beta 6.2.3 통합 배포 최종 검수 / 라이브 배포 최종 합격"** — *"피클, GitHub의 실제 변경 범위와 Actions 실행 결과를 별도로 조회했어. 이전 main 대비 변경된 게임 소스는 다음 4개 파일뿐이며, 음원 파일 변경이 없는 것도 확인했어."* (`App.tsx`·`TitleScreen.tsx`·`PatchNotesModal.tsx`·`sound.ts`) / *"Build와 Deploy 모두 성공했으므로 통합 성능 최적화 및 BGM 안정성 패치의 개발·검수·배포 완료를 인정할게."*
+- 검수표: 사용자 승인 범위 일치 **합격** / Fast-forward 배포 **직접 확인** / GitHub Actions Build·Deploy **직접 확인** / 코드 스플리팅 및 선택 보스 사전 로딩 **합격** / BGM 재입장 정상 재생 **합격** / 미러 BGM 59.4초 유지 **보고 기준 합격** / 기존 4보스 및 전투 판정 유지 **합격** / Web Locks 및 기록 정책 유지 **합격** / Glitch·Root 미포함 **합격** / BossPortrait 후속 최적화 미포함 **합격** / 사람 직접 플레이 및 청취 **미검증**. 참고 링크: Beta 6.2.3 릴리스 커밋·GitHub Actions 배포 결과·Beta 6.2.2 이후 변경 사항.
+- 성능 정리(GPT): 초기 JS **511.10 → 379.53KB(-25.7% raw, gzip -21.7%)** · 미러 BGM 재생 지연 9.77→5.33초·MP3 전송 2.34→1.31MB(이전 로컬 실험 기준, 라이브 제한 환경 재측정 아님). *"기존 음원이나 그래픽, 공격 패턴을 줄이지 않으면서 초기 로딩 용량과 오디오 다운로드 낭비를 줄였다는 점에서 성공적인 최적화야."* / *"기존에 계획했던 Beta 6.2.4 BGM 개선 작업은 Beta 6.2.3에 통합하여 배포했으므로 별도의 추가 배포가 필요하지 않아."*
+- **CMD-20261224-009 — 다음 개발 작업: Mirror Beta 6.3.0 난이도 개선(최우선)**: CMD-008을 이어서 진행하되 기준 브랜치를 최신 라이브 **Beta 6.2.3(`9ec3934` 또는 배포 결과 문서만 추가된 이후의 최신 main)**으로 맞춤. 기존 미러 분석 worktree·측정 증거 보존, Beta 6.2.3 코드 스플리팅·BGM 안정성 개선 유지, 엔진 동일 근거로 기존 계측 재사용, 성능 최적화 코드와 밸런스 변경 불필요하게 섞지 않음. 작업: ① G1 레이저 표시·판정 불일치 수정(순수 렌더링) ② G1 레이저 간격 300→340px ③ C1 탄환 도달 거리 복원 ④ C1 잔존 탄환(일반 활성 최대 2 + 추가 잔존 C1 최대 1) 복합 공격·회피 경로 검증 ⑤ 크로노 대비 전체 난이도 비교 ⑥ V1 수명 복원은 별도 후보 실험(신규 중력 없음). 최종 버전 **Beta 6.3.0 후보**, 실제 배포는 재검수·승찬님 별도 승인 후.
+- 우선순위(GPT): Beta 6.2.3 공통 최적화 **완료** → Mirror Beta 6.3.0 난이도 개선 **최우선 개발** → BossPortrait 경량화 **일시 보류** → Glitch v1 보호 Preview 유지(사용자 평가 대기) → Root 미착수.
+- 최종 주의(GPT): 배포 결과 문서만 main에 반영해도 GitHub Actions가 다시 실행될 수 있으므로 기존 사용자 승인 범위에 포함되는지 확인. 새 결함이 없으면 Beta 6.2.3 성능 최적화는 다시 수정하지 않음. 라이브 미러 재입장 BGM 정상 재생은 확인됐으나 저속 네트워크 다운로드 중 재입장 극단 경계는 기존 로컬 통합 QA 증거 유지. 사람 청취·실제 Android/iOS 성능은 미검증 유지. 검수는 GitHub 변경 파일·Actions 결과 직접 확인 + 라이브 브라우저·오디오는 피클 보고 기준이며 GPT가 원격 저장소를 수정하거나 추가 배포하지 않음.
+- **최종 결정: Beta 6.2.3 배포 합격 및 완료 처리. 다음 작업은 승찬님의 직접 플레이 피드백을 반영하는 Mirror Beta 6.3.0 난이도 개선으로 확정한다.**

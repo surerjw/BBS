@@ -1,0 +1,447 @@
+{
+  "site": "vercel",
+  "startedAt": "2026-12-24T05:26:55.864Z",
+  "baseUrl": "https://bbs-chrono.vercel.app/",
+  "httpStatus": 200,
+  "runs": [
+    {
+      "label": "title-patch-roster",
+      "httpStatus": 200,
+      "versionText": "Beta 6.2.3",
+      "titleHasGlitchText": false,
+      "glitchHook": false,
+      "envNotice": "기록을 불러올 수 없습니다.",
+      "bundle": {
+        "scripts": [
+          "/BBS/assets/index-B2F-Q13C.js"
+        ],
+        "bytes": 356305,
+        "hasBeta623": true,
+        "hasPatchTitle": true,
+        "hasPatchPerf1": true,
+        "hasPatchSound1": true,
+        "hasPatchSound2": true,
+        "hasPatchPreserve": true,
+        "hasBestKey": true,
+        "hasGlitch": false
+      },
+      "patchVersion": "Beta 6.2.3",
+      "patchTitle": "게임 로딩 및 사운드 성능 개선",
+      "patchHasDate": true,
+      "patchHasPerf1": true,
+      "patchHasPerf2": true,
+      "patchHasPerf3": true,
+      "patchHasSound1": true,
+      "patchHasSound2": true,
+      "patchHasSound3": true,
+      "patchHasPreserve": true,
+      "patchTopVersion": "Beta 6.2.3성능·안정성게임 로딩 및 사운드 성능 개선2026.12.24•게임 성능: 필요한 보스의 전투 코드만 불러오도록 개선했습니다.•선택한 보스의 전투 코드를 미리 준비하여 전투 진입 대기 시간을 줄였습니다.•네트워크 문제로 전투를 불러오지 못했을 때 복구할 수 있도록 개선했습니다.•사운드 안정성: 전투에 다시 진입할 때 BGM이 재생되지 않을 수 있었던 문제를 수정했습니다.•사용하지 않는 배경 음악의 불필요한 다운로드를 줄였습니다.•느린 네트워크에서",
+      "patchClosed": true,
+      "rosterTexts": [
+        "도전 가능크로노 Chrono시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노.무한모드 기록 없음선택된 보스",
+        "도전 가능기어 나이트 Gear Knight거대 기어 검을 휘두르는 기계 기사, 기어 나이트.무한모드 기록 없음플레이 가능",
+        "도전 가능보이드 Void중력과 공간을 비트는 특이점의 주인, 보이드.무한모드 기록 없음플레이 가능",
+        "신규미러 Mirror앞선 수호자의 문법을 되풀이하는 거울 속의 주인, 미러.무한모드 기록 없음플레이 가능"
+      ],
+      "rosterHasGlitch": false,
+      "rosterBossNames": [
+        "크로노",
+        "기어 나이트",
+        "보이드",
+        "미러"
+      ],
+      "rosterCount": 4
+    },
+    {
+      "label": "mirror-audio-and-perf",
+      "entries": [
+        {
+          "boss": "미러",
+          "entered": true,
+          "dbWrites": 0
+        },
+        {
+          "boss": "미러(재입장)",
+          "entered": true,
+          "dbWrites": 0
+        },
+        {
+          "boss": "크로노",
+          "entered": true,
+          "dbWrites": 0
+        },
+        {
+          "boss": "기어 나이트",
+          "entered": true,
+          "dbWrites": 0
+        },
+        {
+          "boss": "보이드",
+          "entered": true,
+          "dbWrites": 0
+        }
+      ],
+      "initialResources": [
+        {
+          "name": "/BBS/assets/index-B2F-Q13C.js",
+          "initiatorType": "script",
+          "transferSize": 122673,
+          "encodedBodySize": 122373,
+          "decodedBodySize": 379526,
+          "durationMs": 39
+        },
+        {
+          "name": "/BBS/assets/index-kwkn_4ya.css",
+          "initiatorType": "link",
+          "transferSize": 7369,
+          "encodedBodySize": 7069,
+          "decodedBodySize": 37947,
+          "durationMs": 37
+        },
+        {
+          "name": "/BBS/assets/BossBattle-DdgSMIdt.js",
+          "initiatorType": "script",
+          "transferSize": 12769,
+          "encodedBodySize": 12469,
+          "decodedBodySize": 35141,
+          "durationMs": 17
+        },
+        {
+          "name": "/BBS/assets/RotateNotice-Bawga-xs.js",
+          "initiatorType": "script",
+          "transferSize": 6070,
+          "encodedBodySize": 5770,
+          "decodedBodySize": 12856,
+          "durationMs": 25
+        },
+        {
+          "name": "/BBS/assets/achievementTrackers-Cd48iBQc.js",
+          "initiatorType": "script",
+          "transferSize": 855,
+          "encodedBodySize": 555,
+          "decodedBodySize": 1194,
+          "durationMs": 19
+        },
+        {
+          "name": "/BBS/assets/gearKnightCurve-CaP2730I.js",
+          "initiatorType": "script",
+          "transferSize": 1485,
+          "encodedBodySize": 1185,
+          "decodedBodySize": 4480,
+          "durationMs": 39
+        }
+      ],
+      "initialAudioRequests": [
+        "/BBS/audio/title.mp3"
+      ],
+      "mirrorEntered": true,
+      "mirrorMp3": {
+        "url": "https://bbs-chrono.vercel.app/audio/mirror.mp3",
+        "status": 200,
+        "contentLengthHeader": "950482",
+        "bytes": 950482,
+        "duration": 59.350204081632654,
+        "channels": 2,
+        "sampleRate": 44100
+      },
+      "mirrorClock": 27,
+      "perf": {
+        "frameCount": 721,
+        "durationMs": 13210,
+        "avgFps": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "over25ms": 0,
+        "over50ms": 0,
+        "heaps": [
+          {
+            "t": 0,
+            "heap": 10000000
+          },
+          {
+            "t": 12410,
+            "heap": 10000000
+          },
+          {
+            "t": 12810,
+            "heap": 10000000
+          },
+          {
+            "t": 13210,
+            "heap": 10000000
+          }
+        ]
+      },
+      "audioRequestsDuringMirror": [
+        {
+          "path": "/BBS/audio/mirror.mp3",
+          "status": 200,
+          "contentLength": 950482
+        },
+        {
+          "path": "/audio/mirror.mp3",
+          "status": 200,
+          "contentLength": 950482
+        }
+      ],
+      "mirrorReentry": {
+        "entered": true,
+        "bgmOnTitleBeforeReentry": "title",
+        "audioStateOnTitleBeforeReentry": "running",
+        "mirrorStartsFirstEntry": 1,
+        "mirrorStartsAddedOnReentry": 1,
+        "mirrorStartsTotal": 2,
+        "bgmAfterReentry": "mirror",
+        "audioStateAfterReentry": "running",
+        "startedBufferDurations": [
+          59.35,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          87,
+          1.5,
+          59.35,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5
+        ],
+        "mirrorClock": 270,
+        "mirrorMp3RequestsOnReentry": [
+          {
+            "status": 200,
+            "contentLength": 950482,
+            "contentRange": null
+          }
+        ],
+        "dbWrites": 0
+      }
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-title-beta623",
+      "file": "docs/data/beta-623/live/vercel/01-title-beta623.png"
+    },
+    {
+      "name": "01b-title-beta623-version",
+      "file": "docs/data/beta-623/live/vercel/01b-title-beta623-version.png"
+    },
+    {
+      "name": "02-patch-notes-beta623",
+      "file": "docs/data/beta-623/live/vercel/02-patch-notes-beta623.png"
+    },
+    {
+      "name": "03-boss-roster-beta623",
+      "file": "docs/data/beta-623/live/vercel/03-boss-roster-beta623.png"
+    },
+    {
+      "name": "04-mirror-beta623",
+      "file": "docs/data/beta-623/live/vercel/04-mirror-beta623.png"
+    },
+    {
+      "name": "05-mirror-reentry-beta623",
+      "file": "docs/data/beta-623/live/vercel/05-mirror-reentry-beta623.png"
+    },
+    {
+      "name": "06-back-to-title-beta623",
+      "file": "docs/data/beta-623/live/vercel/06-back-to-title-beta623.png"
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "dbWrites": [],
+  "dbGets": 0,
+  "audioRequests": [
+    {
+      "at": "2026-12-24T05:26:58.833Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:00.946Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:01.212Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:01.338Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:14.764Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:15.319Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:19.938Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:20.621Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/chrono.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:21.108Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:21.800Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/gearknight.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:22.439Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:23.128Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/void.mp3",
+      "status": 200,
+      "contentLength": 2148765,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T05:27:23.758Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    }
+  ],
+  "mirrorAudio": {
+    "response": {
+      "at": "2026-12-24T05:27:01.212Z",
+      "method": "GET",
+      "url": "https://bbs-chrono.vercel.app/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentRange": null,
+      "contentType": "audio/mpeg"
+    },
+    "expectedBytes": 950482,
+    "expectedDuration": 59.35,
+    "bytesOk": true,
+    "durationOk": true,
+    "responseStatusOk": true,
+    "contentLengthOk": true
+  },
+  "weightPerf": {
+    "audioSizesObserved": {
+      "title.mp3": {
+        "bytes": 1393101,
+        "status": 200
+      },
+      "mirror.mp3": {
+        "bytes": 950482,
+        "status": 200
+      },
+      "chrono.mp3": {
+        "bytes": 1393101,
+        "status": 200
+      },
+      "gearknight.mp3": {
+        "bytes": 1393101,
+        "status": 200
+      },
+      "void.mp3": {
+        "bytes": 2148765,
+        "status": 200
+      }
+    },
+    "audioRequests": 13,
+    "totalAudioBytesObserved": 7278550,
+    "mirrorBytes": 950482,
+    "bundle": {
+      "scripts": [
+        "/BBS/assets/index-B2F-Q13C.js"
+      ],
+      "bytes": 356305,
+      "hasBeta623": true,
+      "hasPatchTitle": true,
+      "hasPatchPerf1": true,
+      "hasPatchSound1": true,
+      "hasPatchSound2": true,
+      "hasPatchPreserve": true,
+      "hasBestKey": true,
+      "hasGlitch": false
+    },
+    "initialResourceCount": 6,
+    "initialTransferBytes": 151221
+  },
+  "notes": [],
+  "finishedAt": "2026-12-24T05:27:24.255Z"
+}
