@@ -89,14 +89,57 @@ function drawThrownGear(ctx: CanvasRenderingContext2D, g: ThrownGear, tick: numb
   ctx.restore();
 
   // ---- 몸통: 강철 그라디언트 ----
+  // CMD-20261225-010 후보 A: 회전·위치와 무관한 고정 외형(톱니 외곽·금속 몸통·그림자·안쪽 링·스포크·
+  // 허브·축 구멍·리벳)만 오프스크린 스프라이트로 1회 캐시하고, 회전각(g.spin)과 위치는
+  // 매 프레임 실시간 rotate/translate + drawImage로 그린다. 캐시 키에는 반지름·종류·복귀 상태만 쓰고
+  // 회전각·좌표는 넣지 않는다. 스프라이트 생성 실패·미지원 시 기존 벡터 경로로 그대로 폴백한다.
   ctx.save();
   ctx.rotate(g.spin);
+  const sprite = getThrownGearSprite(r, heavy, returning, rimColor);
+  if (sprite) {
+    ctx.drawImage(sprite.canvas, -sprite.half, -sprite.half, sprite.half * 2, sprite.half * 2);
+  } else {
+    paintThrownGearBody(ctx, r, heavy, teeth, returning, rimColor, 1);
+  }
+  ctx.restore();
+
+  // ---- 되돌아오는 기어 표식: 점선으로 맥동하는 금빛 테 ----
+  if (returning) {
+    const pulse = 0.45 + 0.3 * Math.sin(tick * 0.24);
+    ctx.globalAlpha = pulse;
+    ctx.strokeStyle = AMBER;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+}
+
+/**
+ * CMD-20261225-010 후보 A — 던져지는 기어의 고정 외형(회전 0 기준)을 그린다.
+ * 기존 drawThrownGear 몸통 블록과 같은 순서·같은 수치이며, 벡터 폴백과 스프라이트 생성이 이 함수를 공유한다.
+ * shadowScale은 오프스크린 캔버스의 슈퍼샘플 배율(그림자 흐림은 변환 행렬의 영향을 받지 않으므로 직접 곱한다).
+ */
+function paintThrownGearBody(
+  ctx: CanvasRenderingContext2D,
+  r: number,
+  heavy: boolean,
+  teeth: number,
+  returning: boolean,
+  rimColor: string,
+  shadowScale: number,
+): void {
   if (returning) {
     ctx.shadowColor = AMBER;
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 14 * shadowScale;
   } else if (heavy) {
     ctx.shadowColor = 'rgba(148, 163, 184, 0.75)';
-    ctx.shadowBlur = 5;
+    ctx.shadowBlur = 5 * shadowScale;
   }
   const body = ctx.createRadialGradient(-r * 0.4, -r * 0.4, r * 0.08, 0, 0, r * 1.05);
   body.addColorStop(0, '#e8eef5');
@@ -156,23 +199,125 @@ function drawThrownGear(ctx: CanvasRenderingContext2D, g: ThrownGear, tick: numb
     ctx.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, Math.max(0.9, r * 0.07), 0, TAU);
     ctx.fill();
   }
-  ctx.restore();
+}
 
-  // ---- 되돌아오는 기어 표식: 점선으로 맥동하는 금빛 테 ----
-  if (returning) {
-    const pulse = 0.45 + 0.3 * Math.sin(tick * 0.24);
-    ctx.globalAlpha = pulse;
-    ctx.strokeStyle = AMBER;
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 5, 0, TAU);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
+/* ---------------------------------------------------------------------------
+ * CMD-20261225-010 후보 A — 던져지는 기어 고정 외형 제한적 래스터 캐시
+ *  · 캐시 키 = 반지름·대형 여부·복귀 상태뿐(회전각·위치·tick·알파 금지).
+ *  · 실제 등장 외형: r12(대형·2종: 외출/복귀) · r9(톱니 탄환) → 보통 3개 이하. 상한 8개·2MiB.
+ *  · 상한을 넘기면 가장 오래된 스프라이트부터 제거(삽입 순)하고, 실패·미지원·범위 밖 반지름은
+ *    기존 벡터 그리기로 폴백한다.
+ * --------------------------------------------------------------------------- */
+const THROWN_SPRITE_SUPERSAMPLE = 2;
+const THROWN_SPRITE_MAX_ENTRIES = 8;
+const THROWN_SPRITE_BUDGET_BYTES = 2 * 1024 * 1024;
+const THROWN_SPRITE_MIN_R = 4;
+const THROWN_SPRITE_MAX_R = 32;
+
+type ThrownGearSprite = {
+  canvas: HTMLCanvasElement;
+  /** 기어 중심에서 스프라이트 가장자리까지의 거리(아레나 좌표 단위) */
+  half: number;
+  bytes: number;
+};
+
+const thrownGearSprites = new Map<string, ThrownGearSprite>();
+let thrownGearSpriteBytes = 0;
+let thrownGearSpriteDisabled = false;
+const thrownGearSpriteStats = { builds: 0, hits: 0, misses: 0, evictions: 0, failures: 0 };
+
+function getThrownGearSprite(
+  r: number,
+  heavy: boolean,
+  returning: boolean,
+  rimColor: string,
+): ThrownGearSprite | null {
+  if (thrownGearSpriteDisabled) return null;
+  if (r < THROWN_SPRITE_MIN_R || r > THROWN_SPRITE_MAX_R) return null;
+  const key = `${r}|${heavy ? 1 : 0}|${returning ? 1 : 0}`;
+  const hit = thrownGearSprites.get(key);
+  if (hit) {
+    thrownGearSpriteStats.hits += 1;
+    return hit;
   }
+  thrownGearSpriteStats.misses += 1;
+  try {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      thrownGearSpriteDisabled = true;
+      thrownGearSpriteStats.failures += 1;
+      return null;
+    }
+    const teeth = heavy ? 8 : 7;
+    const depth = heavy ? 4 : 3;
+    const blur = returning ? 14 : heavy ? 5 : 0;
+    // 그림자 흐림은 도형 바깥으로 약 1.5×blur까지 퍼진다(3σ, σ=blur/2). +2px는 AA 여유.
+    const half = Math.ceil(r + depth + 0.7 + blur * 1.5 + 2);
+    const ss = THROWN_SPRITE_SUPERSAMPLE;
+    const size = half * 2 * ss;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const c2 = canvas.getContext('2d');
+    if (!c2) {
+      thrownGearSpriteDisabled = true;
+      thrownGearSpriteStats.failures += 1;
+      return null;
+    }
+    c2.setTransform(ss, 0, 0, ss, half * ss, half * ss);
+    paintThrownGearBody(c2, r, heavy, teeth, returning, rimColor, ss);
+    const bytes = size * size * 4;
+    if (bytes > THROWN_SPRITE_BUDGET_BYTES) {
+      thrownGearSpriteStats.failures += 1;
+      return null;
+    }
+    while (
+      thrownGearSprites.size > 0
+      && (thrownGearSprites.size >= THROWN_SPRITE_MAX_ENTRIES || thrownGearSpriteBytes + bytes > THROWN_SPRITE_BUDGET_BYTES)
+    ) {
+      const oldestKey = thrownGearSprites.keys().next().value as string;
+      const oldest = thrownGearSprites.get(oldestKey);
+      thrownGearSprites.delete(oldestKey);
+      if (oldest) thrownGearSpriteBytes -= oldest.bytes;
+      thrownGearSpriteStats.evictions += 1;
+    }
+    const sprite: ThrownGearSprite = { canvas, half, bytes };
+    thrownGearSprites.set(key, sprite);
+    thrownGearSpriteBytes += bytes;
+    thrownGearSpriteStats.builds += 1;
+    return sprite;
+  } catch {
+    // 캔버스 생성·그리기 실패 → 이후 전부 기존 벡터 경로 유지(재시도 루프 없음)
+    thrownGearSpriteDisabled = true;
+    thrownGearSpriteStats.failures += 1;
+    return null;
+  }
+}
 
-  ctx.restore();
+/** QA·진단용: 던지는 기어 스프라이트 캐시 사용량(메모리 추적). 그리기 동작에는 관여하지 않는다. */
+export function getGearRasterCacheStats(): {
+  enabled: boolean;
+  entries: number;
+  keys: string[];
+  bytes: number;
+  budgetBytes: number;
+  maxEntries: number;
+  supersample: number;
+  builds: number;
+  hits: number;
+  misses: number;
+  evictions: number;
+  failures: number;
+} {
+  return {
+    enabled: !thrownGearSpriteDisabled,
+    entries: thrownGearSprites.size,
+    keys: [...thrownGearSprites.keys()],
+    bytes: thrownGearSpriteBytes,
+    budgetBytes: THROWN_SPRITE_BUDGET_BYTES,
+    maxEntries: THROWN_SPRITE_MAX_ENTRIES,
+    supersample: THROWN_SPRITE_SUPERSAMPLE,
+    ...thrownGearSpriteStats,
+  };
 }
 
 /** 회전기어: 판정과 같은 호 반경·각도 안전 구간을 그대로 시각화한다. */
