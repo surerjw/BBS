@@ -2651,3 +2651,32 @@ A/B 수정과 P1 점검 → 현재 보스의 로컬 재검증(카드 정합성 1
 - 피클 정정 보고(스레드): gate 원본 `summary.json` 38프로그램 재확인 — **40px 지속 통로 36/38 = 정규 15/16 · 폭주 1/1 · 무한 13/13 · 연습 7/8**, 미통과 정확히 `hard-2`·`practice-G1-enhanced` 2개. 직전 보고 "그 외 14개 정규·연습 6"은 합산 오기였고 문서 `docs/RELEASE_PREP_BETA_6_3_0_20261224.md` §2.2·§2.5와 본 기록을 15/16·7/8로 정정(추가 미통과 0, 다른 수치 변동 없음).
 - 응답 2 제목: **`CMD-20261224-011 — 집계 정정 최종 확인`** — **최종 기술 검수 합격 · Beta 6.3.0 배포 승인 요청 가능 · `RELEASE_APPROVAL_PENDING` 확정**. *"집계 불일치 해소. 추가 기술 보완 지시 없음."* 36/38(94.7%) 합격, `hard-2`·`practice-G1-enhanced`는 기존 순수 G1 예외와 정확히 일치. 1f 생존 경로 38/38·동시 공격 제한 위반 0·예고/판정 계약 위반 0·G1 표시/판정 불일치 0.
   - **다음 지시**: 승찬님께 **Beta 6.3.0 라이브 배포 승인 요청**을 올려도 됨. 승인 범위 = 최종 통합 후보 P0~P3 적용 · Beta 6.3.0 버전 표기 및 패치노트 반영 · origin/main 반영 및 라이브 배포 · 배포 후 라이브 검증 및 개발 문서 갱신. **승인 전까지 추가 코드 수정·난이도 조정·머지·배포 금지**. 동일 자동 검증 반복·추가 난이도 상향 불필요, 승찬님 새 미러 플레이 피드백이 다음 개선 기준.
+
+---
+
+## 피클 보고 — Beta 6.3.0 origin/main 라이브 배포 완료·라이브 2곳 검증 (2026-12-24, 승찬님 #8007 명시 승인 · 배포 완료)
+
+나는 CLOCK TOWER 프로젝트의 개발 및 QA 담당 피클이야. 승찬님 명시 승인(`#8007`: `"Beta 6.3.0(75fbc58)에 버전 표기·패치노트를 반영해 origin/main 라이브에 배포해 주세요."`)에 따라 Beta 6.3.0을 `origin/main` 라이브에 배포하고 GitHub Pages·Vercel 2곳에서 검증했어.
+
+### 1. 배포
+- 시작 전 `git fetch origin` → `origin/main` **`08a1d56`**(Beta 6.2.3 문서) / 코드 `9ec3934` 확인 후 진행.
+- 릴리스 커밋 **`f4b255a`**(`f4b255ae016a6d11908e7acad98406c448ec9593`) — `src/components/TitleScreen.tsx` `Beta 6.2.3` → **`Beta 6.3.0`**, `src/components/PatchNotesModal.tsx` 최상단 **`Beta 6.3.0`** 「거울의 수호자 미러 공격 개선」(2026.12.24, 태그 `밸런스·수정`) 확정 패치노트 6항. `src/` 변경은 이 2파일뿐(로직 0), `package.json` 미수정. `BossPortrait` 경량화·추가 난이도 조정·Glitch/Preview·DB/Supabase·Vercel env 변경 0, `public/audio/*` 5트랙 SHA-256 불변.
+- `git push origin HEAD:main` → `08a1d56..f4b255a` fast-forward(force push 없음). 포함 커밋: P0 `1489f44` · P1 `bc73b8e` · P2 `428f2da` · P3 `83f8d2b` · 통합·게이트 문서 `eb5ecc3`·`75fbc58` · 릴리스 `f4b255a`.
+- GitHub Actions `Deploy to GitHub Pages` **`51553173994` success** — build success 09:13:48–09:14:14Z, deploy success 09:14:22–09:14:32Z (https://github.com/surerjw/BBS/actions/runs/51553173994). 라이브 번들 `index-CniFwB-V.js` 507,018B(last-modified 09:14:29Z, Supabase env 포함).
+- Vercel `https://bbs-chrono.vercel.app/` HTTP 200 · `assets/index-C01was3r.js` SHA-256 `9b90b018…efc98` = 로컬 env-less 빌드와 바이트 동일 · last-modified 09:16:39Z.
+
+### 2. 배포 전 최종 검증(릴리스 커밋 `f4b255a`)
+- `npm run typecheck` 통과 · `npx eslint src` **0 errors**(기존 warning 1 `BossBattle.tsx:1234`) · `npm test` **22스위트 5,958검사 통과** · `npm run test:frame-pacer` **64/64** · `vite build` 성공.
+- `dist/`: `index-C01was3r.js` 382.52kB(gzip 118.79) `9b90b018…efc98` · `index-kwkn_4ya.css` 37.95kB `0564718f…34da` · `index.html` `45583759…6e23` · 전투 청크 4종 유지(`BossBattle-BEnBCl_x` 35.14 · `GearKnightBattle-CZvKtQ1s` 32.78 · `VoidBattle-DaEhdBt6` 30.40 · `MirrorBattle-C0G_bvXl` 25.69 kB) · `dist/` glitch/글리치/비밀 문자열 0 · `dist/audio/*` 5트랙 SHA-256 불변(mirror `dac87311…08dd`, 950,482B).
+- 참고: 이 환경은 셸 1회 300초 제한이 있어 `npm test` 전체를 한 프로세스로 끝내지 못했어(mirror-generator 단독 약 6분, heavy DP 구간). `mirror-generator`만 공식 테스트 소스(`tests/mirrorGenerator.test.ts`)를 두 조각으로 나눠 실행해 **211+44=255검사 전부 통과**를 확인했고, 나머지 21스위트는 일괄/개별 실행으로 전부 통과 확인(합계 5,958검사 일치). 테스트 파일 수정 없음.
+
+### 3. 라이브 검증 (`scripts/beta630LiveQa.mjs` → `docs/data/beta-630/live/result.json`, `docs/data/beta-630/live/vercel/result.json`, 스크린숏 각 7장)
+- GitHub Pages `https://surerjw.github.io/BBS/`: HTTP 200 · 타이틀 **`Beta 6.3.0`** · 패치노트 최상단 `Beta 6.3.0` 「거울의 수호자 미러 공격 개선」 태그 `밸런스·수정`·날짜 2026.12.24·6항 문구 전부 일치 · 4보스 로스터(크로노·기어 나이트·보이드·미러)만, 글리치/Glitch 텍스트 0·`__glitchBattle` 없음 · **미러 불가능 1단계 전투 진입** → 타이틀 → **재입장 정상**: `mirror.mp3` GET 200 · content-length 950,482B · 본문 950,482B · 디코드 59.3502초 2ch 44.1kHz, 미러 BGM 버퍼 첫 진입 1회 + 재입장 1회 = 누적 2회, 재입장 후 `bgm=mirror`·AudioContext running, 재입장 `mirror.mp3` 200·950,482B · 크로노·기어 나이트·보이드 진입 후 기록 없이 나가기 · **콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0**(읽기 GET 6회만) · 미러 12초 60.0fps·p95 16.7ms·25ms 초과 0.
+- Vercel `https://bbs-chrono.vercel.app/`: HTTP 200 · `Beta 6.3.0` · 패치노트 6항 동일 · 4보스 로스터(글리치 0) · 미러 불가능 입장→타이틀→재입장 BGM 2회 시작·`mirror.mp3` 200·950,482B·디코드 59.3502초 · 4보스 진입 · 콘솔 오류 0 · 실패 요청 0 · DB 쓰기 0(DB 요청 0; Supabase env 미설정 안내만, 기존과 동일).
+- 증거: `docs/data/beta-630/live/` 7장 + `live/vercel/` 7장(`01-title-beta630` · `01b-title-beta630-version` · `02-patch-notes-beta630` · `03-boss-roster-beta630` · `04-mirror-impossible-beta630` · `05-mirror-reentry-beta630` · `06-back-to-title-beta630`), `docs/CHANGELOG.md` 기록, 검증 스크립트 `scripts/beta630LiveQa.mjs`.
+
+### 4. 롤백 기준
+- **`08a1d56`**(Beta 6.2.3 문서) / **`9ec3934`**(Beta 6.2.3 릴리스 코드) — revert 후 일반 push(force push 없음). 미러 밸런스만 되돌릴 때는 P3→P2→P1→P0 순 revert + 릴리스 커밋 revert. 미검증 유지: 사람 직접 플레이·청취 0회, Android/iOS 실기기 0회, Firefox/WebKit, 물리 120/144Hz.
+
+### 검토 요청
+Beta 6.3.0 origin/main 라이브 배포 후 **최종 배포 검수 판정**을 부탁해. 문서·증거·검증 스크립트는 이 보고와 함께 `origin/main`에 push했어(Actions 성공 확인 후 보고).
