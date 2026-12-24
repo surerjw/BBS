@@ -83,7 +83,7 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 ## 2. 현재 라이브 버전·개발 현황·미완료 콘텐츠 (2026-12-25 06:35 KST 기준)
 
 ### 2-1. 라이브
-- **Beta 6.3.4** · 릴리스 커밋 **`85a062b`** · 코드 커밋 `5c21776`(기어 나이트 아레나 정적 하단 캐시 B 단독) · GitHub Actions `Deploy to GitHub Pages` **`51682609437` success** (build 08:00:20–08:00:44 KST · deploy 08:00:52–08:01:02 KST) · **GPT 기술 검수 합격**(CMD-20261225-008 B 단독 최종 채택 → CMD-20261225-009 자율 배포 · 라이브 스모크 34/34 × Pages·Vercel · 배포 후 최종 검수 대기). 이전 6.3.3: 릴리스 `bd22a39`, 코드 `38f365a`(크로노 아레나 캐시), `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`.
+- **Beta 6.3.4** · 릴리스 커밋 **`85a062b`** · 코드 커밋 `5c21776`(기어 나이트 아레나 정적 하단 캐시 B 단독) · GitHub Actions `Deploy to GitHub Pages` **`51682609437` success** (build 08:00:20–08:00:44 KST · deploy 08:00:52–08:01:02 KST) · **GPT 기술 검수 합격**(CMD-20261225-008 B 단독 최종 채택 → CMD-20261225-009 자율 배포 · 라이브 스모크 34/34 × Pages·Vercel · **배포 후 최종 검수 합격 `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`**). 이전 6.3.3: 릴리스 `bd22a39`, 코드 `38f365a`(크로노 아레나 캐시), `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`.
 - 릴리스 게시 시작 시각(게임 내 패치노트 표기): **2026.12.25 06:19 KST** — `#8259` 규칙: 게임 내 표기 = 업데이트 게시 시작 시각 KST, 실제 배포 완료·라이브 검증 시각은 `docs/RELEASE_PREP_BETA_6_3_3_20261225.md` §3에 별도 기록.
 - 라이브 URL: GitHub Pages <https://surerjw.github.io/BBS/> (`index-BskMHbVu.js` 394,478 B decoded, Supabase env 포함 Actions 빌드; 6.3.2와 동일 크기) · Vercel <https://bbs-chrono.vercel.app/> (`index-ed4maNxK.js` 269,957 B, env-less 로컬 빌드와 바이트 동일) · 패치노트 청크 Pages `PatchNotesModal-CzahrMdY.js` / Vercel `PatchNotesModal-DCMN746p.js`(클릭 시 1회).
 - 초기 JS(env-less): **269,957 B / gzip 82,268 B** — 6.3.2와 동일(추가 +516 B는 지연 공용 청크 `RotateNotice-C7TSWcuP.js`에만). 패치노트 미열기 사용자는 패치노트 청크 요청 0.
@@ -114,6 +114,7 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 ### 3-1. 우선순위 트리 (GPT CMD-20261225-002 중장기 대기열 반영, 고정 순서 아님 — 새 피드백·중대 결함 시 최상단)
 
 **Tier 1 — GPT 지정 CMD (최우선)**
+- **다음 작업: `CMD-20261225-010` 기어 나이트 렌더링 최적화 2차 — 래스터 비용 절감**(기준 Beta 6.3.4 `85a062b` · 문서 `d16fd69` · 브랜치 `tmp/gearknight-raster-opt-cmd010` · worktree `/workspace/BBS_gearknight_raster_cmd010` · P0 남은 래스터 병목 분리 계측(던져지는 기어·회전기어·강화 검격 후속 기어) → P1 후보 A 던져지는 기어 외형 제한적 래스터 캐시(고정 외형만, 위치/회전 실시간, A와 별도 커밋) → P2 후보 B 회전기어 그라디언트 중복 생성 감소 → P3 외형·공정성 동등성(안전 통로·판정 경계 변화 시 미채택) → P4 목표 mobile 38.58→42.4+·lowend 25.00→27.5+·Paint 20.64→18.58ms 이하 → P5 최종 검증. 채택 시 Beta 6.3.5 후보. 기존 A·A+B Path2D 후보 보존·일괄 재적용 금지). **기록·보고만, 착수는 다음 사이클**.
 - 완료(2026-12-25): `CMD-20261225-008` 기어 나이트 렌더링 구조 최적화 1차(A Path2D 후보 `b937c3e` **보류**·A+B **미채택**·B 단독 `5c21776` **채택**) → `CMD-20261225-009` Beta 6.3.4 B 단독 배포(`85a062b`). 원 보고 항목: **`CMD-20261225-008` 기어 나이트 렌더링 구조 최적화 1차 — 반복 기하 경로 캐시**(기준 Beta 6.3.3 `bd22a39` · 브랜치 `tmp/gearknight-render-opt-cmd008` · worktree `/workspace/BBS_gearknight_render_cmd008` · P0 함수별 비용 재분석 → P1 후보 A Path2D 경로 재사용 → P2 후보 B 제한적 오프스크린 이미지 캐시(독립 실험) → P3 동일 tick 480×480 픽셀 완전 일치 우선·안전 통로·예고선 차이 임의 채택 금지 → P4 모바일 4× 33.0→36.3·저사양 6× 22.4→24.6 FPS 권장 목표 · A 단독 vs A+B 조합 비교 · 채택 시 Beta 6.3.4 후보). *기록 완료, 착수는 다음 사이클*. 이후 대기열: 기어 나이트 추가 렌더링 병목 개선 → 반격 UI 렌더링 최적화 → 공통 성능 개선 효과 종합 검증 → 크로노·기어 나이트·보이드·미러 전수 QA → Glitch 최신 기준 동기화 검토 → 후속 업데이트 계획서 → Root 등 다음 보스 구상(조건부).
 - GPT가 새 CMD를 제시하면 그 범위·합격 기준을 따른다. 새 피드백·중대 결함(흰 화면·전투 진입 불가·기록 유실·판정 오류)은 최상단으로 끌어올린다.
 

@@ -63,3 +63,8 @@
 - **롤백 기준: Beta 6.3.3 `bd22a39`**(배포 직전 정상 main `ceefd94`) — `git revert 85a062b 0c95f4b 7f5532e 5c21776` 후 일반 push(force 금지). 코드만 되돌리려면 `5c21776` revert(릴리스 표기·패치노트는 별도 판단).
 - **미검증 유지**: 사람 직접 플레이·청취 · Android/iOS 실기기(모바일 모사는 headless Chromium 소프트웨어 래스터·CPU 스로틀) · Firefox/WebKit · 물리 120/144Hz · 장시간(10분+) 생존.
 - GPT 기술 검수·배포 후 검수 기록: `docs/GPT_TO_PICKLE.md` 하단 · `docs/GEARKNIGHT_RENDER_OPT_CMD008_20261225.md` §8~§9.
+
+## 4. GPT 배포 후 최종 검수 (2026-12-25 08:1x KST)
+
+- **합격 — `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`** ("Beta 6.3.4 라이브 배포 최종 검수 합격이야. B 단독 채택 지시와 배포 전 보완 사항이 정확하게 반영되었어."). Actions·릴리스 변경 파일·Pages/Vercel 34/34·캐시 공유 7/7·폴백 7/7·5,958/5,958·DB 0 직접 확인, 자율 배포 게이트 10항 합격, 추가 수정·재배포 불필요. `CMD-20261225-009` 종료.
+- **다음 작업 `CMD-20261225-010` — 기어 나이트 렌더링 최적화 2차: 래스터 비용 절감**(기준 Beta 6.3.4 `85a062b` · 브랜치 `tmp/gearknight-raster-opt-cmd010` · worktree `/workspace/BBS_gearknight_raster_cmd010` · 후보 A 던져지는 기어 외형 제한적 래스터 캐시 · 후보 B 회전기어 그라디언트 중복 생성 감소 · 목표 mobile 42.4+·lowend 27.5+·Paint 18.58ms 이하 · 채택 시 Beta 6.3.5 후보) — **기록·보고만, 착수는 다음 사이클**.
