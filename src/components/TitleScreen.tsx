@@ -5,7 +5,7 @@ import { fetchRecords, type TowerRecord } from '../lib/records';
 import { sfx, sound } from '../game/sound';
 import BossPortrait from './BossPortrait';
 import SettingsModal from './SettingsModal';
-import PatchNotesModal from './PatchNotesModal';
+import PatchNotesModalLoader from './PatchNotesModalLoader';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
 import { MIRROR_ATTACK_LABEL, MIRROR_PRACTICE_PATTERNS, type MirrorAttackId } from '../game/mirrorTitleMeta';
@@ -139,6 +139,22 @@ export default function TitleScreen({
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPatchNotes, setShowPatchNotes] = useState(false);
+  // 패치노트 모달은 동적 import 청크로 분리한다(CMD-20261225-002). 재시도 횟수·실패 여부로 lazy 컴포넌트를 새로 만든다.
+  const [patchNotesAttempt, setPatchNotesAttempt] = useState(0);
+  const [patchNotesFailed, setPatchNotesFailed] = useState(false);
+  const openPatchNotes = useCallback(() => {
+    if (patchNotesFailed) {
+      setPatchNotesFailed(false);
+      setPatchNotesAttempt((n) => n + 1);
+    }
+    setShowPatchNotes(true);
+  }, [patchNotesFailed]);
+  const closePatchNotes = useCallback(() => setShowPatchNotes(false), []);
+  const retryPatchNotes = useCallback(() => {
+    setPatchNotesFailed(false);
+    setPatchNotesAttempt((n) => n + 1);
+  }, []);
+  const markPatchNotesFailed = useCallback(() => setPatchNotesFailed(true), []);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
   const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind | VoidPattern | MirrorAttackId>('throw');
   // Mirror 연습 전용 진입 선택(단계·무한 사이클·반격 타이밍).
@@ -238,7 +254,7 @@ export default function TitleScreen({
         <div className="flex w-full items-center justify-end gap-2">
           <button
             type="button"
-            onClick={() => setShowPatchNotes(true)}
+            onClick={openPatchNotes}
             aria-label="패치노트 열기"
             title="패치노트"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/85 px-3 text-xs font-bold text-amber-200 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-amber-400 hover:text-amber-100"
@@ -586,7 +602,13 @@ export default function TitleScreen({
       </div>
 
       <SettingsModal open={showSettings} onRequestClose={() => setShowSettings(false)} />
-      <PatchNotesModal open={showPatchNotes} onClose={() => setShowPatchNotes(false)} />
+      <PatchNotesModalLoader
+        open={showPatchNotes}
+        attempt={patchNotesAttempt}
+        onClose={closePatchNotes}
+        onRetry={retryPatchNotes}
+        onFailure={markPatchNotesFailed}
+      />
 
       <span className="absolute bottom-3 right-4 z-10 text-[11px] tracking-wider text-slate-400">
         Beta 6.3.1

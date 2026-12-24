@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { X, ScrollText, Sparkles, Wrench, ShieldCheck } from 'lucide-react';
 
 type PatchEntry = {
@@ -477,6 +477,11 @@ const PATCHES: PatchEntry[] = [
 ];
 
 export default function PatchNotesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  // 키보드로 열었을 때 포커스가 모달 안(닫기 버튼)으로 이동하도록 한다(CMD-20261225-002 P3 키보드 검증, 외형 변경 없음).
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) closeButtonRef.current?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -512,6 +517,7 @@ export default function PatchNotesModal({ open, onClose }: { open: boolean; onCl
             </div>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="패치노트 닫기"
