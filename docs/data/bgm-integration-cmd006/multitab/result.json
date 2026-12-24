@@ -1,0 +1,244 @@
+{
+  "startedAt": "2026-12-24T00:31:22.700Z",
+  "env": "headless Chromium, 한 브라우저 context(같은 프로필·localStorage) 두 탭",
+  "policy": "기존 정책 유지: 다중 탭 동기화 기능 신규 구현 없음. 위험 계측·문서화만.",
+  "scenarios": {
+    "quotaAndOtherKey": {
+      "A1ApproxMs": 2383,
+      "quota": {
+        "attempts": 2,
+        "blocked": 2
+      },
+      "B": 22167,
+      "chronoSeeded": 12345,
+      "storageEventsInA": 33
+    },
+    "quotaRecovery": {
+      "A1ApproxMs": 2383,
+      "B": 22167,
+      "A2ApproxMs": 2167,
+      "final": 42383,
+      "keys": [
+        "chrono:normal:easy:survival",
+        "mirror:endless:impossible:survival"
+      ]
+    },
+    "sameKeySequential": {
+      "before": 42383,
+      "B2": 42383,
+      "final": 42383
+    },
+    "staleWriteRace": {
+      "reproducedLostUpdate": true,
+      "note": "submitRun은 loadBestRecords(전체 파일 읽기)→persist(전체 JSON setItem)이라, 서로 다른 탭 스레드에서 두 구간 사이에 끼어들면 마지막 쓰기가 앞선 탭의 변경을 덮어쓸 수 있다. 실제 게임 UI로 마이크로초 동시 완료는 자연 재현되지 않아 storage 수준으로 재현했다."
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 탭 A quota 실패: 저장 시도 차단·영구 저장소에는 새 Mirror 기록 없음(메모리만)",
+      "ok": true,
+      "detail": {
+        "quota": {
+          "attempts": 2,
+          "blocked": 2
+        },
+        "stored": null,
+        "A1ApproxMs": 2383
+      }
+    },
+    {
+      "name": "S1 탭 B 정상 저장: Mirror 기록 저장·A의 quota 실패와 무관",
+      "ok": true,
+      "detail": {
+        "B": 22167
+      }
+    },
+    {
+      "name": "S1 탭 A가 storage 이벤트 수신(다른 탭 기록 변경 인지)",
+      "ok": true,
+      "detail": [
+        {
+          "key": "__clocktower_ach_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_ach_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_ach_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_ach_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": true
+        },
+        {
+          "key": "__clocktower_probe__",
+          "hadNew": false
+        },
+        {
+          "key": "clocktower.records.best.v1",
+          "hadNew": true
+        }
+      ]
+    },
+    {
+      "name": "S1 다른 키(Chrono normal easy) 보존·Mirror 키 공존",
+      "ok": true,
+      "detail": {
+        "chrono": 12345
+      }
+    },
+    {
+      "name": "S1 탭 A quota 복귀 후 저장: 최종 Mirror 기록 >= max(A1 메모리, B 저장, A2) — 우수 기록 유실 0·다른 키 보존",
+      "ok": true,
+      "detail": {
+        "A1ApproxMs": 2383,
+        "B": 22167,
+        "A2ApproxMs": 2167,
+        "final": 42383,
+        "keys": [
+          "chrono:normal:easy:survival",
+          "mirror:endless:impossible:survival"
+        ]
+      }
+    },
+    {
+      "name": "S2 동일 키 두 탭 순차 완료: 최종 기록 = max(기존, 새 탭 기록) — 열등 기록이 덮지 않음",
+      "ok": true,
+      "detail": {
+        "before": 42383,
+        "B2": 42383,
+        "final": 42383
+      }
+    },
+    {
+      "name": "S4 stale-write 경합 위험 재현(계측·문서화 대상; 새 동기화 기능은 구현하지 않음)",
+      "ok": true,
+      "detail": {
+        "lostA": true,
+        "readModifyWriteWholeFile": true
+      }
+    },
+    {
+      "name": "페이지·DB 쓰기 오류 0",
+      "ok": true,
+      "detail": {
+        "A": [],
+        "B": []
+      }
+    }
+  ],
+  "conclusion": "순차 완료(같은 키/다른 키)는 최신 localStorage 재읽기+isBetter 비교로 우수 기록이 보존되고 storage 이벤트로 다른 탭이 인지한다. 다만 submitRun의 전체파일 read-modify-write는 탭 간 동시 완료 시 좁은 유실 창이 있다(재현·문서화만; 해결책은 별도 승인 필요: setItem 재시도/CAS·키별 저장·BroadcastChannel 조정 등 — 이번에 미구현).",
+  "passed": 8,
+  "failed": 0
+}

@@ -1,0 +1,1947 @@
+{
+  "cmd": "CMD-20261224-006",
+  "startedAt": "2026-12-24T00:20:05.316Z",
+  "distDir": "dist",
+  "distAssets": [
+    {
+      "file": "BossBattle-CLk0D8--.js",
+      "bytes": 35141,
+      "sha256": "23a1656f2ebe766fec8498cd7eefa66f097191e906f197b60b48a2f9b27c6d05"
+    },
+    {
+      "file": "GearKnightBattle-C5BvtFs2.js",
+      "bytes": 32777,
+      "sha256": "1fcf4ae06c0bd37cae4bf1a3b51c738864ff8c5455f37274e70556e27bc1d46a"
+    },
+    {
+      "file": "MirrorBattle-CG93XU4u.js",
+      "bytes": 25694,
+      "sha256": "c8335bc17a6ab450a28a766aca2cd9a80d319e862471c59adf0edf6f1d57ed6e"
+    },
+    {
+      "file": "VoidBattle-BPVV3zsf.js",
+      "bytes": 30400,
+      "sha256": "5b1bcb39367fd7d6314b5960a4ba710382511f9ee6f685261b5045bd10533e71"
+    },
+    {
+      "file": "index-CsX1a_6B.js",
+      "bytes": 378635,
+      "sha256": "aaae8c880287711f25d9a25a20394ad7f1040b24a68b5f8e8c89e1e215a5ea96"
+    },
+    {
+      "file": "index-kwkn_4ya.css",
+      "bytes": 37947,
+      "sha256": "0564718f94ef09ff8dd18b9fe68a6d6d9fb526adde7391a8ae7b1fb0a47a34da"
+    }
+  ],
+  "notes": [
+    "headless Chromium(서버) 로컬 정적 서버 검증 — 운영 DB·외부 네트워크 없음",
+    "P0-B: title.mp3·mirror.mp3 응답을 서버에서 붙잡고, 700ms 유예 타이머 예약 시각 대비 타이틀 재선택 시각을 in-page window.setTimeout/clearTimeout 기록으로 0.1ms 단위 측정",
+    "BGM 재생 시작 = AudioBufferSourceNode.start(loop=true, 버퍼 길이 > 5s) · 파일 식별 = Response.arrayBuffer URL 태그",
+    "P2: CDP HeapProfiler.collectGarbage + Runtime.getHeapUsage, FinalizationRegistry로 디코드 버퍼 회수 추정(참고값)"
+  ],
+  "checks": [
+    {
+      "scenario": "P0-B",
+      "name": "P0-B 699ms 경계 대역 도달: 측정 간격 653.4ms",
+      "ok": true,
+      "detail": {
+        "gapMs": 653.4,
+        "planDelay": 650
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[699ms] 경계 측정: 재선택 간격 ≤ 699ms",
+      "ok": true,
+      "detail": {
+        "gapMs": 653.4,
+        "planDelay": 650
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[699ms] 유예 안 재선택 → title 취소 0(clearTimeout으로 예약 거둠)",
+      "ok": true,
+      "detail": {
+        "title": [
+          {
+            "ok": true,
+            "error": null,
+            "ab": "ok"
+          }
+        ],
+        "mirror": [
+          {
+            "ok": null,
+            "error": "AbortError",
+            "ab": null,
+            "abError": null
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[699ms] 진행 중 다운로드 재사용: title 요청 1회·디코드 1회·재생 1회",
+      "ok": true,
+      "detail": {
+        "fetches": 1,
+        "decodes": 1,
+        "starts": 1
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[699ms] 더 이상 원하지 않는 mirror만 유예 뒤 취소·디코드/재생 0",
+      "ok": true,
+      "detail": {
+        "mirror": [
+          {
+            "error": "AbortError",
+            "errorAt": 2751.4,
+            "ab": null,
+            "abError": null
+          }
+        ],
+        "mirrorDecodes": 0,
+        "mirrorStarts": 0
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[699ms] 최종 desired = title · BGM 재생 중 · 오디오 타이머 잔여 0",
+      "ok": true,
+      "detail": {
+        "bgm": "title",
+        "state": "running",
+        "pendingTimers": []
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[699ms] 콘솔/페이지 오류 0 · DB 요청 0",
+      "ok": true,
+      "detail": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "db": 0
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "P0-B 701ms 경계 대역 도달: 측정 간격 718.3ms",
+      "ok": true,
+      "detail": {
+        "gapMs": 718.3,
+        "planDelay": 715
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[701ms] 경계 측정: 재선택 간격 ≥ 701ms",
+      "ok": true,
+      "detail": {
+        "gapMs": 718.3,
+        "planDelay": 715
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[701ms] 유예 만료 → 이전 title 요청 취소(1차 error) 후 새 다운로드 시작(요청 2회)",
+      "ok": true,
+      "detail": {
+        "title": [
+          {
+            "ok": null,
+            "error": "AbortError",
+            "ab": null,
+            "t": 136.2,
+            "errorAt": 1781.2
+          },
+          {
+            "ok": true,
+            "error": null,
+            "ab": "ok",
+            "t": 1799.1,
+            "errorAt": null
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[701ms] 새 다운로드로 title 정확히 1회 재생(이전 취소 요청 재생 0)",
+      "ok": true,
+      "detail": {
+        "titleStarts": 1,
+        "allStarts": [
+          "title.mp3"
+        ]
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[701ms] mirror 취소·디코드/재생 0 · desired = title · 오디오 타이머 잔여 0",
+      "ok": true,
+      "detail": {
+        "mirror": [
+          {
+            "error": "AbortError",
+            "ab": null
+          }
+        ],
+        "mirrorStarts": 0,
+        "bgm": "title",
+        "pendingTimers": []
+      }
+    },
+    {
+      "scenario": "P0-B",
+      "name": "[701ms] 콘솔/페이지 오류 0 · DB 요청 0",
+      "ok": true,
+      "detail": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "db": 0
+      }
+    },
+    {
+      "scenario": "P1-1",
+      "name": "조작 가능 시점까지 보스 청크 요청 0",
+      "ok": true,
+      "detail": {
+        "jsAtInteractive": [
+          "http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js"
+        ]
+      }
+    },
+    {
+      "scenario": "P1-1",
+      "name": "사전 로딩은 기본 선택 보스(크로노) 1종만 — 불필요한 보스 청크 0",
+      "ok": true,
+      "detail": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 0
+      }
+    },
+    {
+      "scenario": "P1-1",
+      "name": "콜드 로딩 BGM(mp3) 요청 0 · 사전 로딩만으로 BGM 재생 0",
+      "ok": true,
+      "detail": {
+        "mp3Requests": [],
+        "starts": 0,
+        "fetches": 0,
+        "audio": {
+          "state": "none",
+          "bgm": "title",
+          "settings": {
+            "muted": false,
+            "sfxEnabled": true,
+            "volume": 0.7,
+            "bgmEnabled": true,
+            "bgmVolume": 0.45
+          }
+        }
+      }
+    },
+    {
+      "scenario": "P1-1",
+      "name": "오디오 리소스(mp3) 로드 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "scenario": "P1-1",
+      "name": "콘솔/페이지 오류 0 · DB 요청 0 · 실패 요청 0",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": [],
+        "db": [],
+        "failed": []
+      }
+    },
+    {
+      "scenario": "P1-2",
+      "name": "선택 보스(미러) 청크 사전 로딩 완료",
+      "ok": true,
+      "detail": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 1
+      }
+    },
+    {
+      "scenario": "P1-2",
+      "name": "미러 코드 사전 로딩만으로 음악 변경 0(mirror.mp3 요청 0 · desired=title · title 1회 재생 유지)",
+      "ok": true,
+      "detail": {
+        "mp3AfterMirror": [
+          "http://127.0.0.1:36381/BBS/audio/title.mp3"
+        ],
+        "bgm": "title",
+        "starts": [
+          "title.mp3"
+        ]
+      }
+    },
+    {
+      "scenario": "P1-2",
+      "name": "보이드 선택·사전 로딩 뒤에도 void.mp3 요청 0 · 음악은 title 유지",
+      "ok": true,
+      "detail": {
+        "chunksEnd": {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 1
+        },
+        "mp3": [
+          "http://127.0.0.1:36381/BBS/audio/title.mp3"
+        ],
+        "bgm": "title",
+        "starts": [
+          "title.mp3"
+        ]
+      }
+    },
+    {
+      "scenario": "P1-2",
+      "name": "콘솔/페이지 오류 0 · DB 요청 0",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "page": [],
+        "db": []
+      }
+    },
+    {
+      "scenario": "P1-3",
+      "name": "전투 진입 청크 로딩 중 취소 경로 실행(로딩 화면 또는 인트로 타이틀 복귀)",
+      "ok": true,
+      "detail": {
+        "pathTaken": "loading-cancel",
+        "tEntryClick": 2003.300000000745,
+        "tBackTitle": 2198.600000000559
+      }
+    },
+    {
+      "scenario": "P1-3",
+      "name": "타이틀 음악 정상 복귀: 취소 후 title.mp3 재생 1회 · desired=title · running",
+      "ok": true,
+      "detail": {
+        "titleHit": 1,
+        "titleStarts": 1,
+        "bgm": "title",
+        "state": "running"
+      }
+    },
+    {
+      "scenario": "P1-3",
+      "name": "떠난 미러 BGM은 디코드/재생 0(유예 뒤 다운로드 중단) · 미러 청크는 백그라운드 완료",
+      "ok": true,
+      "detail": {
+        "mirrorStarts": 0,
+        "mirrorDecodes": 0,
+        "mirror": [
+          {
+            "ok": true,
+            "error": null,
+            "ab": "error",
+            "abError": "AbortError",
+            "abErrorAt": 2848.9
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "P1-3",
+      "name": "title.mp3 요청 1회(유예 안 재선택 재사용) 또는 취소 후 재요청 1회 — 최종 정상",
+      "ok": true,
+      "detail": [
+        {
+          "t": 1444.4,
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "scenario": "P1-3",
+      "name": "오디오 타이머 잔여 0 · 콘솔/페이지 오류 0 · DB 요청 0",
+      "ok": true,
+      "detail": {
+        "pendingTimers": [],
+        "console": [],
+        "page": [],
+        "db": []
+      }
+    },
+    {
+      "scenario": "P1-4",
+      "name": "진입 청크 실패 시 오류 화면·다시 시도 버튼 표시(흰 화면 아님)",
+      "ok": true,
+      "detail": {
+        "errInfo": {
+          "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+          "hasRetry": true
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "scenario": "P1-4",
+      "name": "다시 시도 → ?retry=1 재요청 성공(200)",
+      "ok": true,
+      "detail": {
+        "attempts": 2,
+        "retryReqs": [
+          "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js",
+          "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js?retry=1"
+        ],
+        "retryRes": [
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js?retry=1",
+            "status": 200
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "P1-4",
+      "name": "재시도 성공 후 전투 화면 마운트",
+      "ok": true,
+      "detail": {
+        "canvas": true
+      }
+    },
+    {
+      "scenario": "P1-4",
+      "name": "해당 보스(미러) BGM 정상 재생 1회 · mirror.mp3 요청 1회 · desired=mirror",
+      "ok": true,
+      "detail": {
+        "hit": 1,
+        "starts": [
+          "mirror.mp3"
+        ],
+        "mirrorFetches": [
+          {
+            "ok": true,
+            "error": null
+          }
+        ],
+        "bgm": "mirror"
+      }
+    },
+    {
+      "scenario": "P1-4",
+      "name": "의도된 청크 실패 외 콘솔 오류 0 · 페이지 오류 0 · DB 요청 0 · 오디오 타이머 잔여 0",
+      "ok": true,
+      "detail": {
+        "console": [
+          "Failed to load resource: net::ERR_FAILED",
+          "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js",
+          "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js \n    at Lazy\n    at Suspense\n    at Tg (http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js:9:267018)\n    at Cg (http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js:9:267467)"
+        ],
+        "unexpectedConsole": [],
+        "page": [],
+        "db": [],
+        "pendingTimers": []
+      }
+    },
+    {
+      "scenario": "P1-5",
+      "name": "빠른 보스 변경(미러→보이드): 중간 미러 청크 요청 0 · 마지막 보이드 1회",
+      "ok": true,
+      "detail": {
+        "chunksMid": {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "selections": [
+          {
+            "name": "미러",
+            "t": 2264
+          },
+          {
+            "name": "보이드",
+            "t": 2409
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "P1-5",
+      "name": "선택 단계에서 음악 변경 0(mirror.mp3·void.mp3 요청 0 · desired=title)",
+      "ok": true,
+      "detail": {
+        "mp3": [
+          "http://127.0.0.1:36381/BBS/audio/title.mp3",
+          "http://127.0.0.1:36381/BBS/audio/void.mp3"
+        ],
+        "bgm": "title",
+        "starts": []
+      }
+    },
+    {
+      "scenario": "P1-5",
+      "name": "마지막 보스(보이드) BGM만 정상 재생 1회",
+      "ok": true,
+      "detail": {
+        "hit": 1,
+        "starts": [
+          "void.mp3"
+        ]
+      }
+    },
+    {
+      "scenario": "P1-5",
+      "name": "void.mp3 요청 1회 · mirror.mp3 요청 0 · desired=void",
+      "ok": true,
+      "detail": {
+        "voidFetches": 1,
+        "mirrorFetches": 0,
+        "bgm": "void"
+      }
+    },
+    {
+      "scenario": "P1-5",
+      "name": "콘솔/페이지 오류 0(취소된 이전 곡 요청 제외) · DB 요청 0",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "allowed": [],
+        "page": [],
+        "db": []
+      }
+    },
+    {
+      "scenario": "P1-8",
+      "name": "public/audio/* 5트랙 SHA-256 = Beta 6.2.2 기준선 불변(특히 mirror.mp3 dac87311…)",
+      "ok": true,
+      "detail": [
+        {
+          "file": "title.mp3",
+          "expected": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+          "publicSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+          "distSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+          "match": true,
+          "publicBytes": 1393101
+        },
+        {
+          "file": "chrono.mp3",
+          "expected": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+          "publicSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+          "distSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+          "match": true,
+          "publicBytes": 1393101
+        },
+        {
+          "file": "gearknight.mp3",
+          "expected": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+          "publicSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+          "distSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+          "match": true,
+          "publicBytes": 1393101
+        },
+        {
+          "file": "void.mp3",
+          "expected": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+          "publicSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+          "distSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+          "match": true,
+          "publicBytes": 2148765
+        },
+        {
+          "file": "mirror.mp3",
+          "expected": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+          "publicSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+          "distSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+          "match": true,
+          "publicBytes": 950482
+        }
+      ]
+    },
+    {
+      "scenario": "P1-8",
+      "name": "mirror.mp3 SHA-256 = dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd (950,482 bytes)",
+      "ok": true,
+      "detail": {
+        "file": "mirror.mp3",
+        "expected": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "publicSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "distSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "match": true,
+        "publicBytes": 950482
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "음소거 토글: 설정 반영(true→false) · 재생 상태/곡 유지 · 새 재생 시작 0",
+      "ok": true,
+      "detail": {
+        "mutedSetting": true,
+        "unmutedSetting": false,
+        "mutedBgm": "title",
+        "mutedState": "running",
+        "startsDelta": 0,
+        "desiredAfter": "title"
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "25회 왕복 모두 BGM 재생 누락 0 (mirror 25회 · title 26회)",
+      "ok": true,
+      "detail": {
+        "missedCycles": 0,
+        "mirrorStarts": 25,
+        "titleStarts": 26,
+        "cyclesSample": [
+          {
+            "cycle": 1,
+            "ms": 585,
+            "mirrorHit": true,
+            "titleHit": true
+          },
+          {
+            "cycle": 2,
+            "ms": 557,
+            "mirrorHit": true,
+            "titleHit": true
+          },
+          {
+            "cycle": 3,
+            "ms": 562,
+            "mirrorHit": true,
+            "titleHit": true
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "오디오 타이머 누적 0: 종료 후 잔여 0 · 모든 타이머 종료/취소 · 피크는 진행 중 재생 수만큼만",
+      "ok": true,
+      "detail": {
+        "pending": [],
+        "peakPending": 5,
+        "recs": 50,
+        "byDelay": {
+          "1050": 50
+        },
+        "unfiredOrUncleared": 0
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "종료된 AudioBufferSourceNode 정리: 이전 곡 소스 전부 stop·disconnect · 현재 소스 1개만 재생 중",
+      "ok": true,
+      "detail": {
+        "music": {
+          "total": 51,
+          "started": 51,
+          "stopped": 50,
+          "disconnected": 50,
+          "active": 1,
+          "stoppedNotDisconnected": 0
+        }
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "페이드 정리 후 활성 오디오 노드 수 고정(5회차=12회차=25회차 ≤ 6) — 노드 누적 정리",
+      "ok": true,
+      "detail": {
+        "cycle5": {
+          "activeCount": 4,
+          "activeByKind": {
+            "gain": 3,
+            "bufferSource": 1
+          },
+          "musicActive": 1,
+          "musicStopped": 10,
+          "musicDisconnected": 10
+        },
+        "cycle12": {
+          "activeCount": 4,
+          "activeByKind": {
+            "gain": 3,
+            "bufferSource": 1
+          },
+          "musicActive": 1,
+          "musicStopped": 24,
+          "musicDisconnected": 24
+        },
+        "cycle25": {
+          "activeCount": 4,
+          "activeByKind": {
+            "gain": 3,
+            "bufferSource": 1
+          },
+          "musicActive": 1,
+          "musicStopped": 50,
+          "musicDisconnected": 50
+        }
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "디코드 버퍼 GC: 51회 디코드 후 GC 뒤 남은 버퍼 소수(이전 곡 버퍼 불필요 유지 0)",
+      "ok": true,
+      "detail": {
+        "decodedTotal": 51,
+        "finalized": 50
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "힙 추이: GC 후 used 3335656 → 4456336 (Δ 1094 KiB, < 8 MiB)",
+      "ok": true,
+      "detail": [
+        {
+          "cycle": 0,
+          "cdpUsed": 3335656,
+          "cdpTotal": 5390336,
+          "perf": {
+            "used": 4408914,
+            "total": 5677954
+          }
+        },
+        {
+          "cycle": 5,
+          "cdpUsed": 3985136,
+          "cdpTotal": 5390336,
+          "perf": {
+            "used": 5059680,
+            "total": 5418560
+          }
+        },
+        {
+          "cycle": 12,
+          "cdpUsed": 4388604,
+          "cdpTotal": 5914624,
+          "perf": {
+            "used": 5466726,
+            "total": 5856846
+          }
+        },
+        {
+          "cycle": 25,
+          "cdpUsed": 4460116,
+          "cdpTotal": 6176768,
+          "perf": {
+            "used": 5534730,
+            "total": 6069838
+          }
+        },
+        {
+          "cycle": "end",
+          "cdpUsed": 4456336,
+          "cdpTotal": 6176768,
+          "perf": {
+            "used": 5534570,
+            "total": 6069838
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "P2",
+      "name": "탭 숨김·복귀: BGM 상태 유지(추가 재생 0 · desired 유지 · running · 타이머 잔여 0)",
+      "ok": true,
+      "detail": {
+        "mode": "simulated-visibilitychange",
+        "during": "hidden(sim)",
+        "afterState": "visible",
+        "startsDelta": 0,
+        "bgm": "title",
+        "state": "running",
+        "pendingTimers": 0
+      }
+    },
+    {
+      "scenario": "P2",
+      "name": "보스 청크 재요청 0(모듈 캐시 재사용) · 콘솔/페이지 오류 0 · DB 요청 0",
+      "ok": true,
+      "detail": {
+        "jsMirrorRequests": 1,
+        "console": [],
+        "page": [],
+        "db": []
+      }
+    }
+  ],
+  "p0Boundary": {
+    "699": {
+      "gapMs": 653.4,
+      "planDelay": 650,
+      "titleFetches": [
+        {
+          "t": 418.2,
+          "ok": true,
+          "error": null,
+          "errorAt": null,
+          "responseAt": 2160.6
+        }
+      ],
+      "mirrorFetches": [
+        {
+          "t": 1397.6,
+          "ok": null,
+          "error": "AbortError",
+          "errorAt": 2751.4
+        }
+      ],
+      "starts": [
+        {
+          "t": 2402.6,
+          "file": "title.mp3"
+        }
+      ],
+      "decodeCount": 1,
+      "timer700": [
+        {
+          "id": 7,
+          "delay": 700,
+          "t": 1397.6,
+          "cleared": true,
+          "clearedT": 2051,
+          "fired": false,
+          "firedT": null
+        },
+        {
+          "id": 9,
+          "delay": 700,
+          "t": 2051,
+          "cleared": false,
+          "clearedT": null,
+          "fired": false,
+          "firedT": null
+        }
+      ],
+      "state": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "dbRequests": [],
+        "failed": [
+          {
+            "url": "http://127.0.0.1:36381/BBS/audio/mirror.mp3",
+            "error": "net::ERR_ABORTED"
+          }
+        ],
+        "mp3Requests": [
+          "http://127.0.0.1:36381/BBS/audio/title.mp3",
+          "http://127.0.0.1:36381/BBS/audio/mirror.mp3"
+        ],
+        "jsRequests": [
+          "http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js",
+          "http://127.0.0.1:36381/BBS/assets/BossBattle-CLk0D8--.js",
+          "http://127.0.0.1:36381/BBS/assets/RotateNotice-Dts-CnQP.js",
+          "http://127.0.0.1:36381/BBS/assets/gearKnightCurve-CaP2730I.js",
+          "http://127.0.0.1:36381/BBS/assets/achievementTrackers-Cd48iBQc.js",
+          "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js"
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js",
+            "status": 200
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/BossBattle-CLk0D8--.js",
+            "status": 200
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "status": 200
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/achievementTrackers-Cd48iBQc.js",
+            "status": 200
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/RotateNotice-Dts-CnQP.js",
+            "status": 200
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js",
+            "status": 200
+          }
+        ]
+      }
+    },
+    "701": {
+      "gapMs": 718.3,
+      "planDelay": 715,
+      "titleFetches": [
+        {
+          "t": 136.2,
+          "ok": null,
+          "error": "AbortError",
+          "errorAt": 1781.2,
+          "responseAt": null
+        },
+        {
+          "t": 1799.1,
+          "ok": true,
+          "error": null,
+          "errorAt": null,
+          "responseAt": 1892.5
+        }
+      ],
+      "mirrorFetches": [
+        {
+          "t": 1080.8,
+          "ok": null,
+          "error": "AbortError",
+          "errorAt": 2499.3
+        }
+      ],
+      "starts": [
+        {
+          "t": 2134,
+          "file": "title.mp3"
+        }
+      ],
+      "decodeCount": 1,
+      "timer700": [
+        {
+          "id": 7,
+          "delay": 700,
+          "t": 1080.8,
+          "cleared": false,
+          "clearedT": null,
+          "fired": true,
+          "firedT": 1781
+        },
+        {
+          "id": 9,
+          "delay": 700,
+          "t": 1799.1,
+          "cleared": false,
+          "clearedT": null,
+          "fired": false,
+          "firedT": null
+        }
+      ],
+      "state": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "dbRequests": [],
+        "failed": [
+          {
+            "url": "http://127.0.0.1:36381/BBS/audio/title.mp3",
+            "error": "net::ERR_ABORTED"
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/audio/mirror.mp3",
+            "error": "net::ERR_ABORTED"
+          }
+        ],
+        "mp3Requests": [
+          "http://127.0.0.1:36381/BBS/audio/title.mp3",
+          "http://127.0.0.1:36381/BBS/audio/mirror.mp3",
+          "http://127.0.0.1:36381/BBS/audio/title.mp3"
+        ],
+        "jsRequests": [
+          "http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js",
+          "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js",
+          "http://127.0.0.1:36381/BBS/assets/RotateNotice-Dts-CnQP.js"
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js",
+            "status": 200
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/RotateNotice-Dts-CnQP.js",
+            "status": 200
+          },
+          {
+            "url": "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js",
+            "status": 200
+          }
+        ]
+      }
+    }
+  },
+  "p1": {
+    "cold": {
+      "chunksAtInteractive": {
+        "chrono": 0,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 0
+      },
+      "chunksAfter": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 0
+      },
+      "audio": {
+        "state": "none",
+        "bgm": "title",
+        "settings": {
+          "muted": false,
+          "sfxEnabled": true,
+          "volume": 0.7,
+          "bgmEnabled": true,
+          "bgmVolume": 0.45
+        }
+      },
+      "mp3Requests": [],
+      "jsRequests": [
+        "http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js",
+        "http://127.0.0.1:36381/BBS/assets/BossBattle-CLk0D8--.js",
+        "http://127.0.0.1:36381/BBS/assets/RotateNotice-Dts-CnQP.js",
+        "http://127.0.0.1:36381/BBS/assets/gearKnightCurve-CaP2730I.js",
+        "http://127.0.0.1:36381/BBS/assets/achievementTrackers-Cd48iBQc.js"
+      ]
+    },
+    "preloadNoMusic": {
+      "chunksAfterMirror": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 0,
+        "mirror": 1
+      },
+      "chunksEnd": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 1,
+        "mirror": 1
+      },
+      "mp3Requests": [
+        "http://127.0.0.1:36381/BBS/audio/title.mp3"
+      ],
+      "starts": [
+        "title.mp3"
+      ],
+      "bgm": "title"
+    },
+    "entryCancel": {
+      "pathTaken": "loading-cancel",
+      "tEntryClick": 2003.300000000745,
+      "tBackTitle": 2198.600000000559,
+      "titleFetches": [
+        {
+          "t": 1444.4,
+          "ok": true,
+          "error": null,
+          "ab": "ok",
+          "abError": null
+        }
+      ],
+      "mirrorFetches": [
+        {
+          "t": 2069.9,
+          "ok": true,
+          "error": null,
+          "ab": "error",
+          "abError": "AbortError",
+          "abErrorAt": 2848.9
+        }
+      ],
+      "starts": [
+        {
+          "t": 9392.7,
+          "file": "title.mp3"
+        }
+      ],
+      "decodes": [
+        {
+          "t": 9058.1,
+          "file": "title.mp3",
+          "ok": true
+        }
+      ],
+      "timerRecs": [
+        {
+          "id": 7,
+          "delay": 700,
+          "t": 2069.9,
+          "cleared": true,
+          "clearedT": 2147.2,
+          "fired": false,
+          "firedT": null
+        },
+        {
+          "id": 8,
+          "delay": 700,
+          "t": 2147.2,
+          "cleared": false,
+          "clearedT": null,
+          "fired": true,
+          "firedT": 2847.7
+        }
+      ],
+      "audio": {
+        "state": "running",
+        "bgm": "title",
+        "settings": {
+          "muted": false,
+          "sfxEnabled": true,
+          "volume": 0.7,
+          "bgmEnabled": true,
+          "bgmVolume": 0.45
+        }
+      },
+      "pendingTimers": [],
+      "state": {
+        "failed": [
+          {
+            "url": "http://127.0.0.1:36381/BBS/audio/mirror.mp3",
+            "error": "net::ERR_ABORTED"
+          }
+        ],
+        "mp3Requests": [
+          "http://127.0.0.1:36381/BBS/audio/title.mp3",
+          "http://127.0.0.1:36381/BBS/audio/mirror.mp3"
+        ],
+        "jsRequests": [
+          "http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js",
+          "http://127.0.0.1:36381/BBS/assets/BossBattle-CLk0D8--.js",
+          "http://127.0.0.1:36381/BBS/assets/RotateNotice-Dts-CnQP.js",
+          "http://127.0.0.1:36381/BBS/assets/gearKnightCurve-CaP2730I.js",
+          "http://127.0.0.1:36381/BBS/assets/achievementTrackers-Cd48iBQc.js",
+          "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js"
+        ]
+      }
+    },
+    "chunkFailRetry": {
+      "attempts": 2,
+      "retryReqs": [
+        "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js",
+        "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js?retry=1"
+      ],
+      "retryRes": [
+        {
+          "url": "http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js?retry=1",
+          "status": 200
+        }
+      ],
+      "errInfo": {
+        "text": "Load Failed미러 전투를 불러오지 못했습니다전투 코드를 내려받는 중 문제가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.다시 시도타이틀로 돌아가기페이지 새로고침",
+        "hasRetry": true
+      },
+      "starts": [
+        {
+          "t": 9225.1,
+          "file": "mirror.mp3"
+        }
+      ],
+      "mirrorFetches": [
+        {
+          "t": 2255.1,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js",
+        "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36381/BBS/assets/MirrorBattle-CG93XU4u.js \n    at Lazy\n    at Suspense\n    at Tg (http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js:9:267018)\n    at Cg (http://127.0.0.1:36381/BBS/assets/index-CsX1a_6B.js:9:267467)"
+      ]
+    },
+    "rapidSelect": {
+      "selections": [
+        {
+          "name": "미러",
+          "t": 2264
+        },
+        {
+          "name": "보이드",
+          "t": 2409
+        }
+      ],
+      "chunksMid": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 1,
+        "mirror": 0
+      },
+      "chunksAfter": {
+        "chrono": 1,
+        "gearknight": 0,
+        "void": 1,
+        "mirror": 0
+      },
+      "starts": [
+        {
+          "t": 15477.1,
+          "file": "void.mp3"
+        }
+      ],
+      "fetches": [
+        {
+          "file": "title.mp3",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "void.mp3",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "audio": {
+        "state": "running",
+        "bgm": "void",
+        "settings": {
+          "muted": false,
+          "sfxEnabled": true,
+          "volume": 0.7,
+          "bgmEnabled": true,
+          "bgmVolume": 0.45
+        }
+      },
+      "consoleErrors": []
+    },
+    "audioSha256": [
+      {
+        "file": "title.mp3",
+        "expected": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "publicSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "distSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "match": true,
+        "publicBytes": 1393101
+      },
+      {
+        "file": "chrono.mp3",
+        "expected": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "publicSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "distSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "match": true,
+        "publicBytes": 1393101
+      },
+      {
+        "file": "gearknight.mp3",
+        "expected": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "publicSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "distSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "match": true,
+        "publicBytes": 1393101
+      },
+      {
+        "file": "void.mp3",
+        "expected": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "publicSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "distSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "match": true,
+        "publicBytes": 2148765
+      },
+      {
+        "file": "mirror.mp3",
+        "expected": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "publicSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "distSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "match": true,
+        "publicBytes": 950482
+      }
+    ]
+  },
+  "audioSha256": [
+    {
+      "file": "title.mp3",
+      "expected": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "publicSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "distSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "match": true,
+      "publicBytes": 1393101
+    },
+    {
+      "file": "chrono.mp3",
+      "expected": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "publicSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "distSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "match": true,
+      "publicBytes": 1393101
+    },
+    {
+      "file": "gearknight.mp3",
+      "expected": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "publicSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "distSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "match": true,
+      "publicBytes": 1393101
+    },
+    {
+      "file": "void.mp3",
+      "expected": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+      "publicSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+      "distSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+      "match": true,
+      "publicBytes": 2148765
+    },
+    {
+      "file": "mirror.mp3",
+      "expected": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "publicSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "distSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "match": true,
+      "publicBytes": 950482
+    }
+  ],
+  "p2": {
+    "cycles": 25,
+    "heap": [
+      {
+        "cycle": 0,
+        "cdpUsed": 3335656,
+        "cdpTotal": 5390336,
+        "perf": {
+          "used": 4408914,
+          "total": 5677954
+        }
+      },
+      {
+        "cycle": 5,
+        "cdpUsed": 3985136,
+        "cdpTotal": 5390336,
+        "perf": {
+          "used": 5059680,
+          "total": 5418560
+        }
+      },
+      {
+        "cycle": 12,
+        "cdpUsed": 4388604,
+        "cdpTotal": 5914624,
+        "perf": {
+          "used": 5466726,
+          "total": 5856846
+        }
+      },
+      {
+        "cycle": 25,
+        "cdpUsed": 4460116,
+        "cdpTotal": 6176768,
+        "perf": {
+          "used": 5534730,
+          "total": 6069838
+        }
+      },
+      {
+        "cycle": "end",
+        "cdpUsed": 4456336,
+        "cdpTotal": 6176768,
+        "perf": {
+          "used": 5534570,
+          "total": 6069838
+        }
+      }
+    ],
+    "cycleTimes": [
+      {
+        "cycle": 1,
+        "ms": 585,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 2,
+        "ms": 557,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 3,
+        "ms": 562,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 4,
+        "ms": 574,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 5,
+        "ms": 460,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 6,
+        "ms": 451,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 7,
+        "ms": 569,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 8,
+        "ms": 452,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 9,
+        "ms": 552,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 10,
+        "ms": 449,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 11,
+        "ms": 552,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 12,
+        "ms": 551,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 13,
+        "ms": 444,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 14,
+        "ms": 443,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 15,
+        "ms": 439,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 16,
+        "ms": 550,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 17,
+        "ms": 441,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 18,
+        "ms": 463,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 19,
+        "ms": 443,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 20,
+        "ms": 557,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 21,
+        "ms": 458,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 22,
+        "ms": 458,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 23,
+        "ms": 454,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 24,
+        "ms": 446,
+        "mirrorHit": true,
+        "titleHit": true
+      },
+      {
+        "cycle": 25,
+        "ms": 454,
+        "mirrorHit": true,
+        "titleHit": true
+      }
+    ],
+    "muteToggle": {
+      "mutedSetting": true,
+      "unmutedSetting": false,
+      "mutedBgm": "title",
+      "mutedState": "running",
+      "startsDelta": 0,
+      "desiredAfter": "title"
+    },
+    "visibility": {
+      "mode": "simulated-visibilitychange",
+      "during": "hidden(sim)",
+      "afterState": "visible",
+      "startsDelta": 0,
+      "bgm": "title",
+      "state": "running",
+      "pendingTimers": 0
+    },
+    "final": {
+      "starts": [
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3",
+        "mirror.mp3",
+        "title.mp3"
+      ],
+      "stopsCount": 50,
+      "timerRecs": [
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 1157.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 1523.9
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 1721.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 2067
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 2285.1
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 2600.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 2859.8
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 3172
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 3422.9
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 3652.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 5387.5
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 5599
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 5854.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 6195.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 6414.5
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 6646.1
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 6867.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 7215.1
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 7411.6
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 7627.1
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 9053.1
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 9379.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 9621.5
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 9941
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 12267.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 12473.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 12696.9
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 12909.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 13147.8
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 13359.7
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 13602.2
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 13932.6
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 14144.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 14374.8
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 14600
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 14807.5
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 15047.2
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 15256.7
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 15505.5
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 15835.1
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 16062.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 16291.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 16514.2
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 16750.3
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 16978.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 17191.4
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 17418.8
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 17633.5
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 17872.9
+        },
+        {
+          "delay": 1050,
+          "fired": true,
+          "cleared": false,
+          "t": 18078.6
+        }
+      ],
+      "pendingTimers": [],
+      "peakPending": 5,
+      "nodes": {
+        "created": {
+          "gain": 85,
+          "oscillator": 32,
+          "biquad": 32,
+          "bufferSource": 51
+        },
+        "activeCount": 4,
+        "activeByKind": {
+          "gain": 3,
+          "bufferSource": 1
+        },
+        "musicTotal": 51,
+        "musicStarted": 51,
+        "musicStopped": 50,
+        "musicDisconnected": 50,
+        "musicActive": 1,
+        "musicActiveDisconnected": 0,
+        "musicStoppedNotDisconnected": 0
+      },
+      "buffers": {
+        "decodedTotal": 51,
+        "finalized": 50
+      },
+      "audio": {
+        "state": "running",
+        "bgm": "title",
+        "settings": {
+          "muted": false,
+          "sfxEnabled": true,
+          "volume": 0.7,
+          "bgmEnabled": true,
+          "bgmVolume": 0.45
+        }
+      },
+      "activeAt": {
+        "cycle5": {
+          "activeCount": 4,
+          "activeByKind": {
+            "gain": 3,
+            "bufferSource": 1
+          },
+          "musicActive": 1,
+          "musicStopped": 10,
+          "musicDisconnected": 10
+        },
+        "cycle12": {
+          "activeCount": 4,
+          "activeByKind": {
+            "gain": 3,
+            "bufferSource": 1
+          },
+          "musicActive": 1,
+          "musicStopped": 24,
+          "musicDisconnected": 24
+        },
+        "cycle25": {
+          "activeCount": 4,
+          "activeByKind": {
+            "gain": 3,
+            "bufferSource": 1
+          },
+          "musicActive": 1,
+          "musicStopped": 50,
+          "musicDisconnected": 50
+        }
+      }
+    },
+    "state": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbRequests": [],
+      "jsMirrorRequests": 1
+    }
+  },
+  "finishedAt": "2026-12-24T00:21:19.871Z",
+  "passed": 48,
+  "failed": 0
+}

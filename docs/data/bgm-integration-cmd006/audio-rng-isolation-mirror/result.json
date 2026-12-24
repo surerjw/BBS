@@ -1,0 +1,364 @@
+{
+  "startedAt": "2026-12-23T23:59:16.661Z",
+  "mode": "virtual rAF pacer · fixed-seed game Math.random · local dist",
+  "ticks": 420,
+  "scenarios": [
+    "on60",
+    "on120",
+    "off60",
+    "noAC120",
+    "delayed120",
+    "spam120"
+  ],
+  "cases": {
+    "mirror": {
+      "on60": {
+        "hash": 4076076695,
+        "samples": 84,
+        "guard": 420,
+        "finalTick": 420,
+        "callsDelta": 64,
+        "lastSnap": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null,
+          "canonLen": 1725
+        },
+        "firstRestoreTick": null,
+        "audioStateEnd": "running",
+        "bgm": "mirror",
+        "nodes": {
+          "osc": 14,
+          "buf": 7,
+          "gain": 23
+        },
+        "errors": [],
+        "scenario": "on60",
+        "boss": "mirror",
+        "hz": 60,
+        "callsBeforeStart": 0,
+        "totalCallsBeforeStart": 2,
+        "audioStateStart": "running",
+        "pageErrors": []
+      },
+      "on120": {
+        "hash": 4076076695,
+        "samples": 84,
+        "guard": 839,
+        "finalTick": 420,
+        "callsDelta": 64,
+        "lastSnap": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null,
+          "canonLen": 1725
+        },
+        "firstRestoreTick": null,
+        "audioStateEnd": "running",
+        "bgm": "mirror",
+        "nodes": {
+          "osc": 14,
+          "buf": 7,
+          "gain": 23
+        },
+        "errors": [],
+        "scenario": "on120",
+        "boss": "mirror",
+        "hz": 120,
+        "callsBeforeStart": 0,
+        "totalCallsBeforeStart": 2,
+        "audioStateStart": "running",
+        "pageErrors": []
+      },
+      "off60": {
+        "hash": 4076076695,
+        "samples": 84,
+        "guard": 420,
+        "finalTick": 420,
+        "callsDelta": 64,
+        "lastSnap": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null,
+          "canonLen": 1725
+        },
+        "firstRestoreTick": null,
+        "audioStateEnd": "running",
+        "bgm": "mirror",
+        "nodes": {
+          "osc": 0,
+          "buf": 2,
+          "gain": 4
+        },
+        "errors": [],
+        "scenario": "off60",
+        "boss": "mirror",
+        "hz": 60,
+        "callsBeforeStart": 0,
+        "totalCallsBeforeStart": 2,
+        "audioStateStart": "running",
+        "pageErrors": []
+      },
+      "noAC120": {
+        "hash": 4076076695,
+        "samples": 84,
+        "guard": 839,
+        "finalTick": 420,
+        "callsDelta": 64,
+        "lastSnap": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null,
+          "canonLen": 1725
+        },
+        "firstRestoreTick": null,
+        "audioStateEnd": "none",
+        "bgm": "mirror",
+        "nodes": {
+          "osc": 0,
+          "buf": 0,
+          "gain": 0
+        },
+        "errors": [],
+        "scenario": "noAC120",
+        "boss": "mirror",
+        "hz": 120,
+        "callsBeforeStart": 0,
+        "totalCallsBeforeStart": 2,
+        "audioStateStart": "none",
+        "pageErrors": []
+      },
+      "delayed120": {
+        "hash": 4076076695,
+        "samples": 84,
+        "guard": 839,
+        "finalTick": 420,
+        "callsDelta": 64,
+        "lastSnap": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null,
+          "canonLen": 1725
+        },
+        "firstRestoreTick": 200,
+        "audioStateEnd": "running",
+        "bgm": "mirror",
+        "nodes": {
+          "osc": 5,
+          "buf": 3,
+          "gain": 10
+        },
+        "errors": [],
+        "scenario": "delayed120",
+        "boss": "mirror",
+        "hz": 120,
+        "callsBeforeStart": 0,
+        "totalCallsBeforeStart": 2,
+        "audioStateStart": "none",
+        "pageErrors": []
+      },
+      "spam120": {
+        "hash": 4076076695,
+        "samples": 84,
+        "guard": 839,
+        "finalTick": 420,
+        "callsDelta": 64,
+        "lastSnap": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null,
+          "canonLen": 1725
+        },
+        "firstRestoreTick": null,
+        "audioStateEnd": "running",
+        "bgm": "mirror",
+        "nodes": {
+          "osc": 24,
+          "buf": 11,
+          "gain": 37
+        },
+        "errors": [],
+        "scenario": "spam120",
+        "boss": "mirror",
+        "hz": 120,
+        "callsBeforeStart": 0,
+        "totalCallsBeforeStart": 2,
+        "audioStateStart": "running",
+        "pageErrors": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "[P1-B mirror] 6개 시나리오(오디오 ON/OFF·해금 지연·SFX 폭주·60/120Hz) 게임 hash 동일",
+      "ok": true,
+      "detail": {
+        "on60": 4076076695,
+        "on120": 4076076695,
+        "off60": 4076076695,
+        "noAC120": 4076076695,
+        "delayed120": 4076076695,
+        "spam120": 4076076695
+      }
+    },
+    {
+      "name": "[P1-B mirror] 6개 시나리오(오디오 ON/OFF·해금 지연·SFX 폭주·60/120Hz) 게임 callsDelta 동일",
+      "ok": true,
+      "detail": {
+        "on60": 64,
+        "on120": 64,
+        "off60": 64,
+        "noAC120": 64,
+        "delayed120": 64,
+        "spam120": 64
+      }
+    },
+    {
+      "name": "[P1-B mirror] 6개 시나리오(오디오 ON/OFF·해금 지연·SFX 폭주·60/120Hz) 게임 finalTick 동일",
+      "ok": true,
+      "detail": {
+        "on60": 420,
+        "on120": 420,
+        "off60": 420,
+        "noAC120": 420,
+        "delayed120": 420,
+        "spam120": 420
+      }
+    },
+    {
+      "name": "[P1-B mirror] 최종 상태 동일(오버레이·보스Hits·HP·탄 수)",
+      "ok": true,
+      "detail": {
+        "on60": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null
+        },
+        "on120": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null
+        },
+        "off60": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null
+        },
+        "noAC120": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null
+        },
+        "delayed120": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null
+        },
+        "spam120": {
+          "tick": 420,
+          "bossHp": null,
+          "bullets": null
+        }
+      }
+    },
+    {
+      "name": "[P1-B mirror] 페이지/게임 오류 0",
+      "ok": true,
+      "detail": {
+        "on60": {
+          "page": [],
+          "game": []
+        },
+        "on120": {
+          "page": [],
+          "game": []
+        },
+        "off60": {
+          "page": [],
+          "game": []
+        },
+        "noAC120": {
+          "page": [],
+          "game": []
+        },
+        "delayed120": {
+          "page": [],
+          "game": []
+        },
+        "spam120": {
+          "page": [],
+          "game": []
+        }
+      }
+    },
+    {
+      "name": "[P1-B mirror] 오디오 시나리오가 실제로 서로 다른 오디오 상태를 만들었음(ON 노드>0 · noAC 무음)",
+      "ok": true,
+      "detail": {
+        "on60": {
+          "nodes": {
+            "osc": 14,
+            "buf": 7,
+            "gain": 23
+          },
+          "audioEnd": "running",
+          "bgm": "mirror",
+          "restoreAt": null
+        },
+        "on120": {
+          "nodes": {
+            "osc": 14,
+            "buf": 7,
+            "gain": 23
+          },
+          "audioEnd": "running",
+          "bgm": "mirror",
+          "restoreAt": null
+        },
+        "off60": {
+          "nodes": {
+            "osc": 0,
+            "buf": 2,
+            "gain": 4
+          },
+          "audioEnd": "running",
+          "bgm": "mirror",
+          "restoreAt": null
+        },
+        "noAC120": {
+          "nodes": {
+            "osc": 0,
+            "buf": 0,
+            "gain": 0
+          },
+          "audioEnd": "none",
+          "bgm": "mirror",
+          "restoreAt": null
+        },
+        "delayed120": {
+          "nodes": {
+            "osc": 5,
+            "buf": 3,
+            "gain": 10
+          },
+          "audioEnd": "running",
+          "bgm": "mirror",
+          "restoreAt": 200
+        },
+        "spam120": {
+          "nodes": {
+            "osc": 24,
+            "buf": 11,
+            "gain": 37
+          },
+          "audioEnd": "running",
+          "bgm": "mirror",
+          "restoreAt": null
+        }
+      }
+    }
+  ],
+  "updatedAt": "2026-12-23T23:59:26.049Z",
+  "passed": 6,
+  "failed": 0
+}

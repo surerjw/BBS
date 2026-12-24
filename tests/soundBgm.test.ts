@@ -48,19 +48,31 @@ const TRACK_URLS: Record<BgmTrack, string> = {
 };
 const DURATION: Record<BgmTrack, number> = { title: 87.0, chrono: 87.0, gearknight: 87.0, void: 89.208, mirror: 59.35 };
 
+type FakeTimer = { at: number; delay: number; fn: () => void };
 type Env = {
   fetchLog: string[];
   aborted: string[];
   decoded: string[];
   sources: FakeSource[];
   gains: GainRec[];
-  timers: Map<number, () => void>;
+  timers: Map<number, FakeTimer>;
   storage: Map<string, string>;
   setAvailable: (urls: string[]) => void;
   setResponder: (fn: (url: string) => Promise<FakeResponse> | FakeResponse) => void;
   setDecodeFail: (v: boolean) => void;
+  /** 디코드 지연 제어(CMD-20261224-006 P0 경계): 훅이 Promise를 돌려주면 그 Promise로 디코드를 대기시킨다. */
+  setDecodeHook: (fn: ((url: string, callIndex: number) => Promise<unknown> | null) | null) => void;
+  /** 가짜 시계를 ms만큼 진행하고, 그 시각까지 예약된 타이머를 due 순서대로 실행한다. */
+  advance: (ms: number) => void;
+  /** 남은 타이머 수(유예·페이드 정리 타이머 누적 확인용). */
+  pendingTimers: (delay?: number) => number;
   flushTimers: () => void;
 };
+
+/** 디코드 결과로 쓸 가짜 AudioBuffer — test-env 기본 decodeAudioData와 같은 모양. */
+function bufOf(track: BgmTrack): AudioBuffer {
+  return { url: TRACK_URLS[track], duration: DURATION[track] } as unknown as AudioBuffer;
+}
 
 function okResponse(url: string): FakeResponse {
   return {
@@ -94,8 +106,11 @@ function setupEnv(preset?: Record<string, unknown>): Env {
   const decoded: string[] = [];
   const sources: FakeSource[] = [];
   const gains: GainRec[] = [];
-  const timers = new Map<number, () => void>();
+  const timers = new Map<number, FakeTimer>();
   let nextTimerId = 1;
+  let now = 0;
+  let decodeHook: ((url: string, callIndex: number) => Promise<unknown> | null) | null = null;
+  let decodeCalls = 0;
   const storage = new Map<string, string>();
   if (preset) storage.set('clocktower.audio.v2', JSON.stringify(preset));
   let available = new Set<string>();
@@ -149,6 +164,11 @@ function setupEnv(preset?: Record<string, unknown>): Env {
       if (decodeFail) throw new Error('decode fail');
       const url = data.url ?? '';
       decoded.push(url);
+      decodeCalls += 1;
+      if (decodeHook) {
+        const hooked = decodeHook(url, decodeCalls);
+        if (hooked) return (await hooked) as AudioBuffer;
+      }
       const track = trackOf(url);
       return { url, duration: track ? DURATION[track] : 1 } as unknown as AudioBuffer;
     },
@@ -156,7 +176,13 @@ function setupEnv(preset?: Record<string, unknown>): Env {
 
   const win = {
     AudioContext: function () { return makeCtx(); },
-    setTimeout: (fn: () => void) => { const id = nextTimerId; nextTimerId += 1; timers.set(id, fn); return id; },
+    setTimeout: (fn: () => void, delay?: number) => {
+      const id = nextTimerId;
+      nextTimerId += 1;
+      const d = typeof delay === 'number' && Number.isFinite(delay) ? Math.max(0, delay) : 0;
+      timers.set(id, { at: now + d, delay: d, fn });
+      return id;
+    },
     clearTimeout: (id: number) => { timers.delete(id); },
     addEventListener: () => {},
     localStorage: {
@@ -186,20 +212,54 @@ function setupEnv(preset?: Record<string, unknown>): Env {
     });
   };
 
+  /** due 시각이 target 이하인 타이머를 예약 시각 순(동시각이면 먼저 예약한 순)으로 실행한다. */
+  const runDue = (target: number, inclusive: boolean): void => {
+    for (;;) {
+      let pickId = -1;
+      let pickAt = Infinity;
+      for (const [id, t] of timers) {
+        if ((inclusive ? t.at <= target : t.at < target) && (t.at < pickAt || (t.at === pickAt && (pickId === -1 || id < pickId)))) {
+          pickId = id;
+          pickAt = t.at;
+        }
+      }
+      if (pickId === -1) break;
+      const t = timers.get(pickId)!;
+      timers.delete(pickId);
+      if (t.at > now) now = t.at;
+      t.fn();
+    }
+  };
+
   return {
     fetchLog, aborted, decoded, sources, gains, timers, storage,
     setAvailable: (urls: string[]) => { available = new Set(urls); responder = (url) => (available.has(url) ? okResponse(url) : notFound()); },
     setResponder: (fn) => { responder = fn; },
     setDecodeFail: (v: boolean) => { decodeFail = v; },
-    flushTimers: () => { const list = [...timers.entries()]; timers.clear(); for (const [, fn] of list) fn(); },
+    setDecodeHook: (fn) => { decodeHook = fn; },
+    advance: (ms: number) => { const target = now + Math.max(0, ms); runDue(target, true); if (target > now) now = target; },
+    pendingTimers: (delay?: number) => {
+      let n = 0;
+      for (const t of timers.values()) if (delay === undefined || t.delay === delay) n += 1;
+      return n;
+    },
+    flushTimers: () => {
+      for (;;) {
+        if (timers.size === 0) break;
+        let maxAt = -Infinity;
+        for (const t of timers.values()) if (t.at > maxAt) maxAt = t.at;
+        runDue(maxAt, true);
+      }
+      if (now < 0) now = 0;
+    },
   };
 }
 
 const flush = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function deferred(): { promise: Promise<FakeResponse>; resolve: (r: FakeResponse) => void } {
-  let resolve!: (r: FakeResponse) => void;
-  const promise = new Promise<FakeResponse>((res) => { resolve = res; });
+function deferred<T = FakeResponse>(): { promise: Promise<T>; resolve: (r: T) => void } {
+  let resolve!: (r: T) => void;
+  const promise = new Promise<T>((res) => { resolve = res; });
   return { promise, resolve };
 }
 
@@ -519,6 +579,366 @@ async function main(): Promise<void> {
     equal('P1-c: 다시 선택 시 새 요청(총 2회)', env.fetchLog.filter((u) => u === TRACK_URLS.title).length, 2);
     equal('P1-c: 새 요청으로 title 정상 재생 1회', env.sources.filter((s) => s.buffer?.url === TRACK_URLS.title).length, 1);
     equal('P1-c: desired = title', engine.getCurrentBgm(), 'title');
+  }
+
+  // ══ CMD-20261224-006 P0 — 700ms 취소 유예 경계 7조건 (가짜 시계 1ms 단위) ═════════════════
+  // 사설 필드 접근은 테스트 전용(엔진 캐시·로딩 맵·유예 타이머 확인).
+  const priv = (engine: SoundEngine) => engine as unknown as {
+    bgmBuffers: Map<BgmTrack, unknown>;
+    bgmLoading: Map<BgmTrack, Promise<AudioBuffer | null>>;
+    bgmAbort: Map<BgmTrack, AbortController>;
+    bgmAbortTimers: Map<BgmTrack, number>;
+  };
+  const cacheKeys = (engine: SoundEngine) => [...priv(engine).bgmBuffers.keys()].sort().join(',');
+  const fetchesOf = (env: Env, track: BgmTrack) => env.fetchLog.filter((u) => u === TRACK_URLS[track]).length;
+  const abortedOf = (env: Env, track: BgmTrack) => env.aborted.filter((u) => u === TRACK_URLS[track]).length;
+  const startsOf = (env: Env, track: BgmTrack) => env.sources.filter((s) => s.started && s.buffer?.url === TRACK_URLS[track]).length;
+
+  // ── P0-1. 유예 종료 직전(699ms) 같은 곡 재선택 → 진행 중 다운로드 재사용(취소 0·재다운로드 0) ──
+  {
+    const env = setupEnv();
+    const dTitle = deferred();
+    const dMirror = deferred();
+    env.setResponder((url) => (url === TRACK_URLS.title ? dTitle.promise : url === TRACK_URLS.mirror ? dMirror.promise : notFound()));
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    engine.setBgm('mirror'); // title 취소 예약(700ms)
+    env.advance(699);
+    equal('P0-1: 699ms 시점 취소 0', env.aborted.length, 0);
+    engine.setBgm('title'); // 유예 종료 직전 같은 곡 재선택
+    equal('P0-1: 재선택 시 진행 중 Promise 재사용(요청 1회 유지)', fetchesOf(env, 'title'), 1);
+    equal('P0-1: title 취소 예약 거둠(유예 타이머 없음)', priv(engine).bgmAbortTimers.has('title'), false);
+    env.advance(2); // 701ms — 원래 예약 시각 경과
+    await flush();
+    equal('P0-1: 701ms 지나도 title 취소 0', abortedOf(env, 'title'), 0);
+    dTitle.resolve(okResponse(TRACK_URLS.title));
+    await flush();
+    equal('P0-1: 재사용한 다운로드로 title 정확히 1회 재생', startsOf(env, 'title'), 1);
+    equal('P0-1: title 재다운로드 0(요청)·디코드 1회', `${fetchesOf(env, 'title')}/${env.decoded.filter((u) => u === TRACK_URLS.title).length}`, '1/1');
+    env.advance(700); // 재선택 시점+700 → 이제 mirror 취소
+    await flush();
+    equal('P0-1: 재선택 뒤에는 mirror만 취소', env.aborted.join(','), TRACK_URLS.mirror);
+    equal('P0-1: 최종 재생은 title 1회뿐', `${env.sources.length}/${cacheKeys(engine)}`, '1/title');
+    equal('P0-1: 남은 유예 타이머 0', env.pendingTimers(700), 0);
+  }
+
+  // ── P0-2. 유예 종료 직후(701ms) 재선택 → 이전 요청 취소 후 새 다운로드 정상 시작 ──────────────
+  {
+    const env = setupEnv();
+    let titleCalls = 0;
+    const dTitle1 = deferred();
+    const dTitle2 = deferred();
+    const dMirror = deferred();
+    env.setResponder((url) => {
+      if (url === TRACK_URLS.mirror) return dMirror.promise;
+      if (url !== TRACK_URLS.title) return notFound();
+      titleCalls += 1;
+      return titleCalls === 1 ? dTitle1.promise : dTitle2.promise;
+    });
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    engine.setBgm('mirror');
+    env.advance(700); // 정확히 유예 만료
+    await flush();
+    equal('P0-2: 700ms에 이전 title 요청 취소', abortedOf(env, 'title'), 1);
+    env.advance(1); // 701ms
+    engine.setBgm('title');
+    await flush();
+    equal('P0-2: 701ms 재선택 → 새 다운로드 시작(요청 2회)', fetchesOf(env, 'title'), 2);
+    check('P0-2: 새 AbortController·Promise 등록', priv(engine).bgmAbort.has('title') && priv(engine).bgmLoading.has('title'), {
+      abort: [...priv(engine).bgmAbort.keys()], loading: [...priv(engine).bgmLoading.keys()],
+    });
+    dTitle2.resolve(okResponse(TRACK_URLS.title));
+    await flush();
+    equal('P0-2: 새 다운로드로 title 정확히 1회 재생', `${startsOf(env, 'title')}/${env.sources.length}`, '1/1');
+    dTitle1.resolve(okResponse(TRACK_URLS.title)); // 취소된 이전 요청(이미 거부) — 무해
+    dMirror.resolve(okResponse(TRACK_URLS.mirror));
+    await flush();
+    equal('P0-2: 취소·떠난 곡은 미재생(desired=title 유지)', `${env.sources.length}/${engine.getCurrentBgm()}`, '1/title');
+    env.advance(2000);
+    await flush();
+    equal('P0-2: 남은 타이머 0', env.pendingTimers(), 0);
+  }
+
+  // ── P0-3. 취소와 다운로드 완료가 동시 발생 → 잘못된 곡 재생 0 ────────────────────────────
+  {
+    // (a) 디코드 도중 취소 → 취소와 같은 시점에 디코드 완료
+    const env = setupEnv();
+    const dDec = deferred<AudioBuffer>();
+    let titleDecodeCalls = 0;
+    env.setDecodeHook((url) => (url === TRACK_URLS.title && (titleDecodeCalls += 1) === 1 ? dDec.promise : null));
+    const dMirror = deferred();
+    env.setResponder((url) => (url === TRACK_URLS.title ? okResponse(url) : url === TRACK_URLS.mirror ? dMirror.promise : notFound()));
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    await flush(5); // title 응답 완료·디코드 대기 중
+    equal('P0-3a: title 디코드 대기 진입', env.decoded.filter((u) => u === TRACK_URLS.title).length, 1);
+    engine.setBgm('mirror'); // title 취소 예약
+    env.advance(700); // 취소 발생
+    dDec.resolve(bufOf('title')); // 취소와 같은 시점에 디코드 완료
+    await flush();
+    equal('P0-3a: 취소·완료 동시 — title 재생 0', startsOf(env, 'title'), 0);
+    equal('P0-3a: 취소된 title 버퍼 캐시 0', cacheKeys(engine), '');
+    dMirror.resolve(okResponse(TRACK_URLS.mirror));
+    await flush();
+    equal('P0-3a: 현재 곡 mirror만 1회 재생', `${startsOf(env, 'mirror')}/${env.sources.length}`, '1/1');
+    equal('P0-3a: 캐시는 mirror만', cacheKeys(engine), 'mirror');
+  }
+  {
+    // (b) 응답 완료와 취소를 같은 턴에 몰아서 발생
+    const env = setupEnv();
+    const dTitle = deferred();
+    const dMirror = deferred();
+    env.setResponder((url) => (url === TRACK_URLS.title ? dTitle.promise : url === TRACK_URLS.mirror ? dMirror.promise : notFound()));
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    engine.setBgm('mirror');
+    dTitle.resolve(okResponse(TRACK_URLS.title));
+    env.advance(700);
+    await flush();
+    equal('P0-3b: 응답·취소 동시 — title 재생 0', startsOf(env, 'title'), 0);
+    equal('P0-3b: 취소된 title 캐시 0', cacheKeys(engine), '');
+    dMirror.resolve(okResponse(TRACK_URLS.mirror));
+    await flush();
+    equal('P0-3b: 현재 곡 mirror만 1회 재생', `${startsOf(env, 'mirror')}/${env.sources.length}/${cacheKeys(engine)}`, '1/1/mirror');
+  }
+
+  // ── P0-4. 취소된 이전 Promise의 늦은 종료(cleanup)가 같은 곡의 새 Promise 캐시를 삭제하지 않음 ──
+  {
+    const env = setupEnv();
+    const dDec1 = deferred<AudioBuffer>();
+    const dTitle2 = deferred();
+    let titleDecodeCalls = 0;
+    let titleCalls = 0;
+    env.setDecodeHook((url) => (url === TRACK_URLS.title && (titleDecodeCalls += 1) === 1 ? dDec1.promise : null));
+    const dMirror = deferred();
+    env.setResponder((url) => {
+      if (url === TRACK_URLS.mirror) return dMirror.promise;
+      if (url !== TRACK_URLS.title) return notFound();
+      titleCalls += 1;
+      return titleCalls === 1 ? okResponse(url) : dTitle2.promise;
+    });
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    await flush(5); // 1차 title 응답 완료·디코드 1 대기
+    engine.setBgm('mirror');
+    env.advance(700); // 1차 title 취소 — 디코드가 끝나지 않아 Promise 미종료
+    await flush();
+    equal('P0-4: 취소 직후 title 로딩 항목 제거', priv(engine).bgmLoading.has('title'), false);
+    engine.setBgm('title'); // 같은 곡 새 요청(2차)
+    await flush();
+    const newPending = priv(engine).bgmLoading.get('title');
+    const newController = priv(engine).bgmAbort.get('title');
+    check('P0-4: 새 title Promise·AbortController 등록(요청 2회)', !!newPending && !!newController && fetchesOf(env, 'title') === 2, {
+      fetches: fetchesOf(env, 'title'), hasLoading: priv(engine).bgmLoading.has('title'), hasAbort: priv(engine).bgmAbort.has('title'),
+    });
+    // 취소된 1차 Promise가 늦게 종료된다(디코드 완료 → cleanup 실행).
+    dDec1.resolve(bufOf('title'));
+    await flush();
+    check('P0-4: 이전 Promise 늦은 cleanup이 새 Promise 캐시를 삭제하지 않음', priv(engine).bgmLoading.get('title') === newPending && priv(engine).bgmLoading.has('title'), {
+      has: priv(engine).bgmLoading.has('title'),
+    });
+    check('P0-4: 이전 controller 정리가 새 AbortController를 지우지 않음', priv(engine).bgmAbort.get('title') === newController && priv(engine).bgmAbort.has('title'), {
+      has: priv(engine).bgmAbort.has('title'),
+    });
+    equal('P0-4: 이전 곡 늦은 종료로 재생 0', env.sources.length, 0);
+    equal('P0-4: 이전 곡 버퍼 캐시 0', cacheKeys(engine), '');
+    dTitle2.resolve(okResponse(TRACK_URLS.title)); // 2차 요청 완료
+    await flush();
+    equal('P0-4: 새 요청 완료 → title 정확히 1회 재생', `${startsOf(env, 'title')}/${env.sources.length}`, '1/1');
+    equal('P0-4: 캐시 title', cacheKeys(engine), 'title');
+    engine.setBgm('mirror');
+    engine.setBgm('title'); // 캐시 재사용 확인
+    await flush();
+    equal('P0-4: 캐시 재사용 — 추가 title 요청 0', fetchesOf(env, 'title'), 2);
+  }
+
+  // ── P0-5. 이미 디코딩 중인 이전 곡의 완료 → 현재 곡 재생·캐시 덮어쓰기 0 ─────────────────────
+  {
+    // (a) 유예 중 완료: 현재 곡은 mirror(로딩 중), 오래된 title 디코드가 먼저 끝남
+    const env = setupEnv();
+    const dDecTitle = deferred<AudioBuffer>();
+    let titleDecodeCalls = 0;
+    env.setDecodeHook((url) => (url === TRACK_URLS.title && (titleDecodeCalls += 1) === 1 ? dDecTitle.promise : null));
+    const dMirror = deferred();
+    env.setResponder((url) => (url === TRACK_URLS.title ? okResponse(url) : url === TRACK_URLS.mirror ? dMirror.promise : notFound()));
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    await flush(5); // title 디코드 대기
+    engine.setBgm('mirror');
+    env.advance(300); // 유예 중
+    dDecTitle.resolve(bufOf('title'));
+    await flush();
+    equal('P0-5a: 유예 중 이전 곡 완료 — 재생 0', env.sources.length, 0);
+    equal('P0-5a: 이전 곡 buffer 캐시 0', cacheKeys(engine), '');
+    dMirror.resolve(okResponse(TRACK_URLS.mirror));
+    await flush();
+    equal('P0-5a: 현재 곡 mirror만 1회 재생·캐시', `${startsOf(env, 'mirror')}/${env.sources.length}/${cacheKeys(engine)}`, '1/1/mirror');
+    env.advance(1000);
+    await flush();
+    equal('P0-5a: 최종 재생·캐시 변화 없음', `${env.sources.length}/${startsOf(env, 'title')}/${cacheKeys(engine)}`, '1/0/mirror');
+  }
+  {
+    // (b) 취소 뒤 완료: 현재 곡 mirror가 이미 재생·캐시된 뒤 이전 title 디코드가 끝남
+    const env = setupEnv();
+    const dDecTitle = deferred<AudioBuffer>();
+    let titleDecodeCalls = 0;
+    env.setDecodeHook((url) => (url === TRACK_URLS.title && (titleDecodeCalls += 1) === 1 ? dDecTitle.promise : null));
+    env.setResponder((url) => (url === TRACK_URLS.title || url === TRACK_URLS.mirror ? okResponse(url) : notFound()));
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('title');
+    await flush(5);
+    const titleController = priv(engine).bgmAbort.get('title');
+    engine.setBgm('mirror');
+    env.advance(700); // title 취소(디코드 대기 중 — fetch는 이미 응답 완료)
+    await flush();
+    check('P0-5b: title 취소됨(컨트롤러 abort·로딩 항목 제거)', titleController?.signal.aborted === true && !priv(engine).bgmLoading.has('title'), {
+      aborted: titleController?.signal.aborted, hasLoading: priv(engine).bgmLoading.has('title'),
+    });
+    equal('P0-5b: 현재 곡 mirror 재생·캐시', `${startsOf(env, 'mirror')}/${cacheKeys(engine)}`, '1/mirror');
+    dDecTitle.resolve(bufOf('title')); // 이전 곡 완료가 뒤늦게 도착
+    await flush();
+    equal('P0-5b: 이전 곡 완료 뒤에도 현재 곡 재생 유지(추가/대체 재생 0)', `${env.sources.length}/${startsOf(env, 'mirror')}/${startsOf(env, 'title')}`, '1/1/0');
+    equal('P0-5b: 이전 곡 완료가 캐시를 덮어쓰지 않음', cacheKeys(engine), 'mirror');
+    env.advance(1000);
+    await flush();
+    equal('P0-5b: 남은 타이머 0', env.pendingTimers(), 0);
+  }
+
+  // ── P0-6. 미러 폴백(mirror→chrono)과 다운로드 취소 겹침 → 최신 재생 의도 유지 ────────────────
+  {
+    // (a) 폴백 다운로드 중 타이틀 복귀: 폴백까지 취소되고 최신 의도(title)만 재생
+    const env = setupEnv();
+    const dChronoFb = deferred();
+    const dTitle = deferred();
+    let chronoCalls = 0;
+    env.setResponder((url) => {
+      if (url === TRACK_URLS.mirror) return notFound(); // 미러 음원 실패 → chrono 폴백
+      if (url === TRACK_URLS.chrono) { chronoCalls += 1; return chronoCalls === 1 ? dChronoFb.promise : okResponse(url); }
+      if (url === TRACK_URLS.title) return dTitle.promise;
+      return notFound();
+    });
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('mirror');
+    await flush(5); // mirror 404 → chrono 폴백 요청 시작
+    equal('P0-6a: 요청 순서 mirror→chrono 폴백', env.fetchLog.map((u) => u.split('/').pop()).join(','), 'mirror.mp3,chrono.mp3');
+    engine.setBgm('title');
+    env.advance(700);
+    await flush();
+    equal('P0-6a: 취소 시 mirror·폴백 chrono 모두 중단', `${abortedOf(env, 'mirror')}/${abortedOf(env, 'chrono')}`, '0/1');
+    equal('P0-6a: 취소된 폴백은 미재생', env.sources.length, 0);
+    dTitle.resolve(okResponse(TRACK_URLS.title));
+    await flush();
+    equal('P0-6a: 최신 의도 title만 1회 재생', `${startsOf(env, 'title')}/${env.sources.length}/${engine.getCurrentBgm()}`, '1/1/title');
+    engine.setBgm('mirror'); // 다시 미러 선택 → 새 폴백 요청
+    await flush(5);
+    equal('P0-6a: 재선택 시 새 폴백 요청(mirror 2회·chrono 2회)', `${fetchesOf(env, 'mirror')}/${fetchesOf(env, 'chrono')}`, '2/2');
+    check('P0-6a: 재선택 미러는 폴백(chrono 버퍼)으로 1회 재생 · desired=mirror',
+      env.sources.length === 2 && env.sources[1]?.buffer?.url === TRACK_URLS.chrono && engine.getCurrentBgm() === 'mirror',
+      { sources: env.sources.map((s) => s.buffer?.url), desired: engine.getCurrentBgm() });
+    env.advance(2000);
+    await flush();
+    equal('P0-6a: 남은 타이머 0', env.pendingTimers(), 0);
+  }
+  {
+    // (b) 폴백 다운로드 중 chrono를 직접 선택: 최신 직접 요청이 이기고 폴백은 유예 뒤 취소
+    const env = setupEnv();
+    const dFb = deferred();
+    const dOwn = deferred();
+    let chronoCalls = 0;
+    env.setResponder((url) => {
+      if (url === TRACK_URLS.mirror) return notFound();
+      if (url === TRACK_URLS.chrono) { chronoCalls += 1; return chronoCalls === 1 ? dFb.promise : dOwn.promise; }
+      return notFound();
+    });
+    const engine = new SoundEngine();
+    engine.init();
+    engine.setBgm('mirror');
+    await flush(5); // mirror 404 → chrono 폴백(1번째) 대기
+    engine.setBgm('chrono'); // chrono 직접 선택
+    await flush(5);
+    equal('P0-6b: chrono 직접 요청 시작(요청 2회)', fetchesOf(env, 'chrono'), 2);
+    dOwn.resolve(okResponse(TRACK_URLS.chrono));
+    await flush();
+    equal('P0-6b: 최신 의도 chrono 1회 재생', `${startsOf(env, 'chrono')}/${env.sources.length}`, '1/1');
+    env.advance(700);
+    await flush();
+    equal('P0-6b: 유예 뒤 취소되는 것은 mirror 폴백(mirror 자체 요청은 404 완료로 취소 없음)', `${abortedOf(env, 'mirror')}/${env.aborted.length}`, '0/1');
+    check('P0-6b: 취소된 폴백 요청은 디코드 전 중단(chrono 디코드 1회뿐)', env.aborted[0] === TRACK_URLS.chrono && env.decoded.filter((u) => u === TRACK_URLS.chrono).length === 1,
+      { aborted: env.aborted, decoded: env.decoded });
+    equal('P0-6b: 폴백 취소가 현재 곡 재생·캐시를 덮어쓰지 않음', `${env.sources.length}/${startsOf(env, 'chrono')}/${cacheKeys(engine)}/${engine.getCurrentBgm()}`, '1/1/chrono/chrono');
+    env.advance(1000);
+    await flush();
+    equal('P0-6b: 남은 타이머 0', env.pendingTimers(), 0);
+  }
+
+  // ── P0-7. 반복 타이틀·보스 전환 → 재생 누락·무한 재시도 0 ─────────────────────────────────
+  {
+    // (a) 순차 전환 10회: 매 전환마다 정확히 1회 재생, 종료 후 타이머·로딩·취소 항목 0
+    const env = setupEnv();
+    env.setAvailable([TRACK_URLS.title, TRACK_URLS.mirror]);
+    const engine = new SoundEngine();
+    engine.init();
+    const seq: number[] = [];
+    for (let i = 0; i < 5; i += 1) {
+      engine.setBgm('title');
+      await flush(5);
+      seq.push(env.sources.length);
+      engine.setBgm('mirror');
+      await flush(5);
+      seq.push(env.sources.length);
+    }
+    let sequentialOk = seq.length === 10 && seq[0] === 1;
+    for (let n = 1; n < seq.length; n += 1) if (seq[n] !== seq[n - 1] + 1) sequentialOk = false;
+    check('P0-7a: 10회 전환 모두 재생 누락·중복 0', sequentialOk, seq);
+    equal('P0-7a: title 5회·mirror 5회 재생', `${startsOf(env, 'title')}/${startsOf(env, 'mirror')}`, '5/5');
+    equal('P0-7a: 요청은 전환당 1회(무한 재시도 0)', `${fetchesOf(env, 'title')}/${fetchesOf(env, 'mirror')}`, '5/5');
+    env.advance(2000);
+    await flush();
+    equal('P0-7a: 종료 후 남은 타이머 0', env.pendingTimers(), 0);
+    equal('P0-7a: 로딩·취소·유예 타이머 맵 정리', `${priv(engine).bgmLoading.size}/${priv(engine).bgmAbort.size}/${priv(engine).bgmAbortTimers.size}`, '0/0/0');
+    equal('P0-7a: 캐시는 현재 곡 1개만', cacheKeys(engine), 'mirror');
+    equal('P0-7a: 이전 소스 9개 정지·현재 소스 1개만 재생 중', `${env.sources.filter((s) => s.started && s.stopped).length}/${env.sources.filter((s) => s.started && !s.stopped).length}`, '9/1');
+  }
+  {
+    // (b) 로딩 중 빠른 30회 왕복: 요청은 곡당 1회로 수렴, 마지막 곡만 1회 재생, 무한 재시도 0
+    const env = setupEnv();
+    const dTitle = deferred();
+    const dMirror = deferred();
+    let titleCalls = 0;
+    env.setResponder((url) => {
+      if (url === TRACK_URLS.title) { titleCalls += 1; return titleCalls === 1 ? dTitle.promise : okResponse(url); }
+      if (url === TRACK_URLS.mirror) return dMirror.promise;
+      return notFound();
+    });
+    const engine = new SoundEngine();
+    engine.init();
+    for (let i = 0; i < 30; i += 1) engine.setBgm(i % 2 === 0 ? 'title' : 'mirror'); // 마지막 = mirror
+    await flush();
+    equal('P0-7b: 30회 왕복에도 곡별 요청 1회(중복 다운로드 0)', `${fetchesOf(env, 'title')}/${fetchesOf(env, 'mirror')}`, '1/1');
+    env.advance(700);
+    await flush();
+    equal('P0-7b: 유예 뒤 title만 취소', `${abortedOf(env, 'title')}/${abortedOf(env, 'mirror')}`, '1/0');
+    dMirror.resolve(okResponse(TRACK_URLS.mirror));
+    await flush();
+    equal('P0-7b: 마지막 곡 mirror만 정확히 1회 재생', `${startsOf(env, 'mirror')}/${env.sources.length}`, '1/1');
+    equal('P0-7b: 무한 재시도 없음(추가 요청 0)', `${fetchesOf(env, 'title')}/${fetchesOf(env, 'mirror')}`, '1/1');
+    env.advance(2000);
+    await flush();
+    equal('P0-7b: 남은 타이머·로딩 항목 0', `${env.pendingTimers()}/${priv(engine).bgmLoading.size}/${priv(engine).bgmAbortTimers.size}`, '0/0/0');
+    // (c) 취소된 곡을 다시 선택하면 새 요청으로 정상 재생(복구 누락 0)
+    engine.setBgm('title');
+    await flush();
+    equal('P0-7c: 취소된 title 재선택 시 새 요청(2회)', fetchesOf(env, 'title'), 2);
+    equal('P0-7c: title 정상 재생 1회 · desired=title', `${startsOf(env, 'title')}/${engine.getCurrentBgm()}`, '1/title');
   }
 
   if (failures.length > 0) {
