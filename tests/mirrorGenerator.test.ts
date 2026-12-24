@@ -9,14 +9,16 @@
  * - 결정론(같은 입력 → 같은 해시), 플레이어 위치가 달라도 규칙을 지키는가
  * - 규칙별 **고장 사례**를 검사기가 잡아내는가(완화 금지)
  * - M1의 40px 지속 통로(설계 요구)와 단계 4 혼합 프로그램의 통로를 실제 판정으로 재는가
- * - G1은 원본 검격의 띠 간격을 그대로 쓰므로 통로가 원본 수준(22px)임을 기록하는가
+ * - G1은 미러 전용 분할 창 340px(Beta 6.3.0 P1, 원본 300px)에서 띠 간격 46px·통과 폭 32px(어려움·불가능)임을 기록하는가
  */
 import {
   MIRROR_ATTACK_IDS,
   MIRROR_ENDLESS_NEW_WARNING_MIN,
+  MIRROR_G1_SPAN,
   MIRROR_M_ACTIVE,
   MIRROR_STAGE_PLANS,
   MIRROR_WINDOW,
+  gearSlashBars,
   makeM1,
   mirrorConcurrentAttacks,
   mirrorConcurrentWarnings,
@@ -52,6 +54,10 @@ function check(name: string, condition: boolean, detail?: unknown): void {
 
 function equal(name: string, actual: unknown, expected: unknown): void {
   check(name, Object.is(actual, expected), { actual, expected });
+}
+
+function near(name: string, actual: number, expected: number, tol: number): void {
+  check(name, Math.abs(actual - expected) <= tol, { actual, expected, tol });
 }
 
 const PLAYER = { x: 240, y: 380 };
@@ -199,15 +205,49 @@ for (const difficulty of ['normal', 'hard'] as const) {
   check('normal-4 순간 빈 원 ≥40px', instant >= 40, instant);
 }
 {
-  // G1은 원본 기어 검격의 띠 간격(75px·폭 39/49)을 그대로 쓴다 → 띠 사이 여유는 원본 수준.
-  // 40px "지속" 통로는 띠 사이가 아니라 **화면 바깥쪽 넓은 구역**으로 성립한다(즉시 빈 원 ≥80px).
+  // Beta 6.3.0 P1(CMD-20261224-008) — 미러 전용 G1 분할 창 300→340px.
+  // 띠 폭·웨이브·windup·잔류·피해는 원본 그대로이고 위치 창만 넓혔다.
+  // 40px "지속" 통로는 띠 사이가 아니라 **화면 바깥쪽 넓은 구역**으로 성립한다.
+  // (바깥 여백이 108→93px로 줄어 외곽 순간 빈 원은 80→72px로 줄었지만 40px 기준은 유지된다.)
   const g1stage = STAGE_RESULTS.find((x) => x.plan.key === 'hard-2')!;
   const instant = analyzeProgram(g1stage.program).minCorridor.width;
-  check('hard-2 즉시 빈 원 ≥80px(원본 띠 간격)', instant >= 80, instant);
-  const pos = 4;
-  const barHalf = 39 / 2 + 7;
-  const spacing = 300 / pos;
-  equal('hard 검격 띠 사이 여유 = 원본 수준(75−39−14=22px)', Math.round(spacing - barHalf * 2), 22);
+  check('hard-2 즉시 빈 원 ≥40px(G1 340px 창, 외곽 여백 93px)', instant >= 40, instant);
+  near('hard-2 즉시 빈 원 72px(P1 외곽 여백 감소 반영)', instant, 72, 0.5);
+  equal('G1 분할 창 340px', MIRROR_G1_SPAN, 340);
+  const spanCases: Array<{ d: 'easy' | 'normal' | 'hard' | 'impossible'; waves: number; width: number; edgeGap: number; corridor: number; outer: number }> = [
+    { d: 'easy', waves: 2, width: 63, edgeGap: 107, corridor: 93, outer: 123.5 },
+    { d: 'normal', waves: 3, width: 49, edgeGap: 64.3, corridor: 50.3, outer: 102.2 },
+    { d: 'hard', waves: 4, width: 39, edgeGap: 46, corridor: 32, outer: 93 },
+    { d: 'impossible', waves: 4, width: 39, edgeGap: 46, corridor: 32, outer: 93 },
+  ];
+  for (const c of spanCases) {
+    const bars = gearSlashBars(c.d, false, 240);
+    const pos = bars.map((b) => b.pos).sort((a, b) => a - b);
+    const step = pos[1] - pos[0];
+    equal(`G1 ${c.d} 띠 수 유지`, bars.length, c.waves);
+    check(`G1 ${c.d} 띠 폭 유지 ${c.width}px`, bars.every((b) => Math.abs(b.half * 2 - c.width) < 1e-9));
+    near(`G1 ${c.d} 중심 간격 ${step.toFixed(1)}px`, step, 340 / c.waves, 0.02);
+    near(`G1 ${c.d} 빈 간격 ${c.edgeGap}px`, step - c.width, c.edgeGap, 0.1);
+    near(`G1 ${c.d} 통과 폭(지름 14 제외) ${c.corridor}px`, step - c.width - 14, c.corridor, 0.1);
+    near(`G1 ${c.d} 바깥 여백 ${c.outer}px`, pos[0] - bars[0].half, c.outer, 0.1);
+    // 분할 창은 화면 안에 머문다(가로 [70,410], 세로 60..420 범위).
+    check(`G1 ${c.d} 띠가 화면 안`, pos[0] - bars[0].half >= 0 && pos[pos.length - 1] + bars[0].half <= 480);
+  }
+  // 수직 창도 같은 폭 340을 쓰고 플레이어 x를 따라가되 화면 밖으로 나가지 않는다.
+  for (const px of [14, 120, 240, 360, 466]) {
+    const bars = gearSlashBars('hard', true, px);
+    const pos = bars.map((b) => b.pos).sort((a, b) => a - b);
+    near(`G1 세로 창 폭 340 (playerX ${px})`, pos[pos.length - 1] - pos[0], 340 / 4 * 3, 0.02);
+    check(`G1 세로 띠 화면 안 (playerX ${px})`, pos[0] - bars[0].half >= 0 && pos[pos.length - 1] + bars[0].half <= 480, pos);
+  }
+  // 분신 복제는 같은 띠(간격 변화 0) — 기존 복제 규칙 유지.
+  const p2 = mirrorProgram('hard', 2, PLAYER);
+  const gb = p2.units.find((u) => u.id === 'G1' && u.entity === 'body')!;
+  const gc = p2.units.find((u) => u.id === 'G1' && u.entity === 'clone1')!;
+  check(
+    'G1 340px 분신 띠 = 본체 띠',
+    gb.hit.kind === 'slashes' && gc.hit.kind === 'slashes' && gb.hit.bars.every((b, i) => b.pos === gc.hit.bars[i].pos && b.half === gc.hit.bars[i].half),
+  );
 }
 
 // ── 결과 ────────────────────────────────────────────────────────────────────

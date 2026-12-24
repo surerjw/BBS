@@ -433,16 +433,26 @@ export function makeC1(
  *
  * 원본은 조준 창을 `waves + 1`조각으로 나눠 무작위로 고른다(최소 간격 65px 보장).
  * 미러는 같은 창을 균등 분할해 각 띠를 조각 중앙에 놓는다 — 최소 간격은
- * `창 폭 / waves`(수평 300/4 = 75px, 수직 300/4 = 75px)로 항상 65px 이상이다.
- * 수평은 `[90, 390]`, 수직은 플레이어 x를 따르는 300px 창(원본 `SLASH_AIM_SPAN`)을 쓴다.
+ * `창 폭 / waves`(수평 340/4 = 85px, 수직 340/4 = 85px)로 항상 65px 이상이다.
+ *
+ * Beta 6.3.0 P1(CMD-20261224-008, 승찬님 #7905 "레이저패턴에서 각 레이저 사이 간격을 조금 넓히는게 좋겠어"):
+ * 미러 전용 분할 창을 300→340px로 넓혔다. 띠 폭·웨이브 수·windup·잔류·피해는 원본 그대로다.
+ * - 쉬움: 중심 170 · 빈 간격 107 · 통과 폭(지름 14 제외) 93px
+ * - 보통: 중심 113.3 · 빈 간격 64.3 · 통과 폭 50.3px
+ * - 어려움·불가능: 중심 85 · 빈 간격 46 · 통과 폭 32px (330·360 대신 340 채택)
+ * 바깥 여백은 108→93px로 다소 줄어(가장자리 압박 보완) 벽·모서리 겹침은 별도 시나리오로 검증한다.
  */
+export const MIRROR_G1_SPAN = 340;
+
 export function gearSlashPositions(waves: number, vertical: boolean, playerX: number): number[] {
-  const minPos = vertical ? 60 : 90;
-  const maxPos = vertical ? ARENA.w - 60 : ARENA.h - 90;
+  const horizontalMin = (ARENA.w - MIRROR_G1_SPAN) / 2; // 70
+  const horizontalMax = horizontalMin + MIRROR_G1_SPAN; // 410
+  const minPos = vertical ? 60 : horizontalMin;
+  const maxPos = vertical ? ARENA.w - 60 : horizontalMax;
   let lo = minPos;
   let hi = maxPos;
   if (vertical) {
-    const span = Math.min(maxPos - minPos, Math.max(300, (waves - 1) * 65));
+    const span = Math.min(maxPos - minPos, Math.max(MIRROR_G1_SPAN, (waves - 1) * 65));
     const center = clamp(playerX, minPos + span / 2, maxPos - span / 2);
     lo = center - span / 2;
     hi = center + span / 2;
