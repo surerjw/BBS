@@ -1,0 +1,384 @@
+{
+  "startedAt": "2026-12-24T07:55:28.075Z",
+  "mode": "local dist beta-630-release-prep-cmd010 · virtual rAF 60Hz · audio enabled · read-only",
+  "origin": "http://127.0.0.1:4580",
+  "shots": [
+    {
+      "name": "00-title-cold",
+      "file": "docs/data/beta-630-cmd010/qa/00-title-cold.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/00-title-cold-canvas.png"
+    },
+    {
+      "name": "01-impossible1-c1-bottom-f223",
+      "file": "docs/data/beta-630-cmd010/qa/01-impossible1-c1-bottom-f223.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/01-impossible1-c1-bottom-f223-canvas.png"
+    },
+    {
+      "name": "02-impossible1-c1-residual-f320",
+      "file": "docs/data/beta-630-cmd010/qa/02-impossible1-c1-residual-f320.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/02-impossible1-c1-residual-f320-canvas.png"
+    },
+    {
+      "name": "03-mirror-reentry",
+      "file": "docs/data/beta-630-cmd010/qa/03-mirror-reentry.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/03-mirror-reentry-canvas.png"
+    },
+    {
+      "name": "04-g1-hard-warn-f30",
+      "file": "docs/data/beta-630-cmd010/qa/04-g1-hard-warn-f30.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/04-g1-hard-warn-f30-canvas.png"
+    },
+    {
+      "name": "05-g1-hard-multi-active-f78",
+      "file": "docs/data/beta-630-cmd010/qa/05-g1-hard-multi-active-f78.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/05-g1-hard-multi-active-f78-canvas.png"
+    },
+    {
+      "name": "06-hard4-v1-bottom-f265",
+      "file": "docs/data/beta-630-cmd010/qa/06-hard4-v1-bottom-f265.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/06-hard4-v1-bottom-f265-canvas.png"
+    },
+    {
+      "name": "07-hard4-v1-late-f360",
+      "file": "docs/data/beta-630-cmd010/qa/07-hard4-v1-late-f360.png",
+      "canvasFile": "docs/data/beta-630-cmd010/qa/07-hard4-v1-late-f360-canvas.png"
+    }
+  ],
+  "scenarios": {
+    "coldLoad": {
+      "label": "cold-load-and-preload",
+      "httpStatus": 200,
+      "titleVisibleMs": 226,
+      "cold": [
+        "/BBS/assets/index-BkicYYRN.js"
+      ],
+      "coldBossChunks": [],
+      "coldMp3": [],
+      "afterIdle": [
+        "/BBS/assets/index-BkicYYRN.js",
+        "/BBS/assets/BossBattle-CadBAuKf.js",
+        "/BBS/assets/RotateNotice-RujLNkGs.js",
+        "/BBS/assets/gearKnightCurve-CaP2730I.js",
+        "/BBS/assets/achievementTrackers-Cd48iBQc.js"
+      ],
+      "afterIdleBossChunks": [
+        "/BBS/assets/BossBattle-CadBAuKf.js"
+      ],
+      "afterIdleMp3": [],
+      "audioStartsSoFar": [],
+      "audioRequestsSoFar": []
+    },
+    "mirrorImpossible1": {
+      "label": "mirror-impossible1-bgm-reentry",
+      "mirrorEntered": true,
+      "mirrorMp3Response": {
+        "at": "2026-12-24T07:55:32.911Z",
+        "url": "/BBS/audio/mirror.mp3",
+        "status": 200,
+        "contentLength": 950482,
+        "contentType": "audio/mpeg"
+      },
+      "mirrorMp3Fetch": {
+        "url": "/BBS/audio/mirror.mp3",
+        "status": 200,
+        "contentLengthHeader": "950482",
+        "bytes": 950482,
+        "duration": 59.350204081632654,
+        "channels": 2,
+        "sampleRate": 44100
+      },
+      "firstEntryMirrorStarts": 1,
+      "audioStartsFirst": [
+        {
+          "at": 611,
+          "duration": 87,
+          "channels": 2,
+          "sampleRate": 44100
+        },
+        {
+          "at": 865,
+          "duration": 1.5,
+          "channels": 1,
+          "sampleRate": 44100
+        },
+        {
+          "at": 928,
+          "duration": 59.35,
+          "channels": 2,
+          "sampleRate": 44100
+        }
+      ],
+      "f223": {
+        "overlay": "bossTurn",
+        "clock": 223,
+        "window": 540,
+        "counterTimer": 0,
+        "hp": 5,
+        "hits": 0,
+        "stage": 1,
+        "cycle": 1,
+        "pausedFrames": 0,
+        "pausedFrom": "bossTurn",
+        "transitionFrames": 0,
+        "px": 240,
+        "py": 396,
+        "keys": 0,
+        "joystick": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "f320": {
+        "overlay": "bossTurn",
+        "clock": 320,
+        "window": 540,
+        "counterTimer": 0,
+        "hp": 5,
+        "hits": 0,
+        "stage": 1,
+        "cycle": 1,
+        "pausedFrames": 0,
+        "pausedFrom": "bossTurn",
+        "transitionFrames": 0,
+        "px": 240,
+        "py": 396,
+        "keys": 0,
+        "joystick": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "startsBeforeReentry": 1,
+      "afterReentryMirrorStarts": 2,
+      "reentryBgmPlayedAgain": true,
+      "reentryClock": 10,
+      "audioRequestsMirror": [
+        {
+          "at": "2026-12-24T07:55:32.911Z",
+          "url": "/BBS/audio/mirror.mp3",
+          "status": 200,
+          "contentLength": 950482,
+          "contentType": "audio/mpeg"
+        },
+        {
+          "at": "2026-12-24T07:55:33.056Z",
+          "url": "/BBS/audio/mirror.mp3",
+          "status": 200,
+          "contentLength": 950482,
+          "contentType": "audio/mpeg"
+        },
+        {
+          "at": "2026-12-24T07:55:36.120Z",
+          "url": "/BBS/audio/mirror.mp3",
+          "status": 200,
+          "contentLength": 950482,
+          "contentType": "audio/mpeg"
+        }
+      ]
+    },
+    "g1Hard": {
+      "f30": {
+        "overlay": "bossTurn",
+        "clock": 30,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 5,
+        "hits": 0,
+        "stage": 1,
+        "cycle": 1,
+        "pausedFrames": 0,
+        "pausedFrom": "bossTurn",
+        "transitionFrames": 0,
+        "px": 240,
+        "py": 396,
+        "keys": 0,
+        "joystick": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "f78": {
+        "overlay": "bossTurn",
+        "clock": 78,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 5,
+        "hits": 0,
+        "stage": 1,
+        "cycle": 1,
+        "pausedFrames": 0,
+        "pausedFrom": "bossTurn",
+        "transitionFrames": 0,
+        "px": 240,
+        "py": 396,
+        "keys": 0,
+        "joystick": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    "hard4V1": {
+      "f265": {
+        "overlay": "bossTurn",
+        "clock": 265,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 3,
+        "hits": 0,
+        "stage": 1,
+        "cycle": 1,
+        "pausedFrames": 0,
+        "pausedFrom": "bossTurn",
+        "transitionFrames": 0,
+        "px": 240,
+        "py": 396,
+        "keys": 0,
+        "joystick": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "f360": {
+        "overlay": "bossTurn",
+        "clock": 360,
+        "window": 450,
+        "counterTimer": 0,
+        "hp": 3,
+        "hits": 0,
+        "stage": 1,
+        "cycle": 1,
+        "pausedFrames": 0,
+        "pausedFrom": "bossTurn",
+        "transitionFrames": 0,
+        "px": 240,
+        "py": 396,
+        "keys": 0,
+        "joystick": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "dbRequests": [],
+  "dbWrites": [],
+  "audioRequests": [
+    {
+      "at": "2026-12-24T07:55:32.512Z",
+      "url": "/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:32.911Z",
+      "url": "/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:33.056Z",
+      "url": "/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:34.939Z",
+      "url": "/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:36.120Z",
+      "url": "/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:36.489Z",
+      "url": "/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:37.246Z",
+      "url": "/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:37.672Z",
+      "url": "/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:39.043Z",
+      "url": "/BBS/audio/title.mp3",
+      "status": 200,
+      "contentLength": 1393101,
+      "contentType": "audio/mpeg"
+    },
+    {
+      "at": "2026-12-24T07:55:39.455Z",
+      "url": "/BBS/audio/mirror.mp3",
+      "status": 200,
+      "contentLength": 950482,
+      "contentType": "audio/mpeg"
+    }
+  ],
+  "allRequests": [
+    "GET /BBS/",
+    "GET /BBS/assets/index-BkicYYRN.js",
+    "GET /BBS/assets/index-kwkn_4ya.css",
+    "GET /BBS/assets/BossBattle-CadBAuKf.js",
+    "GET /BBS/assets/RotateNotice-RujLNkGs.js",
+    "GET /BBS/assets/gearKnightCurve-CaP2730I.js",
+    "GET /BBS/assets/achievementTrackers-Cd48iBQc.js",
+    "GET /BBS/",
+    "GET /BBS/assets/index-BkicYYRN.js",
+    "GET /BBS/assets/index-kwkn_4ya.css",
+    "GET /BBS/assets/BossBattle-CadBAuKf.js",
+    "GET /BBS/assets/RotateNotice-RujLNkGs.js",
+    "GET /BBS/assets/gearKnightCurve-CaP2730I.js",
+    "GET /BBS/assets/achievementTrackers-Cd48iBQc.js",
+    "GET /BBS/audio/title.mp3",
+    "GET /BBS/assets/MirrorBattle-CyzM3IJ8.js",
+    "GET /BBS/audio/mirror.mp3",
+    "GET /BBS/audio/mirror.mp3",
+    "GET /BBS/audio/title.mp3",
+    "GET /BBS/audio/mirror.mp3",
+    "GET /BBS/audio/title.mp3",
+    "GET /BBS/",
+    "GET /BBS/assets/index-BkicYYRN.js",
+    "GET /BBS/assets/index-kwkn_4ya.css",
+    "GET /BBS/assets/BossBattle-CadBAuKf.js",
+    "GET /BBS/assets/RotateNotice-RujLNkGs.js",
+    "GET /BBS/assets/gearKnightCurve-CaP2730I.js",
+    "GET /BBS/assets/achievementTrackers-Cd48iBQc.js",
+    "GET /BBS/audio/title.mp3",
+    "GET /BBS/assets/MirrorBattle-CyzM3IJ8.js",
+    "GET /BBS/audio/mirror.mp3",
+    "GET /BBS/",
+    "GET /BBS/assets/index-BkicYYRN.js",
+    "GET /BBS/assets/index-kwkn_4ya.css",
+    "GET /BBS/assets/BossBattle-CadBAuKf.js",
+    "GET /BBS/assets/RotateNotice-RujLNkGs.js",
+    "GET /BBS/assets/gearKnightCurve-CaP2730I.js",
+    "GET /BBS/assets/achievementTrackers-Cd48iBQc.js",
+    "GET /BBS/audio/title.mp3",
+    "GET /BBS/assets/MirrorBattle-CyzM3IJ8.js",
+    "GET /BBS/audio/mirror.mp3"
+  ]
+}

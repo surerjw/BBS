@@ -1,0 +1,239 @@
+{
+ "generatedAt": "2026-12-24T07:56:35.629Z",
+ "window": 1440,
+ "warmup": 120,
+ "reserve": 90,
+ "v1s": [
+  {
+   "entity": "body",
+   "uid": 9,
+   "center": {
+    "x": 240,
+    "y": 356
+   },
+   "warnStart": 748,
+   "warnFrames": 120,
+   "warnRange": [
+    748,
+    867
+   ],
+   "blast": {
+    "start": 868,
+    "frames": 420,
+    "range": [
+     868,
+     1287
+    ],
+    "damage": 2,
+    "bulletsPerFrame": 20,
+    "count": 28,
+    "speed": 2.242,
+    "radius": 5
+   },
+   "shard": {
+    "start": 868,
+    "frames": 300,
+    "range": [
+     868,
+     1167
+    ],
+    "damage": 1,
+    "bulletsPerFrame": 6,
+    "count": 6,
+    "speed": 0.5,
+    "radius": 4
+   },
+   "lastActiveFrameReach": null,
+   "gapsDeg": [
+    45,
+    135,
+    225,
+    315
+   ],
+   "gapHalfDeg": 15,
+   "cleanupAtWindow": {
+    "frame": 1440,
+    "active": false,
+    "maxGridDamage": 0
+   }
+  },
+  {
+   "entity": "clone1",
+   "uid": 16,
+   "center": {
+    "x": 120,
+    "y": 120
+   },
+   "warnStart": 1300,
+   "warnFrames": 120,
+   "warnRange": [
+    1300,
+    1419
+   ],
+   "blast": {
+    "start": 1420,
+    "frames": 20,
+    "range": [
+     1420,
+     1439
+    ],
+    "damage": 2,
+    "bulletsPerFrame": 20,
+    "count": 28,
+    "speed": 2.242,
+    "radius": 5
+   },
+   "shard": {
+    "start": 1420,
+    "frames": 20,
+    "range": [
+     1420,
+     1439
+    ],
+    "damage": 1,
+    "bulletsPerFrame": 6,
+    "count": 6,
+    "speed": 0.5,
+    "radius": 4
+   },
+   "lastActiveFrameReach": {
+    "blastDistAtStart": 18,
+    "blastDistAtLast": 60.6,
+    "blastHitEdgeAtLast": 72.6,
+    "shardDistAtLast": 39.5,
+    "shardHitEdgeAtLast": 50.5
+   },
+   "gapsDeg": [
+    45,
+    135,
+    225,
+    315
+   ],
+   "gapHalfDeg": 15,
+   "cleanupAtWindow": {
+    "frame": 1440,
+    "active": false,
+    "maxGridDamage": 0
+   }
+  }
+ ],
+ "cloneFrameTable": [
+  {
+   "t": 1299,
+   "warnAlive": false,
+   "blastActive": false,
+   "shardActive": false,
+   "blastBullets": 0,
+   "shardBullets": 0,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1300,
+   "warnAlive": true,
+   "blastActive": false,
+   "shardActive": false,
+   "blastBullets": 0,
+   "shardBullets": 0,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1359,
+   "warnAlive": true,
+   "blastActive": false,
+   "shardActive": false,
+   "blastBullets": 0,
+   "shardBullets": 0,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1360,
+   "warnAlive": true,
+   "blastActive": false,
+   "shardActive": false,
+   "blastBullets": 0,
+   "shardBullets": 0,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1419,
+   "warnAlive": true,
+   "blastActive": false,
+   "shardActive": false,
+   "blastBullets": 0,
+   "shardBullets": 0,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1420,
+   "warnAlive": false,
+   "blastActive": true,
+   "shardActive": true,
+   "blastBullets": 20,
+   "shardBullets": 6,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1430,
+   "warnAlive": false,
+   "blastActive": true,
+   "shardActive": true,
+   "blastBullets": 20,
+   "shardBullets": 6,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1439,
+   "warnAlive": false,
+   "blastActive": true,
+   "shardActive": true,
+   "blastBullets": 20,
+   "shardBullets": 6,
+   "v1OwnDamageAtCenter": 0
+  },
+  {
+   "t": 1440,
+   "warnAlive": false,
+   "blastActive": false,
+   "shardActive": false,
+   "blastBullets": 0,
+   "shardBullets": 0,
+   "v1OwnDamageAtCenter": 0
+  }
+ ],
+ "alternatives": {
+  "note": "분석·비교안만 기록(엔진 미반영). scheduleMirrorPlan에 rest 후보를 넣어 validateMirrorProgram·동시성·예열/마감 제약을 검사.",
+  "current": {
+   "cloneWarn": 1300,
+   "cloneBlastFrames": 20,
+   "bodyWarn": 748,
+   "bodyBlastFrames": 420,
+   "rules": 0,
+   "constraints": [
+    "직전 M1 예고 1276 + 새 예고 간격 24f = 1300",
+    "V1-단일: 본체 판정 종료 1288 ≤ 클론 예고 1300",
+    "폭주 창 1440 - 클론 폭발 시작 1420 = 20f"
+   ]
+  },
+  "altA_shift_blocks8to10_minus12": {
+   "cloneWarn": 1288,
+   "cloneBlastFrames": 32,
+   "bodyBlastFrames": 420,
+   "rules": 2,
+   "ruleNames": [
+    "동시공격",
+    "전체활성"
+   ],
+   "violationFrames": 24,
+   "detail": "1125–1136 V1+C1×2 잔존+M1 = 4유닛, 1276–1287 V1+G1×2 = 현재 3유닛 → 불가"
+  },
+  "altB_cloneRestOnly_minus140": {
+   "cloneWarn": 1300,
+   "cloneBlastFrames": 20,
+   "rules": 0,
+   "detail": "직전 M1 예고+24f(예고 간격)가 병목이라 rest만 낮춰도 변화 0"
+  },
+  "altC_global_reorder": {
+   "detail": "폭발 32f 이상을 얻으려면 4구간 블록 순서/예고 간격을 전면 재설계해야 하며 동시 활성 규칙과 충돌 검증 필요. 이번 출시 후보에는 미반영(임의 수정 금지)."
+  }
+ }
+}
