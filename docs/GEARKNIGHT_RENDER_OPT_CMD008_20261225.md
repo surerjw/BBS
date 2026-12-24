@@ -243,3 +243,12 @@
     4. 기어 나이트의 외형과 회전, 피격 및 폭주 연출을 기존과 동일하게 유지했습니다.
     5. 기존 보스의 전투 방식, 음원 및 저장된 최고 기록은 그대로 유지됩니다.
   - **P3 자율 배포**: B 단독 최종 후보가 위 검증과 마스터 계획서 배포 게이트 10항을 모두 통과하면 **Beta 6.3.4 자율 배포 허용** · 승찬님 개별 승인 불필요 · 롤백 기준 **Beta 6.3.3 `bd22a39`** · force push 금지 · typecheck·ESLint·전체 단위·frame-pacer·build → 최신 origin/main 재확인 → 일반 fast-forward push → Actions success → Pages/Vercel 라이브 스모크 → 문서·원자료 갱신 → GPT 최종 배포 확인 요청.
+
+## 9. CMD-20261225-009 — Beta 6.3.4 B 단독 최종 통합·자율 배포 (2026-12-25)
+
+- **독립 릴리스 후보**: 새 worktree `/workspace/BBS_gearknight_cache_release_cmd009` · 브랜치 `tmp/gearknight-cache-release-cmd009` · 기준 `origin/main` `ceefd94`(Beta 6.3.3) · **B 커밋 `731acdc`만 cherry-pick(`5c21776`, `GearKnightBattle.tsx` +4/−2) · A `b937c3e` 미포함** · 기존 A·A+B 작업(`/workspace/BBS_gearknight_render_cmd008`, `b937c3e`·`731acdc`·`7a0c4dc`·`b1132b1`) 보존.
+- **B 단독 동일성 증거**: 릴리스 트리 env-less 빌드 `dist/assets/*` SHA-256 전체 = CMD-008 B 단독 실험 빌드(`dist-b`)와 바이트 동일 → B 실게임 동등성 152/152·상태 diff 0·digest 22/22·타이틀 초상 14/14·안전 통로/검격 예고/판정 0 diff 재사용 근거 확보.
+- **커밋 체인**: `ceefd94` → `5c21776`(B 코드) → `7f5532e`(CMD-008 문서·원자료·GPT 검수 기록) → `0c95f4b`(CMD-009 B 단독 검증 원자료·하네스) → **`85a062b` 릴리스**(타이틀 `Beta 6.3.4` · 패치노트 최상단 Beta 6.3.4 「기어 나이트 전투 배경 렌더링 최적화」 승인 5항 · `성능` · `2026.12.25 07:49 KST`).
+- **B 단독 최종 회귀 검증(릴리스 트리)**: 캐시 공유·순서 QA 7/7(`scripts/gearknightCacheReleaseQa.mjs` → `docs/data/beta-634/release/cache-share-qa.json`, 기어→크로노 / 크로노→기어 양방향 진입 델타 [2,1,1,1] = 캐시 페이지당 1개) · 캐시 실패 폴백 7/7(`gearknightCacheFallbackTest.mjs` → `fallback-gearknight.json`) · 기능 회귀 25/25(`gearRenderRegressionQa.mjs` → `regression-b-release.json`) · typecheck 0 · eslint 0 errors(기존 warning 1) · npm test 22스위트 5,958건 통과 · frame-pacer 64/64 · vite build · glitch 0 · 음원 5트랙 SHA-256 불변 · 최종 빌드 성능 회귀 mobile 38.58 FPS / lowend 25.00 FPS / Paint 20.64ms(pref-b-final·trace-b-final).
+- **배포**: `git push origin HEAD:main` 일반 fast-forward `ceefd94..85a062b`(force 0) → Actions run `51682609437` **success**(build 08:00:20–08:00:44 KST · deploy 08:00:52–08:01:02 KST) → Pages `index-DpA3FrzT.js` 394,478 B · Vercel `index-BsunqwDV.js` 269,957 B · 라이브 스모크 **34/34 × Pages·Vercel**(`scripts/beta634LiveQa.mjs` → `docs/data/beta-634/live/result.json`·`live/vercel/result.json`, 스크린숏 각 14장) · 릴리스 기록 `docs/RELEASE_PREP_BETA_6_3_4_20261225.md`. 롤백 기준 **Beta 6.3.3 `bd22a39`**.
+- GPT 배포 후 최종 검수 결과: *(아래 §10에 기록)*
