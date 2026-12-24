@@ -1,0 +1,297 @@
+{
+  "generatedAt": "2026-12-24T22:06:53.694Z",
+  "distDir": "/workspace/BBS_gearknight_render_cmd008/dist-a",
+  "env": "390×844 dpr2 isMobile · CDP CPU 4× · headless Chromium(소프트웨어 렌더)",
+  "traceMs": 2000,
+  "runs": 3,
+  "summary": {
+    "PaintAvgMs": {
+      "median": 24.07,
+      "min": 23.68,
+      "max": 24.2
+    },
+    "PaintN": {
+      "median": 67,
+      "min": 66,
+      "max": 68
+    },
+    "FireAnimationFrameAvgMs": {
+      "median": 3.62,
+      "min": 3.61,
+      "max": 3.95
+    },
+    "rAFp50": {
+      "median": 33.3,
+      "min": 33.3,
+      "max": 33.3
+    },
+    "rAFp95": {
+      "median": 33.4,
+      "min": 33.4,
+      "max": 33.4
+    }
+  },
+  "results": [
+    {
+      "label": "gearknight-playtest12 mobile cpu4 #1",
+      "cpu": 4,
+      "rAFgap": {
+        "p50": 33.3,
+        "p95": 33.4,
+        "max": 50.1
+      },
+      "FireAnimationFrame": {
+        "n": 68,
+        "avgMs": 3.95,
+        "totalMs": 268.5
+      },
+      "Paint": {
+        "n": 68,
+        "avgMs": 23.68,
+        "totalMs": 1610.1
+      },
+      "Layout": {
+        "n": 2,
+        "avgMs": 1.43,
+        "totalMs": 2.9
+      },
+      "UpdateLayoutTree": null,
+      "top": [
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "n": 67,
+          "avgMs": 28.82,
+          "totalMs": 1930.9
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "n": 68,
+          "avgMs": 24.46,
+          "totalMs": 1663
+        },
+        {
+          "name": "LocalFrameView::RunPaintLifecyclePhase",
+          "n": 68,
+          "avgMs": 24.03,
+          "totalMs": 1633.7
+        },
+        {
+          "name": "Blink.Paint.UpdateTime",
+          "n": 68,
+          "avgMs": 23.77,
+          "totalMs": 1616.6
+        },
+        {
+          "name": "Paint",
+          "n": 68,
+          "avgMs": 23.68,
+          "totalMs": 1610.1
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "n": 68,
+          "avgMs": 4.1,
+          "totalMs": 278.5
+        },
+        {
+          "name": "AsyncTask Run",
+          "n": 98,
+          "avgMs": 2.81,
+          "totalMs": 275.6
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "n": 68,
+          "avgMs": 4.05,
+          "totalMs": 275.4
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "n": 68,
+          "avgMs": 4.05,
+          "totalMs": 275.2
+        },
+        {
+          "name": "FunctionCall",
+          "n": 98,
+          "avgMs": 2.77,
+          "totalMs": 271.9
+        }
+      ]
+    },
+    {
+      "label": "gearknight-playtest12 mobile cpu4 #2",
+      "cpu": 4,
+      "rAFgap": {
+        "p50": 33.3,
+        "p95": 33.4,
+        "max": 33.4
+      },
+      "FireAnimationFrame": {
+        "n": 68,
+        "avgMs": 3.61,
+        "totalMs": 245.6
+      },
+      "Paint": {
+        "n": 67,
+        "avgMs": 24.07,
+        "totalMs": 1612.4
+      },
+      "Layout": {
+        "n": 2,
+        "avgMs": 1.45,
+        "totalMs": 2.9
+      },
+      "UpdateLayoutTree": null,
+      "top": [
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "n": 67,
+          "avgMs": 28.75,
+          "totalMs": 1926.2
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "n": 67,
+          "avgMs": 24.77,
+          "totalMs": 1659.8
+        },
+        {
+          "name": "LocalFrameView::RunPaintLifecyclePhase",
+          "n": 67,
+          "avgMs": 24.42,
+          "totalMs": 1636.1
+        },
+        {
+          "name": "Blink.Paint.UpdateTime",
+          "n": 67,
+          "avgMs": 24.14,
+          "totalMs": 1617.4
+        },
+        {
+          "name": "Paint",
+          "n": 67,
+          "avgMs": 24.07,
+          "totalMs": 1612.4
+        },
+        {
+          "name": "AsyncTask Run",
+          "n": 98,
+          "avgMs": 2.58,
+          "totalMs": 252.9
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "n": 68,
+          "avgMs": 3.72,
+          "totalMs": 252.7
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "n": 68,
+          "avgMs": 3.7,
+          "totalMs": 251.9
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "n": 68,
+          "avgMs": 3.69,
+          "totalMs": 251
+        },
+        {
+          "name": "FunctionCall",
+          "n": 98,
+          "avgMs": 2.52,
+          "totalMs": 247.3
+        }
+      ]
+    },
+    {
+      "label": "gearknight-playtest12 mobile cpu4 #3",
+      "cpu": 4,
+      "rAFgap": {
+        "p50": 33.3,
+        "p95": 33.4,
+        "max": 50
+      },
+      "FireAnimationFrame": {
+        "n": 67,
+        "avgMs": 3.62,
+        "totalMs": 242.4
+      },
+      "Paint": {
+        "n": 66,
+        "avgMs": 24.2,
+        "totalMs": 1597.5
+      },
+      "Layout": {
+        "n": 2,
+        "avgMs": 1.38,
+        "totalMs": 2.8
+      },
+      "UpdateLayoutTree": null,
+      "top": [
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "n": 66,
+          "avgMs": 28.98,
+          "totalMs": 1912.8
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "n": 66,
+          "avgMs": 24.93,
+          "totalMs": 1645.2
+        },
+        {
+          "name": "LocalFrameView::RunPaintLifecyclePhase",
+          "n": 66,
+          "avgMs": 24.54,
+          "totalMs": 1619.4
+        },
+        {
+          "name": "Blink.Paint.UpdateTime",
+          "n": 66,
+          "avgMs": 24.34,
+          "totalMs": 1606.3
+        },
+        {
+          "name": "Paint",
+          "n": 66,
+          "avgMs": 24.2,
+          "totalMs": 1597.5
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "n": 67,
+          "avgMs": 3.74,
+          "totalMs": 250.5
+        },
+        {
+          "name": "AsyncTask Run",
+          "n": 94,
+          "avgMs": 2.65,
+          "totalMs": 249.2
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "n": 67,
+          "avgMs": 3.71,
+          "totalMs": 248.7
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "n": 67,
+          "avgMs": 3.7,
+          "totalMs": 247.7
+        },
+        {
+          "name": "FunctionCall",
+          "n": 94,
+          "avgMs": 2.61,
+          "totalMs": 245.6
+        }
+      ]
+    }
+  ]
+}
