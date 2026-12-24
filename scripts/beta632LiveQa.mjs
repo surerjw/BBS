@@ -304,15 +304,6 @@ try {
     run.patchPrevNoRetroactiveTime = run.patchPrevEntry?.version === 'Beta 6.3.1' && run.patchPrevEntry?.date === '2026.12.25';
     run.patchLastEntry = articles[articles.length - 1] ? { version: articles[articles.length - 1].version, date: articles[articles.length - 1].date } : null;
     run.patchVersionSet = articles.some((a) => a.version === 'Beta 6.3.2') && articles.some((a) => a.version === 'Beta 6.3.1') && articles.some((a) => a.version === 'Beta 3.11.1');
-    run.patchChunkText = await page.evaluate(async () => {
-      const entry = performance.getEntriesByType('resource').find((r) => /\/assets\/PatchNotesModal-[A-Za-z0-9_-]+\.js/.test(r.name));
-      if (!entry) return null;
-      try {
-        const r = await fetch(entry.name);
-        const t = await r.text();
-        return { url: entry.name.replace(location.origin, ''), bytes: t.length, hasTitle: t.includes('패치노트 로딩 최적화'), hasGlitch: /glitch|글리치/i.test(t) };
-      } catch (e) { return { error: String(e) }; }
-    });
     await shot(page, '02-patch-notes-beta632');
 
     const closeBtn = page.locator('button[aria-label="패치노트 닫기"]').first();
@@ -333,6 +324,16 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     run.patchReopenClosed = (await page.locator('[role="dialog"]').count()) === 0;
+    // 청크 본문(항목·타이틀·글리치 0) — 재열기 요청 수 기록 뒤에 fetch해 요청 카운트를 오염시키지 않는다.
+    run.patchChunkText = await page.evaluate(async () => {
+      const entry = performance.getEntriesByType('resource').find((r) => /\/assets\/PatchNotesModal-[A-Za-z0-9_-]+\.js/.test(r.name));
+      if (!entry) return null;
+      try {
+        const r = await fetch(entry.name);
+        const t = await r.text();
+        return { url: entry.name.replace(location.origin, ''), bytes: t.length, hasTitle: t.includes('패치노트 로딩 최적화'), hasGlitch: /glitch|글리치/i.test(t) };
+      } catch (e) { return { error: String(e) }; }
+    });
 
     await page.getByRole('button', { name: /보스 변경/ }).click();
     await page.getByText('보스 선택').waitFor({ timeout: 10000 });
