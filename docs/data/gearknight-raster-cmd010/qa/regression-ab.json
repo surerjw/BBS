@@ -1,0 +1,307 @@
+{
+  "label": "ab",
+  "distDir": "/workspace/BBS_gearknight_raster_cmd010/dist-ab",
+  "generatedAt": "2026-12-24T23:46:34.019Z",
+  "checks": [
+    {
+      "name": "Glitch 미포함·4보스 로스터",
+      "ok": true,
+      "evidence": {
+        "glitchText": false
+      }
+    },
+    {
+      "name": "보스 진입: 기어 나이트",
+      "ok": true,
+      "evidence": {
+        "boss": "gearknight",
+        "tick": 70,
+        "overlay": "bossTurn",
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "gearknight.mp3"
+        ],
+        "canvasCreateDelta": 3
+      }
+    },
+    {
+      "name": "보스 진입: 크로노",
+      "ok": true,
+      "evidence": {
+        "boss": "chrono",
+        "tick": 68,
+        "overlay": "bossTurn",
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "chrono.mp3"
+        ],
+        "canvasCreateDelta": 2
+      }
+    },
+    {
+      "name": "보스 진입: 보이드",
+      "ok": true,
+      "evidence": {
+        "boss": "void",
+        "tick": 66,
+        "overlay": "bossTurn",
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "void.mp3"
+        ],
+        "canvasCreateDelta": 1
+      }
+    },
+    {
+      "name": "보스 진입: 미러",
+      "ok": true,
+      "evidence": {
+        "boss": "mirror",
+        "tick": 67,
+        "canvas": {
+          "w": 480,
+          "h": 480
+        },
+        "mp3": [
+          "mirror.mp3"
+        ],
+        "canvasCreateDelta": 1
+      }
+    },
+    {
+      "name": "캐시 캔버스 생성 수(아레나 캐시 + 던지는 기어 스프라이트: 기어 나이트 2~10 · 크로노 2 · 보이드/미러 1)",
+      "ok": true,
+      "evidence": {
+        "gearknight": 3,
+        "chrono": 2,
+        "void": 1,
+        "mirror": 1
+      }
+    },
+    {
+      "name": "기어 나이트 난이도 진입: 쉬움",
+      "ok": true,
+      "evidence": {
+        "tick": 60,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 난이도 진입: 보통",
+      "ok": true,
+      "evidence": {
+        "tick": 62,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 난이도 진입: 어려움",
+      "ok": true,
+      "evidence": {
+        "tick": 63,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 난이도 진입: 불가능",
+      "ok": true,
+      "evidence": {
+        "tick": 62,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 난이도 진입: 무한",
+      "ok": true,
+      "evidence": {
+        "tick": 61,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 연습 진입: 기어 던지기 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 45,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 연습 진입: 회전기어 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 41,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 연습 진입: 검격 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 40,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 연습 진입: 기어 톱니 강화형",
+      "ok": true,
+      "evidence": {
+        "tick": 44,
+        "overlay": "bossTurn"
+      }
+    },
+    {
+      "name": "기어 나이트 1차 진입 → 타이틀 복귀 → 재입장 정상",
+      "ok": true,
+      "evidence": {
+        "firstTick": 80,
+        "reTick": 85
+      }
+    },
+    {
+      "name": "기어 나이트 재입장: BGM gearknight.mp3 재요청",
+      "ok": true,
+      "evidence": {
+        "first": 11,
+        "reentry": 12
+      }
+    },
+    {
+      "name": "기어 나이트 재입장: 아레나 캐시 추가 생성 0(전투 캔버스 1개만)",
+      "ok": true,
+      "evidence": {
+        "before": 11,
+        "after": 12
+      }
+    },
+    {
+      "name": "타이틀 최고 기록 표시(무한모드)",
+      "ok": true,
+      "evidence": {
+        "found": [
+          "42초"
+        ]
+      }
+    },
+    {
+      "name": "타이틀 기어 나이트 초상 렌더링",
+      "ok": true,
+      "evidence": [
+        {
+          "w": 260,
+          "h": 184,
+          "nonTransparent": 11911
+        }
+      ]
+    },
+    {
+      "name": "콘솔 오류 0",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "name": "페이지 오류 0",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "name": "실패 요청 0",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "name": "운영 DB 요청 0",
+      "ok": true,
+      "evidence": {
+        "db": 0,
+        "writes": 0
+      }
+    },
+    {
+      "name": "BGM 요청 기록(보스별)",
+      "ok": true,
+      "evidence": {
+        "tracks": [
+          "title.mp3",
+          "gearknight.mp3",
+          "chrono.mp3",
+          "void.mp3",
+          "mirror.mp3"
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "dbRequests": [],
+  "dbWrites": [],
+  "mp3Requests": [
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "chrono.mp3",
+    "title.mp3",
+    "title.mp3",
+    "void.mp3",
+    "title.mp3",
+    "title.mp3",
+    "mirror.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "gearknight.mp3",
+    "title.mp3",
+    "title.mp3"
+  ],
+  "canvasCreate": {
+    "gearknight": 3,
+    "chrono": 2,
+    "void": 1,
+    "mirror": 1
+  },
+  "summary": {
+    "checks": 25,
+    "pass": 25,
+    "fail": 0
+  }
+}

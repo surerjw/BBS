@@ -181,7 +181,10 @@ try {
   }
   // 각 보스 진입은 gotoTitle(페이지 새로고침) 뒤이므로, 페이지마다 첫 아레나 사용 보스가 캐시 1개를 만든다:
   // 기어 나이트·크로노 = +2(전투 캔버스 + 아레나 캐시 1개, 같은 페이지에서 공유) · 보이드·미러 = +1(전투 캔버스만)
-  check('캐시 캔버스 생성 수(아레나 캐시: 기어 나이트·크로노 각 +1 · 보이드/미러 +0)', report.canvasCreate.gearknight === 2 && report.canvasCreate.chrono === 2 && report.canvasCreate.void === 1 && report.canvasCreate.mirror === 1, report.canvasCreate);
+  // CMD-20261225-010 후보 A: 기어 나이트는 아레나 캐시(+1) 외에 던져지는 기어 고정 외형 스프라이트 캔버스를 키별로 만든다(상한 8,
+  // 실제 등장 r12 외출/복귀·r9 = 최대 3개). 크로노는 아레나 캐시 1개(스프라이트 0), 보이드/미러는 전투 캔버스만(+1) 유지.
+  const gkCanvas = report.canvasCreate.gearknight;
+  check('캐시 캔버스 생성 수(아레나 캐시 + 던지는 기어 스프라이트: 기어 나이트 2~10 · 크로노 2 · 보이드/미러 1)', gkCanvas >= 2 && gkCanvas <= 10 && report.canvasCreate.chrono === 2 && report.canvasCreate.void === 1 && report.canvasCreate.mirror === 1, report.canvasCreate);
 
   // ── ② 기어 나이트 4난이도 + 무한 ──
   const diffs = ['쉬움', '보통', '어려움', '불가능', '무한'];

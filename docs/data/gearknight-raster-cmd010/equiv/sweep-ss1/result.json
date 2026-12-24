@@ -1,0 +1,3493 @@
+{
+  "label": "ss1",
+  "supersampleOverride": 1,
+  "baseSrc": "/workspace/BBS_gearknight_cache_release_cmd009",
+  "candSrc": "/workspace/BBS_gearknight_raster_cmd010",
+  "generatedAt": "2026-12-24T23:19:12.120Z",
+  "method": "480×480 RGBA 픽셀 직접 비교(기준선 d436d00 vs 후보) · 던져지는 기어 회전 24각도 스윕 · 서브픽셀·흔들림·경계·tick·혼합",
+  "totals": {
+    "scenarios": 101,
+    "exact": 0,
+    "diffPixelsMax": 11695,
+    "maxChannelDeltaOverall": 91
+  },
+  "groups": {
+    "r12-outbound-spin-sweep": {
+      "total": 24,
+      "exact": 0,
+      "diffPixelsSum": 31993,
+      "maxChannelDeltaMax": 91,
+      "maxDiffPixels": 1453,
+      "gt8Sum": 8734,
+      "diffPctMax": 0.631,
+      "examples": [
+        {
+          "name": "r12out-spin0",
+          "diffPixels": 347,
+          "maxChannelDelta": 2,
+          "gt8": 0
+        },
+        {
+          "name": "r12out-spin15",
+          "diffPixels": 1406,
+          "maxChannelDelta": 64,
+          "gt8": 426
+        },
+        {
+          "name": "r12out-spin30",
+          "diffPixels": 1450,
+          "maxChannelDelta": 90,
+          "gt8": 417
+        }
+      ]
+    },
+    "r12-returning-spin-sweep": {
+      "total": 24,
+      "exact": 0,
+      "diffPixelsSum": 49270,
+      "maxChannelDeltaMax": 91,
+      "maxDiffPixels": 2353,
+      "gt8Sum": 9263,
+      "diffPctMax": 1.021,
+      "examples": [
+        {
+          "name": "r12ret-spin0",
+          "diffPixels": 148,
+          "maxChannelDelta": 2,
+          "gt8": 0
+        },
+        {
+          "name": "r12ret-spin15",
+          "diffPixels": 2228,
+          "maxChannelDelta": 70,
+          "gt8": 443
+        },
+        {
+          "name": "r12ret-spin30",
+          "diffPixels": 2304,
+          "maxChannelDelta": 90,
+          "gt8": 441
+        }
+      ]
+    },
+    "r9-chain-bullet-spin-sweep": {
+      "total": 24,
+      "exact": 0,
+      "diffPixelsSum": 11204,
+      "maxChannelDeltaMax": 78,
+      "maxDiffPixels": 502,
+      "gt8Sum": 6259,
+      "diffPctMax": 0.218,
+      "examples": [
+        {
+          "name": "r9-spin0",
+          "diffPixels": 120,
+          "maxChannelDelta": 1,
+          "gt8": 0
+        },
+        {
+          "name": "r9-spin15",
+          "diffPixels": 498,
+          "maxChannelDelta": 58,
+          "gt8": 304
+        },
+        {
+          "name": "r9-spin30",
+          "diffPixels": 502,
+          "maxChannelDelta": 75,
+          "gt8": 295
+        }
+      ]
+    },
+    "dark-bg": {
+      "total": 6,
+      "exact": 0,
+      "diffPixelsSum": 11563,
+      "maxChannelDeltaMax": 85,
+      "maxDiffPixels": 2850,
+      "gt8Sum": 1726,
+      "diffPctMax": 1.237,
+      "examples": [
+        {
+          "name": "bg-dark-r12out-spin0",
+          "diffPixels": 823,
+          "maxChannelDelta": 2,
+          "gt8": 0
+        },
+        {
+          "name": "bg-dark-r12ret-spin0",
+          "diffPixels": 2240,
+          "maxChannelDelta": 2,
+          "gt8": 0
+        },
+        {
+          "name": "bg-dark-r12out-spin7",
+          "diffPixels": 1471,
+          "maxChannelDelta": 54,
+          "gt8": 413
+        }
+      ]
+    },
+    "subpixel-position": {
+      "total": 9,
+      "exact": 0,
+      "diffPixelsSum": 12842,
+      "maxChannelDeltaMax": 87,
+      "maxDiffPixels": 1461,
+      "gt8Sum": 4031,
+      "diffPctMax": 0.634,
+      "examples": [
+        {
+          "name": "subpx-0.3-0.7-spin0",
+          "diffPixels": 1461,
+          "maxChannelDelta": 84,
+          "gt8": 493
+        },
+        {
+          "name": "subpx-0.3-0.7-spin19",
+          "diffPixels": 1400,
+          "maxChannelDelta": 87,
+          "gt8": 435
+        },
+        {
+          "name": "subpx-0.3-0.7-spin47",
+          "diffPixels": 1457,
+          "maxChannelDelta": 64,
+          "gt8": 420
+        }
+      ]
+    },
+    "shake-translate": {
+      "total": 2,
+      "exact": 0,
+      "diffPixelsSum": 7695,
+      "maxChannelDeltaMax": 75,
+      "maxDiffPixels": 3849,
+      "gt8Sum": 1812,
+      "diffPctMax": 1.671,
+      "examples": [
+        {
+          "name": "shake-0.7--0.4",
+          "diffPixels": 3849,
+          "maxChannelDelta": 75,
+          "gt8": 904
+        },
+        {
+          "name": "shake--1.3-0.6",
+          "diffPixels": 3846,
+          "maxChannelDelta": 75,
+          "gt8": 908
+        }
+      ]
+    },
+    "returning-pulse-tick": {
+      "total": 7,
+      "exact": 0,
+      "diffPixelsSum": 16027,
+      "maxChannelDeltaMax": 86,
+      "maxDiffPixels": 2296,
+      "gt8Sum": 3039,
+      "diffPctMax": 0.997,
+      "examples": [
+        {
+          "name": "ret-tick0",
+          "diffPixels": 2292,
+          "maxChannelDelta": 86,
+          "gt8": 437
+        },
+        {
+          "name": "ret-tick7",
+          "diffPixels": 2284,
+          "maxChannelDelta": 86,
+          "gt8": 426
+        },
+        {
+          "name": "ret-tick13",
+          "diffPixels": 2290,
+          "maxChannelDelta": 86,
+          "gt8": 437
+        }
+      ]
+    },
+    "screen-edge-clip": {
+      "total": 4,
+      "exact": 0,
+      "diffPixelsSum": 3665,
+      "maxChannelDeltaMax": 72,
+      "maxDiffPixels": 1155,
+      "gt8Sum": 984,
+      "diffPctMax": 0.501,
+      "examples": [
+        {
+          "name": "edge--4-5",
+          "diffPixels": 580,
+          "maxChannelDelta": 71,
+          "gt8": 110
+        },
+        {
+          "name": "edge-476-10",
+          "diffPixels": 972,
+          "maxChannelDelta": 72,
+          "gt8": 266
+        },
+        {
+          "name": "edge-8-474",
+          "diffPixels": 958,
+          "maxChannelDelta": 63,
+          "gt8": 270
+        }
+      ]
+    },
+    "mixed": {
+      "total": 1,
+      "exact": 0,
+      "diffPixelsSum": 11695,
+      "maxChannelDeltaMax": 82,
+      "maxDiffPixels": 11695,
+      "gt8Sum": 3309,
+      "diffPctMax": 5.076,
+      "examples": [
+        {
+          "name": "mixed-gear-set",
+          "diffPixels": 11695,
+          "maxChannelDelta": 82,
+          "gt8": 3309
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "name": "r12out-spin0",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 347,
+      "diffPct": 0.151,
+      "gt2": 0,
+      "gt8": 0,
+      "gt16": 0,
+      "gt32": 0,
+      "maxChannelDelta": 2,
+      "meanAbsPerChangedPixel": 0.46,
+      "bbox": [
+        218,
+        221,
+        258,
+        255
+      ],
+      "rawDiffPixels": 347,
+      "rawMaxChannelDelta": 127,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196097
+      },
+      "candAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 195989
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12ret-spin0",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 148,
+      "diffPct": 0.064,
+      "gt2": 0,
+      "gt8": 0,
+      "gt16": 0,
+      "gt32": 0,
+      "maxChannelDelta": 2,
+      "meanAbsPerChangedPixel": 0.56,
+      "bbox": [
+        219,
+        221,
+        238,
+        243
+      ],
+      "rawDiffPixels": 148,
+      "rawMaxChannelDelta": 10,
+      "baseAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248707
+      },
+      "candAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248629
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r9-spin0",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 120,
+      "diffPct": 0.052,
+      "gt2": 0,
+      "gt8": 0,
+      "gt16": 0,
+      "gt32": 0,
+      "maxChannelDelta": 1,
+      "meanAbsPerChangedPixel": 0.38,
+      "bbox": [
+        228,
+        229,
+        251,
+        248
+      ],
+      "rawDiffPixels": 120,
+      "rawMaxChannelDelta": 2,
+      "baseAlpha": {
+        "nonZero": 507,
+        "gt128": 384,
+        "sumA": 98099
+      },
+      "candAlpha": {
+        "nonZero": 507,
+        "gt128": 384,
+        "sumA": 98092
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12out-spin15",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1406,
+      "diffPct": 0.61,
+      "gt2": 735,
+      "gt8": 426,
+      "gt16": 242,
+      "gt32": 43,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 6.01,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1406,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195401
+      },
+      "candAlpha": {
+        "nonZero": 1566,
+        "gt128": 715,
+        "sumA": 195632
+      },
+      "alphaNonZeroDelta": 4
+    },
+    {
+      "name": "r12ret-spin15",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2228,
+      "diffPct": 0.967,
+      "gt2": 708,
+      "gt8": 443,
+      "gt16": 280,
+      "gt32": 80,
+      "maxChannelDelta": 70,
+      "meanAbsPerChangedPixel": 3.98,
+      "bbox": [
+        208,
+        209,
+        271,
+        270
+      ],
+      "rawDiffPixels": 2228,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3150,
+        "gt128": 784,
+        "sumA": 248722
+      },
+      "candAlpha": {
+        "nonZero": 3129,
+        "gt128": 803,
+        "sumA": 249244
+      },
+      "alphaNonZeroDelta": -21
+    },
+    {
+      "name": "r9-spin15",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 498,
+      "diffPct": 0.216,
+      "gt2": 446,
+      "gt8": 304,
+      "gt16": 186,
+      "gt32": 59,
+      "maxChannelDelta": 58,
+      "meanAbsPerChangedPixel": 12.69,
+      "bbox": [
+        226,
+        226,
+        253,
+        252
+      ],
+      "rawDiffPixels": 498,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 508,
+        "gt128": 381,
+        "sumA": 98348
+      },
+      "candAlpha": {
+        "nonZero": 548,
+        "gt128": 380,
+        "sumA": 98045
+      },
+      "alphaNonZeroDelta": 40
+    },
+    {
+      "name": "r12out-spin30",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1450,
+      "diffPct": 0.629,
+      "gt2": 720,
+      "gt8": 417,
+      "gt16": 226,
+      "gt32": 57,
+      "maxChannelDelta": 90,
+      "meanAbsPerChangedPixel": 5.76,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1450,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195427
+      },
+      "candAlpha": {
+        "nonZero": 1563,
+        "gt128": 715,
+        "sumA": 195658
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12ret-spin30",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2304,
+      "diffPct": 1,
+      "gt2": 703,
+      "gt8": 441,
+      "gt16": 275,
+      "gt32": 80,
+      "maxChannelDelta": 90,
+      "meanAbsPerChangedPixel": 3.83,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2304,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 787,
+        "sumA": 248288
+      },
+      "candAlpha": {
+        "nonZero": 3120,
+        "gt128": 793,
+        "sumA": 248785
+      },
+      "alphaNonZeroDelta": -29
+    },
+    {
+      "name": "r9-spin30",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 502,
+      "diffPct": 0.218,
+      "gt2": 437,
+      "gt8": 295,
+      "gt16": 183,
+      "gt32": 50,
+      "maxChannelDelta": 75,
+      "meanAbsPerChangedPixel": 12.26,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 502,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 496,
+        "gt128": 377,
+        "sumA": 97998
+      },
+      "candAlpha": {
+        "nonZero": 547,
+        "gt128": 378,
+        "sumA": 97721
+      },
+      "alphaNonZeroDelta": 51
+    },
+    {
+      "name": "r12out-spin45",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1416,
+      "diffPct": 0.615,
+      "gt2": 702,
+      "gt8": 399,
+      "gt16": 231,
+      "gt32": 46,
+      "maxChannelDelta": 55,
+      "meanAbsPerChangedPixel": 5.73,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1416,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196090
+      },
+      "candAlpha": {
+        "nonZero": 1557,
+        "gt128": 715,
+        "sumA": 196065
+      },
+      "alphaNonZeroDelta": -4
+    },
+    {
+      "name": "r12ret-spin45",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2320,
+      "diffPct": 1.007,
+      "gt2": 686,
+      "gt8": 429,
+      "gt16": 269,
+      "gt32": 74,
+      "maxChannelDelta": 63,
+      "meanAbsPerChangedPixel": 3.65,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2320,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248677
+      },
+      "candAlpha": {
+        "nonZero": 3111,
+        "gt128": 790,
+        "sumA": 248682
+      },
+      "alphaNonZeroDelta": -14
+    },
+    {
+      "name": "r9-spin45",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 497,
+      "diffPct": 0.216,
+      "gt2": 436,
+      "gt8": 300,
+      "gt16": 165,
+      "gt32": 48,
+      "maxChannelDelta": 56,
+      "meanAbsPerChangedPixel": 11.67,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 497,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 505,
+        "gt128": 379,
+        "sumA": 98280
+      },
+      "candAlpha": {
+        "nonZero": 548,
+        "gt128": 378,
+        "sumA": 98054
+      },
+      "alphaNonZeroDelta": 43
+    },
+    {
+      "name": "r12out-spin60",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1431,
+      "diffPct": 0.621,
+      "gt2": 733,
+      "gt8": 432,
+      "gt16": 230,
+      "gt32": 53,
+      "maxChannelDelta": 91,
+      "meanAbsPerChangedPixel": 5.95,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1431,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195388
+      },
+      "candAlpha": {
+        "nonZero": 1563,
+        "gt128": 715,
+        "sumA": 195602
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin60",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2292,
+      "diffPct": 0.995,
+      "gt2": 713,
+      "gt8": 455,
+      "gt16": 281,
+      "gt32": 89,
+      "maxChannelDelta": 91,
+      "meanAbsPerChangedPixel": 3.95,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2292,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3150,
+        "gt128": 784,
+        "sumA": 248695
+      },
+      "candAlpha": {
+        "nonZero": 3119,
+        "gt128": 796,
+        "sumA": 249206
+      },
+      "alphaNonZeroDelta": -31
+    },
+    {
+      "name": "r9-spin60",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 501,
+      "diffPct": 0.217,
+      "gt2": 442,
+      "gt8": 303,
+      "gt16": 175,
+      "gt32": 55,
+      "maxChannelDelta": 55,
+      "meanAbsPerChangedPixel": 12.15,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 501,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 509,
+        "gt128": 380,
+        "sumA": 98485
+      },
+      "candAlpha": {
+        "nonZero": 551,
+        "gt128": 379,
+        "sumA": 98183
+      },
+      "alphaNonZeroDelta": 42
+    },
+    {
+      "name": "r12out-spin75",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1410,
+      "diffPct": 0.612,
+      "gt2": 721,
+      "gt8": 422,
+      "gt16": 243,
+      "gt32": 39,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 6.03,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1410,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195433
+      },
+      "candAlpha": {
+        "nonZero": 1564,
+        "gt128": 715,
+        "sumA": 195671
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin75",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2213,
+      "diffPct": 0.961,
+      "gt2": 708,
+      "gt8": 447,
+      "gt16": 280,
+      "gt32": 89,
+      "maxChannelDelta": 60,
+      "meanAbsPerChangedPixel": 4.05,
+      "bbox": [
+        209,
+        208,
+        270,
+        271
+      ],
+      "rawDiffPixels": 2213,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 787,
+        "sumA": 248295
+      },
+      "candAlpha": {
+        "nonZero": 3128,
+        "gt128": 798,
+        "sumA": 248836
+      },
+      "alphaNonZeroDelta": -21
+    },
+    {
+      "name": "r9-spin75",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 501,
+      "diffPct": 0.217,
+      "gt2": 435,
+      "gt8": 293,
+      "gt16": 176,
+      "gt32": 56,
+      "maxChannelDelta": 57,
+      "meanAbsPerChangedPixel": 12.4,
+      "bbox": [
+        226,
+        226,
+        252,
+        253
+      ],
+      "rawDiffPixels": 501,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 505,
+        "gt128": 381,
+        "sumA": 98321
+      },
+      "candAlpha": {
+        "nonZero": 547,
+        "gt128": 376,
+        "sumA": 97822
+      },
+      "alphaNonZeroDelta": 42
+    },
+    {
+      "name": "r12out-spin90",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1174,
+      "diffPct": 0.51,
+      "gt2": 372,
+      "gt8": 156,
+      "gt16": 39,
+      "gt32": 4,
+      "maxChannelDelta": 40,
+      "meanAbsPerChangedPixel": 2.6,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1174,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196080
+      },
+      "candAlpha": {
+        "nonZero": 1562,
+        "gt128": 706,
+        "sumA": 196086
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin90",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1250,
+      "diffPct": 0.543,
+      "gt2": 356,
+      "gt8": 181,
+      "gt16": 57,
+      "gt32": 5,
+      "maxChannelDelta": 52,
+      "meanAbsPerChangedPixel": 2.4,
+      "bbox": [
+        209,
+        209,
+        270,
+        270
+      ],
+      "rawDiffPixels": 1250,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248665
+      },
+      "candAlpha": {
+        "nonZero": 3125,
+        "gt128": 765,
+        "sumA": 248718
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r9-spin90",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 392,
+      "diffPct": 0.17,
+      "gt2": 230,
+      "gt8": 102,
+      "gt16": 33,
+      "gt32": 6,
+      "maxChannelDelta": 47,
+      "meanAbsPerChangedPixel": 5.04,
+      "bbox": [
+        227,
+        227,
+        252,
+        252
+      ],
+      "rawDiffPixels": 392,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 507,
+        "gt128": 383,
+        "sumA": 98169
+      },
+      "candAlpha": {
+        "nonZero": 504,
+        "gt128": 384,
+        "sumA": 97750
+      },
+      "alphaNonZeroDelta": -3
+    },
+    {
+      "name": "r12out-spin105",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1402,
+      "diffPct": 0.609,
+      "gt2": 719,
+      "gt8": 426,
+      "gt16": 240,
+      "gt32": 40,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 6,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1402,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195396
+      },
+      "candAlpha": {
+        "nonZero": 1565,
+        "gt128": 715,
+        "sumA": 195640
+      },
+      "alphaNonZeroDelta": 3
+    },
+    {
+      "name": "r12ret-spin105",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2213,
+      "diffPct": 0.961,
+      "gt2": 699,
+      "gt8": 450,
+      "gt16": 274,
+      "gt32": 86,
+      "maxChannelDelta": 72,
+      "meanAbsPerChangedPixel": 4.02,
+      "bbox": [
+        209,
+        208,
+        270,
+        271
+      ],
+      "rawDiffPixels": 2213,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3150,
+        "gt128": 784,
+        "sumA": 248710
+      },
+      "candAlpha": {
+        "nonZero": 3129,
+        "gt128": 802,
+        "sumA": 249229
+      },
+      "alphaNonZeroDelta": -21
+    },
+    {
+      "name": "r9-spin105",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 500,
+      "diffPct": 0.217,
+      "gt2": 442,
+      "gt8": 300,
+      "gt16": 179,
+      "gt32": 58,
+      "maxChannelDelta": 61,
+      "meanAbsPerChangedPixel": 12.6,
+      "bbox": [
+        227,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 500,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 510,
+        "gt128": 381,
+        "sumA": 98645
+      },
+      "candAlpha": {
+        "nonZero": 553,
+        "gt128": 379,
+        "sumA": 98130
+      },
+      "alphaNonZeroDelta": 43
+    },
+    {
+      "name": "r12out-spin120",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1443,
+      "diffPct": 0.626,
+      "gt2": 727,
+      "gt8": 428,
+      "gt16": 230,
+      "gt32": 59,
+      "maxChannelDelta": 66,
+      "meanAbsPerChangedPixel": 5.89,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1443,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195428
+      },
+      "candAlpha": {
+        "nonZero": 1563,
+        "gt128": 716,
+        "sumA": 195661
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12ret-spin120",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2292,
+      "diffPct": 0.995,
+      "gt2": 713,
+      "gt8": 454,
+      "gt16": 268,
+      "gt32": 89,
+      "maxChannelDelta": 66,
+      "meanAbsPerChangedPixel": 3.92,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2292,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 787,
+        "sumA": 248281
+      },
+      "candAlpha": {
+        "nonZero": 3120,
+        "gt128": 793,
+        "sumA": 248788
+      },
+      "alphaNonZeroDelta": -29
+    },
+    {
+      "name": "r9-spin120",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 501,
+      "diffPct": 0.217,
+      "gt2": 447,
+      "gt8": 299,
+      "gt16": 176,
+      "gt32": 57,
+      "maxChannelDelta": 54,
+      "meanAbsPerChangedPixel": 12.16,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 501,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 505,
+        "gt128": 380,
+        "sumA": 98278
+      },
+      "candAlpha": {
+        "nonZero": 551,
+        "gt128": 380,
+        "sumA": 98020
+      },
+      "alphaNonZeroDelta": 46
+    },
+    {
+      "name": "r12out-spin135",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1413,
+      "diffPct": 0.613,
+      "gt2": 706,
+      "gt8": 395,
+      "gt16": 230,
+      "gt32": 46,
+      "maxChannelDelta": 52,
+      "meanAbsPerChangedPixel": 5.74,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1413,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196087
+      },
+      "candAlpha": {
+        "nonZero": 1557,
+        "gt128": 716,
+        "sumA": 196061
+      },
+      "alphaNonZeroDelta": -4
+    },
+    {
+      "name": "r12ret-spin135",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2349,
+      "diffPct": 1.02,
+      "gt2": 690,
+      "gt8": 438,
+      "gt16": 270,
+      "gt32": 77,
+      "maxChannelDelta": 62,
+      "meanAbsPerChangedPixel": 3.62,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2349,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248668
+      },
+      "candAlpha": {
+        "nonZero": 3111,
+        "gt128": 789,
+        "sumA": 248695
+      },
+      "alphaNonZeroDelta": -14
+    },
+    {
+      "name": "r9-spin135",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 497,
+      "diffPct": 0.216,
+      "gt2": 436,
+      "gt8": 301,
+      "gt16": 162,
+      "gt32": 52,
+      "maxChannelDelta": 61,
+      "meanAbsPerChangedPixel": 11.59,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 497,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 499,
+        "gt128": 377,
+        "sumA": 98059
+      },
+      "candAlpha": {
+        "nonZero": 546,
+        "gt128": 376,
+        "sumA": 97831
+      },
+      "alphaNonZeroDelta": 47
+    },
+    {
+      "name": "r12out-spin150",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1444,
+      "diffPct": 0.627,
+      "gt2": 713,
+      "gt8": 418,
+      "gt16": 230,
+      "gt32": 57,
+      "maxChannelDelta": 66,
+      "meanAbsPerChangedPixel": 5.79,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1444,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195383
+      },
+      "candAlpha": {
+        "nonZero": 1563,
+        "gt128": 716,
+        "sumA": 195604
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin150",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2298,
+      "diffPct": 0.997,
+      "gt2": 708,
+      "gt8": 447,
+      "gt16": 272,
+      "gt32": 83,
+      "maxChannelDelta": 66,
+      "meanAbsPerChangedPixel": 3.87,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2298,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3150,
+        "gt128": 784,
+        "sumA": 248695
+      },
+      "candAlpha": {
+        "nonZero": 3119,
+        "gt128": 795,
+        "sumA": 249213
+      },
+      "alphaNonZeroDelta": -31
+    },
+    {
+      "name": "r9-spin150",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 497,
+      "diffPct": 0.216,
+      "gt2": 435,
+      "gt8": 305,
+      "gt16": 181,
+      "gt32": 54,
+      "maxChannelDelta": 78,
+      "meanAbsPerChangedPixel": 12.4,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 497,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 501,
+        "gt128": 378,
+        "sumA": 98288
+      },
+      "candAlpha": {
+        "nonZero": 551,
+        "gt128": 379,
+        "sumA": 98015
+      },
+      "alphaNonZeroDelta": 50
+    },
+    {
+      "name": "r12out-spin165",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1412,
+      "diffPct": 0.613,
+      "gt2": 736,
+      "gt8": 425,
+      "gt16": 246,
+      "gt32": 43,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 5.99,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1412,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195435
+      },
+      "candAlpha": {
+        "nonZero": 1564,
+        "gt128": 717,
+        "sumA": 195671
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin165",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2197,
+      "diffPct": 0.954,
+      "gt2": 711,
+      "gt8": 435,
+      "gt16": 282,
+      "gt32": 79,
+      "maxChannelDelta": 61,
+      "meanAbsPerChangedPixel": 4.04,
+      "bbox": [
+        208,
+        209,
+        271,
+        270
+      ],
+      "rawDiffPixels": 2197,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 788,
+        "sumA": 248299
+      },
+      "candAlpha": {
+        "nonZero": 3128,
+        "gt128": 796,
+        "sumA": 248840
+      },
+      "alphaNonZeroDelta": -21
+    },
+    {
+      "name": "r9-spin165",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 498,
+      "diffPct": 0.216,
+      "gt2": 445,
+      "gt8": 307,
+      "gt16": 190,
+      "gt32": 54,
+      "maxChannelDelta": 73,
+      "meanAbsPerChangedPixel": 12.64,
+      "bbox": [
+        226,
+        226,
+        253,
+        252
+      ],
+      "rawDiffPixels": 498,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 508,
+        "gt128": 381,
+        "sumA": 98425
+      },
+      "candAlpha": {
+        "nonZero": 549,
+        "gt128": 379,
+        "sumA": 98154
+      },
+      "alphaNonZeroDelta": 41
+    },
+    {
+      "name": "r12out-spin180",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 845,
+      "diffPct": 0.367,
+      "gt2": 157,
+      "gt8": 32,
+      "gt16": 6,
+      "gt32": 0,
+      "maxChannelDelta": 31,
+      "meanAbsPerChangedPixel": 1.36,
+      "bbox": [
+        218,
+        221,
+        258,
+        258
+      ],
+      "rawDiffPixels": 845,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196092
+      },
+      "candAlpha": {
+        "nonZero": 1562,
+        "gt128": 706,
+        "sumA": 195988
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin180",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1143,
+      "diffPct": 0.496,
+      "gt2": 158,
+      "gt8": 40,
+      "gt16": 18,
+      "gt32": 4,
+      "maxChannelDelta": 40,
+      "meanAbsPerChangedPixel": 1.15,
+      "bbox": [
+        211,
+        212,
+        268,
+        267
+      ],
+      "rawDiffPixels": 1143,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248698
+      },
+      "candAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248626
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r9-spin180",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 315,
+      "diffPct": 0.137,
+      "gt2": 111,
+      "gt8": 21,
+      "gt16": 11,
+      "gt32": 1,
+      "maxChannelDelta": 33,
+      "meanAbsPerChangedPixel": 2.28,
+      "bbox": [
+        227,
+        227,
+        252,
+        252
+      ],
+      "rawDiffPixels": 315,
+      "rawMaxChannelDelta": 64,
+      "baseAlpha": {
+        "nonZero": 503,
+        "gt128": 382,
+        "sumA": 97738
+      },
+      "candAlpha": {
+        "nonZero": 503,
+        "gt128": 382,
+        "sumA": 97745
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12out-spin195",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1405,
+      "diffPct": 0.61,
+      "gt2": 736,
+      "gt8": 419,
+      "gt16": 241,
+      "gt32": 44,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 6.01,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1405,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195397
+      },
+      "candAlpha": {
+        "nonZero": 1566,
+        "gt128": 716,
+        "sumA": 195629
+      },
+      "alphaNonZeroDelta": 4
+    },
+    {
+      "name": "r12ret-spin195",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2220,
+      "diffPct": 0.964,
+      "gt2": 706,
+      "gt8": 434,
+      "gt16": 286,
+      "gt32": 75,
+      "maxChannelDelta": 70,
+      "meanAbsPerChangedPixel": 3.99,
+      "bbox": [
+        208,
+        209,
+        271,
+        270
+      ],
+      "rawDiffPixels": 2220,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3150,
+        "gt128": 784,
+        "sumA": 248717
+      },
+      "candAlpha": {
+        "nonZero": 3129,
+        "gt128": 802,
+        "sumA": 249242
+      },
+      "alphaNonZeroDelta": -21
+    },
+    {
+      "name": "r9-spin195",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 497,
+      "diffPct": 0.216,
+      "gt2": 445,
+      "gt8": 312,
+      "gt16": 186,
+      "gt32": 57,
+      "maxChannelDelta": 56,
+      "meanAbsPerChangedPixel": 12.7,
+      "bbox": [
+        226,
+        227,
+        253,
+        253
+      ],
+      "rawDiffPixels": 497,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 502,
+        "gt128": 382,
+        "sumA": 97936
+      },
+      "candAlpha": {
+        "nonZero": 548,
+        "gt128": 380,
+        "sumA": 97808
+      },
+      "alphaNonZeroDelta": 46
+    },
+    {
+      "name": "r12out-spin210",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1453,
+      "diffPct": 0.631,
+      "gt2": 714,
+      "gt8": 417,
+      "gt16": 231,
+      "gt32": 59,
+      "maxChannelDelta": 89,
+      "meanAbsPerChangedPixel": 5.78,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1453,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195429
+      },
+      "candAlpha": {
+        "nonZero": 1563,
+        "gt128": 715,
+        "sumA": 195661
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12ret-spin210",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2306,
+      "diffPct": 1.001,
+      "gt2": 704,
+      "gt8": 445,
+      "gt16": 270,
+      "gt32": 85,
+      "maxChannelDelta": 89,
+      "meanAbsPerChangedPixel": 3.85,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2306,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 787,
+        "sumA": 248291
+      },
+      "candAlpha": {
+        "nonZero": 3120,
+        "gt128": 793,
+        "sumA": 248787
+      },
+      "alphaNonZeroDelta": -29
+    },
+    {
+      "name": "r9-spin210",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 500,
+      "diffPct": 0.217,
+      "gt2": 447,
+      "gt8": 295,
+      "gt16": 181,
+      "gt32": 54,
+      "maxChannelDelta": 61,
+      "meanAbsPerChangedPixel": 12.19,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 500,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 510,
+        "gt128": 378,
+        "sumA": 98567
+      },
+      "candAlpha": {
+        "nonZero": 553,
+        "gt128": 380,
+        "sumA": 98191
+      },
+      "alphaNonZeroDelta": 43
+    },
+    {
+      "name": "r12out-spin225",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1416,
+      "diffPct": 0.615,
+      "gt2": 694,
+      "gt8": 400,
+      "gt16": 242,
+      "gt32": 44,
+      "maxChannelDelta": 55,
+      "meanAbsPerChangedPixel": 5.76,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1416,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196087
+      },
+      "candAlpha": {
+        "nonZero": 1557,
+        "gt128": 716,
+        "sumA": 196072
+      },
+      "alphaNonZeroDelta": -4
+    },
+    {
+      "name": "r12ret-spin225",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2353,
+      "diffPct": 1.021,
+      "gt2": 689,
+      "gt8": 418,
+      "gt16": 276,
+      "gt32": 74,
+      "maxChannelDelta": 63,
+      "meanAbsPerChangedPixel": 3.64,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2353,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248685
+      },
+      "candAlpha": {
+        "nonZero": 3111,
+        "gt128": 790,
+        "sumA": 248690
+      },
+      "alphaNonZeroDelta": -14
+    },
+    {
+      "name": "r9-spin225",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 498,
+      "diffPct": 0.216,
+      "gt2": 441,
+      "gt8": 289,
+      "gt16": 169,
+      "gt32": 56,
+      "maxChannelDelta": 57,
+      "meanAbsPerChangedPixel": 11.84,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 498,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 505,
+        "gt128": 379,
+        "sumA": 98483
+      },
+      "candAlpha": {
+        "nonZero": 546,
+        "gt128": 378,
+        "sumA": 98069
+      },
+      "alphaNonZeroDelta": 41
+    },
+    {
+      "name": "r12out-spin240",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1436,
+      "diffPct": 0.623,
+      "gt2": 728,
+      "gt8": 440,
+      "gt16": 228,
+      "gt32": 52,
+      "maxChannelDelta": 91,
+      "meanAbsPerChangedPixel": 5.94,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1436,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195389
+      },
+      "candAlpha": {
+        "nonZero": 1562,
+        "gt128": 715,
+        "sumA": 195610
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12ret-spin240",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2304,
+      "diffPct": 1,
+      "gt2": 716,
+      "gt8": 461,
+      "gt16": 274,
+      "gt32": 90,
+      "maxChannelDelta": 91,
+      "meanAbsPerChangedPixel": 3.93,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2304,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 784,
+        "sumA": 248703
+      },
+      "candAlpha": {
+        "nonZero": 3119,
+        "gt128": 796,
+        "sumA": 249219
+      },
+      "alphaNonZeroDelta": -30
+    },
+    {
+      "name": "r9-spin240",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 501,
+      "diffPct": 0.217,
+      "gt2": 446,
+      "gt8": 299,
+      "gt16": 181,
+      "gt32": 50,
+      "maxChannelDelta": 56,
+      "meanAbsPerChangedPixel": 12.06,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 501,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 499,
+        "gt128": 375,
+        "sumA": 97818
+      },
+      "candAlpha": {
+        "nonZero": 549,
+        "gt128": 378,
+        "sumA": 97732
+      },
+      "alphaNonZeroDelta": 50
+    },
+    {
+      "name": "r12out-spin255",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1406,
+      "diffPct": 0.61,
+      "gt2": 725,
+      "gt8": 419,
+      "gt16": 240,
+      "gt32": 41,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 6.01,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1406,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195434
+      },
+      "candAlpha": {
+        "nonZero": 1564,
+        "gt128": 716,
+        "sumA": 195686
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin255",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2205,
+      "diffPct": 0.957,
+      "gt2": 716,
+      "gt8": 440,
+      "gt16": 282,
+      "gt32": 83,
+      "maxChannelDelta": 61,
+      "meanAbsPerChangedPixel": 4.04,
+      "bbox": [
+        209,
+        208,
+        270,
+        271
+      ],
+      "rawDiffPixels": 2205,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 787,
+        "sumA": 248300
+      },
+      "candAlpha": {
+        "nonZero": 3128,
+        "gt128": 798,
+        "sumA": 248844
+      },
+      "alphaNonZeroDelta": -21
+    },
+    {
+      "name": "r9-spin255",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 498,
+      "diffPct": 0.216,
+      "gt2": 437,
+      "gt8": 302,
+      "gt16": 181,
+      "gt32": 56,
+      "maxChannelDelta": 56,
+      "meanAbsPerChangedPixel": 12.5,
+      "bbox": [
+        227,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 498,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 511,
+        "gt128": 381,
+        "sumA": 98277
+      },
+      "candAlpha": {
+        "nonZero": 550,
+        "gt128": 378,
+        "sumA": 98053
+      },
+      "alphaNonZeroDelta": 39
+    },
+    {
+      "name": "r12out-spin270",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1166,
+      "diffPct": 0.506,
+      "gt2": 369,
+      "gt8": 160,
+      "gt16": 40,
+      "gt32": 4,
+      "maxChannelDelta": 40,
+      "meanAbsPerChangedPixel": 2.64,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1166,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196080
+      },
+      "candAlpha": {
+        "nonZero": 1562,
+        "gt128": 706,
+        "sumA": 196093
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin270",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1283,
+      "diffPct": 0.557,
+      "gt2": 356,
+      "gt8": 185,
+      "gt16": 64,
+      "gt32": 4,
+      "maxChannelDelta": 53,
+      "meanAbsPerChangedPixel": 2.37,
+      "bbox": [
+        209,
+        209,
+        270,
+        270
+      ],
+      "rawDiffPixels": 1283,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3125,
+        "gt128": 763,
+        "sumA": 248669
+      },
+      "candAlpha": {
+        "nonZero": 3125,
+        "gt128": 764,
+        "sumA": 248731
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r9-spin270",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 398,
+      "diffPct": 0.173,
+      "gt2": 242,
+      "gt8": 114,
+      "gt16": 51,
+      "gt32": 6,
+      "maxChannelDelta": 49,
+      "meanAbsPerChangedPixel": 5.41,
+      "bbox": [
+        227,
+        227,
+        252,
+        252
+      ],
+      "rawDiffPixels": 398,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 515,
+        "gt128": 384,
+        "sumA": 98819
+      },
+      "candAlpha": {
+        "nonZero": 513,
+        "gt128": 383,
+        "sumA": 98127
+      },
+      "alphaNonZeroDelta": -2
+    },
+    {
+      "name": "r12out-spin285",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1410,
+      "diffPct": 0.612,
+      "gt2": 724,
+      "gt8": 424,
+      "gt16": 244,
+      "gt32": 41,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 5.98,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1410,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195396
+      },
+      "candAlpha": {
+        "nonZero": 1565,
+        "gt128": 716,
+        "sumA": 195647
+      },
+      "alphaNonZeroDelta": 3
+    },
+    {
+      "name": "r12ret-spin285",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2220,
+      "diffPct": 0.964,
+      "gt2": 698,
+      "gt8": 452,
+      "gt16": 279,
+      "gt32": 81,
+      "maxChannelDelta": 72,
+      "meanAbsPerChangedPixel": 4.02,
+      "bbox": [
+        209,
+        208,
+        270,
+        271
+      ],
+      "rawDiffPixels": 2220,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3150,
+        "gt128": 784,
+        "sumA": 248714
+      },
+      "candAlpha": {
+        "nonZero": 3128,
+        "gt128": 803,
+        "sumA": 249242
+      },
+      "alphaNonZeroDelta": -22
+    },
+    {
+      "name": "r9-spin285",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 499,
+      "diffPct": 0.217,
+      "gt2": 446,
+      "gt8": 310,
+      "gt16": 178,
+      "gt32": 64,
+      "maxChannelDelta": 58,
+      "meanAbsPerChangedPixel": 12.82,
+      "bbox": [
+        226,
+        226,
+        252,
+        253
+      ],
+      "rawDiffPixels": 499,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 502,
+        "gt128": 381,
+        "sumA": 97927
+      },
+      "candAlpha": {
+        "nonZero": 548,
+        "gt128": 378,
+        "sumA": 97734
+      },
+      "alphaNonZeroDelta": 46
+    },
+    {
+      "name": "r12out-spin300",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1448,
+      "diffPct": 0.628,
+      "gt2": 724,
+      "gt8": 425,
+      "gt16": 226,
+      "gt32": 57,
+      "maxChannelDelta": 67,
+      "meanAbsPerChangedPixel": 5.87,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1448,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195421
+      },
+      "candAlpha": {
+        "nonZero": 1563,
+        "gt128": 716,
+        "sumA": 195664
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "r12ret-spin300",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2296,
+      "diffPct": 0.997,
+      "gt2": 722,
+      "gt8": 449,
+      "gt16": 268,
+      "gt32": 87,
+      "maxChannelDelta": 67,
+      "meanAbsPerChangedPixel": 3.92,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2296,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 787,
+        "sumA": 248282
+      },
+      "candAlpha": {
+        "nonZero": 3120,
+        "gt128": 793,
+        "sumA": 248800
+      },
+      "alphaNonZeroDelta": -29
+    },
+    {
+      "name": "r9-spin300",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 500,
+      "diffPct": 0.217,
+      "gt2": 452,
+      "gt8": 302,
+      "gt16": 173,
+      "gt32": 55,
+      "maxChannelDelta": 56,
+      "meanAbsPerChangedPixel": 12.23,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 500,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 502,
+        "gt128": 378,
+        "sumA": 97977
+      },
+      "candAlpha": {
+        "nonZero": 551,
+        "gt128": 378,
+        "sumA": 97876
+      },
+      "alphaNonZeroDelta": 49
+    },
+    {
+      "name": "r12out-spin315",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1413,
+      "diffPct": 0.613,
+      "gt2": 703,
+      "gt8": 397,
+      "gt16": 232,
+      "gt32": 46,
+      "maxChannelDelta": 52,
+      "meanAbsPerChangedPixel": 5.74,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1413,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1561,
+        "gt128": 706,
+        "sumA": 196089
+      },
+      "candAlpha": {
+        "nonZero": 1557,
+        "gt128": 716,
+        "sumA": 196072
+      },
+      "alphaNonZeroDelta": -4
+    },
+    {
+      "name": "r12ret-spin315",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2319,
+      "diffPct": 1.007,
+      "gt2": 692,
+      "gt8": 438,
+      "gt16": 271,
+      "gt32": 72,
+      "maxChannelDelta": 63,
+      "meanAbsPerChangedPixel": 3.66,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2319,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3126,
+        "gt128": 763,
+        "sumA": 248679
+      },
+      "candAlpha": {
+        "nonZero": 3111,
+        "gt128": 789,
+        "sumA": 248702
+      },
+      "alphaNonZeroDelta": -15
+    },
+    {
+      "name": "r9-spin315",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 494,
+      "diffPct": 0.214,
+      "gt2": 445,
+      "gt8": 299,
+      "gt16": 165,
+      "gt32": 55,
+      "maxChannelDelta": 65,
+      "meanAbsPerChangedPixel": 11.98,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 494,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 511,
+        "gt128": 380,
+        "sumA": 98746
+      },
+      "candAlpha": {
+        "nonZero": 548,
+        "gt128": 377,
+        "sumA": 98298
+      },
+      "alphaNonZeroDelta": 37
+    },
+    {
+      "name": "r12out-spin330",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1443,
+      "diffPct": 0.626,
+      "gt2": 710,
+      "gt8": 427,
+      "gt16": 221,
+      "gt32": 55,
+      "maxChannelDelta": 66,
+      "meanAbsPerChangedPixel": 5.76,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1443,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1562,
+        "gt128": 701,
+        "sumA": 195389
+      },
+      "candAlpha": {
+        "nonZero": 1563,
+        "gt128": 716,
+        "sumA": 195610
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin330",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2303,
+      "diffPct": 1,
+      "gt2": 708,
+      "gt8": 446,
+      "gt16": 269,
+      "gt32": 82,
+      "maxChannelDelta": 66,
+      "meanAbsPerChangedPixel": 3.85,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2303,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3150,
+        "gt128": 784,
+        "sumA": 248703
+      },
+      "candAlpha": {
+        "nonZero": 3119,
+        "gt128": 795,
+        "sumA": 249216
+      },
+      "alphaNonZeroDelta": -31
+    },
+    {
+      "name": "r9-spin330",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 501,
+      "diffPct": 0.217,
+      "gt2": 438,
+      "gt8": 305,
+      "gt16": 177,
+      "gt32": 52,
+      "maxChannelDelta": 62,
+      "meanAbsPerChangedPixel": 12.12,
+      "bbox": [
+        226,
+        226,
+        253,
+        253
+      ],
+      "rawDiffPixels": 501,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 503,
+        "gt128": 376,
+        "sumA": 98254
+      },
+      "candAlpha": {
+        "nonZero": 550,
+        "gt128": 377,
+        "sumA": 97904
+      },
+      "alphaNonZeroDelta": 47
+    },
+    {
+      "name": "r12out-spin345",
+      "group": "r12-outbound-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 1404,
+      "diffPct": 0.609,
+      "gt2": 727,
+      "gt8": 430,
+      "gt16": 247,
+      "gt32": 43,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 6.02,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1404,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1563,
+        "gt128": 699,
+        "sumA": 195434
+      },
+      "candAlpha": {
+        "nonZero": 1564,
+        "gt128": 716,
+        "sumA": 195672
+      },
+      "alphaNonZeroDelta": 1
+    },
+    {
+      "name": "r12ret-spin345",
+      "group": "r12-returning-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 2214,
+      "diffPct": 0.961,
+      "gt2": 719,
+      "gt8": 435,
+      "gt16": 287,
+      "gt32": 79,
+      "maxChannelDelta": 61,
+      "meanAbsPerChangedPixel": 4.01,
+      "bbox": [
+        208,
+        209,
+        271,
+        270
+      ],
+      "rawDiffPixels": 2214,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3149,
+        "gt128": 787,
+        "sumA": 248303
+      },
+      "candAlpha": {
+        "nonZero": 3128,
+        "gt128": 797,
+        "sumA": 248851
+      },
+      "alphaNonZeroDelta": -21
+    },
+    {
+      "name": "r9-spin345",
+      "group": "r9-chain-bullet-spin-sweep",
+      "bg": "transparent",
+      "diffPixels": 499,
+      "diffPct": 0.217,
+      "gt2": 449,
+      "gt8": 302,
+      "gt16": 176,
+      "gt32": 53,
+      "maxChannelDelta": 58,
+      "meanAbsPerChangedPixel": 12.52,
+      "bbox": [
+        226,
+        227,
+        253,
+        253
+      ],
+      "rawDiffPixels": 499,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 499,
+        "gt128": 381,
+        "sumA": 97852
+      },
+      "candAlpha": {
+        "nonZero": 547,
+        "gt128": 378,
+        "sumA": 97727
+      },
+      "alphaNonZeroDelta": 48
+    },
+    {
+      "name": "bg-dark-r12out-spin0",
+      "group": "dark-bg",
+      "bg": "#0b1220",
+      "diffPixels": 823,
+      "diffPct": 0.357,
+      "gt2": 0,
+      "gt8": 0,
+      "gt16": 0,
+      "gt32": 0,
+      "maxChannelDelta": 2,
+      "meanAbsPerChangedPixel": 0.47,
+      "bbox": [
+        219,
+        219,
+        260,
+        260
+      ],
+      "rawDiffPixels": 823,
+      "rawMaxChannelDelta": 2,
+      "baseAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "candAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "bg-dark-r12ret-spin0",
+      "group": "dark-bg",
+      "bg": "#0b1220",
+      "diffPixels": 2240,
+      "diffPct": 0.972,
+      "gt2": 0,
+      "gt8": 0,
+      "gt16": 0,
+      "gt32": 0,
+      "maxChannelDelta": 2,
+      "meanAbsPerChangedPixel": 0.48,
+      "bbox": [
+        210,
+        210,
+        269,
+        269
+      ],
+      "rawDiffPixels": 2240,
+      "rawMaxChannelDelta": 2,
+      "baseAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "candAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "bg-dark-r12out-spin7",
+      "group": "dark-bg",
+      "bg": "#0b1220",
+      "diffPixels": 1471,
+      "diffPct": 0.638,
+      "gt2": 706,
+      "gt8": 413,
+      "gt16": 233,
+      "gt32": 49,
+      "maxChannelDelta": 54,
+      "meanAbsPerChangedPixel": 5.05,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1471,
+      "rawMaxChannelDelta": 54,
+      "baseAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "candAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "bg-dark-r12ret-spin7",
+      "group": "dark-bg",
+      "bg": "#0b1220",
+      "diffPixels": 2728,
+      "diffPct": 1.184,
+      "gt2": 719,
+      "gt8": 456,
+      "gt16": 281,
+      "gt32": 89,
+      "maxChannelDelta": 73,
+      "meanAbsPerChangedPixel": 2.9,
+      "bbox": [
+        208,
+        209,
+        271,
+        270
+      ],
+      "rawDiffPixels": 2728,
+      "rawMaxChannelDelta": 73,
+      "baseAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "candAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "bg-dark-r12out-spin33",
+      "group": "dark-bg",
+      "bg": "#0b1220",
+      "diffPixels": 1451,
+      "diffPct": 0.63,
+      "gt2": 693,
+      "gt8": 420,
+      "gt16": 239,
+      "gt32": 61,
+      "maxChannelDelta": 85,
+      "meanAbsPerChangedPixel": 5.28,
+      "bbox": [
+        218,
+        218,
+        261,
+        261
+      ],
+      "rawDiffPixels": 1451,
+      "rawMaxChannelDelta": 85,
+      "baseAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "candAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "bg-dark-r12ret-spin33",
+      "group": "dark-bg",
+      "bg": "#0b1220",
+      "diffPixels": 2850,
+      "diffPct": 1.237,
+      "gt2": 702,
+      "gt8": 437,
+      "gt16": 269,
+      "gt32": 105,
+      "maxChannelDelta": 85,
+      "meanAbsPerChangedPixel": 2.85,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2850,
+      "rawMaxChannelDelta": 85,
+      "baseAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "candAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "alphaNonZeroDelta": 0
+    },
+    {
+      "name": "subpx-0.3-0.7-spin0",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1461,
+      "diffPct": 0.634,
+      "gt2": 780,
+      "gt8": 493,
+      "gt16": 312,
+      "gt32": 73,
+      "maxChannelDelta": 84,
+      "meanAbsPerChangedPixel": 7.08,
+      "bbox": [
+        217,
+        218,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1461,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1556,
+        "gt128": 692,
+        "sumA": 195841
+      },
+      "candAlpha": {
+        "nonZero": 1493,
+        "gt128": 711,
+        "sumA": 195418
+      },
+      "alphaNonZeroDelta": -63
+    },
+    {
+      "name": "subpx-0.3-0.7-spin19",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1400,
+      "diffPct": 0.608,
+      "gt2": 685,
+      "gt8": 435,
+      "gt16": 233,
+      "gt32": 56,
+      "maxChannelDelta": 87,
+      "meanAbsPerChangedPixel": 6.09,
+      "bbox": [
+        218,
+        218,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1400,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1555,
+        "gt128": 701,
+        "sumA": 195539
+      },
+      "candAlpha": {
+        "nonZero": 1561,
+        "gt128": 705,
+        "sumA": 195494
+      },
+      "alphaNonZeroDelta": 6
+    },
+    {
+      "name": "subpx-0.3-0.7-spin47",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1457,
+      "diffPct": 0.632,
+      "gt2": 693,
+      "gt8": 420,
+      "gt16": 241,
+      "gt32": 58,
+      "maxChannelDelta": 64,
+      "meanAbsPerChangedPixel": 5.84,
+      "bbox": [
+        217,
+        218,
+        262,
+        263
+      ],
+      "rawDiffPixels": 1457,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1555,
+        "gt128": 697,
+        "sumA": 195962
+      },
+      "candAlpha": {
+        "nonZero": 1557,
+        "gt128": 702,
+        "sumA": 196012
+      },
+      "alphaNonZeroDelta": 2
+    },
+    {
+      "name": "subpx-0.5-0.5-spin0",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1372,
+      "diffPct": 0.595,
+      "gt2": 741,
+      "gt8": 527,
+      "gt16": 377,
+      "gt32": 126,
+      "maxChannelDelta": 62,
+      "meanAbsPerChangedPixel": 8.63,
+      "bbox": [
+        218,
+        218,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1372,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1554,
+        "gt128": 693,
+        "sumA": 196114
+      },
+      "candAlpha": {
+        "nonZero": 1499,
+        "gt128": 712,
+        "sumA": 195532
+      },
+      "alphaNonZeroDelta": -55
+    },
+    {
+      "name": "subpx-0.5-0.5-spin19",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1420,
+      "diffPct": 0.616,
+      "gt2": 678,
+      "gt8": 434,
+      "gt16": 252,
+      "gt32": 60,
+      "maxChannelDelta": 61,
+      "meanAbsPerChangedPixel": 6.11,
+      "bbox": [
+        218,
+        218,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1420,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1557,
+        "gt128": 708,
+        "sumA": 195581
+      },
+      "candAlpha": {
+        "nonZero": 1560,
+        "gt128": 707,
+        "sumA": 195497
+      },
+      "alphaNonZeroDelta": 3
+    },
+    {
+      "name": "subpx-0.5-0.5-spin47",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1407,
+      "diffPct": 0.611,
+      "gt2": 725,
+      "gt8": 430,
+      "gt16": 240,
+      "gt32": 49,
+      "maxChannelDelta": 58,
+      "meanAbsPerChangedPixel": 6.01,
+      "bbox": [
+        217,
+        217,
+        263,
+        263
+      ],
+      "rawDiffPixels": 1407,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1556,
+        "gt128": 692,
+        "sumA": 196027
+      },
+      "candAlpha": {
+        "nonZero": 1562,
+        "gt128": 703,
+        "sumA": 196109
+      },
+      "alphaNonZeroDelta": 6
+    },
+    {
+      "name": "subpx-0.25-0.1-spin0",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1457,
+      "diffPct": 0.632,
+      "gt2": 709,
+      "gt8": 416,
+      "gt16": 206,
+      "gt32": 22,
+      "maxChannelDelta": 48,
+      "meanAbsPerChangedPixel": 5.23,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1457,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1568,
+        "gt128": 699,
+        "sumA": 195896
+      },
+      "candAlpha": {
+        "nonZero": 1495,
+        "gt128": 710,
+        "sumA": 195475
+      },
+      "alphaNonZeroDelta": -73
+    },
+    {
+      "name": "subpx-0.25-0.1-spin19",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1431,
+      "diffPct": 0.621,
+      "gt2": 753,
+      "gt8": 421,
+      "gt16": 244,
+      "gt32": 62,
+      "maxChannelDelta": 55,
+      "meanAbsPerChangedPixel": 6.1,
+      "bbox": [
+        218,
+        218,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1431,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1549,
+        "gt128": 698,
+        "sumA": 194795
+      },
+      "candAlpha": {
+        "nonZero": 1562,
+        "gt128": 711,
+        "sumA": 195507
+      },
+      "alphaNonZeroDelta": 13
+    },
+    {
+      "name": "subpx-0.25-0.1-spin47",
+      "group": "subpixel-position",
+      "bg": "transparent",
+      "diffPixels": 1437,
+      "diffPct": 0.624,
+      "gt2": 710,
+      "gt8": 455,
+      "gt16": 258,
+      "gt32": 58,
+      "maxChannelDelta": 55,
+      "meanAbsPerChangedPixel": 6.2,
+      "bbox": [
+        217,
+        217,
+        262,
+        262
+      ],
+      "rawDiffPixels": 1437,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1560,
+        "gt128": 702,
+        "sumA": 195724
+      },
+      "candAlpha": {
+        "nonZero": 1567,
+        "gt128": 708,
+        "sumA": 196093
+      },
+      "alphaNonZeroDelta": 7
+    },
+    {
+      "name": "shake-0.7--0.4",
+      "group": "shake-translate",
+      "bg": "transparent",
+      "diffPixels": 3849,
+      "diffPct": 1.671,
+      "gt2": 1438,
+      "gt8": 904,
+      "gt16": 540,
+      "gt32": 162,
+      "maxChannelDelta": 75,
+      "meanAbsPerChangedPixel": 4.72,
+      "bbox": [
+        168,
+        177,
+        302,
+        271
+      ],
+      "rawDiffPixels": 3849,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 4674,
+        "gt128": 1466,
+        "sumA": 442698
+      },
+      "candAlpha": {
+        "nonZero": 4691,
+        "gt128": 1496,
+        "sumA": 444247
+      },
+      "alphaNonZeroDelta": 17
+    },
+    {
+      "name": "shake--1.3-0.6",
+      "group": "shake-translate",
+      "bg": "transparent",
+      "diffPixels": 3846,
+      "diffPct": 1.669,
+      "gt2": 1441,
+      "gt8": 908,
+      "gt16": 541,
+      "gt32": 163,
+      "maxChannelDelta": 75,
+      "meanAbsPerChangedPixel": 4.72,
+      "bbox": [
+        166,
+        178,
+        300,
+        272
+      ],
+      "rawDiffPixels": 3846,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 4674,
+        "gt128": 1466,
+        "sumA": 442698
+      },
+      "candAlpha": {
+        "nonZero": 4691,
+        "gt128": 1496,
+        "sumA": 444247
+      },
+      "alphaNonZeroDelta": 17
+    },
+    {
+      "name": "ret-tick0",
+      "group": "returning-pulse-tick",
+      "bg": "transparent",
+      "diffPixels": 2292,
+      "diffPct": 0.995,
+      "gt2": 702,
+      "gt8": 437,
+      "gt16": 269,
+      "gt32": 91,
+      "maxChannelDelta": 86,
+      "meanAbsPerChangedPixel": 3.88,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2292,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3140,
+        "gt128": 759,
+        "sumA": 247800
+      },
+      "candAlpha": {
+        "nonZero": 3124,
+        "gt128": 784,
+        "sumA": 247950
+      },
+      "alphaNonZeroDelta": -16
+    },
+    {
+      "name": "ret-tick7",
+      "group": "returning-pulse-tick",
+      "bg": "transparent",
+      "diffPixels": 2284,
+      "diffPct": 0.991,
+      "gt2": 694,
+      "gt8": 426,
+      "gt16": 264,
+      "gt32": 89,
+      "maxChannelDelta": 86,
+      "meanAbsPerChangedPixel": 3.83,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2284,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3140,
+        "gt128": 785,
+        "sumA": 250933
+      },
+      "candAlpha": {
+        "nonZero": 3124,
+        "gt128": 808,
+        "sumA": 251050
+      },
+      "alphaNonZeroDelta": -16
+    },
+    {
+      "name": "ret-tick13",
+      "group": "returning-pulse-tick",
+      "bg": "transparent",
+      "diffPixels": 2290,
+      "diffPct": 0.994,
+      "gt2": 703,
+      "gt8": 437,
+      "gt16": 269,
+      "gt32": 91,
+      "maxChannelDelta": 86,
+      "meanAbsPerChangedPixel": 3.89,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2290,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3140,
+        "gt128": 759,
+        "sumA": 247841
+      },
+      "candAlpha": {
+        "nonZero": 3124,
+        "gt128": 785,
+        "sumA": 247992
+      },
+      "alphaNonZeroDelta": -16
+    },
+    {
+      "name": "ret-tick20",
+      "group": "returning-pulse-tick",
+      "bg": "transparent",
+      "diffPixels": 2296,
+      "diffPct": 0.997,
+      "gt2": 703,
+      "gt8": 440,
+      "gt16": 274,
+      "gt32": 93,
+      "maxChannelDelta": 86,
+      "meanAbsPerChangedPixel": 3.94,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2296,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3140,
+        "gt128": 719,
+        "sumA": 244651
+      },
+      "candAlpha": {
+        "nonZero": 3124,
+        "gt128": 745,
+        "sumA": 244825
+      },
+      "alphaNonZeroDelta": -16
+    },
+    {
+      "name": "ret-tick27",
+      "group": "returning-pulse-tick",
+      "bg": "transparent",
+      "diffPixels": 2290,
+      "diffPct": 0.994,
+      "gt2": 702,
+      "gt8": 435,
+      "gt16": 268,
+      "gt32": 90,
+      "maxChannelDelta": 86,
+      "meanAbsPerChangedPixel": 3.87,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2290,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3140,
+        "gt128": 768,
+        "sumA": 248406
+      },
+      "candAlpha": {
+        "nonZero": 3124,
+        "gt128": 794,
+        "sumA": 248555
+      },
+      "alphaNonZeroDelta": -16
+    },
+    {
+      "name": "ret-tick33",
+      "group": "returning-pulse-tick",
+      "bg": "transparent",
+      "diffPixels": 2284,
+      "diffPct": 0.991,
+      "gt2": 694,
+      "gt8": 426,
+      "gt16": 264,
+      "gt32": 89,
+      "maxChannelDelta": 86,
+      "meanAbsPerChangedPixel": 3.83,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2284,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3140,
+        "gt128": 785,
+        "sumA": 250933
+      },
+      "candAlpha": {
+        "nonZero": 3124,
+        "gt128": 808,
+        "sumA": 251050
+      },
+      "alphaNonZeroDelta": -16
+    },
+    {
+      "name": "ret-tick40",
+      "group": "returning-pulse-tick",
+      "bg": "transparent",
+      "diffPixels": 2291,
+      "diffPct": 0.994,
+      "gt2": 702,
+      "gt8": 438,
+      "gt16": 270,
+      "gt32": 91,
+      "maxChannelDelta": 86,
+      "meanAbsPerChangedPixel": 3.9,
+      "bbox": [
+        208,
+        208,
+        271,
+        271
+      ],
+      "rawDiffPixels": 2291,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 3140,
+        "gt128": 757,
+        "sumA": 247221
+      },
+      "candAlpha": {
+        "nonZero": 3124,
+        "gt128": 781,
+        "sumA": 247373
+      },
+      "alphaNonZeroDelta": -16
+    },
+    {
+      "name": "edge--4-5",
+      "group": "screen-edge-clip",
+      "bg": "transparent",
+      "diffPixels": 580,
+      "diffPct": 0.252,
+      "gt2": 172,
+      "gt8": 110,
+      "gt16": 66,
+      "gt32": 21,
+      "maxChannelDelta": 71,
+      "meanAbsPerChangedPixel": 3.77,
+      "bbox": [
+        0,
+        0,
+        27,
+        36
+      ],
+      "rawDiffPixels": 580,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 789,
+        "gt128": 201,
+        "sumA": 63114
+      },
+      "candAlpha": {
+        "nonZero": 793,
+        "gt128": 205,
+        "sumA": 63420
+      },
+      "alphaNonZeroDelta": 4
+    },
+    {
+      "name": "edge-476-10",
+      "group": "screen-edge-clip",
+      "bg": "transparent",
+      "diffPixels": 972,
+      "diffPct": 0.422,
+      "gt2": 401,
+      "gt8": 266,
+      "gt16": 154,
+      "gt32": 47,
+      "maxChannelDelta": 72,
+      "meanAbsPerChangedPixel": 4.99,
+      "bbox": [
+        444,
+        0,
+        479,
+        41
+      ],
+      "rawDiffPixels": 972,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1247,
+        "gt128": 433,
+        "sumA": 129513
+      },
+      "candAlpha": {
+        "nonZero": 1253,
+        "gt128": 441,
+        "sumA": 129679
+      },
+      "alphaNonZeroDelta": 6
+    },
+    {
+      "name": "edge-8-474",
+      "group": "screen-edge-clip",
+      "bg": "transparent",
+      "diffPixels": 958,
+      "diffPct": 0.416,
+      "gt2": 406,
+      "gt8": 270,
+      "gt16": 161,
+      "gt32": 45,
+      "maxChannelDelta": 63,
+      "meanAbsPerChangedPixel": 4.93,
+      "bbox": [
+        0,
+        442,
+        39,
+        479
+      ],
+      "rawDiffPixels": 958,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1257,
+        "gt128": 458,
+        "sumA": 133923
+      },
+      "candAlpha": {
+        "nonZero": 1262,
+        "gt128": 464,
+        "sumA": 134107
+      },
+      "alphaNonZeroDelta": 5
+    },
+    {
+      "name": "edge-472-468",
+      "group": "screen-edge-clip",
+      "bg": "transparent",
+      "diffPixels": 1155,
+      "diffPct": 0.501,
+      "gt2": 511,
+      "gt8": 338,
+      "gt16": 197,
+      "gt32": 61,
+      "maxChannelDelta": 72,
+      "meanAbsPerChangedPixel": 5.12,
+      "bbox": [
+        440,
+        436,
+        479,
+        479
+      ],
+      "rawDiffPixels": 1155,
+      "rawMaxChannelDelta": 255,
+      "baseAlpha": {
+        "nonZero": 1485,
+        "gt128": 564,
+        "sumA": 166656
+      },
+      "candAlpha": {
+        "nonZero": 1497,
+        "gt128": 574,
+        "sumA": 166878
+      },
+      "alphaNonZeroDelta": 12
+    },
+    {
+      "name": "mixed-gear-set",
+      "group": "mixed",
+      "bg": "#0b1220",
+      "diffPixels": 11695,
+      "diffPct": 5.076,
+      "gt2": 5298,
+      "gt8": 3309,
+      "gt16": 1890,
+      "gt32": 461,
+      "maxChannelDelta": 82,
+      "meanAbsPerChangedPixel": 4.91,
+      "bbox": [
+        98,
+        78,
+        360,
+        413
+      ],
+      "rawDiffPixels": 11695,
+      "rawMaxChannelDelta": 82,
+      "baseAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "candAlpha": {
+        "nonZero": 230400,
+        "gt128": 230400,
+        "sumA": 58752000
+      },
+      "alphaNonZeroDelta": 0
+    }
+  ]
+}

@@ -1,0 +1,649 @@
+{
+  "generatedAt": "2026-12-24T23:15:43.696Z",
+  "candDir": "/workspace/BBS_gearknight_raster_cmd010",
+  "frames": 30,
+  "method": "esbuild ablation 번들(항목별 그리기 생략) · 480×480 · 프레임마다 getImageData(0,0,1,1) flush로 소프트웨어 래스터 강제 · 워밍업 3 + 측정 30프레임 중앙값 · headless Chromium 데스크톱 무스로틀(1×)",
+  "note": "deltaMs = full − 생략변형(양수일수록 해당 항목 비용 큼). 소음 ±몇 % 있음. QA 전용 계측이며 게임 코드에는 반영하지 않음.",
+  "summary": {
+    "thrown-out": {
+      "fullMedianMs": 2.4,
+      "fullCallsPerFrame": 3025.4,
+      "items": [
+        {
+          "variant": "thrown-none",
+          "medianMs": 0.012,
+          "deltaMs": 2.388,
+          "deltaPct": 99.5,
+          "callsPerFrame": 0,
+          "savedCalls": 3025.4
+        },
+        {
+          "variant": "thrown-no-trail",
+          "medianMs": 1.938,
+          "deltaMs": 0.462,
+          "deltaPct": 19.3,
+          "callsPerFrame": 2568.5,
+          "savedCalls": 456.9
+        },
+        {
+          "variant": "thrown-no-ghost",
+          "medianMs": 2.15,
+          "deltaMs": 0.25,
+          "deltaPct": 10.4,
+          "callsPerFrame": 2847.7,
+          "savedCalls": 177.7
+        },
+        {
+          "variant": "thrown-no-shadow",
+          "medianMs": 1.763,
+          "deltaMs": 0.637,
+          "deltaPct": 26.5,
+          "callsPerFrame": 3002.3,
+          "savedCalls": 23.1
+        },
+        {
+          "variant": "thrown-no-body-gradient",
+          "medianMs": 2.125,
+          "deltaMs": 0.275,
+          "deltaPct": 11.5,
+          "callsPerFrame": 3000,
+          "savedCalls": 25.4
+        },
+        {
+          "variant": "thrown-no-body",
+          "medianMs": 0.9,
+          "deltaMs": 1.5,
+          "deltaPct": 62.5,
+          "callsPerFrame": 1977.7,
+          "savedCalls": 1047.7
+        },
+        {
+          "variant": "thrown-no-inner-ring",
+          "medianMs": 2.162,
+          "deltaMs": 0.238,
+          "deltaPct": 9.9,
+          "callsPerFrame": 2898.5,
+          "savedCalls": 126.9
+        },
+        {
+          "variant": "thrown-no-spokes",
+          "medianMs": 2.15,
+          "deltaMs": 0.25,
+          "deltaPct": 10.4,
+          "callsPerFrame": 2568.5,
+          "savedCalls": 456.9
+        },
+        {
+          "variant": "thrown-no-hub",
+          "medianMs": 2.025,
+          "deltaMs": 0.375,
+          "deltaPct": 15.6,
+          "callsPerFrame": 2822.3,
+          "savedCalls": 203.1
+        },
+        {
+          "variant": "thrown-no-axle",
+          "medianMs": 2.25,
+          "deltaMs": 0.15,
+          "deltaPct": 6.2,
+          "callsPerFrame": 2923.8,
+          "savedCalls": 101.6
+        },
+        {
+          "variant": "thrown-no-rivets",
+          "medianMs": 2.137,
+          "deltaMs": 0.263,
+          "deltaPct": 11,
+          "callsPerFrame": 2695.4,
+          "savedCalls": 330
+        }
+      ]
+    },
+    "thrown-return": {
+      "fullMedianMs": 0.938,
+      "fullCallsPerFrame": 913.8,
+      "items": [
+        {
+          "variant": "thrown-none",
+          "medianMs": 0.012,
+          "deltaMs": 0.926,
+          "deltaPct": 98.7,
+          "callsPerFrame": 0,
+          "savedCalls": 913.8
+        },
+        {
+          "variant": "thrown-no-trail",
+          "medianMs": 0.85,
+          "deltaMs": 0.088,
+          "deltaPct": 9.4,
+          "callsPerFrame": 789.2,
+          "savedCalls": 124.6
+        },
+        {
+          "variant": "thrown-no-ghost",
+          "medianMs": 0.887,
+          "deltaMs": 0.051,
+          "deltaPct": 5.4,
+          "callsPerFrame": 865.4,
+          "savedCalls": 48.4
+        },
+        {
+          "variant": "thrown-no-shadow",
+          "medianMs": 0.55,
+          "deltaMs": 0.388,
+          "deltaPct": 41.4,
+          "callsPerFrame": 900,
+          "savedCalls": 13.8
+        },
+        {
+          "variant": "thrown-no-body-gradient",
+          "medianMs": 0.863,
+          "deltaMs": 0.075,
+          "deltaPct": 8,
+          "callsPerFrame": 906.9,
+          "savedCalls": 6.9
+        },
+        {
+          "variant": "thrown-no-body",
+          "medianMs": 0.313,
+          "deltaMs": 0.625,
+          "deltaPct": 66.6,
+          "callsPerFrame": 609.2,
+          "savedCalls": 304.6
+        },
+        {
+          "variant": "thrown-no-inner-ring",
+          "medianMs": 0.887,
+          "deltaMs": 0.051,
+          "deltaPct": 5.4,
+          "callsPerFrame": 879.2,
+          "savedCalls": 34.6
+        },
+        {
+          "variant": "thrown-no-spokes",
+          "medianMs": 0.9,
+          "deltaMs": 0.038,
+          "deltaPct": 4.1,
+          "callsPerFrame": 789.2,
+          "savedCalls": 124.6
+        },
+        {
+          "variant": "thrown-no-hub",
+          "medianMs": 0.875,
+          "deltaMs": 0.063,
+          "deltaPct": 6.7,
+          "callsPerFrame": 858.5,
+          "savedCalls": 55.3
+        },
+        {
+          "variant": "thrown-no-axle",
+          "medianMs": 0.95,
+          "deltaMs": -0.012,
+          "deltaPct": -1.3,
+          "callsPerFrame": 886.2,
+          "savedCalls": 27.6
+        },
+        {
+          "variant": "thrown-no-rivets",
+          "medianMs": 0.925,
+          "deltaMs": 0.013,
+          "deltaPct": 1.4,
+          "callsPerFrame": 823.8,
+          "savedCalls": 90
+        },
+        {
+          "variant": "thrown-no-return-ring",
+          "medianMs": 0.85,
+          "deltaMs": 0.088,
+          "deltaPct": 9.4,
+          "callsPerFrame": 851.5,
+          "savedCalls": 62.3
+        }
+      ]
+    },
+    "rotor": {
+      "fullMedianMs": 0.75,
+      "fullCallsPerFrame": 590.8,
+      "items": [
+        {
+          "variant": "rotor-none",
+          "medianMs": 0.012,
+          "deltaMs": 0.738,
+          "deltaPct": 98.4,
+          "callsPerFrame": 0,
+          "savedCalls": 590.8
+        },
+        {
+          "variant": "rotor-no-wedge",
+          "medianMs": 0.413,
+          "deltaMs": 0.337,
+          "deltaPct": 44.9,
+          "callsPerFrame": 501.9,
+          "savedCalls": 88.9
+        },
+        {
+          "variant": "rotor-no-band-gradient",
+          "medianMs": 0.625,
+          "deltaMs": 0.125,
+          "deltaPct": 16.7,
+          "callsPerFrame": 578.1,
+          "savedCalls": 12.7
+        },
+        {
+          "variant": "rotor-no-shimmer",
+          "medianMs": 0.725,
+          "deltaMs": 0.025,
+          "deltaPct": 3.3,
+          "callsPerFrame": 527.3,
+          "savedCalls": 63.5
+        },
+        {
+          "variant": "rotor-no-grooves",
+          "medianMs": 0.725,
+          "deltaMs": 0.025,
+          "deltaPct": 3.3,
+          "callsPerFrame": 463.8,
+          "savedCalls": 127
+        },
+        {
+          "variant": "rotor-no-markers",
+          "medianMs": 0.7,
+          "deltaMs": 0.05,
+          "deltaPct": 6.7,
+          "callsPerFrame": 463.8,
+          "savedCalls": 127
+        },
+        {
+          "variant": "rotor-no-hub",
+          "medianMs": 0.625,
+          "deltaMs": 0.125,
+          "deltaPct": 16.7,
+          "callsPerFrame": 542.3,
+          "savedCalls": 48.5
+        }
+      ]
+    },
+    "echo": {
+      "fullMedianMs": 0.725,
+      "fullCallsPerFrame": 1883.4,
+      "items": [
+        {
+          "variant": "comet-none",
+          "medianMs": 0.313,
+          "deltaMs": 0.412,
+          "deltaPct": 56.8,
+          "callsPerFrame": 619.2,
+          "savedCalls": 1264.2
+        },
+        {
+          "variant": "comet-no-standing",
+          "medianMs": 0.4,
+          "deltaMs": 0.325,
+          "deltaPct": 44.8,
+          "callsPerFrame": 812.4,
+          "savedCalls": 1071
+        },
+        {
+          "variant": "comet-no-tail",
+          "medianMs": 0.663,
+          "deltaMs": 0.062,
+          "deltaPct": 8.6,
+          "callsPerFrame": 1860.3,
+          "savedCalls": 23.1
+        },
+        {
+          "variant": "comet-no-sparks",
+          "medianMs": 0.712,
+          "deltaMs": 0.013,
+          "deltaPct": 1.8,
+          "callsPerFrame": 1802.6,
+          "savedCalls": 80.8
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "scene": "thrown-out",
+      "variant": "full",
+      "medianMs": 2.4,
+      "meanMs": 2.428,
+      "minMs": 2.337,
+      "maxMs": 2.688,
+      "callsPerFrame": 3025.4
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-none",
+      "medianMs": 0.012,
+      "meanMs": 0.011,
+      "minMs": 0,
+      "maxMs": 0.025,
+      "callsPerFrame": 0
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-trail",
+      "medianMs": 1.938,
+      "meanMs": 1.946,
+      "minMs": 1.912,
+      "maxMs": 2.025,
+      "callsPerFrame": 2568.5
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-ghost",
+      "medianMs": 2.15,
+      "meanMs": 2.162,
+      "minMs": 2.063,
+      "maxMs": 2.35,
+      "callsPerFrame": 2847.7
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-shadow",
+      "medianMs": 1.763,
+      "meanMs": 1.782,
+      "minMs": 1.712,
+      "maxMs": 1.925,
+      "callsPerFrame": 3002.3
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-body-gradient",
+      "medianMs": 2.125,
+      "meanMs": 2.136,
+      "minMs": 2.075,
+      "maxMs": 2.225,
+      "callsPerFrame": 3000
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-body",
+      "medianMs": 0.9,
+      "meanMs": 0.906,
+      "minMs": 0.85,
+      "maxMs": 0.975,
+      "callsPerFrame": 1977.7
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-inner-ring",
+      "medianMs": 2.162,
+      "meanMs": 2.163,
+      "minMs": 2.075,
+      "maxMs": 2.3,
+      "callsPerFrame": 2898.5
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-spokes",
+      "medianMs": 2.15,
+      "meanMs": 2.157,
+      "minMs": 2.1,
+      "maxMs": 2.313,
+      "callsPerFrame": 2568.5
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-hub",
+      "medianMs": 2.025,
+      "meanMs": 2.049,
+      "minMs": 1.975,
+      "maxMs": 2.238,
+      "callsPerFrame": 2822.3
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-axle",
+      "medianMs": 2.25,
+      "meanMs": 2.262,
+      "minMs": 2.188,
+      "maxMs": 2.413,
+      "callsPerFrame": 2923.8
+    },
+    {
+      "scene": "thrown-out",
+      "variant": "thrown-no-rivets",
+      "medianMs": 2.137,
+      "meanMs": 2.151,
+      "minMs": 2.087,
+      "maxMs": 2.313,
+      "callsPerFrame": 2695.4
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "full",
+      "medianMs": 0.938,
+      "meanMs": 0.953,
+      "minMs": 0.912,
+      "maxMs": 1.075,
+      "callsPerFrame": 913.8
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-none",
+      "medianMs": 0.012,
+      "meanMs": 0.011,
+      "minMs": 0,
+      "maxMs": 0.025,
+      "callsPerFrame": 0
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-trail",
+      "medianMs": 0.85,
+      "meanMs": 0.853,
+      "minMs": 0.8,
+      "maxMs": 0.9,
+      "callsPerFrame": 789.2
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-ghost",
+      "medianMs": 0.887,
+      "meanMs": 0.892,
+      "minMs": 0.85,
+      "maxMs": 1.113,
+      "callsPerFrame": 865.4
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-shadow",
+      "medianMs": 0.55,
+      "meanMs": 0.555,
+      "minMs": 0.512,
+      "maxMs": 0.613,
+      "callsPerFrame": 900
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-body-gradient",
+      "medianMs": 0.863,
+      "meanMs": 0.88,
+      "minMs": 0.825,
+      "maxMs": 1.225,
+      "callsPerFrame": 906.9
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-body",
+      "medianMs": 0.313,
+      "meanMs": 0.321,
+      "minMs": 0.3,
+      "maxMs": 0.387,
+      "callsPerFrame": 609.2
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-inner-ring",
+      "medianMs": 0.887,
+      "meanMs": 0.888,
+      "minMs": 0.85,
+      "maxMs": 0.962,
+      "callsPerFrame": 879.2
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-spokes",
+      "medianMs": 0.9,
+      "meanMs": 0.909,
+      "minMs": 0.875,
+      "maxMs": 0.988,
+      "callsPerFrame": 789.2
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-hub",
+      "medianMs": 0.875,
+      "meanMs": 0.879,
+      "minMs": 0.837,
+      "maxMs": 0.962,
+      "callsPerFrame": 858.5
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-axle",
+      "medianMs": 0.95,
+      "meanMs": 0.959,
+      "minMs": 0.9,
+      "maxMs": 1.038,
+      "callsPerFrame": 886.2
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-rivets",
+      "medianMs": 0.925,
+      "meanMs": 0.924,
+      "minMs": 0.875,
+      "maxMs": 1,
+      "callsPerFrame": 823.8
+    },
+    {
+      "scene": "thrown-return",
+      "variant": "thrown-no-return-ring",
+      "medianMs": 0.85,
+      "meanMs": 0.865,
+      "minMs": 0.825,
+      "maxMs": 1.012,
+      "callsPerFrame": 851.5
+    },
+    {
+      "scene": "rotor",
+      "variant": "full",
+      "medianMs": 0.75,
+      "meanMs": 0.758,
+      "minMs": 0.737,
+      "maxMs": 0.813,
+      "callsPerFrame": 590.8
+    },
+    {
+      "scene": "rotor",
+      "variant": "rotor-none",
+      "medianMs": 0.012,
+      "meanMs": 0.011,
+      "minMs": 0,
+      "maxMs": 0.025,
+      "callsPerFrame": 0
+    },
+    {
+      "scene": "rotor",
+      "variant": "rotor-no-wedge",
+      "medianMs": 0.413,
+      "meanMs": 0.421,
+      "minMs": 0.4,
+      "maxMs": 0.475,
+      "callsPerFrame": 501.9
+    },
+    {
+      "scene": "rotor",
+      "variant": "rotor-no-band-gradient",
+      "medianMs": 0.625,
+      "meanMs": 0.636,
+      "minMs": 0.6,
+      "maxMs": 0.75,
+      "callsPerFrame": 578.1
+    },
+    {
+      "scene": "rotor",
+      "variant": "rotor-no-shimmer",
+      "medianMs": 0.725,
+      "meanMs": 0.732,
+      "minMs": 0.7,
+      "maxMs": 0.825,
+      "callsPerFrame": 527.3
+    },
+    {
+      "scene": "rotor",
+      "variant": "rotor-no-grooves",
+      "medianMs": 0.725,
+      "meanMs": 0.725,
+      "minMs": 0.675,
+      "maxMs": 0.825,
+      "callsPerFrame": 463.8
+    },
+    {
+      "scene": "rotor",
+      "variant": "rotor-no-markers",
+      "medianMs": 0.7,
+      "meanMs": 0.711,
+      "minMs": 0.688,
+      "maxMs": 0.775,
+      "callsPerFrame": 463.8
+    },
+    {
+      "scene": "rotor",
+      "variant": "rotor-no-hub",
+      "medianMs": 0.625,
+      "meanMs": 0.628,
+      "minMs": 0.612,
+      "maxMs": 0.7,
+      "callsPerFrame": 542.3
+    },
+    {
+      "scene": "echo",
+      "variant": "full",
+      "medianMs": 0.725,
+      "meanMs": 0.698,
+      "minMs": 0.488,
+      "maxMs": 0.8,
+      "callsPerFrame": 1883.4
+    },
+    {
+      "scene": "echo",
+      "variant": "comet-none",
+      "medianMs": 0.313,
+      "meanMs": 0.314,
+      "minMs": 0.287,
+      "maxMs": 0.362,
+      "callsPerFrame": 619.2
+    },
+    {
+      "scene": "echo",
+      "variant": "comet-no-standing",
+      "medianMs": 0.4,
+      "meanMs": 0.398,
+      "minMs": 0.35,
+      "maxMs": 0.45,
+      "callsPerFrame": 812.4
+    },
+    {
+      "scene": "echo",
+      "variant": "comet-no-tail",
+      "medianMs": 0.663,
+      "meanMs": 0.655,
+      "minMs": 0.438,
+      "maxMs": 0.788,
+      "callsPerFrame": 1860.3
+    },
+    {
+      "scene": "echo",
+      "variant": "comet-no-sparks",
+      "medianMs": 0.712,
+      "meanMs": 0.687,
+      "minMs": 0.463,
+      "maxMs": 0.825,
+      "callsPerFrame": 1802.6
+    }
+  ]
+}

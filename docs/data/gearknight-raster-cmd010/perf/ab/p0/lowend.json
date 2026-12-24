@@ -1,0 +1,1473 @@
+{
+  "env": "lowend",
+  "label": "저사양 모바일 320×568 dpr2 · CPU 6× · 1.6Mbps · RTT 150ms",
+  "generatedAt": "2026-12-24T23:32:21.372Z",
+  "bosses": {
+    "gearknight": {
+      "scenario": "gearknight-playtest-12",
+      "windowMs": 9000,
+      "runs": [
+        {
+          "env": "lowend",
+          "envLabel": "저사양 모바일 320×568 dpr2 · CPU 6× · 1.6Mbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "gearknight-playtest-12",
+          "boss": "gearknight",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 3.76,
+            "after": 4.35,
+            "delta": 0.59
+          },
+          "metricsDelta": {
+            "taskMs": 8972.68,
+            "scriptMs": 1754.01,
+            "layoutMs": 16.23,
+            "styleMs": 0,
+            "layoutCount": 9,
+            "styleCount": 0,
+            "nodes": 148,
+            "documents": 1,
+            "eventListeners": 246
+          },
+          "longTasks": [
+            65,
+            72
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 1,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 1,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 76,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 199,
+                  "cssH": 199,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 320,
+                "h": 568
+              },
+              "bodyText": 167
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 112,
+                "createOscillator": 77,
+                "createBiquadFilter": 97,
+                "createBufferSource": 33
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 33,
+              "startedOsc": 77
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1
+            }
+          },
+          "dom": {
+            "elements": 76,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 199,
+                "cssH": 199,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 320,
+              "h": 568
+            },
+            "bodyText": 167
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 109,
+              "createOscillator": 75,
+              "createBiquadFilter": 94,
+              "createBufferSource": 32
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 32,
+            "startedOsc": 75
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 8,
+            "audio": [
+              "gearknight.mp3"
+            ]
+          },
+          "wallMs": 11585,
+          "frames": 293,
+          "callbacksAll": 293,
+          "seconds": 9.1,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 292,
+            "avg": 30.99,
+            "p50": 33.3,
+            "p95": 50,
+            "p99": 50.1,
+            "max": 116.7
+          },
+          "gapMs": {
+            "n": 292,
+            "avg": 25.37,
+            "p50": 27.2,
+            "p95": 41.5,
+            "p99": 45.9,
+            "max": 110.9
+          },
+          "drops": {
+            "gt25": 225,
+            "gt33": 89,
+            "gt50": 4,
+            "gt100": 1
+          },
+          "workMs": {
+            "n": 293,
+            "avg": 5.62,
+            "p50": 5.5,
+            "p95": 8.6,
+            "p99": 10.3,
+            "max": 12
+          },
+          "drawMs": {
+            "n": 293,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 3333.42,
+            "max": 6090,
+            "total": 976692
+          },
+          "opTotals": {
+            "drawImage": 3915,
+            "save": 18541,
+            "translate": 8617,
+            "set:strokeStyle": 52766,
+            "set:lineWidth": 51594,
+            "beginPath": 75346,
+            "moveTo": 109139,
+            "lineTo": 386134,
+            "stroke": 58487,
+            "restore": 18541,
+            "createRadialGradient": 1151,
+            "set:fillStyle": 28713,
+            "fillRect": 15391,
+            "strokeRect": 879,
+            "set:globalAlpha": 27758,
+            "createLinearGradient": 11540,
+            "rotate": 10009,
+            "arc": 28414,
+            "closePath": 15172,
+            "fill": 24186,
+            "quadraticCurveTo": 10421,
+            "set:shadowColor": 925,
+            "set:shadowBlur": 1850,
+            "set:lineCap": 293,
+            "setLineDash": 3802,
+            "ellipse": 11620,
+            "bezierCurveTo": 586,
+            "set:font": 383,
+            "set:textAlign": 338,
+            "scale": 45,
+            "set:textBaseline": 45,
+            "fillText": 90,
+            "setTransform": 1
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 38,
+            "tickLast": 327,
+            "tickDelta": 289,
+            "renderFrames": 293,
+            "callbacks": 293,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 16,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 8,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9056,
+            "boss": "gearknight",
+            "tick": 327,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 12,
+            "attackKind": "throw",
+            "segmentTick": 307,
+            "attackDuration": 630,
+            "bullets": 16,
+            "rotors": 0,
+            "slashes": 6,
+            "chainGears": 0,
+            "thrown": 16,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "enhancedSlash": true,
+            "enhancedThrow": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "lowend",
+          "envLabel": "저사양 모바일 320×568 dpr2 · CPU 6× · 1.6Mbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "gearknight-playtest-12",
+          "boss": "gearknight",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 3.76,
+            "after": 4.35,
+            "delta": 0.59
+          },
+          "metricsDelta": {
+            "taskMs": 9044.71,
+            "scriptMs": 1927.44,
+            "layoutMs": 14.54,
+            "styleMs": 1.73,
+            "layoutCount": 10,
+            "styleCount": 2,
+            "nodes": 148,
+            "documents": 1,
+            "eventListeners": 202
+          },
+          "longTasks": [
+            72,
+            75
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 1,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 1,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 76,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 199,
+                  "cssH": 199,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 320,
+                "h": 568
+              },
+              "bodyText": 167
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 113,
+                "createOscillator": 77,
+                "createBiquadFilter": 98,
+                "createBufferSource": 34
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 34,
+              "startedOsc": 77
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1
+            }
+          },
+          "dom": {
+            "elements": 76,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 199,
+                "cssH": 199,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 320,
+              "h": 568
+            },
+            "bodyText": 167
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 110,
+              "createOscillator": 75,
+              "createBiquadFilter": 95,
+              "createBufferSource": 33
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 33,
+            "startedOsc": 75
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 8,
+            "audio": [
+              "gearknight.mp3"
+            ]
+          },
+          "wallMs": 11667,
+          "frames": 294,
+          "callbacksAll": 294,
+          "seconds": 9.15,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 293,
+            "avg": 31.06,
+            "p50": 33.3,
+            "p95": 50,
+            "p99": 50.1,
+            "max": 100
+          },
+          "gapMs": {
+            "n": 293,
+            "avg": 24.93,
+            "p50": 26.7,
+            "p95": 40.2,
+            "p99": 43.1,
+            "max": 91.9
+          },
+          "drops": {
+            "gt25": 230,
+            "gt33": 98,
+            "gt50": 6,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 294,
+            "avg": 6.12,
+            "p50": 6,
+            "p95": 9.3,
+            "p99": 11.4,
+            "max": 18.9
+          },
+          "drawMs": {
+            "n": 294,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 3353.73,
+            "max": 6066,
+            "total": 985997
+          },
+          "opTotals": {
+            "drawImage": 3929,
+            "save": 19633,
+            "translate": 8648,
+            "set:strokeStyle": 52977,
+            "set:lineWidth": 51801,
+            "beginPath": 76542,
+            "moveTo": 109358,
+            "lineTo": 386603,
+            "stroke": 58716,
+            "restore": 19633,
+            "createRadialGradient": 1154,
+            "set:fillStyle": 29803,
+            "fillRect": 15421,
+            "strokeRect": 882,
+            "set:globalAlpha": 28852,
+            "createLinearGradient": 11561,
+            "rotate": 10096,
+            "arc": 29455,
+            "closePath": 15208,
+            "fill": 25178,
+            "quadraticCurveTo": 10456,
+            "set:shadowColor": 928,
+            "set:shadowBlur": 1856,
+            "set:lineCap": 294,
+            "setLineDash": 3826,
+            "ellipse": 11622,
+            "bezierCurveTo": 588,
+            "set:font": 384,
+            "set:textAlign": 339,
+            "scale": 45,
+            "set:textBaseline": 45,
+            "fillText": 163,
+            "setTransform": 1
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 44,
+            "tickLast": 334,
+            "tickDelta": 290,
+            "renderFrames": 294,
+            "callbacks": 294,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 16,
+            "blades": 0,
+            "particles": 16,
+            "floats": 1,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 8,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9108,
+            "boss": "gearknight",
+            "tick": 334,
+            "overlay": "bossTurn",
+            "hp": 1,
+            "stage": 1,
+            "cycle": 12,
+            "attackKind": "throw",
+            "segmentTick": 308,
+            "attackDuration": 630,
+            "bullets": 16,
+            "rotors": 0,
+            "slashes": 6,
+            "chainGears": 0,
+            "thrown": 16,
+            "particles": 9,
+            "floats": 1,
+            "waves": 0,
+            "rampage": false,
+            "enhancedSlash": true,
+            "enhancedThrow": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "lowend",
+          "envLabel": "저사양 모바일 320×568 dpr2 · CPU 6× · 1.6Mbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "gearknight-playtest-12",
+          "boss": "gearknight",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 3.76,
+            "after": 4.34,
+            "delta": 0.58
+          },
+          "metricsDelta": {
+            "taskMs": 9012.47,
+            "scriptMs": 1728.54,
+            "layoutMs": 20.39,
+            "styleMs": 0,
+            "layoutCount": 10,
+            "styleCount": 0,
+            "nodes": 148,
+            "documents": 1,
+            "eventListeners": 202
+          },
+          "longTasks": [
+            70,
+            63
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 2,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 76,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 199,
+                  "cssH": 199,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 320,
+                "h": 568
+              },
+              "bodyText": 167
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 112,
+                "createOscillator": 77,
+                "createBiquadFilter": 97,
+                "createBufferSource": 33
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 33,
+              "startedOsc": 77
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1
+            }
+          },
+          "dom": {
+            "elements": 76,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 199,
+                "cssH": 199,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 320,
+              "h": 568
+            },
+            "bodyText": 167
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 112,
+              "createOscillator": 77,
+              "createBiquadFilter": 97,
+              "createBufferSource": 33
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 33,
+            "startedOsc": 77
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 8,
+            "audio": [
+              "gearknight.mp3"
+            ]
+          },
+          "wallMs": 11503,
+          "frames": 309,
+          "callbacksAll": 309,
+          "seconds": 9.13,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 308,
+            "avg": 29.49,
+            "p50": 33.3,
+            "p95": 49.9,
+            "p99": 50.1,
+            "max": 100
+          },
+          "gapMs": {
+            "n": 308,
+            "avg": 24.28,
+            "p50": 26.9,
+            "p95": 37.3,
+            "p99": 43.3,
+            "max": 92.2
+          },
+          "drops": {
+            "gt25": 216,
+            "gt33": 80,
+            "gt50": 6,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 309,
+            "avg": 5.21,
+            "p50": 4.8,
+            "p95": 8.6,
+            "p99": 10,
+            "max": 12.8
+          },
+          "drawMs": {
+            "n": 309,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 3281.73,
+            "max": 6066,
+            "total": 1014054
+          },
+          "opTotals": {
+            "drawImage": 4181,
+            "save": 19771,
+            "translate": 9155,
+            "set:strokeStyle": 56192,
+            "set:lineWidth": 54956,
+            "beginPath": 79534,
+            "moveTo": 112685,
+            "lineTo": 393638,
+            "stroke": 62201,
+            "restore": 19771,
+            "createRadialGradient": 1199,
+            "set:fillStyle": 29827,
+            "fillRect": 15711,
+            "strokeRect": 927,
+            "set:globalAlpha": 28994,
+            "createLinearGradient": 11918,
+            "rotate": 10765,
+            "arc": 30080,
+            "closePath": 15790,
+            "fill": 25060,
+            "quadraticCurveTo": 11065,
+            "set:shadowColor": 973,
+            "set:shadowBlur": 1946,
+            "set:lineCap": 309,
+            "setLineDash": 4202,
+            "ellipse": 11652,
+            "bezierCurveTo": 618,
+            "set:font": 399,
+            "set:textAlign": 354,
+            "scale": 45,
+            "set:textBaseline": 45,
+            "fillText": 90,
+            "setTransform": 1
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 38,
+            "tickLast": 343,
+            "tickDelta": 305,
+            "renderFrames": 309,
+            "callbacks": 309,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 16,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 8,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9086,
+            "boss": "gearknight",
+            "tick": 343,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 12,
+            "attackKind": "throw",
+            "segmentTick": 323,
+            "attackDuration": 630,
+            "bullets": 16,
+            "rotors": 0,
+            "slashes": 6,
+            "chainGears": 0,
+            "thrown": 16,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "enhancedSlash": true,
+            "enhancedThrow": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "lowend",
+          "envLabel": "저사양 모바일 320×568 dpr2 · CPU 6× · 1.6Mbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "gearknight-playtest-12",
+          "boss": "gearknight",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 3.76,
+            "after": 4.34,
+            "delta": 0.58
+          },
+          "metricsDelta": {
+            "taskMs": 9000.03,
+            "scriptMs": 1702.88,
+            "layoutMs": 18.72,
+            "styleMs": 0,
+            "layoutCount": 10,
+            "styleCount": 0,
+            "nodes": 148,
+            "documents": 1,
+            "eventListeners": 204
+          },
+          "longTasks": [
+            79,
+            65
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 1,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 76,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 199,
+                  "cssH": 199,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 320,
+                "h": 568
+              },
+              "bodyText": 167
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 109,
+                "createOscillator": 75,
+                "createBiquadFilter": 94,
+                "createBufferSource": 32
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 32,
+              "startedOsc": 75
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1
+            }
+          },
+          "dom": {
+            "elements": 76,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 199,
+                "cssH": 199,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 320,
+              "h": 568
+            },
+            "bodyText": 167
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 109,
+              "createOscillator": 75,
+              "createBiquadFilter": 94,
+              "createBufferSource": 32
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 32,
+            "startedOsc": 75
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 8,
+            "audio": [
+              "gearknight.mp3"
+            ]
+          },
+          "wallMs": 11501,
+          "frames": 311,
+          "callbacksAll": 311,
+          "seconds": 9.1,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 310,
+            "avg": 29.25,
+            "p50": 33.3,
+            "p95": 33.4,
+            "p99": 50,
+            "max": 100
+          },
+          "gapMs": {
+            "n": 310,
+            "avg": 24.15,
+            "p50": 27,
+            "p95": 32.5,
+            "p99": 43.7,
+            "max": 92.4
+          },
+          "drops": {
+            "gt25": 217,
+            "gt33": 79,
+            "gt50": 2,
+            "gt100": 0
+          },
+          "workMs": {
+            "n": 311,
+            "avg": 5.09,
+            "p50": 5,
+            "p95": 7.9,
+            "p99": 9.1,
+            "max": 10.2
+          },
+          "drawMs": {
+            "n": 311,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 3276.86,
+            "max": 6063,
+            "total": 1019102
+          },
+          "opTotals": {
+            "drawImage": 4230,
+            "save": 19971,
+            "translate": 9237,
+            "set:strokeStyle": 56647,
+            "set:lineWidth": 55403,
+            "beginPath": 80100,
+            "moveTo": 113142,
+            "lineTo": 394574,
+            "stroke": 62692,
+            "restore": 19971,
+            "createRadialGradient": 1205,
+            "set:fillStyle": 29979,
+            "fillRect": 15750,
+            "strokeRect": 933,
+            "set:globalAlpha": 29203,
+            "createLinearGradient": 11979,
+            "rotate": 10795,
+            "arc": 30316,
+            "closePath": 15883,
+            "fill": 25185,
+            "quadraticCurveTo": 11177,
+            "set:shadowColor": 978,
+            "set:shadowBlur": 1956,
+            "set:lineCap": 311,
+            "setLineDash": 4276,
+            "ellipse": 11656,
+            "bezierCurveTo": 622,
+            "set:font": 399,
+            "set:textAlign": 355,
+            "scale": 44,
+            "set:textBaseline": 44,
+            "fillText": 88,
+            "setTransform": 1
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 38,
+            "tickLast": 346,
+            "tickDelta": 308,
+            "renderFrames": 311,
+            "callbacks": 311,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 16,
+            "blades": 0,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 8,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9089,
+            "boss": "gearknight",
+            "tick": 346,
+            "overlay": "bossTurn",
+            "hp": 5,
+            "stage": 1,
+            "cycle": 12,
+            "attackKind": "throw",
+            "segmentTick": 327,
+            "attackDuration": 630,
+            "bullets": 16,
+            "rotors": 0,
+            "slashes": 6,
+            "chainGears": 0,
+            "thrown": 16,
+            "particles": 0,
+            "floats": 0,
+            "waves": 0,
+            "rampage": false,
+            "enhancedSlash": true,
+            "enhancedThrow": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        },
+        {
+          "env": "lowend",
+          "envLabel": "저사양 모바일 320×568 dpr2 · CPU 6× · 1.6Mbps · RTT 150ms",
+          "virtualHz": 0,
+          "scenario": "gearknight-playtest-12",
+          "boss": "gearknight",
+          "mode": "count",
+          "windowMs": 9000,
+          "heap": {
+            "before": 3.76,
+            "after": 4.34,
+            "delta": 0.58
+          },
+          "metricsDelta": {
+            "taskMs": 8964.72,
+            "scriptMs": 1867.94,
+            "layoutMs": 16.91,
+            "styleMs": 0.18,
+            "layoutCount": 9,
+            "styleCount": 2,
+            "nodes": 148,
+            "documents": 1,
+            "eventListeners": 208
+          },
+          "longTasks": [
+            76,
+            74
+          ],
+          "snapshotBefore": {
+            "listeners": 33,
+            "timeouts": 1,
+            "intervals": 0,
+            "pendingRaf": 1
+          },
+          "snapshotAfter": {
+            "listeners": 33,
+            "timeouts": 0,
+            "intervals": 0,
+            "pendingRaf": 1,
+            "dom": {
+              "elements": 76,
+              "canvases": [
+                {
+                  "w": 480,
+                  "h": 480,
+                  "cssW": 199,
+                  "cssH": 199,
+                  "dpr": 2
+                }
+              ],
+              "dpr": 2,
+              "viewport": {
+                "w": 320,
+                "h": 568
+              },
+              "bodyText": 167
+            },
+            "audio": {
+              "ctxCreated": 1,
+              "ctxStates": [
+                "running"
+              ],
+              "decoded": 1,
+              "decodedBytes": 30693600,
+              "buffersCollected": 0,
+              "createdByKind": {
+                "createDynamicsCompressor": 1,
+                "createGain": 119,
+                "createOscillator": 81,
+                "createBiquadFilter": 104,
+                "createBufferSource": 36
+              },
+              "activeSources": 1,
+              "activeOsc": 0,
+              "activeLoopSources": 1,
+              "startedSources": 36,
+              "startedOsc": 81
+            },
+            "listenerTypes": {
+              "pointerdown": 3,
+              "touchstart": 3,
+              "keydown": 2,
+              "visibilitychange": 4,
+              "storage": 1,
+              "focus": 1,
+              "pageshow": 1,
+              "online": 1,
+              "selectionchange": 1,
+              "blur": 1,
+              "pagehide": 1,
+              "pointercancel": 1,
+              "lostpointercapture": 1,
+              "keyup": 1,
+              "__playwright_global_listeners_check__": 1,
+              "mousemove": 1,
+              "pointerup": 1,
+              "touchend": 1,
+              "touchcancel": 1,
+              "mousedown": 1,
+              "mouseup": 1,
+              "click": 1,
+              "auxclick": 1,
+              "dblclick": 1,
+              "contextmenu": 1
+            }
+          },
+          "dom": {
+            "elements": 76,
+            "canvases": [
+              {
+                "w": 480,
+                "h": 480,
+                "cssW": 199,
+                "cssH": 199,
+                "dpr": 2
+              }
+            ],
+            "dpr": 2,
+            "viewport": {
+              "w": 320,
+              "h": 568
+            },
+            "bodyText": 167
+          },
+          "audioWindow": {
+            "ctxCreated": 1,
+            "ctxStates": [
+              "running"
+            ],
+            "decoded": 1,
+            "decodedBytes": 30693600,
+            "buffersCollected": 0,
+            "createdByKind": {
+              "createDynamicsCompressor": 1,
+              "createGain": 119,
+              "createOscillator": 81,
+              "createBiquadFilter": 104,
+              "createBufferSource": 36
+            },
+            "activeSources": 1,
+            "activeOsc": 0,
+            "activeLoopSources": 1,
+            "startedSources": 36,
+            "startedOsc": 81
+          },
+          "errors": {
+            "console": [],
+            "page": [],
+            "failedRequests": [],
+            "dbRequests": []
+          },
+          "requests": {
+            "total": 8,
+            "audio": [
+              "gearknight.mp3"
+            ]
+          },
+          "wallMs": 11455,
+          "frames": 297,
+          "callbacksAll": 297,
+          "seconds": 9.08,
+          "virtualSeconds": null,
+          "frameMs": {
+            "n": 296,
+            "avg": 30.57,
+            "p50": 33.3,
+            "p95": 33.4,
+            "p99": 50.1,
+            "max": 116.6
+          },
+          "gapMs": {
+            "n": 296,
+            "avg": 24.68,
+            "p50": 26.7,
+            "p95": 30.9,
+            "p99": 45.6,
+            "max": 108.2
+          },
+          "drops": {
+            "gt25": 228,
+            "gt33": 91,
+            "gt50": 3,
+            "gt100": 1
+          },
+          "workMs": {
+            "n": 297,
+            "avg": 5.89,
+            "p50": 5.8,
+            "p95": 8.6,
+            "p99": 11.7,
+            "max": 17.1
+          },
+          "drawMs": {
+            "n": 297,
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "calls": {
+            "avg": 3346.43,
+            "max": 6090,
+            "total": 993889
+          },
+          "opTotals": {
+            "drawImage": 4004,
+            "save": 19973,
+            "translate": 8773,
+            "set:strokeStyle": 53658,
+            "set:lineWidth": 52470,
+            "beginPath": 77422,
+            "moveTo": 110046,
+            "lineTo": 388008,
+            "stroke": 59451,
+            "restore": 19973,
+            "createRadialGradient": 1163,
+            "set:fillStyle": 30069,
+            "fillRect": 15480,
+            "strokeRect": 891,
+            "set:globalAlpha": 29197,
+            "createLinearGradient": 11655,
+            "rotate": 10207,
+            "arc": 29838,
+            "closePath": 15349,
+            "fill": 25398,
+            "quadraticCurveTo": 10627,
+            "set:shadowColor": 936,
+            "set:shadowBlur": 1872,
+            "set:lineCap": 297,
+            "setLineDash": 3930,
+            "ellipse": 11628,
+            "bezierCurveTo": 594,
+            "set:font": 385,
+            "set:textAlign": 341,
+            "scale": 44,
+            "set:textBaseline": 44,
+            "fillText": 165,
+            "setTransform": 1
+          },
+          "opTimeTotals": {},
+          "steps": {
+            "tickFirst": 35,
+            "tickLast": 327,
+            "tickDelta": 292,
+            "renderFrames": 297,
+            "callbacks": 297,
+            "skippedCallbacks": 0
+          },
+          "virtualTicks": null,
+          "peaks": {
+            "bullets": 16,
+            "blades": 0,
+            "particles": 16,
+            "floats": 1,
+            "waves": 0,
+            "units": 0,
+            "rotors": 0,
+            "slashes": 8,
+            "chainGears": 0,
+            "orbitWaves": 0
+          },
+          "overlays": [
+            "bossTurn"
+          ],
+          "endState": {
+            "t": 9012,
+            "boss": "gearknight",
+            "tick": 327,
+            "overlay": "bossTurn",
+            "hp": 1,
+            "stage": 1,
+            "cycle": 12,
+            "attackKind": "throw",
+            "segmentTick": 311,
+            "attackDuration": 630,
+            "bullets": 16,
+            "rotors": 0,
+            "slashes": 6,
+            "chainGears": 0,
+            "thrown": 16,
+            "particles": 2,
+            "floats": 1,
+            "waves": 0,
+            "rampage": false,
+            "enhancedSlash": true,
+            "enhancedThrow": false,
+            "px": 240,
+            "py": 410,
+            "keys": 0
+          }
+        }
+      ]
+    }
+  }
+}

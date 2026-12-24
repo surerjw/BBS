@@ -8,7 +8,7 @@
  *   PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers \
  *   LD_LIBRARY_PATH=/workspace/sysroot/lib:/workspace/syslibs/usr/lib/x86_64-linux-gnu \
  *   node scripts/gearRenderEquivalenceGame.mjs --dir dist-baseline --label baseline \
- *        --out docs/data/gearknight-render-cmd008/equiv-game/baseline
+ *        --out docs/data/gearknight-raster-cmd010/equiv-game/baseline
  */
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -30,7 +30,7 @@ function parseArgs(argv) {
 const args = parseArgs(process.argv);
 const DIR = resolve(args.dir ?? 'dist');
 const LABEL = args.label ?? 'baseline';
-const OUT = resolve(args.out ?? join('docs', 'data', 'gearknight-render-cmd008', 'equiv-game', LABEL));
+const OUT = resolve(args.out ?? join('docs', 'data', 'gearknight-raster-cmd010', 'equiv-game', LABEL));
 const PORT = Number(process.env.QA_PORT ?? 4595);
 const ONLY = args.scenarios ? new Set(args.scenarios.split(',').map((s) => s.trim())) : null;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
@@ -381,7 +381,7 @@ async function capture(page, scenario, tickWanted) {
   await writeFile(join(OUT, name), buf);
   seq += 1;
   const cap = {
-    id: seq, scenario, tickWanted, tick: info.state ? info.state.tick : null, file: `docs/data/gearknight-render-cmd008/equiv-game/${LABEL}/${name}`,
+    id: seq, scenario, tickWanted, tick: info.state ? info.state.tick : null, file: `docs/data/gearknight-raster-cmd010/equiv-game/${LABEL}/${name}`,
     pngSha256: createHash('sha256').update(buf).digest('hex'), pngBytes: buf.length, canvasW: info.canvasW, canvasH: info.canvasH,
     nonTransparent: info.nonTransparent, sumRGB: info.sumRGB,
     frameCalls: info.lastFrame ? info.lastFrame.calls : null, frameOps: info.lastFrame ? info.lastFrame.ops : null,
@@ -417,7 +417,7 @@ async function captureTitlePortrait(page, scenario, labels) {
     const buf = Buffer.from(r.dataUrl.split(',')[1], 'base64');
     const name = `title-${scenario}-f${labels[i]}.png`;
     await writeFile(join(OUT, name), buf);
-    report.titlePortrait.push({ scenario, frames: labels[i], w: r.w, h: r.h, file: `docs/data/gearknight-render-cmd008/equiv-game/${LABEL}/${name}`, pngSha256: createHash('sha256').update(buf).digest('hex'), rgbaSha256: r.rgbaSha256, nonTransparent: r.nonTransparent, sumRGB: r.sumRGB, canvases: info.canvases });
+    report.titlePortrait.push({ scenario, frames: labels[i], w: r.w, h: r.h, file: `docs/data/gearknight-raster-cmd010/equiv-game/${LABEL}/${name}`, pngSha256: createHash('sha256').update(buf).digest('hex'), rgbaSha256: r.rgbaSha256, nonTransparent: r.nonTransparent, sumRGB: r.sumRGB, canvases: info.canvases });
   }
 }
 
