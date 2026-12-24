@@ -25,7 +25,7 @@ import {
   endlessMods,
   endlessSequence,
 } from '../game/gearKnightCurve';
-import { drawArena, drawPlayer, drawParticles, drawFloats } from '../game/render';
+import { drawArenaCached, drawPlayer, drawParticles, drawFloats } from '../game/render';
 import {
   addFlash,
   addFreeze,
@@ -1140,7 +1140,9 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       s.floats = s.floats.filter((f) => f.life > 0);
 
       // ---- draw ----
-      drawArena(ctx, s.tick);
+      // CMD-20261225-008 후보 B: 크로노 아레나 정적 하단 캐시(480×480 비표시 캔버스)를 기어 나이트 전투에서도 재사용.
+      // 분침·초침·상단은 기존과 같은 실시간 경로이며 픽셀 동등성은 동일 tick 캡처로 검증한다.
+      drawArenaCached(ctx, s.tick);
 
       // 무한모드 분위기: 사이클 색 테두리·모서리·눈금. 그리기 전용이며 판정은 그대로다.
       if (mode === 'endless' && s.overlay !== 'intro' && fxEnabled()) {
