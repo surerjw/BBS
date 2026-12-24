@@ -1,0 +1,712 @@
+{
+  "generatedAt": "2026-12-24T16:22:02.105Z",
+  "runs": 5,
+  "artifacts": {
+    "baseline": {
+      "dir": "/workspace/BBS_patchnotes_cmd002_baseline/dist",
+      "indexHtmlBytes": 1745,
+      "indexJs": {
+        "file": "index-C6oN6tTk.js",
+        "rawBytes": 303510,
+        "gzipBytes": 95029,
+        "sha256": "7565712d8f89f91ccd8f0736722cbea918141d560fea3b3ccec0a6328d99154e"
+      },
+      "indexCss": {
+        "file": "index-kwkn_4ya.css",
+        "rawBytes": 37947,
+        "gzipBytes": 6882,
+        "sha256": "0564718f94ef09ff8dd18b9fe68a6d6d9fb526adde7391a8ae7b1fb0a47a34da"
+      },
+      "patchChunks": []
+    },
+    "candidate": {
+      "dir": "/workspace/BBS_patchnotes_cmd002/dist",
+      "indexHtmlBytes": 1745,
+      "indexJs": {
+        "file": "index-C9xL25mY.js",
+        "rawBytes": 268916,
+        "gzipBytes": 82034,
+        "sha256": "6607456539335857c76f0ff90069c9acb7dac3f43f05d7e9bbed75c6b25b44ef"
+      },
+      "indexCss": {
+        "file": "index-BjZgWNhR.css",
+        "rawBytes": 38042,
+        "gzipBytes": 6894,
+        "sha256": "cc8a09ffe02f8de63181e3603a2f86be4947a8054abea66c8dd3f9d5aec5ab96"
+      },
+      "patchChunks": [
+        {
+          "file": "PatchNotesModal-D0JlwJQZ.js",
+          "rawBytes": 42339,
+          "gzipBytes": 15192,
+          "sha256": "04576200f9821a5ba0305ade52cd9bbc62f36d11d5020ac58cee3dcc2033096f"
+        }
+      ]
+    }
+  },
+  "envs": {
+    "desktop": {
+      "note": "headless Chromium 1280x800 · CPU/네트워크 제한 없음",
+      "baseline": {
+        "titleInteractiveMs": {
+          "median": 58.5,
+          "min": 45.8,
+          "max": 151.7,
+          "values": [
+            151.7,
+            45.8,
+            58.5,
+            45.9,
+            69.2
+          ]
+        },
+        "atTitleJsTransferBytes": {
+          "median": 95503,
+          "min": 95503,
+          "max": 95503,
+          "values": [
+            95503,
+            95503,
+            95503,
+            95503,
+            95503
+          ]
+        },
+        "atTitleJsDecodedBytes": {
+          "median": 303510,
+          "min": 303510,
+          "max": 303510,
+          "values": [
+            303510,
+            303510,
+            303510,
+            303510,
+            303510
+          ]
+        },
+        "atTitle1sJsTransferBytes": {
+          "median": 125494,
+          "min": 125494,
+          "max": 125494,
+          "values": [
+            125494,
+            125494,
+            125494,
+            125494,
+            125494
+          ]
+        },
+        "atTitle1sJsDecodedBytes": {
+          "median": 389301,
+          "min": 389301,
+          "max": 389301,
+          "values": [
+            389301,
+            389301,
+            389301,
+            389301,
+            389301
+          ]
+        },
+        "titlePatchChunkRequests": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "clickToLoadingMs": null,
+        "clickToLoadedMs": {
+          "median": 85.1,
+          "min": 70.6,
+          "max": 123,
+          "values": [
+            123,
+            85.1,
+            86.1,
+            71.9,
+            70.6
+          ]
+        },
+        "clickToInteractiveMs": {
+          "median": 85.1,
+          "min": 70.6,
+          "max": 123,
+          "values": [
+            123,
+            85.1,
+            86.1,
+            71.9,
+            70.6
+          ]
+        },
+        "reopenClickToLoadedMs": {
+          "median": 61.5,
+          "min": 49.6,
+          "max": 70.6,
+          "values": [
+            61.5,
+            58,
+            61.8,
+            49.6,
+            70.6
+          ]
+        },
+        "reopenClickToInteractiveMs": {
+          "median": 61.5,
+          "min": 49.6,
+          "max": 70.6,
+          "values": [
+            61.5,
+            58,
+            61.8,
+            49.6,
+            70.6
+          ]
+        },
+        "firstOpenPatchChunkRequestCount": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "reopenPatchChunkRequestCount": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "consoleErrorsTotal": 0,
+        "pageErrorsTotal": 0,
+        "failedRequestsTotal": 0,
+        "dbWritesTotal": 0,
+        "dbReadsTotal": 0,
+        "allDialogTextOk": true,
+        "allClosedByTrustedClick": true
+      },
+      "candidate": {
+        "titleInteractiveMs": {
+          "median": 66.7,
+          "min": 57.6,
+          "max": 68.2,
+          "values": [
+            64.4,
+            66.7,
+            68.2,
+            67.5,
+            57.6
+          ]
+        },
+        "atTitleJsTransferBytes": {
+          "median": 82494,
+          "min": 82494,
+          "max": 82494,
+          "values": [
+            82494,
+            82494,
+            82494,
+            82494,
+            82494
+          ]
+        },
+        "atTitleJsDecodedBytes": {
+          "median": 268916,
+          "min": 268916,
+          "max": 268916,
+          "values": [
+            268916,
+            268916,
+            268916,
+            268916,
+            268916
+          ]
+        },
+        "atTitle1sJsTransferBytes": {
+          "median": 112489,
+          "min": 112489,
+          "max": 112489,
+          "values": [
+            112489,
+            112489,
+            112489,
+            112489,
+            112489
+          ]
+        },
+        "atTitle1sJsDecodedBytes": {
+          "median": 354707,
+          "min": 354707,
+          "max": 354707,
+          "values": [
+            354707,
+            354707,
+            354707,
+            354707,
+            354707
+          ]
+        },
+        "titlePatchChunkRequests": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "clickToLoadingMs": {
+          "median": 9.5,
+          "min": 8,
+          "max": 13.1,
+          "values": [
+            9.5,
+            12,
+            9,
+            13.1,
+            8
+          ]
+        },
+        "clickToLoadedMs": {
+          "median": 116.5,
+          "min": 101.7,
+          "max": 157.9,
+          "values": [
+            101.7,
+            116.5,
+            157.9,
+            134.4,
+            108.4
+          ]
+        },
+        "clickToInteractiveMs": {
+          "median": 116.5,
+          "min": 101.7,
+          "max": 157.9,
+          "values": [
+            101.7,
+            116.5,
+            157.9,
+            134.4,
+            108.4
+          ]
+        },
+        "reopenClickToLoadedMs": {
+          "median": 53.9,
+          "min": 44.6,
+          "max": 55.5,
+          "values": [
+            47.7,
+            53.9,
+            54.3,
+            55.5,
+            44.6
+          ]
+        },
+        "reopenClickToInteractiveMs": {
+          "median": 53.9,
+          "min": 44.6,
+          "max": 55.5,
+          "values": [
+            47.7,
+            53.9,
+            54.3,
+            55.5,
+            44.6
+          ]
+        },
+        "firstOpenPatchChunkRequestCount": {
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "reopenPatchChunkRequestCount": {
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "consoleErrorsTotal": 0,
+        "pageErrorsTotal": 0,
+        "failedRequestsTotal": 0,
+        "dbWritesTotal": 0,
+        "dbReadsTotal": 0,
+        "allDialogTextOk": true,
+        "allClosedByTrustedClick": true
+      },
+      "delta": {
+        "titleInteractiveMsMedian": 8.2,
+        "clickToLoadedMsMedian": 31.4,
+        "clickToInteractiveMsMedian": 31.4,
+        "reopenClickToInteractiveMsMedian": -7.6
+      }
+    },
+    "mobile": {
+      "note": "headless Chromium 390x844 isMobile · CDP CPU 4x · 1.6Mbps/93.75kbps/RTT 150ms",
+      "baseline": {
+        "titleInteractiveMs": {
+          "median": 936.9,
+          "min": 914,
+          "max": 946.5,
+          "values": [
+            946.5,
+            916,
+            936.9,
+            914,
+            937.8
+          ]
+        },
+        "atTitleJsTransferBytes": {
+          "median": 95503,
+          "min": 95503,
+          "max": 95503,
+          "values": [
+            95503,
+            95503,
+            95503,
+            95503,
+            95503
+          ]
+        },
+        "atTitleJsDecodedBytes": {
+          "median": 303510,
+          "min": 303510,
+          "max": 303510,
+          "values": [
+            303510,
+            303510,
+            303510,
+            303510,
+            303510
+          ]
+        },
+        "atTitle1sJsTransferBytes": {
+          "median": 125494,
+          "min": 105135,
+          "max": 125494,
+          "values": [
+            125494,
+            125494,
+            125494,
+            105135,
+            113442
+          ]
+        },
+        "atTitle1sJsDecodedBytes": {
+          "median": 389301,
+          "min": 329710,
+          "max": 389301,
+          "values": [
+            389301,
+            389301,
+            389301,
+            329710,
+            354160
+          ]
+        },
+        "titlePatchChunkRequests": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "clickToLoadingMs": null,
+        "clickToLoadedMs": {
+          "median": 353.5,
+          "min": 285.3,
+          "max": 388.1,
+          "values": [
+            337.5,
+            384.5,
+            285.3,
+            388.1,
+            353.5
+          ]
+        },
+        "clickToInteractiveMs": {
+          "median": 353.5,
+          "min": 285.3,
+          "max": 388.1,
+          "values": [
+            337.5,
+            384.5,
+            285.3,
+            388.1,
+            353.5
+          ]
+        },
+        "reopenClickToLoadedMs": {
+          "median": 212.3,
+          "min": 198.6,
+          "max": 266.5,
+          "values": [
+            212.3,
+            198.6,
+            266.5,
+            201.3,
+            232
+          ]
+        },
+        "reopenClickToInteractiveMs": {
+          "median": 212.3,
+          "min": 198.6,
+          "max": 266.5,
+          "values": [
+            212.3,
+            198.6,
+            266.5,
+            201.3,
+            232
+          ]
+        },
+        "firstOpenPatchChunkRequestCount": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "reopenPatchChunkRequestCount": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "consoleErrorsTotal": 0,
+        "pageErrorsTotal": 0,
+        "failedRequestsTotal": 0,
+        "dbWritesTotal": 0,
+        "dbReadsTotal": 0,
+        "allDialogTextOk": true,
+        "allClosedByTrustedClick": true
+      },
+      "candidate": {
+        "titleInteractiveMs": {
+          "median": 858.8,
+          "min": 849.5,
+          "max": 880.6,
+          "values": [
+            880.6,
+            875.3,
+            858.8,
+            854.5,
+            849.5
+          ]
+        },
+        "atTitleJsTransferBytes": {
+          "median": 82494,
+          "min": 82494,
+          "max": 82494,
+          "values": [
+            82494,
+            82494,
+            82494,
+            82494,
+            82494
+          ]
+        },
+        "atTitleJsDecodedBytes": {
+          "median": 268916,
+          "min": 268916,
+          "max": 268916,
+          "values": [
+            268916,
+            268916,
+            268916,
+            268916,
+            268916
+          ]
+        },
+        "atTitle1sJsTransferBytes": {
+          "median": 83974,
+          "min": 83974,
+          "max": 112489,
+          "values": [
+            83974,
+            83974,
+            112489,
+            83974,
+            83974
+          ]
+        },
+        "atTitle1sJsDecodedBytes": {
+          "median": 273396,
+          "min": 273396,
+          "max": 354707,
+          "values": [
+            273396,
+            273396,
+            354707,
+            273396,
+            273396
+          ]
+        },
+        "titlePatchChunkRequests": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "clickToLoadingMs": {
+          "median": 33.3,
+          "min": 18.9,
+          "max": 37.8,
+          "values": [
+            36.9,
+            18.9,
+            33.3,
+            37.8,
+            22.6
+          ]
+        },
+        "clickToLoadedMs": {
+          "median": 833.9,
+          "min": 405.2,
+          "max": 947.3,
+          "values": [
+            452.7,
+            947.3,
+            890,
+            833.9,
+            405.2
+          ]
+        },
+        "clickToInteractiveMs": {
+          "median": 833.9,
+          "min": 405.2,
+          "max": 947.3,
+          "values": [
+            452.7,
+            947.3,
+            890,
+            833.9,
+            405.2
+          ]
+        },
+        "reopenClickToLoadedMs": {
+          "median": 247.4,
+          "min": 219.8,
+          "max": 263.2,
+          "values": [
+            261.6,
+            219.8,
+            231,
+            263.2,
+            247.4
+          ]
+        },
+        "reopenClickToInteractiveMs": {
+          "median": 247.4,
+          "min": 219.8,
+          "max": 263.2,
+          "values": [
+            261.6,
+            219.8,
+            231,
+            263.2,
+            247.4
+          ]
+        },
+        "firstOpenPatchChunkRequestCount": {
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "reopenPatchChunkRequestCount": {
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "consoleErrorsTotal": 0,
+        "pageErrorsTotal": 0,
+        "failedRequestsTotal": 0,
+        "dbWritesTotal": 0,
+        "dbReadsTotal": 0,
+        "allDialogTextOk": true,
+        "allClosedByTrustedClick": true
+      },
+      "delta": {
+        "titleInteractiveMsMedian": -78.1,
+        "clickToLoadedMsMedian": 480.4,
+        "clickToInteractiveMsMedian": 480.4,
+        "reopenClickToInteractiveMsMedian": 35.1
+      }
+    }
+  },
+  "delta": {
+    "initialJsRawBytes": -34594,
+    "initialJsRawPct": -11.398,
+    "initialJsGzipBytes": -12995,
+    "initialJsGzipPct": -13.675,
+    "cssRawBytes": 95
+  }
+}
