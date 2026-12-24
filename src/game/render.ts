@@ -6,49 +6,13 @@ export { drawBoss };
 
 const TAU = Math.PI * 2;
 
-export function drawArena(ctx: CanvasRenderingContext2D, tick: number): void {
-  // 화면 흔들림 때 가장자리가 비지 않도록 조금 크게 칠한다.
-  const g = ctx.createLinearGradient(0, 0, ARENA.w, ARENA.h);
-  g.addColorStop(0, '#070d18');
-  g.addColorStop(0.55, '#0b1220');
-  g.addColorStop(1, '#101a2b');
-  ctx.fillStyle = g;
-  ctx.fillRect(-14, -14, ARENA.w + 28, ARENA.h + 28);
-
-  const cx = ARENA.w / 2;
-  const cy = ARENA.h / 2;
-
-  // 중앙의 은은한 빛
-  const halo = ctx.createRadialGradient(cx, cy - 30, 24, cx, cy - 30, 330);
-  halo.addColorStop(0, 'rgba(45, 212, 191, 0.07)');
-  halo.addColorStop(0.5, 'rgba(251, 191, 36, 0.03)');
-  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, ARENA.w, ARENA.h);
-
-  // 시계 문자판 배경
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.085)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, 172, 0, TAU);
-  ctx.stroke();
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(0, 0, 140, 0, TAU);
-  ctx.stroke();
-  for (let i = 0; i < 60; i += 1) {
-    const a = (i / 60) * TAU;
-    const long = i % 5 === 0;
-    ctx.strokeStyle = long ? 'rgba(251, 191, 36, 0.16)' : 'rgba(251, 191, 36, 0.07)';
-    ctx.lineWidth = long ? 2 : 1;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * 158, Math.sin(a) * 158);
-    ctx.lineTo(Math.cos(a) * (long ? 174 : 166), Math.sin(a) * (long ? 174 : 166));
-    ctx.stroke();
-  }
-  // 분침(느리게)과 초침(빠르게)
+// CMD-20261225-006 — 크로노 아레나 배경 정적 레이어 캐시.
+// 하단 정적 레이어(배경 그라디언트·중앙 후광·시계 문자판 원 2개·눈금 60개)는 tick과 무관하므로
+// 비표시 오프스크린 캔버스(480×480)에 1회만 그려 두고 매 프레임 drawImage로 복사한다.
+// tick에 따라 움직이는 분침·초침과 상단 레이어(비네트·테두리·모서리)는 기존과 동일하게 실시간으로 그린다.
+// (상단 레이어를 반투명 사전 합성 캐시로 옮기는 방식은 픽셀 차이·순서 제약으로 채택하지 않았다 — docs/CHRONO_ARENA_CACHE_CMD006_20261225.md)
+function strokeArenaNeedles(ctx: CanvasRenderingContext2D, tick: number): void {
+  // 원점이 시계 중심으로 translate되어 있다고 가정한다(호출자가 save/translate/restore 담당).
   ctx.strokeStyle = 'rgba(251, 191, 36, 0.10)';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -61,38 +25,142 @@ export function drawArena(ctx: CanvasRenderingContext2D, tick: number): void {
   ctx.moveTo(0, 0);
   ctx.lineTo(Math.cos(-Math.PI / 2 + (tick / 120) % TAU) * 150, Math.sin(-Math.PI / 2 + (tick / 120) % TAU) * 150);
   ctx.stroke();
-  ctx.restore();
+}
 
-  // 비네트
-  const vignette = ctx.createRadialGradient(cx, cy, 150, cx, cy, 300);
-  vignette.addColorStop(0, 'rgba(2, 6, 23, 0)');
-  vignette.addColorStop(1, 'rgba(2, 6, 23, 0.55)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+/**
+ * 아레나 배경을 레이어 단위로 그린다.
+ *  - 'full'  : 기존 drawArena와 완전히 같은 호출 순서(하단 → 분침·초침 → 상단). 기어 나이트가 사용.
+ *  - 'lower' : 하단 정적 레이어만(배경 그라디언트·중앙 후광·시계 문자판 원 2개·눈금 60개). 캐시 생성용.
+ *  - 'upper' : 상단 정적 레이어만(비네트·테두리·모서리 장식). 크로노 캐시 경로에서 실시간으로 그린다.
+ */
+function paintArena(ctx: CanvasRenderingContext2D, tick: number, layer: 'full' | 'lower' | 'upper'): void {
+  if (layer !== 'upper') {
+    // 화면 흔들림 때 가장자리가 비지 않도록 조금 크게 칠한다.
+    const g = ctx.createLinearGradient(0, 0, ARENA.w, ARENA.h);
+    g.addColorStop(0, '#070d18');
+    g.addColorStop(0.55, '#0b1220');
+    g.addColorStop(1, '#101a2b');
+    ctx.fillStyle = g;
+    ctx.fillRect(-14, -14, ARENA.w + 28, ARENA.h + 28);
 
-  // 테두리
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(1.5, 1.5, ARENA.w - 3, ARENA.h - 3);
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(7.5, 7.5, ARENA.w - 15, ARENA.h - 15);
-  // 모서리 장식
-  ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
-  ctx.lineWidth = 2;
-  const corners: Array<[number, number, number, number]> = [
-    [3, 3, 1, 1],
-    [ARENA.w - 3, 3, -1, 1],
-    [3, ARENA.h - 3, 1, -1],
-    [ARENA.w - 3, ARENA.h - 3, -1, -1],
-  ];
-  for (const [x, y, sx, sy] of corners) {
+    const cx = ARENA.w / 2;
+    const cy = ARENA.h / 2;
+
+    // 중앙의 은은한 빛
+    const halo = ctx.createRadialGradient(cx, cy - 30, 24, cx, cy - 30, 330);
+    halo.addColorStop(0, 'rgba(45, 212, 191, 0.07)');
+    halo.addColorStop(0.5, 'rgba(251, 191, 36, 0.03)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+
+    // 시계 문자판 배경
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.085)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(x, y + sy * 16);
-    ctx.lineTo(x, y);
-    ctx.lineTo(x + sx * 16, y);
+    ctx.arc(0, 0, 172, 0, TAU);
     ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 140, 0, TAU);
+    ctx.stroke();
+    for (let i = 0; i < 60; i += 1) {
+      const a = (i / 60) * TAU;
+      const long = i % 5 === 0;
+      ctx.strokeStyle = long ? 'rgba(251, 191, 36, 0.16)' : 'rgba(251, 191, 36, 0.07)';
+      ctx.lineWidth = long ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 158, Math.sin(a) * 158);
+      ctx.lineTo(Math.cos(a) * (long ? 174 : 166), Math.sin(a) * (long ? 174 : 166));
+      ctx.stroke();
+    }
+    // 분침(느리게)과 초침(빠르게)
+    if (layer === 'full') strokeArenaNeedles(ctx, tick);
+    ctx.restore();
   }
+
+  if (layer !== 'lower') {
+    const cx = ARENA.w / 2;
+    const cy = ARENA.h / 2;
+
+    // 비네트
+    const vignette = ctx.createRadialGradient(cx, cy, 150, cx, cy, 300);
+    vignette.addColorStop(0, 'rgba(2, 6, 23, 0)');
+    vignette.addColorStop(1, 'rgba(2, 6, 23, 0.55)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, ARENA.w, ARENA.h);
+
+    // 테두리
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(1.5, 1.5, ARENA.w - 3, ARENA.h - 3);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(7.5, 7.5, ARENA.w - 15, ARENA.h - 15);
+    // 모서리 장식
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+    ctx.lineWidth = 2;
+    const corners: Array<[number, number, number, number]> = [
+      [3, 3, 1, 1],
+      [ARENA.w - 3, 3, -1, 1],
+      [3, ARENA.h - 3, 1, -1],
+      [ARENA.w - 3, ARENA.h - 3, -1, -1],
+    ];
+    for (const [x, y, sx, sy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + sy * 16);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + sx * 16, y);
+      ctx.stroke();
+    }
+  }
+}
+
+export function drawArena(ctx: CanvasRenderingContext2D, tick: number): void {
+  paintArena(ctx, tick, 'full');
+}
+
+type ArenaCache = { lower: HTMLCanvasElement };
+let arenaCache: ArenaCache | null | undefined;
+
+function createArenaCache(): ArenaCache | null {
+  if (typeof document === 'undefined') return null;
+  try {
+    // 비표시 HTMLCanvasElement(Worker 제외 · OffscreenCanvas 미지원 환경도 동일 동작).
+    // 480×480 백킹스토어를 그대로 쓴다(DPR과 무관하게 전투 캔버스와 동일 크기).
+    const canvas = document.createElement('canvas');
+    canvas.width = ARENA.w;
+    canvas.height = ARENA.h;
+    const cctx = canvas.getContext('2d');
+    if (!cctx) return null;
+    paintArena(cctx, 0, 'lower');
+    return { lower: canvas };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 크로노 전투용 아레나 배경(CMD-20261225-006).
+ * 정적 하단 레이어 캐시(비표시 480×480 캔버스 1개, 페이지 수명 동안 재사용)를 drawImage로 복사하고,
+ * 분침·초침은 실시간으로, 상단 레이어(비네트·테두리·모서리)는 기존 코드 경로 그대로 그린다.
+ * 캐시를 만들 수 없으면 기존 drawArena와 같은 경로로 폴백한다.
+ */
+export function drawArenaCached(ctx: CanvasRenderingContext2D, tick: number): void {
+  if (arenaCache === undefined) arenaCache = createArenaCache();
+  const cache = arenaCache;
+  if (!cache) {
+    paintArena(ctx, tick, 'full');
+    return;
+  }
+  ctx.drawImage(cache.lower, 0, 0);
+  ctx.save();
+  ctx.translate(ARENA.w / 2, ARENA.h / 2);
+  strokeArenaNeedles(ctx, tick);
+  ctx.restore();
+  paintArena(ctx, 0, 'upper');
 }
 
 export function drawPlayer(

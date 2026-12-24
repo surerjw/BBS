@@ -22,7 +22,7 @@ import {
   stepFloats,
 } from '../game/bullets';
 import {
-  drawArena,
+  drawArenaCached,
   drawPlayer,
   drawBoss,
   drawBullets,
@@ -1095,7 +1095,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       s.floats = s.floats.filter((f) => f.life > 0);
 
       // ---- draw ----
-      drawArena(ctx, s.tick);
+      drawArenaCached(ctx, s.tick);
 
       const rageLevel = s.rampageActive ? Math.min(1, s.boss.patternTick / 60) : 0;
       const rampageWarning = s.rampageActive && s.boss.patternTick <= RAMPAGE_WARNING_DURATION;
