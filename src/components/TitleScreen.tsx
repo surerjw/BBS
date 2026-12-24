@@ -112,12 +112,15 @@ export default function TitleScreen({
   initialOption = 'normal',
   onStart,
   onBossSelect,
+  onStartIntent,
 }: {
   initialBoss?: BossId;
   initialOption?: DifficultyOption;
   onStart: (launch: BattleLaunch) => void;
   /** 현재 선택된 보스가 바뀔 때 알려 준다(선택 보스 사전 로딩용, CMD-20261224-004). */
   onBossSelect?: (boss: BossId) => void;
+  /** 도전 버튼에 명확한 진입 입력(포인터다운·터치·Enter/Space·포커스)이 들어온 순간 알려 준다(실험 A, CMD-20261224-014). */
+  onStartIntent?: (boss: BossId) => void;
 }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -469,6 +472,10 @@ export default function TitleScreen({
             </button>
             <button
               onClick={() => { sound.init(); onStart(toLaunch(difficulty, selectedBoss)); }}
+              onPointerDown={(event) => { if (event.button === 0) onStartIntent?.(selectedBoss); }}
+              onTouchStart={() => onStartIntent?.(selectedBoss)}
+              onFocus={() => onStartIntent?.(selectedBoss)}
+              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onStartIntent?.(selectedBoss); }}
               className="group flex items-center gap-3 px-10 py-4 rounded-full bg-amber-500 text-slate-950 font-bold text-lg shadow-lg shadow-amber-500/25 hover:bg-amber-400 hover:scale-[1.03] active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
             >
               <Swords className="w-5 h-5" />

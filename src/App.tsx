@@ -261,6 +261,19 @@ function App() {
     setTitleBoss(boss);
   }, []);
 
+  // 실험 A(CMD-20261224-014) — 도전 버튼에 명확한 전투 진입 입력(포인터다운·터치 시작·Enter/Space·포커스)이 들어오면
+  // 선택 보스 사전 로딩(200ms 디바운스)을 기다리지 않고 그 보스 1종의 청크 로딩만 앞당긴다.
+  // 전투 화면을 마운트하지 않으므로 공격·기록·DB·BGM은 일어나지 않고, startBattleLoad의 Promise 캐시를 공유하므로
+  // 사전 로딩·실제 진입과 겹쳐도 중복 요청은 0이다. 사전 로딩이 실패한 보스는 여기서 다시 시도하지 않는다
+  // (진입 시 ?retry= 쿼리 자동 복구 경로 유지).
+  const preloadOnEntryIntent = useCallback((boss: BossId) => {
+    if (screenRef.current !== 'title') return;
+    if (battleLoadRef.current[boss] || preloadFailedRef.current.has(boss)) return;
+    startBattleLoad(boss).catch(() => {
+      preloadFailedRef.current.add(boss);
+    });
+  }, [startBattleLoad]);
+
   const goTitle = useCallback(() => {
     screenRef.current = 'title';
     lazyCacheRef.current = null;
@@ -375,6 +388,7 @@ function App() {
       initialOption={option}
       onStart={start}
       onBossSelect={handleBossSelect}
+      onStartIntent={preloadOnEntryIntent}
     />
   ) : (
     <BattleErrorBoundary
