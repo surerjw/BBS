@@ -1,0 +1,530 @@
+{
+  "startedAt": "2026-12-24T12:59:33.698Z",
+  "distDir": "/workspace/entry-opt-cmd014-evidence/afterA-dist",
+  "label": "afterA",
+  "focusOnly": false,
+  "mode": "boundary",
+  "checks": [
+    {
+      "name": "1-tab-focus-no-battle-no-boss-bgm-no-records",
+      "pass": true,
+      "detail": {
+        "snap": {
+          "js": 5,
+          "mp3": 0,
+          "db": 0,
+          "writes": 0,
+          "chrono": 1
+        },
+        "tabInfo": {
+          "tabs": 10,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 100
+        },
+        "focusEntry": {
+          "t": 1707.2000000001863,
+          "text": "보스전 도전",
+          "aria": null
+        },
+        "newJs": [],
+        "newMp3": [
+          "/BBS/audio/title.mp3"
+        ],
+        "newBossMp3": [],
+        "newDb": [],
+        "st": {
+          "title": true,
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "보스전 도전"
+        },
+        "console": 0,
+        "pageErrors": 0,
+        "note": "Tab keydown의 title.mp3 1건은 기존 sound.ts bindUnlock(첫 keydown에서 sound.init→현재 BGM 타이틀 곡 로드)의 기준선 동작"
+      }
+    },
+    {
+      "name": "1b-focus-only-prefetches-selected-boss-chunk",
+      "pass": true,
+      "detail": {
+        "tSel": 1608,
+        "tFocus": 1635,
+        "tRes": 1636.2,
+        "focusMinusSel": 27,
+        "resMinusFocus": 1,
+        "resMinusSel": 28,
+        "tabInfo": {
+          "tabs": 7,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 24
+        },
+        "requests": 1,
+        "st": {
+          "title": true,
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "보스전 도전"
+        },
+        "mp3": [
+          "/BBS/audio/title.mp3"
+        ],
+        "js": [
+          "/BBS/assets/index-W7A67miq.js",
+          "/BBS/assets/BossBattle-BtNeadd2.js",
+          "/BBS/assets/RotateNotice-DZhePLo2.js",
+          "/BBS/assets/achievementTrackers-BUXVn7hk.js",
+          "/BBS/assets/gearKnightCurve-CaP2730I.js",
+          "/BBS/assets/MirrorBattle-0qs-7csg.js"
+        ]
+      }
+    },
+    {
+      "name": "2a-focus-default-loaded-then-change-no-extra",
+      "pass": true,
+      "detail": {
+        "t1": {
+          "tabs": 10,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 43
+        },
+        "chronoAfterFocus": 1,
+        "mid": {
+          "chrono": 1,
+          "mirror": 1,
+          "void": 0,
+          "gear": 0,
+          "mp3": [
+            "/BBS/audio/title.mp3"
+          ]
+        },
+        "end": {
+          "mirror": 1,
+          "mp3": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "st": {
+            "title": false,
+            "startBtn": true,
+            "loading": false,
+            "canvas": 1,
+            "alert": false,
+            "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+          }
+        }
+      }
+    },
+    {
+      "name": "2b-focus-then-switch-records-intermediate-mirror-preload",
+      "pass": true,
+      "detail": {
+        "validRapid": true,
+        "tabInfo": {
+          "tabs": 7,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 18
+        },
+        "selToSwitchMs": 111,
+        "focusMinusSel": 36,
+        "mirrorReqStartMinusSel": 37,
+        "voidReqStartMinusSel": 311,
+        "mirrorRequests": 1,
+        "voidRequests": 1,
+        "gearRequests": 0,
+        "mirrorUrls": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js"
+        ],
+        "voidUrls": [
+          "/BBS/assets/VoidBattle-CLxWh1_4.js"
+        ],
+        "mp3": [
+          "/BBS/audio/title.mp3"
+        ]
+      }
+    },
+    {
+      "name": "2d-repeated-focus-same-boss-single-request",
+      "pass": true,
+      "detail": {
+        "focusCount": 5,
+        "cycle": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mirrorRequests": 1,
+        "st": {
+          "title": true,
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "보스전 도전"
+        }
+      }
+    },
+    {
+      "name": "2c-human-speed-tab-after-debounce-no-extra-request",
+      "pass": true,
+      "detail": {
+        "tabs": 7,
+        "elapsedMs": 518,
+        "requests": 1,
+        "chrono": 1,
+        "void": 0,
+        "gear": 0,
+        "mp3": [
+          "/BBS/audio/title.mp3"
+        ],
+        "focusEvents": 1,
+        "st": {
+          "title": true,
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "보스전 도전"
+        }
+      }
+    },
+    {
+      "name": "3-pointerdown-drag-out-cancel-then-click-single-request",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "afterDown": 1,
+        "downState": {
+          "title": true,
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "보스전 도전"
+        },
+        "stCancelled": {
+          "title": true,
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "보스전 도전"
+        },
+        "afterCancel": {
+          "chunk": 1,
+          "mp3": [],
+          "db": 0,
+          "writes": 0
+        },
+        "stStarted": {
+          "title": false,
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+        },
+        "afterClick": {
+          "chunk": 1,
+          "mp3": [
+            "/BBS/audio/title.mp3",
+            "/BBS/audio/mirror.mp3"
+          ],
+          "writes": 0
+        },
+        "clickEvents": [
+          "보스 변경",
+          "신규미러 Mirror앞선 수호자의 문법을 되",
+          "",
+          "보스전 도전"
+        ],
+        "ptrEvents": 8
+      }
+    },
+    {
+      "name": "4-mobile-touch-no-duplicate-request",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "touchEv": 6,
+        "ptrDown": [
+          {
+            "ptype": "touch",
+            "t": 1746
+          }
+        ],
+        "clicksOnBtn": 1,
+        "pointers": 4,
+        "mirrorReqs": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js"
+        ],
+        "bossMp3": [
+          "/BBS/audio/mirror.mp3"
+        ],
+        "st": {
+          "title": false,
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+        },
+        "console": [],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "5a-enter-auto-repeat-single-entry-single-request",
+      "pass": true,
+      "detail": {
+        "tabInfo": {
+          "tabs": 7,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 13
+        },
+        "preloaded": 1,
+        "repeats": 12,
+        "nonRepeats": 1,
+        "clicksOnBtn": 1,
+        "mirrorReqs": 1,
+        "st": {
+          "title": false,
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+        },
+        "console": [],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "5b-space-auto-repeat-no-start-until-keyup-single-request",
+      "pass": true,
+      "detail": {
+        "tabInfo": {
+          "tabs": 7,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 15
+        },
+        "preloaded": 1,
+        "repeats": 12,
+        "clicksOnBtn": 1,
+        "midState": {
+          "title": true,
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "보스전 도전"
+        },
+        "mirrorReqs": 1,
+        "st": {
+          "title": false,
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+        },
+        "console": [],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "6a-failed-preload-focus-pointerdown-skip-retry1-recovers",
+      "pass": true,
+      "detail": {
+        "afterPreloadFail": 1,
+        "afterFocus": 1,
+        "afterPointerDown": 1,
+        "attempts": 2,
+        "urls": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js",
+          "/BBS/assets/MirrorBattle-0qs-7csg.js?retry=1"
+        ],
+        "st": {
+          "title": false,
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+        },
+        "console": [
+          "Failed to load resource: net::ERR_FAILED"
+        ],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "6b-retry2-recovers-after-second-failure",
+      "pass": true,
+      "detail": {
+        "afterPreloadFail": 1,
+        "attemptsAtAlert": 2,
+        "attempts": 3,
+        "alertHasRetryBtn": true,
+        "retryUrlsBefore": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js",
+          "/BBS/assets/MirrorBattle-0qs-7csg.js?retry=1"
+        ],
+        "urls": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js",
+          "/BBS/assets/MirrorBattle-0qs-7csg.js?retry=1",
+          "/BBS/assets/MirrorBattle-0qs-7csg.js?retry=2"
+        ],
+        "st": {
+          "title": false,
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+        },
+        "console": [
+          "Failed to load resource: net::ERR_FAILED",
+          "Failed to load resource: net::ERR_FAILED",
+          "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:42843/BBS/assets/MirrorBattle-0qs-7csg.js?retry=1",
+          "[battle-load] 전투 화면 오류 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:42843/BBS/assets/MirrorBattle-0qs-7csg.js?retry=1 \n    at Lazy\n    at Suspense\n    at Gm (http://127.0.0"
+        ],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "7-rapid-boss-switch-only-final-boss-chunk",
+      "pass": true,
+      "detail": {
+        "selGapTotal": 119,
+        "cardClicks": [
+          "도전 가능기어 나이트 Gear Knight거",
+          "도전 가능보이드 Void중력과 공간을 비트는",
+          "신규미러 Mirror앞선 수호자의 문법을 되"
+        ],
+        "midCounts": {
+          "gear": 0,
+          "void": 0,
+          "mirror": 0
+        },
+        "counts": {
+          "gear": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        "finalCounts": {
+          "gear": 0,
+          "void": 0,
+          "mirror": 1
+        },
+        "st": {
+          "title": false,
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false,
+          "focusedText": "타이틀로거울의 수호자 미러1단계 패턴♥♥♥♥"
+        },
+        "mirrorUrls": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js"
+        ],
+        "console": [],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "7b-immediate-entry-after-final-select-single-request",
+      "pass": true,
+      "detail": {
+        "finalCounts": {
+          "gear": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "voidUrls": [
+          "/BBS/assets/VoidBattle-CLxWh1_4.js"
+        ],
+        "console": [],
+        "pageErrors": []
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "dbRequests": [],
+  "focusTiming": {
+    "afterA_or_label": {
+      "tSel": 1608,
+      "tFocus": 1635,
+      "tRes": 1636.2,
+      "focusMinusSel": 27,
+      "resMinusFocus": 1,
+      "resMinusSel": 28,
+      "tabInfo": {
+        "tabs": 7,
+        "reached": true,
+        "focused": "보스전 도전",
+        "elapsedMs": 24
+      },
+      "requests": 1,
+      "st": {
+        "title": true,
+        "startBtn": false,
+        "loading": false,
+        "canvas": 1,
+        "alert": false,
+        "focusedText": "보스전 도전"
+      },
+      "mp3": [
+        "/BBS/audio/title.mp3"
+      ],
+      "js": [
+        "/BBS/assets/index-W7A67miq.js",
+        "/BBS/assets/BossBattle-BtNeadd2.js",
+        "/BBS/assets/RotateNotice-DZhePLo2.js",
+        "/BBS/assets/achievementTrackers-BUXVn7hk.js",
+        "/BBS/assets/gearKnightCurve-CaP2730I.js",
+        "/BBS/assets/MirrorBattle-0qs-7csg.js"
+      ]
+    }
+  },
+  "focusSwitch": {
+    "validRapid": true,
+    "label": "afterA",
+    "tabInfo": {
+      "tabs": 7,
+      "reached": true,
+      "focused": "보스전 도전",
+      "elapsedMs": 18
+    },
+    "selToSwitchMs": 111,
+    "focusMinusSel": 36,
+    "mirrorReqStartMinusSel": 37,
+    "voidReqStartMinusSel": 311,
+    "mirrorRequests": 1,
+    "voidRequests": 1,
+    "gearRequests": 0,
+    "mirrorUrls": [
+      "/BBS/assets/MirrorBattle-0qs-7csg.js"
+    ],
+    "voidUrls": [
+      "/BBS/assets/VoidBattle-CLxWh1_4.js"
+    ],
+    "mp3": [
+      "/BBS/audio/title.mp3"
+    ]
+  },
+  "passed": 14,
+  "failed": 0,
+  "finishedAt": "2026-12-24T13:00:08.611Z"
+}

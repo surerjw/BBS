@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-12-24T12:59:05.553Z",
+  "distDir": "/workspace/entry-opt-cmd014-evidence/before-dist",
+  "label": "before",
+  "focusOnly": true,
+  "mode": "focus",
+  "checks": [
+    {
+      "name": "before-focus-does-not-prefetch-before-debounce",
+      "pass": true,
+      "detail": {
+        "tabInfo": {
+          "tabs": 7,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 29
+        },
+        "earlyRequests": 0,
+        "tRes": null
+      }
+    },
+    {
+      "name": "before-tab-keydown-title-mp3-baseline-unlock",
+      "pass": true,
+      "detail": {
+        "mp3": [
+          "/BBS/audio/title.mp3"
+        ],
+        "note": "기존 sound.ts bindUnlock(keydown)이 첫 keydown에 title.mp3를 요청하는 기준선 동작"
+      }
+    },
+    {
+      "name": "before-debounce-loads-selected-boss",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "tRes": null
+      }
+    },
+    {
+      "name": "2b-before-rapid-switch-mirror-to-void-only-final",
+      "pass": true,
+      "detail": {
+        "tabInfo": {
+          "tabs": 7,
+          "reached": true,
+          "focused": "보스전 도전",
+          "elapsedMs": 14
+        },
+        "selToSwitchMs": 109,
+        "mirrorRequests": 0,
+        "voidRequests": 1,
+        "gearRequests": 0,
+        "mirrorUrls": [],
+        "voidUrls": [
+          "/BBS/assets/VoidBattle-DyzBTMjH.js"
+        ],
+        "mp3": [
+          "/BBS/audio/title.mp3"
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "dbRequests": [],
+  "focusSwitch": {
+    "validRapid": true,
+    "label": "before",
+    "tabInfo": {
+      "tabs": 7,
+      "reached": true,
+      "focused": "보스전 도전",
+      "elapsedMs": 14
+    },
+    "selToSwitchMs": 109,
+    "mirrorRequests": 0,
+    "voidRequests": 1,
+    "gearRequests": 0,
+    "mirrorUrls": [],
+    "voidUrls": [
+      "/BBS/assets/VoidBattle-DyzBTMjH.js"
+    ],
+    "mp3": [
+      "/BBS/audio/title.mp3"
+    ]
+  },
+  "passed": 4,
+  "failed": 0,
+  "finishedAt": "2026-12-24T12:59:10.574Z"
+}
