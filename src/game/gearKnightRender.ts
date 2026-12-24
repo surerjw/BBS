@@ -335,12 +335,15 @@ function drawRotor(ctx: CanvasRenderingContext2D, rotor: Rotor, tick: number): v
   ctx.rotate(rotor.angle);
 
   // ---- 안전 통로(이빨 사이) 옅은 냉광 ----
+  // CMD-20261225-010 후보 B: 한 drawRotor() 호출 안(같은 translate/rotate 좌표계)에서는
+  // 이빨마다 똑같은 방사형 그라디언트를 다시 만들지 않고 한 번만 생성해 재사용한다.
+  // 그라디언트 객체는 이 호출의 지역 변수로만 쓰며 프레임·컨텍스트·다른 회전기어와 공유하지 않는다.
+  const wedge = ctx.createRadialGradient(0, 0, safeCore, 0, 0, outerEdge);
+  wedge.addColorStop(0, 'rgba(103, 232, 249, 0.02)');
+  wedge.addColorStop(0.72, 'rgba(103, 232, 249, 0.075)');
+  wedge.addColorStop(1, 'rgba(103, 232, 249, 0.015)');
   for (let t = 0; t < teeth; t += 1) {
     const center = t * toothSweep + toothSweep / 2;
-    const wedge = ctx.createRadialGradient(0, 0, safeCore, 0, 0, outerEdge);
-    wedge.addColorStop(0, 'rgba(103, 232, 249, 0.02)');
-    wedge.addColorStop(0.72, 'rgba(103, 232, 249, 0.075)');
-    wedge.addColorStop(1, 'rgba(103, 232, 249, 0.015)');
     ctx.fillStyle = wedge;
     ctx.beginPath();
     ctx.moveTo(
@@ -353,17 +356,17 @@ function drawRotor(ctx: CanvasRenderingContext2D, rotor: Rotor, tick: number): v
   }
 
   // ---- 회전하는 금속 이빨 ----
+  const band = ctx.createRadialGradient(0, 0, innerEdge, 0, 0, outerEdge);
+  band.addColorStop(0, '#7c2d12');
+  band.addColorStop(0.2, '#b45309');
+  band.addColorStop(0.48, AMBER);
+  band.addColorStop(0.7, '#fcd34d');
+  band.addColorStop(1, '#92400e');
   for (let t = 0; t < teeth; t += 1) {
     const a0 = t * toothSweep;
     const from = a0 - toothHalf;
     const to = a0 + toothHalf;
     const shimmer = 0.5 + 0.5 * Math.sin(tick * 0.08 + t);
-    const band = ctx.createRadialGradient(0, 0, innerEdge, 0, 0, outerEdge);
-    band.addColorStop(0, '#7c2d12');
-    band.addColorStop(0.2, '#b45309');
-    band.addColorStop(0.48, AMBER);
-    band.addColorStop(0.7, '#fcd34d');
-    band.addColorStop(1, '#92400e');
     ctx.strokeStyle = band;
     ctx.lineWidth = armWidth;
     ctx.beginPath();
