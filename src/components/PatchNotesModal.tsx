@@ -27,7 +27,7 @@ function renderEmphasis(text: string) {
 const PATCHES: PatchEntry[] = [
   {
     version: 'Beta 6.3.2',
-    date: '2026-12-25 02:01 KST',
+    date: '2026.12.25 02:01 KST',
     title: '패치노트 로딩 최적화',
     tag: '성능',
     icon: Sparkles,
