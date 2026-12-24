@@ -24,6 +24,10 @@
  */
 
 import { ARENA, difficultySpeed, stageSpeed, type Difficulty } from './types';
+import { MIRROR_BODY, MIRROR_CLONE_ANCHORS, type MirrorEntityId } from './mirrorEntityPrimitives';
+
+export { MIRROR_BODY, MIRROR_CLONE_ANCHORS } from './mirrorEntityPrimitives';
+export type { MirrorEntityId } from './mirrorEntityPrimitives';
 
 const TAU = Math.PI * 2;
 
@@ -32,15 +36,6 @@ const TAU = Math.PI * 2;
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const MIRROR_ARENA = { w: ARENA.w, h: ARENA.h };
-
-/** 본체(거울 판) 위치 — 원본 크로노처럼 아레나 상단 중앙. */
-export const MIRROR_BODY: { x: number; y: number } = { x: 240, y: 120 };
-
-/** 분신 1·2의 화면 위치(개체 식별자). 본체와 120px, 분신끼리 240px. */
-export const MIRROR_CLONE_ANCHORS: Record<1 | 2, { x: number; y: number }> = {
-  1: { x: 120, y: 120 },
-  2: { x: 360, y: 120 },
-};
 
 /**
  * 복제 지연 Δ(프레임) — 본체 공격 뒤 분신이 같은 공격을 시작하는 간격.
@@ -143,7 +138,6 @@ export const MIRROR_M_TOP_SPINES = [54, 140, 226] as const;
 
 export type MirrorAttackId = 'C1' | 'G1' | 'V1' | 'M1';
 export const MIRROR_ATTACK_IDS: MirrorAttackId[] = ['C1', 'G1', 'V1', 'M1'];
-export type MirrorEntityId = 'body' | 'clone1' | 'clone2';
 
 export interface Vec2 {
   x: number;

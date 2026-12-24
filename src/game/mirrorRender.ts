@@ -13,8 +13,6 @@
 
 import {
   MIRROR_ARENA,
-  MIRROR_BODY,
-  MIRROR_CLONE_ANCHORS,
   MIRROR_M_ACTIVE,
   MIRROR_V_CHARGE,
   MIRROR_V_END_RADIUS,
@@ -34,23 +32,9 @@ import {
   type MirrorUnit,
   type Vec2,
 } from './mirrorBoss';
+import { MIRROR_COLORS, mirrorColor as color, drawMirrorEntity } from './mirrorEntityPrimitives';
 
-export const MIRROR_COLORS = {
-  body: '#e2e8f0',
-  bodyEdge: '#5eead4',
-  clone: '#f472b6',
-  cloneEdge: '#a855f7',
-  warnBody: '#e2e8f0',
-  warnClone: '#f472b6',
-  hazard: '#fca5a5',
-  shard: '#94d3e8',
-  floor: '#0b1020',
-  ring: '#67e8f9',
-  slash: '#f8fafc',
-  singularity: '#a78bfa',
-  crack: '#e0f2fe',
-  crackWarn: '#fda4af',
-} as const;
+export { MIRROR_COLORS };
 
 export interface MirrorRenderOptions {
   monochrome?: boolean;
@@ -73,15 +57,6 @@ export interface WarningDrawRecord {
   segments: number;
   arrows: number;
   highlight: boolean;
-}
-
-function luminance(hex: string): number {
-  const v = hex.replace('#', '');
-  const r = parseInt(v.slice(0, 2), 16) / 255;
-  const g = parseInt(v.slice(2, 4), 16) / 255;
-  const b = parseInt(v.slice(4, 6), 16) / 255;
-  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
 function lw(opts: MirrorRenderOptions, width: number): number {
@@ -125,62 +100,11 @@ export function simulateColorBlind(
   }
 }
 
-function color(hex: string, alpha: number, monochrome?: boolean): string {
-  const v = hex.replace('#', '');
-  let r = parseInt(v.slice(0, 2), 16);
-  let g = parseInt(v.slice(2, 4), 16);
-  let b = parseInt(v.slice(4, 6), 16);
-  if (monochrome) {
-    const l = Math.round(luminance(hex) ** (1 / 2.2) * 255);
-    r = l;
-    g = l;
-    b = l;
-  }
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
-function entityPlate(ctx: CanvasRenderingContext2D, x: number, y: number, broken: boolean): void {
-  const w = 54;
-  const h = 74;
-  ctx.beginPath();
-  ctx.moveTo(x - w / 2, y - h / 2);
-  ctx.lineTo(x + w / 2, y - h / 2);
-  if (broken) {
-    ctx.lineTo(x + w / 2, y - h / 6);
-    ctx.lineTo(x + w / 5, y - h / 12);
-    ctx.lineTo(x + w / 2, y + h / 8);
-    ctx.lineTo(x + w / 2, y + h / 2);
-  } else {
-    ctx.lineTo(x + w / 2, y + h / 2);
-  }
-  ctx.lineTo(x - w / 2, y + h / 2);
-  ctx.closePath();
-}
-
 function drawEntities(ctx: CanvasRenderingContext2D, program: MirrorProgram, opts: MirrorRenderOptions, reflected = false): void {
-  const entities: Array<{ entity: MirrorEntityId; x: number; y: number }> = [{ entity: 'body', ...MIRROR_BODY }];
-  entities.push({ entity: 'clone1', ...MIRROR_CLONE_ANCHORS[1] });
-  if (program.cloneCount === 2) entities.push({ entity: 'clone2', ...MIRROR_CLONE_ANCHORS[2] });
-  for (const e of entities) {
-    const broken = e.entity !== 'body';
-    ctx.save();
-    if (reflected) ctx.globalAlpha *= 0.35;
-    entityPlate(ctx, e.x, e.y, broken);
-    ctx.fillStyle = color(broken ? MIRROR_COLORS.clone : MIRROR_COLORS.body, broken ? 0.16 : 0.22, opts.monochrome);
-    ctx.fill();
-    ctx.setLineDash(broken ? [6, 4] : []);
-    ctx.strokeStyle = color(broken ? MIRROR_COLORS.cloneEdge : MIRROR_COLORS.bodyEdge, 0.95, opts.monochrome);
-    ctx.lineWidth = lw(opts, 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    for (const dx of [-10, 10]) {
-      ctx.beginPath();
-      ctx.ellipse(e.x + dx, e.y - 8, 5, 7, 0, 0, Math.PI * 2);
-      ctx.fillStyle = color(broken ? MIRROR_COLORS.clone : MIRROR_COLORS.bodyEdge, 0.9, opts.monochrome);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
+  // 본체·분신 판 그리기는 타이틀 초상과 공유하는 경량 프리미티브(mirrorEntityPrimitives)가 단일출처다.
+  drawMirrorEntity(ctx, 'body', opts, reflected);
+  drawMirrorEntity(ctx, 'clone1', opts, reflected);
+  if (program.cloneCount === 2) drawMirrorEntity(ctx, 'clone2', opts, reflected);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

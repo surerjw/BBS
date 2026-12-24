@@ -21,7 +21,9 @@ import {
 } from './voidBoss';
 
 const TAU = Math.PI * 2;
-const CORE_RADIUS = 34;
+import { CORE_RADIUS, drawVoidCore } from './bossPortraitRender';
+export { drawVoidCore };
+
 
 /** Void 아레나: 별이 죽은 공간. 크로노의 시계 문자판과 완전히 다른 바탕을 쓴다. */
 export function drawVoidArena(ctx: CanvasRenderingContext2D, tick: number, core: { x: number; y: number }): void {
@@ -71,101 +73,6 @@ export function drawVoidArena(ctx: CanvasRenderingContext2D, tick: number, core:
   vignette.addColorStop(1, 'rgba(2, 0, 12, 0.65)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, ARENA.w, ARENA.h);
-}
-
-/** 검은 코어 + 강착 원반 + 중력 렌즈 아크. */
-export function drawVoidCore(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  tick: number,
-  hurtFlash: number,
-  rage: number,
-  charge: number,
-): void {
-  ctx.save();
-
-  // 코어 뒤로 번지는 자외선 광휘
-  const halo = ctx.createRadialGradient(x, y, CORE_RADIUS * 0.6, x, y, CORE_RADIUS * 5.2);
-  const rageMix = Math.min(1, rage);
-  halo.addColorStop(0, rageMix > 0.5 ? 'rgba(244, 63, 94, 0.32)' : 'rgba(129, 140, 248, 0.26)');
-  halo.addColorStop(0.45, 'rgba(79, 70, 229, 0.12)');
-  halo.addColorStop(1, 'rgba(2, 6, 23, 0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(x - CORE_RADIUS * 5.4, y - CORE_RADIUS * 5.4, CORE_RADIUS * 10.8, CORE_RADIUS * 10.8);
-
-  // 붕괴 예고 중이면 코어가 부풀어 오른다.
-  const pulse = charge > 0 ? 1 + 0.16 * (1 - Math.max(0, charge) / 120) : 1;
-
-  // 강착 원반: 세 겹의 회전 호
-  const ringColors = ['rgba(196, 181, 253, 0.85)', 'rgba(129, 140, 248, 0.7)', 'rgba(56, 189, 248, 0.55)'];
-  for (let i = 0; i < 3; i++) {
-    const radius = CORE_RADIUS * (1.5 + i * 0.42) * pulse;
-    const dir = i % 2 === 0 ? 1 : -1;
-    const spin = tick * (0.012 + i * 0.004) * dir;
-    ctx.strokeStyle = ringColors[i];
-    ctx.lineWidth = i === 0 ? 3.4 : 2.2;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, spin, spin + Math.PI * (0.9 + i * 0.25));
-    ctx.stroke();
-    ctx.globalAlpha = 0.45;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, spin + Math.PI, spin + Math.PI * 1.5);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-
-  // 중력 렌즈: 타원 아크가 코어를 감싼다.
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(Math.sin(tick * 0.004) * 0.15);
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, CORE_RADIUS * 2.6 * pulse, CORE_RADIUS * 0.7, 0, 0.15, Math.PI - 0.15);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(0, 0, CORE_RADIUS * 2.6 * pulse, CORE_RADIUS * 0.7, 0, Math.PI + 0.15, TAU - 0.15);
-  ctx.stroke();
-  ctx.restore();
-
-  // 촉수: 코어에서 뻗어 흔들리는 어둠
-  ctx.strokeStyle = rageMix > 0.5 ? 'rgba(248, 113, 113, 0.55)' : 'rgba(99, 102, 241, 0.5)';
-  for (let i = 0; i < 6; i++) {
-    const base = (i / 6) * TAU + tick * 0.006;
-    const len = 58 + 16 * Math.sin(tick * 0.03 + i);
-    ctx.beginPath();
-    ctx.moveTo(x + Math.cos(base) * CORE_RADIUS, y + Math.sin(base) * CORE_RADIUS);
-    ctx.quadraticCurveTo(
-      x + Math.cos(base + 0.4) * len * 0.7,
-      y + Math.sin(base + 0.4) * len * 0.7,
-      x + Math.cos(base + 0.15) * len,
-      y + Math.sin(base + 0.15) * len,
-    );
-    ctx.stroke();
-  }
-
-  // 사건의 지평선(검은 원) + 광자 고리
-  ctx.shadowColor = hurtFlash > 0 ? 'rgba(248, 113, 113, 0.9)' : 'rgba(139, 92, 246, 0.9)';
-  ctx.shadowBlur = 26;
-  ctx.fillStyle = '#02010a';
-  ctx.beginPath();
-  ctx.arc(x, y, CORE_RADIUS * pulse, 0, TAU);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = hurtFlash > 0 ? 'rgba(254, 202, 202, 0.95)' : 'rgba(221, 214, 254, 0.9)';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.arc(x, y, CORE_RADIUS * pulse + 2, 0, TAU);
-  ctx.stroke();
-
-  // 코어 안쪽의 특이점: 아주 작은 백색 점
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-  ctx.beginPath();
-  ctx.arc(x, y, 2.6, 0, TAU);
-  ctx.fill();
-
-  ctx.restore();
 }
 
 /** 코어 주변에만 약한 색수차 고리를 더한다(화면 전체·탄환에는 적용하지 않는다). */
@@ -563,3 +470,4 @@ export function drawVoidBullets(ctx: CanvasRenderingContext2D, engine: VoidEngin
     ctx.restore();
   }
 }
+
