@@ -13,12 +13,27 @@ import {
   COLOR_BLIND_MATRICES,
   contrastRatio,
   crackSpineReport,
+  drawMirrorHazards,
   drawMirrorScene,
   drawMirrorWarnings,
+  mirrorActiveSlashSegments,
   relativeLuminance,
   simulateColorBlind,
 } from '../src/game/mirrorRender';
-import { MIRROR_M_LINES, mirrorProgram, makeC1, makeG1, makeM1, makeV1, resetMirrorUid, type MirrorProgram } from '../src/game/mirrorBoss';
+import {
+  MIRROR_M_LINES,
+  mirrorEndlessProgram,
+  mirrorProgram,
+  mirrorRampageProgram,
+  mirrorHitTest,
+  makeC1,
+  makeG1,
+  makeM1,
+  makeV1,
+  resetMirrorUid,
+  type MirrorProgram,
+} from '../src/game/mirrorBoss';
+import { mirrorPracticeProgram } from '../src/game/mirrorBattleFlow';
 
 let passed = 0;
 const failures: string[] = [];
@@ -214,6 +229,127 @@ for (const difficulty of ['easy', 'normal', 'hard', 'impossible'] as const) {
       report.player.every((line, k) => line.every((y, i) => Math.abs(y - (480 - report.mirror[k][i])) <= 1)),
       { player: report.player[0].slice(0, 4), mirror: report.mirror[0].slice(0, 4) },
     );
+  }
+}
+
+// ── 6. P0 — G1 렌더-판정 일치 (Beta 6.3.0 CMD-20261224-008) ─────────────────────
+// 합격 기준: ① 활성 판정이 있으나 표시 없는 띠 0 ② 표시가 있으나 판정 없는 띠 0
+// ③ 복수 띠 동시 표시 정상 ④ 기존 판정 결과 변화 0(판정 함수는 그대로, 표시만 전 활성 띠로 확장).
+interface HazardRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+function hazardRecorder(): { ctx: CanvasRenderingContext2D; rects: HazardRect[] } {
+  const rects: HazardRect[] = [];
+  const proxy = new Proxy({} as Record<string, unknown>, {
+    get(target, key) {
+      if (key === 'fillRect') return (x: number, y: number, w: number, h: number) => rects.push({ x, y, w, h });
+      if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) {
+      target[key as string] = value;
+      return true;
+    },
+  });
+  return { ctx: proxy as unknown as CanvasRenderingContext2D, rects };
+}
+{
+  const programs: Array<{ key: string; program: MirrorProgram }> = [];
+  for (const difficulty of ['easy', 'normal', 'hard', 'impossible'] as const) {
+    for (const stage of [1, 2, 3, 4] as const) programs.push({ key: `${difficulty}-${stage}`, program: mirrorProgram(difficulty, stage, PLAYER) });
+  }
+  programs.push({ key: 'rampage', program: mirrorRampageProgram(PLAYER) });
+  for (const cycle of [1, 2, 3, 4, 5, 6, 8, 10, 12, 20]) programs.push({ key: `endless-${cycle}`, program: mirrorEndlessProgram(cycle, PLAYER) });
+  for (const pattern of ['C1', 'G1', 'V1', 'M1'] as const) {
+    for (const tier of ['basic', 'enhanced'] as const) programs.push({ key: `practice-${pattern}-${tier}`, program: mirrorPracticeProgram(pattern, tier, PLAYER) });
+  }
+  let hiddenActiveBars = 0; // 활성 판정이 있으나 표시 없는 띠
+  let phantomBars = 0; // 표시가 있으나 판정 없는 띠
+  let multiActiveFrames = 0; // 복수 띠 동시 활성 프레임
+  let multiActiveMismatch = 0;
+  let judgedFrames = 0;
+  let renderError = 0;
+  for (const { program } of programs) {
+    for (let t = 0; t < program.window; t += 1) {
+      const expected: HazardRect[] = [];
+      for (const unit of program.units) {
+        if (unit.id !== 'G1' || unit.hit.kind !== 'slashes') continue;
+        for (const segment of mirrorActiveSlashSegments(unit, t)) {
+          const bar = unit.hit.bars[segment];
+          if (!bar) continue;
+          if (bar.orient === 'h') expected.push({ x: 0, y: bar.pos - bar.half, w: 480, h: bar.half * 2 });
+          else expected.push({ x: bar.pos - bar.half, y: 0, w: bar.half * 2, h: 480 });
+        }
+      }
+      const rec = hazardRecorder();
+      try {
+        drawMirrorHazards(rec.ctx, program, t);
+      } catch {
+        renderError += 1;
+      }
+      const drawn = rec.rects;
+      const sameRect = (a: HazardRect, b: HazardRect) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9 && Math.abs(a.w - b.w) < 1e-9 && Math.abs(a.h - b.h) < 1e-9;
+      const used = new Array(drawn.length).fill(false);
+      let missing = 0;
+      for (const e of expected) {
+        const idx = drawn.findIndex((d, i) => !used[i] && sameRect(d, e));
+        if (idx < 0) missing += 1;
+        else used[idx] = true;
+      }
+      const extra = used.filter((u) => !u).length;
+      hiddenActiveBars += missing;
+      phantomBars += extra;
+      if (expected.length >= 2) {
+        multiActiveFrames += 1;
+        if (missing !== 0 || extra !== 0) multiActiveMismatch += 1;
+      }
+      if (expected.length > 0) judgedFrames += 1;
+    }
+  }
+  equal('P0 렌더 예외 0', renderError, 0);
+  equal('P0 활성 판정인데 표시 없는 띠 0', hiddenActiveBars, 0);
+  equal('P0 표시 있으나 판정 없는 띠 0', phantomBars, 0);
+  check('P0 복수 띠 동시 활성 프레임 존재', multiActiveFrames > 0, multiActiveFrames);
+  equal('P0 복수 띠 동시 표시 불일치 0', multiActiveMismatch, 0);
+  check('P0 G1 판정 프레임 존재', judgedFrames > 0, judgedFrames);
+  // ④ 기존 판정 결과 변화 0 — 표시된 띠는 실제로 판정(피해 2)이 있고, 비활성 띠 위치는 안전하다.
+  //   hard-2 G1(body+clone1)에서 복수 띠 활성 프레임을 골라 표시 띠마다 판정을 직접 확인한다.
+  const hard2 = mirrorProgram('hard', 2, PLAYER);
+  const g1Unit = hard2.units.find((u) => u.id === 'G1' && u.entity === 'body')!;
+  const g1Solo: MirrorProgram = { ...hard2, units: [g1Unit] };
+  if (g1Unit.hit.kind === 'slashes') {
+    let multi = -1;
+    for (let t = 0; t < hard2.window; t += 1) {
+      if (mirrorActiveSlashSegments(g1Unit, t).length >= 2) {
+        multi = t;
+        break;
+      }
+    }
+    check('P0 hard-2 G1 복수 띠 활성 프레임 존재', multi >= 0, multi);
+    if (multi >= 0) {
+      const segments = mirrorActiveSlashSegments(g1Unit, multi);
+      let allHit = true;
+      for (const seg of segments) {
+        const bar = g1Unit.hit.bars[seg];
+        const px = bar.orient === 'h' ? 240 : bar.pos;
+        const py = bar.orient === 'h' ? bar.pos : 240;
+        if (mirrorHitTest(g1Solo, multi, px, py, 7).damage < 2) allHit = false;
+      }
+      check('P0 복수 활성 띠 전부 실제 피해 2', allHit, segments);
+      const inactive = g1Unit.activations.findIndex((a) => !(multi >= a.start && multi < a.start + a.frames));
+      if (inactive >= 0) {
+        const bar = g1Unit.hit.bars[g1Unit.activations[inactive].segment ?? 0];
+        const px = bar.orient === 'h' ? 40 : bar.pos + bar.half + 7 + 4;
+        const py = bar.orient === 'h' ? bar.pos + bar.half + 7 + 4 : 40;
+        // 비활성 띠 중 활성 띠와 겹치지 않는 쪽을 골라 안전을 확인한다(겹치면 다른 활성 띠가 피해를 준다).
+        const overlapsActive = g1Unit.hit.bars.some((b, i) => segments.includes(i) && b.orient === bar.orient && Math.abs(b.pos - bar.pos) <= b.half + bar.half);
+        if (!overlapsActive) equal('P0 비활성 띠 안전', mirrorHitTest(g1Solo, multi, px, py, 7).damage, 0);
+      }
+    }
   }
 }
 

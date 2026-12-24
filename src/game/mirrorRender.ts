@@ -522,6 +522,21 @@ function drawWarningShape(ctx: CanvasRenderingContext2D, unit: MirrorUnit, t: nu
   return record;
 }
 
+/**
+ * 이 프레임에 **판정 활성**인 G1 띠 세그먼트 목록(그리기·검증 공용).
+ * Beta 6.3.0 P0 — G1은 windup 36+12i·잔류 30/45f가 서로 겹쳐 한 유닛에서 여러 띠가 동시에
+ * 판정 활성이다. 첫 활성 띠 1개만 그리던 기존 처리는 "판정은 켜졌는데 표시가 없는 띠"를 만들었고,
+ * 이 함수가 활성 세그먼트 전부를 돌려줘 drawHazards가 모두 그린다(판정·수치 변경 0).
+ */
+export function mirrorActiveSlashSegments(unit: MirrorUnit, t: number): number[] {
+  const out: number[] = [];
+  if (unit.id !== 'G1' || unit.hit.kind !== 'slashes') return out;
+  for (const a of unit.activations) {
+    if (t >= a.start && t < a.start + a.frames) out.push(a.segment ?? 0);
+  }
+  return out;
+}
+
 export function drawMirrorWarnings(
   ctx: CanvasRenderingContext2D,
   program: MirrorProgram,
@@ -540,8 +555,46 @@ export function drawMirrorWarnings(
 // 판정(위험) 표시
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** 판정(위험) 표시 — 테스트에서 단독 호출로 그려진 띠를 검증할 수 있게 export한다. */
+export function drawMirrorHazards(
+  ctx: CanvasRenderingContext2D,
+  program: MirrorProgram,
+  t: number,
+  opts: MirrorRenderOptions = {},
+): void {
+  drawHazards(ctx, program, t, opts);
+}
+
 function drawHazards(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: number, opts: MirrorRenderOptions): void {
   for (const unit of program.units) {
+    if (unit.hit.kind === 'slashes') {
+      // Beta 6.3.0 P0 — 현재 판정 활성인 모든 G1 세그먼트를 그린다(복수 띠 동시 활성 정상 표시).
+      const segments = mirrorActiveSlashSegments(unit, t);
+      if (segments.length === 0) continue;
+      ctx.save();
+      for (const segment of segments) {
+        const bar = unit.hit.bars[segment];
+        if (!bar) continue;
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = color(MIRROR_COLORS.hazard, 0.4, opts.monochrome);
+        if (bar.orient === 'h') ctx.fillRect(0, bar.pos - bar.half, MIRROR_ARENA.w, bar.half * 2);
+        else ctx.fillRect(bar.pos - bar.half, 0, bar.half * 2, MIRROR_ARENA.h);
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        if (bar.orient === 'h') {
+          ctx.moveTo(0, bar.pos);
+          ctx.lineTo(MIRROR_ARENA.w, bar.pos);
+        } else {
+          ctx.moveTo(bar.pos, 0);
+          ctx.lineTo(bar.pos, MIRROR_ARENA.h);
+        }
+        ctx.strokeStyle = color('#ffffff', 0.85, opts.monochrome);
+        ctx.lineWidth = lw(opts, 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+      continue;
+    }
     const index = mirrorActivationIndex(unit, t);
     if (index < 0) continue;
     const act = unit.activations[index];
@@ -564,24 +617,6 @@ function drawHazards(ctx: CanvasRenderingContext2D, program: MirrorProgram, t: n
         ctx.lineWidth = lw(opts, 4);
         ctx.stroke();
       }
-    } else if (unit.hit.kind === 'slashes') {
-      const bar = unit.hit.bars[act.segment ?? 0];
-      ctx.globalAlpha = 0.55;
-      ctx.fillStyle = color(MIRROR_COLORS.hazard, 0.4, opts.monochrome);
-      if (bar.orient === 'h') ctx.fillRect(0, bar.pos - bar.half, MIRROR_ARENA.w, bar.half * 2);
-      else ctx.fillRect(bar.pos - bar.half, 0, bar.half * 2, MIRROR_ARENA.h);
-      ctx.globalAlpha = 0.9;
-      ctx.beginPath();
-      if (bar.orient === 'h') {
-        ctx.moveTo(0, bar.pos);
-        ctx.lineTo(MIRROR_ARENA.w, bar.pos);
-      } else {
-        ctx.moveTo(bar.pos, 0);
-        ctx.lineTo(bar.pos, MIRROR_ARENA.h);
-      }
-      ctx.strokeStyle = color('#ffffff', 0.85, opts.monochrome);
-      ctx.lineWidth = lw(opts, 3);
-      ctx.stroke();
     } else if (unit.hit.kind === 'cracks') {
       const lines = act.role === 'mirror' ? unit.hit.sourceLines : unit.hit.lines;
       const k = Math.min(1, (t - act.start) / MIRROR_M_ACTIVE);
