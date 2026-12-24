@@ -163,3 +163,37 @@ QA_DIST=/workspace/entry-opt-cmd014-evidence/before-dist QA_LABEL=before node sc
   - **상태**: Beta 6.3.0 라이브 정상 운영 · CMD-013~015 최적화 최종 합격 · Beta 6.3.1 최종 후보 확정 · Beta 6.3.1 라이브 배포 **승인 대기** · 미러 최종 밸런스 승찬님 플레이 대기 · Glitch 신규 콘텐츠 보류 · Root 개발 착수 금지.
   - 이 판정은 제출된 로컬 코드 변경 내역·계측·QA 보고 근거이며 GPT가 원본 코드를 독립 재실행한 것은 아님. 사람 직접 플레이·실기기·Firefox/WebKit·물리 고주사율은 미검증 유지.
 - **최종 판정: `RELEASE_APPROVAL_PENDING` 확정 — `48b1bd1`을 추가 코드 수정 없이 최종 출시 후보로 승인. 승찬님께 Beta 6.3.1 라이브 배포 승인 요청을 올릴 수 있음.**
+
+## 9. Beta 6.3.1 라이브 배포 기록 (2026-12-25 00:41~00:56 KST · 승찬님 명시 승인)
+
+- **승찬님 승인(2026-12-25 00:41 KST)**: *"Beta 6.3.1(48b1bd1)에 버전 표기·패치노트를 반영해 origin/main 라이브에 배포해 주세요."*
+- **사전 확인**: `git fetch origin main` → `origin/main` **`6d0208e340864d7542664fd61c872a2378ff0cf0`**(Beta 6.3.0) 유지 확인. `git merge-base --is-ancestor origin/main HEAD` = FF 가능.
+- **릴리스 커밋**: **`e89dc0ebb634b55f98352d6cfd83f3db12b68d5e`** — `src/components/PatchNotesModal.tsx` 최상단에 `Beta 6.3.1`(2026.12.25 · `타이틀 화면 및 전투 로딩 최적화` · 태그 `성능` · 아이콘 Sparkles) 확정 5항 추가(+14줄) · `src/components/TitleScreen.tsx` 버전 표기 `Beta 6.3.0` → `Beta 6.3.1`(1줄). `src/` 변경은 이 2파일뿐(+15/−1), 로직·밸런스·음원·디자인 추가 변경 0.
+- **포함 커밋 체인**: `6d0208e` → `ccdc522` → `889358e` → `48b1bd1` → `fd5d242` → `5b8f135` → `e3e21f4` → `017e3ad` → **`e89dc0e`**.
+- **배포**: `git push origin HEAD:main` → **`6d0208e..e89dc0e` fast-forward 일반 push**(force push 없음). GitHub Actions `Deploy to GitHub Pages` run **`51618656546`** **success** (build 15:51:04–15:51:28Z · deploy 15:51:47–15:51:58Z KST 00:51~00:51:58) → https://surerjw.github.io/BBS/ 라이브 번들 **`index-CUydJTH2.js`** (decodedBodySize 428,031 B · encodedBodySize 129,800 B · transferSize 130,100 B, Actions 빌드 = Supabase env 포함). Vercel https://bbs-chrono.vercel.app/ 자동 반영(**`index-C6oN6tTk.js`** 303,510 B = 로컬 env-less 빌드와 동일).
+
+### 9.1 로컬 검증 (릴리스 커밋 `e89dc0e`)
+- `npm run typecheck` 통과 · `npx eslint src` **0 errors**(기존 warning 1 `BossBattle.tsx:1234`, 신규 0) · `npm test` **22스위트 5,958검사 통과**(21스위트 5,703 일괄 + `mirror-generator` 255) · `npm run test:frame-pacer` **64/64** · `npx vite build` 성공.
+- 빌드 산출물(env-less): `dist/assets/index-C6oN6tTk.js` **303,510 B**(gzip 95.20 kB) SHA-256 `7565712d8f89f91ccd8f0736722cbea918141d560fea3b3ccec0a6328d99154e` (Beta 6.3.0 `382,515 B` 대비 −20.65%) · `index-kwkn_4ya.css` 37,947 B `0564718f…34da` · `index.html` 1,745 B `86824813…8d3a` · `MirrorBattle-SLylNgzi.js` 53,981 B · `VoidBattle-C-ECMC5H.js` 48,951 B · `BossBattle-itHGBHw9.js` 35,141 B · `GearKnightBattle-BP8hyMbK.js` 32,777 B · `achievementTrackers-CmZT6tUM.js` 24,450 B · `RotateNotice-BRH16HTh.js` 21,720 B · `gearKnightCurve-CaP2730I.js` 4,480 B.
+- `dist/` glitch/글리치 문자열 0 · `dist/audio` 5트랙 SHA-256 = `public/audio` 5/5 동일(`mirror.mp3` 950,482 B `dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd`).
+
+### 9.2 라이브 Playwright 스모크 — GPT CMD-20261224-016 필수 9항목 (`scripts/beta631LiveQa.mjs`)
+- 원자료: `docs/data/beta-631/live/result.json`(GitHub Pages) · `docs/data/beta-631/live/vercel/result.json`(Vercel), 스크린숏 각 8장.
+- 스크린숏(Pages): `docs/data/beta-631/live/01-title-beta631.png` · `01b-title-beta631-version.png` · `02-patch-notes-beta631.png` · `03-boss-roster-beta631.png` · `04-mirror-battle-beta631.png` · `05-mirror-reentry-beta631.png` · `06-back-to-title-beta631.png` · `07-mirror-practice-beta631.png` (+ `live/vercel/` 동일 8장).
+
+| # | 항목 | GitHub Pages (`surerjw.github.io/BBS/`) | Vercel (`bbs-chrono.vercel.app`) |
+|---|---|---|---|
+| — | HTTP | 200 | 200 |
+| 1 | 버전·패치노트 | 타이틀 **`Beta 6.3.1`** · 패치노트 최상단 `Beta 6.3.1` 「타이틀 화면 및 전투 로딩 최적화」 태그 `성능`·날짜 `2026.12.25`·확정 5항 문구 전부 일치 · "30%·단축" 등 임의 수치 없음 · 닫기 정상 · 번들에 `Beta 6.3.1`·5항 포함 | 동일 |
+| 2 | 4보스 초상화 | 타이틀 초상화 260×184(비어 있지 않은 표본 1,876) · 로스터 카드 4장 캔버스 96×88 크로노 479 / 기어 나이트 211 / 보이드 497 / 미러 110 | 동일 |
+| 3 | 초기 청크 분리 | 콜드(742 ms 시점): `index-CUydJTH2.js` 1개(428,031 B decoded / 129,800 B encoded)만, 보스·지연 청크 **0**·mp3 **0** → 유휴 후 `BossBattle-BxXS1rCh.js` 1 + 의존 `achievementTrackers`·`RotateNotice`·`gearKnightCurve` 각 1, mp3 0. Beta 6.3.0 라이브 `index-CniFwB-V.js` 507,018 B 대비 **−15.58%**(Actions 빌드 공통 +약 124.5 kB는 Supabase env 포함분; env-less 303,510 B는 6.3.0 382,515 B 대비 −20.65%) | 콜드: `index-C6oN6tTk.js` **303,510 B**(encoded 98,823 B) 1개, 보스·지연 청크 0·mp3 0 → 유휴 후 `BossBattle-itHGBHw9.js` 1 + 의존 3종 |
+| 4 | 빠른 보스 변경·진입 | 기어 나이트(47 ms)→보이드(88 ms)→미러(101 ms) 연속 선택: 직후 0건 → 디바운스 후 **`MirrorBattle-hMZCq1Qt.js` 1회만**(기어·보이드 0) · 전투 진입 정상 · 전체 4보스 청크 각 1회·**중복 0** | 동일(83 ms, `MirrorBattle-SLylNgzi.js` 1회만) |
+| 5 | 미러 전투·연습 | 미러 불가능 진입(`거울의 수호자 미러`) → clock 134(bossTurn·hp 5·stage 1·cycle 1) 캔버스 480×480 · 패턴 연습「되받은 검격」강화형 진입 `연습 · 되받은 검격` → clock 91 · 크로노·기어 나이트·보이드 진입 모두 정상 | 동일(clock 134/127/90) |
+| 6 | 미러 BGM | 첫 진입 `mirror.mp3` GET **200 · 950,482 B** · 본문 950,482 B · 디코드 **59.350204 초**(2ch 44.1 kHz) · BGM 버퍼(59.35 s) 시작 1회 → 재입장 시 재생 1회 추가(누적 2) · 재입장 후 `bgm=mirror`·AudioContext `running` · 재입장 요청 200·950,482 B | 동일(누적 2회) |
+| 7 | 오류 | 콘솔 오류 0 · 페이지 오류 0 · 실패 요청 0 | 동일 |
+| 8 | DB | 쓰기(POST/PATCH/PUT/DELETE) **0** · 읽기 GET 8회만 | 쓰기 0 · GET 0(Supabase env 미설정 안내 표시, 기존과 동일) |
+| 9 | Glitch | 로스터 크로노·기어 나이트·보이드·미러 **4종뿐** · 글리치/Glitch 텍스트 0 · `__glitchBattle` 없음 · 번들 `glitch` 0 | 동일 |
+
+- **롤백 기준**: `origin/main` 직전 정상 **`6d0208e`**(Beta 6.3.0) — 문서·증거 제외 코드만 되돌리려면 릴리스 커밋 `e89dc0e` revert 후 일반 push(force push 없음), 전체 되돌림은 `6d0208e`로 revert. 부분 롤백 `git revert 48b1bd1 889358e ccdc522`.
+- **미검증 유지**: 사람 직접 플레이·청취 0회 · Android/iOS 실기기 0회 · Firefox/WebKit · 물리 120/144Hz.
+- **상태**: Beta 6.3.1 라이브 배포 완료 · GPT 배포 후 최종 검수 요청 → 결과는 §10(GPT_TO_PICKLE.md 하단)에 기록.
