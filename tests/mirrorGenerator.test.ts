@@ -16,11 +16,15 @@ import {
   MIRROR_ENDLESS_NEW_WARNING_MIN,
   MIRROR_G1_SPAN,
   MIRROR_M_ACTIVE,
+  MIRROR_MAX_ACTIVE_UNITS,
+  MIRROR_MAX_CONCURRENT_ATTACKS,
+  MIRROR_MAX_RESIDUAL_C1_UNITS,
   MIRROR_STAGE_PLANS,
   MIRROR_WINDOW,
   gearSlashBars,
+  makeC1,
   makeM1,
-  mirrorConcurrentAttacks,
+  mirrorConcurrencyAt,
   mirrorConcurrentWarnings,
   mirrorEndlessParams,
   mirrorProgram,
@@ -58,6 +62,22 @@ function equal(name: string, actual: unknown, expected: unknown): void {
 
 function near(name: string, actual: number, expected: number, tol: number): void {
   check(name, Math.abs(actual - expected) <= tol, { actual, expected, tol });
+}
+
+// Beta 6.3.0 P2 — 확정 동시 공격 규칙(현재 ≤2 · 이전 C1 잔존 ≤2 · 전체 ≤3) 피크.
+function concurrencyPeaks(program: MirrorProgram): { current: number; residual: number; total: number; tableBad: boolean } {
+  let current = 0;
+  let residual = 0;
+  let total = 0;
+  let tableBad = false;
+  for (let t = 0; t < program.window; t += 1) {
+    const c = mirrorConcurrencyAt(program, t);
+    current = Math.max(current, c.current);
+    residual = Math.max(residual, c.residualC1);
+    total = Math.max(total, c.total);
+    if (c.current > 2 || c.residualC1 > 2 || c.total > 3 || (c.current === 2 && c.residualC1 > 1)) tableBad = true;
+  }
+  return { current, residual, total, tableBad };
 }
 
 const PLAYER = { x: 240, y: 380 };
@@ -136,24 +156,34 @@ function brokenPlan(mutate: (plan: MirrorStagePlan) => MirrorStagePlan): MirrorP
     m1.hit.lines[0][0] = { x: m1.hit.lines[0][0].x, y: m1.hit.lines[0][0].y + 3 };
   }
   check('M1 반전 위반 검출', validateMirrorProgram(bad).some((v) => v.rule === 'M1-반전'));
+
+  // P2 동시 활성 위반 검출 — 같은 웨이브에 현재 활성 C1 3유닛을 강제로 만들면 검증기가 잡는다.
+  const over = mirrorProgram('normal', 1, PLAYER);
+  const extra = makeC1('body', 0, 'normal', 1, 1);
+  extra.wave = 0;
+  over.units.push(extra);
+  check('P2 현재 활성 공격 3 검출', validateMirrorProgram(over).some((v) => v.rule === '동시공격'), validateMirrorProgram(over).map((v) => v.rule));
 }
 
 // ── 5. 동시 공격·예고 상한 ─────────────────────────────────────────────────
 for (const r of STAGE_RESULTS) {
-  let maxAtk = 0;
   let maxWarn = 0;
   for (let t = 0; t < r.program.window; t += 1) {
-    maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(r.program, t));
     maxWarn = Math.max(maxWarn, mirrorConcurrentWarnings(r.program, t));
   }
-  check(`${r.plan.key} 동시 공격 ≤2`, maxAtk <= 2, maxAtk);
+  const peaks = concurrencyPeaks(r.program);
+  check(`${r.plan.key} 현재 활성 공격 ≤2`, peaks.current <= MIRROR_MAX_CONCURRENT_ATTACKS, peaks.current);
+  check(`${r.plan.key} 이전 C1 잔존 탄 ≤2`, peaks.residual <= MIRROR_MAX_RESIDUAL_C1_UNITS, peaks.residual);
+  check(`${r.plan.key} 전체 활성 유닛 ≤3`, peaks.total <= MIRROR_MAX_ACTIVE_UNITS, peaks.total);
+  equal(`${r.plan.key} 동시 공격 규칙 위반 0`, peaks.tableBad, false);
   check(`${r.plan.key} 동시 예고 상한`, maxWarn <= mirrorWarningCap(r.plan.difficulty), { maxWarn });
 }
 
 // ── 6. 무한모드 ────────────────────────────────────────────────────────────
 for (const r of generateMirrorEndlessPrograms(8, PLAYER)) {
   check(`${r.plan.key} 규칙 위반 0`, validateMirrorProgram(r.program).length === 0, validateMirrorProgram(r.program).slice(0, 3));
-  check(`${r.plan.key} 동시 공격 ≤2`, Math.max(...Array.from({ length: r.program.window }, (_, t) => mirrorConcurrentAttacks(r.program, t))) <= 2);
+  const peaks = concurrencyPeaks(r.program);
+  check(`${r.plan.key} 동시 공격 규칙(현재 ≤2·잔존 ≤2·전체 ≤3)`, !peaks.tableBad && peaks.total <= MIRROR_MAX_ACTIVE_UNITS, peaks);
   check(`${r.plan.key} 새 예고 ≥18f`, (() => {
     const starts = [...new Set(r.program.units.map((u) => u.warnStart))].sort((a, b) => a - b);
     return starts.every((s, i) => i === 0 || s - starts[i - 1] >= MIRROR_ENDLESS_NEW_WARNING_MIN);

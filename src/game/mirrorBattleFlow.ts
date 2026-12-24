@@ -384,9 +384,10 @@ export function mirrorPracticeProgram(
   const delta = tier === 'enhanced' ? 30 : 42;
   const waves: MirrorBlock[] = (() => {
     if (pattern === 'C1') {
+      // Beta 6.3.0 P2 — C1 수명 복원(다음 블록 컷 제거)에 맞춘 재배치: 2번째 웨이브 발사 208f(기본)·206f(강화).
       return [
         { id: 'C1', entities: ['body', 'clone1'], rest: 0 },
-        { id: 'C1', entities: ['body', 'clone1'], rest: 40 },
+        { id: 'C1', entities: ['body', 'clone1'], rest: tier === 'enhanced' ? 36 : 26 },
       ];
     }
     if (pattern === 'G1') {

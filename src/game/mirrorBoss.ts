@@ -71,7 +71,16 @@ export const MIRROR_PLAYER_RADIUS = 7;
 
 /** 개체·동시 공격·예고 상한. */
 export const MIRROR_MAX_ENTITIES = 3;
+/**
+ * 동시 활성 상한 — Beta 6.3.0 P2(GPT CMD-20261224-008 확정, 해석 B).
+ * - 현재(새로 진행되는) 활성 공격 유닛 ≤ 2
+ * - 이전 C1 잔존 탄 유닛 ≤ 2 (발사가 끝나고 탄환이 이동만 하는 유닛)
+ * - 전체 판정 활성 유닛 ≤ 3  (현재 2개일 때는 잔존 1개까지만 허용됨: total 3 이하)
+ * 본체와 분신은 각각 별도 유닛으로 계산한다.
+ */
 export const MIRROR_MAX_CONCURRENT_ATTACKS = 2;
+export const MIRROR_MAX_RESIDUAL_C1_UNITS = 2;
+export const MIRROR_MAX_ACTIVE_UNITS = 3;
 
 /**
  * C1 — 원본에 없는 미러 예고 30f.
@@ -249,6 +258,11 @@ export interface MirrorUnit {
   warning: MirrorGeom;
   hit: MirrorGeom;
   activations: MirrorActivation[];
+  /**
+   * 블록(웨이브) 순번 — scheduleMirrorPlan이 계획 순서로 채운다(Beta 6.3.0 P2).
+   * 이전 블록의 발사가 끝난 C1 유닛만 '잔존 탄 유닛'으로 분류하는 데 쓴다.
+   */
+  wave?: number;
 }
 
 export interface MirrorProgram {
@@ -1031,6 +1045,84 @@ export function mirrorConcurrentAttacks(program: MirrorProgram, t: number): numb
   return program.units.filter((u) => mirrorActivationIndex(u, t) >= 0).length;
 }
 
+export interface MirrorWaveTiming {
+  wave: number;
+  /** 블록에서 가장 먼저 발사(판정 시작)하는 유닛의 발사 시각. */
+  fireStart: number;
+  /** 블록에서 마지막으로 발사하는 유닛의 발사 시각 — 이 시각 전까지는 분신 지연 발사가 남아 있다. */
+  fireEnd: number;
+}
+
+/** 블록(웨이브)별 발사 시작·완료 시각(그리기·검증 공용). */
+export function mirrorWaveTimings(program: MirrorProgram): MirrorWaveTiming[] {
+  const map = new Map<number, { fireStart: number; fireEnd: number }>();
+  for (const u of program.units) {
+    if (u.activations.length === 0) continue;
+    const wave = u.wave ?? 0;
+    const starts = u.activations.map((a) => a.start);
+    const lo = Math.min(...starts);
+    const hi = Math.max(...starts);
+    const cur = map.get(wave);
+    if (!cur) map.set(wave, { fireStart: lo, fireEnd: hi });
+    else {
+      cur.fireStart = Math.min(cur.fireStart, lo);
+      cur.fireEnd = Math.max(cur.fireEnd, hi);
+    }
+  }
+  return [...map.entries()].map(([wave, v]) => ({ wave, ...v })).sort((a, b) => a.wave - b.wave);
+}
+
+export interface MirrorConcurrencyBreakdown {
+  /** 현재(새로 진행되는) 판정 활성 유닛 수. */
+  current: number;
+  /** 이전 블록에서 발사된 뒤 이동만 하는 C1 잔존 탄 유닛 수. */
+  residualC1: number;
+  /** 전체 판정 활성 유닛 수(current + residualC1). */
+  total: number;
+  /** 이 프레임까지 발사를 시작한 가장 최근 웨이브(없으면 -1). */
+  latestWave: number;
+}
+
+/**
+ * 프레임 t의 동시 공격 분해(Beta 6.3.0 P2 — 잔존 탄 예외 규칙).
+ *
+ * 잔존 C1 유닛의 정의(GPT CMD-20261224-008 확정):
+ * - **이전 블록에서 발사된** C1 탄환이 이동만 하고 있고,
+ * - 그 유닛(웨이브)에서 앞으로 추가 탄환이 발사되지 않는(분신 지연 발사를 포함해 발사가 끝난) 경우.
+ * 현재 웨이브의 판정 활성 유닛이나 분신 발사가 남아 있는 웨이브는 잔존으로 분류하지 않는다.
+ * wave가 없는 직접 생성 프로그램은 모두 wave 0으로 보고 잔존 0으로 계산한다.
+ */
+export function mirrorConcurrencyAt(program: MirrorProgram, t: number): MirrorConcurrencyBreakdown {
+  const timings = mirrorWaveTimings(program);
+  let latestWave = -1;
+  let latestFireStart = -Infinity;
+  for (const w of timings) {
+    if (w.fireStart > t) continue;
+    if (w.fireStart > latestFireStart || (w.fireStart === latestFireStart && w.wave > latestWave)) {
+      latestFireStart = w.fireStart;
+      latestWave = w.wave;
+    }
+  }
+  const byWave = new Map(timings.map((w) => [w.wave, w] as const));
+  let current = 0;
+  let residualC1 = 0;
+  for (const u of program.units) {
+    if (mirrorActivationIndex(u, t) < 0) continue;
+    if (u.id === 'C1') {
+      const wave = u.wave ?? 0;
+      const wt = byWave.get(wave);
+      const superseded = latestWave >= 0 && wave !== latestWave && wt !== undefined && wt.fireStart <= t;
+      const firingComplete = wt !== undefined && t >= wt.fireEnd;
+      if (superseded && firingComplete) {
+        residualC1 += 1;
+        continue;
+      }
+    }
+    current += 1;
+  }
+  return { current, residualC1, total: current + residualC1, latestWave };
+}
+
 export function mirrorConcurrentWarnings(program: MirrorProgram, t: number): number {
   return program.units.filter((u) => mirrorWarningCounted(u, t)).length;
 }
@@ -1115,7 +1207,7 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     blocks: [
       block('C1', ['body', 'clone1'], 0),
-      block('C1', ['body', 'clone1'], 5),
+      block('C1', ['body', 'clone1'], 113),
     ],
   },
   {
@@ -1140,7 +1232,7 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     blocks: [
       block('V1', ['body'], 0),
       block('C1', ['body'], -100),
-      block('V1', ['clone1'], -30),
+      block('V1', ['clone1'], -40),
     ],
   },
   {
@@ -1150,10 +1242,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.normal,
     blocks: [
-      block('V1', ['body'], 0),
-      block('G1', ['body'], -100, { vertical: true }),
-      block('M1', ['body'], -28),
+      block('G1', ['body'], 0, { vertical: true }),
       block('C1', ['body'], -30),
+      block('M1', ['body'], -110),
+      block('V1', ['body'], -38),
     ],
   },
   // ── 보통: C1→G1→V1 소개 뒤 4종 혼합. Δ36. (학습 패턴 반복으로 빈 구간 축소)
@@ -1165,8 +1257,8 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     blocks: [
       block('C1', ['body', 'clone1'], 0),
-      block('C1', ['body', 'clone1'], -6),
-      block('C1', ['body'], -16),
+      block('C1', ['body'], -116),
+      block('C1', ['body', 'clone1'], 81),
     ],
   },
   {
@@ -1189,8 +1281,8 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     blocks: [
       block('V1', ['body'], 0),
-      block('C1', ['body'], -100),
-      block('V1', ['clone1'], -30),
+      block('C1', ['body'], -196),
+      block('V1', ['clone1'], 0),
     ],
   },
   {
@@ -1200,11 +1292,11 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cycle: 1,
     window: MIRROR_WINDOW.normal,
     blocks: [
-      block('V1', ['body'], 0),
-      block('M1', ['body'], -190),
-      block('C1', ['body', 'clone1'], -60),
-      block('G1', ['body'], -26, { vertical: true }),
-      block('G1', ['body'], -70, { vertical: false }),
+      block('G1', ['body'], 0, { vertical: true }),
+      block('V1', ['body'], -81),
+      block('G1', ['body'], -184, { vertical: false }),
+      block('M1', ['body'], -124),
+      block('C1', ['body', 'clone1'], -48),
     ],
   },
   // ── 어려움: 3단계부터 분신 2. 4단계는 4종 전부. Δ26. (학습 패턴 조합·반복 압박 강화)
@@ -1217,8 +1309,8 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cloneCount: 1,
     blocks: [
       block('C1', ['body', 'clone1'], 0),
-      block('C1', ['body', 'clone1'], -6),
-      block('C1', ['body', 'clone1'], -6),
+      block('C1', ['body'], -116),
+      block('C1', ['body', 'clone1'], 46),
     ],
   },
   {
@@ -1243,9 +1335,9 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cloneCount: 2,
     blocks: [
       block('V1', ['body'], 0),
-      block('G1', ['body'], -100, { vertical: false }),
-      block('V1', ['clone1'], -7),
-      block('C1', ['body'], -196),
+      block('G1', ['body'], -196, { vertical: false }),
+      block('C1', ['body'], -172),
+      block('V1', ['clone1'], 0),
     ],
   },
   {
@@ -1256,10 +1348,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.normal,
     cloneCount: 2,
     blocks: [
-      block('V1', ['body'], 0),
-      block('M1', ['body'], -190),
-      block('C1', ['body', 'clone1'], -54),
-      block('G1', ['body', 'clone1'], -27, { vertical: true, copyBars: true }),
+      block('C1', ['body', 'clone1'], 0),
+      block('V1', ['body'], -116),
+      block('M1', ['body'], -72),
+      block('G1', ['body', 'clone1'], -61, { vertical: true, copyBars: true }),
     ],
   },
   // ── 불가능: 창 540f. 4단계는 4종 + 분신 복제. Δ24. (반복·중첩 압박 강화)
@@ -1273,12 +1365,12 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.impossible,
     cloneCount: 2,
     blocks: [
-      block('C1', ['body', 'clone2'], 0),
-      block('M1', ['body'], -82),
-      block('C1', ['body', 'clone1'], -43),
-      block('M1', ['body'], -38),
-      block('G1', ['body'], -48, { vertical: true }),
-      block('C1', ['body'], -92),
+      block('C1', ['body', 'clone1'], 0),
+      block('G1', ['body'], -116, { vertical: true }),
+      block('M1', ['body'], -72),
+      block('C1', ['body'], -30),
+      block('M1', ['body'], -73),
+      block('C1', ['body', 'clone2'], -54),
     ],
   },
   {
@@ -1289,11 +1381,11 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.impossible,
     cloneCount: 2,
     blocks: [
-      block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }),
-      block('C1', ['body', 'clone1'], -27),
-      block('G1', ['body'], 33, { vertical: true }),
-      block('M1', ['body'], -130),
-      block('G1', ['body'], -71, { vertical: false }),
+      block('C1', ['body', 'clone1'], 0),
+      block('M1', ['body'], -116),
+      block('G1', ['body', 'clone1'], 74, { vertical: false, copyBars: true }),
+      block('G1', ['body'], -60, { vertical: true }),
+      block('G1', ['body'], -93, { vertical: false }),
     ],
   },
   {
@@ -1305,10 +1397,10 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     cloneCount: 2,
     blocks: [
       block('V1', ['body'], 0),
-      block('G1', ['body'], -100, { vertical: false }),
-      block('C1', ['body', 'clone1'], -3),
-      block('V1', ['clone1'], -116),
-      block('C1', ['body'], -100),
+      block('G1', ['body'], -196, { vertical: false }),
+      block('C1', ['body'], -172),
+      block('V1', ['clone1'], 0),
+      block('C1', ['body', 'clone1'], -196),
     ],
   },
   {
@@ -1319,11 +1411,11 @@ export const MIRROR_STAGE_PLANS: MirrorStagePlan[] = [
     window: MIRROR_WINDOW.impossible,
     cloneCount: 2,
     blocks: [
-      block('V1', ['body'], 0),
-      block('M1', ['body'], -190),
+      block('C1', ['body', 'clone1'], 0),
+      block('M1', ['body'], -116),
+      block('V1', ['body'], -120),
+      block('G1', ['body', 'clone1'], -19, { vertical: true, copyBars: true }),
       block('C1', ['body', 'clone1'], -54),
-      block('G1', ['body', 'clone1'], -30, { vertical: true, copyBars: true }),
-      block('C1', ['body', 'clone1'], -30),
     ],
   },
 ];
@@ -1396,7 +1488,8 @@ export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 24
   let m1Ordinal = 0;
 
   const minWarnGap = plan.cycle >= 4 ? MIRROR_ENDLESS_NEW_WARNING_MIN : MIRROR_NEW_WARNING_MIN;
-  for (const b of plan.blocks) {
+  for (let blockIndex = 0; blockIndex < plan.blocks.length; blockIndex += 1) {
+    const b = plan.blocks[blockIndex];
     const start = Math.max(prevEnd + b.rest, lastWarn + minWarnGap, 0);
     const m1Choice = plan.key.startsWith('endless-')
       ? mirrorEndlessM1Form(plan.cycle)
@@ -1406,6 +1499,8 @@ export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 24
           ? { form: MIRROR_M1_FORM_BY_DIFFICULTY[difficulty], variant: m1Ordinal % 4 }
           : { form: MIRROR_M1_FORM_BY_DIFFICULTY[difficulty], variant: 0 };
     const built = buildBlockUnits(b, start, difficulty, plan.stage, delta, cloneCount, player, g1Index, m1Choice);
+    // Beta 6.3.0 P2 — 블록 순번을 유닛에 기록한다(잔존 C1 판정: 이전 블록의 발사가 끝난 탄만 잔존).
+    for (const u of built.units) u.wave = blockIndex;
     if (b.id === 'G1') g1Index += 1;
     if (b.id === 'M1') m1Ordinal += 1;
     units.push(...built.units);
@@ -1414,21 +1509,17 @@ export function scheduleMirrorPlan(plan: MirrorStagePlan, player: Vec2 = { x: 24
     lastWarn = Math.max(lastWarn, ...built.units.map((u) => u.warnStart));
   }
 
-  // C1 탄환 수명(Beta 6.0.1) — 원본 소멸 조건(화면 밖 ±60px)까지 살리되,
-  // 다음 블록의 판정이 시작되거나 공격 창이 끝나면 그 프레임에 정리한다(원본도 창 종료 시 탄환 정리).
-  for (let bi = 0; bi < blockUnits.length; bi += 1) {
-    let nextStart = window;
-    for (let bj = bi + 1; bj < blockUnits.length; bj += 1) {
-      for (const u of blockUnits[bj]) for (const a of u.activations) nextStart = Math.min(nextStart, a.start);
-    }
-    for (const u of blockUnits[bi]) {
-      if (u.id !== 'C1' || u.hit.kind !== 'ring') continue;
-      const raw = mirrorC1LifeFrames(u.hit);
-      for (const a of u.activations) {
-        a.frames = Math.max(1, Math.min(raw, window - a.start, nextStart - a.start));
-      }
+  // C1 탄환 수명(Beta 6.3.0 P2 — 승찬님 #7905 / GPT CMD-20261224-008):
+  // `min(원본 ±60 소멸, 공격 창 종료)` — 기존의 '다음 블록 판정 시작(nextBlockStart) 컷'을 제거했다.
+  // 동시 공격 제한은 탄환을 강제 삭제하지 않고 시간표(블록 순서·rest) 재배치로 지킨다(validateMirrorProgram 참조).
+  for (const u of units) {
+    if (u.id !== 'C1' || u.hit.kind !== 'ring') continue;
+    const raw = mirrorC1LifeFrames(u.hit);
+    for (const a of u.activations) {
+      a.frames = Math.max(1, Math.min(raw, window - a.start));
     }
   }
+  void blockUnits;
 
   units.sort((a, b) => a.warnStart - b.warnStart || a.uid - b.uid);
   return { difficulty, stage: plan.stage, cycle: plan.cycle, delta, cloneCount, window, warnDeadline, counter, units };
@@ -1468,30 +1559,58 @@ export function mirrorEndlessParams(cycle: number): MirrorEndlessParams {
 /** 무한모드 한 사이클 — 이미 배운 네 패턴의 재배열(새 공격 0). */
 export function mirrorEndlessProgram(cycle: number, player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
   const params = mirrorEndlessParams(cycle);
-  // 사이클마다 세 패턴을 **직렬**로 쓴다(동시 공격 ≤2 유지, 특이점 단일).
+  // Beta 6.3.0 P2 — C1 수명 복원(다음 블록 컷 제거)에 맞춰 블록 순서·rest를 재배치했다.
+  // 델타(24/21/20/18)·분신 수·새 예고 간격이 사이클마다 달라 같은 블록 목록이라도 성립하는 rest가 다르므로,
+  // 파라미터 구간별로 검증된 시간표를 둔다(1~20 사이클 validateMirrorProgram 위반 0, 동시 활성 ≤3).
   const blocks: MirrorBlock[] = [];
-  if (cycle >= 5) {
-    // 무한 중후반(CMD-20261222-003 B1): V1·M1·C1/G1을 번갈아 중첩하고 후반 G1/원형 파도로 창 끝까지 압박.
-    blocks.push(block('V1', ['body'], 0));
-    blocks.push(block('M1', ['body'], -120));
+  if (cycle >= 8) {
+    // 무한 후반(8+): Δ18 · 분신 2. 홀수는 C1 먼저 / 짝수는 G1 먼저(CMD-20261222-003 B1).
     if (cycle % 2 === 1) {
-      blocks.push(block('C1', ['body', 'clone1'], -6));
-      blocks.push(block('G1', ['body'], 10, { vertical: true }));
-      blocks.push(block('M1', ['body'], -89));
+      blocks.push(block('V1', ['body'], 0));
+      blocks.push(block('M1', ['body'], -202));
+      blocks.push(block('C1', ['body', 'clone1'], -48));
+      blocks.push(block('G1', ['body'], -122, { vertical: true }));
+      blocks.push(block('M1', ['body'], -77));
     } else {
-      blocks.push(block('G1', ['body', 'clone1'], -6, { vertical: false, copyBars: true }));
-      blocks.push(block('C1', ['body'], -30));
-      blocks.push(block('M1', ['body'], -50));
+      blocks.push(block('V1', ['body'], 0));
+      blocks.push(block('M1', ['body'], -202));
+      blocks.push(block('G1', ['body', 'clone1'], -54, { vertical: false, copyBars: true }));
+      blocks.push(block('C1', ['body'], -48));
+      blocks.push(block('M1', ['body'], -122));
     }
-  } else if (cycle >= 3) {
+  } else if (cycle === 7) {
+    blocks.push(block('V1', ['body'], 0));
+    blocks.push(block('M1', ['body'], -202));
+    blocks.push(block('C1', ['body', 'clone1'], -50));
+    blocks.push(block('G1', ['body'], -122, { vertical: true }));
+    blocks.push(block('M1', ['body'], -77));
+  } else if (cycle === 6) {
+    blocks.push(block('V1', ['body'], 0));
+    blocks.push(block('M1', ['body'], -202));
+    blocks.push(block('G1', ['body', 'clone1'], -56, { vertical: false, copyBars: true }));
+    blocks.push(block('C1', ['body'], -50));
+    blocks.push(block('M1', ['body'], -122));
+  } else if (cycle === 5) {
+    blocks.push(block('V1', ['body'], 0));
+    blocks.push(block('M1', ['body'], -202));
+    blocks.push(block('C1', ['body', 'clone1'], -51));
+    blocks.push(block('G1', ['body'], -122, { vertical: true }));
+    blocks.push(block('M1', ['body'], -77));
+  } else if (cycle === 4) {
     blocks.push(block('C1', ['body', 'clone1'], 0));
-    blocks.push(block('M1', ['body'], -100));
-    blocks.push(block('G1', ['body', 'clone1'], 0, { vertical: false, copyBars: true }));
-    blocks.push(block('C1', ['body', 'clone1'], -10));
+    blocks.push(block('M1', ['body'], -122));
+    blocks.push(block('G1', ['body', 'clone1'], 93, { vertical: false, copyBars: true }));
+    blocks.push(block('C1', ['body', 'clone1'], -51));
+  } else if (cycle === 3) {
+    blocks.push(block('C1', ['body', 'clone1'], 0));
+    blocks.push(block('M1', ['body'], -116));
+    blocks.push(block('G1', ['body', 'clone1'], 81, { vertical: false, copyBars: true }));
+    blocks.push(block('C1', ['body', 'clone1'], -54));
   } else {
+    // 1~2사이클 — Δ24 · 분신 1.
     blocks.push(block('C1', ['body', 'clone1'], 0));
-    blocks.push(block('G1', ['body', 'clone1'], 20, { vertical: false, copyBars: true }));
-    blocks.push(block('C1', ['body', 'clone1'], 75));
+    blocks.push(block('G1', ['body', 'clone1'], 117, { vertical: false, copyBars: true }));
+    blocks.push(block('C1', ['body', 'clone1'], -54));
   }
   return scheduleMirrorPlan(
     {
@@ -1532,22 +1651,25 @@ export const MIRROR_RAMPAGE_PHASES = [
  */
 export function mirrorRampageProgram(player: Vec2 = { x: 240, y: 380 }): MirrorProgram {
   const w = MIRROR_RAMPAGE_WARMUP;
+  // Beta 6.3.0 P2 — C1 수명 복원(다음 블록 컷 제거)에 맞춰 rest·블록 순서를 재배치했다.
+  // 4구간(예열 120 · 1구간 원형 탄막 · 2구간 검격+거울 · 3구간 특이점+원형 · 4구간 네 패턴)은 유지하고,
+  // 4구간에서 V1 clone1(특이점 단일)을 G1보다 먼저 둔다.
   const blocks: MirrorBlock[] = [
     // 1구간 — 크로노 원형 탄막 복제 연쇄
     block('C1', ['body', 'clone1'], w),
-    block('C1', ['body', 'clone1'], 16),
+    block('C1', ['body', 'clone1'], 135),
     // 2구간 — 기어 검격 + 깨진 거울
-    block('G1', ['body', 'clone1'], 16, { vertical: false, copyBars: true }),
-    block('M1', ['body'], -101),
-    block('M1', ['body'], -40),
+    block('G1', ['body', 'clone1'], 117, { vertical: false, copyBars: true }),
+    block('M1', ['body'], -93),
+    block('M1', ['body'], -128),
     // 3구간 — 보이드 특이점 + 원형 탄막
-    block('V1', ['body'], -112),
-    block('C1', ['body', 'clone1'], -20),
-    // 4구간 — 네 패턴 겹침(중후반 M1·검격·특이점 추가 압박)
-    block('M1', ['body'], -50),
-    block('G1', ['body', 'clone1'], -52, { vertical: true, copyBars: true }),
-    block('V1', ['clone1'], -100),
+    block('V1', ['body'], -128),
+    block('C1', ['body', 'clone1'], -54),
+    // 4구간 — 네 패턴 겹침(거울 · 특이점 복제 · 검격)
     block('M1', ['body'], -116),
+    block('M1', ['body'], -72),
+    block('V1', ['clone1'], -120),
+    block('G1', ['body', 'clone1'], -60, { vertical: true, copyBars: true }),
   ];
   const program = scheduleMirrorPlan(
     {
@@ -1618,14 +1740,31 @@ export function validateMirrorProgram(program: MirrorProgram): MirrorViolation[]
   }
 
   const cap = mirrorWarningCap(program.difficulty, program.cycle);
-  let maxAtk = 0;
+  // Beta 6.3.0 P2 — 동시 공격 규칙(GPT CMD-20261224-008 확정, 해석 B):
+  // 현재 활성 공격 ≤2 · 이전 C1 잔존 탄 유닛 ≤2 · 전체 활성 유닛 ≤3.
+  // (현재 2개일 때는 전체 ≤3에 의해 잔존 ≤1이 자동으로 강제된다. 별도 규칙은 해석 (A)의 엄격 잔존≤1.)
+  let maxCurrent = 0;
+  let maxCurrentAt = -1;
+  let maxResidual = 0;
+  let maxResidualAt = -1;
+  let maxTotal = 0;
+  let maxTotalAt = -1;
   for (let t = 0; t < program.window; t += 1) {
     const warn = mirrorConcurrentWarnings(program, t);
     if (warn > cap) out.push({ rule: 'F-4', detail: `${t}f 동시 예고 ${warn} > 상한 ${cap}` });
-    maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(program, t));
+    const c = mirrorConcurrencyAt(program, t);
+    if (c.current > maxCurrent) { maxCurrent = c.current; maxCurrentAt = t; }
+    if (c.residualC1 > maxResidual) { maxResidual = c.residualC1; maxResidualAt = t; }
+    if (c.total > maxTotal) { maxTotal = c.total; maxTotalAt = t; }
   }
-  if (maxAtk > MIRROR_MAX_CONCURRENT_ATTACKS) {
-    out.push({ rule: '동시공격', detail: `동시 공격 ${maxAtk} > ${MIRROR_MAX_CONCURRENT_ATTACKS}` });
+  if (maxCurrent > MIRROR_MAX_CONCURRENT_ATTACKS) {
+    out.push({ rule: '동시공격', detail: `현재 활성 공격 ${maxCurrent} > ${MIRROR_MAX_CONCURRENT_ATTACKS} @${maxCurrentAt}f` });
+  }
+  if (maxResidual > MIRROR_MAX_RESIDUAL_C1_UNITS) {
+    out.push({ rule: '잔존탄', detail: `이전 C1 잔존 유닛 ${maxResidual} > ${MIRROR_MAX_RESIDUAL_C1_UNITS} @${maxResidualAt}f` });
+  }
+  if (maxTotal > MIRROR_MAX_ACTIVE_UNITS) {
+    out.push({ rule: '전체활성', detail: `전체 활성 유닛 ${maxTotal} > ${MIRROR_MAX_ACTIVE_UNITS} @${maxTotalAt}f` });
   }
 
   if (mirrorEntityCount(program) > MIRROR_MAX_ENTITIES) {

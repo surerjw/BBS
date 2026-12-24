@@ -200,10 +200,13 @@ for (const difficulty of ['easy', 'normal', 'hard', 'impossible'] as const) {
 }
 {
   const p = mirrorProgram('normal', 4, PLAYER);
+  // Beta 6.3.0 P2 시간표 재배치로 normal-4 M1은 120f 예고 시작 — M1 예고 중 프레임에서 검사한다.
+  const m1 = p.units.find((u) => u.id === 'M1')!;
+  const t = m1.warnStart + 10;
   const withFx = stub();
   const noFx = stub();
-  drawMirrorScene(withFx.ctx, p, 40, {});
-  drawMirrorScene(noFx.ctx, p, 40, { fx: false });
+  drawMirrorScene(withFx.ctx, p, t, {});
+  drawMirrorScene(noFx.ctx, p, t, { fx: false });
   check('이펙트 켜면 거울 반사 translate 있음', withFx.translates.length > 0, withFx.translates);
   check('이펙트 끄면 반사 translate 없음', noFx.translates.length === 0, noFx.translates);
 }

@@ -26,7 +26,9 @@ import {
   MIRROR_M_SPACING,
   MIRROR_M_SPLIT,
   MIRROR_M_WARN,
+  MIRROR_MAX_ACTIVE_UNITS,
   MIRROR_MAX_CONCURRENT_ATTACKS,
+  MIRROR_MAX_RESIDUAL_C1_UNITS,
   MIRROR_NEW_WARNING_MIN,
   MIRROR_RAMPAGE_WINDOW,
   MIRROR_V_CHARGE,
@@ -52,6 +54,7 @@ import {
   mirrorCloneCount,
   mirrorCrackSpines,
   mirrorC1LifeFrames,
+  mirrorConcurrencyAt,
   mirrorConcurrentAttacks,
   mirrorConcurrentWarnings,
   mirrorEndlessProgram,
@@ -454,11 +457,23 @@ for (const difficulty of DIFFICULTIES) {
     check(`${difficulty}-${stage} 새 예고 간격 ≥24f`, mirrorWarningStarts(program).every((s, i, arr) => i === 0 || s - arr[i - 1] >= MIRROR_NEW_WARNING_MIN), mirrorWarningStarts(program));
     let maxAtk = 0;
     let maxWarn = 0;
+    let maxCurrent = 0;
+    let maxResidual = 0;
+    let tableViolation = false;
     for (let t = 0; t < program.window; t += 1) {
       maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(program, t));
       maxWarn = Math.max(maxWarn, mirrorConcurrentWarnings(program, t));
+      const cc = mirrorConcurrencyAt(program, t);
+      maxCurrent = Math.max(maxCurrent, cc.current);
+      maxResidual = Math.max(maxResidual, cc.residualC1);
+      // 확정 동시 공격 규칙(Beta 6.3.0 P2 — GPT CMD-20261224-008, 해석 B):
+      // 현재 활성 공격 ≤2 · 이전 C1 잔존 ≤2 · 전체 ≤3 (현재 2개일 때는 잔존 1개까지만).
+      if (cc.current > 2 || cc.residualC1 > 2 || cc.total > 3 || (cc.current === 2 && cc.residualC1 > 1)) tableViolation = true;
     }
-    check(`${difficulty}-${stage} 동시 공격 ≤2`, maxAtk <= MIRROR_MAX_CONCURRENT_ATTACKS, maxAtk);
+    check(`${difficulty}-${stage} 현재 활성 공격 ≤2`, maxCurrent <= MIRROR_MAX_CONCURRENT_ATTACKS, maxCurrent);
+    check(`${difficulty}-${stage} 이전 C1 잔존 탄 ≤2`, maxResidual <= MIRROR_MAX_RESIDUAL_C1_UNITS, maxResidual);
+    check(`${difficulty}-${stage} 전체 활성 유닛 ≤3`, maxAtk <= MIRROR_MAX_ACTIVE_UNITS, maxAtk);
+    equal(`${difficulty}-${stage} 동시 공격 규칙(표) 위반 0`, tableViolation, false);
     check(`${difficulty}-${stage} 동시 예고 상한`, maxWarn <= mirrorWarningCap(difficulty), { maxWarn, cap: mirrorWarningCap(difficulty) });
     check(`${difficulty}-${stage} 창 안 종료`, program.units.every((u) => u.activations.every((a) => a.start + a.frames <= program.window)));
     check(`${difficulty}-${stage} 마감 전 새 예고`, program.units.every((u) => u.warnStart <= program.warnDeadline));
@@ -565,27 +580,29 @@ check('impossible 4단계 4종 전부', new Set(mirrorProgram('impossible', 4, P
     equal('C1 탄 중심 피해 1', mirrorHitTest(c, fire + 30, b.x, b.y, 7).damage, 1);
     equal('C1 탄 바깥 안전', mirrorHitTest(c, fire + 30, b.x + b.r + 7 + 0.01, b.y, 7).damage, 0);
   }
-  // Beta 6.0.1 — C1 탄환 수명은 원본처럼 화면 밖 ±60px까지. 스폰(240,396)에 실제로 닿아야 한다.
+  // Beta 6.3.0 P2 — C1 수명 정책: `min(원본 ±60 소멸, 공격 창 종료)`.
+  // 다음 블록 판정 시작(nextBlockStart) 컷을 제거해 모든 C1 탄환이 원본 수명(또는 창 끝)까지 날아간다.
   for (const difficulty of DIFFICULTIES) {
     const prog = mirrorProgram(difficulty, 1, { x: 240, y: 380 });
     const c1 = prog.units.filter((u) => u.id === 'C1');
-    // CMD-20261222-003 B1: 웨이브 반복으로 앞선 C1은 다음 블록 시작에서 조기 정리되지만,
-    // 마지막 C1 웨이브(및 최대 수명)는 원본 ±60 소멸 수명을 유지한다.
     check(`C1(6.0.1) ${difficulty}-1 최대 수명 > 110f`, c1.some((u) => u.activations[0].frames > 110), c1.map((u) => u.activations[0].frames));
-    // 정리 규칙 정합성: 모든 C1 활성은 min(원본 수명, 창 끝, 다음 활성 시작)과 정확히 같다(임의 절단 0).
+    // 수명 정책 정합성: 모든 C1 활성은 min(원본 수명, 창 끝)과 정확히 같다(다음 블록 컷 0).
+    let cleanupOk = true;
+    let nextBlockCut = 0;
     const activationStarts = new Set<number>();
     for (const u of prog.units) for (const a of u.activations) activationStarts.add(a.start);
-    let cleanupOk = true;
     for (const u of c1) {
       if (u.hit.kind !== 'ring') continue;
       const raw = mirrorC1LifeFrames(u.hit);
       for (const a of u.activations) {
+        const want = Math.max(1, Math.min(raw, prog.window - a.start));
+        if (a.frames !== want) cleanupOk = false;
         const cap = a.start + a.frames;
-        const allowed = cap === prog.window || (cap < a.start + raw && activationStarts.has(cap) && cap > a.start);
-        if (a.frames > raw || !allowed) cleanupOk = false;
+        if (cap < a.start + raw && cap < prog.window && activationStarts.has(cap)) nextBlockCut += 1;
       }
     }
-    check(`C1(6.0.1) ${difficulty}-1 정리 규칙 = min(원본, 창 끝, 다음 활성 시작)`, cleanupOk);
+    check(`C1(P2) ${difficulty}-1 수명 = min(원본, 창 끝)`, cleanupOk);
+    equal(`C1(P2) ${difficulty}-1 다음 블록 시작 컷 0건`, nextBlockCut, 0);
     check(`C1(6.0.1) ${difficulty}-1 판정이 창 안 종료`, c1.every((u) => {
       const a = u.activations[0];
       return a.start + a.frames <= prog.window;
@@ -653,6 +670,48 @@ equal('쉬움 분신 1', mirrorCloneCount('easy', 4), 1);
 equal('어려움 1~2단계 분신 1', mirrorCloneCount('hard', 2), 1);
 equal('어려움 3단계부터 분신 2', mirrorCloneCount('hard', 3), 2);
 equal('불가능 분신 2', mirrorCloneCount('impossible', 1), 2);
+
+// ── 13. P2 — C1 잔존 탄 예외 규칙 (Beta 6.3.0 CMD-20261224-008 확정, 해석 B) ─────
+// 현재 활성 공격 ≤2 · 이전 C1 잔존 탄 유닛 ≤2 · 전체 활성 유닛 ≤3.
+// 잔존 유닛 = 이전 블록에서 발사된 C1이 이동만 하고, 해당 웨이브의 발사(분신 지연 포함)가 끝난 경우만.
+{
+  const p = mirrorProgram('easy', 1, PLAYER);
+  const keys = ['current', 'residualC1', 'total'] as const;
+  const triple = (t: number) => keys.map((k) => mirrorConcurrencyAt(p, t)[k]);
+  equal('P2 easy-1 60f 현재 1·잔존 0 (본체만 발사)', JSON.stringify(triple(60)), JSON.stringify([1, 0, 1]));
+  equal('P2 easy-1 100f 현재 2·잔존 0 (현재 웨이브 복제 포함)', JSON.stringify(triple(100)), JSON.stringify([2, 0, 2]));
+  equal('P2 easy-1 340f 현재 1·잔존 2 (이전 웨이브 2유닛 잔존)', JSON.stringify(triple(340)), JSON.stringify([1, 2, 3]));
+  equal('P2 easy-1 390f 현재 2·잔존 1 (현재 2개일 때 잔존 1)', JSON.stringify(triple(390)), JSON.stringify([2, 1, 3]));
+  equal('P2 easy-1 440f 현재 2·잔존 0 (이전 웨이브 소멸)', JSON.stringify(triple(440)), JSON.stringify([2, 0, 2]));
+  // 2웨이브 이동으로 총 4유닛 프레임 0.
+  let maxTotalEasy1 = 0;
+  for (let t = 0; t < p.window; t += 1) maxTotalEasy1 = Math.max(maxTotalEasy1, mirrorConcurrencyAt(p, t).total);
+  check('P2 easy-1 전체 활성 최대 3 (4유닛 프레임 0)', maxTotalEasy1 <= MIRROR_MAX_ACTIVE_UNITS, maxTotalEasy1);
+
+  // 위반 검출: 현재 2 + 잔존 2 = 4 → 전체활성 위반.
+  const mk = (entity: 'body' | 'clone1', warn: number, wave: number) => {
+    const u = makeC1(entity, warn, 'normal', 1, 1);
+    u.wave = wave;
+    return u;
+  };
+  const bad4: MirrorProgram = {
+    difficulty: 'normal', stage: 1, cycle: 1, delta: 36, cloneCount: 1, window: 450, warnDeadline: 360, counter: 270,
+    units: [mk('body', 0, 0), mk('clone1', 36, 0), mk('body', 100, 1), mk('clone1', 136, 1)],
+  };
+  const bad4v = validateMirrorProgram(bad4);
+  check('P2 위반 검출 — 전체활성 4 (현재2+잔존2)', bad4v.some((v) => v.rule === '전체활성'), bad4v);
+  equal('P2 합성 170f 현재 2·잔존 2', JSON.stringify(keys.map((k) => mirrorConcurrencyAt(bad4, 170)[k])), JSON.stringify([2, 2, 4]));
+
+  // 분신 지연 발사가 남아 있는 웨이브는 잔존으로 분류하지 않는다(현재 웨이브로 계산).
+  const pending: MirrorProgram = {
+    ...bad4,
+    units: [mk('body', 0, 0), mk('clone1', 150, 0), mk('body', 100, 1)],
+  };
+  const pend140 = mirrorConcurrencyAt(pending, 140);
+  equal('P2 클론 발사 전 웨이브는 잔존 0(현재로 계산)', JSON.stringify([pend140.current, pend140.residualC1]), JSON.stringify([2, 0]));
+  const pend190 = mirrorConcurrencyAt(pending, 190);
+  check('P2 발사 완료 뒤에는 잔존으로 전환', pend190.residualC1 >= 1 && pend190.current >= 1, pend190);
+}
 
 // ── 결과 ────────────────────────────────────────────────────────────────────
 // ── 14. 반격 타이밍(정상/완벽) 경계 — Mirror 창 270/300f (CMD-20261221-005 체크리스트 보완) ──

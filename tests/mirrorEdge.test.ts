@@ -6,7 +6,7 @@
  * 5형태×변형 0~3 기하·40px 통로·C1 도달/±60 소멸 등은 재실행하지 않고, 다음 미검증 경계만 추가한다.
  * - C1 ±60 경계 포함/제외, 공격 창 종료(t=window) 이후 잔존 판정·예고 0 (16표 + 무한 8/10/12/13/20 + 폭주)
  * - M1 5형태 예고→판정 시작 경계(예고 중 피해 0·판정 첫 프레임 피해 2)·hard+ 2차 판정
- * - 무한 8·10·12·13·20 사이클 파라미터/프로그램 유효성·결정론·동시 공격 ≤2, 흐름 14사이클 연속
+ * - 무한 8·10·12·13·20 사이클 파라미터/프로그램 유효성·결정론·동시 공격 규칙(현재≤2·잔존≤2·전체≤3), 흐름 14사이클 연속
  * - 폭주 현재 상수(예열 120·본편 1320·창 1440·마지막 90f) 경계·clock 표시
  * - 단계 전환·실패 반격·연습 전환의 HP carryover·stage·기록 정책·잔존 상태 0
  */
@@ -23,6 +23,7 @@ import {
   MIRROR_STAGE_PLANS,
   MIRROR_WINDOW,
   mirrorBulletOffscreen,
+  mirrorConcurrencyAt,
   mirrorConcurrentAttacks,
   mirrorEndlessParams,
   mirrorEndlessProgram,
@@ -173,8 +174,17 @@ function assertNoResidual(name: string, program: MirrorProgram): void {
     const g1First = Math.min(...p.units.filter((u) => u.id === 'G1').map((u) => u.warnStart));
     check(`무한 ${cycle}사이클 ${cycle % 2 === 1 ? 'C1(홀수) 먼저' : 'G1(짝수) 먼저'}`, cycle % 2 === 1 ? c1First < g1First : g1First < c1First, { c1First, g1First });
     let maxAtk = 0;
-    for (let t = 0; t < p.window; t += 1) maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(p, t));
-    check(`무한 ${cycle}사이클 동시 공격 ≤2`, maxAtk <= 2, maxAtk);
+    let maxCurrent = 0;
+    let maxResidual = 0;
+    let tableBad = false;
+    for (let t = 0; t < p.window; t += 1) {
+      maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(p, t));
+      const cc = mirrorConcurrencyAt(p, t);
+      maxCurrent = Math.max(maxCurrent, cc.current);
+      maxResidual = Math.max(maxResidual, cc.residualC1);
+      if (cc.current > 2 || cc.residualC1 > 2 || cc.total > 3 || (cc.current === 2 && cc.residualC1 > 1)) tableBad = true;
+    }
+    check(`무한 ${cycle}사이클 현재 활성 ≤2·잔존 ≤2·전체 ≤3`, !tableBad && maxCurrent <= 2 && maxResidual <= 2 && maxAtk <= 3, { maxCurrent, maxResidual, maxAtk });
     // 결정론
     equal(`무한 ${cycle}사이클 결정론`, JSON.stringify(mirrorEndlessProgram(cycle, PLAYER)), JSON.stringify(p));
     assertNoResidual(`무한 ${cycle}사이클`, p);

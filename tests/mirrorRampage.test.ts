@@ -5,7 +5,7 @@
  *
  * 검증
  * - 시간 구조(예열 120f·본편 1,320f·전체 1,440f·마지막 90f 새 예고 금지)
- * - 네 패턴이 모두 등장하고 동시 공격 ≤2·특이점 단일·예고 30f 하한을 지키는가
+ * - 네 패턴이 모두 등장하고 동시 공격 규칙(현재≤2·잔존≤2·전체≤3)·특이점 단일·예고 30f 하한을 지키는가
  * - 결정론·공정성 필터·엔진 검증기 위반 0
  * - 폭주 구간의 순간 안전 통로(8px 격자 표본) ≥40px
  * - 흐름: 4단계 → 폭주 → 마지막 반격 → 승리 / 실패 시 복귀
@@ -17,6 +17,7 @@ import {
   MIRROR_RAMPAGE_RUNTIME,
   MIRROR_RAMPAGE_WARMUP,
   MIRROR_RAMPAGE_WINDOW,
+  mirrorConcurrencyAt,
   mirrorConcurrentAttacks,
   mirrorRampageProgram,
   validateMirrorProgram,
@@ -78,8 +79,17 @@ check(
   check('예열 120f에는 예고 없음', rampage.units.every((u) => u.warnStart >= MIRROR_RAMPAGE_WARMUP));
   check('마지막 90f 새 예고 없음', rampage.units.every((u) => u.warnStart <= MIRROR_RAMPAGE_WINDOW - MIRROR_RAMPAGE_RESERVE));
   let maxAtk = 0;
-  for (let t = 0; t < rampage.window; t += 1) maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(rampage, t));
-  check('동시 공격 ≤2', maxAtk <= 2, maxAtk);
+  let maxCurrent = 0;
+  let maxResidual = 0;
+  let tableBad = false;
+  for (let t = 0; t < rampage.window; t += 1) {
+    maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(rampage, t));
+    const cc = mirrorConcurrencyAt(rampage, t);
+    maxCurrent = Math.max(maxCurrent, cc.current);
+    maxResidual = Math.max(maxResidual, cc.residualC1);
+    if (cc.current > 2 || cc.residualC1 > 2 || cc.total > 3 || (cc.current === 2 && cc.residualC1 > 1)) tableBad = true;
+  }
+  check('폭주 현재 활성 ≤2·잔존 ≤2·전체 ≤3', !tableBad && maxCurrent <= 2 && maxResidual <= 2 && maxAtk <= 3, { maxCurrent, maxResidual, maxAtk });
   check('모든 판정이 창 안에서 끝남', rampage.units.every((u) => u.activations.every((a) => a.start + a.frames <= rampage.window)));
   check('예고 30f 이상', rampage.units.every((u) => u.warnFrames >= 30));
   const v1 = rampage.units.filter((u) => u.id === 'V1');

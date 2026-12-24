@@ -12,11 +12,14 @@ import type { Difficulty } from './types';
 import {
   MIRROR_DELTA,
   MIRROR_ENDLESS_NEW_WARNING_MIN,
+  MIRROR_MAX_ACTIVE_UNITS,
   MIRROR_MAX_CONCURRENT_ATTACKS,
   MIRROR_MAX_ENTITIES,
+  MIRROR_MAX_RESIDUAL_C1_UNITS,
   MIRROR_NEW_WARNING_MIN,
   MIRROR_STAGE_PLANS,
   MIRROR_WARN_MIN,
+  mirrorConcurrencyAt,
   mirrorConcurrentAttacks,
   mirrorConcurrentWarnings,
   mirrorEndlessParams,
@@ -131,9 +134,14 @@ export function mirrorFairnessFilter(program: MirrorProgram): MirrorFairnessResu
 
   let maxWarn = 0;
   let maxAtk = 0;
+  let maxCurrent = 0;
+  let maxResidual = 0;
   for (let t = 0; t < program.window; t += 1) {
     maxWarn = Math.max(maxWarn, mirrorConcurrentWarnings(program, t));
     maxAtk = Math.max(maxAtk, mirrorConcurrentAttacks(program, t));
+    const c = mirrorConcurrencyAt(program, t);
+    maxCurrent = Math.max(maxCurrent, c.current);
+    maxResidual = Math.max(maxResidual, c.residualC1);
   }
   let lastEnd = 0;
   for (const u of program.units) for (const a of u.activations) lastEnd = Math.max(lastEnd, a.start + a.frames);
@@ -151,9 +159,19 @@ export function mirrorFairnessFilter(program: MirrorProgram): MirrorFairnessResu
     { rule: 'P2 새 예고 간격', pass: minGap >= minNewWarning, detail: `최소 ${minGap}f (기준 ${minNewWarning}f)` },
     { rule: 'F-4 동시 예고', pass: maxWarn <= warnCap, detail: `최대 ${maxWarn} (상한 ${warnCap})` },
     {
-      rule: '동시 공격 중첩',
-      pass: maxAtk <= MIRROR_MAX_CONCURRENT_ATTACKS,
-      detail: `최대 ${maxAtk} (상한 ${MIRROR_MAX_CONCURRENT_ATTACKS})`,
+      rule: '현재 활성 공격',
+      pass: maxCurrent <= MIRROR_MAX_CONCURRENT_ATTACKS,
+      detail: `최대 ${maxCurrent} (상한 ${MIRROR_MAX_CONCURRENT_ATTACKS})`,
+    },
+    {
+      rule: '이전 C1 잔존 탄',
+      pass: maxResidual <= MIRROR_MAX_RESIDUAL_C1_UNITS && maxAtk <= MIRROR_MAX_ACTIVE_UNITS && !has('잔존탄') && !has('전체활성'),
+      detail: `잔존 최대 ${maxResidual} (상한 ${MIRROR_MAX_RESIDUAL_C1_UNITS}) · 전체 최대 ${maxAtk} (상한 ${MIRROR_MAX_ACTIVE_UNITS})`,
+    },
+    {
+      rule: '전체 활성 유닛',
+      pass: maxAtk <= MIRROR_MAX_ACTIVE_UNITS && !has('전체활성'),
+      detail: `최대 ${maxAtk} (상한 ${MIRROR_MAX_ACTIVE_UNITS})`,
     },
     { rule: 'M-R6 개체 상한', pass: 1 + program.cloneCount <= MIRROR_MAX_ENTITIES, detail: `개체 ${1 + program.cloneCount}` },
     { rule: 'F-5 Δ 하한', pass: program.delta >= 18, detail: `Δ ${program.delta}f` },
