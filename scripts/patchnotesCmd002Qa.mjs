@@ -602,6 +602,148 @@ try {
     await t.context.close();
   }
 
+  // ───────────── 11. 최종 접근성 경계 (GPT CMD-20261225-003 P0 3항목) ─────────────
+  {
+    const activeInfo = (p) => p.evaluate(() => {
+      const el = document.activeElement;
+      const dlg = document.querySelector('[role="alertdialog"], [role="dialog"]');
+      return {
+        tag: el?.tagName ?? null,
+        ariaLabel: el?.getAttribute('aria-label') ?? null,
+        text: (el?.textContent || '').trim().slice(0, 24),
+        insideDialog: Boolean(dlg && el && dlg.contains(el)),
+        battleStartPresent: [...document.querySelectorAll('button')].some((b) => (b.textContent || '').trim() === '전투 시작'),
+        titlePresent: [...document.querySelectorAll('button')].some((b) => (b.textContent || '').includes('보스전 도전') && b.getClientRects().length > 0),
+      };
+    });
+    // A. 로딩 상태 포커스 유지 + 닫힘 복원
+    const a = await newPage(browser);
+    let icptA = 0;
+    await a.page.route(CHUNK_RE, async (route) => { icptA += 1; await sleep(900); await route.continue(); });
+    await a.page.getByRole('button', { name: '패치노트 열기' }).focus();
+    await a.page.keyboard.press('Enter');
+    await waitPatchLoading(a.page);
+    const loadingStart = await activeInfo(a.page);
+    const loadingTabs = [];
+    for (let i = 0; i < 4; i += 1) { await a.page.keyboard.press('Tab'); loadingTabs.push(await activeInfo(a.page)); }
+    for (let i = 0; i < 2; i += 1) { await a.page.keyboard.press('Shift+Tab'); loadingTabs.push(await activeInfo(a.page)); }
+    await a.page.keyboard.press('Escape');
+    await a.page.waitForFunction(() => !document.querySelector('[role="dialog"], [role="alertdialog"]'));
+    const afterLoadingClose = await activeInfo(a.page);
+    await sleep(1200);
+    const afterLateResponse = await activeInfo(a.page);
+    await a.context.close();
+
+    // B. 본문 상태 포커스 유지 + Enter/Space/배경 좌표 클릭 비간섭 + 닫힘 복원
+    const b = await newPage(browser, { contextOptions: { viewport: { width: 1280, height: 1000 } } });
+    await b.page.getByRole('button', { name: '패치노트 열기' }).focus();
+    await b.page.keyboard.press('Enter');
+    await waitPatchLoaded(b.page);
+    const loadedStart = await activeInfo(b.page);
+    const loadedTabs = [];
+    for (let i = 0; i < 4; i += 1) { await b.page.keyboard.press('Tab'); loadedTabs.push(await activeInfo(b.page)); }
+    for (let i = 0; i < 2; i += 1) { await b.page.keyboard.press('Shift+Tab'); loadedTabs.push(await activeInfo(b.page)); }
+    // 배경 버튼 좌표를 덮고 있는 요소 확인: 도전 버튼·설정 버튼
+    const pointInfo = (label, byAria) => b.page.evaluate(({ label, byAria }) => {
+      const btn = [...document.querySelectorAll('button')].find((x) => (byAria ? x.getAttribute('aria-label') === label : (x.textContent || '').includes(label)));
+      if (!btn) return null;
+      const r = btn.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const top = document.elementFromPoint(cx, cy);
+      const dlg = document.querySelector('[role="dialog"]');
+      return { cx: Math.round(cx), cy: Math.round(cy), inViewport: cx >= 0 && cx <= window.innerWidth && cy >= 0 && cy <= window.innerHeight, topTag: top?.tagName ?? null, topIsDialog: Boolean(dlg && top && dlg.contains(top)), topOutsideDialog: Boolean(top && !(dlg && dlg.contains(top))), topIsTargetButton: top === btn || Boolean(top && btn.contains(top)) };
+    }, { label, byAria });
+    const challengerPoint = await pointInfo('보스전 도전', false);
+    // 도전 버튼은 모달 본문 아래에 덮여 있어 elementFromPoint가 도전 버튼을 돌려주지 않아야 한다(클릭해도 전투가 시작되지 않음).
+    const challengeClickState = challengerPoint ? await (async () => {
+      await b.page.mouse.click(challengerPoint.cx, challengerPoint.cy);
+      await sleep(150);
+      return { dialogStillOpen: (await dialogInfo(b.page)) !== null, state: await activeInfo(b.page) };
+    })() : null;
+    // 설정 버튼은 모달 밖 우상단이라 오버레이(배경)에 덮인다 → 배경 클릭으로 닫힘, 설정 창·전투 시작 없음
+    const backdropPoint = await pointInfo('설정 열기', true);
+    let afterBackdropClickState = null;
+    let afterBackdropDialogGone = false;
+    let afterBackdropSettingsOpened = null;
+    let spaceState = null;
+    if (backdropPoint) {
+      await b.page.mouse.click(backdropPoint.cx, backdropPoint.cy);
+      await sleep(200);
+      afterBackdropClickState = await activeInfo(b.page);
+      afterBackdropDialogGone = (await dialogInfo(b.page)) === null;
+      afterBackdropSettingsOpened = await b.page.evaluate(() => Boolean(document.querySelector('dialog[open]')));
+      // 다시 열어 Space(닫기 버튼 포커스)로 닫기 테스트
+      await b.page.getByRole('button', { name: '패치노트 열기' }).click();
+      await waitPatchLoaded(b.page);
+      await b.page.keyboard.press('Space');
+      await sleep(200);
+      spaceState = await activeInfo(b.page);
+      if (await dialogInfo(b.page)) await b.page.keyboard.press('Escape');
+    }
+    await b.page.waitForFunction(() => !document.querySelector('[role="dialog"], [role="alertdialog"]'), null, { timeout: 10000 }).catch(() => {});
+    await sleep(120);
+    const afterLoadedClose = await activeInfo(b.page);
+    await b.context.close();
+
+    // C. 오류 상태 포커스 유지 + 닫힘 복원
+    const c = await newPage(browser);
+    let icptC = 0;
+    await c.page.route(CHUNK_RE, async (route) => { icptC += 1; if (icptC === 1) await route.abort('failed'); else await route.continue(); });
+    await c.page.getByRole('button', { name: '패치노트 열기' }).focus();
+    await c.page.keyboard.press('Enter');
+    await waitPatchError(c.page);
+    const errorStart = await activeInfo(c.page);
+    const errorTabs = [];
+    for (let i = 0; i < 5; i += 1) { await c.page.keyboard.press('Tab'); errorTabs.push(await activeInfo(c.page)); }
+    for (let i = 0; i < 2; i += 1) { await c.page.keyboard.press('Shift+Tab'); errorTabs.push(await activeInfo(c.page)); }
+    await c.page.keyboard.press('Escape');
+    await c.page.waitForFunction(() => !document.querySelector('[role="dialog"], [role="alertdialog"]'));
+    const afterErrorClose = await activeInfo(c.page);
+    await c.context.close();
+
+    // D. 기준선(Beta 6.3.1) 같은 시나리오의 포커스 동작 기록(기존 모달 자체 문제 구분)
+    let baselineFocus = null;
+    if (BASE_URL) {
+      const d = await newPage(browser, { url: BASE_URL });
+      await d.page.getByRole('button', { name: '패치노트 열기' }).focus();
+      await d.page.keyboard.press('Enter');
+      await d.page.waitForFunction(() => {
+        const dlg = document.querySelector('[role="dialog"]');
+        return dlg && dlg.querySelector('#patch-notes-title');
+      }, null, { timeout: 30000 });
+      const baseStart = await activeInfo(d.page);
+      const baseTabs = [];
+      for (let i = 0; i < 3; i += 1) { await d.page.keyboard.press('Tab'); baseTabs.push(await activeInfo(d.page)); }
+      await d.page.keyboard.press('Escape');
+      await d.page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+      const baseAfterClose = await activeInfo(d.page);
+      baselineFocus = { start: baseStart, tabs: baseTabs, afterClose: baseAfterClose };
+      await d.context.close();
+    }
+
+    const allInside = (arr) => arr.every((x) => x.insideDialog === true);
+    const noBattle = (arr) => arr.every((x) => x.battleStartPresent === false);
+    report.scenarios.s11_accessibilityBoundary = {
+      pass: loadingStart.insideDialog && allInside(loadingTabs) && noBattle(loadingTabs)
+        && afterLoadingClose.ariaLabel === '패치노트 열기' && afterLoadingClose.insideDialog === false
+        && afterLateResponse.battleStartPresent === false
+        && loadedStart.insideDialog && allInside(loadedTabs) && noBattle(loadedTabs)
+        && Boolean(challengerPoint) && challengerPoint.inViewport && challengerPoint.topIsTargetButton === false
+        && challengeClickState && challengeClickState.state.battleStartPresent === false
+        && Boolean(backdropPoint) && backdropPoint.inViewport && backdropPoint.topOutsideDialog && backdropPoint.topIsTargetButton === false
+        && afterBackdropClickState && afterBackdropDialogGone && afterBackdropSettingsOpened === false && afterBackdropClickState.battleStartPresent === false && afterBackdropClickState.ariaLabel === '패치노트 열기'
+        && spaceState && spaceState.battleStartPresent === false
+        && afterLoadedClose.ariaLabel === '패치노트 열기'
+        && errorStart.insideDialog && allInside(errorTabs) && noBattle(errorTabs)
+        && afterErrorClose.ariaLabel === '패치노트 열기',
+      loadingState: { start: loadingStart, tabs: loadingTabs, afterClose: afterLoadingClose, afterLateResponse },
+      loadedState: { start: loadedStart, tabs: loadedTabs, challengerPoint, challengeClickState, backdropPoint, afterBackdropClick: afterBackdropClickState, afterBackdropDialogGone, afterBackdropSettingsOpened, afterSpace: spaceState, afterClose: afterLoadedClose },
+      errorState: { start: errorStart, tabs: errorTabs, afterClose: afterErrorClose },
+      baselineBeta631: baselineFocus,
+    };
+  }
+
   // ───────────── 10. 패치노트 내용·디자인 (기준선 빌드와 동일) ─────────────
   if (BASE_URL) {
     const base = await newPage(browser, { url: BASE_URL });
