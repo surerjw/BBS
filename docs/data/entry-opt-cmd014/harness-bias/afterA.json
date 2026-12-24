@@ -1,0 +1,36 @@
+{
+  "label": "afterA",
+  "distDir": "/workspace/entry-opt-cmd014-evidence/afterA-dist",
+  "env": "mobile 390x844 dpr2 isMobile · CDP CPU 4x · 1.6Mbps/RTT150ms · headless Chromium",
+  "runs": [
+    {
+      "run": 1,
+      "inPageClickToVisibleMs": 461,
+      "waitForFunctionReturnMs": 475,
+      "tappedAtAfterClickMs": 475,
+      "trustedTapAtVisibleStartedBattle": true
+    },
+    {
+      "run": 2,
+      "inPageClickToVisibleMs": 462,
+      "waitForFunctionReturnMs": 478,
+      "tappedAtAfterClickMs": 478,
+      "trustedTapAtVisibleStartedBattle": true
+    },
+    {
+      "run": 3,
+      "inPageClickToVisibleMs": 472,
+      "waitForFunctionReturnMs": 487,
+      "tappedAtAfterClickMs": 487,
+      "trustedTapAtVisibleStartedBattle": true
+    }
+  ],
+  "notes": [
+    "inPageClickToVisibleMs: click 이벤트 타임스탬프 → 전투 시작 버튼이 DOM에 보이는 rAF 시점",
+    "waitForFunctionReturnMs: 같은 시점을 waitForFunction(polling raf)로 감지해 반환한 시점",
+    "tappedAtAfterClickMs: 그 직후 CDP Input.dispatchMouseEvent(trusted)로 전투 시작을 누른 시각",
+    "trustedTapAtVisibleStartedBattle: trusted 입력으로 실제 전투가 시작됐는지(버튼이 사라지고 전투 캔버스 표시)",
+    "CMD-013 계측 방식(getByRole waitFor 반환) 값은 docs/data/entry-opt-cmd014/<label>/*.json의 pwClickToReadyMs와 비교 — Playwright 1.49.1은 [0,20,50,100,100,500]ms 백오프 폴링(lib/server/frames.js:638)"
+  ],
+  "finishedAt": "2026-12-24T12:44:22.706Z"
+}

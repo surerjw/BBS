@@ -1,0 +1,1967 @@
+{
+  "boss": "void",
+  "scenario": "immediateHold80",
+  "runs": 3,
+  "okRuns": 3,
+  "medians": {
+    "clickToReadyMs": 25,
+    "pointerDownToReadyMs": 108,
+    "selectToReadyMs": 166,
+    "pwClickToReadyMs": 150,
+    "pointerToClickGapMs": 85
+  },
+  "bossChunksSinceCard": {
+    "chrono": 0,
+    "gearknight": 0,
+    "void": 1,
+    "mirror": 0
+  },
+  "duplicateAssetRequests": 0,
+  "mp3BeforeChallengeClick": 0,
+  "newJsTransferSinceCardBytes": 16854,
+  "errors": {
+    "console": 0,
+    "page": 0,
+    "dbWrites": 0
+  },
+  "env": "desktop 1280x800 dpr1 · 스로틀 없음 · headless Chromium",
+  "distDir": "/workspace/entry-opt-cmd014-evidence/afterA-dist",
+  "notes": [
+    "로컬 정적 서버(/BBS/)로 env-less vite build dist를 서빙 — 운영 DB·외부 요청 없음(DB 쓰기 0 확인)",
+    "headless Chromium(서버) 모사 측정이며 실제 실기기 값이 아님",
+    "clickToReadyMs: 페이지 내 click 이벤트 타임스탬프 → 전투 시작 버튼 표시 시점(MutationObserver)",
+    "pwClickToReadyMs: CMD-013 계측 스크립트와 동일한 하네스 기준(클릭 호출 직전 performance.now() → waitFor 반환 후)",
+    "selectToReadyMs: 마지막 보스 카드 click 이벤트 → 전투 시작 버튼 표시"
+  ],
+  "detail": [
+    {
+      "run": 1,
+      "scenario": "immediateHold80",
+      "boss": "void",
+      "phases": {
+        "pw": {
+          "t0": 3249.7999999998137,
+          "t1": 3398
+        }
+      },
+      "snap": {
+        "t": {
+          "cardPointerDown": 3226.899999999441,
+          "cardPointerDownNow": 3227.7000000001863,
+          "cardClick": 3226.899999999441,
+          "cardClickNow": 3228.2000000001863,
+          "challengePointerDown": 3284.5999999996275,
+          "challengePointerDownNow": 3285.7999999998137,
+          "challengeClick": 3368,
+          "challengeClickNow": 3368.399999999441
+        },
+        "cardClicks": [
+          [
+            "void",
+            3227
+          ]
+        ],
+        "challengeClicks": [
+          3368
+        ],
+        "readyTimes": [
+          3393
+        ],
+        "ready": 3393,
+        "longTasks": [],
+        "rafGaps": [
+          [
+            1406,
+            17
+          ],
+          [
+            1423,
+            17
+          ],
+          [
+            1439,
+            17
+          ],
+          [
+            1456,
+            17
+          ],
+          [
+            1473,
+            17
+          ],
+          [
+            1489,
+            17
+          ],
+          [
+            1506,
+            17
+          ],
+          [
+            1523,
+            17
+          ],
+          [
+            1539,
+            17
+          ],
+          [
+            1556,
+            17
+          ],
+          [
+            1573,
+            17
+          ],
+          [
+            1589,
+            17
+          ],
+          [
+            1606,
+            17
+          ],
+          [
+            1623,
+            17
+          ],
+          [
+            1639,
+            17
+          ],
+          [
+            1656,
+            17
+          ],
+          [
+            1673,
+            17
+          ],
+          [
+            1689,
+            17
+          ],
+          [
+            1706,
+            17
+          ],
+          [
+            1723,
+            17
+          ],
+          [
+            1739,
+            17
+          ],
+          [
+            1756,
+            17
+          ],
+          [
+            1773,
+            17
+          ],
+          [
+            1789,
+            17
+          ],
+          [
+            1806,
+            17
+          ],
+          [
+            1823,
+            17
+          ],
+          [
+            1839,
+            17
+          ],
+          [
+            1856,
+            17
+          ],
+          [
+            1873,
+            17
+          ],
+          [
+            1889,
+            17
+          ],
+          [
+            1906,
+            17
+          ],
+          [
+            1923,
+            17
+          ],
+          [
+            1939,
+            17
+          ],
+          [
+            1956,
+            17
+          ],
+          [
+            1973,
+            17
+          ],
+          [
+            1989,
+            17
+          ],
+          [
+            2006,
+            17
+          ],
+          [
+            2023,
+            17
+          ],
+          [
+            2039,
+            17
+          ],
+          [
+            2056,
+            17
+          ],
+          [
+            2073,
+            17
+          ],
+          [
+            2089,
+            17
+          ],
+          [
+            2106,
+            17
+          ],
+          [
+            2123,
+            17
+          ],
+          [
+            2139,
+            17
+          ],
+          [
+            2156,
+            17
+          ],
+          [
+            2173,
+            17
+          ],
+          [
+            2189,
+            17
+          ],
+          [
+            2206,
+            17
+          ],
+          [
+            2223,
+            17
+          ],
+          [
+            2239,
+            17
+          ],
+          [
+            2256,
+            17
+          ],
+          [
+            2273,
+            17
+          ],
+          [
+            2289,
+            17
+          ],
+          [
+            2306,
+            17
+          ],
+          [
+            2323,
+            17
+          ],
+          [
+            2339,
+            17
+          ],
+          [
+            2356,
+            17
+          ],
+          [
+            2373,
+            17
+          ],
+          [
+            2389,
+            17
+          ],
+          [
+            2406,
+            17
+          ],
+          [
+            2423,
+            17
+          ],
+          [
+            2439,
+            17
+          ],
+          [
+            2456,
+            17
+          ],
+          [
+            2473,
+            17
+          ],
+          [
+            2489,
+            17
+          ],
+          [
+            2506,
+            17
+          ],
+          [
+            2523,
+            17
+          ],
+          [
+            2539,
+            17
+          ],
+          [
+            2556,
+            17
+          ],
+          [
+            2573,
+            17
+          ],
+          [
+            2589,
+            17
+          ],
+          [
+            2606,
+            17
+          ],
+          [
+            2623,
+            17
+          ],
+          [
+            2639,
+            17
+          ],
+          [
+            2656,
+            17
+          ],
+          [
+            2673,
+            17
+          ],
+          [
+            2689,
+            17
+          ],
+          [
+            2706,
+            17
+          ],
+          [
+            2723,
+            17
+          ],
+          [
+            2739,
+            17
+          ],
+          [
+            2756,
+            17
+          ],
+          [
+            2773,
+            17
+          ],
+          [
+            2789,
+            17
+          ],
+          [
+            2806,
+            17
+          ],
+          [
+            2823,
+            17
+          ],
+          [
+            2839,
+            17
+          ],
+          [
+            2856,
+            17
+          ],
+          [
+            2873,
+            17
+          ],
+          [
+            2897,
+            24
+          ],
+          [
+            2906,
+            9
+          ],
+          [
+            2923,
+            17
+          ],
+          [
+            2939,
+            17
+          ],
+          [
+            2956,
+            17
+          ],
+          [
+            2973,
+            17
+          ],
+          [
+            2989,
+            17
+          ],
+          [
+            3006,
+            17
+          ],
+          [
+            3023,
+            17
+          ],
+          [
+            3039,
+            17
+          ],
+          [
+            3056,
+            17
+          ],
+          [
+            3073,
+            17
+          ],
+          [
+            3089,
+            17
+          ],
+          [
+            3106,
+            17
+          ],
+          [
+            3129,
+            23
+          ],
+          [
+            3140,
+            10
+          ],
+          [
+            3156,
+            16
+          ],
+          [
+            3173,
+            17
+          ],
+          [
+            3189,
+            17
+          ],
+          [
+            3206,
+            17
+          ],
+          [
+            3223,
+            17
+          ],
+          [
+            3241,
+            19
+          ],
+          [
+            3256,
+            15
+          ],
+          [
+            3281,
+            25
+          ],
+          [
+            3290,
+            8
+          ],
+          [
+            3306,
+            16
+          ],
+          [
+            3323,
+            17
+          ],
+          [
+            3339,
+            17
+          ],
+          [
+            3356,
+            17
+          ],
+          [
+            3375,
+            19
+          ],
+          [
+            3393,
+            18
+          ]
+        ],
+        "res": [
+          {
+            "p": "/BBS/assets/index-W7A67miq.js",
+            "start": 4,
+            "end": 11,
+            "dur": 8,
+            "tr": 95324,
+            "dec": 302877
+          },
+          {
+            "p": "/BBS/assets/BossBattle-BtNeadd2.js",
+            "start": 271,
+            "end": 274,
+            "dur": 4,
+            "tr": 12053,
+            "dec": 35141
+          },
+          {
+            "p": "/BBS/assets/RotateNotice-DZhePLo2.js",
+            "start": 271,
+            "end": 275,
+            "dur": 4,
+            "tr": 8152,
+            "dec": 21720
+          },
+          {
+            "p": "/BBS/assets/achievementTrackers-BUXVn7hk.js",
+            "start": 271,
+            "end": 275,
+            "dur": 4,
+            "tr": 8310,
+            "dec": 24450
+          },
+          {
+            "p": "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "start": 271,
+            "end": 277,
+            "dur": 6,
+            "tr": 1480,
+            "dec": 4480
+          },
+          {
+            "p": "/BBS/audio/title.mp3",
+            "start": 3117,
+            "end": 3120,
+            "dur": 3,
+            "tr": 1393401,
+            "dec": 1393101
+          },
+          {
+            "p": "/BBS/assets/VoidBattle-CLxWh1_4.js",
+            "start": 3287,
+            "end": 3290,
+            "dur": 3,
+            "tr": 16854,
+            "dec": 48951
+          },
+          {
+            "p": "/BBS/audio/void.mp3",
+            "start": 3371,
+            "end": 3385,
+            "dur": 13,
+            "tr": 2149065,
+            "dec": 2148765
+          }
+        ],
+        "now": 3398.7999999998137
+      },
+      "metrics": {
+        "cardClick": 3227,
+        "challengePointerDown": 3285,
+        "challengeClick": 3368,
+        "pointerToClickGapMs": 83,
+        "ready": 3393,
+        "clockSkewMs": {
+          "cardClick": 1.3,
+          "challengeClick": 0.4
+        },
+        "clickToReadyMs": 25,
+        "pointerDownToReadyMs": 108,
+        "selectToReadyMs": 166,
+        "pwClickToReadyMs": 148,
+        "busyMsAfterReady": 0,
+        "longTasksDuringEntry": []
+      },
+      "requests": {
+        "jsSinceCard": [
+          {
+            "p": "/BBS/assets/VoidBattle-CLxWh1_4.js",
+            "start": 3287,
+            "end": 3290,
+            "tr": 16854,
+            "dec": 48951
+          }
+        ],
+        "bossChunksSinceCard": {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "bossChunksRunTotal": {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "duplicatesSinceCard": [],
+        "mp3BeforeChallengeClick": [],
+        "mp3AfterChallengeClick": [
+          {
+            "p": "/BBS/audio/void.mp3",
+            "start": 3371,
+            "end": 3385,
+            "tr": 2149065
+          }
+        ],
+        "jsRequestsSeenByNetwork": 6,
+        "mp3RequestsSeenByNetwork": 2,
+        "newJsTransferSinceCard": 16854,
+        "newJsDecodedSinceCard": 48951
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbWrites": []
+    },
+    {
+      "run": 2,
+      "scenario": "immediateHold80",
+      "boss": "void",
+      "phases": {
+        "pw": {
+          "t0": 3240.2000000001863,
+          "t1": 3395.2000000001863
+        }
+      },
+      "snap": {
+        "t": {
+          "cardPointerDown": 3220.4000000003725,
+          "cardPointerDownNow": 3221.2000000001863,
+          "cardClick": 3220.5,
+          "cardClickNow": 3221.9000000003725,
+          "challengePointerDown": 3274.7000000001863,
+          "challengePointerDownNow": 3276.2000000001863,
+          "challengeClick": 3361.4000000003725,
+          "challengeClickNow": 3361.9000000003725
+        },
+        "cardClicks": [
+          [
+            "void",
+            3221
+          ]
+        ],
+        "challengeClicks": [
+          3361
+        ],
+        "readyTimes": [
+          3390
+        ],
+        "ready": 3390.2000000001863,
+        "longTasks": [],
+        "rafGaps": [
+          [
+            1399,
+            17
+          ],
+          [
+            1416,
+            17
+          ],
+          [
+            1433,
+            17
+          ],
+          [
+            1450,
+            17
+          ],
+          [
+            1466,
+            17
+          ],
+          [
+            1483,
+            17
+          ],
+          [
+            1500,
+            17
+          ],
+          [
+            1516,
+            17
+          ],
+          [
+            1533,
+            17
+          ],
+          [
+            1549,
+            17
+          ],
+          [
+            1566,
+            17
+          ],
+          [
+            1583,
+            17
+          ],
+          [
+            1600,
+            17
+          ],
+          [
+            1616,
+            17
+          ],
+          [
+            1633,
+            17
+          ],
+          [
+            1650,
+            17
+          ],
+          [
+            1666,
+            17
+          ],
+          [
+            1683,
+            17
+          ],
+          [
+            1700,
+            17
+          ],
+          [
+            1716,
+            17
+          ],
+          [
+            1733,
+            17
+          ],
+          [
+            1750,
+            17
+          ],
+          [
+            1766,
+            17
+          ],
+          [
+            1783,
+            17
+          ],
+          [
+            1800,
+            17
+          ],
+          [
+            1816,
+            17
+          ],
+          [
+            1833,
+            17
+          ],
+          [
+            1850,
+            17
+          ],
+          [
+            1866,
+            17
+          ],
+          [
+            1883,
+            17
+          ],
+          [
+            1899,
+            17
+          ],
+          [
+            1916,
+            17
+          ],
+          [
+            1933,
+            17
+          ],
+          [
+            1949,
+            17
+          ],
+          [
+            1966,
+            17
+          ],
+          [
+            1983,
+            17
+          ],
+          [
+            1999,
+            17
+          ],
+          [
+            2016,
+            17
+          ],
+          [
+            2033,
+            17
+          ],
+          [
+            2050,
+            17
+          ],
+          [
+            2066,
+            17
+          ],
+          [
+            2083,
+            17
+          ],
+          [
+            2099,
+            17
+          ],
+          [
+            2116,
+            17
+          ],
+          [
+            2133,
+            17
+          ],
+          [
+            2149,
+            17
+          ],
+          [
+            2166,
+            17
+          ],
+          [
+            2183,
+            17
+          ],
+          [
+            2200,
+            17
+          ],
+          [
+            2216,
+            17
+          ],
+          [
+            2233,
+            17
+          ],
+          [
+            2250,
+            17
+          ],
+          [
+            2266,
+            17
+          ],
+          [
+            2283,
+            17
+          ],
+          [
+            2299,
+            17
+          ],
+          [
+            2316,
+            17
+          ],
+          [
+            2333,
+            17
+          ],
+          [
+            2349,
+            17
+          ],
+          [
+            2366,
+            17
+          ],
+          [
+            2383,
+            17
+          ],
+          [
+            2399,
+            17
+          ],
+          [
+            2416,
+            17
+          ],
+          [
+            2433,
+            17
+          ],
+          [
+            2449,
+            17
+          ],
+          [
+            2466,
+            17
+          ],
+          [
+            2483,
+            17
+          ],
+          [
+            2499,
+            17
+          ],
+          [
+            2516,
+            17
+          ],
+          [
+            2533,
+            17
+          ],
+          [
+            2550,
+            17
+          ],
+          [
+            2566,
+            17
+          ],
+          [
+            2583,
+            17
+          ],
+          [
+            2599,
+            17
+          ],
+          [
+            2616,
+            17
+          ],
+          [
+            2633,
+            17
+          ],
+          [
+            2650,
+            17
+          ],
+          [
+            2666,
+            17
+          ],
+          [
+            2683,
+            17
+          ],
+          [
+            2699,
+            17
+          ],
+          [
+            2716,
+            17
+          ],
+          [
+            2733,
+            17
+          ],
+          [
+            2749,
+            17
+          ],
+          [
+            2766,
+            17
+          ],
+          [
+            2783,
+            17
+          ],
+          [
+            2799,
+            17
+          ],
+          [
+            2816,
+            17
+          ],
+          [
+            2833,
+            17
+          ],
+          [
+            2850,
+            17
+          ],
+          [
+            2866,
+            17
+          ],
+          [
+            2883,
+            17
+          ],
+          [
+            2899,
+            17
+          ],
+          [
+            2916,
+            17
+          ],
+          [
+            2933,
+            17
+          ],
+          [
+            2950,
+            17
+          ],
+          [
+            2966,
+            17
+          ],
+          [
+            2983,
+            17
+          ],
+          [
+            3000,
+            17
+          ],
+          [
+            3016,
+            17
+          ],
+          [
+            3033,
+            17
+          ],
+          [
+            3050,
+            17
+          ],
+          [
+            3066,
+            17
+          ],
+          [
+            3083,
+            17
+          ],
+          [
+            3099,
+            16
+          ],
+          [
+            3116,
+            17
+          ],
+          [
+            3138,
+            22
+          ],
+          [
+            3150,
+            12
+          ],
+          [
+            3166,
+            16
+          ],
+          [
+            3183,
+            17
+          ],
+          [
+            3200,
+            17
+          ],
+          [
+            3216,
+            16
+          ],
+          [
+            3233,
+            17
+          ],
+          [
+            3249,
+            16
+          ],
+          [
+            3266,
+            17
+          ],
+          [
+            3284,
+            18
+          ],
+          [
+            3304,
+            20
+          ],
+          [
+            3316,
+            12
+          ],
+          [
+            3333,
+            17
+          ],
+          [
+            3350,
+            17
+          ],
+          [
+            3370,
+            20
+          ],
+          [
+            3390,
+            20
+          ]
+        ],
+        "res": [
+          {
+            "p": "/BBS/assets/index-W7A67miq.js",
+            "start": 4,
+            "end": 12,
+            "dur": 7,
+            "tr": 95324,
+            "dec": 302877
+          },
+          {
+            "p": "/BBS/assets/BossBattle-BtNeadd2.js",
+            "start": 280,
+            "end": 283,
+            "dur": 3,
+            "tr": 12053,
+            "dec": 35141
+          },
+          {
+            "p": "/BBS/assets/RotateNotice-DZhePLo2.js",
+            "start": 280,
+            "end": 283,
+            "dur": 3,
+            "tr": 8152,
+            "dec": 21720
+          },
+          {
+            "p": "/BBS/assets/achievementTrackers-BUXVn7hk.js",
+            "start": 280,
+            "end": 284,
+            "dur": 4,
+            "tr": 8310,
+            "dec": 24450
+          },
+          {
+            "p": "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "start": 280,
+            "end": 284,
+            "dur": 4,
+            "tr": 1480,
+            "dec": 4480
+          },
+          {
+            "p": "/BBS/audio/title.mp3",
+            "start": 3126,
+            "end": 3130,
+            "dur": 4,
+            "tr": 1393401,
+            "dec": 1393101
+          },
+          {
+            "p": "/BBS/assets/VoidBattle-CLxWh1_4.js",
+            "start": 3278,
+            "end": 3282,
+            "dur": 4,
+            "tr": 16854,
+            "dec": 48951
+          },
+          {
+            "p": "/BBS/audio/void.mp3",
+            "start": 3365,
+            "end": 3381,
+            "dur": 17,
+            "tr": 2149065,
+            "dec": 2148765
+          }
+        ],
+        "now": 3396.100000000559
+      },
+      "metrics": {
+        "cardClick": 3221,
+        "challengePointerDown": 3275,
+        "challengeClick": 3361,
+        "pointerToClickGapMs": 87,
+        "ready": 3390,
+        "clockSkewMs": {
+          "cardClick": 1.4,
+          "challengeClick": 0.5
+        },
+        "clickToReadyMs": 29,
+        "pointerDownToReadyMs": 116,
+        "selectToReadyMs": 170,
+        "pwClickToReadyMs": 155,
+        "busyMsAfterReady": 0,
+        "longTasksDuringEntry": []
+      },
+      "requests": {
+        "jsSinceCard": [
+          {
+            "p": "/BBS/assets/VoidBattle-CLxWh1_4.js",
+            "start": 3278,
+            "end": 3282,
+            "tr": 16854,
+            "dec": 48951
+          }
+        ],
+        "bossChunksSinceCard": {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "bossChunksRunTotal": {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "duplicatesSinceCard": [],
+        "mp3BeforeChallengeClick": [],
+        "mp3AfterChallengeClick": [
+          {
+            "p": "/BBS/audio/void.mp3",
+            "start": 3365,
+            "end": 3381,
+            "tr": 2149065
+          }
+        ],
+        "jsRequestsSeenByNetwork": 6,
+        "mp3RequestsSeenByNetwork": 2,
+        "newJsTransferSinceCard": 16854,
+        "newJsDecodedSinceCard": 48951
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbWrites": []
+    },
+    {
+      "run": 3,
+      "scenario": "immediateHold80",
+      "boss": "void",
+      "phases": {
+        "pw": {
+          "t0": 3239.0999999996275,
+          "t1": 3389.399999999441
+        }
+      },
+      "snap": {
+        "t": {
+          "cardPointerDown": 3219.2000000001863,
+          "cardPointerDownNow": 3219.899999999441,
+          "cardClick": 3219.2999999998137,
+          "cardClickNow": 3220.5,
+          "challengePointerDown": 3272.2999999998137,
+          "challengePointerDownNow": 3273.2999999998137,
+          "challengeClick": 3357.2000000001863,
+          "challengeClickNow": 3357.5999999996275
+        },
+        "cardClicks": [
+          [
+            "void",
+            3219
+          ]
+        ],
+        "challengeClicks": [
+          3357
+        ],
+        "readyTimes": [
+          3370
+        ],
+        "ready": 3370.399999999441,
+        "longTasks": [],
+        "rafGaps": [
+          [
+            1399,
+            17
+          ],
+          [
+            1416,
+            17
+          ],
+          [
+            1433,
+            17
+          ],
+          [
+            1449,
+            17
+          ],
+          [
+            1466,
+            17
+          ],
+          [
+            1483,
+            17
+          ],
+          [
+            1499,
+            17
+          ],
+          [
+            1516,
+            17
+          ],
+          [
+            1533,
+            17
+          ],
+          [
+            1549,
+            17
+          ],
+          [
+            1566,
+            17
+          ],
+          [
+            1583,
+            17
+          ],
+          [
+            1599,
+            17
+          ],
+          [
+            1616,
+            17
+          ],
+          [
+            1633,
+            17
+          ],
+          [
+            1649,
+            17
+          ],
+          [
+            1666,
+            17
+          ],
+          [
+            1683,
+            17
+          ],
+          [
+            1699,
+            17
+          ],
+          [
+            1716,
+            17
+          ],
+          [
+            1733,
+            17
+          ],
+          [
+            1749,
+            17
+          ],
+          [
+            1766,
+            17
+          ],
+          [
+            1782,
+            17
+          ],
+          [
+            1799,
+            17
+          ],
+          [
+            1816,
+            17
+          ],
+          [
+            1833,
+            17
+          ],
+          [
+            1849,
+            17
+          ],
+          [
+            1866,
+            17
+          ],
+          [
+            1883,
+            17
+          ],
+          [
+            1899,
+            17
+          ],
+          [
+            1916,
+            17
+          ],
+          [
+            1933,
+            17
+          ],
+          [
+            1949,
+            17
+          ],
+          [
+            1966,
+            17
+          ],
+          [
+            1982,
+            17
+          ],
+          [
+            1999,
+            17
+          ],
+          [
+            2016,
+            17
+          ],
+          [
+            2032,
+            17
+          ],
+          [
+            2049,
+            17
+          ],
+          [
+            2066,
+            17
+          ],
+          [
+            2082,
+            17
+          ],
+          [
+            2099,
+            17
+          ],
+          [
+            2116,
+            17
+          ],
+          [
+            2133,
+            17
+          ],
+          [
+            2149,
+            17
+          ],
+          [
+            2166,
+            17
+          ],
+          [
+            2182,
+            17
+          ],
+          [
+            2199,
+            17
+          ],
+          [
+            2216,
+            17
+          ],
+          [
+            2232,
+            17
+          ],
+          [
+            2249,
+            17
+          ],
+          [
+            2266,
+            17
+          ],
+          [
+            2283,
+            17
+          ],
+          [
+            2299,
+            17
+          ],
+          [
+            2316,
+            17
+          ],
+          [
+            2333,
+            17
+          ],
+          [
+            2349,
+            17
+          ],
+          [
+            2366,
+            17
+          ],
+          [
+            2382,
+            17
+          ],
+          [
+            2399,
+            17
+          ],
+          [
+            2416,
+            17
+          ],
+          [
+            2433,
+            17
+          ],
+          [
+            2449,
+            17
+          ],
+          [
+            2466,
+            17
+          ],
+          [
+            2482,
+            17
+          ],
+          [
+            2499,
+            17
+          ],
+          [
+            2516,
+            17
+          ],
+          [
+            2533,
+            17
+          ],
+          [
+            2549,
+            17
+          ],
+          [
+            2566,
+            17
+          ],
+          [
+            2583,
+            17
+          ],
+          [
+            2599,
+            17
+          ],
+          [
+            2616,
+            17
+          ],
+          [
+            2632,
+            17
+          ],
+          [
+            2649,
+            17
+          ],
+          [
+            2666,
+            17
+          ],
+          [
+            2683,
+            17
+          ],
+          [
+            2699,
+            17
+          ],
+          [
+            2716,
+            17
+          ],
+          [
+            2733,
+            17
+          ],
+          [
+            2749,
+            17
+          ],
+          [
+            2766,
+            17
+          ],
+          [
+            2782,
+            17
+          ],
+          [
+            2799,
+            17
+          ],
+          [
+            2816,
+            17
+          ],
+          [
+            2832,
+            17
+          ],
+          [
+            2849,
+            17
+          ],
+          [
+            2866,
+            17
+          ],
+          [
+            2882,
+            17
+          ],
+          [
+            2899,
+            17
+          ],
+          [
+            2916,
+            17
+          ],
+          [
+            2933,
+            17
+          ],
+          [
+            2949,
+            17
+          ],
+          [
+            2966,
+            17
+          ],
+          [
+            2983,
+            17
+          ],
+          [
+            2999,
+            17
+          ],
+          [
+            3016,
+            17
+          ],
+          [
+            3032,
+            17
+          ],
+          [
+            3049,
+            17
+          ],
+          [
+            3066,
+            17
+          ],
+          [
+            3083,
+            18
+          ],
+          [
+            3099,
+            16
+          ],
+          [
+            3116,
+            17
+          ],
+          [
+            3139,
+            23
+          ],
+          [
+            3151,
+            11
+          ],
+          [
+            3166,
+            15
+          ],
+          [
+            3182,
+            17
+          ],
+          [
+            3199,
+            17
+          ],
+          [
+            3216,
+            17
+          ],
+          [
+            3233,
+            17
+          ],
+          [
+            3249,
+            16
+          ],
+          [
+            3266,
+            17
+          ],
+          [
+            3282,
+            17
+          ],
+          [
+            3304,
+            21
+          ],
+          [
+            3316,
+            12
+          ],
+          [
+            3333,
+            17
+          ],
+          [
+            3349,
+            17
+          ],
+          [
+            3370,
+            21
+          ],
+          [
+            3385,
+            15
+          ]
+        ],
+        "res": [
+          {
+            "p": "/BBS/assets/index-W7A67miq.js",
+            "start": 5,
+            "end": 13,
+            "dur": 8,
+            "tr": 95324,
+            "dec": 302877
+          },
+          {
+            "p": "/BBS/assets/BossBattle-BtNeadd2.js",
+            "start": 281,
+            "end": 284,
+            "dur": 4,
+            "tr": 12053,
+            "dec": 35141
+          },
+          {
+            "p": "/BBS/assets/RotateNotice-DZhePLo2.js",
+            "start": 281,
+            "end": 285,
+            "dur": 4,
+            "tr": 8152,
+            "dec": 21720
+          },
+          {
+            "p": "/BBS/assets/gearKnightCurve-CaP2730I.js",
+            "start": 281,
+            "end": 286,
+            "dur": 5,
+            "tr": 1480,
+            "dec": 4480
+          },
+          {
+            "p": "/BBS/assets/achievementTrackers-BUXVn7hk.js",
+            "start": 281,
+            "end": 286,
+            "dur": 5,
+            "tr": 8310,
+            "dec": 24450
+          },
+          {
+            "p": "/BBS/audio/title.mp3",
+            "start": 3127,
+            "end": 3130,
+            "dur": 3,
+            "tr": 1393401,
+            "dec": 1393101
+          },
+          {
+            "p": "/BBS/assets/VoidBattle-CLxWh1_4.js",
+            "start": 3275,
+            "end": 3277,
+            "dur": 3,
+            "tr": 16854,
+            "dec": 48951
+          },
+          {
+            "p": "/BBS/audio/void.mp3",
+            "start": 3361,
+            "end": 3377,
+            "dur": 16,
+            "tr": 2149065,
+            "dec": 2148765
+          }
+        ],
+        "now": 3390.399999999441
+      },
+      "metrics": {
+        "cardClick": 3219,
+        "challengePointerDown": 3272,
+        "challengeClick": 3357,
+        "pointerToClickGapMs": 85,
+        "ready": 3370,
+        "clockSkewMs": {
+          "cardClick": 1.2,
+          "challengeClick": 0.4
+        },
+        "clickToReadyMs": 13,
+        "pointerDownToReadyMs": 98,
+        "selectToReadyMs": 151,
+        "pwClickToReadyMs": 150,
+        "busyMsAfterReady": 0,
+        "longTasksDuringEntry": []
+      },
+      "requests": {
+        "jsSinceCard": [
+          {
+            "p": "/BBS/assets/VoidBattle-CLxWh1_4.js",
+            "start": 3275,
+            "end": 3277,
+            "tr": 16854,
+            "dec": 48951
+          }
+        ],
+        "bossChunksSinceCard": {
+          "chrono": 0,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "bossChunksRunTotal": {
+          "chrono": 1,
+          "gearknight": 0,
+          "void": 1,
+          "mirror": 0
+        },
+        "duplicatesSinceCard": [],
+        "mp3BeforeChallengeClick": [],
+        "mp3AfterChallengeClick": [
+          {
+            "p": "/BBS/audio/void.mp3",
+            "start": 3361,
+            "end": 3377,
+            "tr": 2149065
+          }
+        ],
+        "jsRequestsSeenByNetwork": 6,
+        "mp3RequestsSeenByNetwork": 2,
+        "newJsTransferSinceCard": 16854,
+        "newJsDecodedSinceCard": 48951
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "dbWrites": []
+    }
+  ]
+}

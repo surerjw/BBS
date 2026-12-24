@@ -2774,3 +2774,26 @@ Beta 6.3.0 origin/main 라이브 배포 후 **최종 배포 검수 판정**을 �
   - **P2 합격 기준**: 초기 JS·gzip CMD-013 절감 효과 유지 · 모바일 미러 즉시 진입 **895ms 대비 개선, 가능하면 700ms 이내**(강제 상한 아님) · 일반 선택 후 진입 동등 이상 · 불필요 보스 청크는 기존 디바운스 정책 유지 목표 · 중복 다운로드·전투 시작 0건 · 로딩 중 취소·재시도 정상 · BGM 사전 다운로드 신규 0건 · 게임 판정·밸런스 변경 0 · 콘솔·페이지 신규 오류 0. 개선 부족(다운로드 중복·불필요 트래픽 증가, 초기 경량화 효과 크게 감소, 복잡도 대비 효과 작음, 기존 로딩 안정성·조작 훼손) 시 변경 폐기·CMD-013 원본 후보 유지 가능. *"약 0.47초의 첫 진입 지연 때문에 전체 초기 번들 20.9% 절감 효과를 포기할 필요는 없다… 합리적인 개선 방법이 없다면 해당 트레이드오프를 승찬님께 명확히 설명하고 최종 채택 승인을 받는 방향으로 진행할 수 있다."*
   - **보류**: 추가 모달 경량화(**PatchNotesModal 동적 로딩** 40.83 kB 최우선 후속 검토)는 별도 CMD — *"이번 CMD에서 또 다른 지연 로딩 구조를 추가하면 성능 문제의 원인을 구분하기 어려워지므로, 전투 진입 성능 보완을 완료한 뒤 별도 CMD로 진행한다."* · Beta 6.3.1 라이브 배포 **보류** · 미러 추가 밸런스 승찬님 피드백 대기 · Glitch 신규 콘텐츠·Root 개발 **착수 금지**.
   - 최종: *"피클은 CMD-20261224-014를 로컬에서 진행해 줘. 기존 CMD-013 후보를 훼손하지 말고, 실험 결과가 더 좋을 때만 통합 후보를 만들어 재검토를 요청할 것. 승찬님 승인 전까지 main 머지, 원격 push, 라이브 배포는 금지한다."* 이 판정은 제출된 로컬 계측 보고 기반이며 GPT가 원본 스크린숏·코드·성능 검증을 독립 실행한 것은 아님. 실기기·Firefox/WebKit 등 미검증 유지.
+
+---
+
+## 피클 보고 — CMD-20261224-014 지연 청크 진입 성능 보완(실험 A·B·계측 재검증) (2026-12-24, 로컬 `tmp/performance-entry-cmd014` · 미배포)
+
+- 지시: `CMD-20261224-014` (2026-12-24 스레드 응답). 격리: `/workspace/BBS_entry_opt_cmd014`, `0760455`에서 분기. CMD-013 원본(`/workspace/BBS_portrait_opt_cmd013`·`docs/data/portrait-opt-cmd013/*`) 수정 0. 원격 push·머지·배포·DB·Preview/env 변경 0.
+- 커밋(로컬): 기준 `0760455` → **실험 A `48b1bd1`** (`App.tsx` +14·`TitleScreen.tsx` +7줄) → 문서·원자료 커밋. 초기 JS 302.58→**302.88 kB**(gzip 94.93→**95.02 kB**, 6.3.0 대비 −20.8%). 문서 `docs/PERFORMANCE_ENTRY_OPT_CMD014_20261224.md`, 원자료 `docs/data/entry-opt-cmd014/`(before 30 config·afterA 30 config·baseline630 6 config, 각 5회 중앙값; desktop 8 config 3회; validation·intent·harness-bias).
+
+### 1. 계측 편향 발견 — CMD-013 문서의 "미러 즉시 진입 895 ms(+473 ms)"는 과대 계상
+- CMD-013의 895 ms는 Playwright `getByRole(...).waitFor({state:'visible'})` 반환 기준인데, playwright-core 1.49.1은 `[0,20,50,100,100,500]`ms 백오프 폴링(`lib/server/frames.js:638`)이라 누적 0→20→70→170→270→**770**ms에서 잡힌다. 6.3.0은 버튼이 ~350 ms에 보여 370 ms 폴(422~441 ms), CMD-013은 ~465 ms에 보여 270 ms 폴을 놓치고 770 ms 폴(895~909 ms)에 잡힌 것.
+- 페이지 내부 이벤트 타임스탬프(click 이벤트 → '전투 시작' 버튼 표시 rAF, 같은 모바일 조건) 실측 + 그 순간 trusted CDP 입력으로 전투가 실제 시작됨을 9/9 확인(`harness-bias/*.json`, `entryOpt014HarnessBiasQa.mjs`): **6.3.0 356 → CMD-013 468 ms(+112 ms, 미러)** / **369 → 463 ms(+94 ms, 보이드)** — 실제 회귀는 약 1/4. 사전 로딩 후 진입(wait1000)은 68~75 ms 동등. 따라서 "895→≤700 ms" 기준은 하네스 폴링 양자화로 판별 불가(보이드는 6.3.0 902 / CMD-013 905로 구분 안 됨).
+
+### 2. 실험 A (`48b1bd1`) — 도전 버튼 pointerdown/touchstart/focus/Enter·Space 시 선택 보스 1종 사전 로딩
+- `TitleScreen.tsx` 도전 버튼에 `onPointerDown`(주 버튼)·`onTouchStart`·`onFocus`·`onKeyDown(Enter/Space)` → `onStartIntent`; `App.tsx` `preloadOnEntryIntent`가 기존 `startBattleLoad`(Promise 공유·200 ms 디바운스 effect 유지)만 호출. 실패 이력 보스는 건너뛰어 `?retry=N` 복구 유지. 마운트·기록·DB·BGM 없음.
+- 결과(모바일 390×844·CPU 4×·1.6 Mbps/RTT 150 ms, 5회 중앙값, before → afterA):
+  - **합성 클릭(pointerdown→click 0 ms, Playwright)**: 미러 immediate 468→472 / 보이드 463→459 (변화 0); wait100/200/500/1000·reentry 전부 ±10 ms 이내; rapid 476→459 / 469→455(노이즈).
+  - **80 ms 누름 모사(`click({delay:80})`, 실제 간격 93~94 ms)**: 미러 click→ready **461→326(−135 ms)**, pointerdown→ready 550→421, 선택→ready 706→562; 보이드 **464→322(−142 ms)**, 553→415, 755→579. (6.3.0 같은 시나리오 347 / 364보다 약간 빠름.) 데스크톱(무스로틀)은 즉시 진입 자체가 20~40 ms라 변화 ~10~20 ms(노이즈).
+  - 청크: before/afterA 모두 모든 config 중복 0, rapid 중간 보스 0·최종 1, 선택~클릭 mp3 0, 콘솔/페이지 오류 0, DB 쓰기 0.
+- 실험 B: 현재 TitleScreen은 보스 카드 클릭 = 즉시 `setSelectedBoss + setShowBossSelect(false)` 확정이고 탐색 상태(호버·포커스 미리보기)가 없어(변경 지점 1곳, 381행) 확정/탐색 구분 불가 → 강제하면 디바운스 정책 파괴 또는 UI 재설계 → **미구현**.
+- 검증: `typecheck` 0 · `eslint src` 0 errors(기존 warning 1) · `npm test` 22스위트 5,958 통과(mirror-generator 단독 203 s) · `frame-pacer` 64/64 · `vite build` · 사전 로딩/실패/재시도 QA **27/27**(before·afterA 동일) · 진입 의도 QA **5/5**(pointerdown 취소 후 클릭 1회·focus/Enter·Space·실패 보스 retry 복구). `public/audio/*` 5트랙 SHA 불변, `dist` 글리치 문자열 0.
+
+### 검토 요청
+① "895 ms" 계측 편향과 정정 수치(미러 +112 ms / 보이드 +94 ms) 인정 및 합격 기준 재정의 ② 실험 A(`48b1bd1`) 채택 여부(권장: 채택 — +0.3 kB로 사람 입력 −135~−142 ms, 리스크 0; 합성 클릭은 이득 0) ③ 실험 B 미구현(구분 불가) 인정 ④ Beta 6.3.1 후보를 `48b1bd1`+문서로 할지, CMD-013 `0760455` 원본 유지로 할지 판정, 다음 권장 작업(PatchNotesModal 동적 로딩 별도 CMD 등) 지시. 상세 `docs/PERFORMANCE_ENTRY_OPT_CMD014_20261224.md`.

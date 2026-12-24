@@ -1,0 +1,88 @@
+{
+  "startedAt": "2026-12-24T12:42:39.243Z",
+  "distDir": "/workspace/entry-opt-cmd014-evidence/afterA-dist",
+  "checks": [
+    {
+      "name": "pointerdown-prefetches-without-starting",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "afterDown": 1,
+        "stCancelled": {
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false
+        },
+        "mp3AfterDown": [
+          "/BBS/audio/title.mp3"
+        ]
+      }
+    },
+    {
+      "name": "pointerdown-cancel-then-click-single-request",
+      "pass": true,
+      "detail": {
+        "afterClick": 1,
+        "bossMp3AfterDown": 0,
+        "mirrorReqs": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js"
+        ],
+        "mp3AfterDown": [
+          "/BBS/audio/title.mp3"
+        ]
+      }
+    },
+    {
+      "name": "keyboard-focus-prefetches-and-enter-enters",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "afterFocus": 1,
+        "afterEnter": 1,
+        "stFocused": {
+          "startBtn": false,
+          "loading": false,
+          "canvas": 1,
+          "alert": false
+        }
+      }
+    },
+    {
+      "name": "keyboard-space-keydown-prefetch-and-enter",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "afterFocus": 1,
+        "afterKeyDown": 1,
+        "afterSpace": 1
+      }
+    },
+    {
+      "name": "failed-preload-pointerdown-skipped-then-retry-recovers",
+      "pass": true,
+      "detail": {
+        "attemptsAfterPreloadFail": 1,
+        "attempts": 2,
+        "st": {
+          "startBtn": true,
+          "loading": false,
+          "canvas": 1,
+          "alert": false
+        },
+        "urls": [
+          "/BBS/assets/MirrorBattle-0qs-7csg.js",
+          "/BBS/assets/MirrorBattle-0qs-7csg.js?retry=1"
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "pageErrors": [],
+  "dbWrites": [],
+  "passed": 5,
+  "failed": 0,
+  "finishedAt": "2026-12-24T12:42:48.290Z"
+}
