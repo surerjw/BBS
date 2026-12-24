@@ -8,6 +8,7 @@ import {
   type ErrorInfo,
   type LazyExoticComponent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { History, X } from 'lucide-react';
 
@@ -278,6 +279,7 @@ export default function PatchNotesModalLoader({
   onClose,
   onRetry,
   onFailure,
+  returnFocusRef,
 }: {
   open: boolean;
   /** 재시도마다 증가 — 실패한 lazy 컴포넌트를 새로 만들어 다시 요청하게 한다. */
@@ -285,12 +287,69 @@ export default function PatchNotesModalLoader({
   onClose: () => void;
   onRetry: () => void;
   onFailure: () => void;
+  /** 닫힐 때 포커스를 돌려보낼 버튼(패치노트 열기 버튼). */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const lazyRef = useRef<{ attempt: number; component: LazyExoticComponent<ComponentType<PatchNotesModalProps>> } | null>(null);
   if (!lazyRef.current || lazyRef.current.attempt !== attempt) {
     // React.lazy는 한 컴포넌트 인스턴스의 거부된 약속을 캐시하므로 재시도에는 새 lazy()가 필요하다.
     lazyRef.current = { attempt, component: lazy(loadPatchNotesModule) };
   }
+
+  // 닫힘: 모달을 열었던 패치노트 버튼으로 포커스를 복원한다(로딩 중 닫기·오류 닫기 포함).
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true;
+      return;
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const target = returnFocusRef?.current;
+      if (target && target.isConnected) {
+        target.focus();
+        // 배경 클릭으로 닫힌 경우 클릭의 기본 포커스 동작이 끝난 뒤에도 버튼으로 복원되도록 한 프레임 뒤 다시 확인한다.
+        requestAnimationFrame(() => {
+          if (target.isConnected && !document.querySelector('[role="dialog"], [role="alertdialog"]')) target.focus();
+        });
+      }
+    }
+  }, [open, returnFocusRef]);
+
+  // 모달 내부 포커스 유지: 로딩·오류·본문 어느 상태든 Tab/Shift+Tab이 배경 버튼으로 빠지지 않게 가둔다.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const dialog = document.querySelector<HTMLElement>('[role="alertdialog"], [role="dialog"]');
+      if (!dialog) return;
+      const focusable = [...dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )].filter((el) => el.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (!dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open]);
+
   if (!open) return null;
   const LazyPatchNotes = lazyRef.current.component;
   return (

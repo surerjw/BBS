@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight, Settings as SettingsIcon } from 'lucide-react';
 import type { AttackKind, BossId } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
@@ -142,6 +142,7 @@ export default function TitleScreen({
   // 패치노트 모달은 동적 import 청크로 분리한다(CMD-20261225-002). 재시도 횟수·실패 여부로 lazy 컴포넌트를 새로 만든다.
   const [patchNotesAttempt, setPatchNotesAttempt] = useState(0);
   const [patchNotesFailed, setPatchNotesFailed] = useState(false);
+  const patchNotesTriggerRef = useRef<HTMLButtonElement>(null);
   const openPatchNotes = useCallback(() => {
     if (patchNotesFailed) {
       setPatchNotesFailed(false);
@@ -253,6 +254,7 @@ export default function TitleScreen({
         {/* MH-06: 화면에 고정해 초상 일부를 가리던 버튼을 본문 첫 줄로 옮겨 겹침을 없앴다(터치 영역 44px). */}
         <div className="flex w-full items-center justify-end gap-2">
           <button
+            ref={patchNotesTriggerRef}
             type="button"
             onClick={openPatchNotes}
             aria-label="패치노트 열기"
@@ -608,6 +610,7 @@ export default function TitleScreen({
         onClose={closePatchNotes}
         onRetry={retryPatchNotes}
         onFailure={markPatchNotesFailed}
+        returnFocusRef={patchNotesTriggerRef}
       />
 
       <span className="absolute bottom-3 right-4 z-10 text-[11px] tracking-wider text-slate-400">
