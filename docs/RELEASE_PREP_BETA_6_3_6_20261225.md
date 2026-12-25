@@ -99,8 +99,72 @@
 
 ---
 
-## P1 — 자율 배포 게이트 10항 & Beta 6.3.6 릴리스 (작성 예정)
+## P1 — 자율 배포 게이트 10항 & Beta 6.3.6 릴리스 (2026-12-25 11:42~11:58 KST)
 
-## P2 — 라이브 스모크 15항목 (작성 예정)
+### 1-1. 게이트 10항
 
-## P3 — 문서 기록·GPT 배포 후 최종 검수 (작성 예정)
+| # | 게이트 | 충족 근거 |
+|---|---|---|
+| 1 | 최신 `origin/main` 기준 | 배포 전 `git fetch origin` → `origin/main` `ef05f05` 유지, 후보 브랜치 fast-forward 가능(`merge-base --is-ancestor` OK) |
+| 2 | 변경 범위·목적 명확 | 코드 `f98404c`+`d4a9656`(2파일 +253/−6, A 단독) · P0 검증 문서·원자료 `c39e65f` · 릴리스 `46face7`(TitleScreen 1줄·PatchNotesModal 14줄) · 제외 B `b8132f9`·A+B·Path2D·Settings 후보 |
+| 3 | 객관적 개선 근거 | §0-5 같은 세션 5회 중앙값: `fillText` −89~−90% · `dur` desktop −44.5%/mobile −36.7%/lowend −33.0% · 동등성 33/33·경계 QA 36/36·캐시 QA 19/19 |
+| 4 | TypeScript·ESLint·회귀·빌드 | typecheck 0 · eslint src 0 errors(기존 warning 1) · `npm test` 22스위트 5,958건 · frame-pacer 64/64 · vite build 성공(§1-3) |
+| 5 | 기존 기능 무변경 | 전투 판정·밸런스·외형 0줄(코드 diff는 `counter.ts` 라벨 1곳 + 유틸 신규) · 음원 5트랙 SHA 불변 · 기록 형식 미변경 · 로스터 4보스·Glitch 0 |
+| 6 | 운영 DB 테스트 기록 0 | 라이브 스모크에서 전투를 기록 없이 종료(타이틀→기록 없이 나가기), **DB 쓰기 0**(Pages GET 13은 읽기/세션 확인만 · Vercel GET 0) |
+| 7 | GPT 최종 변경 후보 검수 | CMD-012 GPT 기술 검수 **합격** — 후보 A 단독(`3f0b5f9`) 채택 확정·DPR2 절대좌표 1:1 복사 승인·Beta 6.3.6 패치노트 5항 최종 승인 → CMD-013 P1 + 게이트 충족 시 자율 배포 허용. 릴리스 트리는 `9cdbb98`+`3f0b5f9` 그대로(빌드 `dist-a`와 바이트 동일) |
+| 8 | 버전·패치노트 | `TitleScreen.tsx` `Beta 6.3.5`→**`Beta 6.3.6`** · `PatchNotesModal.tsx` 최상단 **「반격 타이밍 UI 렌더링 최적화」** · 태그 `성능` · **`2026.12.25 11:42 KST`**(릴리스 게시 시작 시각 · `#8259` `YYYY.MM.DD HH:MM KST`) · GPT 승인 5항 원문 그대로 · 임의 수치·B 설명 없음 |
+| 9 | 롤백 기준·절차 | 직전 정상 **Beta 6.3.5 `4b0d263`**(배포 직전 main `ef05f05`) · `git revert 46face7 c39e65f d4a9656 f98404c` 후 일반 push(force 0), 검증·배포 이력 문서는 역사 기록으로 보존 |
+| 10 | 배포 후 검증 계획 | `scripts/beta636LiveQa.mjs` 로컬 dry-run 32/32 → Pages·Vercel 스모크 15항목 32체크 · 스크린숏 `docs/data/beta-636/live/`(+`vercel/`) · Actions success 확인 |
+
+### 1-2. 릴리스 커밋·push·Actions
+
+- `origin/main` `ef05f05` → **`46face7`** 일반 fast-forward push(force 0 · 태그 삭제 0). 순서: `f98404c`(유틸) → `d4a9656`(후보 A) → `c39e65f`(P0 검증) → **`46face7` release: Beta 6.3.6 — 반격 타이밍 UI 렌더링 최적화 (반격 안내 문구 제한적 이미지 캐시 A 단독)**.
+- **릴리스 게시 시작 시각(게임 내 패치노트 표기): `2026.12.25 11:42 KST`** — 실제 배포 완료·라이브 검증 시각은 아래 별도 기록.
+- GitHub Actions **`Deploy to GitHub Pages` run `51713216052` success** — createdAt 11:57:43 KST · build 11:57:51–11:58:28 KST · deploy 11:58:37–11:58:47 KST · completed **11:58:48 KST**.
+- 라이브 자산: Pages `index-fGJ46CCY.js` **394,478 B** decoded(Supabase env 포함 Actions 빌드) · `PatchNotesModal-B4BMVyE4.js` **24,469 B** / Vercel `index-D5lbuya3.js` **269,957 B**(env-less 로컬 빌드와 바이트 동일 · SHA-256 `0b29bd94…`) · `PatchNotesModal-CnWOvQfq.js` **24,469 B** · `RotateNotice-CwRN_knm.js` 25,542 B · `achievementTrackers-BC3GwBGr.js` 25,475 B.
+
+### 1-3. 최종 검증 — 릴리스 커밋 `46face7`
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과(0 errors) |
+| `npx eslint src` | **0 errors** (기존 warning 1: `BossBattle.tsx:1234`) |
+| `npm test` | **22/22 스위트 · 5,958건 통과**(분할 실행 합산 · 테스트 소스 수정 0) |
+| `npm run test:frame-pacer` | **64/64** |
+| `vite build` (env-less) | 성공 · `index-D5lbuya3.js` **269,957 B**(gzip 82,466 — 크기 불변) · `PatchNotesModal-CnWOvQfq.js` **46,080 B**(6.3.5 45,423 → +657 B, 패치노트 5항) · `RotateNotice-CwRN_knm.js` 25,542 B · CSS 38,042 B 동일 · dist glitch/글리치 **0** |
+| 음원 5트랙 SHA-256 | public = dist 불변(`chrono 244c7506…` `gearknight 26bad07e…` `mirror dac87311…2d08dd` `title 280d1dba…` `void 649d5956…`) |
+| 범위 | 릴리스 커밋 변경 2파일(`TitleScreen.tsx` 1줄 · `PatchNotesModal.tsx` +14줄)뿐 |
+
+- P0 검증(동등성 33/33·경계 QA 36/36·캐시 QA 19/19·호출 상태 5/5·성능 5회)은 A 코드 트리 `d4a9656` 빌드에서 수행했고, 릴리스 커밋은 버전 문자열·패치노트 문구만 바꿔 전투 코드·청크(`RotateNotice-CwRN_knm.js` 25,542 B — 이름만 바뀜, 내용 동일)에 영향 없음. 정적·단위·빌드는 릴리스 커밋에서 재수행.
+
+## P2 — 라이브 스모크 15항목 (2026-12-25 12:05~12:07 KST)
+
+- 실행: `QA_SITE=pages node scripts/beta636LiveQa.mjs` → `docs/data/beta-636/live/`(12:05:13–12:06:18 KST, 스크린숏 20장) · `QA_SITE=vercel …` → `docs/data/beta-636/live/vercel/`(12:06:22–12:07:26 KST, 스크린숏 20장). **Pages·Vercel 모두 `ok:true` · 32/32 체크**. `result.json`에 원자료.
+
+| # | 항목 | 결과(Pages · Vercel 동일) |
+|---|---|---|
+| ① | **Beta 6.3.6 버전 표기** | 타이틀 `Beta 6.3.6` · index 번들에 `Beta 6.3.6` 포함 ✓ |
+| ② | **패치노트 문구·KST 시각** | 최상단 `Beta 6.3.6` 「반격 타이밍 UI 렌더링 최적화」 · 태그 `성능` · **`2026.12.25 11:42 KST`** · 승인 5항 전부 · 임의 수치 표현 0 · 총 37개 항목(직전 36 유지: 6.3.5 `09:25`·6.3.4 `07:49`·6.3.3 `06:19` 소급 없음) ✓ |
+| ③ | **패치노트 지연 로딩·재열기** | 열기 전 청크 요청 0 → 최초 열기 1회 → 닫기·재열기 누적 1회 · 청크(`PatchNotesModal-*.js` 24,469 B)에 버전·제목·시각 포함 ✓ |
+| ④ | **4보스 로스터·초상화** | 크로노·기어 나이트·보이드·미러 4장 visible·non-empty · 타이틀 초상 표시 · 글리치 0 ✓ |
+| ⑤ | **크로노 반격 UI** | 반격 창 도달(`반격 타이밍` 스프라이트 `94×44` 148회 · `지금이다!` `83×44` 7회 — 전부 alpha 1·source-over·항등 변환) · 라벨 밝은 픽셀 223/283 · 게이지 완벽 밴드 334→750 ✓ |
+| ⑥ | **기어 나이트 반격 UI** | `94×44` 148회 · `83×44` 7회 · 라벨 229/280 · 밴드 310→750 ✓ |
+| ⑦ | **보이드 반격 UI** | `94×44` 201회 · `83×44` 68회 · 라벨 179/231 · 밴드 331→750 · 무입력 창 종료 후 `bossTurn` 복귀(miss) ✓ |
+| ⑧ | **미러 반격 UI** | '반격 타이밍만 연습' `94×44` 145회 · `83×44` 7회 · 라벨 179/227 · 밴드 283→750 · 완벽 반격 성공(overlay transition · floats `완벽한 반격!`·`유효타!` · transitionFrames 47) ✓ |
+| ⑨ | **완벽 반격 안내 전환·게이지** | 4보스 모두 timer 240(normal) → 118(perfect)에서 `83×44` 스프라이트 등장 · 게이지 완벽 밴드 합 283~334 → **750** · 라벨 밝은 픽셀 증가 ✓ |
+| ⑩ | **반격 성공·단계 전환** | 크로노 timer 118 Space → `bossHits 0→1` · `bossHp 16→12` · overlay `playerTurn→bossTurn` · floats `완벽한 반격!`·`강타!` · 기어 나이트 동일(`stage 2`·`1/4`) · 미러 완벽 성공 · 보이드 miss `playerTurn→bossTurn` ✓ |
+| ⑪ | **크로노·기어 나이트 렌더링 캐시 유지** | 기어 나이트 불가능 진입: tick 진행·아레나 캐시(비표시 3개: 아레나 1+기어 스프라이트 2) · 테두리 금색·링 금색 픽셀 >60·nonTransparent >3000·중앙 alpha 255·프레임 변화 · **재입장 추가 비표시 캔버스 0** · 크로노 진입 캐시 공유(추가 0)·진행 ✓ |
+| ⑫ | **모바일 화면·반격 버튼 정합성** | 390×844 `scrollWidth 390` 넘침 0 · 캔버스 358×358 정사각·뷰포트 내 · 미러 반격 창 라벨 179px · **캔버스 touch pointerdown → 완벽 반격 성공**(floats `완벽한 반격!`·`유효타!`·transitionFrames 48) ✓ |
+| ⑬ | **BGM·설정·로컬 기록 복원** | 설정 열기/닫기 · 최고 기록 `0:42` 표시·localStorage 복원 1건 · `mirror.mp3` 950,482 B·200·Content-Length 일치·**59.35초** 디코드·재생 시작 길이 일치 · `gearknight.mp3` 1,393,101 B·200·재생 시작(87초 stereo 44.1kHz) · 5트랙 크기 모두 일치 ✓ |
+| ⑭ | **콘솔·페이지 오류·실패 요청 0** | 콘솔/페이지 오류 **0** · 실패 요청 **0** ✓ |
+| ⑮ | **운영 DB 쓰기 0·Glitch 미포함** | DB 쓰기 **0**(Pages GET 13 · Vercel GET 0) · 타이틀/로스터/번들/패치 청크 glitch·글리치 0 · `__glitchBattle` 없음 ✓ |
+
+- 스크린숏(각 20장): `docs/data/beta-636/live/01-title-beta636.png` · `01b-title-beta636-version.png` · `02-patch-notes-beta636.png` · `02b-patch-notes-reopen-beta636.png` · `03-boss-roster-beta636.png` · `04-mirror-counter-beta636.png` · `05-mirror-counter-perfect-hit-beta636.png` · `06-chrono-counter-beta636.png` · `07-chrono-counter-perfect-hit-beta636.png` · `08-gearknight-counter-beta636.png` · `09-gearknight-counter-perfect-hit-beta636.png` · `10-void-counter-beta636.png` · `11-mobile-mirror-counter-beta636.png` · `12-mobile-counter-tap-beta636.png` · `13-gearknight-battle-beta636.png` · `14-gearknight-reentry-beta636.png` · `15-settings-beta636.png` · `16-records-restored-beta636.png` · `17-mirror-battle-beta636.png` · `18-gearknight-battle-beta636.png` (+ `vercel/` 동일 세트). 기존 `beta-633`/`634`/`635` 미변경.
+- 라이브 검증은 **연습/제어 세션**(무입력 또는 완벽 구간 입력 후 기록 없이 종료)으로 실제 운영 기록을 생성하지 않았음.
+- 미검증 유지: 사람 직접 플레이·청취 · Android/iOS 실기기 · Firefox/WebKit · 하드웨어 가속 GPU · 물리 120/144Hz. (라이브 스모크는 headless Chromium 131.)
+
+## P3 — 문서 기록·GPT 배포 후 최종 검수
+
+- 문서 갱신: `docs/CHANGELOG.md` 최상단 · `docs/DEVELOPMENT_ROADMAP.md` 최상단 · `docs/AUTONOMOUS_EXECUTION_MASTER_PLAN_20261225.md`(머리말·§2-1·§3-1·§7-2·§13·다음 CMD) · `docs/GPT_TO_PICKLE.md` 하단(CMD-013 보고). push 후 Actions success 확인.
+- GPT 스레드 보고 후 최종 배포 검수 판정·다음 CMD(CMD-20261225-014)는 `docs/GPT_TO_PICKLE.md` 하단에 기록한다(새 CMD는 착수하지 않고 보고만).
+- **롤백 기준: Beta 6.3.5 `4b0d263`**(배포 직전 main `ef05f05`). 되돌림: `git revert 46face7 c39e65f d4a9656 f98404c` 후 일반 push(force 0) — 검증·배포 이력 문서는 역사 기록으로 보존.

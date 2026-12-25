@@ -2,7 +2,7 @@
 
 - 작성: CLOCK TOWER 개발·QA 담당 피클
 - 작성일: 2026-12-25 (Asia/Seoul)
-- 기준 라이브: 릴리스 코드 **`4b0d263`** · **Beta 6.3.5** (2026-12-25 09:25 KST 게시 시작 · CMD-20261225-010 조건부 합격·A+B 채택 · CMD-20261225-011 P0 가독성 최종 검증·P1 캐시 경계 19/19 · 자율 배포 · Actions `51694612233` success · 라이브 스모크 37/37 × Pages·Vercel · **GPT 최종 검수 합격 `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`** · docs `a74f709`) · 직전 정상 롤백 기준 **Beta 6.3.4** `85a062b` / 배포 직전 main `d436d00` (이전 6.3.4 `85a062b`: 07:49 KST 게시 시작 · B 단독 · 34/34)
+- 기준 라이브: 릴리스 코드 **`46face7`** · **Beta 6.3.6** (2026-12-25 11:42 KST 게시 시작 · CMD-20261225-012 후보 A 단독 채택 · CMD-20261225-013 P0 A 단독 검증(경계 QA 36/36·캐시 QA 19/19·동등성 33/33·호출 프로브 5/5·성능 5회) · 자율 배포 · Actions `51713216052` success · 라이브 스모크 32/32 × Pages·Vercel · docs `RELEASE_PREP_BETA_6_3_6_20261225.md`) · 직전 정상 롤백 기준 **Beta 6.3.5** `4b0d263` / 배포 직전 main `ef05f05` (이전 6.3.5 `4b0d263`: 09:25 KST 게시 시작 · A+B · 37/37 · GPT 최종 검수 합격 · docs `a74f709`)
 - 근거: 승찬님 2026-12-25 운영 지시 `#8171`·`#8182`·`#8202`·`#8238`·`#8259` 원문 + GPT `CMD-20261225-001` 검수 기준(3-1 실행 절차, 3-2 필수 12장, 3-3 자율 배포 게이트 10항, 3-4 사용자 확인 대기 방지) + `CMD-20261225-002`·`CMD-20261225-003`·`CMD-20261225-004` 지시
 - 상태: **GPT 최종 검수 합격 및 정식 운영 계획서 채택(2026-12-25)** — `CMD-20261225-001` 3-2가 지정한 필수 12장(+운영 규칙)을 모두 담았고, GPT P0 검수의 필수 보완 5건과 `#8259` 확정 규칙을 반영했다. 이 문서가 최신 작업 판단 기준이다.
 - 범위: CLOCK TOWER 저장소 `surerjw/BBS`의 자율 개발·QA·배포 사이클 전체. 승찬님 확인이 필요한 경계(§6.4)는 이 계획서가 넓히지 않는다.
@@ -82,12 +82,12 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 
 ## 2. 현재 라이브 버전·개발 현황·미완료 콘텐츠 (2026-12-25 06:35 KST 기준)
 
-### 2-1. 라이브 (2026-12-25 09:37 KST 갱신)
-- **Beta 6.3.5** · 릴리스 커밋 **`4b0d263`** · 코드 커밋 `2fa5876`(후보 A 던져지는 기어 제한적 래스터 캐시) + `bdde4e9`(후보 B 회전기어 그라디언트 재사용) · GitHub Actions `Deploy to GitHub Pages` **`51694612233` success** (build 09:32:57–09:33:01 KST · deploy 09:33:16–09:33:22 KST · completed 09:33:25 KST) · **GPT 기술 검수 조건부 합격·후보 A+B 채택**(CMD-010) → **CMD-011 P0 가독성 최종 검증 합격·P1 캐시/브라우저 경계 19/19** → 자율 배포 → 라이브 스모크 **37/37 × Pages·Vercel**. 이전 6.3.4: 릴리스 `85a062b`, 코드 `5c21776`(기어 나이트 아레나 정적 하단 캐시 B 단독), `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`.
-- 릴리스 게시 시작 시각(게임 내 패치노트 표기): **2026.12.25 09:25 KST** — `#8259` 규칙: 게임 내 표기 = 업데이트 게시 시작 시각 KST, 실제 배포 완료·라이브 검증 시각은 `docs/RELEASE_PREP_BETA_6_3_5_20261225.md` §0·§2에 별도 기록.
-- 라이브 URL: GitHub Pages <https://surerjw.github.io/BBS/> (`index-B3aTiMg1.js` 394,478 B decoded, Supabase env 포함 Actions 빌드) · Vercel <https://bbs-chrono.vercel.app/> (`index-ZXeRNZFc.js` 269,957 B, env-less 로컬 빌드와 바이트 동일) · 패치노트 청크 Pages `PatchNotesModal-C5s-iI5a.js` / Vercel `PatchNotesModal-4FyLh_0W.js` 45,423 B(클릭 시 1회).
-- 초기 JS(env-less): **269,957 B** (6.3.4와 동일). 기어 렌더 코드 공용 청크 `achievementTrackers` 24,450→**25,475 B(+1,025 B)**. 패치노트 미열기 사용자 패치노트 청크 요청 0.
-- 포함(6.3.5): `src/game/gearKnightRender.ts`(A+B) + 버전/패치노트(`4b0d263`). 성능 mobile 38.61→51.49 FPS·lowend 25.66→32.71·Paint 19.73→14.54 ms. 이전 6.3.4 포함분: `GearKnightBattle.tsx` 아레나 캐시 호출 전환(+4/−2). 6.3.3 포함분: `render.ts`·`BossBattle.tsx` 크로노 아레나 하단 캐시.
+### 2-1. 라이브 (2026-12-25 12:07 KST 갱신)
+- **Beta 6.3.6** · 릴리스 커밋 **`46face7`** · 코드 커밋 `f98404c`(반격 텍스트 스프라이트 캐시 유틸 = CMD-012 `9cdbb98`) + `d4a9656`(후보 A = `3f0b5f9`: `drawCounterTiming()` 안내 문구 `반격 타이밍`·`지금이다!` 제한적 이미지 캐시) · GitHub Actions `Deploy to GitHub Pages` **`51713216052` success** (build 11:57:51–11:58:28 KST · deploy 11:58:37–11:58:47 KST · completed 11:58:48 KST) · **GPT CMD-012 기술 검수 합격·후보 A 단독 채택 확정(B 미채택 보존)** → **CMD-013 P0 A 단독 검증(경계 QA 36/36·캐시 QA 19/19·동등성 33/33·호출 프로브 5/5·성능 5회: fillText −89~−90%·dur −33~−45%)** → 자율 배포 → 라이브 스모크 **15항목 32/32 × Pages·Vercel**. 이전 6.3.5: 릴리스 `4b0d263`, 코드 `2fa5876`+`bdde4e9`, 37/37, `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`.
+- 릴리스 게시 시작 시각(게임 내 패치노트 표기): **2026.12.25 11:42 KST** — `#8259` 규칙: 게임 내 표기 = 업데이트 게시 시작 시각 KST, 실제 배포 완료·라이브 검증 시각은 `docs/RELEASE_PREP_BETA_6_3_6_20261225.md` §1~§2에 별도 기록.
+- 라이브 URL: GitHub Pages <https://surerjw.github.io/BBS/> (`index-fGJ46CCY.js` 394,478 B decoded, Supabase env 포함 Actions 빌드) · Vercel <https://bbs-chrono.vercel.app/> (`index-D5lbuya3.js` 269,957 B, env-less 로컬 빌드와 바이트 동일) · 패치노트 청크 Pages `PatchNotesModal-B4BMVyE4.js` / Vercel `PatchNotesModal-CnWOvQfq.js` 24,469 B(클릭 시 1회).
+- 초기 JS(env-less): **269,957 B** (6.3.5와 동일). 반격 코드가 들어가는 공용 지연 청크 `RotateNotice` 22,197→**25,542 B(+3,345)**. 패치노트 청크 45,423→46,080 B(+657 B, 5항).
+- 포함(6.3.6): `src/game/counterTextSpriteCache.ts`(신규 242줄) · `src/game/counter.ts`(+11/−6, 안내 문구 1곳) + 버전/패치노트(`46face7`). **후보 B `b8132f9`·A+B 미포함**(실험 브랜치 `tmp/counter-ui-opt-cmd012` 보존). 성능: 같은 세션 5회 중앙값 `fillText` 0.351→0.035 ms/f(desktop −90.0%)·1.013→0.111(mobile −89.0%)·1.582→0.163(lowend −89.7%), `dur` desktop −44.5%·mobile −36.7%·lowend −33.0%. 이전 6.3.5 포함분: `src/game/gearKnightRender.ts`(A+B).
 - 미검증 유지: 사람 직접 플레이·청취 0회(최근 사용자 체감 피드백은 미러 난이도 관련 수령), Android/iOS 실기기 0회(모바일 모사는 headless 소프트웨어 래스터), Firefox/WebKit, 하드웨어 가속 GPU, 물리 120/144Hz.
 
 ### 2-2. 구현된 보스 4종
@@ -114,7 +114,8 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 ### 3-1. 우선순위 트리 (GPT CMD-20261225-002 중장기 대기열 반영, 고정 순서 아님 — 새 피드백·중대 결함 시 최상단)
 
 **Tier 1 — GPT 지정 CMD (최우선)**
-- **다음 작업: `CMD-20261225-012` 공통 반격 타이밍 UI 렌더링 최적화** (2026-12-25 GPT 최종 검수에서 수령 · 기준 **Beta 6.3.5 `4b0d263`** · 기준 main 문서 커밋 `a74f709` · 권장 worktree `/workspace/BBS_counter_ui_cmd012` · 브랜치 `tmp/counter-ui-opt-cmd012` · 결과 `docs/COUNTER_UI_OPT_CMD012_20261225.md` · 원자료 `docs/data/counter-ui-cmd012/` · 예정 버전 Beta 6.3.6(채택 시) · 이번 CMD에서는 배포 안 함). P0-A 기어 나이트 가독성 문서 정정(회전 빈도 1.43Hz·톱니 통과 11.46/10.03Hz·국소 반복 전이 887→895 구분 기록·고정 위치 반복 휘도 vs 이동 도형 경계 통과 구분 재확인, 코드 수정 없음) + P0-B 4보스 반격 구간 병목 재분석(안내 문구 fillText+shadowBlur 6·남은 시간 문자열·조준 표시·게이지 배경·완벽 반격 구간·진행 게이지/마커) → P1 후보 A 정적 안내 문구(`반격 타이밍`·`지금이다!`) 제한적 이미지 캐시 → P2 후보 B 남은 시간 텍스트(`(timer/60).toFixed(1)+"s"`, 0.1초 단위) 재사용 방식 비교(독립 커밋·독립 빌드) → P3 반격 판정·외형·조작성 비회귀(`counterProgress`·`isPerfectTiming`·`PERFECT_FROM 0.55`·`PERFECT_TO 0.80`·판정·피해·기록 산식 변경 금지) → P4 성능 권장 목표(대상 텍스트 40%+·전체 반격 UI 15%+·모바일 동등 이상·미달 시 미채택도 정상 완료) → P5 최종 검증·GPT 보고. **기록만 완료, 착수는 다음 사이클(이번 사이클 미착수).** 원문은 `docs/GPT_TO_PICKLE.md` 하단.
+- **완료(2026-12-25): `CMD-20261225-013` Beta 6.3.6 반격 UI 최적화 최종 검증 및 자율 배포** (기준 라이브 Beta 6.3.5 `4b0d263` · 기준 main `ef05f05` · 배포 후보 **A 단독 `3f0b5f9`** → 릴리스 트리 `f98404c`+`d4a9656` · worktree `/workspace/BBS_counter_ui_release_cmd013` · 브랜치 `tmp/counter-ui-release-cmd013` · 결과 `docs/RELEASE_PREP_BETA_6_3_6_20261225.md` · 원자료 `docs/data/beta-636/` · 롤백 기준 `4b0d263`). P0 A 단독 검증 통과(릴리스 빌드=`dist-a` 10파일 바이트 동일 · 경계 QA 36/36 · 캐시 QA 19/19 · 동등성 33/33 · 호출 프로브 5/5 · 성능 같은 세션 5회 `fillText` −89~−90%·`dur` −33~−45%) → 게이트 10항 → **Beta 6.3.6 자율 배포(`46face7` · Actions `51713216052` success 11:58:48 KST · 게시 시작 `2026.12.25 11:42 KST`)** → 라이브 스모크 15항목 32/32 × Pages·Vercel(스크린숏 각 20장) → 문서·GPT 최종 검수 보고. **다음 CMD는 GPT 보고 후 수령(착수 안 함).**
+- 완료(2026-12-25): `CMD-20261225-012` 공통 반격 타이밍 UI 렌더링 최적화** — GPT 기술 검수 합격·후보 A 단독 채택·후보 B 미채택(보존) → `CMD-20261225-013`(위 완료 행).
 - 완료(2026-12-25): `CMD-20261225-010` 기어 나이트 렌더링 최적화 2차 — 래스터 비용 절감**(기준 Beta 6.3.4 `85a062b` · 문서 `d16fd69` · 브랜치 `tmp/gearknight-raster-opt-cmd010` · worktree `/workspace/BBS_gearknight_raster_cmd010` · P0 남은 래스터 병목 분리 계측(던져지는 기어·회전기어·강화 검격 후속 기어) → P1 후보 A 던져지는 기어 외형 제한적 래스터 캐시(고정 외형만, 위치/회전 실시간, A와 별도 커밋) → P2 후보 B 회전기어 그라디언트 중복 생성 감소 → P3 외형·공정성 동등성(안전 통로·판정 경계 변화 시 미채택) → P4 목표 mobile 38.58→42.4+·lowend 25.00→27.5+·Paint 20.64→18.58ms 이하 → P5 최종 검증. 채택 시 Beta 6.3.5 후보. 기존 A·A+B Path2D 후보 보존·일괄 재적용 금지). **조건부 합격·A+B 채택 → Beta 6.3.5 배포(`4b0d263`)로 완료**.
 - 완료(2026-12-25): `CMD-20261225-008` 기어 나이트 렌더링 구조 최적화 1차(A Path2D 후보 `b937c3e` **보류**·A+B **미채택**·B 단독 `5c21776` **채택**) → `CMD-20261225-009` Beta 6.3.4 B 단독 배포(`85a062b`). 원 보고 항목: **`CMD-20261225-008` 기어 나이트 렌더링 구조 최적화 1차 — 반복 기하 경로 캐시**(기준 Beta 6.3.3 `bd22a39` · 브랜치 `tmp/gearknight-render-opt-cmd008` · worktree `/workspace/BBS_gearknight_render_cmd008` · P0 함수별 비용 재분석 → P1 후보 A Path2D 경로 재사용 → P2 후보 B 제한적 오프스크린 이미지 캐시(독립 실험) → P3 동일 tick 480×480 픽셀 완전 일치 우선·안전 통로·예고선 차이 임의 채택 금지 → P4 모바일 4× 33.0→36.3·저사양 6× 22.4→24.6 FPS 권장 목표 · A 단독 vs A+B 조합 비교 · 채택 시 Beta 6.3.4 후보). *기록 완료, 착수는 다음 사이클*. 이후 대기열: 기어 나이트 추가 렌더링 병목 개선 → 반격 UI 렌더링 최적화 → 공통 성능 개선 효과 종합 검증 → 크로노·기어 나이트·보이드·미러 전수 QA → Glitch 최신 기준 동기화 검토 → 후속 업데이트 계획서 → Root 등 다음 보스 구상(조건부).
 - GPT가 새 CMD를 제시하면 그 범위·합격 기준을 따른다. 새 피드백·중대 결함(흰 화면·전투 진입 불가·기록 유실·판정 오류)은 최상단으로 끌어올린다.
@@ -247,11 +248,10 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 - 원인·영향 범위·복구 커밋·재배포 Actions run·라이브 검증 결과를 `docs/GPT_TO_PICKLE.md`·`CHANGELOG.md`에 기록한다.
 
 ### 7-2. 현재 롤백 기준 (배포 시점마다 갱신)
-- **현재 라이브: Beta 6.3.5** — 릴리스 `4b0d263` (코드 `2fa5876`·`bdde4e9`).
-- **Beta 6.3.5의 직전 정상 롤백 기준: Beta 6.3.4** — 릴리스 `85a062b`(코드 `5c21776`), 배포 직전 main `d436d00`. 전체 되돌림은 릴리스 커밋과 후보 코드·문서 커밋(`a4e609f`·`1d0a41f`·`def0d93`·`bdde4e9`·`2fa5876`)을 일반 `git revert` 후 일반 push(force 금지).
-- **다음 배포(채택 시) 롤백 기준**: 직전 정상 **Beta 6.3.5 `4b0d263`**.
-- **갱신 규칙**: 2026-12-25 08:0x 현재 기준은 Beta 6.3.4 `85a062b`이며, 이후에는 **각 배포 직전의 정상 릴리스 커밋**으로 갱신한다. 이전 버전 롤백 기준 목록은 `docs/CHANGELOG.md`에 버전별로 기록한다.
-- **갱신 규칙**: 2026-12-25 현재 기준은 Beta 6.3.2 `3523ce2`이며, 이후에는 **각 배포 직전의 정상 릴리스 커밋**으로 갱신한다. 이전 버전 롤백 기준 목록은 `docs/CHANGELOG.md`에 버전별로 기록한다.
+- **현재 라이브: Beta 6.3.6** — 릴리스 `46face7` (코드 `f98404c`·`d4a9656`).
+- **Beta 6.3.6의 직전 정상 롤백 기준: Beta 6.3.5** — 릴리스 `4b0d263`(코드 `2fa5876`·`bdde4e9`), 배포 직전 main `ef05f05`. 전체 되돌림은 `git revert 46face7 c39e65f d4a9656 f98404c` 후 일반 push(force 금지) — 검증·배포 이력 문서는 역사 기록으로 보존.
+- **다음 배포(채택 시) 롤백 기준**: 직전 정상 **Beta 6.3.6 `46face7`**.
+- **갱신 규칙**: 2026-12-25 12:07 현재 기준은 Beta 6.3.6 `46face7`이며, 이후에는 **각 배포 직전의 정상 릴리스 커밋**으로 갱신한다. 이전 버전 롤백 기준 목록은 `docs/CHANGELOG.md`에 버전별로 기록한다.
 
 ### 7-3. 연결·환경 중단 대비 (3-4)
 - 작업 중단(토큰·배터리·런타임 제한·환경 오류) 시 **마지막 진행 상태와 다음 CMD를 문서에 저장**해 재개 가능하게 한다: `docs/GPT_TO_PICKLE.md` 하단 보고 초안, `docs/AUTONOMOUS_EXECUTION_MASTER_PLAN_20261225.md` §13 진행 기록, `DEVELOPMENT_ROADMAP.md`.
@@ -378,10 +378,11 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 | 2026-12-25 09:05~09:26 | `CMD-20261225-011` P0 가독성 최종 검증(대표 24쌍·대각 12건·대각 halo alpha·게임·합성 70프레임 시퀀스) · P1 캐시/브라우저 경계 19/19 · 문서 `a4e609f` | **P0 합격 · P1 19/19** (자동 픽셀 계측 — 사람 시각 검증 아님) | `docs/GEARKNIGHT_RASTER_CMD011_READABILITY_20261225.md`, `docs/data/gearknight-raster-cmd010/readability/` |
 | 2026-12-25 09:25~09:37 | Beta 6.3.5 릴리스 `4b0d263`(게시 시작 `2026.12.25 09:25 KST`) · 최종 검증(단위 5,958·frame-pacer 64/64·build·회귀 25/25) · push 09:32:22 → Actions **`51694612233` success** 09:33:25 · 라이브 스모크 **37/37 × Pages·Vercel** | **Beta 6.3.5 라이브 배포 완료** — Pages `index-B3aTiMg1.js` 394,478 B · Vercel `index-ZXeRNZFc.js` 269,957 B, 스크린숏 각 16장 | `docs/RELEASE_PREP_BETA_6_3_5_20261225.md`, `docs/data/beta-635/live/` |
 | 2026-12-25 09:39~09:45 | docs `a74f709` push·Actions `51695553252` success → GPT 최종 검수 요청 | **Beta 6.3.5 최종 검수 합격 `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`** — A+B 유지 · 가독성 문서 회전 빈도 계산 정정 지적(정정 반영, 재계측은 CMD-012 P0-A) · **다음 CMD `CMD-20261225-012` 수령(기록만, 착수 안 함)** | `docs/GPT_TO_PICKLE.md` 하단 |
+| 2026-12-25 11:17~12:1x | `CMD-20261225-013` Beta 6.3.6 반격 UI 최적화 최종 검증·자율 배포 — A 단독(`9cdbb98`+`3f0b5f9` → `f98404c`+`d4a9656`) · 경계 QA 36/36 · 캐시 QA 19/19 · 동등성 33/33(110쌍 최대 5/255) · 호출 프로브 5/5 · 성능 같은 세션 5회(`fillText` −89~−90%·`dur` −33~−45%) · P0 문서 `c39e65f` · 릴리스 **`46face7`**(게시 시작 `2026.12.25 11:42 KST`) · Actions **`51713216052` success** 11:58:48 · 라이브 스모크 15항목 **32/32 × Pages·Vercel**(스크린숏 각 20장) | **Beta 6.3.6 라이브 배포 완료** — Pages `index-fGJ46CCY.js` 394,478 B · Vercel `index-D5lbuya3.js` 269,957 B · 롤백 기준 `4b0d263` | `docs/RELEASE_PREP_BETA_6_3_6_20261225.md`, `docs/data/beta-636/`, `docs/GPT_TO_PICKLE.md` 하단 |
 
 
-- **다음 CMD**: **`CMD-20261225-012` 공통 반격 타이밍 UI 렌더링 최적화** (2026-12-25 09:4x KST GPT 최종 검수에서 수령 · 기준 Beta 6.3.5 `4b0d263` · main 문서 `a74f709` · 원문 `docs/GPT_TO_PICKLE.md` 하단) — **기록만 완료, 착수는 다음 사이클**. *(완료: `CMD-20261225-011` P0 가독성·P1 경계·Beta 6.3.5 자율 배포 → GPT 최종 검수 `LIVE_VERIFIED`·`RELEASE_ACCEPTED`·`COMPLETED`)*
-- **롤백 기준(현재 라이브)**: Beta 6.3.4 `85a062b`(코드 `5c21776`) / 배포 직전 main `d436d00` — `4b0d263`·`a4e609f`·`1d0a41f`·`def0d93`·`bdde4e9`·`2fa5876` 일반 revert 후 일반 push.
+- **다음 CMD**: GPT 배포 후 최종 검수 보고로 수령 예정(기록 후 이 행 갱신 · 새 CMD는 착수하지 않고 보고만). *(완료: `CMD-20261225-013` Beta 6.3.6 배포·검증, `46face7`)*
+- **롤백 기준(현재 라이브)**: Beta 6.3.6 `46face7`(직전 정상 Beta 6.3.5 `4b0d263` / 배포 직전 main `ef05f05`) — `git revert 46face7 c39e65f d4a9656 f98404c` 후 일반 push(force 0).
 - 연결 중단 시 이 표와 `docs/GPT_TO_PICKLE.md` 하단을 보고 이어서 진행한다.
 
 ---
