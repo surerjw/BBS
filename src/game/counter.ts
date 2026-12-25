@@ -1,4 +1,5 @@
 import { ARENA } from './types';
+import { counterLabelTextCache } from './counterTextSpriteCache';
 
 /** 반격 기회가 열려 있는 시간 (60fps 기준 270프레임 = 4.5초) */
 export const COUNTER_WINDOW = 270;
@@ -102,12 +103,16 @@ export function drawCounterTiming(
   const by = ARENA.h - 40;
 
   ctx.save();
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillStyle = perfect ? accent.perfect : accent.label;
-  ctx.shadowColor = 'rgba(2, 6, 23, 0.9)';
-  ctx.shadowBlur = 6;
-  ctx.fillText(perfect ? '지금이다!' : '반격 타이밍', ARENA.w / 2, by - 8);
+  counterLabelTextCache.draw(ctx, {
+    text: perfect ? '지금이다!' : '반격 타이밍',
+    color: perfect ? accent.perfect : accent.label,
+    x: ARENA.w / 2,
+    y: by - 8,
+    font: 'bold 12px ui-sans-serif, system-ui, sans-serif',
+    align: 'center',
+    shadowColor: 'rgba(2, 6, 23, 0.9)',
+    shadowBlur: 6,
+  });
 
   // 트랙
   ctx.shadowBlur = 0;
