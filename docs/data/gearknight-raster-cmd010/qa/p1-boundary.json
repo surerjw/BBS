@@ -1,0 +1,374 @@
+{
+  "generatedAt": "2026-12-25T00:22:14.805Z",
+  "candDir": "/workspace/BBS_gearknight_raster_cmd010",
+  "baseDir": "/workspace/BBS_gearknight_cache_release_cmd009",
+  "checks": [
+    {
+      "name": "P1-1a 렌더 후 호출자 imageSmoothingEnabled/Quality 유지(기본)",
+      "ok": true,
+      "detail": {
+        "en": true,
+        "qu": "low",
+        "alpha": 1,
+        "blur": 0,
+        "dash": [],
+        "comp": "source-over"
+      }
+    },
+    {
+      "name": "P1-1b 강제 smoothing=false·quality=low 유지(덮어쓰기 없음)",
+      "ok": true,
+      "detail": {
+        "en": false,
+        "qu": "low",
+        "alpha": 1,
+        "blur": 0,
+        "dash": [],
+        "comp": "source-over"
+      }
+    },
+    {
+      "name": "P1-1c 강제 smoothing=true·quality=high 유지",
+      "ok": true,
+      "detail": {
+        "en": true,
+        "qu": "high",
+        "alpha": 1,
+        "blur": 0,
+        "dash": [],
+        "comp": "source-over"
+      }
+    },
+    {
+      "name": "P1-1d 설정 변경 전후 캐시 재사용(빌드 3 유지)",
+      "ok": true,
+      "detail": {
+        "first": 3,
+        "low": 3,
+        "high": 3
+      }
+    },
+    {
+      "name": "P1-1e 캐시 빌드 시점 메인 ctx 설정이 스프라이트 내용에 미반영(이상 설정 빌드 결과 = 기본 빌드 결과)",
+      "ok": true,
+      "detail": {
+        "weird": "2700d5de1a42fa16",
+        "plain": "2700d5de1a42fa16"
+      }
+    },
+    {
+      "name": "P1-1f 기준선과 동일하게 렌더 상태 비오염(alpha/blur/dash/comp)",
+      "ok": true,
+      "detail": {
+        "cand": {
+          "en": false,
+          "qu": "low",
+          "alpha": 1,
+          "blur": 0,
+          "dash": [],
+          "comp": "source-over"
+        },
+        "base": {
+          "en": false,
+          "qu": "low",
+          "alpha": 1,
+          "blur": 0,
+          "dash": [],
+          "comp": "source-over"
+        }
+      }
+    },
+    {
+      "name": "P1-2 실패 폴백 [createElementThrow] 예외 0·실패 1회·재시도 0",
+      "ok": true,
+      "detail": {
+        "error": null,
+        "stats": {
+          "enabled": false,
+          "entries": 0,
+          "keys": [],
+          "bytes": 0,
+          "budgetBytes": 2097152,
+          "maxEntries": 8,
+          "supersample": 2,
+          "builds": 0,
+          "hits": 0,
+          "misses": 1,
+          "evictions": 0,
+          "failures": 1
+        }
+      }
+    },
+    {
+      "name": "P1-2 실패 폴백 [createElementThrow] 480×480 SHA-256 = 기준선 벡터 완전 일치",
+      "ok": true,
+      "detail": {
+        "cand": [
+          "523cf17998457b7d",
+          "50e62a6701e5c004"
+        ],
+        "base": [
+          "523cf17998457b7d",
+          "50e62a6701e5c004"
+        ]
+      }
+    },
+    {
+      "name": "P1-2 실패 폴백 [getContextNull] 예외 0·실패 1회·재시도 0",
+      "ok": true,
+      "detail": {
+        "error": null,
+        "stats": {
+          "enabled": false,
+          "entries": 0,
+          "keys": [],
+          "bytes": 0,
+          "budgetBytes": 2097152,
+          "maxEntries": 8,
+          "supersample": 2,
+          "builds": 0,
+          "hits": 0,
+          "misses": 1,
+          "evictions": 0,
+          "failures": 1
+        }
+      }
+    },
+    {
+      "name": "P1-2 실패 폴백 [getContextNull] 480×480 SHA-256 = 기준선 벡터 완전 일치",
+      "ok": true,
+      "detail": {
+        "cand": [
+          "523cf17998457b7d",
+          "50e62a6701e5c004"
+        ],
+        "base": [
+          "523cf17998457b7d",
+          "50e62a6701e5c004"
+        ]
+      }
+    },
+    {
+      "name": "P1-2 실패 폴백 [setTransformThrow] 예외 0·실패 1회·재시도 0",
+      "ok": true,
+      "detail": {
+        "error": null,
+        "stats": {
+          "enabled": false,
+          "entries": 0,
+          "keys": [],
+          "bytes": 0,
+          "budgetBytes": 2097152,
+          "maxEntries": 8,
+          "supersample": 2,
+          "builds": 0,
+          "hits": 0,
+          "misses": 1,
+          "evictions": 0,
+          "failures": 1
+        }
+      }
+    },
+    {
+      "name": "P1-2 실패 폴백 [setTransformThrow] 480×480 SHA-256 = 기준선 벡터 완전 일치",
+      "ok": true,
+      "detail": {
+        "cand": [
+          "523cf17998457b7d",
+          "50e62a6701e5c004"
+        ],
+        "base": [
+          "523cf17998457b7d",
+          "50e62a6701e5c004"
+        ]
+      }
+    },
+    {
+      "name": "P1-3a 일반→복귀→일반: 상태별 올바른 스프라이트 선택(출력 = 단독 렌더)",
+      "ok": true,
+      "detail": {
+        "out1": "2700d5de1a42",
+        "ret": "a9a90288e3cf",
+        "out2": "2700d5de1a42"
+      }
+    },
+    {
+      "name": "P1-3b 일반↔복귀 전환에 새 빌드 없음(키 2종만 캐시)",
+      "ok": true,
+      "detail": {
+        "enabled": true,
+        "entries": 2,
+        "keys": [
+          "12|1|0",
+          "12|1|1"
+        ],
+        "bytes": 149056,
+        "budgetBytes": 2097152,
+        "maxEntries": 8,
+        "supersample": 2,
+        "builds": 2,
+        "hits": 1,
+        "misses": 2,
+        "evictions": 0,
+        "failures": 0
+      }
+    },
+    {
+      "name": "P1-3c 복귀/일반 출력이 서로 다름(외형 구분 유지)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "P1-4a 키 추가·퇴출 51회 전 과정 entries ≤ 8 · bytes ≤ 2MiB 위반 0",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "maxEntries": 8,
+        "maxBytes": 1406720
+      }
+    },
+    {
+      "name": "P1-4b 퇴출 동작·최종 상한 유지(상한 도달 뒤 evictions > 0 · 최종 entries 8)",
+      "ok": true,
+      "detail": {
+        "evictions": 42,
+        "entries": 8,
+        "builds": 50,
+        "uniqueKeysSeen": 50
+      }
+    },
+    {
+      "name": "P1-4c 이론적 최대 저장량(8 × r32 복귀 스프라이트) < 2MiB",
+      "ok": true,
+      "detail": {
+        "maxSingleBytes": 230400,
+        "eightMaxBytes": 1843200,
+        "budget": 2097152
+      }
+    },
+    {
+      "name": "P1-5 브라우저 경계 기록(Firefox/WebKit 미설치 → 미검증 · GPU 래스터 문자열 기록)",
+      "ok": true,
+      "detail": {
+        "firefox": {
+          "available": false,
+          "error": "browserType.launch: Executable doesn't exist at /workspace/.pw-browsers/firefox-1466/firefox/firefox",
+          "verified": false,
+          "note": "미설치 — Firefox/WebKit 검증 미검증 유지"
+        },
+        "webkit": {
+          "available": false,
+          "error": "browserType.launch: Executable doesn't exist at /workspace/.pw-browsers/webkit_ubuntu20.04_x64_special-2092/pw_run.sh",
+          "verified": false,
+          "note": "미설치 — Firefox/WebKit 검증 미검증 유지"
+        },
+        "hardwareAcceleratedChromium": {
+          "available": true,
+          "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "glVendor": "Google Inc. (Google)",
+          "softwareRaster": true,
+          "verified": false,
+          "note": "SwiftShader(소프트웨어 래스터) — 하드웨어 가속 Chromium 검증 미검증 유지"
+        }
+      }
+    }
+  ],
+  "browserBoundary": {
+    "firefox": {
+      "available": false,
+      "error": "browserType.launch: Executable doesn't exist at /workspace/.pw-browsers/firefox-1466/firefox/firefox",
+      "verified": false,
+      "note": "미설치 — Firefox/WebKit 검증 미검증 유지"
+    },
+    "webkit": {
+      "available": false,
+      "error": "browserType.launch: Executable doesn't exist at /workspace/.pw-browsers/webkit_ubuntu20.04_x64_special-2092/pw_run.sh",
+      "verified": false,
+      "note": "미설치 — Firefox/WebKit 검증 미검증 유지"
+    },
+    "hardwareAcceleratedChromium": {
+      "available": true,
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "glVendor": "Google Inc. (Google)",
+      "softwareRaster": true,
+      "verified": false,
+      "note": "SwiftShader(소프트웨어 래스터) — 하드웨어 가속 Chromium 검증 미검증 유지"
+    }
+  },
+  "notes": [
+    "8개·2MiB 상한은 스프라이트 캔버스 픽셀 저장량(size²×4B) 기준 이론적 상한이며 브라우저·GPU 실제 총 자원 사용량을 보장하지 않는다. 스프라이트 캔버스는 캐시에서 제거되면 참조가 사라진다."
+  ],
+  "smoothingRef": {
+    "out": "523cf17998457b7d74d7ed2952299719f53d9937b977333c56cbe588257cfd5b",
+    "ret": "9a4814893e3615fc73b3f1c1b14bdd93f81984752790936bbb960ab622b680ba",
+    "r9": "c5f072d4cb00304cf0fe9d5c32527ebc26c6bb98d40199d8101af0b2f47217ec"
+  },
+  "stateSelect": {
+    "refSha": {
+      "out": "2700d5de1a42fa16e41b602ff01f3a71b8cca6762525a766550a07f2f98cd990",
+      "ret": "a9a90288e3cfe05bbe191d79555e4bd78aa4b04f24847a3dc2fc30156389e560",
+      "outAfter": "2700d5de1a42fa16e41b602ff01f3a71b8cca6762525a766550a07f2f98cd990"
+    },
+    "seq": {
+      "out1": "2700d5de1a42fa16e41b602ff01f3a71b8cca6762525a766550a07f2f98cd990",
+      "ret": "a9a90288e3cfe05bbe191d79555e4bd78aa4b04f24847a3dc2fc30156389e560",
+      "out2": "2700d5de1a42fa16e41b602ff01f3a71b8cca6762525a766550a07f2f98cd990",
+      "ret2": "a9a90288e3cfe05bbe191d79555e4bd78aa4b04f24847a3dc2fc30156389e560"
+    },
+    "stats": {
+      "enabled": true,
+      "entries": 2,
+      "keys": [
+        "12|1|0",
+        "12|1|1"
+      ],
+      "bytes": 149056,
+      "budgetBytes": 2097152,
+      "maxEntries": 8,
+      "supersample": 2,
+      "builds": 2,
+      "hits": 1,
+      "misses": 2,
+      "evictions": 0,
+      "failures": 0
+    }
+  },
+  "cap": {
+    "maxEntries": 8,
+    "maxBytes": 1406720,
+    "violations": [],
+    "evictions0": 0,
+    "draws": 51,
+    "final": {
+      "enabled": true,
+      "entries": 8,
+      "keys": [
+        "9|0|0",
+        "4|0|0",
+        "5|0|0",
+        "6|0|0",
+        "7|0|0",
+        "8|0|0",
+        "10|0|0",
+        "11|1|0"
+      ],
+      "bytes": 120768,
+      "budgetBytes": 2097152,
+      "maxEntries": 8,
+      "supersample": 2,
+      "builds": 50,
+      "hits": 1,
+      "misses": 50,
+      "evictions": 42,
+      "failures": 0
+    },
+    "uniqueKeysSeen": 50,
+    "budgetBytes": 2097152,
+    "maxEntriesLimit": 8
+  },
+  "summary": {
+    "passed": 19,
+    "failed": 0,
+    "total": 19
+  }
+}

@@ -177,7 +177,8 @@ for (const spin of spins) {
   scenarios.push({ name: `r12ret-spin${deg}`, group: 'r12-returning-spin-sweep', bg: 'transparent', tick: 12, gears: [g({ spin, returning: true, returnAngle: 0.7, vx: -2.1, vy: -2.4, age: 70 })] });
   scenarios.push({ name: `r9-spin${deg}`, group: 'r9-chain-bullet-spin-sweep', bg: 'transparent', tick: 12, gears: [g({ spin, r: 9, vx: 4, vy: 0.5, age: 8, outFrames: 9999 })] });
 }
-for (const deg of [0, 15, 45]) {
+const PNG_ANGLES = args['png-angles'] ? String(args['png-angles']).split(',').map(Number) : [0, 15, 45];
+for (const deg of PNG_ANGLES) {
   pngNames.add(`r12out-spin${deg}`); pngNames.add(`r12ret-spin${deg}`); pngNames.add(`r9-spin${deg}`);
 }
 // 배경 위 / 서브픽셀 / 흔들림 / 복귀 점선 맥동(tick) / 화면 경계 잘림 / 다중 혼합
