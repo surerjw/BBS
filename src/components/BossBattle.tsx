@@ -945,7 +945,10 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
           s.timeReverseTimer -= 1;
           s.boss.attackTimer = s.timeReverseTimer;
           if (s.timeReverseTimer === 0) completeReversalRef.current();
-        } else {
+        } else if (nextAttackRef.current == null) {
+        // CMD-20261225-016: 반격 성공 후 다음 공격이 예약된 900ms 전환 대기(nextAttackRef) 동안에는
+        // 이전 공격 창의 타이머·패턴 진행·스폰·판정(검격/탄환)을 진행하지 않는다.
+        // inPlay·이동·게임 시계·연출은 그대로 두고 공격 진행 경로만 제한한다.
         s.boss.attackTimer -= 1;
         s.boss.patternTick += 1;
 
