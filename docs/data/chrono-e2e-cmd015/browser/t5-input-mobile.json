@@ -1,0 +1,502 @@
+{
+  "desktopMove": {
+    "right": {
+      "dx": 26,
+      "dy": 0
+    },
+    "left": {
+      "dx": -26,
+      "dy": 0
+    },
+    "upDiag": {
+      "dx": 18.38,
+      "dy": -18.38
+    },
+    "downDiag": {
+      "dx": -18.38,
+      "dy": 18.38
+    },
+    "wasd": {
+      "dx": 26,
+      "dy": 0
+    },
+    "wasdDiag": {
+      "dx": -18.38,
+      "dy": 18.38
+    },
+    "dupSame": {
+      "dx": 26,
+      "dy": 0
+    },
+    "opposite": {
+      "dx": 0,
+      "dy": 0
+    },
+    "arrowWasdMix": {
+      "dx": 0,
+      "dy": 0
+    },
+    "snap": {
+      "tick": 101,
+      "overlay": "bossTurn",
+      "reactOverlay": "bossTurn",
+      "turn": "boss",
+      "counterTimer": 0,
+      "counterConsumed": true,
+      "counterHold": 0,
+      "bossHits": 0,
+      "hp": 5,
+      "invuln": 0,
+      "px": 273.62,
+      "py": 428.38,
+      "cycle": 1,
+      "stageNo": 1,
+      "reversalArmed": false,
+      "timeReverseTimer": 0,
+      "attackKind": "hands",
+      "attackTimer": 349,
+      "attackDuration": 450,
+      "patternTick": 101,
+      "rampageActive": false,
+      "rampageStarted": false,
+      "bullets": 8,
+      "blades": 0,
+      "unfired": 0,
+      "keys": 0,
+      "joyX": 0,
+      "joyY": 0,
+      "floats": [],
+      "gate": null
+    }
+  },
+  "counterBoundary": [
+    {
+      "order": 1,
+      "openedOverlay": "playerTurn",
+      "openedTimer": 270
+    },
+    {
+      "playerTurnMove10": 42,
+      "timerAt": 250
+    },
+    {
+      "pressAt": 121,
+      "bossHits": 1,
+      "floats": [
+        "완벽한 반격!",
+        "강타!"
+      ],
+      "msg": "공격 기회! 스페이스바 또는 클릭으로 공격하세요.",
+      "overlay": "bossTurn"
+    },
+    {
+      "pressAt": 122,
+      "bossHits": 2,
+      "floats": [
+        "강타!"
+      ],
+      "msg": "공격 기회! 스페이스바 또는 클릭으로 공격하세요.",
+      "overlay": "bossTurn"
+    },
+    {
+      "pressAt": 54,
+      "bossHits": 3,
+      "floats": [
+        "완벽한 반격!",
+        "강타!"
+      ],
+      "msg": "공격 기회! 스페이스바 또는 클릭으로 공격하세요.",
+      "overlay": "bossTurn"
+    }
+  ],
+  "missResume": {
+    "opened": {
+      "tick": 450,
+      "timer": 270
+    },
+    "afterMiss": {
+      "overlay": "bossTurn",
+      "turn": "boss",
+      "counterTimer": 0,
+      "attackKind": "hourglass",
+      "attackTimer": 450,
+      "bossHits": 0,
+      "floats": [
+        "타이밍 놓침"
+      ]
+    },
+    "msg": "반격 타이밍을 놓쳤다! 크로노가 다시 공격해 온다."
+  },
+  "missPageErrors": [],
+  "dbRequests": [],
+  "mobile_390x844": {
+    "hud": {
+      "width": 390,
+      "height": 844,
+      "docScrollW": 390,
+      "canvas": {
+        "x": 16,
+        "y": 208,
+        "w": 358,
+        "h": 358,
+        "fs": 16
+      },
+      "buttons": [
+        {
+          "t": "타이틀로",
+          "r": {
+            "x": 16,
+            "y": 49,
+            "w": 56,
+            "h": 44,
+            "fs": 14
+          }
+        },
+        {
+          "t": "",
+          "r": {
+            "x": 330,
+            "y": 49,
+            "w": 44,
+            "h": 44,
+            "fs": 16
+          }
+        }
+      ],
+      "paragraphs": [
+        {
+          "t": "시곗바늘 탄환이 양쪽에서 날아온다!",
+          "r": {
+            "x": 29,
+            "y": 763,
+            "w": 259,
+            "h": 19,
+            "fs": 14
+          },
+          "fs": 14
+        }
+      ],
+      "spans": [
+        {
+          "t": "1단계 패턴",
+          "r": {
+            "x": 317,
+            "y": 100,
+            "w": 57,
+            "h": 16,
+            "fs": 12
+          },
+          "fs": 12
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 24,
+            "y": 534,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 40,
+            "y": 534,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 57,
+            "y": 534,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 73,
+            "y": 534,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 89,
+            "y": 534,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "이동 조이스틱",
+          "r": {
+            "x": 144,
+            "y": 681,
+            "w": 69,
+            "h": 17,
+            "fs": 11
+          },
+          "fs": 11
+        },
+        {
+          "t": "회피 중... 8s",
+          "r": {
+            "x": 300,
+            "y": 765,
+            "w": 61,
+            "h": 16,
+            "fs": 12
+          },
+          "fs": 12
+        }
+      ],
+      "overflowX": false,
+      "touch": true
+    },
+    "joy": {
+      "joyInfo": {
+        "left": 80,
+        "top": 689,
+        "w": 112,
+        "h": 112
+      },
+      "j1": {
+        "joy": {
+          "x": 1,
+          "y": 0
+        },
+        "dx": 26,
+        "dy": 0
+      },
+      "j2": {
+        "a": {
+          "joyX": 1
+        },
+        "dx": 0,
+        "dy": 0
+      },
+      "j3": {
+        "joy": {
+          "x": 0,
+          "y": 0
+        },
+        "dx": 0,
+        "dy": 0
+      }
+    },
+    "land": {
+      "overlay": "paused",
+      "text": "타이틀로\n시계탑의 관리자 크로노\n1단계 패턴\n♥\n♥\n♥\n♥\n♥\n이동 조이스틱\n\n가로 화면 — 세로로 돌리면 멈춘 자리에서 이어집니다.\n\n일시정지\n\n탭을 떠난 동안 게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.\n\n계속하기\n기록 없이 타이틀로\n세로 화면으로 돌려",
+      "hasGate": true,
+      "innerW": 844,
+      "innerH": 390
+    },
+    "portraitBack": {
+      "overlay": "bossTurn",
+      "invuln": 89
+    },
+    "pageErrors": [],
+    "dbRequests": []
+  },
+  "mobile_320x568": {
+    "hud": {
+      "width": 320,
+      "height": 568,
+      "docScrollW": 320,
+      "canvas": {
+        "x": 20,
+        "y": 106,
+        "w": 281,
+        "h": 281,
+        "fs": 16
+      },
+      "buttons": [
+        {
+          "t": "타이틀로",
+          "r": {
+            "x": 16,
+            "y": 8,
+            "w": 56,
+            "h": 44,
+            "fs": 14
+          }
+        },
+        {
+          "t": "",
+          "r": {
+            "x": 260,
+            "y": 8,
+            "w": 44,
+            "h": 44,
+            "fs": 16
+          }
+        }
+      ],
+      "paragraphs": [
+        {
+          "t": "시곗바늘 탄환이 양쪽에서 날아온다!",
+          "r": {
+            "x": 29,
+            "y": 517,
+            "w": 189,
+            "h": 39,
+            "fs": 14
+          },
+          "fs": 14
+        }
+      ],
+      "spans": [
+        {
+          "t": "1단계 패턴",
+          "r": {
+            "x": 247,
+            "y": 59,
+            "w": 57,
+            "h": 16,
+            "fs": 12
+          },
+          "fs": 12
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 28,
+            "y": 355,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 44,
+            "y": 355,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 60,
+            "y": 355,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 76,
+            "y": 355,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "♥",
+          "r": {
+            "x": 93,
+            "y": 355,
+            "w": 12,
+            "h": 24,
+            "fs": 16
+          },
+          "fs": 16
+        },
+        {
+          "t": "이동 조이스틱",
+          "r": {
+            "x": 144,
+            "y": 441,
+            "w": 69,
+            "h": 17,
+            "fs": 11
+          },
+          "fs": 11
+        },
+        {
+          "t": "회피 중... 8s",
+          "r": {
+            "x": 230,
+            "y": 528,
+            "w": 61,
+            "h": 16,
+            "fs": 12
+          },
+          "fs": 12
+        }
+      ],
+      "overflowX": false,
+      "touch": true
+    },
+    "joy": {
+      "joyInfo": {
+        "left": 80,
+        "top": 449.5,
+        "w": 112,
+        "h": 112
+      },
+      "j1": {
+        "joy": {
+          "x": 1,
+          "y": 0
+        },
+        "dx": 26,
+        "dy": 0
+      },
+      "j2": {
+        "a": {
+          "joyX": 1
+        },
+        "dx": 0,
+        "dy": 0
+      },
+      "j3": {
+        "joy": {
+          "x": 0,
+          "y": 0
+        },
+        "dx": 0,
+        "dy": 0
+      }
+    },
+    "land": {
+      "overlay": "paused",
+      "text": "타이틀로\n시계탑의 관리자 크로노\n1단계 패턴\n♥\n♥\n♥\n♥\n♥\n이동 조이스틱\n\n가로 화면 — 세로로 돌리면 멈춘 자리에서 이어집니다.\n\n일시정지\n\n탭을 떠난 동안 게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.\n\n계속하기\n기록 없이 타이틀로\n세로 화면으로 돌려",
+      "hasGate": true,
+      "innerW": 568,
+      "innerH": 320
+    },
+    "portraitBack": {
+      "overlay": "bossTurn",
+      "invuln": 89
+    },
+    "pageErrors": [],
+    "dbRequests": []
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-27T15:46:02.252Z",
+  "baseMain": "dd0b226",
+  "live": "Beta 6.3.6 46face7",
+  "worktree": "/workspace/BBS_chrono_e2e_cmd015",
+  "branch": "tmp/chrono-e2e-qa-cmd015",
+  "typecheck": "0 errors",
+  "eslint": {
+    "errors": 0,
+    "warnings": 1,
+    "warning": "BossBattle.tsx:1234 react-hooks/exhaustive-deps (기존)"
+  },
+  "unit": {
+    "suites": 22,
+    "checks": 5958,
+    "allPass": true,
+    "counts": {
+      "nickname": 76,
+      "auth": 67,
+      "chronoCurve": 404,
+      "achievements": 51,
+      "voidBoss": 545,
+      "voidCollapseFade": 37,
+      "gearKnight": 81,
+      "playtest": 91,
+      "gearTwinThrowRoom": 1398,
+      "gearEndless": 205,
+      "gearEndless812": 485,
+      "voidDodge": 51,
+      "voidEndless": 104,
+      "mirrorBoss": 984,
+      "mirrorGenerator": 255,
+      "mirrorRender": 56,
+      "mirrorBattle": 122,
+      "mirrorRampage": 31,
+      "soundBgm": 139,
+      "recordsIntegrity": 89,
+      "recordsWebLocks": 197,
+      "mirrorEdge": 490
+    }
+  },
+  "framePacer": "64/64",
+  "build": {
+    "file": "dist/assets/index-D5lbuya3.js",
+    "bytes": 269957,
+    "gzipKB": 82.55,
+    "sha256": "0b29bd948b8147ed717957da174e145dc57cb2ffcc632c12a57d8f596d17d244",
+    "indexHtmlSha256": "f19b643135760306f1835f770f1f205643b9bf2cff3fcb5eb24fdf79f77f3093"
+  },
+  "audio": {
+    "tracks": {
+      "chrono.mp3": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "gearknight.mp3": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "mirror.mp3": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "title.mp3": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "void.mp3": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+    },
+    "equalToPublic": true
+  },
+  "distGlitchMatches": 0,
+  "gameCodeChanged": false,
+  "dbWrites": 0,
+  "existingEvidenceRerun": {
+    "chronoCounterBoundaryQa": "5/5 pass (docs/data/chrono-e2e-cmd015/p5/rerun-chrono-counter-boundary/result.json)",
+    "chronoCounterConsumeQa": "20/20 chrono+회귀 checks pass; 이후 Glitch 회귀 구간은 6.3.6 로스터에 Glitch 없어 TimeoutError(기대: 미출시 보스) — docs/data/chrono-e2e-cmd015/p5/rerun-chrono-counter-consume/consume.log",
+    "chronoPauseQa": "12/12 pass (docs/data/chrono-e2e-cmd015/p5/rerun-chrono-pause/result.json)",
+    "inputStuckQa": "31/31 통과(chrono·gearknight·void·3보스 공통) 후 Glitch 회귀 구간에서 동일하게 TimeoutError(미출시 보스) — p5/rerun-input-stuck/inputStuck.log"
+  }
+}
