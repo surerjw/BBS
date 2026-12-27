@@ -88,6 +88,12 @@ export interface SimOptions {
   maxFrames?: number;
   /** 정적 분석용: 플레이어를 무형(ghost)으로 둔다 — 피격·탄 제거 없음(필드 전개만). */
   ghost?: boolean;
+  /**
+   * CMD-20261225-016: 900ms 다음 공격 예약 대기(`pendingKind !== null`) 동안 공격 진행을 차단한다.
+   * - false: CMD-015 기준선(BossBattle.tsx 수정 전 루프) 재현 — 대기 중에도 attackTimer/patternTick이 진행된다.
+   * - true(기본): CMD-016 수정 후 컴포넌트(`nextAttackRef.current == null` 가드) 미러.
+   */
+  pendingGuard?: boolean;
 }
 
 export interface HitEvent {
@@ -160,6 +166,7 @@ export interface ChronoSim {
   freeze: number;
   pendingKind: AttackKind | null;
   pendingWait: number;
+  pendingGuard: boolean;
   announcedStage: number;
   cycle12Cleared: boolean;
 
@@ -290,6 +297,7 @@ function createSimBase(opts: SimOptions): ChronoSim {
     freeze: 0,
     pendingKind: null,
     pendingWait: 0,
+    pendingGuard: opts.pendingGuard ?? true,
     announcedStage: 1,
     cycle12Cleared: false,
     hpAtRampageEntry: null,
@@ -647,7 +655,7 @@ export function stepChronoSim(sim: ChronoSim, input: { x: number; y: number }): 
       sim.timeReverseTimer -= 1;
       sim.attackTimer = sim.timeReverseTimer;
       if (sim.timeReverseTimer === 0) completeReversal(sim);
-    } else {
+    } else if (!sim.pendingGuard || sim.pendingKind === null) {
       sim.attackTimer -= 1;
       sim.patternTick += 1;
       const isRampage = sim.mode === 'impossible' && sim.rampageActive;
