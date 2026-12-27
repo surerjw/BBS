@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-12-27T21:29:09.014Z",
+  "tests": {
+    "natural": {
+      "allOk": true,
+      "checks": {
+        "s3BossTurnFrameRows": true,
+        "phase1_270": true,
+        "phase2_269plusEnd": true,
+        "transitionExactlyOnce": true,
+        "d269State": true,
+        "d270StateBeforeSwitch": true,
+        "d271StateAfterSwitch": true,
+        "d271FreshThrown": true,
+        "d271SlashWindup": true,
+        "d271ChainGears": true,
+        "d271NoChainBulletsYet": true,
+        "noRotorAfterSwitch": true,
+        "phase2NoChainBulletBeforeEngage": true,
+        "firstSlashFireDs": true,
+        "firstSlashFiresOneEach": true,
+        "slashResidue45AtFire": true,
+        "slashLifetime45": true,
+        "restartAt451": true,
+        "secondSlashFireDs": true,
+        "d450BeforeRestart": true,
+        "switchMessageDom": true,
+        "fxNoNewEffectsAtSwitch": true,
+        "counterEntersPlayerTurn": true,
+        "s4StartsAfterCounter": true,
+        "s4BaselineSeq": true,
+        "s4WindowFrames": true,
+        "s4AttackWindow540": true,
+        "rampageStartedAfterS4": true,
+        "rampageWarn120": true,
+        "rampageFivePhases": true,
+        "victory": true
+      }
+    },
+    "ghost-rotor": {
+      "allOk": true,
+      "checks": {
+        "found270": true,
+        "oldStateWouldHit": true,
+        "noHitAtTransition": true,
+        "noGhostHitInWatch": true,
+        "rotorCleared": true,
+        "oldThrownCleared": true,
+        "switchedOnce": true
+      }
+    },
+    "ghost-thrown": {
+      "allOk": true,
+      "checks": {
+        "found270": true,
+        "oldStateWouldHit": true,
+        "noHitAtTransition": true,
+        "noGhostHitInWatch": true,
+        "rotorCleared": true,
+        "oldThrownCleared": true,
+        "switchedOnce": true
+      }
+    },
+    "multiHz": {
+      "allOk": true,
+      "checks": {
+        "allReached271": true,
+        "allTransitionOnce": true,
+        "sameStateD1": true,
+        "sameStateD269": true,
+        "sameStateD270": true,
+        "sameStateD271": true,
+        "sameStateD272": true,
+        "allAt271Details": true
+      }
+    },
+    "pause": {
+      "checks": {}
+    },
+    "hitstopAt270": {
+      "allOk": true,
+      "checks": {
+        "threeFrozenFrames": true,
+        "stateFrozenDuringHitstop": true,
+        "switchedRightAfterFreeze": true,
+        "switchedOnce": true,
+        "continuesAfter": true
+      }
+    },
+    "hitBeforeSwitch": {
+      "allOk": true,
+      "checks": {
+        "hitBeforeSwitch": true,
+        "hitFrameStillPhase1": true,
+        "switchNextFrameOnceNormal": true,
+        "hpUnchangedAtSwitch": true
+      }
+    },
+    "input": {
+      "allOk": true,
+      "checks": {
+        "moveBefore": true,
+        "noDriftAfterRelease": true,
+        "moveAroundSwitch": true,
+        "keyHeldAcrossSwitch": true,
+        "noStuckAfterKeyUp": true,
+        "moveLeftNormal": true,
+        "pausedClearsKeys": true
+      }
+    },
+    "mobile": {
+      "checks": {}
+    },
+    "retry": {
+      "allOk": true,
+      "checks": {
+        "firstRunTransitionOnce": true,
+        "missCycled": true,
+        "restartedStage3FromPhase1": true,
+        "secondTransitionOnce": true,
+        "secondAt271": true
+      }
+    }
+  }
+}
