@@ -1,0 +1,451 @@
+{
+  "site": "pages",
+  "baseUrl": "https://surerjw.github.io/BBS/",
+  "startedAt": "2026-12-27T21:36:10.542Z",
+  "blockedDb": [
+    "GET https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records?select=result%2Cboss_id%2Cmaze_seconds%2Chp_left%2Ccreated_at&order=created_at.desc&limit=8",
+    "GET https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records?select=result%2Cboss_id%2Cmaze_seconds%2Chp_left%2Ccreated_at&order=created_at.desc&limit=8",
+    "GET https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records?select=result%2Cboss_id%2Cmaze_seconds%2Chp_left%2Ccreated_at&order=created_at.desc&limit=8",
+    "GET https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records?select=result%2Cboss_id%2Cmaze_seconds%2Chp_left%2Ccreated_at&order=created_at.desc&limit=8",
+    "GET https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records?select=result%2Cboss_id%2Cmaze_seconds%2Chp_left%2Ccreated_at&order=created_at.desc&limit=8",
+    "GET https://mzuqlnajrxugutqdvnoi.supabase.co/rest/v1/clock_tower_records?select=result%2Cboss_id%2Cmaze_seconds%2Chp_left%2Ccreated_at&order=created_at.desc&limit=8"
+  ],
+  "dbWrites": [],
+  "consoleErrors": [],
+  "blockedDbConsole": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "tests": {
+    "impossible": {
+      "allOk": true,
+      "checks": {
+        "s3TransitionOnce": true,
+        "s3Phase1AndPhase2Seq": true,
+        "s3D269": true,
+        "s3D271": true,
+        "s3NoRotorAfterSwitch": true,
+        "s3Restart451": true,
+        "s3SlashFires": true,
+        "s4Baseline": true,
+        "rampage5": true,
+        "victory4497": true
+      },
+      "summary": {
+        "s3Transitions": 1,
+        "s3D269": {
+          "seq": [
+            "rotor",
+            "throw"
+          ],
+          "rot": 1,
+          "t12": 6,
+          "su": 0,
+          "atk": 271
+        },
+        "s3D271": {
+          "seq": [
+            "throw",
+            "slash",
+            "chain"
+          ],
+          "rot": 0,
+          "t12": 4,
+          "su": 4,
+          "cga": 4,
+          "wind": "35,47,59,71",
+          "atk": 269
+        },
+        "slashFires": [
+          306,
+          318,
+          330,
+          342,
+          486,
+          498,
+          510,
+          522
+        ],
+        "s4": {
+          "seq": [
+            "rotor",
+            "throw",
+            "chain"
+          ],
+          "sawSlash": false,
+          "sawRotor": true,
+          "sawChain": true,
+          "sawThrow": true,
+          "nonRamRows": 543
+        },
+        "ramPhases": [
+          {
+            "phase": 0,
+            "rt": 120,
+            "seq": [
+              "throw",
+              "chain"
+            ],
+            "tick": 2997
+          },
+          {
+            "phase": 1,
+            "rt": 330,
+            "seq": [
+              "rotor",
+              "throw"
+            ],
+            "tick": 3207
+          },
+          {
+            "phase": 2,
+            "rt": 720,
+            "seq": [
+              "slash",
+              "chain"
+            ],
+            "tick": 3597
+          },
+          {
+            "phase": 3,
+            "rt": 1050,
+            "seq": [
+              "throw",
+              "chain"
+            ],
+            "tick": 3927
+          },
+          {
+            "phase": 4,
+            "rt": 1290,
+            "seq": [
+              "slash"
+            ],
+            "tick": 4167
+          }
+        ],
+        "victory": {
+          "tick": 4497,
+          "bh": 4,
+          "st": 4,
+          "hp": 5
+        },
+        "s3RotorFrames": 274
+      }
+    },
+    "shots": {
+      "allOk": true,
+      "states": {
+        "a": {
+          "tick": 1753,
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "ct": 90,
+          "bh": 2,
+          "hp": 5,
+          "st": 3,
+          "cy": 1,
+          "d": 200,
+          "pt": 200,
+          "atk": 340,
+          "seq": [
+            "rotor",
+            "throw"
+          ],
+          "rot": 1,
+          "t12": 8,
+          "t9": 0,
+          "su": 0,
+          "sf": 0,
+          "cga": 0,
+          "ram": 0,
+          "rph": -1,
+          "rt": 0,
+          "wind": ""
+        },
+        "b": {
+          "tick": 1823,
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "ct": 90,
+          "bh": 2,
+          "hp": 5,
+          "st": 3,
+          "cy": 1,
+          "d": 270,
+          "pt": 270,
+          "atk": 270,
+          "seq": [
+            "rotor",
+            "throw"
+          ],
+          "rot": 1,
+          "t12": 6,
+          "t9": 0,
+          "su": 0,
+          "sf": 0,
+          "cga": 0,
+          "ram": 0,
+          "rph": -1,
+          "rt": 0,
+          "wind": ""
+        },
+        "sw": {
+          "tick": 1824,
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "ct": 90,
+          "bh": 2,
+          "hp": 5,
+          "st": 3,
+          "cy": 1,
+          "d": 271,
+          "pt": 271,
+          "atk": 269,
+          "seq": [
+            "throw",
+            "slash",
+            "chain"
+          ],
+          "rot": 0,
+          "t12": 4,
+          "t9": 0,
+          "su": 4,
+          "sf": 0,
+          "cga": 4,
+          "ram": 0,
+          "rph": -1,
+          "rt": 0,
+          "wind": "35,47,59,71"
+        },
+        "swMsg": "기어 나이트가 검격과 톱니로 공세를 바꾼다! 경고선을 읽어라!",
+        "c": {
+          "tick": 1863,
+          "overlay": "bossTurn",
+          "turn": "boss",
+          "ct": 90,
+          "bh": 2,
+          "hp": 5,
+          "st": 3,
+          "cy": 1,
+          "d": 310,
+          "pt": 310,
+          "atk": 230,
+          "seq": [
+            "throw",
+            "slash",
+            "chain"
+          ],
+          "rot": 0,
+          "t12": 4,
+          "t9": 10,
+          "su": 3,
+          "sf": 1,
+          "cga": 4,
+          "ram": 0,
+          "rph": -1,
+          "rt": 0,
+          "wind": "8,20,32"
+        }
+      }
+    },
+    "easyNormal": {
+      "easy": {
+        "allOk": true,
+        "checks": {
+          "s3RotorOnly": true,
+          "s4ThreeCombo": true,
+          "noSeqViolation": true,
+          "noRotorSlashCoexist": true
+        },
+        "guard": 2118,
+        "s3First": "rotor",
+        "s4First": "throw+chain+slash",
+        "s3": {
+          "seq": [
+            "rotor"
+          ],
+          "rot": 1,
+          "t12": 0,
+          "su": 0
+        },
+        "s4": {
+          "seq": [
+            "throw",
+            "chain",
+            "slash"
+          ],
+          "rot": 0,
+          "t12": 2,
+          "su": 0,
+          "sf": 2
+        },
+        "s3RotorsMax": 1,
+        "s4RotorsMax": 0,
+        "seqBad": 0,
+        "coexist": 0
+      },
+      "normal": {
+        "allOk": true,
+        "checks": {
+          "s3RotorOnly": true,
+          "s4ThreeCombo": true,
+          "noSeqViolation": true,
+          "noRotorSlashCoexist": true
+        },
+        "guard": 2118,
+        "s3First": "rotor",
+        "s4First": "slash+chain+throw",
+        "s3": {
+          "seq": [
+            "rotor"
+          ],
+          "rot": 2,
+          "t12": 0,
+          "su": 0
+        },
+        "s4": {
+          "seq": [
+            "slash",
+            "chain",
+            "throw"
+          ],
+          "rot": 0,
+          "t12": 3,
+          "su": 0,
+          "sf": 3
+        },
+        "s3RotorsMax": 2,
+        "s4RotorsMax": 0,
+        "seqBad": 0,
+        "coexist": 0
+      }
+    },
+    "hard": {
+      "allOk": true,
+      "checks": {
+        "hardS3Unchanged": true,
+        "hardS4RotorPlusOne": true
+      },
+      "guard": 2118,
+      "s3Seqs": [
+        "chain+slash+throw"
+      ],
+      "s4Seqs": [
+        "rotor+throw"
+      ],
+      "s3": {
+        "seq": [
+          "chain",
+          "slash",
+          "throw"
+        ],
+        "rot": 0,
+        "sf": 3
+      },
+      "s4": {
+        "seq": [
+          "rotor",
+          "throw"
+        ],
+        "rot": 3,
+        "t12": 4,
+        "cga": 0
+      },
+      "s3Done": true
+    },
+    "endless": {
+      "allOk": true,
+      "checks": {
+        "hud1_1": true,
+        "cycle1Rules": true,
+        "reachedCycle2Stage1": true,
+        "noRotorSlashCoexist": true
+      },
+      "hudStart": {
+        "cy": 1,
+        "st": 1,
+        "seq": [
+          "throw"
+        ]
+      },
+      "has1_1": true,
+      "entries": [
+        {
+          "k": "1-1-throw",
+          "cy": 1,
+          "st": 1,
+          "seq": [
+            "throw"
+          ]
+        },
+        {
+          "k": "1-2-slash+throw",
+          "cy": 1,
+          "st": 2,
+          "seq": [
+            "throw",
+            "slash"
+          ]
+        },
+        {
+          "k": "1-3-chain+slash+throw",
+          "cy": 1,
+          "st": 3,
+          "seq": [
+            "throw",
+            "slash",
+            "chain"
+          ]
+        },
+        {
+          "k": "1-4-rotor+throw",
+          "cy": 1,
+          "st": 4,
+          "seq": [
+            "rotor",
+            "throw"
+          ]
+        },
+        {
+          "k": "2-1-throw",
+          "cy": 2,
+          "st": 1,
+          "seq": [
+            "throw"
+          ]
+        }
+      ],
+      "has2_1": true,
+      "reached": {
+        "cy": 2,
+        "st": 1,
+        "seq": [
+          "throw"
+        ]
+      },
+      "coexist": 0,
+      "bodySnippet": "타이틀로\n기계 탑의 수호자 기어 나이트\n사이클 2 · 1단계\n♥\n♥\n♥\n♥\n♥\nCYCLE 2\n1단계\n생존 30초 / 최고 —\n도달 2사이클 1단계\n첫 기록에 도전 중\n\n기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라!\n\n회피 중... 8s"
+    }
+  },
+  "shots": [
+    {
+      "name": "virt-gearknight-impossible-s3-phase1-rotor",
+      "file": "docs/data/beta-640/live/virtual/virt-gearknight-impossible-s3-phase1-rotor.png"
+    },
+    {
+      "name": "virt-gearknight-impossible-s3-transition-271",
+      "file": "docs/data/beta-640/live/virtual/virt-gearknight-impossible-s3-transition-271.png"
+    },
+    {
+      "name": "virt-gearknight-impossible-s3-slash-fired",
+      "file": "docs/data/beta-640/live/virtual/virt-gearknight-impossible-s3-slash-fired.png"
+    }
+  ],
+  "finishedAt": "2026-12-27T21:36:54.376Z",
+  "dbWritesZero": true
+}
