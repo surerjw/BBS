@@ -179,7 +179,8 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
     // 불가능: 단계마다 요소를 하나씩 더한다. 이미 익힌 네 패턴만 조합한다.
     if (stage === 1) return ['throw', 'chain'];
     if (stage === 2) return shuffle(three);
-    if (stage === 3) return ['rotor', 'throw'];
+    // CMD-20261225-019 후보 B(격리 실험): 3단계에 기어 톱니를 더해 3종 복합으로 보강한다.
+    if (stage === 3) return ['rotor', 'throw', 'chain'];
     // 4단계는 회전기어 + 던지기 + 톱니. 검격은 회전기어와 겹치지 않는다.
     return ['rotor', 'throw', 'chain'];
   }
