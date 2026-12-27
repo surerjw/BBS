@@ -1,0 +1,9624 @@
+{
+ "generatedAt": "2026-12-27T22:42:29",
+ "method": {
+  "shiftPx": 4,
+  "residualRatio": 0.35,
+  "eps": 0.002,
+  "definition": "transition=WCAG 상대휘도 10% 이상 변화(어두운 쪽<0.80) · motion-explained=±4px 공간 변위로 잔차 ≤35% 설명 · in-place=그 외 같은 자리 휘도 변화",
+  "note": "자동 픽셀 계측이며 사람 시각·광과민 안전을 보증하지 않는다. 사람에게 문제 점멸을 직접 노출하지 않는다. 기준선 Beta 6.3.4(85a062b) vs 현재 Beta 6.3.6(46face7)."
+ },
+ "frequencyCorrection": {
+  "spinRadPerFrame": 0.15,
+  "fps": 60,
+  "gearRotationHz": 1.432,
+  "teethPassHz8": 11.459,
+  "teethPassHz7": 10.027,
+  "note": "톱니 8개≈11.46Hz·7개≈10.03Hz — 회전 자체가 3Hz 미만이라도 점멸 안전 근거가 될 수 없다."
+ },
+ "scenes": {
+  "spin-r12out": {
+   "mask": "spin r12out 180f (0.15 rad/frame)",
+   "frames": 180,
+   "zonePixels": 2121,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 1426,
+      "ge8": 1419,
+      "ge12": 1411
+     },
+     "motionExplained": {
+      "ge4": 1424,
+      "ge8": 1419,
+      "ge12": 1407
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 131,
+      "ge8": 41,
+      "ge12": 12,
+      "maxPerPixel": 41
+     },
+     "inPlaceShareOfTransitions": 0.0089
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 1365,
+      "ge8": 1357,
+      "ge12": 1352
+     },
+     "motionExplained": {
+      "ge4": 1363,
+      "ge8": 1356,
+      "ge12": 1346
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 166,
+      "ge8": 55,
+      "ge12": 14,
+      "maxPerPixel": 59
+     },
+     "inPlaceShareOfTransitions": 0.0116
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 2121,
+     "transitionsAll": {
+      "ge4": 1426,
+      "ge8": 1419,
+      "ge12": 1411
+     },
+     "motionExplained": {
+      "ge4": 1424,
+      "ge8": 1419,
+      "ge12": 1407
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 131,
+      "ge8": 41,
+      "ge12": 12,
+      "maxPerPixel": 41
+     },
+     "inPlaceShareOfTransitions": 0.0089
+    },
+    "candidate": {
+     "pixels": 2121,
+     "transitionsAll": {
+      "ge4": 1365,
+      "ge8": 1357,
+      "ge12": 1352
+     },
+     "motionExplained": {
+      "ge4": 1363,
+      "ge8": 1356,
+      "ge12": 1346
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 166,
+      "ge8": 55,
+      "ge12": 14,
+      "maxPerPixel": 59
+     },
+     "inPlaceShareOfTransitions": 0.0116
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 1426,
+       "ge8": 1419,
+       "ge12": 1411
+      },
+      "motionExplained": {
+       "ge4": 1424,
+       "ge8": 1419,
+       "ge12": 1408
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 57,
+       "ge8": 13,
+       "ge12": 8,
+       "maxPerPixel": 25
+      },
+      "inPlaceShareOfTransitions": 0.0045
+     },
+     "candidate": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 1365,
+       "ge8": 1357,
+       "ge12": 1352
+      },
+      "motionExplained": {
+       "ge4": 1365,
+       "ge8": 1356,
+       "ge12": 1348
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 84,
+       "ge8": 14,
+       "ge12": 8,
+       "maxPerPixel": 48
+      },
+      "inPlaceShareOfTransitions": 0.0061
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 1431,
+      "ge12": 1396
+     },
+     "candidate": {
+      "ge6": 1358,
+      "ge12": 1300
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 530,
+      "ge12": 512
+     },
+     "candidate": {
+      "ge6": 532,
+      "ge12": 518
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 2,
+    "baselineGe12CandidateLt8": 2,
+    "pixels": [
+     {
+      "x": 223,
+      "y": 242,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 3,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 138.2,
+      "lumRange": 111.6,
+      "maxAbsDelta": 103.9,
+      "meanAbsDelta": 35.174,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.862,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.157
+      },
+      "sampleSeries": [
+       31.4,
+       28.6,
+       44.5,
+       115.3,
+       136.5,
+       35.3,
+       27.4,
+       39.4,
+       116.0,
+       118.0,
+       38.4,
+       26.7,
+       36.4,
+       134.2,
+       113.6,
+       43.5,
+       28.5,
+       32.5,
+       91.3,
+       106.3,
+       60.5,
+       30.4,
+       28.8,
+       46.5,
+       114.3,
+       138.2,
+       34.3,
+       27.6,
+       40.5,
+       114.0,
+       120.2,
+       37.4,
+       27.4,
+       37.4,
+       136.2,
+       117.2,
+       42.2,
+       28.3,
+       33.4,
+       102.5
+      ],
+      "baselineRange": 102.8,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.83,
+      "inPlaceEventFrames": [
+       4,
+       29,
+       30,
+       35,
+       93,
+       98,
+       118,
+       119,
+       135,
+       145,
+       149,
+       170
+      ]
+     },
+     {
+      "x": 240,
+      "y": 245,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 1,
+      "reversalsCandidate": 80,
+      "lumMin": 145.9,
+      "lumMax": 228.1,
+      "lumRange": 82.2,
+      "maxAbsDelta": 40.0,
+      "meanAbsDelta": 9.86,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.571,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.151
+      },
+      "sampleSeries": [
+       182.5,
+       173.9,
+       187.7,
+       159.8,
+       145.9,
+       165.6,
+       164.7,
+       174.8,
+       169.4,
+       167.7,
+       176.8,
+       181.7,
+       182.6,
+       177.6,
+       161.7,
+       181.8,
+       199.7,
+       196.7,
+       200.7,
+       201.7,
+       207.7,
+       218.0,
+       221.2,
+       228.1,
+       192.4,
+       186.3,
+       226.3,
+       221.2,
+       219.0,
+       208.9,
+       200.7,
+       198.8,
+       193.6,
+       190.5,
+       185.7,
+       163.0,
+       181.0,
+       189.7,
+       184.7,
+       179.8
+      ],
+      "baselineRange": 93.6,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.87,
+      "inPlaceEventFrames": [
+       7,
+       10,
+       42,
+       43,
+       49,
+       52,
+       84,
+       90,
+       91,
+       94,
+       96,
+       126,
+       138,
+       168,
+       172
+      ]
+     }
+    ]
+   },
+   "candidateInPlaceGe12": {
+    "count": 14,
+    "sample": [
+     {
+      "x": 237,
+      "y": 223,
+      "events": 13,
+      "baselineEvents": 10,
+      "reversals": 67
+     },
+     {
+      "x": 231,
+      "y": 225,
+      "events": 18,
+      "baselineEvents": 11,
+      "reversals": 67
+     },
+     {
+      "x": 256,
+      "y": 237,
+      "events": 14,
+      "baselineEvents": 9,
+      "reversals": 68
+     },
+     {
+      "x": 239,
+      "y": 238,
+      "events": 53,
+      "baselineEvents": 21,
+      "reversals": 48
+     },
+     {
+      "x": 240,
+      "y": 238,
+      "events": 36,
+      "baselineEvents": 34,
+      "reversals": 46
+     },
+     {
+      "x": 238,
+      "y": 239,
+      "events": 36,
+      "baselineEvents": 28,
+      "reversals": 47
+     },
+     {
+      "x": 241,
+      "y": 239,
+      "events": 59,
+      "baselineEvents": 27,
+      "reversals": 48
+     },
+     {
+      "x": 238,
+      "y": 240,
+      "events": 59,
+      "baselineEvents": 25,
+      "reversals": 46
+     },
+     {
+      "x": 241,
+      "y": 240,
+      "events": 37,
+      "baselineEvents": 30,
+      "reversals": 50
+     },
+     {
+      "x": 239,
+      "y": 241,
+      "events": 36,
+      "baselineEvents": 23,
+      "reversals": 46
+     },
+     {
+      "x": 240,
+      "y": 241,
+      "events": 47,
+      "baselineEvents": 41,
+      "reversals": 46
+     },
+     {
+      "x": 223,
+      "y": 242,
+      "events": 12,
+      "baselineEvents": 3,
+      "reversals": 68
+     },
+     {
+      "x": 240,
+      "y": 245,
+      "events": 15,
+      "baselineEvents": 1,
+      "reversals": 80
+     },
+     {
+      "x": 242,
+      "y": 256,
+      "events": 14,
+      "baselineEvents": 9,
+      "reversals": 67
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 26,
+    "inPlacePixelsPerFrameMedian": 11.0,
+    "inPlaceConnectedComponentMax": 5,
+    "inPlaceConnectedComponentMedianOfNonZero": 2.0,
+    "framesWithAnyInPlace": 179
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 1415,
+       "ge8": 1391,
+       "ge12": 1379
+      },
+      "motionExplained": {
+       "ge4": 1413,
+       "ge8": 1390,
+       "ge12": 1378
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 36,
+       "ge8": 9,
+       "ge12": 4,
+       "maxPerPixel": 19
+      },
+      "inPlaceShareOfTransitions": 0.0087
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 1356,
+       "ge8": 1323,
+       "ge12": 1300
+      },
+      "motionExplained": {
+       "ge4": 1353,
+       "ge8": 1322,
+       "ge12": 1298
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 49,
+       "ge8": 9,
+       "ge12": 7,
+       "maxPerPixel": 24
+      },
+      "inPlaceShareOfTransitions": 0.0117
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 1415,
+       "ge8": 1391,
+       "ge12": 1379
+      },
+      "motionExplained": {
+       "ge4": 1413,
+       "ge8": 1390,
+       "ge12": 1378
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 36,
+       "ge8": 9,
+       "ge12": 4,
+       "maxPerPixel": 19
+      },
+      "inPlaceShareOfTransitions": 0.0087
+     },
+     "candidate": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 1356,
+       "ge8": 1323,
+       "ge12": 1300
+      },
+      "motionExplained": {
+       "ge4": 1353,
+       "ge8": 1322,
+       "ge12": 1298
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 49,
+       "ge8": 9,
+       "ge12": 7,
+       "maxPerPixel": 24
+      },
+      "inPlaceShareOfTransitions": 0.0117
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 1,
+     "pixels": [
+      {
+       "x": 239,
+       "y": 241,
+       "inPlaceEventsCandidate": 18,
+       "inPlaceEventsBaseline": 7
+      }
+     ]
+    }
+   }
+  },
+  "spin-r12ret": {
+   "mask": "spin r12ret 180f (0.15 rad/frame)",
+   "frames": 180,
+   "zonePixels": 2121,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 980,
+      "ge8": 959,
+      "ge12": 946
+     },
+     "motionExplained": {
+      "ge4": 977,
+      "ge8": 957,
+      "ge12": 941
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 159,
+      "ge8": 66,
+      "ge12": 41,
+      "maxPerPixel": 42
+     },
+     "inPlaceShareOfTransitions": 0.0218
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 952,
+      "ge8": 925,
+      "ge12": 919
+     },
+     "motionExplained": {
+      "ge4": 951,
+      "ge8": 925,
+      "ge12": 915
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 207,
+      "ge8": 101,
+      "ge12": 43,
+      "maxPerPixel": 59
+     },
+     "inPlaceShareOfTransitions": 0.0272
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 2121,
+     "transitionsAll": {
+      "ge4": 956,
+      "ge8": 938,
+      "ge12": 926
+     },
+     "motionExplained": {
+      "ge4": 953,
+      "ge8": 936,
+      "ge12": 921
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 159,
+      "ge8": 66,
+      "ge12": 41,
+      "maxPerPixel": 42
+     },
+     "inPlaceShareOfTransitions": 0.0218
+    },
+    "candidate": {
+     "pixels": 2121,
+     "transitionsAll": {
+      "ge4": 934,
+      "ge8": 925,
+      "ge12": 919
+     },
+     "motionExplained": {
+      "ge4": 933,
+      "ge8": 925,
+      "ge12": 915
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 207,
+      "ge8": 101,
+      "ge12": 43,
+      "maxPerPixel": 59
+     },
+     "inPlaceShareOfTransitions": 0.0273
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 956,
+       "ge8": 938,
+       "ge12": 926
+      },
+      "motionExplained": {
+       "ge4": 954,
+       "ge8": 937,
+       "ge12": 924
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 91,
+       "ge8": 34,
+       "ge12": 21,
+       "maxPerPixel": 25
+      },
+      "inPlaceShareOfTransitions": 0.0114
+     },
+     "candidate": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 934,
+       "ge8": 925,
+       "ge12": 919
+      },
+      "motionExplained": {
+       "ge4": 934,
+       "ge8": 925,
+       "ge12": 919
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 114,
+       "ge8": 41,
+       "ge12": 27,
+       "maxPerPixel": 49
+      },
+      "inPlaceShareOfTransitions": 0.0151
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 963,
+      "ge12": 929
+     },
+     "candidate": {
+      "ge6": 952,
+      "ge12": 918
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 516,
+      "ge12": 497
+     },
+     "candidate": {
+      "ge6": 554,
+      "ge12": 541
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 5,
+    "baselineGe12CandidateLt8": 1,
+    "pixels": [
+     {
+      "x": 239,
+      "y": 234,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 81,
+      "lumMin": 158.8,
+      "lumMax": 225.8,
+      "lumRange": 67.0,
+      "maxAbsDelta": 34.1,
+      "meanAbsDelta": 9.103,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.568,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.135
+      },
+      "sampleSeries": [
+       217.6,
+       219.8,
+       225.7,
+       197.7,
+       190.1,
+       224.2,
+       220.9,
+       218.8,
+       210.6,
+       203.7,
+       202.7,
+       200.5,
+       196.6,
+       193.8,
+       174.7,
+       191.3,
+       201.8,
+       193.6,
+       192.4,
+       181.8,
+       181.7,
+       194.6,
+       186.4,
+       196.6,
+       169.7,
+       158.8,
+       178.4,
+       174.4,
+       186.6,
+       179.6,
+       178.5,
+       188.6,
+       191.7,
+       193.4,
+       190.5,
+       174.5,
+       195.6,
+       206.4,
+       204.2,
+       205.4
+      ],
+      "baselineRange": 80.3,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.07,
+      "inPlaceEventFrames": [
+       16,
+       21,
+       23,
+       28,
+       31,
+       37,
+       70,
+       73,
+       105,
+       112,
+       147,
+       150,
+       152,
+       154,
+       159
+      ]
+     },
+     {
+      "x": 256,
+      "y": 240,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 68,
+      "lumMin": 76.6,
+      "lumMax": 186.4,
+      "lumRange": 109.9,
+      "maxAbsDelta": 109.1,
+      "meanAbsDelta": 30.616,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.787,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.126
+      },
+      "sampleSeries": [
+       167.3,
+       98.4,
+       93.8,
+       88.6,
+       173.0,
+       185.5,
+       77.9,
+       76.8,
+       76.8,
+       183.5,
+       169.0,
+       82.6,
+       88.2,
+       92.3,
+       145.8,
+       168.9,
+       114.6,
+       112.5,
+       116.1,
+       118.5,
+       164.2,
+       162.5,
+       119.3,
+       117.2,
+       113.6,
+       169.4,
+       181.6,
+       99.9,
+       94.0,
+       89.7,
+       178.3,
+       170.1,
+       78.0,
+       77.0,
+       76.6,
+       163.0,
+       169.0,
+       87.2,
+       86.5,
+       91.5
+      ],
+      "baselineRange": 99.3,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.08,
+      "inPlaceEventFrames": [
+       5,
+       15,
+       26,
+       40,
+       42,
+       78,
+       83,
+       104,
+       115,
+       120,
+       131,
+       136
+      ]
+     },
+     {
+      "x": 252,
+      "y": 242,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 134,
+      "lumMin": 55.4,
+      "lumMax": 228.2,
+      "lumRange": 172.8,
+      "maxAbsDelta": 172.8,
+      "meanAbsDelta": 79.402,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.729,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.145
+      },
+      "sampleSeries": [
+       55.4,
+       112.5,
+       144.7,
+       132.2,
+       155.3,
+       57.3,
+       56.2,
+       228.2,
+       135.1,
+       139.9,
+       157.9,
+       55.4,
+       223.6,
+       142.5,
+       139.0,
+       228.2,
+       57.2,
+       225.4,
+       129.8,
+       140.7,
+       219.6,
+       55.4,
+       130.3,
+       140.9,
+       139.2,
+       175.7,
+       56.1,
+       56.1,
+       213.9,
+       126.4,
+       137.0,
+       125.7,
+       55.4,
+       216.6,
+       136.8,
+       129.1,
+       223.3,
+       55.4,
+       228.2,
+       140.2
+      ],
+      "baselineRange": 172.8,
+      "sameFrameNeighborComponentMax": 5,
+      "sameFrameNeighborComponentMean": 2.0,
+      "inPlaceEventFrames": [
+       3,
+       4,
+       30,
+       31,
+       35,
+       51,
+       66,
+       82,
+       108,
+       113,
+       119,
+       134,
+       140,
+       155,
+       176
+      ]
+     },
+     {
+      "x": 240,
+      "y": 245,
+      "inPlaceEventsCandidate": 16,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 82,
+      "lumMin": 158.8,
+      "lumMax": 225.7,
+      "lumRange": 66.9,
+      "maxAbsDelta": 34.8,
+      "meanAbsDelta": 9.071,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.558,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.132
+      },
+      "sampleSeries": [
+       194.6,
+       186.4,
+       200.6,
+       173.5,
+       158.8,
+       177.4,
+       175.6,
+       185.6,
+       180.6,
+       178.5,
+       187.6,
+       192.9,
+       192.5,
+       188.7,
+       173.5,
+       192.6,
+       207.5,
+       203.3,
+       205.6,
+       204.7,
+       209.6,
+       217.8,
+       219.8,
+       225.6,
+       195.6,
+       190.1,
+       224.9,
+       219.9,
+       218.8,
+       210.6,
+       203.7,
+       203.4,
+       198.7,
+       197.5,
+       195.6,
+       175.4,
+       193.5,
+       199.6,
+       194.6,
+       190.7
+      ],
+      "baselineRange": 79.2,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.94,
+      "inPlaceEventFrames": [
+       7,
+       10,
+       42,
+       49,
+       52,
+       87,
+       90,
+       91,
+       94,
+       126,
+       129,
+       133,
+       138,
+       168,
+       172,
+       173
+      ]
+     },
+     {
+      "x": 254,
+      "y": 248,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 3,
+      "reversalsCandidate": 68,
+      "lumMin": 71.8,
+      "lumMax": 140.3,
+      "lumRange": 68.4,
+      "maxAbsDelta": 62.1,
+      "meanAbsDelta": 14.749,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.661,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.11
+      },
+      "sampleSeries": [
+       90.0,
+       86.7,
+       113.5,
+       111.3,
+       77.0,
+       74.8,
+       72.8,
+       117.3,
+       112.7,
+       71.8,
+       73.9,
+       76.1,
+       93.8,
+       112.3,
+       101.2,
+       89.8,
+       92.7,
+       95.9,
+       130.2,
+       132.5,
+       101.1,
+       100.6,
+       100.2,
+       123.9,
+       122.0,
+       93.9,
+       90.7,
+       87.7,
+       124.5,
+       121.7,
+       77.0,
+       74.1,
+       73.0,
+       96.3,
+       105.8,
+       80.6,
+       73.0,
+       75.9,
+       77.3,
+       115.3
+      ],
+      "baselineRange": 71.2,
+      "sameFrameNeighborComponentMax": 5,
+      "sameFrameNeighborComponentMean": 2.08,
+      "inPlaceEventFrames": [
+       13,
+       34,
+       46,
+       92,
+       98,
+       101,
+       113,
+       118,
+       125,
+       144,
+       170,
+       176
+      ]
+     }
+    ]
+   },
+   "candidateInPlaceGe12": {
+    "count": 43,
+    "sample": [
+     {
+      "x": 235,
+      "y": 223,
+      "events": 20,
+      "baselineEvents": 22,
+      "reversals": 34
+     },
+     {
+      "x": 242,
+      "y": 223,
+      "events": 16,
+      "baselineEvents": 17,
+      "reversals": 68
+     },
+     {
+      "x": 243,
+      "y": 223,
+      "events": 22,
+      "baselineEvents": 20,
+      "reversals": 67
+     },
+     {
+      "x": 244,
+      "y": 223,
+      "events": 23,
+      "baselineEvents": 29,
+      "reversals": 40
+     },
+     {
+      "x": 233,
+      "y": 224,
+      "events": 16,
+      "baselineEvents": 22,
+      "reversals": 68
+     },
+     {
+      "x": 250,
+      "y": 226,
+      "events": 29,
+      "baselineEvents": 26,
+      "reversals": 32
+     },
+     {
+      "x": 251,
+      "y": 227,
+      "events": 31,
+      "baselineEvents": 37,
+      "reversals": 58
+     },
+     {
+      "x": 227,
+      "y": 228,
+      "events": 18,
+      "baselineEvents": 24,
+      "reversals": 58
+     },
+     {
+      "x": 252,
+      "y": 228,
+      "events": 17,
+      "baselineEvents": 15,
+      "reversals": 60
+     },
+     {
+      "x": 226,
+      "y": 229,
+      "events": 22,
+      "baselineEvents": 15,
+      "reversals": 32
+     },
+     {
+      "x": 255,
+      "y": 233,
+      "events": 22,
+      "baselineEvents": 25,
+      "reversals": 68
+     },
+     {
+      "x": 239,
+      "y": 234,
+      "events": 15,
+      "baselineEvents": 0,
+      "reversals": 81
+     },
+     {
+      "x": 223,
+      "y": 235,
+      "events": 13,
+      "baselineEvents": 11,
+      "reversals": 37
+     },
+     {
+      "x": 256,
+      "y": 235,
+      "events": 29,
+      "baselineEvents": 24,
+      "reversals": 38
+     },
+     {
+      "x": 223,
+      "y": 236,
+      "events": 31,
+      "baselineEvents": 23,
+      "reversals": 65
+     },
+     {
+      "x": 256,
+      "y": 236,
+      "events": 15,
+      "baselineEvents": 18,
+      "reversals": 68
+     },
+     {
+      "x": 239,
+      "y": 238,
+      "events": 54,
+      "baselineEvents": 22,
+      "reversals": 48
+     },
+     {
+      "x": 240,
+      "y": 238,
+      "events": 34,
+      "baselineEvents": 35,
+      "reversals": 46
+     },
+     {
+      "x": 238,
+      "y": 239,
+      "events": 36,
+      "baselineEvents": 31,
+      "reversals": 47
+     },
+     {
+      "x": 241,
+      "y": 239,
+      "events": 59,
+      "baselineEvents": 28,
+      "reversals": 48
+     },
+     {
+      "x": 238,
+      "y": 240,
+      "events": 57,
+      "baselineEvents": 24,
+      "reversals": 46
+     },
+     {
+      "x": 241,
+      "y": 240,
+      "events": 36,
+      "baselineEvents": 30,
+      "reversals": 50
+     },
+     {
+      "x": 256,
+      "y": 240,
+      "events": 12,
+      "baselineEvents": 6,
+      "reversals": 68
+     },
+     {
+      "x": 239,
+      "y": 241,
+      "events": 37,
+      "baselineEvents": 24,
+      "reversals": 46
+     },
+     {
+      "x": 240,
+      "y": 241,
+      "events": 48,
+      "baselineEvents": 42,
+      "reversals": 46
+     },
+     {
+      "x": 256,
+      "y": 241,
+      "events": 13,
+      "baselineEvents": 8,
+      "reversals": 68
+     },
+     {
+      "x": 252,
+      "y": 242,
+      "events": 15,
+      "baselineEvents": 6,
+      "reversals": 134
+     },
+     {
+      "x": 256,
+      "y": 242,
+      "events": 16,
+      "baselineEvents": 20,
+      "reversals": 68
+     },
+     {
+      "x": 256,
+      "y": 243,
+      "events": 29,
+      "baselineEvents": 24,
+      "reversals": 67
+     },
+     {
+      "x": 223,
+      "y": 244,
+      "events": 33,
+      "baselineEvents": 21,
+      "reversals": 40
+     },
+     {
+      "x": 240,
+      "y": 245,
+      "events": 16,
+      "baselineEvents": 0,
+      "reversals": 82
+     },
+     {
+      "x": 224,
+      "y": 246,
+      "events": 27,
+      "baselineEvents": 18,
+      "reversals": 68
+     },
+     {
+      "x": 254,
+      "y": 248,
+      "events": 12,
+      "baselineEvents": 3,
+      "reversals": 68
+     },
+     {
+      "x": 253,
+      "y": 249,
+      "events": 14,
+      "baselineEvents": 13,
+      "reversals": 68
+     },
+     {
+      "x": 254,
+      "y": 249,
+      "events": 18,
+      "baselineEvents": 14,
+      "reversals": 13
+     },
+     {
+      "x": 253,
+      "y": 250,
+      "events": 17,
+      "baselineEvents": 20,
+      "reversals": 30
+     },
+     {
+      "x": 228,
+      "y": 252,
+      "events": 31,
+      "baselineEvents": 33,
+      "reversals": 58
+     },
+     {
+      "x": 229,
+      "y": 253,
+      "events": 28,
+      "baselineEvents": 29,
+      "reversals": 32
+     },
+     {
+      "x": 230,
+      "y": 253,
+      "events": 13,
+      "baselineEvents": 11,
+      "reversals": 68
+     },
+     {
+      "x": 230,
+      "y": 254,
+      "events": 20,
+      "baselineEvents": 13,
+      "reversals": 13
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 31,
+    "inPlacePixelsPerFrameMedian": 14.0,
+    "inPlaceConnectedComponentMax": 5,
+    "inPlaceConnectedComponentMedianOfNonZero": 2.0,
+    "framesWithAnyInPlace": 179
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 960,
+       "ge8": 910,
+       "ge12": 888
+      },
+      "motionExplained": {
+       "ge4": 957,
+       "ge8": 908,
+       "ge12": 887
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 63,
+       "ge8": 27,
+       "ge12": 10,
+       "maxPerPixel": 19
+      },
+      "inPlaceShareOfTransitions": 0.022
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 925,
+       "ge8": 903,
+       "ge12": 895
+      },
+      "motionExplained": {
+       "ge4": 924,
+       "ge8": 901,
+       "ge12": 895
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 82,
+       "ge8": 27,
+       "ge12": 14,
+       "maxPerPixel": 24
+      },
+      "inPlaceShareOfTransitions": 0.0274
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 936,
+       "ge8": 904,
+       "ge12": 887
+      },
+      "motionExplained": {
+       "ge4": 933,
+       "ge8": 902,
+       "ge12": 886
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 63,
+       "ge8": 27,
+       "ge12": 10,
+       "maxPerPixel": 19
+      },
+      "inPlaceShareOfTransitions": 0.0221
+     },
+     "candidate": {
+      "pixels": 2121,
+      "transitionsAll": {
+       "ge4": 925,
+       "ge8": 903,
+       "ge12": 895
+      },
+      "motionExplained": {
+       "ge4": 924,
+       "ge8": 901,
+       "ge12": 895
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 82,
+       "ge8": 27,
+       "ge12": 14,
+       "maxPerPixel": 24
+      },
+      "inPlaceShareOfTransitions": 0.0275
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 2,
+     "pixels": [
+      {
+       "x": 239,
+       "y": 241,
+       "inPlaceEventsCandidate": 18,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 247,
+       "y": 255,
+       "inPlaceEventsCandidate": 15,
+       "inPlaceEventsBaseline": 6
+      }
+     ]
+    }
+   }
+  },
+  "spin-r9": {
+   "mask": "spin r9 180f (0.15 rad/frame)",
+   "frames": 180,
+   "zonePixels": 1653,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 544,
+      "ge8": 543,
+      "ge12": 540
+     },
+     "motionExplained": {
+      "ge4": 544,
+      "ge8": 543,
+      "ge12": 540
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 121,
+      "ge8": 41,
+      "ge12": 12,
+      "maxPerPixel": 18
+     },
+     "inPlaceShareOfTransitions": 0.0201
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 551,
+      "ge8": 534,
+      "ge12": 523
+     },
+     "motionExplained": {
+      "ge4": 551,
+      "ge8": 534,
+      "ge12": 523
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 144,
+      "ge8": 45,
+      "ge12": 14,
+      "maxPerPixel": 21
+     },
+     "inPlaceShareOfTransitions": 0.0231
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 1653,
+     "transitionsAll": {
+      "ge4": 544,
+      "ge8": 543,
+      "ge12": 540
+     },
+     "motionExplained": {
+      "ge4": 544,
+      "ge8": 543,
+      "ge12": 540
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 121,
+      "ge8": 41,
+      "ge12": 12,
+      "maxPerPixel": 18
+     },
+     "inPlaceShareOfTransitions": 0.0201
+    },
+    "candidate": {
+     "pixels": 1653,
+     "transitionsAll": {
+      "ge4": 551,
+      "ge8": 534,
+      "ge12": 523
+     },
+     "motionExplained": {
+      "ge4": 551,
+      "ge8": 534,
+      "ge12": 523
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 144,
+      "ge8": 45,
+      "ge12": 14,
+      "maxPerPixel": 21
+     },
+     "inPlaceShareOfTransitions": 0.0231
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 1653,
+      "transitionsAll": {
+       "ge4": 544,
+       "ge8": 543,
+       "ge12": 540
+      },
+      "motionExplained": {
+       "ge4": 544,
+       "ge8": 543,
+       "ge12": 540
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 58,
+       "ge8": 11,
+       "ge12": 3,
+       "maxPerPixel": 18
+      },
+      "inPlaceShareOfTransitions": 0.01
+     },
+     "candidate": {
+      "pixels": 1653,
+      "transitionsAll": {
+       "ge4": 551,
+       "ge8": 534,
+       "ge12": 523
+      },
+      "motionExplained": {
+       "ge4": 551,
+       "ge8": 534,
+       "ge12": 523
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 64,
+       "ge8": 9,
+       "ge12": 1,
+       "maxPerPixel": 12
+      },
+      "inPlaceShareOfTransitions": 0.0113
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 548,
+      "ge12": 540
+     },
+     "candidate": {
+      "ge6": 552,
+      "ge12": 541
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 371,
+      "ge12": 366
+     },
+     "candidate": {
+      "ge6": 377,
+      "ge12": 373
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 3,
+    "baselineGe12CandidateLt8": 4,
+    "pixels": [
+     {
+      "x": 245,
+      "y": 228,
+      "inPlaceEventsCandidate": 13,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 61,
+      "lumMin": 17.5,
+      "lumMax": 102.3,
+      "lumRange": 84.8,
+      "maxAbsDelta": 84.8,
+      "meanAbsDelta": 24.039,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.938,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.238
+      },
+      "sampleSeries": [
+       17.5,
+       17.5,
+       17.5,
+       77.4,
+       75.6,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       75.4,
+       88.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       76.4,
+       90.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       71.7,
+       75.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       89.7,
+       77.6,
+       17.5,
+       17.5,
+       17.5,
+       20.5,
+       66.5,
+       75.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       83.6
+      ],
+      "baselineRange": 98.1,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.54,
+      "inPlaceEventFrames": [
+       27,
+       28,
+       58,
+       88,
+       98,
+       106,
+       118,
+       130,
+       136,
+       148,
+       154,
+       160,
+       166
+      ]
+     },
+     {
+      "x": 234,
+      "y": 248,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 2,
+      "reversalsCandidate": 128,
+      "lumMin": 17.5,
+      "lumMax": 202.1,
+      "lumRange": 184.6,
+      "maxAbsDelta": 182.0,
+      "meanAbsDelta": 104.214,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.962,
+       "fftPeriodFrames": 2.0,
+       "fftHz": 30.0,
+       "fftPeakShare": 0.29
+      },
+      "sampleSeries": [
+       199.4,
+       40.0,
+       132.3,
+       92.6,
+       27.5,
+       32.5,
+       191.4,
+       40.0,
+       137.0,
+       85.7,
+       24.7,
+       26.7,
+       192.4,
+       43.0,
+       135.0,
+       85.6,
+       17.5,
+       24.8,
+       199.4,
+       40.0,
+       142.2,
+       87.4,
+       17.5,
+       33.5,
+       199.4,
+       40.0,
+       141.5,
+       59.4,
+       25.8,
+       23.8,
+       199.2,
+       40.0,
+       155.2,
+       71.4,
+       33.5,
+       27.2,
+       199.2,
+       41.0,
+       148.2,
+       63.7
+      ],
+      "baselineRange": 181.6,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.25,
+      "inPlaceEventFrames": [
+       5,
+       11,
+       23,
+       47,
+       53,
+       77,
+       100,
+       107,
+       125,
+       136,
+       137,
+       142
+      ]
+     },
+     {
+      "x": 241,
+      "y": 252,
+      "inPlaceEventsCandidate": 16,
+      "inPlaceEventsBaseline": 5,
+      "reversalsCandidate": 59,
+      "lumMin": 17.5,
+      "lumMax": 141.5,
+      "lumRange": 124.0,
+      "maxAbsDelta": 124.0,
+      "meanAbsDelta": 37.898,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.96,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.375
+      },
+      "sampleSeries": [
+       17.5,
+       17.5,
+       132.5,
+       122.5,
+       32.5,
+       17.5,
+       17.5,
+       17.5,
+       122.5,
+       108.6,
+       27.2,
+       17.5,
+       17.5,
+       17.5,
+       128.2,
+       131.5,
+       21.5,
+       17.5,
+       17.5,
+       17.5,
+       127.3,
+       113.3,
+       21.5,
+       17.5,
+       17.5,
+       17.5,
+       137.5,
+       106.4,
+       20.5,
+       17.5,
+       17.5,
+       17.5,
+       138.3,
+       115.3,
+       22.5,
+       17.5,
+       17.5,
+       17.5,
+       129.2,
+       130.3
+      ],
+      "baselineRange": 113.0,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.62,
+      "inPlaceEventFrames": [
+       3,
+       9,
+       57,
+       75,
+       81,
+       87,
+       123,
+       129,
+       135,
+       139,
+       141,
+       147,
+       165,
+       171,
+       175,
+       177
+      ]
+     }
+    ]
+   },
+   "candidateInPlaceGe12": {
+    "count": 14,
+    "sample": [
+     {
+      "x": 237,
+      "y": 227,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 64
+     },
+     {
+      "x": 245,
+      "y": 228,
+      "events": 13,
+      "baselineEvents": 7,
+      "reversals": 61
+     },
+     {
+      "x": 227,
+      "y": 237,
+      "events": 16,
+      "baselineEvents": 14,
+      "reversals": 61
+     },
+     {
+      "x": 252,
+      "y": 237,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 59
+     },
+     {
+      "x": 252,
+      "y": 238,
+      "events": 16,
+      "baselineEvents": 8,
+      "reversals": 61
+     },
+     {
+      "x": 230,
+      "y": 239,
+      "events": 15,
+      "baselineEvents": 11,
+      "reversals": 128
+     },
+     {
+      "x": 249,
+      "y": 240,
+      "events": 14,
+      "baselineEvents": 10,
+      "reversals": 127
+     },
+     {
+      "x": 227,
+      "y": 241,
+      "events": 21,
+      "baselineEvents": 9,
+      "reversals": 59
+     },
+     {
+      "x": 252,
+      "y": 242,
+      "events": 12,
+      "baselineEvents": 9,
+      "reversals": 64
+     },
+     {
+      "x": 234,
+      "y": 248,
+      "events": 12,
+      "baselineEvents": 2,
+      "reversals": 128
+     },
+     {
+      "x": 248,
+      "y": 249,
+      "events": 14,
+      "baselineEvents": 15,
+      "reversals": 58
+     },
+     {
+      "x": 240,
+      "y": 252,
+      "events": 16,
+      "baselineEvents": 9,
+      "reversals": 59
+     },
+     {
+      "x": 241,
+      "y": 252,
+      "events": 16,
+      "baselineEvents": 5,
+      "reversals": 59
+     },
+     {
+      "x": 242,
+      "y": 252,
+      "events": 16,
+      "baselineEvents": 12,
+      "reversals": 61
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 15,
+    "inPlacePixelsPerFrameMedian": 8.0,
+    "inPlaceConnectedComponentMax": 4,
+    "inPlaceConnectedComponentMedianOfNonZero": 1.0,
+    "framesWithAnyInPlace": 179
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 541,
+       "ge8": 536,
+       "ge12": 531
+      },
+      "motionExplained": {
+       "ge4": 541,
+       "ge8": 534,
+       "ge12": 530
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 38,
+       "ge8": 3,
+       "ge12": 0,
+       "maxPerPixel": 10
+      },
+      "inPlaceShareOfTransitions": 0.0197
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 533,
+       "ge8": 521,
+       "ge12": 514
+      },
+      "motionExplained": {
+       "ge4": 533,
+       "ge8": 519,
+       "ge12": 514
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 40,
+       "ge8": 3,
+       "ge12": 1,
+       "maxPerPixel": 14
+      },
+      "inPlaceShareOfTransitions": 0.0231
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 1653,
+      "transitionsAll": {
+       "ge4": 541,
+       "ge8": 536,
+       "ge12": 531
+      },
+      "motionExplained": {
+       "ge4": 541,
+       "ge8": 534,
+       "ge12": 530
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 38,
+       "ge8": 3,
+       "ge12": 0,
+       "maxPerPixel": 10
+      },
+      "inPlaceShareOfTransitions": 0.0197
+     },
+     "candidate": {
+      "pixels": 1653,
+      "transitionsAll": {
+       "ge4": 533,
+       "ge8": 521,
+       "ge12": 514
+      },
+      "motionExplained": {
+       "ge4": 533,
+       "ge8": 519,
+       "ge12": 514
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 40,
+       "ge8": 3,
+       "ge12": 1,
+       "maxPerPixel": 14
+      },
+      "inPlaceShareOfTransitions": 0.0231
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 1,
+     "pixels": [
+      {
+       "x": 227,
+       "y": 241,
+       "inPlaceEventsCandidate": 14,
+       "inPlaceEventsBaseline": 5
+      }
+     ]
+    }
+   }
+  },
+  "spin-cluster3": {
+   "mask": "spin cluster3 180f (0.15 rad/frame)",
+   "frames": 180,
+   "zonePixels": 14097,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 2950,
+      "ge8": 2920,
+      "ge12": 2897
+     },
+     "motionExplained": {
+      "ge4": 2947,
+      "ge8": 2919,
+      "ge12": 2889
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 429,
+      "ge8": 144,
+      "ge12": 63,
+      "maxPerPixel": 40
+     },
+     "inPlaceShareOfTransitions": 0.0149
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 2863,
+      "ge8": 2812,
+      "ge12": 2795
+     },
+     "motionExplained": {
+      "ge4": 2860,
+      "ge8": 2811,
+      "ge12": 2785
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 507,
+      "ge8": 189,
+      "ge12": 69,
+      "maxPerPixel": 61
+     },
+     "inPlaceShareOfTransitions": 0.018
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 14097,
+     "transitionsAll": {
+      "ge4": 2556,
+      "ge8": 2537,
+      "ge12": 2520
+     },
+     "motionExplained": {
+      "ge4": 2553,
+      "ge8": 2536,
+      "ge12": 2512
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 429,
+      "ge8": 144,
+      "ge12": 63,
+      "maxPerPixel": 40
+     },
+     "inPlaceShareOfTransitions": 0.0171
+    },
+    "candidate": {
+     "pixels": 14097,
+     "transitionsAll": {
+      "ge4": 2539,
+      "ge8": 2503,
+      "ge12": 2486
+     },
+     "motionExplained": {
+      "ge4": 2536,
+      "ge8": 2502,
+      "ge12": 2476
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 507,
+      "ge8": 189,
+      "ge12": 69,
+      "maxPerPixel": 61
+     },
+     "inPlaceShareOfTransitions": 0.02
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 14097,
+      "transitionsAll": {
+       "ge4": 2556,
+       "ge8": 2537,
+       "ge12": 2520
+      },
+      "motionExplained": {
+       "ge4": 2554,
+       "ge8": 2537,
+       "ge12": 2515
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 201,
+       "ge8": 60,
+       "ge12": 37,
+       "maxPerPixel": 27
+      },
+      "inPlaceShareOfTransitions": 0.0088
+     },
+     "candidate": {
+      "pixels": 14097,
+      "transitionsAll": {
+       "ge4": 2539,
+       "ge8": 2503,
+       "ge12": 2486
+      },
+      "motionExplained": {
+       "ge4": 2539,
+       "ge8": 2502,
+       "ge12": 2479
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 261,
+       "ge8": 68,
+       "ge12": 39,
+       "maxPerPixel": 51
+      },
+      "inPlaceShareOfTransitions": 0.0106
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 2578,
+      "ge12": 2503
+     },
+     "candidate": {
+      "ge6": 2567,
+      "ge12": 2490
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 1448,
+      "ge12": 1408
+     },
+     "candidate": {
+      "ge6": 1436,
+      "ge12": 1403
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 13,
+    "baselineGe12CandidateLt8": 8,
+    "pixels": [
+     {
+      "x": 304,
+      "y": 188,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 134,
+      "lumMin": 55.4,
+      "lumMax": 228.2,
+      "lumRange": 172.8,
+      "maxAbsDelta": 172.8,
+      "meanAbsDelta": 78.718,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.726,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.145
+      },
+      "sampleSeries": [
+       182.6,
+       134.5,
+       142.9,
+       203.1,
+       56.4,
+       72.0,
+       189.0,
+       131.4,
+       157.2,
+       82.0,
+       55.4,
+       206.4,
+       142.7,
+       133.3,
+       193.7,
+       55.4,
+       228.2,
+       148.9,
+       134.4,
+       228.2,
+       55.4,
+       215.3,
+       124.1,
+       142.0,
+       207.3,
+       56.2,
+       95.8,
+       173.7,
+       154.4,
+       170.6,
+       78.2,
+       59.3,
+       200.4,
+       156.5,
+       137.1,
+       168.1,
+       55.4,
+       228.2,
+       147.0,
+       129.5
+      ],
+      "baselineRange": 172.8,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.67,
+      "inPlaceEventFrames": [
+       8,
+       23,
+       44,
+       55,
+       56,
+       65,
+       70,
+       71,
+       107,
+       133,
+       145,
+       154
+      ]
+     },
+     {
+      "x": 301,
+      "y": 192,
+      "inPlaceEventsCandidate": 13,
+      "inPlaceEventsBaseline": 3,
+      "reversalsCandidate": 92,
+      "lumMin": 54.0,
+      "lumMax": 190.4,
+      "lumRange": 136.3,
+      "maxAbsDelta": 103.0,
+      "meanAbsDelta": 39.845,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.849,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.135
+      },
+      "sampleSeries": [
+       165.9,
+       82.8,
+       59.6,
+       145.1,
+       167.7,
+       156.8,
+       120.4,
+       68.9,
+       136.2,
+       160.1,
+       171.1,
+       137.3,
+       54.0,
+       91.6,
+       159.1,
+       169.9,
+       168.6,
+       68.9,
+       69.9,
+       166.9,
+       162.8,
+       174.6,
+       74.8,
+       62.6,
+       153.1,
+       158.9,
+       158.9,
+       119.4,
+       86.5,
+       153.9,
+       169.9,
+       179.6,
+       154.7,
+       77.4,
+       130.0,
+       172.9,
+       185.6,
+       179.4,
+       87.4,
+       84.4
+      ],
+      "baselineRange": 137.7,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.77,
+      "inPlaceEventFrames": [
+       10,
+       15,
+       31,
+       57,
+       67,
+       78,
+       88,
+       93,
+       98,
+       110,
+       130,
+       147,
+       152
+      ]
+     },
+     {
+      "x": 315,
+      "y": 199,
+      "inPlaceEventsCandidate": 16,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 78,
+      "lumMin": 158.7,
+      "lumMax": 225.8,
+      "lumRange": 67.0,
+      "maxAbsDelta": 34.8,
+      "meanAbsDelta": 9.062,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.561,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.139
+      },
+      "sampleSeries": [
+       207.6,
+       203.7,
+       208.6,
+       216.5,
+       219.7,
+       225.5,
+       206.9,
+       192.9,
+       224.3,
+       221.8,
+       219.6,
+       212.5,
+       203.9,
+       202.6,
+       202.5,
+       194.8,
+       191.6,
+       172.6,
+       184.7,
+       207.6,
+       191.5,
+       195.4,
+       182.5,
+       181.5,
+       193.6,
+       187.3,
+       204.3,
+       177.6,
+       160.7,
+       177.4,
+       177.4,
+       185.6,
+       180.8,
+       177.6,
+       186.7,
+       193.8,
+       190.6,
+       187.5,
+       171.7,
+       188.7
+      ],
+      "baselineRange": 70.2,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.38,
+      "inPlaceEventFrames": [
+       20,
+       24,
+       26,
+       34,
+       66,
+       68,
+       73,
+       76,
+       82,
+       108,
+       115,
+       118,
+       150,
+       156,
+       157,
+       160
+      ]
+     },
+     {
+      "x": 326,
+      "y": 201,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 5,
+      "reversalsCandidate": 68,
+      "lumMin": 76.8,
+      "lumMax": 179.6,
+      "lumRange": 102.8,
+      "maxAbsDelta": 101.2,
+      "meanAbsDelta": 26.271,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.73,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.12
+      },
+      "sampleSeries": [
+       105.8,
+       100.4,
+       166.1,
+       156.9,
+       86.1,
+       81.3,
+       77.9,
+       107.3,
+       157.9,
+       96.4,
+       80.5,
+       84.5,
+       89.5,
+       154.5,
+       161.6,
+       105.4,
+       110.6,
+       115.9,
+       163.2,
+       171.5,
+       123.6,
+       124.5,
+       122.7,
+       167.5,
+       160.0,
+       111.9,
+       108.3,
+       102.2,
+       136.2,
+       157.9,
+       94.6,
+       81.3,
+       79.7,
+       77.7,
+       151.3,
+       151.4,
+       79.5,
+       84.0,
+       88.5,
+       160.1
+      ],
+      "baselineRange": 90.1,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 2.07,
+      "inPlaceEventFrames": [
+       1,
+       3,
+       53,
+       56,
+       61,
+       68,
+       79,
+       80,
+       94,
+       105,
+       106,
+       132,
+       143,
+       145,
+       155
+      ]
+     },
+     {
+      "x": 153,
+      "y": 202,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 3,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 138.2,
+      "lumRange": 111.6,
+      "maxAbsDelta": 103.9,
+      "meanAbsDelta": 35.166,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.862,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.157
+      },
+      "sampleSeries": [
+       31.4,
+       28.6,
+       44.5,
+       115.3,
+       136.5,
+       35.3,
+       27.4,
+       39.4,
+       116.0,
+       118.0,
+       38.4,
+       26.7,
+       36.4,
+       134.2,
+       113.6,
+       43.5,
+       28.5,
+       32.5,
+       91.3,
+       106.3,
+       60.5,
+       30.4,
+       28.8,
+       46.5,
+       114.3,
+       138.2,
+       34.3,
+       27.6,
+       40.5,
+       114.0,
+       120.2,
+       37.4,
+       27.4,
+       37.4,
+       136.2,
+       117.2,
+       42.2,
+       28.3,
+       33.4,
+       102.5
+      ],
+      "baselineRange": 102.8,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.83,
+      "inPlaceEventFrames": [
+       4,
+       29,
+       30,
+       35,
+       93,
+       98,
+       118,
+       119,
+       135,
+       145,
+       149,
+       170
+      ]
+     },
+     {
+      "x": 322,
+      "y": 202,
+      "inPlaceEventsCandidate": 14,
+      "inPlaceEventsBaseline": 5,
+      "reversalsCandidate": 134,
+      "lumMin": 55.4,
+      "lumMax": 228.2,
+      "lumRange": 172.8,
+      "maxAbsDelta": 172.8,
+      "meanAbsDelta": 79.244,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.727,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.145
+      },
+      "sampleSeries": [
+       141.5,
+       155.2,
+       194.5,
+       63.3,
+       73.2,
+       175.5,
+       155.4,
+       163.1,
+       111.4,
+       57.2,
+       213.9,
+       141.7,
+       121.6,
+       228.2,
+       55.4,
+       228.2,
+       130.6,
+       148.7,
+       228.2,
+       55.4,
+       176.9,
+       132.1,
+       139.7,
+       202.5,
+       56.3,
+       79.2,
+       162.1,
+       130.5,
+       178.2,
+       85.9,
+       56.2,
+       207.4,
+       142.5,
+       124.5,
+       201.6,
+       55.4,
+       228.2,
+       129.6,
+       140.7,
+       228.2
+      ],
+      "baselineRange": 172.8,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.07,
+      "inPlaceEventFrames": [
+       1,
+       7,
+       43,
+       48,
+       64,
+       80,
+       85,
+       116,
+       117,
+       122,
+       132,
+       153,
+       157,
+       165
+      ]
+     },
+     {
+      "x": 299,
+      "y": 204,
+      "inPlaceEventsCandidate": 14,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 92,
+      "lumMin": 55.9,
+      "lumMax": 204.8,
+      "lumRange": 148.9,
+      "maxAbsDelta": 127.6,
+      "meanAbsDelta": 47.546,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.863,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.14
+      },
+      "sampleSeries": [
+       67.9,
+       184.7,
+       178.7,
+       182.8,
+       70.9,
+       58.1,
+       172.0,
+       174.9,
+       178.7,
+       125.4,
+       68.1,
+       172.0,
+       188.8,
+       197.6,
+       165.9,
+       60.9,
+       106.6,
+       178.9,
+       188.6,
+       191.6,
+       82.7,
+       85.7,
+       190.6,
+       180.4,
+       193.6,
+       96.4,
+       84.5,
+       190.4,
+       183.9,
+       187.5,
+       122.4,
+       83.7,
+       179.6,
+       188.6,
+       195.6,
+       167.8,
+       61.8,
+       120.7,
+       180.7,
+       190.6
+      ],
+      "baselineRange": 133.8,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.71,
+      "inPlaceEventFrames": [
+       33,
+       50,
+       70,
+       76,
+       82,
+       87,
+       92,
+       97,
+       102,
+       112,
+       139,
+       144,
+       160,
+       170
+      ]
+     },
+     {
+      "x": 170,
+      "y": 205,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 1,
+      "reversalsCandidate": 80,
+      "lumMin": 145.9,
+      "lumMax": 228.1,
+      "lumRange": 82.2,
+      "maxAbsDelta": 40.0,
+      "meanAbsDelta": 9.865,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.57,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.15
+      },
+      "sampleSeries": [
+       182.5,
+       173.9,
+       187.7,
+       159.8,
+       145.9,
+       165.6,
+       164.7,
+       174.8,
+       169.4,
+       167.7,
+       176.8,
+       181.7,
+       182.6,
+       177.6,
+       161.7,
+       182.0,
+       199.7,
+       196.7,
+       200.7,
+       201.7,
+       207.7,
+       218.0,
+       221.2,
+       228.1,
+       192.4,
+       186.3,
+       226.3,
+       221.2,
+       219.0,
+       208.9,
+       200.7,
+       198.8,
+       193.6,
+       190.5,
+       185.7,
+       163.0,
+       181.0,
+       189.7,
+       184.7,
+       179.8
+      ],
+      "baselineRange": 93.6,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.87,
+      "inPlaceEventFrames": [
+       7,
+       10,
+       42,
+       43,
+       49,
+       52,
+       84,
+       90,
+       91,
+       94,
+       96,
+       126,
+       138,
+       168,
+       172
+      ]
+     },
+     {
+      "x": 312,
+      "y": 212,
+      "inPlaceEventsCandidate": 13,
+      "inPlaceEventsBaseline": 1,
+      "reversalsCandidate": 130,
+      "lumMin": 55.4,
+      "lumMax": 228.2,
+      "lumRange": 172.8,
+      "maxAbsDelta": 172.8,
+      "meanAbsDelta": 80.193,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.723,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.142
+      },
+      "sampleSeries": [
+       175.0,
+       55.4,
+       228.2,
+       133.3,
+       138.0,
+       228.2,
+       56.2,
+       217.2,
+       129.6,
+       147.5,
+       212.9,
+       55.4,
+       111.6,
+       145.7,
+       140.0,
+       206.2,
+       56.4,
+       56.4,
+       174.2,
+       133.2,
+       135.2,
+       145.0,
+       55.4,
+       222.6,
+       142.5,
+       139.2,
+       228.2,
+       56.2,
+       228.2,
+       131.3,
+       135.8,
+       220.6,
+       55.4,
+       142.3,
+       133.2,
+       127.2,
+       222.3,
+       55.4,
+       55.4,
+       166.8
+      ],
+      "baselineRange": 172.8,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 2.15,
+      "inPlaceEventFrames": [
+       9,
+       40,
+       46,
+       72,
+       82,
+       88,
+       93,
+       98,
+       124,
+       140,
+       145,
+       161,
+       172
+      ]
+     },
+     {
+      "x": 300,
+      "y": 213,
+      "inPlaceEventsCandidate": 17,
+      "inPlaceEventsBaseline": 5,
+      "reversalsCandidate": 68,
+      "lumMin": 77.9,
+      "lumMax": 191.9,
+      "lumRange": 114.0,
+      "maxAbsDelta": 109.0,
+      "meanAbsDelta": 29.512,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.781,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.124
+      },
+      "sampleSeries": [
+       125.5,
+       168.6,
+       110.7,
+       90.7,
+       86.5,
+       83.0,
+       166.2,
+       174.7,
+       79.0,
+       79.0,
+       81.3,
+       173.0,
+       183.9,
+       94.6,
+       100.2,
+       105.8,
+       177.8,
+       166.8,
+       119.5,
+       122.6,
+       123.8,
+       148.2,
+       166.7,
+       128.1,
+       117.2,
+       114.1,
+       108.8,
+       165.0,
+       165.5,
+       92.5,
+       87.5,
+       82.3,
+       174.6,
+       187.4,
+       78.4,
+       78.1,
+       81.1,
+       180.1,
+       169.9,
+       93.8
+      ],
+      "baselineRange": 114.8,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.82,
+      "inPlaceEventFrames": [
+       12,
+       17,
+       21,
+       22,
+       27,
+       43,
+       68,
+       70,
+       75,
+       85,
+       90,
+       96,
+       106,
+       138,
+       159,
+       178,
+       179
+      ]
+     },
+     {
+      "x": 238,
+      "y": 307,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 59,
+      "lumMin": 17.5,
+      "lumMax": 152.2,
+      "lumRange": 134.7,
+      "maxAbsDelta": 134.7,
+      "meanAbsDelta": 38.477,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.953,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.24
+      },
+      "sampleSeries": [
+       17.5,
+       30.5,
+       112.6,
+       127.3,
+       17.5,
+       17.5,
+       17.5,
+       26.7,
+       124.3,
+       131.5,
+       17.5,
+       17.5,
+       17.5,
+       29.5,
+       107.6,
+       124.4,
+       17.5,
+       17.5,
+       17.5,
+       40.7,
+       117.5,
+       136.2,
+       17.5,
+       17.5,
+       17.5,
+       43.7,
+       132.6,
+       149.2,
+       17.5,
+       17.5,
+       17.5,
+       48.5,
+       106.2,
+       136.5,
+       17.5,
+       17.5,
+       17.5,
+       39.5,
+       108.3,
+       129.0
+      ],
+      "baselineRange": 129.9,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.67,
+      "inPlaceEventFrames": [
+       1,
+       9,
+       21,
+       43,
+       49,
+       51,
+       61,
+       62,
+       67,
+       92,
+       97,
+       103,
+       141,
+       157,
+       176
+      ]
+     },
+     {
+      "x": 230,
+      "y": 311,
+      "inPlaceEventsCandidate": 18,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 61,
+      "lumMin": 38.4,
+      "lumMax": 115.4,
+      "lumRange": 77.0,
+      "maxAbsDelta": 77.0,
+      "meanAbsDelta": 21.606,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.935,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.229
+      },
+      "sampleSeries": [
+       38.4,
+       38.4,
+       38.4,
+       100.2,
+       94.7,
+       38.4,
+       38.4,
+       38.4,
+       38.4,
+       85.3,
+       87.2,
+       38.4,
+       38.4,
+       38.4,
+       38.4,
+       98.4,
+       99.5,
+       38.4,
+       38.4,
+       38.4,
+       38.4,
+       93.2,
+       92.2,
+       38.4,
+       38.4,
+       38.4,
+       38.4,
+       85.5,
+       104.2,
+       38.4,
+       38.4,
+       38.4,
+       38.4,
+       88.5,
+       106.2,
+       38.4,
+       38.4,
+       38.4,
+       38.4,
+       87.5
+      ],
+      "baselineRange": 80.3,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.39,
+      "inPlaceEventFrames": [
+       4,
+       52,
+       58,
+       76,
+       81,
+       94,
+       106,
+       112,
+       118,
+       123,
+       124,
+       129,
+       141,
+       146,
+       154,
+       165,
+       176,
+       177
+      ]
+     },
+     {
+      "x": 252,
+      "y": 319,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 59,
+      "lumMin": 17.5,
+      "lumMax": 176.9,
+      "lumRange": 159.4,
+      "maxAbsDelta": 159.4,
+      "meanAbsDelta": 45.271,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.952,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.247
+      },
+      "sampleSeries": [
+       28.5,
+       133.5,
+       164.2,
+       17.5,
+       17.5,
+       17.5,
+       29.5,
+       127.3,
+       150.2,
+       17.5,
+       17.5,
+       17.5,
+       35.5,
+       130.6,
+       151.2,
+       17.5,
+       17.5,
+       17.5,
+       31.5,
+       143.3,
+       153.7,
+       17.5,
+       17.5,
+       17.5,
+       32.5,
+       129.6,
+       146.5,
+       17.5,
+       17.5,
+       17.5,
+       44.7,
+       140.4,
+       151.2,
+       17.5,
+       17.5,
+       17.5,
+       48.5,
+       157.5,
+       174.4,
+       17.5
+      ],
+      "baselineRange": 126.0,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.33,
+      "inPlaceEventFrames": [
+       2,
+       14,
+       18,
+       62,
+       92,
+       116,
+       120,
+       121,
+       127,
+       133,
+       139,
+       145
+      ]
+     }
+    ]
+   },
+   "candidateInPlaceGe12": {
+    "count": 69,
+    "sample": [
+     {
+      "x": 167,
+      "y": 183,
+      "events": 13,
+      "baselineEvents": 10,
+      "reversals": 67
+     },
+     {
+      "x": 305,
+      "y": 183,
+      "events": 21,
+      "baselineEvents": 20,
+      "reversals": 35
+     },
+     {
+      "x": 312,
+      "y": 183,
+      "events": 26,
+      "baselineEvents": 21,
+      "reversals": 68
+     },
+     {
+      "x": 313,
+      "y": 183,
+      "events": 25,
+      "baselineEvents": 31,
+      "reversals": 68
+     },
+     {
+      "x": 314,
+      "y": 183,
+      "events": 31,
+      "baselineEvents": 39,
+      "reversals": 33
+     },
+     {
+      "x": 303,
+      "y": 184,
+      "events": 15,
+      "baselineEvents": 14,
+      "reversals": 68
+     },
+     {
+      "x": 161,
+      "y": 185,
+      "events": 18,
+      "baselineEvents": 11,
+      "reversals": 67
+     },
+     {
+      "x": 320,
+      "y": 186,
+      "events": 22,
+      "baselineEvents": 20,
+      "reversals": 37
+     },
+     {
+      "x": 321,
+      "y": 187,
+      "events": 25,
+      "baselineEvents": 20,
+      "reversals": 66
+     },
+     {
+      "x": 297,
+      "y": 188,
+      "events": 31,
+      "baselineEvents": 22,
+      "reversals": 68
+     },
+     {
+      "x": 304,
+      "y": 188,
+      "events": 12,
+      "baselineEvents": 6,
+      "reversals": 134
+     },
+     {
+      "x": 296,
+      "y": 189,
+      "events": 24,
+      "baselineEvents": 20,
+      "reversals": 39
+     },
+     {
+      "x": 301,
+      "y": 192,
+      "events": 13,
+      "baselineEvents": 3,
+      "reversals": 92
+     },
+     {
+      "x": 325,
+      "y": 193,
+      "events": 25,
+      "baselineEvents": 22,
+      "reversals": 68
+     },
+     {
+      "x": 326,
+      "y": 194,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 13
+     },
+     {
+      "x": 320,
+      "y": 195,
+      "events": 12,
+      "baselineEvents": 8,
+      "reversals": 88
+     },
+     {
+      "x": 326,
+      "y": 195,
+      "events": 14,
+      "baselineEvents": 21,
+      "reversals": 31
+     },
+     {
+      "x": 293,
+      "y": 196,
+      "events": 26,
+      "baselineEvents": 26,
+      "reversals": 68
+     },
+     {
+      "x": 326,
+      "y": 196,
+      "events": 19,
+      "baselineEvents": 15,
+      "reversals": 65
+     },
+     {
+      "x": 186,
+      "y": 197,
+      "events": 14,
+      "baselineEvents": 9,
+      "reversals": 68
+     },
+     {
+      "x": 169,
+      "y": 198,
+      "events": 53,
+      "baselineEvents": 23,
+      "reversals": 48
+     },
+     {
+      "x": 170,
+      "y": 198,
+      "events": 36,
+      "baselineEvents": 35,
+      "reversals": 46
+     },
+     {
+      "x": 309,
+      "y": 198,
+      "events": 59,
+      "baselineEvents": 35,
+      "reversals": 48
+     },
+     {
+      "x": 310,
+      "y": 198,
+      "events": 32,
+      "baselineEvents": 37,
+      "reversals": 48
+     },
+     {
+      "x": 168,
+      "y": 199,
+      "events": 36,
+      "baselineEvents": 27,
+      "reversals": 47
+     },
+     {
+      "x": 171,
+      "y": 199,
+      "events": 59,
+      "baselineEvents": 29,
+      "reversals": 50
+     },
+     {
+      "x": 308,
+      "y": 199,
+      "events": 36,
+      "baselineEvents": 24,
+      "reversals": 46
+     },
+     {
+      "x": 311,
+      "y": 199,
+      "events": 49,
+      "baselineEvents": 31,
+      "reversals": 46
+     },
+     {
+      "x": 315,
+      "y": 199,
+      "events": 16,
+      "baselineEvents": 0,
+      "reversals": 78
+     },
+     {
+      "x": 168,
+      "y": 200,
+      "events": 59,
+      "baselineEvents": 25,
+      "reversals": 46
+     },
+     {
+      "x": 171,
+      "y": 200,
+      "events": 37,
+      "baselineEvents": 33,
+      "reversals": 50
+     },
+     {
+      "x": 304,
+      "y": 200,
+      "events": 13,
+      "baselineEvents": 11,
+      "reversals": 78
+     },
+     {
+      "x": 308,
+      "y": 200,
+      "events": 47,
+      "baselineEvents": 33,
+      "reversals": 43
+     },
+     {
+      "x": 311,
+      "y": 200,
+      "events": 39,
+      "baselineEvents": 33,
+      "reversals": 47
+     },
+     {
+      "x": 169,
+      "y": 201,
+      "events": 36,
+      "baselineEvents": 23,
+      "reversals": 46
+     },
+     {
+      "x": 170,
+      "y": 201,
+      "events": 47,
+      "baselineEvents": 40,
+      "reversals": 46
+     },
+     {
+      "x": 309,
+      "y": 201,
+      "events": 32,
+      "baselineEvents": 26,
+      "reversals": 48
+     },
+     {
+      "x": 310,
+      "y": 201,
+      "events": 61,
+      "baselineEvents": 34,
+      "reversals": 49
+     },
+     {
+      "x": 326,
+      "y": 201,
+      "events": 15,
+      "baselineEvents": 5,
+      "reversals": 68
+     },
+     {
+      "x": 153,
+      "y": 202,
+      "events": 12,
+      "baselineEvents": 3,
+      "reversals": 68
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 57,
+    "inPlacePixelsPerFrameMedian": 33.0,
+    "inPlaceConnectedComponentMax": 5,
+    "inPlaceConnectedComponentMedianOfNonZero": 2.0,
+    "framesWithAnyInPlace": 179
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 2908,
+       "ge8": 2841,
+       "ge12": 2793
+      },
+      "motionExplained": {
+       "ge4": 2903,
+       "ge8": 2836,
+       "ge12": 2789
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 143,
+       "ge8": 40,
+       "ge12": 16,
+       "maxPerPixel": 19
+      },
+      "inPlaceShareOfTransitions": 0.0153
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 2810,
+       "ge8": 2747,
+       "ge12": 2708
+      },
+      "motionExplained": {
+       "ge4": 2803,
+       "ge8": 2743,
+       "ge12": 2705
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 165,
+       "ge8": 41,
+       "ge12": 22,
+       "maxPerPixel": 24
+      },
+      "inPlaceShareOfTransitions": 0.0184
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 14084,
+      "transitionsAll": {
+       "ge4": 2528,
+       "ge8": 2470,
+       "ge12": 2432
+      },
+      "motionExplained": {
+       "ge4": 2523,
+       "ge8": 2465,
+       "ge12": 2428
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 143,
+       "ge8": 40,
+       "ge12": 16,
+       "maxPerPixel": 19
+      },
+      "inPlaceShareOfTransitions": 0.0176
+     },
+     "candidate": {
+      "pixels": 14084,
+      "transitionsAll": {
+       "ge4": 2500,
+       "ge8": 2451,
+       "ge12": 2423
+      },
+      "motionExplained": {
+       "ge4": 2493,
+       "ge8": 2447,
+       "ge12": 2420
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 165,
+       "ge8": 41,
+       "ge12": 22,
+       "maxPerPixel": 24
+      },
+      "inPlaceShareOfTransitions": 0.0204
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 3,
+     "pixels": [
+      {
+       "x": 308,
+       "y": 200,
+       "inPlaceEventsCandidate": 17,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 169,
+       "y": 201,
+       "inPlaceEventsCandidate": 18,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 309,
+       "y": 201,
+       "inPlaceEventsCandidate": 12,
+       "inPlaceEventsBaseline": 7
+      }
+     ]
+    }
+   }
+  },
+  "spin-dense8": {
+   "mask": "spin dense8 180f (0.15 rad/frame)",
+   "frames": 180,
+   "zonePixels": 201627,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 8747,
+      "ge8": 8680,
+      "ge12": 8615
+     },
+     "motionExplained": {
+      "ge4": 8742,
+      "ge8": 8676,
+      "ge12": 8593
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 1133,
+      "ge8": 371,
+      "ge12": 159,
+      "maxPerPixel": 45
+     },
+     "inPlaceShareOfTransitions": 0.0127
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 8468,
+      "ge8": 8350,
+      "ge12": 8292
+     },
+     "motionExplained": {
+      "ge4": 8457,
+      "ge8": 8345,
+      "ge12": 8265
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 1356,
+      "ge8": 473,
+      "ge12": 175,
+      "maxPerPixel": 61
+     },
+     "inPlaceShareOfTransitions": 0.0158
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 201627,
+     "transitionsAll": {
+      "ge4": 8747,
+      "ge8": 8680,
+      "ge12": 8615
+     },
+     "motionExplained": {
+      "ge4": 8742,
+      "ge8": 8676,
+      "ge12": 8593
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 1133,
+      "ge8": 371,
+      "ge12": 159,
+      "maxPerPixel": 45
+     },
+     "inPlaceShareOfTransitions": 0.0127
+    },
+    "candidate": {
+     "pixels": 201627,
+     "transitionsAll": {
+      "ge4": 8468,
+      "ge8": 8350,
+      "ge12": 8292
+     },
+     "motionExplained": {
+      "ge4": 8457,
+      "ge8": 8345,
+      "ge12": 8265
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 1356,
+      "ge8": 473,
+      "ge12": 175,
+      "maxPerPixel": 61
+     },
+     "inPlaceShareOfTransitions": 0.0158
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 201627,
+      "transitionsAll": {
+       "ge4": 8747,
+       "ge8": 8680,
+       "ge12": 8615
+      },
+      "motionExplained": {
+       "ge4": 8745,
+       "ge8": 8677,
+       "ge12": 8598
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 523,
+       "ge8": 156,
+       "ge12": 92,
+       "maxPerPixel": 29
+      },
+      "inPlaceShareOfTransitions": 0.0065
+     },
+     "candidate": {
+      "pixels": 201627,
+      "transitionsAll": {
+       "ge4": 8468,
+       "ge8": 8350,
+       "ge12": 8292
+      },
+      "motionExplained": {
+       "ge4": 8467,
+       "ge8": 8348,
+       "ge12": 8276
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 690,
+       "ge8": 159,
+       "ge12": 90,
+       "maxPerPixel": 52
+      },
+      "inPlaceShareOfTransitions": 0.0084
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 8747,
+      "ge12": 8521
+     },
+     "candidate": {
+      "ge6": 8421,
+      "ge12": 8119
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 3858,
+      "ge12": 3744
+     },
+     "candidate": {
+      "ge6": 3966,
+      "ge12": 3869
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 35,
+    "baselineGe12CandidateLt8": 26,
+    "pixels": [
+     {
+      "x": 349,
+      "y": 124,
+      "inPlaceEventsCandidate": 14,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 78,
+      "lumMin": 158.8,
+      "lumMax": 225.8,
+      "lumRange": 67.0,
+      "maxAbsDelta": 34.1,
+      "meanAbsDelta": 9.358,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.543,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.124
+      },
+      "sampleSeries": [
+       192.5,
+       169.5,
+       174.4,
+       200.6,
+       191.5,
+       197.5,
+       182.7,
+       181.7,
+       189.4,
+       190.4,
+       198.5,
+       185.6,
+       167.5,
+       182.3,
+       181.7,
+       182.9,
+       182.7,
+       177.6,
+       184.6,
+       194.7,
+       188.5,
+       187.7,
+       166.7,
+       177.4,
+       207.4,
+       200.4,
+       207.5,
+       203.7,
+       207.9,
+       215.6,
+       219.7,
+       224.7,
+       212.8,
+       193.8,
+       224.2,
+       222.0,
+       219.7,
+       212.7,
+       204.9,
+       202.7
+      ],
+      "baselineRange": 79.3,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.86,
+      "inPlaceEventFrames": [
+       19,
+       46,
+       50,
+       88,
+       92,
+       94,
+       99,
+       102,
+       129,
+       134,
+       136,
+       141,
+       144,
+       150
+      ]
+     },
+     {
+      "x": 337,
+      "y": 127,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 132,
+      "lumMin": 55.4,
+      "lumMax": 228.2,
+      "lumRange": 172.8,
+      "maxAbsDelta": 172.8,
+      "meanAbsDelta": 79.641,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.728,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.145
+      },
+      "sampleSeries": [
+       120.7,
+       136.1,
+       228.2,
+       55.4,
+       95.0,
+       156.1,
+       148.4,
+       166.8,
+       77.3,
+       58.3,
+       207.2,
+       144.7,
+       130.3,
+       179.8,
+       55.4,
+       228.2,
+       145.5,
+       133.3,
+       228.2,
+       55.4,
+       228.2,
+       131.2,
+       145.5,
+       228.2,
+       56.4,
+       120.5,
+       146.5,
+       146.4,
+       181.1,
+       72.0,
+       63.3,
+       201.2,
+       154.4,
+       141.0,
+       154.1,
+       55.4,
+       228.2,
+       143.5,
+       119.7,
+       228.2
+      ],
+      "baselineRange": 173.0,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.25,
+      "inPlaceEventFrames": [
+       1,
+       6,
+       34,
+       53,
+       59,
+       90,
+       95,
+       96,
+       132,
+       136,
+       164,
+       174
+      ]
+     },
+     {
+      "x": 355,
+      "y": 129,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 4,
+      "reversalsCandidate": 92,
+      "lumMin": 165.4,
+      "lumMax": 225.1,
+      "lumRange": 59.6,
+      "maxAbsDelta": 32.7,
+      "meanAbsDelta": 9.193,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.52,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.117
+      },
+      "sampleSeries": [
+       225.0,
+       192.7,
+       192.1,
+       224.9,
+       219.8,
+       218.6,
+       208.8,
+       202.7,
+       204.3,
+       195.7,
+       198.6,
+       190.6,
+       175.4,
+       194.6,
+       196.4,
+       198.5,
+       188.6,
+       181.6,
+       183.4,
+       195.5,
+       188.2,
+       187.7,
+       165.4,
+       165.7,
+       183.5,
+       171.7,
+       186.9,
+       178.4,
+       179.5,
+       191.6,
+       187.6,
+       198.4,
+       184.7,
+       175.4,
+       196.8,
+       202.3,
+       207.6,
+       204.4,
+       205.7,
+       210.9
+      ],
+      "baselineRange": 68.8,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.33,
+      "inPlaceEventFrames": [
+       19,
+       25,
+       26,
+       29,
+       61,
+       64,
+       68,
+       73,
+       103,
+       107,
+       109,
+       113
+      ]
+     },
+     {
+      "x": 344,
+      "y": 130,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 92,
+      "lumMin": 162.6,
+      "lumMax": 225.1,
+      "lumRange": 62.5,
+      "maxAbsDelta": 32.4,
+      "meanAbsDelta": 9.192,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.544,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.13
+      },
+      "sampleSeries": [
+       189.6,
+       165.4,
+       162.6,
+       181.4,
+       172.6,
+       186.6,
+       178.4,
+       179.5,
+       190.7,
+       188.7,
+       196.5,
+       187.4,
+       175.4,
+       197.6,
+       203.4,
+       207.4,
+       204.6,
+       204.9,
+       210.6,
+       218.8,
+       220.9,
+       225.1,
+       192.7,
+       194.0,
+       224.8,
+       219.1,
+       217.8,
+       208.7,
+       202.7,
+       204.4,
+       194.5,
+       199.5,
+       188.6,
+       174.7,
+       193.4,
+       195.5,
+       199.4,
+       187.6,
+       181.6,
+       183.6
+      ],
+      "baselineRange": 67.5,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.17,
+      "inPlaceEventFrames": [
+       4,
+       5,
+       8,
+       40,
+       47,
+       82,
+       87,
+       94,
+       124,
+       128,
+       130,
+       134
+      ]
+     },
+     {
+      "x": 93,
+      "y": 132,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 3,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 138.2,
+      "lumRange": 111.6,
+      "maxAbsDelta": 103.9,
+      "meanAbsDelta": 35.174,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.862,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.157
+      },
+      "sampleSeries": [
+       31.4,
+       28.6,
+       44.5,
+       115.3,
+       136.5,
+       35.3,
+       27.4,
+       39.4,
+       116.0,
+       118.0,
+       38.4,
+       26.7,
+       36.4,
+       134.2,
+       113.6,
+       43.5,
+       28.5,
+       32.5,
+       91.3,
+       106.3,
+       60.5,
+       30.4,
+       28.8,
+       46.5,
+       114.3,
+       138.2,
+       34.3,
+       27.6,
+       40.5,
+       114.0,
+       120.2,
+       37.4,
+       27.4,
+       37.4,
+       136.2,
+       117.2,
+       42.2,
+       28.3,
+       33.4,
+       102.5
+      ],
+      "baselineRange": 102.8,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.83,
+      "inPlaceEventFrames": [
+       4,
+       29,
+       30,
+       35,
+       93,
+       98,
+       118,
+       119,
+       135,
+       145,
+       149,
+       170
+      ]
+     },
+     {
+      "x": 110,
+      "y": 135,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 1,
+      "reversalsCandidate": 80,
+      "lumMin": 145.9,
+      "lumMax": 228.1,
+      "lumRange": 82.2,
+      "maxAbsDelta": 40.0,
+      "meanAbsDelta": 9.87,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.57,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.15
+      },
+      "sampleSeries": [
+       182.5,
+       173.9,
+       187.7,
+       159.8,
+       145.9,
+       165.6,
+       164.7,
+       174.8,
+       169.4,
+       167.7,
+       176.8,
+       181.7,
+       182.6,
+       177.6,
+       161.7,
+       181.8,
+       199.7,
+       196.7,
+       200.7,
+       201.7,
+       207.7,
+       218.0,
+       221.2,
+       228.1,
+       192.4,
+       186.3,
+       226.3,
+       221.2,
+       219.0,
+       208.9,
+       200.7,
+       198.8,
+       193.6,
+       190.5,
+       185.7,
+       163.0,
+       181.0,
+       189.7,
+       184.7,
+       179.8
+      ],
+      "baselineRange": 93.6,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.87,
+      "inPlaceEventFrames": [
+       7,
+       10,
+       42,
+       43,
+       49,
+       52,
+       84,
+       90,
+       91,
+       94,
+       96,
+       126,
+       138,
+       168,
+       172
+      ]
+     },
+     {
+      "x": 342,
+      "y": 138,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 2,
+      "reversalsCandidate": 90,
+      "lumMin": 54.7,
+      "lumMax": 190.5,
+      "lumRange": 135.8,
+      "maxAbsDelta": 102.1,
+      "meanAbsDelta": 39.819,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.851,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.143
+      },
+      "sampleSeries": [
+       162.9,
+       68.1,
+       69.1,
+       170.9,
+       178.8,
+       162.0,
+       110.4,
+       58.8,
+       140.2,
+       172.6,
+       164.6,
+       150.9,
+       85.5,
+       123.2,
+       165.7,
+       165.5,
+       165.7,
+       82.4,
+       100.4,
+       181.8,
+       172.7,
+       175.6,
+       87.7,
+       84.5,
+       173.8,
+       173.6,
+       161.9,
+       97.6,
+       57.7,
+       140.1,
+       171.9,
+       159.9,
+       135.2,
+       69.1,
+       120.3,
+       157.1,
+       167.0,
+       142.4,
+       55.9,
+       76.0
+      ],
+      "baselineRange": 136.7,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.83,
+      "inPlaceEventFrames": [
+       10,
+       31,
+       51,
+       58,
+       73,
+       78,
+       89,
+       136,
+       145,
+       146,
+       151,
+       167
+      ]
+     },
+     {
+      "x": 347,
+      "y": 142,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 4,
+      "reversalsCandidate": 132,
+      "lumMin": 55.4,
+      "lumMax": 228.2,
+      "lumRange": 172.8,
+      "maxAbsDelta": 172.8,
+      "meanAbsDelta": 78.886,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.729,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.148
+      },
+      "sampleSeries": [
+       120.7,
+       138.0,
+       204.2,
+       56.2,
+       90.0,
+       175.2,
+       149.7,
+       166.0,
+       79.9,
+       57.3,
+       200.5,
+       154.2,
+       132.4,
+       174.0,
+       55.4,
+       228.2,
+       144.7,
+       127.3,
+       228.2,
+       55.4,
+       228.2,
+       126.6,
+       145.7,
+       218.5,
+       56.2,
+       113.7,
+       162.1,
+       135.2,
+       176.5,
+       72.2,
+       64.3,
+       193.8,
+       138.7,
+       144.5,
+       147.2,
+       55.4,
+       226.2,
+       147.5,
+       122.6,
+       228.2
+      ],
+      "baselineRange": 172.8,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.87,
+      "inPlaceEventFrames": [
+       1,
+       6,
+       43,
+       47,
+       48,
+       90,
+       95,
+       106,
+       111,
+       115,
+       116,
+       132,
+       136,
+       164,
+       169
+      ]
+     },
+     {
+      "x": 237,
+      "y": 213,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 131.2,
+      "lumRange": 104.5,
+      "maxAbsDelta": 91.8,
+      "meanAbsDelta": 34.45,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.862,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.164
+      },
+      "sampleSeries": [
+       35.4,
+       27.4,
+       39.4,
+       131.2,
+       117.5,
+       39.4,
+       28.1,
+       35.4,
+       118.2,
+       108.3,
+       44.5,
+       29.1,
+       31.6,
+       72.1,
+       116.3,
+       69.5,
+       31.4,
+       29.3,
+       45.2,
+       110.2,
+       115.3,
+       34.4,
+       27.4,
+       40.4,
+       129.2,
+       118.5,
+       38.4,
+       27.4,
+       36.4,
+       123.4,
+       110.0,
+       43.2,
+       29.0,
+       32.6,
+       86.3,
+       117.2,
+       57.4,
+       30.4,
+       28.7,
+       45.5
+      ],
+      "baselineRange": 117.0,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.5,
+      "inPlaceEventFrames": [
+       24,
+       25,
+       45,
+       51,
+       56,
+       72,
+       76,
+       82,
+       124,
+       134,
+       135,
+       145
+      ]
+     },
+     {
+      "x": 149,
+      "y": 224,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 84,
+      "lumMin": 161.7,
+      "lumMax": 225.8,
+      "lumRange": 64.1,
+      "maxAbsDelta": 34.0,
+      "meanAbsDelta": 9.035,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.552,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.126
+      },
+      "sampleSeries": [
+       186.6,
+       179.6,
+       178.5,
+       188.6,
+       191.7,
+       193.4,
+       190.5,
+       174.5,
+       195.6,
+       206.4,
+       204.2,
+       205.4,
+       204.7,
+       209.8,
+       218.6,
+       220.0,
+       225.8,
+       193.8,
+       191.0,
+       225.0,
+       219.9,
+       218.8,
+       209.7,
+       202.9,
+       203.4,
+       197.5,
+       197.6,
+       193.8,
+       175.7,
+       195.4,
+       198.5,
+       196.4,
+       189.5,
+       181.8,
+       182.4,
+       195.5,
+       187.3,
+       190.6,
+       165.7,
+       161.7
+      ],
+      "baselineRange": 80.3,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.0,
+      "inPlaceEventFrames": [
+       3,
+       9,
+       42,
+       45,
+       77,
+       84,
+       119,
+       122,
+       124,
+       126,
+       131,
+       161,
+       165,
+       167,
+       171
+      ]
+     },
+     {
+      "x": 239,
+      "y": 224,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 76,
+      "lumMin": 145.9,
+      "lumMax": 228.2,
+      "lumRange": 82.3,
+      "maxAbsDelta": 39.1,
+      "meanAbsDelta": 9.951,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.565,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.15
+      },
+      "sampleSeries": [
+       177.8,
+       177.8,
+       185.7,
+       171.8,
+       153.1,
+       168.6,
+       170.6,
+       171.7,
+       171.6,
+       167.5,
+       173.6,
+       183.7,
+       178.6,
+       177.7,
+       155.8,
+       166.1,
+       199.7,
+       193.8,
+       202.7,
+       199.7,
+       206.6,
+       215.0,
+       220.2,
+       227.2,
+       211.4,
+       189.2,
+       224.2,
+       224.2,
+       220.2,
+       211.9,
+       202.7,
+       198.7,
+       197.8,
+       188.3,
+       183.6,
+       158.8,
+       169.0,
+       196.7,
+       180.8,
+       185.0
+      ],
+      "baselineRange": 94.2,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.75,
+      "inPlaceEventFrames": [
+       11,
+       42,
+       44,
+       53,
+       91,
+       94,
+       133,
+       136,
+       168,
+       169,
+       175,
+       178
+      ]
+     },
+     {
+      "x": 227,
+      "y": 227,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 4,
+      "reversalsCandidate": 134,
+      "lumMin": 63.0,
+      "lumMax": 211.2,
+      "lumRange": 148.2,
+      "maxAbsDelta": 147.2,
+      "meanAbsDelta": 67.631,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.736,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.147
+      },
+      "sampleSeries": [
+       82.0,
+       65.8,
+       194.3,
+       137.0,
+       127.5,
+       166.0,
+       63.8,
+       209.2,
+       138.2,
+       128.0,
+       208.2,
+       63.3,
+       206.2,
+       128.0,
+       137.1,
+       211.2,
+       64.8,
+       117.0,
+       141.9,
+       138.0,
+       173.0,
+       77.0,
+       70.0,
+       188.4,
+       144.4,
+       136.9,
+       145.0,
+       63.3,
+       210.4,
+       136.2,
+       116.3,
+       208.2,
+       63.3,
+       207.9,
+       115.9,
+       135.2,
+       210.4,
+       63.3,
+       138.1,
+       138.0
+      ],
+      "baselineRange": 148.2,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.83,
+      "inPlaceEventFrames": [
+       14,
+       35,
+       45,
+       51,
+       72,
+       82,
+       124,
+       135,
+       161,
+       166,
+       171,
+       176
+      ]
+     },
+     {
+      "x": 256,
+      "y": 227,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 139.5,
+      "lumRange": 112.8,
+      "maxAbsDelta": 105.1,
+      "meanAbsDelta": 36.0,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.836,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.157
+      },
+      "sampleSeries": [
+       36.3,
+       28.1,
+       39.2,
+       118.5,
+       131.5,
+       40.1,
+       27.4,
+       35.2,
+       120.0,
+       111.0,
+       44.2,
+       28.4,
+       31.4,
+       80.0,
+       116.3,
+       65.2,
+       31.6,
+       29.3,
+       45.2,
+       108.2,
+       114.2,
+       35.3,
+       28.1,
+       40.2,
+       117.2,
+       137.3,
+       39.1,
+       27.4,
+       36.4,
+       125.0,
+       111.8,
+       43.2,
+       28.3,
+       32.4,
+       96.5,
+       116.5,
+       56.5,
+       30.6,
+       28.7,
+       45.5
+      ],
+      "baselineRange": 101.5,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.53,
+      "inPlaceEventFrames": [
+       4,
+       20,
+       25,
+       30,
+       51,
+       62,
+       67,
+       82,
+       83,
+       88,
+       109,
+       134,
+       135,
+       140,
+       177
+      ]
+     },
+     {
+      "x": 223,
+      "y": 229,
+      "inPlaceEventsCandidate": 14,
+      "inPlaceEventsBaseline": 1,
+      "reversalsCandidate": 68,
+      "lumMin": 28.6,
+      "lumMax": 175.3,
+      "lumRange": 146.7,
+      "maxAbsDelta": 137.1,
+      "meanAbsDelta": 50.058,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.861,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.16
+      },
+      "sampleSeries": [
+       157.1,
+       41.4,
+       29.3,
+       38.2,
+       167.1,
+       157.7,
+       45.5,
+       29.7,
+       33.4,
+       110.7,
+       149.2,
+       75.4,
+       32.5,
+       30.6,
+       50.5,
+       158.5,
+       151.4,
+       36.4,
+       30.0,
+       43.2,
+       154.3,
+       159.4,
+       39.4,
+       29.3,
+       38.4,
+       166.4,
+       162.4,
+       44.5,
+       29.6,
+       34.4,
+       130.2,
+       149.4,
+       53.2,
+       31.5,
+       31.4,
+       55.5,
+       156.1,
+       127.9,
+       35.6,
+       29.4
+      ],
+      "baselineRange": 129.0,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.79,
+      "inPlaceEventFrames": [
+       31,
+       37,
+       42,
+       52,
+       63,
+       68,
+       84,
+       89,
+       110,
+       120,
+       131,
+       136,
+       141,
+       147
+      ]
+     },
+     {
+      "x": 166,
+      "y": 231,
+      "inPlaceEventsCandidate": 14,
+      "inPlaceEventsBaseline": 5,
+      "reversalsCandidate": 68,
+      "lumMin": 75.9,
+      "lumMax": 179.5,
+      "lumRange": 103.6,
+      "maxAbsDelta": 100.0,
+      "meanAbsDelta": 25.836,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.763,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.121
+      },
+      "sampleSeries": [
+       105.8,
+       100.4,
+       120.2,
+       154.2,
+       122.5,
+       81.3,
+       78.1,
+       76.1,
+       162.8,
+       170.7,
+       80.0,
+       84.5,
+       89.5,
+       160.4,
+       161.6,
+       105.4,
+       110.1,
+       115.2,
+       168.0,
+       164.7,
+       123.4,
+       124.5,
+       122.9,
+       143.1,
+       158.0,
+       126.8,
+       107.6,
+       101.5,
+       96.4,
+       163.7,
+       167.7,
+       81.3,
+       79.7,
+       77.9,
+       158.1,
+       163.0,
+       80.2,
+       83.3,
+       87.7,
+       168.9
+      ],
+      "baselineRange": 90.9,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 2.14,
+      "inPlaceEventFrames": [
+       1,
+       27,
+       42,
+       44,
+       51,
+       53,
+       63,
+       91,
+       106,
+       108,
+       158,
+       161,
+       166,
+       173
+      ]
+     },
+     {
+      "x": 162,
+      "y": 232,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 5,
+      "reversalsCandidate": 136,
+      "lumMin": 55.4,
+      "lumMax": 228.2,
+      "lumRange": 172.8,
+      "maxAbsDelta": 172.8,
+      "meanAbsDelta": 79.84,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.729,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.152
+      },
+      "sampleSeries": [
+       213.9,
+       126.4,
+       137.0,
+       125.7,
+       55.4,
+       216.6,
+       136.8,
+       129.1,
+       223.3,
+       55.4,
+       228.2,
+       140.2,
+       138.9,
+       226.2,
+       55.4,
+       167.8,
+       129.6,
+       131.5,
+       182.3,
+       56.2,
+       58.3,
+       197.6,
+       141.0,
+       151.4,
+       97.9,
+       55.4,
+       209.4,
+       150.5,
+       130.3,
+       208.6,
+       56.4,
+       228.2,
+       141.0,
+       133.2,
+       228.2,
+       55.4,
+       191.8,
+       130.5,
+       141.5,
+       205.2
+      ],
+      "baselineRange": 172.8,
+      "sameFrameNeighborComponentMax": 5,
+      "sameFrameNeighborComponentMean": 1.93,
+      "inPlaceEventFrames": [
+       2,
+       3,
+       7,
+       23,
+       38,
+       54,
+       80,
+       85,
+       91,
+       106,
+       112,
+       127,
+       148,
+       153,
+       169
+      ]
+     },
+     {
+      "x": 252,
+      "y": 232,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 1,
+      "reversalsCandidate": 134,
+      "lumMin": 63.0,
+      "lumMax": 209.4,
+      "lumRange": 146.4,
+      "maxAbsDelta": 146.1,
+      "meanAbsDelta": 69.174,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.724,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.152
+      },
+      "sampleSeries": [
+       81.2,
+       65.8,
+       190.4,
+       136.3,
+       121.9,
+       165.2,
+       63.3,
+       208.5,
+       128.9,
+       111.2,
+       208.2,
+       63.3,
+       206.2,
+       107.1,
+       124.2,
+       209.4,
+       64.0,
+       117.0,
+       138.1,
+       135.5,
+       167.2,
+       77.0,
+       73.0,
+       186.1,
+       129.9,
+       125.9,
+       145.1,
+       63.8,
+       209.4,
+       130.3,
+       117.5,
+       207.2,
+       63.3,
+       207.2,
+       118.5,
+       132.0,
+       209.4,
+       64.8,
+       138.1,
+       128.9
+      ],
+      "baselineRange": 147.6,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.83,
+      "inPlaceEventFrames": [
+       14,
+       18,
+       61,
+       67,
+       72,
+       87,
+       98,
+       103,
+       108,
+       114,
+       156,
+       171
+      ]
+     },
+     {
+      "x": 150,
+      "y": 235,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 86,
+      "lumMin": 159.7,
+      "lumMax": 225.7,
+      "lumRange": 66.0,
+      "maxAbsDelta": 33.0,
+      "meanAbsDelta": 9.086,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.539,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.12
+      },
+      "sampleSeries": [
+       218.8,
+       210.6,
+       203.7,
+       203.4,
+       198.7,
+       197.5,
+       195.6,
+       175.4,
+       193.5,
+       199.6,
+       194.6,
+       190.7,
+       181.8,
+       181.7,
+       195.5,
+       187.3,
+       193.6,
+       167.6,
+       159.7,
+       179.3,
+       173.5,
+       186.6,
+       178.7,
+       178.7,
+       189.5,
+       189.9,
+       194.6,
+       189.4,
+       174.7,
+       197.6,
+       204.6,
+       205.4,
+       204.7,
+       204.7,
+       209.8,
+       218.6,
+       220.7,
+       225.7,
+       192.9,
+       191.9
+      ],
+      "baselineRange": 72.4,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.93,
+      "inPlaceEventFrames": [
+       14,
+       21,
+       24,
+       59,
+       62,
+       63,
+       66,
+       98,
+       101,
+       105,
+       110,
+       140,
+       144,
+       145,
+       152
+      ]
+     },
+     {
+      "x": 248,
+      "y": 237,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 4,
+      "reversalsCandidate": 94,
+      "lumMin": 56.0,
+      "lumMax": 172.6,
+      "lumRange": 116.6,
+      "maxAbsDelta": 90.1,
+      "meanAbsDelta": 34.238,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.854,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.143
+      },
+      "sampleSeries": [
+       153.5,
+       172.6,
+       172.1,
+       153.7,
+       87.4,
+       119.7,
+       155.1,
+       150.0,
+       144.9,
+       64.7,
+       75.6,
+       157.0,
+       143.9,
+       149.0,
+       70.5,
+       70.5,
+       151.0,
+       151.1,
+       147.1,
+       86.7,
+       56.0,
+       134.2,
+       156.2,
+       156.1,
+       137.6,
+       70.5,
+       125.7,
+       156.0,
+       158.1,
+       139.7,
+       61.7,
+       82.5,
+       155.7,
+       149.9,
+       156.8,
+       85.4,
+       89.1,
+       162.8,
+       159.7,
+       163.9
+      ],
+      "baselineRange": 117.7,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 2.0,
+      "inPlaceEventFrames": [
+       3,
+       12,
+       22,
+       48,
+       60,
+       81,
+       106,
+       107,
+       113,
+       123,
+       137,
+       149
+      ]
+     },
+     {
+      "x": 148,
+      "y": 246,
+      "inPlaceEventsCandidate": 13,
+      "inPlaceEventsBaseline": 5,
+      "reversalsCandidate": 68,
+      "lumMin": 76.6,
+      "lumMax": 180.4,
+      "lumRange": 103.8,
+      "maxAbsDelta": 102.8,
+      "meanAbsDelta": 26.463,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.772,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.123
+      },
+      "sampleSeries": [
+       104.9,
+       99.8,
+       119.6,
+       152.2,
+       124.9,
+       80.4,
+       78.2,
+       76.8,
+       157.0,
+       180.4,
+       80.3,
+       83.7,
+       88.2,
+       162.9,
+       164.4,
+       104.3,
+       109.6,
+       113.9,
+       172.7,
+       159.5,
+       121.4,
+       121.6,
+       120.5,
+       144.0,
+       157.3,
+       126.8,
+       106.5,
+       100.2,
+       96.2,
+       158.7,
+       177.1,
+       81.2,
+       80.0,
+       77.0,
+       160.6,
+       165.2,
+       79.3,
+       82.5,
+       86.7,
+       178.5
+      ],
+      "baselineRange": 101.7,
+      "sameFrameNeighborComponentMax": 5,
+      "sameFrameNeighborComponentMean": 2.0,
+      "inPlaceEventFrames": [
+       1,
+       2,
+       24,
+       27,
+       53,
+       68,
+       70,
+       80,
+       87,
+       131,
+       155,
+       157,
+       158
+      ]
+     },
+     {
+      "x": 242,
+      "y": 246,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 68,
+      "lumMin": 27.4,
+      "lumMax": 133.2,
+      "lumRange": 105.9,
+      "maxAbsDelta": 93.9,
+      "meanAbsDelta": 34.41,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.861,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.164
+      },
+      "sampleSeries": [
+       35.4,
+       27.4,
+       39.4,
+       133.2,
+       118.5,
+       39.4,
+       28.1,
+       35.4,
+       119.2,
+       108.3,
+       44.2,
+       29.1,
+       31.6,
+       73.2,
+       117.3,
+       69.6,
+       31.4,
+       29.3,
+       45.2,
+       110.2,
+       115.0,
+       34.4,
+       27.4,
+       40.4,
+       126.5,
+       118.2,
+       38.4,
+       28.1,
+       36.4,
+       122.2,
+       109.3,
+       43.5,
+       29.0,
+       32.6,
+       85.1,
+       116.2,
+       57.4,
+       30.4,
+       28.7,
+       45.5
+      ],
+      "baselineRange": 117.9,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.27,
+      "inPlaceEventFrames": [
+       24,
+       25,
+       30,
+       45,
+       51,
+       56,
+       76,
+       82,
+       103,
+       124,
+       134,
+       135,
+       145,
+       161,
+       176
+      ]
+     },
+     {
+      "x": 377,
+      "y": 250,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 1,
+      "reversalsCandidate": 61,
+      "lumMin": 17.5,
+      "lumMax": 184.4,
+      "lumRange": 166.9,
+      "maxAbsDelta": 166.9,
+      "meanAbsDelta": 45.207,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.952,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.241
+      },
+      "sampleSeries": [
+       17.5,
+       17.5,
+       17.5,
+       24.7,
+       152.8,
+       146.3,
+       17.5,
+       17.5,
+       17.5,
+       28.5,
+       131.3,
+       143.3,
+       17.5,
+       17.5,
+       17.5,
+       32.5,
+       149.5,
+       150.4,
+       17.5,
+       17.5,
+       17.5,
+       32.2,
+       158.4,
+       165.4,
+       17.5,
+       17.5,
+       17.5,
+       37.5,
+       128.3,
+       166.2,
+       17.5,
+       17.5,
+       17.5,
+       36.7,
+       129.0,
+       146.3,
+       17.5,
+       17.5,
+       17.5,
+       48.5
+      ],
+      "baselineRange": 128.7,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.42,
+      "inPlaceEventFrames": [
+       15,
+       29,
+       35,
+       83,
+       106,
+       107,
+       118,
+       124,
+       147,
+       148,
+       154,
+       160
+      ]
+     },
+     {
+      "x": 401,
+      "y": 255,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 58,
+      "lumMin": 17.5,
+      "lumMax": 103.2,
+      "lumRange": 85.7,
+      "maxAbsDelta": 85.7,
+      "meanAbsDelta": 22.872,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.941,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.267
+      },
+      "sampleSeries": [
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       76.4,
+       71.7,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       93.4,
+       72.5,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       92.1,
+       69.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       77.6,
+       78.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       84.7,
+       83.9,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       71.5,
+       69.5,
+       17.5,
+       17.5,
+       17.5,
+       17.5
+      ],
+      "baselineRange": 86.1,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.33,
+      "inPlaceEventFrames": [
+       5,
+       53,
+       70,
+       77,
+       101,
+       119,
+       129,
+       137,
+       149,
+       159,
+       167,
+       173
+      ]
+     },
+     {
+      "x": 297,
+      "y": 313,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 140.2,
+      "lumRange": 113.5,
+      "maxAbsDelta": 102.1,
+      "meanAbsDelta": 36.155,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.845,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.156
+      },
+      "sampleSeries": [
+       36.6,
+       120.3,
+       113.7,
+       41.5,
+       28.4,
+       33.4,
+       132.5,
+       114.4,
+       48.5,
+       29.6,
+       29.7,
+       54.2,
+       106.4,
+       95.6,
+       32.5,
+       28.3,
+       43.2,
+       114.3,
+       135.2,
+       37.1,
+       27.4,
+       37.6,
+       118.2,
+       115.9,
+       39.7,
+       27.4,
+       34.4,
+       136.5,
+       116.0,
+       44.5,
+       28.6,
+       30.7,
+       70.5,
+       105.6,
+       83.3,
+       31.5,
+       28.5,
+       44.2,
+       115.3,
+       136.2
+      ],
+      "baselineRange": 117.0,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.5,
+      "inPlaceEventFrames": [
+       2,
+       7,
+       12,
+       18,
+       75,
+       85,
+       86,
+       102,
+       128,
+       153,
+       154,
+       174
+      ]
+     },
+     {
+      "x": 180,
+      "y": 315,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 0,
+      "reversalsCandidate": 80,
+      "lumMin": 145.9,
+      "lumMax": 228.1,
+      "lumRange": 82.2,
+      "maxAbsDelta": 40.0,
+      "meanAbsDelta": 9.908,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.568,
+       "fftPeriodFrames": 45.0,
+       "fftHz": 1.33,
+       "fftPeakShare": 0.147
+      },
+      "sampleSeries": [
+       145.9,
+       165.6,
+       164.7,
+       174.8,
+       169.4,
+       167.7,
+       176.8,
+       181.7,
+       182.6,
+       177.6,
+       161.7,
+       181.8,
+       199.7,
+       196.7,
+       200.7,
+       201.7,
+       207.7,
+       218.0,
+       221.2,
+       228.1,
+       192.4,
+       186.3,
+       226.3,
+       221.2,
+       219.0,
+       208.9,
+       200.7,
+       198.8,
+       193.6,
+       190.5,
+       185.7,
+       163.0,
+       181.0,
+       189.7,
+       184.7,
+       179.8,
+       172.3,
+       170.9,
+       183.5,
+       174.6
+      ],
+      "baselineRange": 93.6,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.87,
+      "inPlaceEventFrames": [
+       3,
+       6,
+       38,
+       39,
+       45,
+       48,
+       80,
+       86,
+       87,
+       90,
+       92,
+       122,
+       134,
+       164,
+       168
+      ]
+     },
+     {
+      "x": 184,
+      "y": 320,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 3,
+      "reversalsCandidate": 84,
+      "lumMin": 57.7,
+      "lumMax": 189.2,
+      "lumRange": 131.4,
+      "maxAbsDelta": 107.8,
+      "meanAbsDelta": 40.459,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.867,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.153
+      },
+      "sampleSeries": [
+       156.2,
+       165.2,
+       81.7,
+       70.5,
+       173.2,
+       184.2,
+       175.2,
+       154.0,
+       63.7,
+       139.9,
+       172.2,
+       170.7,
+       170.7,
+       84.4,
+       92.6,
+       171.7,
+       164.9,
+       183.0,
+       91.1,
+       93.9,
+       185.0,
+       171.8,
+       176.7,
+       87.6,
+       84.4,
+       179.2,
+       184.1,
+       170.0,
+       136.7,
+       63.5,
+       148.0,
+       178.3,
+       168.0,
+       159.0,
+       68.9,
+       89.0,
+       160.2,
+       158.7,
+       167.2,
+       62.8
+      ],
+      "baselineRange": 132.8,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.33,
+      "inPlaceEventFrames": [
+       1,
+       27,
+       32,
+       38,
+       42,
+       53,
+       69,
+       80,
+       90,
+       101,
+       152,
+       178
+      ]
+     },
+     {
+      "x": 310,
+      "y": 325,
+      "inPlaceEventsCandidate": 13,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 88,
+      "lumMin": 58.7,
+      "lumMax": 186.0,
+      "lumRange": 127.2,
+      "maxAbsDelta": 107.3,
+      "meanAbsDelta": 40.704,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.879,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.151
+      },
+      "sampleSeries": [
+       85.4,
+       160.1,
+       172.2,
+       179.0,
+       154.8,
+       62.8,
+       102.7,
+       164.0,
+       174.2,
+       172.2,
+       69.5,
+       68.8,
+       167.2,
+       160.2,
+       171.2,
+       69.5,
+       61.8,
+       165.2,
+       158.0,
+       164.2,
+       103.8,
+       69.8,
+       165.2,
+       177.2,
+       181.2,
+       156.0,
+       63.5,
+       116.8,
+       167.0,
+       174.7,
+       176.9,
+       84.4,
+       87.4,
+       174.7,
+       166.6,
+       184.0,
+       95.9,
+       89.4,
+       181.7,
+       171.6
+      ],
+      "baselineRange": 117.1,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.69,
+      "inPlaceEventFrames": [
+       23,
+       39,
+       61,
+       66,
+       87,
+       92,
+       93,
+       102,
+       103,
+       114,
+       129,
+       150,
+       175
+      ]
+     },
+     {
+      "x": 316,
+      "y": 327,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 138.2,
+      "lumRange": 111.6,
+      "maxAbsDelta": 100.1,
+      "meanAbsDelta": 35.105,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.86,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.16
+      },
+      "sampleSeries": [
+       37.4,
+       118.5,
+       111.3,
+       41.4,
+       28.4,
+       33.6,
+       114.2,
+       118.3,
+       48.7,
+       29.4,
+       29.7,
+       53.9,
+       109.2,
+       93.3,
+       32.5,
+       28.3,
+       43.2,
+       122.5,
+       124.2,
+       36.6,
+       27.4,
+       37.7,
+       116.2,
+       112.3,
+       40.5,
+       27.4,
+       34.6,
+       123.2,
+       119.8,
+       44.5,
+       29.3,
+       30.7,
+       69.3,
+       109.2,
+       81.4,
+       31.5,
+       29.3,
+       44.2,
+       125.3,
+       125.4
+      ],
+      "baselineRange": 102.0,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.42,
+      "inPlaceEventFrames": [
+       2,
+       6,
+       12,
+       27,
+       64,
+       81,
+       86,
+       111,
+       128,
+       133,
+       149,
+       154
+      ]
+     },
+     {
+      "x": 285,
+      "y": 338,
+      "inPlaceEventsCandidate": 13,
+      "inPlaceEventsBaseline": 4,
+      "reversalsCandidate": 68,
+      "lumMin": 25.7,
+      "lumMax": 115.3,
+      "lumRange": 89.6,
+      "maxAbsDelta": 82.9,
+      "meanAbsDelta": 26.967,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.849,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.158
+      },
+      "sampleSeries": [
+       76.4,
+       31.5,
+       27.4,
+       42.1,
+       92.4,
+       108.6,
+       35.4,
+       26.3,
+       37.4,
+       91.1,
+       91.8,
+       38.5,
+       26.4,
+       33.3,
+       109.5,
+       91.2,
+       43.5,
+       28.3,
+       29.7,
+       61.4,
+       87.5,
+       69.3,
+       30.5,
+       27.5,
+       43.2,
+       93.6,
+       109.5,
+       34.3,
+       26.4,
+       37.6,
+       91.1,
+       91.8,
+       37.4,
+       25.7,
+       34.4,
+       108.6,
+       92.6,
+       42.4,
+       27.6,
+       30.5
+      ],
+      "baselineRange": 86.6,
+      "sameFrameNeighborComponentMax": 4,
+      "sameFrameNeighborComponentMean": 1.77,
+      "inPlaceEventFrames": [
+       62,
+       78,
+       83,
+       89,
+       98,
+       99,
+       120,
+       130,
+       141,
+       146,
+       151,
+       157,
+       172
+      ]
+     },
+     {
+      "x": 297,
+      "y": 342,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 134,
+      "lumMin": 63.0,
+      "lumMax": 209.4,
+      "lumRange": 146.4,
+      "maxAbsDelta": 146.1,
+      "meanAbsDelta": 69.187,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.722,
+       "fftPeriodFrames": 2.61,
+       "fftHz": 23.0,
+       "fftPeakShare": 0.155
+      },
+      "sampleSeries": [
+       209.4,
+       127.3,
+       117.5,
+       206.2,
+       63.3,
+       208.2,
+       121.2,
+       132.1,
+       208.5,
+       63.8,
+       168.9,
+       119.0,
+       131.8,
+       192.3,
+       64.8,
+       82.0,
+       153.3,
+       134.4,
+       147.0,
+       92.2,
+       64.0,
+       209.4,
+       121.1,
+       111.0,
+       184.3,
+       63.3,
+       208.9,
+       115.2,
+       126.2,
+       208.2,
+       64.0,
+       187.2,
+       118.2,
+       133.1,
+       195.4,
+       63.8,
+       98.4,
+       139.3,
+       119.7,
+       143.6
+      ],
+      "baselineRange": 147.4,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.75,
+      "inPlaceEventFrames": [
+       2,
+       17,
+       18,
+       28,
+       33,
+       38,
+       59,
+       112,
+       122,
+       127,
+       143,
+       164
+      ]
+     },
+     {
+      "x": 302,
+      "y": 346,
+      "inPlaceEventsCandidate": 14,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 68,
+      "lumMin": 26.7,
+      "lumMax": 138.2,
+      "lumRange": 111.6,
+      "maxAbsDelta": 103.9,
+      "meanAbsDelta": 36.092,
+      "period": {
+       "autocorrLagFrames": 5,
+       "autocorrPeak": 0.845,
+       "fftPeriodFrames": 5.29,
+       "fftHz": 11.33,
+       "fftPeakShare": 0.156
+      },
+      "sampleSeries": [
+       36.6,
+       120.3,
+       114.0,
+       41.5,
+       28.4,
+       33.4,
+       131.5,
+       116.2,
+       48.5,
+       29.6,
+       29.7,
+       54.2,
+       105.6,
+       96.5,
+       32.5,
+       28.3,
+       43.2,
+       116.3,
+       135.5,
+       37.1,
+       26.7,
+       37.6,
+       118.2,
+       115.7,
+       39.7,
+       27.4,
+       34.4,
+       137.5,
+       113.4,
+       44.5,
+       28.6,
+       30.7,
+       70.4,
+       106.3,
+       82.6,
+       31.5,
+       28.5,
+       44.2,
+       113.3,
+       135.2
+      ],
+      "baselineRange": 118.6,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.21,
+      "inPlaceEventFrames": [
+       2,
+       7,
+       12,
+       18,
+       64,
+       75,
+       85,
+       86,
+       91,
+       102,
+       128,
+       153,
+       154,
+       174
+      ]
+     },
+     {
+      "x": 85,
+      "y": 378,
+      "inPlaceEventsCandidate": 13,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 61,
+      "lumMin": 17.5,
+      "lumMax": 102.3,
+      "lumRange": 84.8,
+      "maxAbsDelta": 84.8,
+      "meanAbsDelta": 24.14,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.933,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.223
+      },
+      "sampleSeries": [
+       17.5,
+       17.5,
+       17.5,
+       75.4,
+       88.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       76.4,
+       90.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       71.7,
+       75.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       89.7,
+       77.6,
+       17.5,
+       17.5,
+       17.5,
+       20.5,
+       66.5,
+       75.4,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       83.6,
+       88.1,
+       17.5,
+       17.5,
+       17.5,
+       18.5,
+       80.7
+      ],
+      "baselineRange": 98.1,
+      "sameFrameNeighborComponentMax": 2,
+      "sameFrameNeighborComponentMean": 1.54,
+      "inPlaceEventFrames": [
+       21,
+       22,
+       52,
+       82,
+       92,
+       100,
+       112,
+       124,
+       130,
+       142,
+       148,
+       154,
+       160
+      ]
+     },
+     {
+      "x": 92,
+      "y": 388,
+      "inPlaceEventsCandidate": 15,
+      "inPlaceEventsBaseline": 7,
+      "reversalsCandidate": 61,
+      "lumMin": 17.5,
+      "lumMax": 155.7,
+      "lumRange": 138.2,
+      "maxAbsDelta": 138.2,
+      "meanAbsDelta": 38.687,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.948,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.234
+      },
+      "sampleSeries": [
+       17.5,
+       17.5,
+       17.5,
+       63.7,
+       131.5,
+       154.7,
+       17.5,
+       17.5,
+       17.5,
+       70.2,
+       107.7,
+       131.6,
+       17.5,
+       17.5,
+       17.5,
+       66.5,
+       115.3,
+       120.6,
+       17.5,
+       17.5,
+       17.5,
+       77.5,
+       118.5,
+       123.5,
+       17.5,
+       17.5,
+       17.5,
+       91.4,
+       120.6,
+       132.6,
+       17.5,
+       17.5,
+       17.5,
+       79.7,
+       105.1,
+       137.2,
+       17.5,
+       17.5,
+       17.5,
+       83.9
+      ],
+      "baselineRange": 112.0,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.53,
+      "inPlaceEventFrames": [
+       3,
+       15,
+       28,
+       46,
+       53,
+       59,
+       64,
+       70,
+       88,
+       94,
+       118,
+       130,
+       136,
+       160,
+       172
+      ]
+     },
+     {
+      "x": 74,
+      "y": 398,
+      "inPlaceEventsCandidate": 12,
+      "inPlaceEventsBaseline": 2,
+      "reversalsCandidate": 129,
+      "lumMin": 17.5,
+      "lumMax": 202.1,
+      "lumRange": 184.6,
+      "maxAbsDelta": 182.0,
+      "meanAbsDelta": 105.06,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.963,
+       "fftPeriodFrames": 2.0,
+       "fftHz": 30.0,
+       "fftPeakShare": 0.296
+      },
+      "sampleSeries": [
+       191.4,
+       40.0,
+       137.0,
+       85.7,
+       24.7,
+       26.7,
+       192.4,
+       43.0,
+       135.0,
+       85.6,
+       17.5,
+       24.8,
+       199.4,
+       40.0,
+       142.2,
+       87.4,
+       17.5,
+       33.5,
+       199.4,
+       40.0,
+       141.5,
+       59.4,
+       25.8,
+       23.8,
+       199.2,
+       40.0,
+       155.2,
+       71.5,
+       33.5,
+       27.2,
+       199.2,
+       41.0,
+       148.2,
+       63.7,
+       23.5,
+       23.8,
+       200.4,
+       40.0,
+       157.2,
+       72.7
+      ],
+      "baselineRange": 180.6,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.42,
+      "inPlaceEventFrames": [
+       5,
+       17,
+       41,
+       47,
+       71,
+       94,
+       101,
+       119,
+       130,
+       131,
+       136,
+       179
+      ]
+     },
+     {
+      "x": 81,
+      "y": 402,
+      "inPlaceEventsCandidate": 16,
+      "inPlaceEventsBaseline": 6,
+      "reversalsCandidate": 59,
+      "lumMin": 17.5,
+      "lumMax": 141.5,
+      "lumRange": 124.0,
+      "maxAbsDelta": 124.0,
+      "meanAbsDelta": 37.976,
+      "period": {
+       "autocorrLagFrames": 6,
+       "autocorrPeak": 0.961,
+       "fftPeriodFrames": 6.0,
+       "fftHz": 10.0,
+       "fftPeakShare": 0.36
+      },
+      "sampleSeries": [
+       17.5,
+       17.5,
+       122.5,
+       108.6,
+       27.2,
+       17.5,
+       17.5,
+       17.5,
+       128.2,
+       131.5,
+       21.5,
+       17.5,
+       17.5,
+       17.5,
+       127.3,
+       113.3,
+       21.5,
+       17.5,
+       17.5,
+       17.5,
+       137.5,
+       106.4,
+       20.5,
+       17.5,
+       17.5,
+       17.5,
+       138.3,
+       115.3,
+       22.5,
+       17.5,
+       17.5,
+       17.5,
+       129.2,
+       130.3,
+       17.5,
+       17.5,
+       17.5,
+       17.5,
+       127.5,
+       128.2
+      ],
+      "baselineRange": 113.0,
+      "sameFrameNeighborComponentMax": 3,
+      "sameFrameNeighborComponentMean": 1.62,
+      "inPlaceEventFrames": [
+       3,
+       51,
+       69,
+       75,
+       81,
+       117,
+       123,
+       129,
+       133,
+       135,
+       141,
+       159,
+       165,
+       169,
+       171,
+       177
+      ]
+     }
+    ]
+   },
+   "candidateInPlaceGe12": {
+    "count": 175,
+    "sample": [
+     {
+      "x": 107,
+      "y": 113,
+      "events": 13,
+      "baselineEvents": 10,
+      "reversals": 67
+     },
+     {
+      "x": 345,
+      "y": 113,
+      "events": 18,
+      "baselineEvents": 15,
+      "reversals": 34
+     },
+     {
+      "x": 346,
+      "y": 113,
+      "events": 14,
+      "baselineEvents": 8,
+      "reversals": 68
+     },
+     {
+      "x": 352,
+      "y": 113,
+      "events": 23,
+      "baselineEvents": 23,
+      "reversals": 68
+     },
+     {
+      "x": 353,
+      "y": 113,
+      "events": 24,
+      "baselineEvents": 30,
+      "reversals": 68
+     },
+     {
+      "x": 354,
+      "y": 113,
+      "events": 30,
+      "baselineEvents": 36,
+      "reversals": 34
+     },
+     {
+      "x": 343,
+      "y": 114,
+      "events": 16,
+      "baselineEvents": 10,
+      "reversals": 68
+     },
+     {
+      "x": 101,
+      "y": 115,
+      "events": 18,
+      "baselineEvents": 11,
+      "reversals": 67
+     },
+     {
+      "x": 360,
+      "y": 116,
+      "events": 16,
+      "baselineEvents": 21,
+      "reversals": 41
+     },
+     {
+      "x": 352,
+      "y": 117,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 134
+     },
+     {
+      "x": 361,
+      "y": 117,
+      "events": 27,
+      "baselineEvents": 29,
+      "reversals": 60
+     },
+     {
+      "x": 337,
+      "y": 118,
+      "events": 24,
+      "baselineEvents": 19,
+      "reversals": 64
+     },
+     {
+      "x": 362,
+      "y": 118,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 66
+     },
+     {
+      "x": 336,
+      "y": 119,
+      "events": 19,
+      "baselineEvents": 21,
+      "reversals": 35
+     },
+     {
+      "x": 365,
+      "y": 123,
+      "events": 26,
+      "baselineEvents": 21,
+      "reversals": 68
+     },
+     {
+      "x": 349,
+      "y": 124,
+      "events": 14,
+      "baselineEvents": 0,
+      "reversals": 78
+     },
+     {
+      "x": 366,
+      "y": 125,
+      "events": 23,
+      "baselineEvents": 17,
+      "reversals": 40
+     },
+     {
+      "x": 333,
+      "y": 126,
+      "events": 26,
+      "baselineEvents": 26,
+      "reversals": 68
+     },
+     {
+      "x": 366,
+      "y": 126,
+      "events": 20,
+      "baselineEvents": 16,
+      "reversals": 67
+     },
+     {
+      "x": 126,
+      "y": 127,
+      "events": 14,
+      "baselineEvents": 9,
+      "reversals": 68
+     },
+     {
+      "x": 337,
+      "y": 127,
+      "events": 12,
+      "baselineEvents": 7,
+      "reversals": 132
+     },
+     {
+      "x": 109,
+      "y": 128,
+      "events": 52,
+      "baselineEvents": 26,
+      "reversals": 48
+     },
+     {
+      "x": 110,
+      "y": 128,
+      "events": 36,
+      "baselineEvents": 33,
+      "reversals": 46
+     },
+     {
+      "x": 349,
+      "y": 128,
+      "events": 52,
+      "baselineEvents": 26,
+      "reversals": 46
+     },
+     {
+      "x": 350,
+      "y": 128,
+      "events": 35,
+      "baselineEvents": 33,
+      "reversals": 48
+     },
+     {
+      "x": 108,
+      "y": 129,
+      "events": 36,
+      "baselineEvents": 29,
+      "reversals": 47
+     },
+     {
+      "x": 111,
+      "y": 129,
+      "events": 59,
+      "baselineEvents": 25,
+      "reversals": 48
+     },
+     {
+      "x": 348,
+      "y": 129,
+      "events": 29,
+      "baselineEvents": 30,
+      "reversals": 43
+     },
+     {
+      "x": 351,
+      "y": 129,
+      "events": 57,
+      "baselineEvents": 26,
+      "reversals": 49
+     },
+     {
+      "x": 355,
+      "y": 129,
+      "events": 12,
+      "baselineEvents": 4,
+      "reversals": 92
+     },
+     {
+      "x": 108,
+      "y": 130,
+      "events": 59,
+      "baselineEvents": 31,
+      "reversals": 46
+     },
+     {
+      "x": 111,
+      "y": 130,
+      "events": 37,
+      "baselineEvents": 34,
+      "reversals": 50
+     },
+     {
+      "x": 344,
+      "y": 130,
+      "events": 12,
+      "baselineEvents": 6,
+      "reversals": 92
+     },
+     {
+      "x": 348,
+      "y": 130,
+      "events": 60,
+      "baselineEvents": 34,
+      "reversals": 49
+     },
+     {
+      "x": 351,
+      "y": 130,
+      "events": 30,
+      "baselineEvents": 35,
+      "reversals": 48
+     },
+     {
+      "x": 109,
+      "y": 131,
+      "events": 36,
+      "baselineEvents": 25,
+      "reversals": 46
+     },
+     {
+      "x": 110,
+      "y": 131,
+      "events": 47,
+      "baselineEvents": 38,
+      "reversals": 46
+     },
+     {
+      "x": 349,
+      "y": 131,
+      "events": 43,
+      "baselineEvents": 30,
+      "reversals": 49
+     },
+     {
+      "x": 350,
+      "y": 131,
+      "events": 51,
+      "baselineEvents": 32,
+      "reversals": 46
+     },
+     {
+      "x": 93,
+      "y": 132,
+      "events": 12,
+      "baselineEvents": 3,
+      "reversals": 68
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 122,
+    "inPlacePixelsPerFrameMedian": 90.0,
+    "inPlaceConnectedComponentMax": 5,
+    "inPlaceConnectedComponentMedianOfNonZero": 3.0,
+    "framesWithAnyInPlace": 179
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 8647,
+       "ge8": 8458,
+       "ge12": 8357
+      },
+      "motionExplained": {
+       "ge4": 8627,
+       "ge8": 8440,
+       "ge12": 8343
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 325,
+       "ge8": 90,
+       "ge12": 35,
+       "maxPerPixel": 22
+      },
+      "inPlaceShareOfTransitions": 0.0128
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 8330,
+       "ge8": 8146,
+       "ge12": 8028
+      },
+      "motionExplained": {
+       "ge4": 8315,
+       "ge8": 8128,
+       "ge12": 8010
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 402,
+       "ge8": 93,
+       "ge12": 54,
+       "maxPerPixel": 27
+      },
+      "inPlaceShareOfTransitions": 0.016
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 201627,
+      "transitionsAll": {
+       "ge4": 8647,
+       "ge8": 8458,
+       "ge12": 8357
+      },
+      "motionExplained": {
+       "ge4": 8627,
+       "ge8": 8440,
+       "ge12": 8343
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 325,
+       "ge8": 90,
+       "ge12": 35,
+       "maxPerPixel": 22
+      },
+      "inPlaceShareOfTransitions": 0.0128
+     },
+     "candidate": {
+      "pixels": 201627,
+      "transitionsAll": {
+       "ge4": 8330,
+       "ge8": 8146,
+       "ge12": 8028
+      },
+      "motionExplained": {
+       "ge4": 8315,
+       "ge8": 8128,
+       "ge12": 8010
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 402,
+       "ge8": 93,
+       "ge12": 54,
+       "maxPerPixel": 27
+      },
+      "inPlaceShareOfTransitions": 0.016
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 7,
+     "pixels": [
+      {
+       "x": 350,
+       "y": 131,
+       "inPlaceEventsCandidate": 23,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 338,
+       "y": 142,
+       "inPlaceEventsCandidate": 12,
+       "inPlaceEventsBaseline": 6
+      },
+      {
+       "x": 149,
+       "y": 228,
+       "inPlaceEventsCandidate": 20,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 241,
+       "y": 230,
+       "inPlaceEventsCandidate": 13,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 156,
+       "y": 245,
+       "inPlaceEventsCandidate": 12,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 179,
+       "y": 311,
+       "inPlaceEventsCandidate": 18,
+       "inPlaceEventsBaseline": 7
+      },
+      {
+       "x": 67,
+       "y": 391,
+       "inPlaceEventsCandidate": 13,
+       "inPlaceEventsBaseline": 4
+      }
+     ]
+    }
+   }
+  },
+  "game-seq-practice-throw": {
+   "mask": "game seq-practice-throw tick 1..180",
+   "frames": 180,
+   "zonePixels": 37557,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 224373,
+      "ge8": 223402,
+      "ge12": 65919
+     },
+     "motionExplained": {
+      "ge4": 219631,
+      "ge8": 72128,
+      "ge12": 52375
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 194970,
+      "ge8": 5941,
+      "ge12": 462,
+      "maxPerPixel": 43
+     },
+     "inPlaceShareOfTransitions": 0.3001
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 224378,
+      "ge8": 223404,
+      "ge12": 65654
+     },
+     "motionExplained": {
+      "ge4": 219565,
+      "ge8": 71903,
+      "ge12": 51976
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 195172,
+      "ge8": 5972,
+      "ge12": 459,
+      "maxPerPixel": 43
+     },
+     "inPlaceShareOfTransitions": 0.3023
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 37557,
+     "transitionsAll": {
+      "ge4": 37519,
+      "ge8": 37373,
+      "ge12": 37254
+     },
+     "motionExplained": {
+      "ge4": 37469,
+      "ge8": 37233,
+      "ge12": 36822
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 28106,
+      "ge8": 2931,
+      "ge12": 59,
+      "maxPerPixel": 19
+     },
+     "inPlaceShareOfTransitions": 0.1288
+    },
+    "candidate": {
+     "pixels": 37557,
+     "transitionsAll": {
+      "ge4": 37523,
+      "ge8": 37374,
+      "ge12": 37240
+     },
+     "motionExplained": {
+      "ge4": 37469,
+      "ge8": 37214,
+      "ge12": 36732
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 28237,
+      "ge8": 2942,
+      "ge12": 56,
+      "maxPerPixel": 19
+     },
+     "inPlaceShareOfTransitions": 0.1312
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 37557,
+      "transitionsAll": {
+       "ge4": 37519,
+       "ge8": 37373,
+       "ge12": 37254
+      },
+      "motionExplained": {
+       "ge4": 37491,
+       "ge8": 37294,
+       "ge12": 37027
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 20293,
+       "ge8": 437,
+       "ge12": 20,
+       "maxPerPixel": 17
+      },
+      "inPlaceShareOfTransitions": 0.0927
+     },
+     "candidate": {
+      "pixels": 37557,
+      "transitionsAll": {
+       "ge4": 37523,
+       "ge8": 37374,
+       "ge12": 37240
+      },
+      "motionExplained": {
+       "ge4": 37497,
+       "ge8": 37297,
+       "ge12": 36978
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 20417,
+       "ge8": 433,
+       "ge12": 23,
+       "maxPerPixel": 16
+      },
+      "inPlaceShareOfTransitions": 0.0945
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 36383,
+      "ge12": 27203
+     },
+     "candidate": {
+      "ge6": 36339,
+      "ge12": 27122
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 32994,
+      "ge12": 24429
+     },
+     "candidate": {
+      "ge6": 33096,
+      "ge12": 24426
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 0,
+    "baselineGe12CandidateLt8": 0,
+    "pixels": []
+   },
+   "candidateInPlaceGe12": {
+    "count": 56,
+    "sample": [
+     {
+      "x": 236,
+      "y": 98,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 16
+     },
+     {
+      "x": 237,
+      "y": 98,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 16
+     },
+     {
+      "x": 229,
+      "y": 103,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 13
+     },
+     {
+      "x": 230,
+      "y": 103,
+      "events": 12,
+      "baselineEvents": 13,
+      "reversals": 16
+     },
+     {
+      "x": 231,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 16
+     },
+     {
+      "x": 232,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 20
+     },
+     {
+      "x": 233,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 16
+     },
+     {
+      "x": 214,
+      "y": 166,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 22
+     },
+     {
+      "x": 219,
+      "y": 166,
+      "events": 15,
+      "baselineEvents": 16,
+      "reversals": 33
+     },
+     {
+      "x": 220,
+      "y": 166,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 34
+     },
+     {
+      "x": 222,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 31
+     },
+     {
+      "x": 224,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 31
+     },
+     {
+      "x": 255,
+      "y": 166,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 27
+     },
+     {
+      "x": 256,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 31
+     },
+     {
+      "x": 257,
+      "y": 166,
+      "events": 13,
+      "baselineEvents": 14,
+      "reversals": 31
+     },
+     {
+      "x": 258,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 29
+     },
+     {
+      "x": 259,
+      "y": 166,
+      "events": 15,
+      "baselineEvents": 16,
+      "reversals": 31
+     },
+     {
+      "x": 260,
+      "y": 166,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 32
+     },
+     {
+      "x": 265,
+      "y": 166,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 21
+     },
+     {
+      "x": 219,
+      "y": 167,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 32
+     },
+     {
+      "x": 220,
+      "y": 167,
+      "events": 17,
+      "baselineEvents": 17,
+      "reversals": 36
+     },
+     {
+      "x": 221,
+      "y": 167,
+      "events": 17,
+      "baselineEvents": 17,
+      "reversals": 36
+     },
+     {
+      "x": 222,
+      "y": 167,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 36
+     },
+     {
+      "x": 223,
+      "y": 167,
+      "events": 18,
+      "baselineEvents": 19,
+      "reversals": 34
+     },
+     {
+      "x": 224,
+      "y": 167,
+      "events": 17,
+      "baselineEvents": 17,
+      "reversals": 30
+     },
+     {
+      "x": 255,
+      "y": 167,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 30
+     },
+     {
+      "x": 256,
+      "y": 167,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 32
+     },
+     {
+      "x": 257,
+      "y": 167,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 28
+     },
+     {
+      "x": 258,
+      "y": 167,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 34
+     },
+     {
+      "x": 259,
+      "y": 167,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 36
+     },
+     {
+      "x": 260,
+      "y": 167,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 36
+     },
+     {
+      "x": 219,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 27
+     },
+     {
+      "x": 220,
+      "y": 168,
+      "events": 14,
+      "baselineEvents": 13,
+      "reversals": 27
+     },
+     {
+      "x": 221,
+      "y": 168,
+      "events": 12,
+      "baselineEvents": 11,
+      "reversals": 29
+     },
+     {
+      "x": 222,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 31
+     },
+     {
+      "x": 223,
+      "y": 168,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 31
+     },
+     {
+      "x": 224,
+      "y": 168,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 35
+     },
+     {
+      "x": 255,
+      "y": 168,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 31
+     },
+     {
+      "x": 256,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 14,
+      "reversals": 35
+     },
+     {
+      "x": 257,
+      "y": 168,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 31
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 28635,
+    "inPlacePixelsPerFrameMedian": 69.0,
+    "inPlaceConnectedComponentMax": 28635,
+    "inPlaceConnectedComponentMedianOfNonZero": 9.0,
+    "framesWithAnyInPlace": 179
+   },
+   "coOccurrenceWithState": {
+    "inPlacePixelEventsByState": {
+     "invuln": 180106,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 4761
+    },
+    "stateFrames": {
+     "invuln": 94,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 85
+    },
+    "newPersistentPixelEventState": {
+     "frames": 0,
+     "withInvuln": 0,
+     "withCounterWindow": 0,
+     "withRampage": 0,
+     "withHurtFlash": 0,
+     "withoutAny": 0
+    }
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 32395,
+       "ge8": 25655,
+       "ge12": 11639
+      },
+      "motionExplained": {
+       "ge4": 32097,
+       "ge8": 24825,
+       "ge12": 10863
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 1027,
+       "ge8": 197,
+       "ge12": 48,
+       "maxPerPixel": 29
+      },
+      "inPlaceShareOfTransitions": 0.038
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 32017,
+       "ge8": 25110,
+       "ge12": 11153
+      },
+      "motionExplained": {
+       "ge4": 31713,
+       "ge8": 24282,
+       "ge12": 10391
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 1029,
+       "ge8": 199,
+       "ge12": 48,
+       "maxPerPixel": 29
+      },
+      "inPlaceShareOfTransitions": 0.0388
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 23007,
+      "transitionsAll": {
+       "ge4": 22178,
+       "ge8": 18539,
+       "ge12": 6577
+      },
+      "motionExplained": {
+       "ge4": 22152,
+       "ge8": 18331,
+       "ge12": 6306
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 112,
+       "ge8": 3,
+       "ge12": 0,
+       "maxPerPixel": 8
+      },
+      "inPlaceShareOfTransitions": 0.0135
+     },
+     "candidate": {
+      "pixels": 23007,
+      "transitionsAll": {
+       "ge4": 22134,
+       "ge8": 18029,
+       "ge12": 6097
+      },
+      "motionExplained": {
+       "ge4": 22101,
+       "ge8": 17822,
+       "ge12": 5838
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 113,
+       "ge8": 5,
+       "ge12": 0,
+       "maxPerPixel": 8
+      },
+      "inPlaceShareOfTransitions": 0.014
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 0,
+     "pixels": []
+    }
+   }
+  },
+  "game-seq-practice-throw-enhanced": {
+   "mask": "game seq-practice-throw-enhanced tick 1..180",
+   "frames": 180,
+   "zonePixels": 57680,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 224222,
+      "ge8": 90284,
+      "ge12": 75720
+     },
+     "motionExplained": {
+      "ge4": 93616,
+      "ge8": 75826,
+      "ge12": 64030
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 169106,
+      "ge8": 1597,
+      "ge12": 462,
+      "maxPerPixel": 43
+     },
+     "inPlaceShareOfTransitions": 0.3065
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 224225,
+      "ge8": 89560,
+      "ge12": 75286
+     },
+     "motionExplained": {
+      "ge4": 93111,
+      "ge8": 75276,
+      "ge12": 63034
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 169554,
+      "ge8": 1613,
+      "ge12": 464,
+      "maxPerPixel": 43
+     },
+     "inPlaceShareOfTransitions": 0.31
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 57680,
+     "transitionsAll": {
+      "ge4": 57580,
+      "ge8": 57316,
+      "ge12": 56005
+     },
+     "motionExplained": {
+      "ge4": 57529,
+      "ge8": 56648,
+      "ge12": 50396
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 39508,
+      "ge8": 422,
+      "ge12": 52,
+      "maxPerPixel": 22
+     },
+     "inPlaceShareOfTransitions": 0.1399
+    },
+    "candidate": {
+     "pixels": 57680,
+     "transitionsAll": {
+      "ge4": 57583,
+      "ge8": 57304,
+      "ge12": 55933
+     },
+     "motionExplained": {
+      "ge4": 57513,
+      "ge8": 56437,
+      "ge12": 50054
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 39819,
+      "ge8": 440,
+      "ge12": 55,
+      "maxPerPixel": 22
+     },
+     "inPlaceShareOfTransitions": 0.1427
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 57680,
+      "transitionsAll": {
+       "ge4": 57580,
+       "ge8": 57316,
+       "ge12": 56005
+      },
+      "motionExplained": {
+       "ge4": 57551,
+       "ge8": 57046,
+       "ge12": 52737
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 20974,
+       "ge8": 99,
+       "ge12": 17,
+       "maxPerPixel": 17
+      },
+      "inPlaceShareOfTransitions": 0.0963
+     },
+     "candidate": {
+      "pixels": 57680,
+      "transitionsAll": {
+       "ge4": 57583,
+       "ge8": 57304,
+       "ge12": 55933
+      },
+      "motionExplained": {
+       "ge4": 57550,
+       "ge8": 56918,
+       "ge12": 52412
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 21247,
+       "ge8": 106,
+       "ge12": 19,
+       "maxPerPixel": 17
+      },
+      "inPlaceShareOfTransitions": 0.0984
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 48996,
+      "ge12": 23473
+     },
+     "candidate": {
+      "ge6": 49044,
+      "ge12": 23615
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 44345,
+      "ge12": 20705
+     },
+     "candidate": {
+      "ge6": 44557,
+      "ge12": 20894
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 0,
+    "baselineGe12CandidateLt8": 0,
+    "pixels": []
+   },
+   "candidateInPlaceGe12": {
+    "count": 55,
+    "sample": [
+     {
+      "x": 227,
+      "y": 103,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 14
+     },
+     {
+      "x": 228,
+      "y": 103,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 14
+     },
+     {
+      "x": 229,
+      "y": 103,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 12
+     },
+     {
+      "x": 230,
+      "y": 103,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 12
+     },
+     {
+      "x": 231,
+      "y": 103,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 13
+     },
+     {
+      "x": 232,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 15
+     },
+     {
+      "x": 233,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 13
+     },
+     {
+      "x": 214,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 15
+     },
+     {
+      "x": 219,
+      "y": 166,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 18
+     },
+     {
+      "x": 220,
+      "y": 166,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 20
+     },
+     {
+      "x": 255,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 30
+     },
+     {
+      "x": 257,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 26
+     },
+     {
+      "x": 258,
+      "y": 166,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 28
+     },
+     {
+      "x": 259,
+      "y": 166,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 26
+     },
+     {
+      "x": 260,
+      "y": 166,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 22
+     },
+     {
+      "x": 265,
+      "y": 166,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 20
+     },
+     {
+      "x": 219,
+      "y": 167,
+      "events": 16,
+      "baselineEvents": 16,
+      "reversals": 18
+     },
+     {
+      "x": 220,
+      "y": 167,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 18
+     },
+     {
+      "x": 221,
+      "y": 167,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 18
+     },
+     {
+      "x": 222,
+      "y": 167,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 18
+     },
+     {
+      "x": 223,
+      "y": 167,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 18
+     },
+     {
+      "x": 224,
+      "y": 167,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 18
+     },
+     {
+      "x": 255,
+      "y": 167,
+      "events": 21,
+      "baselineEvents": 21,
+      "reversals": 29
+     },
+     {
+      "x": 256,
+      "y": 167,
+      "events": 21,
+      "baselineEvents": 21,
+      "reversals": 25
+     },
+     {
+      "x": 257,
+      "y": 167,
+      "events": 22,
+      "baselineEvents": 22,
+      "reversals": 29
+     },
+     {
+      "x": 258,
+      "y": 167,
+      "events": 20,
+      "baselineEvents": 20,
+      "reversals": 27
+     },
+     {
+      "x": 259,
+      "y": 167,
+      "events": 20,
+      "baselineEvents": 20,
+      "reversals": 23
+     },
+     {
+      "x": 260,
+      "y": 167,
+      "events": 21,
+      "baselineEvents": 21,
+      "reversals": 21
+     },
+     {
+      "x": 219,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 15
+     },
+     {
+      "x": 220,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 15
+     },
+     {
+      "x": 221,
+      "y": 168,
+      "events": 12,
+      "baselineEvents": 11,
+      "reversals": 15
+     },
+     {
+      "x": 222,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 15
+     },
+     {
+      "x": 223,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 17
+     },
+     {
+      "x": 255,
+      "y": 168,
+      "events": 15,
+      "baselineEvents": 14,
+      "reversals": 24
+     },
+     {
+      "x": 256,
+      "y": 168,
+      "events": 14,
+      "baselineEvents": 13,
+      "reversals": 28
+     },
+     {
+      "x": 257,
+      "y": 168,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 24
+     },
+     {
+      "x": 258,
+      "y": 168,
+      "events": 12,
+      "baselineEvents": 14,
+      "reversals": 22
+     },
+     {
+      "x": 259,
+      "y": 168,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 24
+     },
+     {
+      "x": 260,
+      "y": 168,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 22
+     },
+     {
+      "x": 219,
+      "y": 169,
+      "events": 13,
+      "baselineEvents": 14,
+      "reversals": 13
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 44220,
+    "inPlacePixelsPerFrameMedian": 80.0,
+    "inPlaceConnectedComponentMax": 44220,
+    "inPlaceConnectedComponentMedianOfNonZero": 9.0,
+    "framesWithAnyInPlace": 179
+   },
+   "coOccurrenceWithState": {
+    "inPlacePixelEventsByState": {
+     "invuln": 231150,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 5907
+    },
+    "stateFrames": {
+     "invuln": 89,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 90
+    },
+    "newPersistentPixelEventState": {
+     "frames": 0,
+     "withInvuln": 0,
+     "withCounterWindow": 0,
+     "withRampage": 0,
+     "withHurtFlash": 0,
+     "withoutAny": 0
+    }
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 32590,
+       "ge8": 26175,
+       "ge12": 13170
+      },
+      "motionExplained": {
+       "ge4": 32285,
+       "ge8": 25413,
+       "ge12": 12388
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 1038,
+       "ge8": 196,
+       "ge12": 48,
+       "maxPerPixel": 29
+      },
+      "inPlaceShareOfTransitions": 0.0365
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 32185,
+       "ge8": 25714,
+       "ge12": 12783
+      },
+      "motionExplained": {
+       "ge4": 31882,
+       "ge8": 24949,
+       "ge12": 11976
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 1036,
+       "ge8": 195,
+       "ge12": 48,
+       "maxPerPixel": 29
+      },
+      "inPlaceShareOfTransitions": 0.0371
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 24126,
+      "transitionsAll": {
+       "ge4": 23111,
+       "ge8": 19444,
+       "ge12": 8320
+      },
+      "motionExplained": {
+       "ge4": 23078,
+       "ge8": 19267,
+       "ge12": 8060
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 131,
+       "ge8": 2,
+       "ge12": 0,
+       "maxPerPixel": 9
+      },
+      "inPlaceShareOfTransitions": 0.0141
+     },
+     "candidate": {
+      "pixels": 24126,
+      "transitionsAll": {
+       "ge4": 23040,
+       "ge8": 18998,
+       "ge12": 7936
+      },
+      "motionExplained": {
+       "ge4": 23004,
+       "ge8": 18818,
+       "ge12": 7653
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 130,
+       "ge8": 1,
+       "ge12": 0,
+       "maxPerPixel": 9
+      },
+      "inPlaceShareOfTransitions": 0.0145
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 0,
+     "pixels": []
+    }
+   }
+  },
+  "game-seq-practice-rotor": {
+   "mask": "game seq-practice-rotor tick 1..180",
+   "frames": 180,
+   "zonePixels": 0,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 81119,
+      "ge8": 67329,
+      "ge12": 53967
+     },
+     "motionExplained": {
+      "ge4": 80985,
+      "ge8": 67025,
+      "ge12": 53227
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 3496,
+      "ge8": 1052,
+      "ge12": 360,
+      "maxPerPixel": 41
+     },
+     "inPlaceShareOfTransitions": 0.0289
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 81119,
+      "ge8": 67329,
+      "ge12": 53967
+     },
+     "motionExplained": {
+      "ge4": 80985,
+      "ge8": 67025,
+      "ge12": 53227
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 3496,
+      "ge8": 1052,
+      "ge12": 360,
+      "maxPerPixel": 41
+     },
+     "inPlaceShareOfTransitions": 0.0289
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 0,
+     "transitionsAll": {
+      "ge4": 0,
+      "ge8": 0,
+      "ge12": 0
+     },
+     "motionExplained": {
+      "ge4": 0,
+      "ge8": 0,
+      "ge12": 0
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 0,
+      "ge8": 0,
+      "ge12": 0,
+      "maxPerPixel": 0
+     },
+     "inPlaceShareOfTransitions": 0.0
+    },
+    "candidate": {
+     "pixels": 0,
+     "transitionsAll": {
+      "ge4": 0,
+      "ge8": 0,
+      "ge12": 0
+     },
+     "motionExplained": {
+      "ge4": 0,
+      "ge8": 0,
+      "ge12": 0
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 0,
+      "ge8": 0,
+      "ge12": 0,
+      "maxPerPixel": 0
+     },
+     "inPlaceShareOfTransitions": 0.0
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 0,
+      "transitionsAll": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "motionExplained": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0,
+       "maxPerPixel": 0
+      },
+      "inPlaceShareOfTransitions": 0.0
+     },
+     "candidate": {
+      "pixels": 0,
+      "transitionsAll": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "motionExplained": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0,
+       "maxPerPixel": 0
+      },
+      "inPlaceShareOfTransitions": 0.0
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 0,
+      "ge12": 0
+     },
+     "candidate": {
+      "ge6": 0,
+      "ge12": 0
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 0,
+      "ge12": 0
+     },
+     "candidate": {
+      "ge6": 0,
+      "ge12": 0
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 0,
+    "baselineGe12CandidateLt8": 0,
+    "pixels": []
+   },
+   "candidateInPlaceGe12": {
+    "count": 0,
+    "sample": []
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 0,
+    "inPlacePixelsPerFrameMedian": 0.0,
+    "inPlaceConnectedComponentMax": 0,
+    "inPlaceConnectedComponentMedianOfNonZero": 0,
+    "framesWithAnyInPlace": 0
+   },
+   "coOccurrenceWithState": {
+    "inPlacePixelEventsByState": {
+     "invuln": 0,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 0
+    },
+    "stateFrames": {
+     "invuln": 0,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 179
+    },
+    "newPersistentPixelEventState": {
+     "frames": 0,
+     "withInvuln": 0,
+     "withCounterWindow": 0,
+     "withRampage": 0,
+     "withHurtFlash": 0,
+     "withoutAny": 0
+    }
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 24287,
+       "ge8": 17061,
+       "ge12": 11398
+      },
+      "motionExplained": {
+       "ge4": 23888,
+       "ge8": 16133,
+       "ge12": 10664
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 1086,
+       "ge8": 218,
+       "ge12": 48,
+       "maxPerPixel": 29
+      },
+      "inPlaceShareOfTransitions": 0.046
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 24287,
+       "ge8": 17061,
+       "ge12": 11398
+      },
+      "motionExplained": {
+       "ge4": 23888,
+       "ge8": 16133,
+       "ge12": 10664
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 1086,
+       "ge8": 218,
+       "ge12": 48,
+       "maxPerPixel": 29
+      },
+      "inPlaceShareOfTransitions": 0.046
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 0,
+      "transitionsAll": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "motionExplained": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0,
+       "maxPerPixel": 0
+      },
+      "inPlaceShareOfTransitions": 0.0
+     },
+     "candidate": {
+      "pixels": 0,
+      "transitionsAll": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "motionExplained": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 0,
+       "ge8": 0,
+       "ge12": 0,
+       "maxPerPixel": 0
+      },
+      "inPlaceShareOfTransitions": 0.0
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 0,
+     "pixels": []
+    }
+   }
+  },
+  "game-seq-playtest12": {
+   "mask": "game seq-playtest12 tick 1..180",
+   "frames": 180,
+   "zonePixels": 84944,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 143978,
+      "ge8": 126496,
+      "ge12": 114484
+     },
+     "motionExplained": {
+      "ge4": 133307,
+      "ge8": 117393,
+      "ge12": 107060
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 49722,
+      "ge8": 20837,
+      "ge12": 6469,
+      "maxPerPixel": 37
+     },
+     "inPlaceShareOfTransitions": 0.1094
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 143634,
+      "ge8": 126025,
+      "ge12": 113845
+     },
+     "motionExplained": {
+      "ge4": 132942,
+      "ge8": 116860,
+      "ge12": 106345
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 49716,
+      "ge8": 20876,
+      "ge12": 6486,
+      "maxPerPixel": 37
+     },
+     "inPlaceShareOfTransitions": 0.1109
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 84944,
+     "transitionsAll": {
+      "ge4": 84886,
+      "ge8": 84074,
+      "ge12": 81814
+     },
+     "motionExplained": {
+      "ge4": 84762,
+      "ge8": 83776,
+      "ge12": 81306
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 18886,
+      "ge8": 8389,
+      "ge12": 2255,
+      "maxPerPixel": 30
+     },
+     "inPlaceShareOfTransitions": 0.059
+    },
+    "candidate": {
+     "pixels": 84944,
+     "transitionsAll": {
+      "ge4": 84883,
+      "ge8": 83931,
+      "ge12": 81485
+     },
+     "motionExplained": {
+      "ge4": 84748,
+      "ge8": 83609,
+      "ge12": 80927
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 18868,
+      "ge8": 8424,
+      "ge12": 2268,
+      "maxPerPixel": 30
+     },
+     "inPlaceShareOfTransitions": 0.0601
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 84944,
+      "transitionsAll": {
+       "ge4": 84886,
+       "ge8": 84074,
+       "ge12": 81814
+      },
+      "motionExplained": {
+       "ge4": 84780,
+       "ge8": 83838,
+       "ge12": 81405
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 15397,
+       "ge8": 4095,
+       "ge12": 925,
+       "maxPerPixel": 28
+      },
+      "inPlaceShareOfTransitions": 0.0436
+     },
+     "candidate": {
+      "pixels": 84944,
+      "transitionsAll": {
+       "ge4": 84883,
+       "ge8": 83931,
+       "ge12": 81485
+      },
+      "motionExplained": {
+       "ge4": 84773,
+       "ge8": 83681,
+       "ge12": 81070
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 15473,
+       "ge8": 4087,
+       "ge12": 934,
+       "maxPerPixel": 28
+      },
+      "inPlaceShareOfTransitions": 0.0443
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 76480,
+      "ge12": 56477
+     },
+     "candidate": {
+      "ge6": 76045,
+      "ge12": 56114
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 40751,
+      "ge12": 32995
+     },
+     "candidate": {
+      "ge6": 41010,
+      "ge12": 33141
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 0,
+    "baselineGe12CandidateLt8": 0,
+    "pixels": []
+   },
+   "candidateInPlaceGe12": {
+    "count": 2268,
+    "sample": [
+     {
+      "x": 230,
+      "y": 98,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 11
+     },
+     {
+      "x": 240,
+      "y": 98,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 11
+     },
+     {
+      "x": 241,
+      "y": 98,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 11
+     },
+     {
+      "x": 242,
+      "y": 98,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 11
+     },
+     {
+      "x": 243,
+      "y": 98,
+      "events": 12,
+      "baselineEvents": 11,
+      "reversals": 11
+     },
+     {
+      "x": 229,
+      "y": 99,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 15
+     },
+     {
+      "x": 230,
+      "y": 99,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 15
+     },
+     {
+      "x": 230,
+      "y": 100,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 11
+     },
+     {
+      "x": 227,
+      "y": 102,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 15
+     },
+     {
+      "x": 228,
+      "y": 102,
+      "events": 12,
+      "baselineEvents": 11,
+      "reversals": 16
+     },
+     {
+      "x": 227,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 26
+     },
+     {
+      "x": 229,
+      "y": 103,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 21
+     },
+     {
+      "x": 230,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 21
+     },
+     {
+      "x": 231,
+      "y": 103,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 21
+     },
+     {
+      "x": 232,
+      "y": 103,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 27
+     },
+     {
+      "x": 233,
+      "y": 103,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 25
+     },
+     {
+      "x": 228,
+      "y": 104,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 19
+     },
+     {
+      "x": 302,
+      "y": 125,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 17
+     },
+     {
+      "x": 302,
+      "y": 126,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 15
+     },
+     {
+      "x": 302,
+      "y": 132,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 38
+     },
+     {
+      "x": 276,
+      "y": 137,
+      "events": 16,
+      "baselineEvents": 16,
+      "reversals": 36
+     },
+     {
+      "x": 275,
+      "y": 138,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 34
+     },
+     {
+      "x": 276,
+      "y": 138,
+      "events": 14,
+      "baselineEvents": 15,
+      "reversals": 36
+     },
+     {
+      "x": 275,
+      "y": 139,
+      "events": 12,
+      "baselineEvents": 11,
+      "reversals": 36
+     },
+     {
+      "x": 276,
+      "y": 139,
+      "events": 16,
+      "baselineEvents": 18,
+      "reversals": 32
+     },
+     {
+      "x": 279,
+      "y": 139,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 34
+     },
+     {
+      "x": 275,
+      "y": 140,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 38
+     },
+     {
+      "x": 276,
+      "y": 140,
+      "events": 16,
+      "baselineEvents": 15,
+      "reversals": 42
+     },
+     {
+      "x": 275,
+      "y": 141,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 38
+     },
+     {
+      "x": 276,
+      "y": 141,
+      "events": 16,
+      "baselineEvents": 16,
+      "reversals": 40
+     },
+     {
+      "x": 279,
+      "y": 141,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 40
+     },
+     {
+      "x": 275,
+      "y": 142,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 36
+     },
+     {
+      "x": 276,
+      "y": 142,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 32
+     },
+     {
+      "x": 279,
+      "y": 142,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 42
+     },
+     {
+      "x": 276,
+      "y": 143,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 38
+     },
+     {
+      "x": 279,
+      "y": 143,
+      "events": 14,
+      "baselineEvents": 13,
+      "reversals": 36
+     },
+     {
+      "x": 276,
+      "y": 144,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 42
+     },
+     {
+      "x": 298,
+      "y": 144,
+      "events": 17,
+      "baselineEvents": 17,
+      "reversals": 33
+     },
+     {
+      "x": 187,
+      "y": 145,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 30
+     },
+     {
+      "x": 188,
+      "y": 145,
+      "events": 16,
+      "baselineEvents": 16,
+      "reversals": 28
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 10223,
+    "inPlacePixelsPerFrameMedian": 581.0,
+    "inPlaceConnectedComponentMax": 10223,
+    "inPlaceConnectedComponentMedianOfNonZero": 61.0,
+    "framesWithAnyInPlace": 179
+   },
+   "coOccurrenceWithState": {
+    "inPlacePixelEventsByState": {
+     "invuln": 0,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 183232
+    },
+    "stateFrames": {
+     "invuln": 0,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 179
+    },
+    "newPersistentPixelEventState": {
+     "frames": 0,
+     "withInvuln": 0,
+     "withCounterWindow": 0,
+     "withRampage": 0,
+     "withHurtFlash": 0,
+     "withoutAny": 0
+    }
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 90314,
+       "ge8": 62400,
+       "ge12": 32577
+      },
+      "motionExplained": {
+       "ge4": 77271,
+       "ge8": 52544,
+       "ge12": 24362
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 16160,
+       "ge8": 4301,
+       "ge12": 952,
+       "maxPerPixel": 25
+      },
+      "inPlaceShareOfTransitions": 0.1685
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 89898,
+       "ge8": 61612,
+       "ge12": 32035
+      },
+      "motionExplained": {
+       "ge4": 76810,
+       "ge8": 51699,
+       "ge12": 23885
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 16154,
+       "ge8": 4292,
+       "ge12": 948,
+       "maxPerPixel": 26
+      },
+      "inPlaceShareOfTransitions": 0.1699
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 37689,
+      "transitionsAll": {
+       "ge4": 36073,
+       "ge8": 30118,
+       "ge12": 11986
+      },
+      "motionExplained": {
+       "ge4": 35928,
+       "ge8": 29250,
+       "ge12": 10224
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 2317,
+       "ge8": 507,
+       "ge12": 135,
+       "maxPerPixel": 25
+      },
+      "inPlaceShareOfTransitions": 0.0655
+     },
+     "candidate": {
+      "pixels": 37689,
+      "transitionsAll": {
+       "ge4": 36017,
+       "ge8": 29381,
+       "ge12": 11519
+      },
+      "motionExplained": {
+       "ge4": 35860,
+       "ge8": 28500,
+       "ge12": 9818
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 2312,
+       "ge8": 504,
+       "ge12": 133,
+       "maxPerPixel": 26
+      },
+      "inPlaceShareOfTransitions": 0.0665
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 0,
+     "pixels": []
+    }
+   }
+  },
+  "game-seq-diff-impossible": {
+   "mask": "game seq-diff-impossible tick 1..180",
+   "frames": 180,
+   "zonePixels": 106971,
+   "wholeFrame": {
+    "baseline": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 226172,
+      "ge8": 161094,
+      "ge12": 150819
+     },
+     "motionExplained": {
+      "ge4": 162854,
+      "ge8": 150569,
+      "ge12": 136410
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 157722,
+      "ge8": 2180,
+      "ge12": 410,
+      "maxPerPixel": 44
+     },
+     "inPlaceShareOfTransitions": 0.1804
+    },
+    "candidate": {
+     "pixels": 230400,
+     "transitionsAll": {
+      "ge4": 226159,
+      "ge8": 160907,
+      "ge12": 150446
+     },
+     "motionExplained": {
+      "ge4": 162714,
+      "ge8": 150210,
+      "ge12": 135723
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 157974,
+      "ge8": 2230,
+      "ge12": 414,
+      "maxPerPixel": 44
+     },
+     "inPlaceShareOfTransitions": 0.182
+    }
+   },
+   "gearZone": {
+    "baseline": {
+     "pixels": 106971,
+     "transitionsAll": {
+      "ge4": 106782,
+      "ge8": 104352,
+      "ge12": 100786
+     },
+     "motionExplained": {
+      "ge4": 104520,
+      "ge8": 100826,
+      "ge12": 94194
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 64548,
+      "ge8": 1382,
+      "ge12": 247,
+      "maxPerPixel": 44
+     },
+     "inPlaceShareOfTransitions": 0.1126
+    },
+    "candidate": {
+     "pixels": 106971,
+     "transitionsAll": {
+      "ge4": 106769,
+      "ge8": 104349,
+      "ge12": 100620
+     },
+     "motionExplained": {
+      "ge4": 104508,
+      "ge8": 100680,
+      "ge12": 93770
+     },
+     "inPlaceFixedLocation": {
+      "ge4": 64758,
+      "ge8": 1429,
+      "ge12": 251,
+      "maxPerPixel": 44
+     },
+     "inPlaceShareOfTransitions": 0.1142
+    }
+   },
+   "sensitivityResidual50pct": {
+    "gearZone": {
+     "baseline": {
+      "pixels": 106971,
+      "transitionsAll": {
+       "ge4": 106782,
+       "ge8": 104352,
+       "ge12": 100786
+      },
+      "motionExplained": {
+       "ge4": 105484,
+       "ge8": 102196,
+       "ge12": 96690
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 31862,
+       "ge8": 413,
+       "ge12": 114,
+       "maxPerPixel": 41
+      },
+      "inPlaceShareOfTransitions": 0.0755
+     },
+     "candidate": {
+      "pixels": 106971,
+      "transitionsAll": {
+       "ge4": 106769,
+       "ge8": 104349,
+       "ge12": 100620
+      },
+      "motionExplained": {
+       "ge4": 105493,
+       "ge8": 102098,
+       "ge12": 96278
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 32081,
+       "ge8": 414,
+       "ge12": 115,
+       "maxPerPixel": 41
+      },
+      "inPlaceShareOfTransitions": 0.0767
+     }
+    }
+   },
+   "reversals": {
+    "allTransitions": {
+     "baseline": {
+      "ge6": 95804,
+      "ge12": 64434
+     },
+     "candidate": {
+      "ge6": 95660,
+      "ge12": 64118
+     }
+    },
+    "inPlaceOnly": {
+     "baseline": {
+      "ge6": 84138,
+      "ge12": 55400
+     },
+     "candidate": {
+      "ge6": 84224,
+      "ge12": 55229
+     }
+    }
+   },
+   "newPersistentInPlace": {
+    "candidateGe12BaselineLt8": 0,
+    "baselineGe12CandidateLt8": 0,
+    "pixels": []
+   },
+   "candidateInPlaceGe12": {
+    "count": 251,
+    "sample": [
+     {
+      "x": 216,
+      "y": 20,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 44
+     },
+     {
+      "x": 204,
+      "y": 21,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 51
+     },
+     {
+      "x": 205,
+      "y": 21,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 63
+     },
+     {
+      "x": 202,
+      "y": 22,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 33
+     },
+     {
+      "x": 220,
+      "y": 22,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 48
+     },
+     {
+      "x": 312,
+      "y": 31,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 15
+     },
+     {
+      "x": 313,
+      "y": 31,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 9
+     },
+     {
+      "x": 314,
+      "y": 31,
+      "events": 16,
+      "baselineEvents": 13,
+      "reversals": 9
+     },
+     {
+      "x": 311,
+      "y": 32,
+      "events": 16,
+      "baselineEvents": 16,
+      "reversals": 27
+     },
+     {
+      "x": 312,
+      "y": 32,
+      "events": 19,
+      "baselineEvents": 19,
+      "reversals": 15
+     },
+     {
+      "x": 313,
+      "y": 32,
+      "events": 13,
+      "baselineEvents": 14,
+      "reversals": 9
+     },
+     {
+      "x": 314,
+      "y": 32,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 11
+     },
+     {
+      "x": 310,
+      "y": 33,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 30
+     },
+     {
+      "x": 311,
+      "y": 33,
+      "events": 21,
+      "baselineEvents": 21,
+      "reversals": 30
+     },
+     {
+      "x": 313,
+      "y": 33,
+      "events": 17,
+      "baselineEvents": 17,
+      "reversals": 15
+     },
+     {
+      "x": 314,
+      "y": 33,
+      "events": 13,
+      "baselineEvents": 12,
+      "reversals": 9
+     },
+     {
+      "x": 315,
+      "y": 33,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 17
+     },
+     {
+      "x": 310,
+      "y": 34,
+      "events": 28,
+      "baselineEvents": 28,
+      "reversals": 40
+     },
+     {
+      "x": 311,
+      "y": 34,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 17
+     },
+     {
+      "x": 309,
+      "y": 35,
+      "events": 26,
+      "baselineEvents": 26,
+      "reversals": 48
+     },
+     {
+      "x": 310,
+      "y": 35,
+      "events": 16,
+      "baselineEvents": 16,
+      "reversals": 28
+     },
+     {
+      "x": 309,
+      "y": 36,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 49
+     },
+     {
+      "x": 312,
+      "y": 36,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 21
+     },
+     {
+      "x": 313,
+      "y": 36,
+      "events": 16,
+      "baselineEvents": 16,
+      "reversals": 21
+     },
+     {
+      "x": 314,
+      "y": 36,
+      "events": 16,
+      "baselineEvents": 15,
+      "reversals": 17
+     },
+     {
+      "x": 308,
+      "y": 37,
+      "events": 38,
+      "baselineEvents": 38,
+      "reversals": 47
+     },
+     {
+      "x": 309,
+      "y": 37,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 19
+     },
+     {
+      "x": 311,
+      "y": 37,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 18
+     },
+     {
+      "x": 313,
+      "y": 37,
+      "events": 31,
+      "baselineEvents": 31,
+      "reversals": 29
+     },
+     {
+      "x": 314,
+      "y": 37,
+      "events": 18,
+      "baselineEvents": 18,
+      "reversals": 17
+     },
+     {
+      "x": 307,
+      "y": 38,
+      "events": 17,
+      "baselineEvents": 17,
+      "reversals": 38
+     },
+     {
+      "x": 308,
+      "y": 38,
+      "events": 16,
+      "baselineEvents": 17,
+      "reversals": 43
+     },
+     {
+      "x": 312,
+      "y": 38,
+      "events": 14,
+      "baselineEvents": 14,
+      "reversals": 23
+     },
+     {
+      "x": 314,
+      "y": 38,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 17
+     },
+     {
+      "x": 315,
+      "y": 38,
+      "events": 18,
+      "baselineEvents": 17,
+      "reversals": 15
+     },
+     {
+      "x": 307,
+      "y": 39,
+      "events": 29,
+      "baselineEvents": 29,
+      "reversals": 43
+     },
+     {
+      "x": 313,
+      "y": 39,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 23
+     },
+     {
+      "x": 314,
+      "y": 39,
+      "events": 13,
+      "baselineEvents": 13,
+      "reversals": 15
+     },
+     {
+      "x": 315,
+      "y": 39,
+      "events": 15,
+      "baselineEvents": 15,
+      "reversals": 13
+     },
+     {
+      "x": 262,
+      "y": 40,
+      "events": 12,
+      "baselineEvents": 12,
+      "reversals": 30
+     }
+    ]
+   },
+   "simultaneousArea": {
+    "inPlacePixelsPerFrameMax": 73186,
+    "inPlacePixelsPerFrameMedian": 231.0,
+    "inPlaceConnectedComponentMax": 73186,
+    "inPlaceConnectedComponentMedianOfNonZero": 13.0,
+    "framesWithAnyInPlace": 179
+   },
+   "coOccurrenceWithState": {
+    "inPlacePixelEventsByState": {
+     "invuln": 375465,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 22451
+    },
+    "stateFrames": {
+     "invuln": 89,
+     "counterWindow": 0,
+     "rampage": 0,
+     "hurtFlash": 0,
+     "none": 90
+    },
+    "newPersistentPixelEventState": {
+     "frames": 0,
+     "withInvuln": 0,
+     "withCounterWindow": 0,
+     "withRampage": 0,
+     "withHurtFlash": 0,
+     "withoutAny": 0
+    }
+   },
+   "first70Frames": {
+    "wholeFrame": {
+     "baseline": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 223636,
+       "ge8": 73274,
+       "ge12": 61605
+      },
+      "motionExplained": {
+       "ge4": 84667,
+       "ge8": 66828,
+       "ge12": 48181
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 151753,
+       "ge8": 411,
+       "ge12": 57,
+       "maxPerPixel": 28
+      },
+      "inPlaceShareOfTransitions": 0.3895
+     },
+     "candidate": {
+      "pixels": 230400,
+      "transitionsAll": {
+       "ge4": 223636,
+       "ge8": 72797,
+       "ge12": 61252
+      },
+      "motionExplained": {
+       "ge4": 84200,
+       "ge8": 66288,
+       "ge12": 47577
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 152082,
+       "ge8": 413,
+       "ge12": 58,
+       "maxPerPixel": 28
+      },
+      "inPlaceShareOfTransitions": 0.3916
+     }
+    },
+    "gearZone": {
+     "baseline": {
+      "pixels": 45707,
+      "transitionsAll": {
+       "ge4": 45651,
+       "ge8": 41071,
+       "ge12": 36175
+      },
+      "motionExplained": {
+       "ge4": 44069,
+       "ge8": 39218,
+       "ge12": 27275
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 19614,
+       "ge8": 141,
+       "ge12": 2,
+       "maxPerPixel": 13
+      },
+      "inPlaceShareOfTransitions": 0.162
+     },
+     "candidate": {
+      "pixels": 45707,
+      "transitionsAll": {
+       "ge4": 45651,
+       "ge8": 41041,
+       "ge12": 35991
+      },
+      "motionExplained": {
+       "ge4": 44041,
+       "ge8": 38778,
+       "ge12": 26698
+      },
+      "inPlaceFixedLocation": {
+       "ge4": 19760,
+       "ge8": 142,
+       "ge12": 3,
+       "maxPerPixel": 13
+      },
+      "inPlaceShareOfTransitions": 0.1644
+     }
+    },
+    "newPersistentInPlace": {
+     "candidateGe12BaselineLt8": 0,
+     "pixels": []
+    }
+   }
+  }
+ }
+}
