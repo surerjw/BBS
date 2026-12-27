@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-27T19:37:14.104Z",
+  "env": {
+    "node": "v22.14.0",
+    "worktree": "/workspace/BBS_gearknight_e2e_cmd018",
+    "branch": "tmp/gearknight-e2e-qa-cmd018",
+    "originMain": "1d5b0507c80f0481d00f0f4cc021af1e022d0154",
+    "head": "af38d23",
+    "live": "Beta 6.3.7 af38d23",
+    "note": "git fetch origin 403 (자격증명 fetch 불가) — 로컬 origin/main 1d5b050 확인"
+  },
+  "git": {
+    "srcDiffLines": 0,
+    "publicDiffLines": 0,
+    "packageJsonDiffLines": 0,
+    "changedFilesTracked": "none (docs/·scripts/ 신규만)"
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "errors": 0
+  },
+  "eslint": {
+    "command": "npx eslint src",
+    "errors": 0,
+    "warnings": 1,
+    "warningDetail": "src/components/BossBattle.tsx:1237 react-hooks/exhaustive-deps (기존)"
+  },
+  "unitTests": {
+    "command": "npm test (22 suites 개별 실행 합산)",
+    "suites": 22,
+    "total": 5958,
+    "failed": 0,
+    "breakdown": {
+      "nickname": 76,
+      "auth": 67,
+      "chronoCurve": 404,
+      "achievements": 51,
+      "voidBoss": 545,
+      "voidFade": 37,
+      "gearKnight": 81,
+      "playtest": 91,
+      "gearTwinRoom": 1398,
+      "gearEndless": 205,
+      "gearEndless812": 485,
+      "voidDodge": 51,
+      "voidEndless": 104,
+      "mirrorBoss": 984,
+      "mirrorGenerator": 255,
+      "mirrorRender": 56,
+      "mirrorBattle": 122,
+      "mirrorRampage": 31,
+      "soundBgm": 139,
+      "recordsIntegrity": 89,
+      "recordsWebLocks": 197,
+      "mirrorEdge": 490
+    }
+  },
+  "framePacer": {
+    "command": "npm run test:frame-pacer",
+    "passed": 64,
+    "total": 64
+  },
+  "build": {
+    "command": "npx vite build (env-less)",
+    "ok": true,
+    "indexFile": "dist/assets/index-BJK1EeVz.js",
+    "indexBytes": 269957,
+    "indexSha256": "3e50142dedc1fc9a1b39785e0a56cab13a2b961d4f106341788f732da728e210",
+    "cssBytes": 38042,
+    "gearKnightChunkBytes": 32777,
+    "patchNotesBytes": 46647,
+    "glitchFileCount": 0,
+    "baseline634": {
+      "indexFile": "dist/assets/index-BsunqwDV.js (85a062b)",
+      "indexBytes": 269957,
+      "indexSha256": "8b1eca025f2bd1043d4ced437029e062cc0cb988a7123611771d017762d3d56a"
+    }
+  },
+  "audio": {
+    "publicAndDistEqual": true,
+    "sha256": {
+      "chrono": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "gearknight": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "mirror": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "title": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "void": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+    }
+  },
+  "dbWrites": 0,
+  "note": "모든 브라우저 시험에서 **/rest/v1/** 차단·요청 0(env-less dist = Supabase null). 단위 테스트 records/records-weblocks의 경고 로그는 Node localStorage 미제공 환경의 정상 메시지."
+}
