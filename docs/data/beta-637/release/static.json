@@ -1,0 +1,143 @@
+{
+  "dateKst": "2026-12-28",
+  "base": "a60fd27 (tmp/chrono-qa-fixes-cmd016) on origin/main dd0b226 (Beta 6.3.6 46face7)",
+  "releaseEdits": {
+    "files": [
+      "src/components/TitleScreen.tsx",
+      "src/components/PatchNotesModal.tsx"
+    ],
+    "diff": "TitleScreen.tsx 1줄(Beta 6.3.6→Beta 6.3.7) · PatchNotesModal.tsx +13줄(Beta 6.3.7 항목 1개 최상단 추가, 기존 항목 무변경)"
+  },
+  "sourceScope": {
+    "dd0b226..a60fd27": {
+      "src/components/BossBattle.tsx": "+5/−2 (CMD-016 커밋 A 534196b: HUD formatReach 인자 2 · 커밋 B 85106ef: nextAttackRef.current == null 가드)"
+    },
+    "a60fd27..release": {
+      "src/components/TitleScreen.tsx": "+1/−1",
+      "src/components/PatchNotesModal.tsx": "+13/−0"
+    },
+    "otherSrcFilesChanged": 0,
+    "publicChanged": 0,
+    "testsChanged": 0,
+    "packageJsonChanged": 0
+  },
+  "static": {
+    "typecheck": "pass (0 errors)",
+    "eslint_src": "0 errors · 1 existing warning (BossBattle.tsx:1237 react-hooks/exhaustive-deps)",
+    "npm_test": {
+      "suites": 22,
+      "checks": 5958,
+      "failed": 0,
+      "splitRuns": [
+        "partA 11 suites (nickname auth chrono achievements void void-fade gear playtest gear-twin-room gear-endless gear-endless-812)",
+        "mirror-generator",
+        "mirror-render mirror-battle mirror-rampage",
+        "sound records records-weblocks mirror-edge"
+      ],
+      "perSuite": {
+        "nickname": 76,
+        "auth": 67,
+        "chrono": 404,
+        "achievements": 51,
+        "void": 545,
+        "void-fade": 37,
+        "gear": 81,
+        "playtest": 91,
+        "gear-twin-room": 1398,
+        "gear-endless": 205,
+        "gear-endless-812": 485,
+        "void-dodge": 51,
+        "void-endless": 104,
+        "mirror": 984,
+        "mirror-generator": 255,
+        "mirror-render": 56,
+        "mirror-battle": 122,
+        "mirror-rampage": 31,
+        "sound": 139,
+        "records": 89,
+        "records-weblocks": 197,
+        "mirror-edge": 490
+      }
+    },
+    "framePacer": "64/64",
+    "viteBuild": "success (env-less) · index 269,957 B (gzip 82,268 B) · PatchNotesModal 46,647 B (6.3.6 46,080 → +567 B) · BossBattle 35,165 B · RotateNotice 25,542 B · CSS 38,042 B",
+    "distGlitch": "0 files (grep -rli 'glitch|글리치' dist = 0) · index has only 'Beta 6.3.7' · PatchNotesModal chunk contains Beta 6.3.7/2026.12.28 02:43 KST/크로노 전투 진행 및 기록 표시 개선/버그 수정",
+    "audioSha256": {
+      "chrono.mp3": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "gearknight.mp3": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "mirror.mp3": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "title.mp3": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "void.mp3": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+    },
+    "audioPublicEqualsDist": true
+  },
+  "releaseDistQA": {
+    "harness": "scripts/chronoFixCmd016BrowserQa.mjs (virtual rAF + virtual clock) against release dist · DB /rest/v1/** blocked+counted",
+    "hud": {
+      "milestones": {
+        "1-1": "도달 1사이클 1단계",
+        "2-2": "도달 2사이클 2단계",
+        "4-3": "도달 4사이클 3단계",
+        "12-4": "도달 12사이클 4단계",
+        "13-1": "도달 13사이클 1단계"
+      },
+      "noOldVersionLabel": true,
+      "records": {
+        "oldV1": "최고 5사이클 4단계 · 구 기준",
+        "oldNoVersion": "최고 3사이클 4단계 · 구 기준",
+        "newV2": "최고 12사이클 4단계"
+      },
+      "defeat": "2사이클 1단계 · 생존 43초 · 최고 기록 갱신 · bestRecord reachVersion 2"
+    },
+    "spill": {
+      "scenarios": 20,
+      "spillCountZero": 20,
+      "bulletsAtStageStartZero": 20,
+      "rates": [
+        "30Hz",
+        "60Hz",
+        "120Hz",
+        "144Hz",
+        "irregular60"
+      ],
+      "difficulties": [
+        "easy",
+        "normal",
+        "hard",
+        "impossible"
+      ],
+      "vtErrors": 0,
+      "pageErrors": 0,
+      "dbRequests": 0
+    },
+    "modes": {
+      "normalCounterPress": "timer 210 → bossHits 1 · 900ms → 다음 단계 patternTick 1",
+      "missResume": "타이밍 놓침 → bossTurn 재공격(radial, attackTimer 450) → 이후 정상 전환",
+      "endlessHold": "3단계 반격 홀드 54f → 4단계 mixed 첫 공격 62 pumps 후 patternTick 1",
+      "endlessMissHold": "미스 홀드 41f → 4단계 mixed 첫 공격"
+    },
+    "pause": {
+      "timersClearedAtHide": 1,
+      "remResume": "재개 후 남은 792ms(총 800ms 가상) 후 새 단계 patternTick 1 · spill 0 · bulletsAtStageStart 0"
+    },
+    "lifecycle": {
+      "impossibleVictoryTick": 4499,
+      "rampageEntryTick": 2871,
+      "rampageEndTick": 4318,
+      "transitions4_spill0": true,
+      "reentrySpill0": true,
+      "titleDuringWaitTimerCleared": true
+    },
+    "reruns": {
+      "chronoCounterBoundaryQa": "5/5",
+      "chronoCounterConsumeQa": "크로노 17 + 회귀 3 = 20/20 (Glitch N/A — 6.3.7 로스터 미포함, TimeoutError 분리)",
+      "chronoPauseQa": "12/12",
+      "inputStuckQa": "31/31 (Glitch N/A 분리)"
+    }
+  },
+  "db": {
+    "prodDbRequests": 0,
+    "prodDbWrites": 0,
+    "note": "release QA 전부 로컬 dist · /rest/v1/** 차단·계수 0"
+  }
+}

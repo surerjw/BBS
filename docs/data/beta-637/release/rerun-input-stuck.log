@@ -1,0 +1,45 @@
+✓ [P1-A chrono @60Hz] blur 중 잔여 키·조이스틱 0·이동 정지 → 새 입력부터만 이동
+✓ [P1-A chrono @60Hz] hidden → paused·잔여 입력 0·visible만으로 자동 재개 없음
+✓ [P1-A chrono @60Hz] 이동 감도 2.6px/스텝 유지(10스텝 = 26px, 60=120Hz 페이서)
+✓ [P1-A chrono @120Hz] blur 중 잔여 키·조이스틱 0·이동 정지 → 새 입력부터만 이동
+✓ [P1-A chrono @120Hz] hidden → paused·잔여 입력 0·visible만으로 자동 재개 없음
+✓ [P1-A chrono @120Hz] 이동 감도 2.6px/스텝 유지(10스텝 = 26px, 60=120Hz 페이서)
+✓ [P1-A gearknight @60Hz] blur 중 잔여 키·조이스틱 0·이동 정지 → 새 입력부터만 이동
+✓ [P1-A gearknight @60Hz] hidden → paused·잔여 입력 0·visible만으로 자동 재개 없음
+✓ [P1-A gearknight @60Hz] 이동 감도 2.6px/스텝 유지(10스텝 = 26px, 60=120Hz 페이서)
+✓ [P1-A gearknight @120Hz] blur 중 잔여 키·조이스틱 0·이동 정지 → 새 입력부터만 이동
+✓ [P1-A gearknight @120Hz] hidden → paused·잔여 입력 0·visible만으로 자동 재개 없음
+✓ [P1-A gearknight @120Hz] 이동 감도 2.6px/스텝 유지(10스텝 = 26px, 60=120Hz 페이서)
+✓ [P1-A void @60Hz] blur 중 잔여 키·조이스틱 0·이동 정지 → 새 입력부터만 이동
+✓ [P1-A void @60Hz] hidden → paused·잔여 입력 0·visible만으로 자동 재개 없음
+✓ [P1-A void @60Hz] 이동 감도 2.6px/스텝 유지(10스텝 = 26px, 60=120Hz 페이서)
+✓ [P1-A void @120Hz] blur 중 잔여 키·조이스틱 0·이동 정지 → 새 입력부터만 이동
+✓ [P1-A void @120Hz] hidden → paused·잔여 입력 0·visible만으로 자동 재개 없음
+✓ [P1-A void @120Hz] 이동 감도 2.6px/스텝 유지(10스텝 = 26px, 60=120Hz 페이서)
+✓ [P1-A chrono @120Hz] 계속하기 복귀: 잔여 입력 0·정지 유지, 새 입력부터 이동
+✓ [P1-A gearknight @120Hz] 계속하기 복귀: 잔여 입력 0·정지 유지, 새 입력부터 이동
+✓ [P1-A void @120Hz] 계속하기 복귀: 잔여 입력 0·정지 유지, 새 입력부터 이동
+✓ [P1-A chrono 모바일] 가로 잠금 → paused·잔여 입력 0·플레이어 동결, 세로 복귀 자동 재개 후 새 입력부터 이동
+✓ [P1-A chrono 모바일] 터치 조이스틱 pointercancel·lostpointercapture → 조이스틱 0·이동 정지
+✓ [P1-A gearknight 모바일] 가로 잠금 → paused·잔여 입력 0·플레이어 동결, 세로 복귀 자동 재개 후 새 입력부터 이동
+✓ [P1-A gearknight 모바일] 터치 조이스틱 pointercancel·lostpointercapture → 조이스틱 0·이동 정지
+✓ [P1-A void 모바일] 가로 잠금 → paused·잔여 입력 0·플레이어 동결, 세로 복귀 자동 재개 후 새 입력부터 이동
+✓ [P1-A void 모바일] 터치 조이스틱 pointercancel·lostpointercapture → 조이스틱 0·이동 정지
+✓ [P1-A 3보스 공통] 타이틀↔전투 3회 왕복(dispose) 후 blur/hidden/pagehide/pointer 리스너 누수 0
+✓ [P1-A 3보스 공통] 재진입 전투: 잔여 입력 0·새 입력부터만 이동
+✓ [P1-A chrono] 패배→다시 도전(재시작): 잔여 입력 0·정지, 새 입력부터 이동
+✓ [P1-A 회귀 mirror] 기존 blur clear-input 유지(잔여 키 0·이동 정지)
+node:internal/modules/run_main:128
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('button').filter({ hasText: '글리치' }).first()
+
+    at openBattle (/workspace/BBS_beta_637_release_cmd017/scripts/inputStuckQa.mjs:108:14)
+    at /workspace/BBS_beta_637_release_cmd017/async file:/workspace/BBS_beta_637_release_cmd017/scripts/inputStuckQa.mjs:376:3 {
+  name: 'TimeoutError'
+}
+
+Node.js v20.18.1

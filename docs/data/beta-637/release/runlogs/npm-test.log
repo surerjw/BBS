@@ -1,0 +1,207 @@
+
+> vite-react-typescript-starter@0.0.0 test:nickname
+> esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs
+
+
+  .tmp-test/nickname.test.mjs  8.4kb
+
+⚡ Done in 29ms
+닉네임 테스트 통과: 76건
+
+> vite-react-typescript-starter@0.0.0 test:auth
+> esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{"VITE_SUPABASE_URL":"https://fake.local","VITE_SUPABASE_ANON_KEY":"fake"}' && node .tmp-test/auth.test.mjs
+
+
+  .tmp-test/auth.test.mjs  47.1kb
+
+⚡ Done in 6ms
+[bestRecords] localStorage를 쓸 수 없어 이번 세션 동안만 기록을 유지합니다.
+인증 테스트 통과: 67건 (서버 접근 0회 · 실제 네트워크 요청 0회)
+
+> vite-react-typescript-starter@0.0.0 test:chrono
+> esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs
+
+
+  .tmp-test/chronoCurve.test.mjs  13.2kb
+
+⚡ Done in 3ms
+✓ chronoCurve 테스트 통과 404건
+
+> vite-react-typescript-starter@0.0.0 test:achievements
+> esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs
+
+
+  .tmp-test/achievements.test.mjs  22.4kb
+
+⚡ Done in 4ms
+✓ achievements 테스트 통과 51건
+
+> vite-react-typescript-starter@0.0.0 test:void
+> esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs
+
+
+  .tmp-test/voidBoss.test.mjs  157.1kb
+
+⚡ Done in 18ms
+✓ voidBoss 테스트 545건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:void-fade
+> esbuild tests/voidCollapseFade.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidCollapseFade.test.mjs && node .tmp-test/voidCollapseFade.test.mjs
+
+
+  .tmp-test/voidCollapseFade.test.mjs  113.7kb
+
+⚡ Done in 8ms
+✅ 차지 링 페이드 테스트 통과 37건
+
+> vite-react-typescript-starter@0.0.0 test:gear
+> esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs
+
+
+  .tmp-test/gearKnight.test.mjs  25.3kb
+
+⚡ Done in 4ms
+✓ gearKnight 테스트 81건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:playtest
+> esbuild tests/playtest.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/playtest.test.mjs && node .tmp-test/playtest.test.mjs
+
+
+  .tmp-test/playtest.test.mjs  18.6kb
+
+⚡ Done in 4ms
+✅ 테스트 진입(?playtest) 회귀 통과 91건
+
+> vite-react-typescript-starter@0.0.0 test:gear-twin-room
+> esbuild tests/gearTwinThrowRoom.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearTwinThrowRoom.test.mjs && node .tmp-test/gearTwinThrowRoom.test.mjs
+
+
+  .tmp-test/gearTwinThrowRoom.test.mjs  54.8kb
+
+⚡ Done in 5ms
+✅ twinThrow room 준수 통과 1398건
+
+> vite-react-typescript-starter@0.0.0 test:gear-endless
+> esbuild tests/gearEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless.test.mjs && node .tmp-test/gearEndless.test.mjs
+
+
+  .tmp-test/gearEndless.test.mjs  71.0kb
+
+⚡ Done in 6ms
+✅ Gear Knight Endless QA 통과 205건
+
+> vite-react-typescript-starter@0.0.0 test:gear-endless-812
+> esbuild tests/gearEndless812.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless812.test.mjs && node .tmp-test/gearEndless812.test.mjs
+
+
+  .tmp-test/gearEndless812.test.mjs  62.9kb
+
+⚡ Done in 5ms
+✅ Gear Knight 8~12사이클 재계측 통과 485건
+
+> vite-react-typescript-starter@0.0.0 test:void-dodge
+> esbuild tests/voidDodge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodge.test.mjs && node .tmp-test/voidDodge.test.mjs
+
+
+  .tmp-test/voidDodge.test.mjs  52.3kb
+
+⚡ Done in 10ms
+✓ voidDodge 하네스 테스트 51건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:void-endless
+> esbuild tests/voidEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndless.test.mjs && node .tmp-test/voidEndless.test.mjs
+
+
+  .tmp-test/voidEndless.test.mjs  52.5kb
+
+⚡ Done in 6ms
+✓ voidEndless 무한모드 계측 테스트 104건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:mirror
+> esbuild tests/mirrorBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBoss.test.mjs && node .tmp-test/mirrorBoss.test.mjs
+
+
+  .tmp-test/mirrorBoss.test.mjs  130.1kb
+
+⚡ Done in 15ms
+✓ mirrorBoss 테스트 984건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:mirror-generator
+> esbuild tests/mirrorGenerator.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorGenerator.test.mjs && node .tmp-test/mirrorGenerator.test.mjs
+
+
+  .tmp-test/mirrorGenerator.test.mjs  71.3kb
+
+⚡ Done in 8ms
+
+> vite-react-typescript-starter@0.0.0 test:mirror-generator
+> esbuild tests/mirrorGenerator.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorGenerator.test.mjs && node .tmp-test/mirrorGenerator.test.mjs
+
+
+  .tmp-test/mirrorGenerator.test.mjs  71.3kb
+
+⚡ Done in 33ms
+✓ mirrorGenerator 테스트 255건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:mirror-render
+> esbuild tests/mirrorRender.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRender.test.mjs && node .tmp-test/mirrorRender.test.mjs
+
+
+  .tmp-test/mirrorRender.test.mjs  66.7kb
+
+⚡ Done in 7ms
+✓ mirrorRender 테스트 56건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:mirror-battle
+> esbuild tests/mirrorBattle.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBattle.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{"VITE_SUPABASE_URL":"https://fake.local","VITE_SUPABASE_ANON_KEY":"fake","BASE_URL":"/"}' && node .tmp-test/mirrorBattle.test.mjs
+
+
+  .tmp-test/mirrorBattle.test.mjs  66.7kb
+
+⚡ Done in 9ms
+✓ mirrorBattle 테스트 122건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:mirror-rampage
+> esbuild tests/mirrorRampage.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampage.test.mjs && node .tmp-test/mirrorRampage.test.mjs
+
+
+  .tmp-test/mirrorRampage.test.mjs  60.8kb
+
+⚡ Done in 7ms
+✓ mirrorRampage 테스트 31건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:sound
+> esbuild tests/soundBgm.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/soundBgm.test.mjs --define:import.meta.env='{"BASE_URL":"/BBS/"}' && node .tmp-test/soundBgm.test.mjs
+
+
+  .tmp-test/soundBgm.test.mjs  82.9kb
+
+⚡ Done in 30ms
+✓ soundBgm 테스트 139건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:records
+> esbuild tests/recordsIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsIntegrity.test.mjs && node .tmp-test/recordsIntegrity.test.mjs
+
+
+  .tmp-test/recordsIntegrity.test.mjs  47.2kb
+
+⚡ Done in 6ms
+[bestRecords] 기록을 저장하지 못했습니다(용량 초과 또는 사생활 모드).
+✓ recordsIntegrity 테스트 89건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:records-weblocks
+> esbuild tests/recordsWebLocks.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsWebLocks.test.mjs --log-level=error && node .tmp-test/recordsWebLocks.test.mjs
+
+[bestRecords] 기록 저장 잠금 대기 시간이 초과되어 저장을 보류합니다(다음에 다시 시도).
+[bestRecords] 기록을 저장하지 못했습니다(용량 초과 또는 사생활 모드).
+[bestRecords] 기록을 저장하지 못했습니다(용량 초과 또는 사생활 모드).
+✓ recordsWebLocks 테스트 197건 모두 통과
+
+> vite-react-typescript-starter@0.0.0 test:mirror-edge
+> esbuild tests/mirrorEdge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorEdge.test.mjs && node .tmp-test/mirrorEdge.test.mjs
+
+
+  .tmp-test/mirrorEdge.test.mjs  67.9kb
+
+⚡ Done in 9ms
+✓ mirrorEdge 테스트 490건 모두 통과

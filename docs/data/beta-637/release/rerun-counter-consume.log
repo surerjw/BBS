@@ -1,0 +1,34 @@
+✓ [P0-B 60Hz] 같은 프레임 Space 2회 → 적중 1회·보스 HP -4·강타 표기 1회
+✓ [P0-B 60Hz] 중복 SFX·900ms 타이머 0 — 단일 Space와 정확히 동일
+✓ [P0-B 120Hz] 같은 프레임 Space 2회 → 적중 1회·보스 HP -4·강타 표기 1회
+✓ [P0-B 120Hz] 중복 SFX·900ms 타이머 0 — 단일 Space와 정확히 동일
+✓ [P0-B 144Hz] 같은 프레임 Space 2회 → 적중 1회·보스 HP -4·강타 표기 1회
+✓ [P0-B 144Hz] 중복 SFX·900ms 타이머 0 — 단일 Space와 정확히 동일
+✓ [P0-B 120Hz] 완벽 반격 구간 같은 프레임 Space 2회 → 1회 적중·완벽 표기 1회·HP -4
+✓ [P0-B 120Hz] Space keydown + 공격 버튼 pointerdown 동시 → 1회만 적중
+✓ [P0-B 120Hz] held·자동 반복(repeat)·keyup 후 재입력 → 1회만 적중
+✓ [P0-B 120Hz] 공격 버튼 빠른 연속 터치 3회 → 1회만 적중
+✓ [P0-B 120Hz] 잘못된 입력(보스 턴 Space·keyup만·이동키·Enter)은 기회 미소비 → 이후 Space 정상 1회 적중
+✓ [P0-B 120Hz] 일시정지 중 Space 무효·기회 미소비·타이머 보존 → 복귀 후 2연타 1회 적중
+✓ [P0-B 120Hz] 다음 턴 정상: 1차 2연타 1적중 → 다음 반격 창 Space 1회 추가 적중(총 2·HP -8)
+✓ [P0-B 120Hz] 반격 시간 초과 → 기회 닫힘(적중 0)·보스 재공격, 이후 Space 무효
+✓ [P0-B 120Hz] 4개 반격 창 모두 2연타 → 각 1적중·HP 16→12→8→4→0(완벽/정상 동일 피해 4)
+✓ [P0-B 120Hz] 승리 공격 2연타 → 중복 타이머 0·추가 Space 무효·저장 요청 중복 0
+✓ [P0-B 120Hz] Enter 재시작 → 인트로 → 새 전투 반격 창에서 2연타 1회 적중(소비 잠금 초기화)
+✓ [P0-B 회귀 gearknight @120Hz] 같은 프레임 Space 2회 → 반격 1회만 적용
+✓ [P0-B 회귀 void @120Hz] 같은 프레임 Space 2회 → 반격 1회만 적용
+✓ [P0-B 회귀 mirror @120Hz] 같은 프레임 Space 2회 → 반격 1회만 적용
+node:internal/modules/run_main:128
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('button').filter({ hasText: '글리치' }).first()
+
+    at withBattle (/workspace/BBS_beta_637_release_cmd017/scripts/chronoCounterConsumeQa.mjs:127:14)
+    at /workspace/BBS_beta_637_release_cmd017/async file:/workspace/BBS_beta_637_release_cmd017/scripts/chronoCounterConsumeQa.mjs:525:28 {
+  name: 'TimeoutError'
+}
+
+Node.js v20.18.1
