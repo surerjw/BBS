@@ -64,6 +64,7 @@ const ATTACK_DURATION = 450;
 const IMPOSSIBLE_ATTACK_DURATION = 540;
 const RAMPAGE_WARNING_DURATION = 120; // 2초 예열
 const RAMPAGE_DURATION = 22 * 60; // 22초 폭주
+const IMPOSSIBLE_STAGE3_PHASE_TICK = 270; // 불가능 3단계 제한적 2부 시간표 전환(4.5초): 회전기어+투척 → 투척+검격+톱니
 const TRANSITION_MS = 900;
 const TAU = Math.PI * 2;
 const KEYS: Record<string, [number, number]> = {
@@ -179,8 +180,7 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
     // 불가능: 단계마다 요소를 하나씩 더한다. 이미 익힌 네 패턴만 조합한다.
     if (stage === 1) return ['throw', 'chain'];
     if (stage === 2) return shuffle(three);
-    // CMD-20261225-019 후보 B(격리 실험): 3단계에 기어 톱니를 더해 3종 복합으로 보강한다.
-    if (stage === 3) return ['rotor', 'throw', 'chain'];
+    if (stage === 3) return ['rotor', 'throw'];
     // 4단계는 회전기어 + 던지기 + 톱니. 검격은 회전기어와 겹치지 않는다.
     return ['rotor', 'throw', 'chain'];
   }
@@ -943,6 +943,21 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
 
     /** 현재 공격 창의 패턴을 유지한다. 사라진 패턴은 일정 간격으로 다시 시작한다. */
     const maintainPatterns = (stage: number) => {
+      // CMD-20261225-019 후보 C(격리 실험): 불가능 3단계는 제한적 2부 시간표로 진행한다.
+      // 0~270f 회전기어+투척(기존과 동일) → 270f에 구조를 비우고 투척+검격+톱니 2부를 연다.
+      // 회전기어가 사라진 뒤 검격이 시작되므로 안전 통로와 예고선이 겹치지 않는다.
+      // 공격 수치·판정·이동 속도는 바꾸지 않는다(발동 시점만 나눈다).
+      if (mode === 'impossible' && stage === 3 && s.segmentTick === IMPOSSIBLE_STAGE3_PHASE_TICK) {
+        s.gk = createGearKnightState();
+        s.attackSequence = ['throw', 'slash', 'chain'];
+        s.enhancedSlashSecondWaveStarted = false;
+        s.slashStartTick = s.segmentTick;
+        startGearAttack(s.gk, 'slash', gearDifficulty, stage, s.player.x, false, undefined, s.mods);
+        startGearAttack(s.gk, 'chain', gearDifficulty, stage, s.player.x, false, undefined, s.mods);
+        sfx.slashWarn();
+        sfx.gearChain();
+        setMessage('기어 나이트가 검격과 톱니로 공세를 바꾼다! 경고선을 읽어라!');
+      }
       if (s.attackSequence.includes('throw')) {
         if (s.enhancedThrow) {
           // 강화형: 0.8초 간격으로 교차 방향의 두 번째 투척을 보내고, 3초 주기로 반복한다.
