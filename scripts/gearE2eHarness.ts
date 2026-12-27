@@ -85,13 +85,41 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
-/** GearKnightBattle.tsx `pickGearSequence` 그대로. */
+/**
+ * CMD-20261225-019 격리 후보 실험 설정(기본 null = CMD-018 기준선 그대로).
+ * 게임 코드 커밋과 같은 로직을 하네스에 주입해 동일 조건 A/B 비교에 쓴다.
+ *  - candidateA: 쉬움·보통 3단계 ['rotor'], 4단계 ['throw','slash','chain'] (회전 제외 복합)
+ *  - impossibleStage3: 'baseline' | 'B' (rotor+throw+chain)
+ *  - impossibleS3Mods: 불가능 3단계 mods(후보 B 변형)
+ *  - impossibleS3Schedule: 불가능 3단계 제한적 시간표(후보 C) — [{ tick, kind }]을 그 segmentTick에 1회 발동
+ */
+export interface BalanceExperiment {
+  name: string;
+  candidateA?: boolean;
+  impossibleStage3?: 'baseline' | 'B';
+  impossibleS3Mods?: GearMods;
+  impossibleS3Schedule?: Array<{ tick: number; kind: GearAttackKind }>;
+  /** 후보 C(시간표 변형): 불가능 3단계에서 지정 tick에 시퀀스를 교체(구조 초기화)해 2부 시간표를 만든다. */
+  impossibleS3Phases?: Array<{ tick: number; sequence: GearAttackKind[]; clear?: boolean }>;
+}
+let activeExperiment: BalanceExperiment | null = null;
+export function setBalanceExperiment(exp: BalanceExperiment | null): void {
+  activeExperiment = exp;
+}
+export function getBalanceExperiment(): BalanceExperiment | null {
+  return activeExperiment;
+}
+
+/** GearKnightBattle.tsx `pickGearSequence` + CMD-019 후보 실험 분기(기본은 기준선과 동일). */
 export function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind[] {
   const three: GearAttackKind[] = ['throw', 'slash', 'chain'];
   if (difficulty === 'impossible') {
     if (stage === 1) return ['throw', 'chain'];
     if (stage === 2) return shuffle(three);
-    if (stage === 3) return ['rotor', 'throw'];
+    if (stage === 3) {
+      if (activeExperiment?.impossibleStage3 === 'B') return ['rotor', 'throw', 'chain'];
+      return ['rotor', 'throw'];
+    }
     return ['rotor', 'throw', 'chain'];
   }
   if (stage === 1) return ['throw'];
@@ -103,7 +131,17 @@ export function pickGearSequence(stage: number, difficulty: Difficulty): GearAtt
   if (stage === 4 && difficulty === 'hard') {
     return shuffle([...shuffle(three).slice(0, 1), 'rotor']);
   }
+  if (activeExperiment?.candidateA) {
+    // 후보 A: 쉬움·보통 3단계 회전기어 단독 학습 / 4단계 회전 제외 복합(throw+slash+chain)
+    if (stage === 3) return ['rotor'];
+    return shuffle(three);
+  }
   return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
+}
+
+/** 불가능 3단계 mods(기준선은 빈 객체 · 후보 B만 실험값). */
+export function impossibleStage3Mods(): GearMods {
+  return activeExperiment?.impossibleS3Mods ? { ...activeExperiment.impossibleS3Mods } : {};
 }
 
 export function gearDifficultyFor(mode: SimMode, difficulty: Difficulty): Difficulty {
@@ -154,7 +192,7 @@ export interface SpawnEvent {
   tick: number;
   segmentTick: number;
   patternTick: number;
-  type: 'start' | 'throwWave' | 'secondSlash' | 'restart' | 'rampagePhase' | 'chainEngage';
+  type: 'start' | 'throwWave' | 'secondSlash' | 'restart' | 'rampagePhase' | 'chainEngage' | 'scheduled';
   kind: GearAttackKind | null;
   count?: number;
   extra?: Record<string, unknown>;
@@ -404,7 +442,9 @@ function startBossTurn(sim: GearSim, sequence: GearAttackKind[], stageOverride?:
     ? endlessMods(currentCycle, sequence)
     : sim.mode === 'impossible' && stage === 4
       ? { forceThrows: 3, rotorGapDeg: 50 }
-      : {};
+      : sim.mode === 'impossible' && stage === 3
+        ? impossibleStage3Mods()
+        : {};
   sim.throwInterval = sim.mode === 'endless'
     ? endlessCycleRow(currentCycle).throwInterval
     : sim.mode === 'impossible' ? 90 : 100;
@@ -519,6 +559,25 @@ function endAttackWindow(sim: GearSim): void {
 }
 
 function maintainPatterns(sim: GearSim, stage: number): void {
+  // 후보 C(시간표 변형): 불가능 3단계에서 지정 segmentTick에 시퀀스를 교체한다.
+  if (activeExperiment?.impossibleS3Phases && sim.mode === 'impossible' && stage === 3 && !sim.rampageActive) {
+    for (const ph of activeExperiment.impossibleS3Phases) {
+      if (sim.segmentTick !== ph.tick) continue;
+      if (ph.clear !== false) sim.gk = createGearKnightState();
+      sim.attackSequence = [...ph.sequence];
+      sim.enhancedSlash = false;
+      sim.enhancedSlashSecondWaveStarted = false;
+      sim.slashStartTick = sim.segmentTick;
+      for (const kind of ph.sequence) {
+        if (kind === 'throw') continue; // throw 웨이브는 아래 throw 블록(또는 phase 시작 보충)에서 생성
+        startGearAttack(sim.gk, kind, sim.gearDifficulty, stage, sim.player.x, false, undefined, sim.mods);
+        sim.spawnEvents.push({ tick: sim.rafTick, segmentTick: sim.segmentTick, patternTick: sim.patternTick, type: 'scheduled', kind, extra: { phaseTick: ph.tick } });
+      }
+      if (ph.sequence.includes('throw') && sim.segmentTick % sim.throwInterval !== 0) {
+        spawnThrowWave(sim.gk, sim.gearDifficulty, stage, BOSS_X, BOSS_Y, sim.player.x, sim.player.y, false, 0, sim.mods);
+      }
+    }
+  }
   if (sim.attackSequence.includes('throw')) {
     if (sim.enhancedThrow) {
       if (sim.segmentTick > 0 && (sim.segmentTick - 48) % 180 === 0) {
@@ -555,6 +614,15 @@ function maintainPatterns(sim: GearSim, stage: number): void {
     startGearAttack(sim.gk, 'slash', sim.gearDifficulty, stage, sim.player.x, true, sim.enhancedSlashSecondOrientation, sim.mods);
     sim.enhancedSlashSecondWaveStarted = true;
     sim.spawnEvents.push({ tick: sim.rafTick, segmentTick: sim.segmentTick, patternTick: sim.patternTick, type: 'secondSlash', kind: 'slash', extra: { orientation: sim.enhancedSlashSecondOrientation } });
+  }
+  // 후보 C 제한적 시간표: 불가능 3단계에서 지정 segmentTick에 패턴을 1회 발동한다.
+  if (activeExperiment?.impossibleS3Schedule && sim.mode === 'impossible' && stage === 3 && !sim.rampageActive) {
+    for (const ev of activeExperiment.impossibleS3Schedule) {
+      if (sim.segmentTick === ev.tick) {
+        startGearAttack(sim.gk, ev.kind, sim.gearDifficulty, stage, sim.player.x, false, undefined, sim.mods);
+        sim.spawnEvents.push({ tick: sim.rafTick, segmentTick: sim.segmentTick, patternTick: sim.patternTick, type: 'scheduled', kind: ev.kind, extra: { tick: ev.tick } });
+      }
+    }
   }
   markBirths(sim);
 }
@@ -928,7 +996,8 @@ export function createIsolatedWindow(opts: {
   sim.currentKind = opts.sequence[0] ?? 'throw';
   sim.mods = opts.mods ?? (isEndless
     ? endlessMods(sim.cycle, opts.sequence)
-    : mode === 'impossible' && opts.stage === 4 ? { forceThrows: 3, rotorGapDeg: 50 } : {});
+    : mode === 'impossible' && opts.stage === 4 ? { forceThrows: 3, rotorGapDeg: 50 }
+      : mode === 'impossible' && opts.stage === 3 ? impossibleStage3Mods() : {});
   sim.throwInterval = isEndless ? endlessCycleRow(sim.cycle).throwInterval : mode === 'impossible' ? 90 : 100;
   sim.restartInterval = 150;
   sim.enhancedSlash = opts.enhancedSlash ?? (isEndless && endlessCycleRow(sim.cycle).enhancedSlash && opts.sequence.includes('slash'));
