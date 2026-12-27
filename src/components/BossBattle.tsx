@@ -1363,7 +1363,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
             </div>
           )}
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-amber-100/60">도달 {formatReach('chrono', progress.cycle, progress.stageNo)}</span>
+            <span className="text-amber-100/60">도달 {formatReach('chrono', progress.cycle, progress.stageNo, 2)}</span>
             <span className={bestRecord ? 'text-amber-100/60' : 'text-amber-100/40'}>
               {bestRecord
                 ? `최고 ${formatReach('chrono', bestRecord.cycle, bestRecord.stage, bestRecord.reachVersion)}`
