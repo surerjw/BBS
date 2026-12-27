@@ -200,8 +200,12 @@ function pickGearSequence(stage: number, difficulty: Difficulty): GearAttackKind
     return shuffle([...shuffle(three).slice(0, 1), 'rotor']);
   }
 
-  // 보통/쉬움의 후반 단계는 기존 세 패턴 무작위 조합을 유지한다.
-  return shuffle(['throw', 'rotor', 'slash', 'chain'] as GearAttackKind[]).slice(0, 3);
+  // CMD-20261225-019 후보 A(격리 실험): 쉬움·보통은 3단계에서 회전기어를 단독으로 익히고,
+  // 4단계에서는 회전기어 없이 남은 세 패턴(던지기·검격·톱니)을 모두 조합한다.
+  // 회전기어와 다른 활성 공격의 불필요한 중첩을 없애고 3단계·4단계의 동일 구성을 해소한다.
+  // 공격 수치·판정·이동 속도는 바꾸지 않는다.
+  if (stage === 3) return ['rotor'];
+  return shuffle(three);
 }
 
 function attackDurationFor(mode: RunMode, cycle: number): number {
