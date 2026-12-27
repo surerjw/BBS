@@ -94,14 +94,56 @@
 
 ---
 
-## P2 — 자율 배포
+## P2 — 자율 배포 (2026-12-28 03:20~03:22 KST)
 
-(릴리스 커밋·push·Actions 결과 기록 예정)
+### 2-1. 릴리스 커밋·push
 
-## P3 — 라이브 스모크 15항목
+- 순서: `a60fd27`(CMD-016 GPT 검수·CMD-017 수령) → **`348497d`** `docs(release): Beta 6.3.7 P0·P1 릴리스 준비 검증·자율 배포 게이트 10항·원자료·라이브 QA 하네스 (CMD-20261225-017)` → **`af38d23`** `release: Beta 6.3.7 — 크로노 전투 진행 및 기록 표시 개선 (무한모드 HUD 도달 표기·전환 스필 수정, 커밋 A 534196b·B 85106ef 포함)`.
+- 릴리스 커밋 `af38d23` 변경: `TitleScreen.tsx` 1줄 + `PatchNotesModal.tsx` +13줄 (2파일 +14/−1)뿐.
+- `origin/main` **`dd0b226` → `af38d23`** 일반 fast-forward push(force 0 · 태그 삭제 0 · 03:20:32 KST).
+- **릴리스 게시 시작 시각(게임 내 패치노트 표기): `2026.12.28 02:43 KST`** — 버전·패치노트 편집 시점(`TZ=Asia/Seoul date`). 실제 배포 완료·라이브 검증 시각은 아래 별도 기록.
 
-(Pages·Vercel 결과 기록 예정)
+### 2-2. GitHub Actions · 라이브 자산
+
+- **`Deploy to GitHub Pages` run `52151537732` success** — createdAt 03:20:35 KST · build 03:20:50–03:21:22 KST · deploy 03:21:30–03:21:39 KST · completed **03:21:39 KST**.
+- GitHub Pages(`https://surerjw.github.io/BBS/`) HTTP 200 · `index-BcituMq1.js` **394,478 B**(Supabase env 포함 Actions 빌드 · `Beta 6.3.7` 1회 포함 · glitch/글리치 0) · `PatchNotesModal-DYIrrLrx.js` **46,647 B**(`Beta 6.3.7`·`2026.12.28 02:43 KST`·「크로노 전투 진행 및 기록 표시 개선」 포함).
+- Vercel(`https://bbs-chrono.vercel.app/`) HTTP 200 · 자동 배포 반영 확인 · `index-BJK1EeVz.js` **269,957 B** — 로컬 env-less 릴리스 빌드와 **SHA-256 `3e50142d…` 바이트 동일** · `PatchNotesModal-D7yA7oGv.js` **46,647 B**(SHA-256 `d8eea7f9…`).
+
+## P3 — 라이브 스모크 15항목 (2026-12-28 03:24~03:27 KST)
+
+### 3-1. 실행 요약
+
+- 실시간: `QA_SITE=pages node scripts/beta637LiveQa.mjs` → `docs/data/beta-637/live/` (03:24:07–03:25:30 KST · 스크린숏 **23장**) · `QA_SITE=vercel …` → `docs/data/beta-637/live/vercel/` (03:25:36–03:26:57 KST · 스크린숏 **23장**). **Pages·Vercel 모두 `ok:true` · 36/36 체크**.
+- 가상 rAF(배포 번들 대상 · `scripts/beta637ChronoLiveVirtualQa.mjs` · ⑤~⑩ 상세): `docs/data/beta-637/live/virtual/` · `live/vercel/virtual/` — `hud.json`(스크린숏 `hud-1-1/2-2/4-3/12-4/13-1.png`) · `spill-summary.json`+`spill-*.json`(20) · `modes.json` · `pause.json`.
+- 1차 Pages 실시간 실행에서 기록 조회 GET 1건이 테스트의 `page.reload()`로 `net::ERR_ABORTED`(읽기 전용 · DB 쓰기 0)되어 `noFailedRequests`만 false → 재실행에서 실패 요청 **0**으로 통과(원자료는 재실행 결과). 이 GET 중단은 리로드로 인한 취소이며 사이트 오류가 아님을 기록한다.
+
+### 3-2. 15항목 결과 (Pages · Vercel 동일)
+
+| # | 항목 | 결과 |
+|---|---|---|
+| ① | **Beta 6.3.7 버전 표기** | 타이틀 `Beta 6.3.7` · 로드된 스크립트에 `Beta 6.3.7` 포함 ✓ |
+| ② | **패치노트 문구·KST 시각** | 최상단 `Beta 6.3.7` 「크로노 전투 진행 및 기록 표시 개선」 · 태그 `버그 수정` · **`2026.12.28 02:43 KST`** · 승인 4항 전부 · 임의 수치 표현 0 · 총 **38개 항목**(직전 37 유지: 6.3.6 `2026.12.25 11:42 KST`·6.3.5 `09:25`·6.3.4 `07:49`·6.3.3 `06:19` 소급 없음) ✓ |
+| ③ | **패치노트 지연 로딩·재열기** | 열기 전 청크 요청 0 → 최초 열기 1회 → 닫기·재열기 누적 1회 · 청크에 버전·제목·시각 포함 ✓ |
+| ④ | **4보스 로스터·초상화** | 크로노·기어 나이트·보이드·미러 4장 visible·non-empty · 타이틀 초상 표시 · 글리치 0 ✓ |
+| ⑤ | **크로노 무한모드 현재 사이클·단계 정확성** | 실시간: v2 기록 상태에서 HUD `도달 1사이클 1단계`·`최고 2사이클 3단계`(구 기준 없음) ✓ · 가상 rAF 자연 진행: **1-1 `도달 1사이클 1단계` · 2-2 `도달 2사이클 2단계` · 4-3 `도달 4사이클 3단계` · 12-4 `도달 12사이클 4단계` · 13-1 `도달 13사이클 1단계`** — 2사이클+ `구 기준` 오표기 **0** ✓ |
+| ⑥ | **과거 v1·현재 v2 기록 표시 구분** | v1 기록: 타이틀 `8:43 · 5사이클 4단계 · 구 기준` · HUD `최고 5사이클 4단계 · 구 기준` · 버전 없는 기록 `최고 3사이클 4단계 · 구 기준` · v2 기록 `최고 12사이클 4단계`/`최고 2사이클 3단계`(구 기준 없음) · 패배 저장 `reachVersion 2`(2사이클 1단계·43,050ms) ✓ |
+| ⑦ | **일반 난이도 반격 후 전환 중 탄환 0** | 실시간 보통 반격(완벽, timer 115): 대기 표본 65개 · 대기 중 최대 탄환 **0**·검격 **0** · patternTick 450 고정 · 새 단계 시작 탄환 **0** (Pages 다음 공격 903ms 후 `radial` · attackTimer 450/450, Vercel 902ms 후 `hourglass`) ✓ · 가상 spill 20/20 중 normal 5개 시나리오 전부 0 ✓ |
+| ⑧ | **불가능 난이도 반격 후 전환 중 탄환 0** | 실시간 불가능 첫 반격: 대기 표본 65개 · 최대 탄환 **0**·검격 **0** · patternTick 540 고정 · 새 단계 시작 0 · Pages 914ms/Vercel 907ms 후 `mixed` · attackTimer 540/540 ✓ · 가상 impossible 5개 시나리오 0 ✓ |
+| ⑨ | **다음 공격 정상 시작** | 실시간 전환 후 patternTick 0 → 첫 공격 스폰 정상(가상 20/20 `patternTick 1`·attackTimer 449/539 · 900ms 유지, 불규칙 905~914ms) ✓ |
+| ⑩ | **중복 반격·일시정지 복원** | 실시간 반격 성공 bossHits 1·bossHp 16→12 ✓ · 가상 modes: 일반 반격 timer 210 중복 입력 1회만 소비 · 미스 `타이밍 놓침` 후 같은 단계 재공격 · 무한 3단계 홀드 54f→4단계 · 미스 홀드 41f→4단계 ✓ · pause: 대기 중 탭 숨김 → paused · 900ms 타이머 cleared → 재개 후 남은 ~792ms에 새 단계 시작·spill 0 ✓ |
+| ⑪ | **기존 반격 UI·렌더링 캐시 정상** | 4보스 반격 라벨 스프라이트 `94×44`/`83×44` 캐시 표시(alpha 1·source-over·항등) · 완벽 전환 시 게이지 밴드 밝아짐 · 크로노·기어 나이트 렌더링 캐시 공유/재입장 추가 생성 0 ✓ |
+| ⑫ | **기어 나이트·보이드·미러 전투 진입** | 기어 나이트(불가능) 아레나 캐시·진행·재입장 추가 캔버스 0 · 보이드 반격 UI·miss 전환 · 미러 '반격 타이밍만 연습' 완벽 성공(floats `완벽한 반격!`·`유효타!`) ✓ |
+| ⑬ | **모바일 표시·설정·음원/기록 복원** | 390×844 `scrollWidth 390` 넘침 0 · 캔버스 358×358 · 터치 pointerdown 완벽 반격 성공 · 설정 열기/닫기 · 기록 `0:42` 복원(v2) · `mirror.mp3` 950,482 B·200·Content-Length 일치·**59.35초** 디코드·재생 · `gearknight.mp3` 1,393,101 B·87초 재생 · 5트랙 크기 일치 ✓ |
+| ⑭ | **콘솔·페이지 오류·신규 실패 요청 0** | 실시간 Pages·Vercel 콘솔/페이지 오류 **0** · 실패 요청 **0** ✓ · 가상(차단된 기록 GET로 인한 `Failed to load resource`는 Pages env 빌드에서만 · DB 쓰기 0의 차단 결과 · Vercel 0) |
+| ⑮ | **운영 DB 쓰기 0·Glitch 미포함** | DB 쓰기 **0**(Pages GET 16 읽기만 · Vercel GET 0) · 타이틀/로스터/번들/패치 청크 glitch·글리치 0 · `__glitchBattle` 없음 ✓ |
+
+- 대표 스크린숏(Pages · Vercel 동일 세트):
+  - 타이틀 버전: **`docs/data/beta-637/live/01b-title-beta637-version.png`** (+ `live/vercel/01b-title-beta637-version.png`)
+  - 패치노트: **`docs/data/beta-637/live/02-patch-notes-beta637.png`** (+ `live/vercel/…`)
+  - 크로노 무한모드/전투: **`docs/data/beta-637/live/virtual/hud-2-2.png`** (2사이클 2단계 · `도달 2사이클 2단계`) · 실시간 HUD `docs/data/beta-637/live/19b-chrono-endless-hud-v2-beta637.png` · 실시간 전환 `docs/data/beta-637/live/19-chrono-impossible-transition-beta637.png` · `06-chrono-counter-beta637.png` (+ `live/vercel/virtual/hud-2-2.png` 등)
+- 기존 `beta-630`~`beta-636` 원자료 미변경.
+- 미검증 유지: 사람 직접 플레이·청취 · Android/iOS 실기기 · Firefox/WebKit · 하드웨어 가속 GPU · 물리 120/144Hz · 장시간 생존(라이브 스모크는 headless Chromium 131 · 가상 rAF 항목은 결정론적 장면 재현).
 
 ## P4 — GPT 배포 후 최종 검수
 
-(GPT 판정·다음 CMD 기록 예정)
+(보고 후 GPT 판정·다음 CMD 기록 예정)
