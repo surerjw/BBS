@@ -1,0 +1,998 @@
+{
+  "generatedAt": "2026-12-27T20:13:36.045Z",
+  "baseline": {
+    "commit": "1d5b050",
+    "src": "af38d23"
+  },
+  "geometryChecks": {
+    "configs": [
+      {
+        "label": "easy",
+        "difficulty": "easy",
+        "stage": 4,
+        "cycle": null,
+        "mods": {},
+        "rotor": {
+          "cx": -140,
+          "cy": 153.6,
+          "vx": 2,
+          "outerR": 112,
+          "teeth": 4,
+          "angle": 3.94002177001874,
+          "spinSpeed": 0.0012,
+          "gapDeg": 60,
+          "armWidth": 22,
+          "danger": true
+        }
+      },
+      {
+        "label": "normal",
+        "difficulty": "normal",
+        "stage": 4,
+        "cycle": null,
+        "mods": {},
+        "rotor": {
+          "cx": -152,
+          "cy": 153.6,
+          "vx": 2.3,
+          "outerR": 124,
+          "teeth": 5,
+          "angle": 3.94002177001874,
+          "spinSpeed": 0.0016,
+          "gapDeg": 50,
+          "armWidth": 24,
+          "danger": true
+        }
+      },
+      {
+        "label": "hard",
+        "difficulty": "hard",
+        "stage": 4,
+        "cycle": null,
+        "mods": {},
+        "rotor": {
+          "cx": -164,
+          "cy": 153.6,
+          "vx": 2.6,
+          "outerR": 136,
+          "teeth": 6,
+          "angle": 3.94002177001874,
+          "spinSpeed": 0.002,
+          "gapDeg": 39,
+          "armWidth": 26,
+          "danger": true
+        }
+      },
+      {
+        "label": "impossible",
+        "difficulty": "impossible",
+        "stage": 4,
+        "cycle": null,
+        "mods": {},
+        "rotor": {
+          "cx": -164,
+          "cy": 153.6,
+          "vx": 2.21,
+          "outerR": 136,
+          "teeth": 6,
+          "angle": 3.94002177001874,
+          "spinSpeed": 0.0016,
+          "gapDeg": 45,
+          "armWidth": 26,
+          "danger": true
+        }
+      },
+      {
+        "label": "endless-c12-impossible",
+        "difficulty": "impossible",
+        "stage": 4,
+        "cycle": 12,
+        "mods": {
+          "rotorSpinScale": 1.16,
+          "speedScale": 1.2,
+          "rotorReverse": true
+        },
+        "rotor": {
+          "cx": 644,
+          "cy": 153.6,
+          "vx": -2.6519999999999997,
+          "outerR": 136,
+          "teeth": 6,
+          "angle": 3.94002177001874,
+          "spinSpeed": 0.001856,
+          "gapDeg": 45,
+          "armWidth": 26,
+          "danger": true
+        }
+      },
+      {
+        "label": "impossible-s4-gap50",
+        "difficulty": "impossible",
+        "stage": 4,
+        "cycle": null,
+        "mods": {
+          "forceThrows": 3,
+          "rotorGapDeg": 50
+        },
+        "rotor": {
+          "cx": -164,
+          "cy": 153.6,
+          "vx": 2.21,
+          "outerR": 136,
+          "teeth": 6,
+          "angle": 3.94002177001874,
+          "spinSpeed": 0.0016,
+          "gapDeg": 50,
+          "armWidth": 26,
+          "danger": true
+        }
+      }
+    ],
+    "check1_drawnVsHit": {
+      "easy": {
+        "teeth": 4,
+        "gapDeg": 60,
+        "armWidth": 22,
+        "outerR": 112,
+        "samples": 30960,
+        "falseSafe": 0,
+        "conservative": 1248,
+        "exact": 29208,
+        "toothHalf2PlusGapDeg": 90,
+        "toothSweepDeg": 90,
+        "atArcRadius_safeHalfDegFromGapCenter": 19.8,
+        "atArcRadius_conservativeAngularExtraDegPerSide": 10.2
+      },
+      "normal": {
+        "teeth": 5,
+        "gapDeg": 50,
+        "armWidth": 24,
+        "outerR": 124,
+        "samples": 30960,
+        "falseSafe": 0,
+        "conservative": 1640,
+        "exact": 29300,
+        "toothHalf2PlusGapDeg": 72,
+        "toothSweepDeg": 72,
+        "atArcRadius_safeHalfDegFromGapCenter": 15.3,
+        "atArcRadius_conservativeAngularExtraDegPerSide": 9.7
+      },
+      "hard": {
+        "teeth": 6,
+        "gapDeg": 39,
+        "armWidth": 26,
+        "outerR": 136,
+        "samples": 30960,
+        "falseSafe": 0,
+        "conservative": 2004,
+        "exact": 28404,
+        "toothHalf2PlusGapDeg": 60,
+        "toothSweepDeg": 60,
+        "atArcRadius_safeHalfDegFromGapCenter": 10.2,
+        "atArcRadius_conservativeAngularExtraDegPerSide": 9.3
+      },
+      "impossible": {
+        "teeth": 6,
+        "gapDeg": 45,
+        "armWidth": 26,
+        "outerR": 136,
+        "samples": 30960,
+        "falseSafe": 0,
+        "conservative": 2004,
+        "exact": 28548,
+        "toothHalf2PlusGapDeg": 60,
+        "toothSweepDeg": 60,
+        "atArcRadius_safeHalfDegFromGapCenter": 13.2,
+        "atArcRadius_conservativeAngularExtraDegPerSide": 9.3
+      },
+      "endless-c12-impossible": {
+        "teeth": 6,
+        "gapDeg": 45,
+        "armWidth": 26,
+        "outerR": 136,
+        "samples": 30960,
+        "falseSafe": 0,
+        "conservative": 2004,
+        "exact": 28548,
+        "toothHalf2PlusGapDeg": 60,
+        "toothSweepDeg": 60,
+        "atArcRadius_safeHalfDegFromGapCenter": 13.2,
+        "atArcRadius_conservativeAngularExtraDegPerSide": 9.3
+      },
+      "impossible-s4-gap50": {
+        "teeth": 6,
+        "gapDeg": 50,
+        "armWidth": 26,
+        "outerR": 136,
+        "samples": 30960,
+        "falseSafe": 0,
+        "conservative": 2004,
+        "exact": 28668,
+        "toothHalf2PlusGapDeg": 60,
+        "toothSweepDeg": 60,
+        "atArcRadius_safeHalfDegFromGapCenter": 15.7,
+        "atArcRadius_conservativeAngularExtraDegPerSide": 9.3
+      }
+    },
+    "check2_centerCollision": {
+      "easy": {
+        "outerR": 112,
+        "armWidth": 22,
+        "innerLimitPx": 83,
+        "centerSafeRadiusInHitTest": 35,
+        "interiorSamples": 29880,
+        "interiorHits": 0,
+        "interiorSafe": true,
+        "boundaryInnerNoHit": true,
+        "boundaryInnerPlusHit": true,
+        "gearRotorAtInner": true,
+        "gearRotorAtOuter": false
+      },
+      "normal": {
+        "outerR": 124,
+        "armWidth": 24,
+        "innerLimitPx": 93,
+        "centerSafeRadiusInHitTest": 35,
+        "interiorSamples": 33480,
+        "interiorHits": 0,
+        "interiorSafe": true,
+        "boundaryInnerNoHit": true,
+        "boundaryInnerPlusHit": true,
+        "gearRotorAtInner": true,
+        "gearRotorAtOuter": false
+      },
+      "hard": {
+        "outerR": 136,
+        "armWidth": 26,
+        "innerLimitPx": 103,
+        "centerSafeRadiusInHitTest": 35,
+        "interiorSamples": 37080,
+        "interiorHits": 0,
+        "interiorSafe": true,
+        "boundaryInnerNoHit": true,
+        "boundaryInnerPlusHit": true,
+        "gearRotorAtInner": true,
+        "gearRotorAtOuter": false
+      },
+      "impossible": {
+        "outerR": 136,
+        "armWidth": 26,
+        "innerLimitPx": 103,
+        "centerSafeRadiusInHitTest": 35,
+        "interiorSamples": 37080,
+        "interiorHits": 0,
+        "interiorSafe": true,
+        "boundaryInnerNoHit": true,
+        "boundaryInnerPlusHit": true,
+        "gearRotorAtInner": true,
+        "gearRotorAtOuter": false
+      },
+      "endless-c12-impossible": {
+        "outerR": 136,
+        "armWidth": 26,
+        "innerLimitPx": 103,
+        "centerSafeRadiusInHitTest": 35,
+        "interiorSamples": 37080,
+        "interiorHits": 0,
+        "interiorSafe": true,
+        "boundaryInnerNoHit": true,
+        "boundaryInnerPlusHit": true,
+        "gearRotorAtInner": true,
+        "gearRotorAtOuter": false
+      },
+      "impossible-s4-gap50": {
+        "outerR": 136,
+        "armWidth": 26,
+        "innerLimitPx": 103,
+        "centerSafeRadiusInHitTest": 35,
+        "interiorSamples": 37080,
+        "interiorHits": 0,
+        "interiorSafe": true,
+        "boundaryInnerNoHit": true,
+        "boundaryInnerPlusHit": true,
+        "gearRotorAtInner": true,
+        "gearRotorAtOuter": false
+      }
+    },
+    "check3_effectiveCorridor": {
+      "easy": {
+        "outerR": 112,
+        "armWidth": 22,
+        "teeth": 4,
+        "gapDeg": 60,
+        "drawnGapChordPxAtArcRadius": 101,
+        "atArcRadius": {
+          "maxSafeDeg": 39.55,
+          "chordPx": 68.51
+        },
+        "minEffectiveChordPx": 64.93,
+        "minEffectiveChordAtRadius": 93.25,
+        "playerDiameterPx": 14,
+        "fitsPlayer": true,
+        "effectiveOverDrawnPct": 64.29
+      },
+      "normal": {
+        "outerR": 124,
+        "armWidth": 24,
+        "teeth": 5,
+        "gapDeg": 50,
+        "drawnGapChordPxAtArcRadius": 94.67,
+        "atArcRadius": {
+          "maxSafeDeg": 30.55,
+          "chordPx": 59.15
+        },
+        "minEffectiveChordPx": 56.68,
+        "minEffectiveChordAtRadius": 104.25,
+        "playerDiameterPx": 14,
+        "fitsPlayer": true,
+        "effectiveOverDrawnPct": 59.88
+      },
+      "hard": {
+        "outerR": 136,
+        "armWidth": 26,
+        "teeth": 6,
+        "gapDeg": 39,
+        "drawnGapChordPxAtArcRadius": 82.12,
+        "atArcRadius": {
+          "maxSafeDeg": 20.35,
+          "chordPx": 43.55
+        },
+        "minEffectiveChordPx": 42.13,
+        "minEffectiveChordAtRadius": 119.25,
+        "playerDiameterPx": 14,
+        "fitsPlayer": true,
+        "effectiveOverDrawnPct": 51.31
+      },
+      "impossible": {
+        "outerR": 136,
+        "armWidth": 26,
+        "teeth": 6,
+        "gapDeg": 45,
+        "drawnGapChordPxAtArcRadius": 94.14,
+        "atArcRadius": {
+          "maxSafeDeg": 26.35,
+          "chordPx": 56.18
+        },
+        "minEffectiveChordPx": 54.18,
+        "minEffectiveChordAtRadius": 116.25,
+        "playerDiameterPx": 14,
+        "fitsPlayer": true,
+        "effectiveOverDrawnPct": 57.55
+      },
+      "endless-c12-impossible": {
+        "outerR": 136,
+        "armWidth": 26,
+        "teeth": 6,
+        "gapDeg": 45,
+        "drawnGapChordPxAtArcRadius": 94.14,
+        "atArcRadius": {
+          "maxSafeDeg": 26.35,
+          "chordPx": 56.18
+        },
+        "minEffectiveChordPx": 54.18,
+        "minEffectiveChordAtRadius": 116.25,
+        "playerDiameterPx": 14,
+        "fitsPlayer": true,
+        "effectiveOverDrawnPct": 57.55
+      },
+      "impossible-s4-gap50": {
+        "outerR": 136,
+        "armWidth": 26,
+        "teeth": 6,
+        "gapDeg": 50,
+        "drawnGapChordPxAtArcRadius": 103.96,
+        "atArcRadius": {
+          "maxSafeDeg": 31.35,
+          "chordPx": 66.6
+        },
+        "minEffectiveChordPx": 63.99,
+        "minEffectiveChordAtRadius": 116.25,
+        "playerDiameterPx": 14,
+        "fitsPlayer": true,
+        "effectiveOverDrawnPct": 61.55
+      }
+    },
+    "check4_tracking": [
+      {
+        "label": "easy",
+        "spinSpeedRadPerFrame": 0.0012,
+        "spinDegPerSec": 4.13,
+        "tangentialSpeedAtArcPxPerFrame": 0.121,
+        "tangentialVsPlayerPct": 4.66,
+        "sweepSpeedPxPerFrame": 2,
+        "sweepVsPlayerPct": 76.92,
+        "sweepExceedsPlayer": false
+      },
+      {
+        "label": "normal",
+        "spinSpeedRadPerFrame": 0.0016,
+        "spinDegPerSec": 5.5,
+        "tangentialSpeedAtArcPxPerFrame": 0.179,
+        "tangentialVsPlayerPct": 6.89,
+        "sweepSpeedPxPerFrame": 2.3,
+        "sweepVsPlayerPct": 88.46,
+        "sweepExceedsPlayer": false
+      },
+      {
+        "label": "hard",
+        "spinSpeedRadPerFrame": 0.002,
+        "spinDegPerSec": 6.88,
+        "tangentialSpeedAtArcPxPerFrame": 0.246,
+        "tangentialVsPlayerPct": 9.46,
+        "sweepSpeedPxPerFrame": 2.6,
+        "sweepVsPlayerPct": 100,
+        "sweepExceedsPlayer": false
+      },
+      {
+        "label": "impossible",
+        "spinSpeedRadPerFrame": 0.0016,
+        "spinDegPerSec": 5.5,
+        "tangentialSpeedAtArcPxPerFrame": 0.197,
+        "tangentialVsPlayerPct": 7.57,
+        "sweepSpeedPxPerFrame": 2.21,
+        "sweepVsPlayerPct": 85,
+        "sweepExceedsPlayer": false
+      },
+      {
+        "label": "endless-c12-impossible",
+        "spinSpeedRadPerFrame": 0.001856,
+        "spinDegPerSec": 6.38,
+        "tangentialSpeedAtArcPxPerFrame": 0.228,
+        "tangentialVsPlayerPct": 8.78,
+        "sweepSpeedPxPerFrame": 2.652,
+        "sweepVsPlayerPct": 102,
+        "sweepExceedsPlayer": true
+      },
+      {
+        "label": "impossible-s4-gap50",
+        "spinSpeedRadPerFrame": 0.0016,
+        "spinDegPerSec": 5.5,
+        "tangentialSpeedAtArcPxPerFrame": 0.197,
+        "tangentialVsPlayerPct": 7.57,
+        "sweepSpeedPxPerFrame": 2.21,
+        "sweepVsPlayerPct": 85,
+        "sweepExceedsPlayer": false
+      }
+    ]
+  },
+  "geometryMatchesCmd018": {
+    "easy": {
+      "check1": true,
+      "check2": true,
+      "check3_minChordWithin1px": true,
+      "check3_ours": 64.93,
+      "check3_cmd018": 64.98
+    },
+    "normal": {
+      "check1": true,
+      "check2": true,
+      "check3_minChordWithin1px": true,
+      "check3_ours": 56.68,
+      "check3_cmd018": 56.64
+    },
+    "hard": {
+      "check1": true,
+      "check2": true,
+      "check3_minChordWithin1px": true,
+      "check3_ours": 42.13,
+      "check3_cmd018": 42.13
+    },
+    "impossible": {
+      "check1": true,
+      "check2": true,
+      "check3_minChordWithin1px": true,
+      "check3_ours": 54.18,
+      "check3_cmd018": 54.15
+    },
+    "endless-c12-impossible": {
+      "check1": true,
+      "check2": true,
+      "check3_minChordWithin1px": true,
+      "check3_ours": 54.18,
+      "check3_cmd018": 54.15
+    },
+    "impossible-s4-gap50": {
+      "check1": true,
+      "check2": true,
+      "check3_minChordWithin1px": true,
+      "check3_ours": 63.99,
+      "check3_cmd018": 63.96
+    }
+  },
+  "check5_reachability": [
+    {
+      "label": "easy-A-S3-rotor",
+      "difficulty": "easy",
+      "stage": 3,
+      "sequence": [
+        "rotor"
+      ],
+      "seed": 4101,
+      "experiment": "candidateA",
+      "gridStep": 2,
+      "gridPoints": 51529,
+      "speedPxPerFrame": 2.6,
+      "frames": 450,
+      "rotorFrames": 381,
+      "maxRotorsSeen": 1,
+      "firstInsideFrame": 130,
+      "exitFrame": 162,
+      "framesWithInsideReachable": 215,
+      "continuousPathExternalInternalExit": true,
+      "exitReachable": true,
+      "framesWithCorridorOpen": 381,
+      "corridorOpenEveryRotorFrame": true,
+      "minOpenCorridorChordPxEachRotor": 68.26,
+      "minOpenCorridorChordPxAny": 68.26,
+      "note": "다중 회전기어 대응: 안전 마스크에 모든 회전기어 이빨을 포함하고, 내부 도달/이탈은 임의 회전기어 내부→모든 회전기어 밖으로 판정. 통로 개방은 각 회전기어 arcRadius 원 위에서 다른 회전기어·던진 기어·연속 기어·잔류 검격을 모두 제외한 연속 안전 호의 최소 chord. continuousPath 플래그는 내부 도달 후 이탈 또는 내부 체류가 이어진 경우."
+    },
+    {
+      "label": "normal-A-S3-rotor(2기어)",
+      "difficulty": "normal",
+      "stage": 3,
+      "sequence": [
+        "rotor"
+      ],
+      "seed": 4102,
+      "experiment": "candidateA",
+      "gridStep": 2,
+      "gridPoints": 51529,
+      "speedPxPerFrame": 2.6,
+      "frames": 450,
+      "rotorFrames": 405,
+      "maxRotorsSeen": 2,
+      "firstInsideFrame": 114,
+      "exitFrame": 148,
+      "framesWithInsideReachable": 259,
+      "continuousPathExternalInternalExit": true,
+      "exitReachable": true,
+      "framesWithCorridorOpen": 405,
+      "corridorOpenEveryRotorFrame": true,
+      "minOpenCorridorChordPxEachRotor": 58.92,
+      "minOpenCorridorChordPxAny": 58.92,
+      "note": "다중 회전기어 대응: 안전 마스크에 모든 회전기어 이빨을 포함하고, 내부 도달/이탈은 임의 회전기어 내부→모든 회전기어 밖으로 판정. 통로 개방은 각 회전기어 arcRadius 원 위에서 다른 회전기어·던진 기어·연속 기어·잔류 검격을 모두 제외한 연속 안전 호의 최소 chord. continuousPath 플래그는 내부 도달 후 이탈 또는 내부 체류가 이어진 경우."
+    },
+    {
+      "label": "impossible-S3-baseline-rotor+throw",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "seed": 4103,
+      "experiment": "baseline",
+      "gridStep": 2,
+      "gridPoints": 51529,
+      "speedPxPerFrame": 2.6,
+      "frames": 540,
+      "rotorFrames": 457,
+      "maxRotorsSeen": 1,
+      "firstInsideFrame": 123,
+      "exitFrame": 157,
+      "framesWithInsideReachable": 266,
+      "continuousPathExternalInternalExit": true,
+      "exitReachable": true,
+      "framesWithCorridorOpen": 457,
+      "corridorOpenEveryRotorFrame": true,
+      "minOpenCorridorChordPxEachRotor": 55.34,
+      "minOpenCorridorChordPxAny": 55.34,
+      "note": "다중 회전기어 대응: 안전 마스크에 모든 회전기어 이빨을 포함하고, 내부 도달/이탈은 임의 회전기어 내부→모든 회전기어 밖으로 판정. 통로 개방은 각 회전기어 arcRadius 원 위에서 다른 회전기어·던진 기어·연속 기어·잔류 검격을 모두 제외한 연속 안전 호의 최소 chord. continuousPath 플래그는 내부 도달 후 이탈 또는 내부 체류가 이어진 경우."
+    },
+    {
+      "label": "impossible-S3-B0-rotor+throw+chain",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "seed": 4104,
+      "experiment": "B0",
+      "gridStep": 2,
+      "gridPoints": 51529,
+      "speedPxPerFrame": 2.6,
+      "frames": 540,
+      "rotorFrames": 457,
+      "maxRotorsSeen": 1,
+      "firstInsideFrame": 123,
+      "exitFrame": 155,
+      "framesWithInsideReachable": 266,
+      "continuousPathExternalInternalExit": true,
+      "exitReachable": true,
+      "framesWithCorridorOpen": 457,
+      "corridorOpenEveryRotorFrame": true,
+      "minOpenCorridorChordPxEachRotor": 55.34,
+      "minOpenCorridorChordPxAny": 55.34,
+      "note": "다중 회전기어 대응: 안전 마스크에 모든 회전기어 이빨을 포함하고, 내부 도달/이탈은 임의 회전기어 내부→모든 회전기어 밖으로 판정. 통로 개방은 각 회전기어 arcRadius 원 위에서 다른 회전기어·던진 기어·연속 기어·잔류 검격을 모두 제외한 연속 안전 호의 최소 chord. continuousPath 플래그는 내부 도달 후 이탈 또는 내부 체류가 이어진 경우."
+    },
+    {
+      "label": "impossible-S3-C-phase270",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "seed": 4105,
+      "experiment": "C-phase@270",
+      "gridStep": 2,
+      "gridPoints": 51529,
+      "speedPxPerFrame": 2.6,
+      "frames": 540,
+      "rotorFrames": 270,
+      "maxRotorsSeen": 1,
+      "firstInsideFrame": 123,
+      "exitFrame": 152,
+      "framesWithInsideReachable": 148,
+      "continuousPathExternalInternalExit": true,
+      "exitReachable": true,
+      "framesWithCorridorOpen": 270,
+      "corridorOpenEveryRotorFrame": true,
+      "minOpenCorridorChordPxEachRotor": 55.34,
+      "minOpenCorridorChordPxAny": 55.34,
+      "note": "다중 회전기어 대응: 안전 마스크에 모든 회전기어 이빨을 포함하고, 내부 도달/이탈은 임의 회전기어 내부→모든 회전기어 밖으로 판정. 통로 개방은 각 회전기어 arcRadius 원 위에서 다른 회전기어·던진 기어·연속 기어·잔류 검격을 모두 제외한 연속 안전 호의 최소 chord. continuousPath 플래그는 내부 도달 후 이탈 또는 내부 체류가 이어진 경우."
+    },
+    {
+      "label": "impossible-S4-ref-rotor+throw+chain",
+      "difficulty": "impossible",
+      "stage": 4,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "seed": 4106,
+      "experiment": "baseline",
+      "gridStep": 2,
+      "gridPoints": 51529,
+      "speedPxPerFrame": 2.6,
+      "frames": 540,
+      "rotorFrames": 457,
+      "maxRotorsSeen": 1,
+      "firstInsideFrame": 123,
+      "exitFrame": 154,
+      "framesWithInsideReachable": 266,
+      "continuousPathExternalInternalExit": true,
+      "exitReachable": true,
+      "framesWithCorridorOpen": 457,
+      "corridorOpenEveryRotorFrame": true,
+      "minOpenCorridorChordPxEachRotor": 65.74,
+      "minOpenCorridorChordPxAny": 65.74,
+      "note": "다중 회전기어 대응: 안전 마스크에 모든 회전기어 이빨을 포함하고, 내부 도달/이탈은 임의 회전기어 내부→모든 회전기어 밖으로 판정. 통로 개방은 각 회전기어 arcRadius 원 위에서 다른 회전기어·던진 기어·연속 기어·잔류 검격을 모두 제외한 연속 안전 호의 최소 chord. continuousPath 플래그는 내부 도달 후 이탈 또는 내부 체류가 이어진 경우."
+    }
+  ],
+  "check6_overlap": [
+    {
+      "label": "easy-A-S3-rotor-only",
+      "experiment": "candidateA",
+      "spec": {
+        "difficulty": "easy",
+        "stage": 3,
+        "sequence": [
+          "rotor"
+        ]
+      },
+      "seed": 4201,
+      "frames": 450,
+      "rotorFrames": 381,
+      "maxRotorsSeen": 1,
+      "framesWithOpenCorridorAnyRotor": 381,
+      "framesWithZeroOpenCorridorAnyRotor": 0,
+      "framesWithZeroOpenCorridorEachRotor": 0,
+      "minOpenCorridorChordPxEachRotor": 68.26,
+      "minOpenAtFrameEach": 1,
+      "minOpenCorridorChordPxBestRotor": 68.26,
+      "static": {
+        "maxThreat": 0.06,
+        "maxThreatCombined": 0.06,
+        "maxThreatSlashFrame": 0,
+        "minCorridorPx": 489.059,
+        "fixedSafe": 1657,
+        "idleSurvive": 3249,
+        "maxAttackUnits": 1
+      },
+      "bot": {
+        "r0": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        },
+        "r12": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        },
+        "r24": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        }
+      }
+    },
+    {
+      "label": "normal-A-S3-rotor-only(2기어)",
+      "experiment": "candidateA",
+      "spec": {
+        "difficulty": "normal",
+        "stage": 3,
+        "sequence": [
+          "rotor"
+        ]
+      },
+      "seed": 4202,
+      "frames": 450,
+      "rotorFrames": 405,
+      "maxRotorsSeen": 2,
+      "framesWithOpenCorridorAnyRotor": 405,
+      "framesWithZeroOpenCorridorAnyRotor": 0,
+      "framesWithZeroOpenCorridorEachRotor": 0,
+      "minOpenCorridorChordPxEachRotor": 58.92,
+      "minOpenAtFrameEach": 1,
+      "minOpenCorridorChordPxBestRotor": 58.92,
+      "static": {
+        "maxThreat": 0.127,
+        "maxThreatCombined": 0.127,
+        "maxThreatSlashFrame": 0,
+        "minCorridorPx": 372.348,
+        "fixedSafe": 586,
+        "idleSurvive": 3249,
+        "maxAttackUnits": 2
+      },
+      "bot": {
+        "r0": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        },
+        "r12": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        },
+        "r24": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        }
+      }
+    },
+    {
+      "label": "impossible-S3-baseline-rotor+throw",
+      "experiment": "baseline",
+      "spec": {
+        "difficulty": "impossible",
+        "stage": 3,
+        "sequence": [
+          "rotor",
+          "throw"
+        ]
+      },
+      "seed": 4203,
+      "frames": 540,
+      "rotorFrames": 457,
+      "maxRotorsSeen": 1,
+      "framesWithOpenCorridorAnyRotor": 457,
+      "framesWithZeroOpenCorridorAnyRotor": 0,
+      "framesWithZeroOpenCorridorEachRotor": 0,
+      "minOpenCorridorChordPxEachRotor": 55.34,
+      "minOpenAtFrameEach": 1,
+      "minOpenCorridorChordPxBestRotor": 55.34,
+      "static": {
+        "maxThreat": 0.117,
+        "maxThreatCombined": 0.117,
+        "maxThreatSlashFrame": 0,
+        "minCorridorPx": 441.797,
+        "fixedSafe": 781,
+        "idleSurvive": 2670,
+        "maxAttackUnits": 11
+      },
+      "bot": {
+        "r0": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        },
+        "r12": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        },
+        "r24": {
+          "survive": true,
+          "hits": 0,
+          "hpLeft": 5,
+          "detail": {}
+        }
+      }
+    },
+    {
+      "label": "impossible-S3-B0-rotor+throw+chain",
+      "experiment": "B0",
+      "spec": {
+        "difficulty": "impossible",
+        "stage": 3,
+        "sequence": [
+          "rotor",
+          "throw",
+          "chain"
+        ]
+      },
+      "seed": 4204,
+      "frames": 540,
+      "rotorFrames": 457,
+      "maxRotorsSeen": 1,
+      "framesWithOpenCorridorAnyRotor": 457,
+      "framesWithZeroOpenCorridorAnyRotor": 0,
+      "framesWithZeroOpenCorridorEachRotor": 0,
+      "minOpenCorridorChordPxEachRotor": 55.34,
+      "minOpenAtFrameEach": 3,
+      "minOpenCorridorChordPxBestRotor": 55.34,
+      "static": {
+        "maxThreat": 0.22,
+        "maxThreatCombined": 0.22,
+        "maxThreatSlashFrame": 0,
+        "minCorridorPx": 209.823,
+        "fixedSafe": 93,
+        "idleSurvive": 2445,
+        "maxAttackUnits": 42
+      },
+      "bot": {
+        "r0": {
+          "survive": true,
+          "hits": 4,
+          "hpLeft": 1,
+          "detail": {
+            "chainGear": 2,
+            "gear": 2
+          }
+        },
+        "r12": {
+          "survive": true,
+          "hits": 4,
+          "hpLeft": 1,
+          "detail": {
+            "chainGear": 2,
+            "gear": 2
+          }
+        },
+        "r24": {
+          "survive": true,
+          "hits": 4,
+          "hpLeft": 1,
+          "detail": {
+            "chainGear": 2,
+            "gear": 2
+          }
+        }
+      }
+    },
+    {
+      "label": "impossible-S3-C-phase270",
+      "experiment": "C-phase@270",
+      "spec": {
+        "difficulty": "impossible",
+        "stage": 3,
+        "sequence": [
+          "rotor",
+          "throw"
+        ]
+      },
+      "seed": 4205,
+      "frames": 540,
+      "rotorFrames": 270,
+      "maxRotorsSeen": 1,
+      "framesWithOpenCorridorAnyRotor": 270,
+      "framesWithZeroOpenCorridorAnyRotor": 0,
+      "framesWithZeroOpenCorridorEachRotor": 0,
+      "minOpenCorridorChordPxEachRotor": 55.34,
+      "minOpenAtFrameEach": 1,
+      "minOpenCorridorChordPxBestRotor": 55.34,
+      "static": {
+        "maxThreat": 0.117,
+        "maxThreatCombined": 0.544,
+        "maxThreatSlashFrame": 0.544,
+        "minCorridorPx": 146.361,
+        "fixedSafe": 126,
+        "idleSurvive": 2096,
+        "maxAttackUnits": 44
+      },
+      "bot": {
+        "r0": {
+          "survive": true,
+          "hits": 1,
+          "hpLeft": 4,
+          "detail": {
+            "gear": 1
+          }
+        },
+        "r12": {
+          "survive": true,
+          "hits": 1,
+          "hpLeft": 4,
+          "detail": {
+            "gear": 1
+          }
+        },
+        "r24": {
+          "survive": true,
+          "hits": 1,
+          "hpLeft": 4,
+          "detail": {
+            "gear": 1
+          }
+        }
+      }
+    },
+    {
+      "label": "impossible-S4-ref-rotor+throw+chain",
+      "experiment": "baseline",
+      "spec": {
+        "difficulty": "impossible",
+        "stage": 4,
+        "sequence": [
+          "rotor",
+          "throw",
+          "chain"
+        ]
+      },
+      "seed": 4206,
+      "frames": 540,
+      "rotorFrames": 457,
+      "maxRotorsSeen": 1,
+      "framesWithOpenCorridorAnyRotor": 457,
+      "framesWithZeroOpenCorridorAnyRotor": 0,
+      "framesWithZeroOpenCorridorEachRotor": 0,
+      "minOpenCorridorChordPxEachRotor": 65.74,
+      "minOpenAtFrameEach": 1,
+      "minOpenCorridorChordPxBestRotor": 65.74,
+      "static": {
+        "maxThreat": 0.205,
+        "maxThreatCombined": 0.205,
+        "maxThreatSlashFrame": 0,
+        "minCorridorPx": 198.278,
+        "fixedSafe": 259,
+        "idleSurvive": 2521,
+        "maxAttackUnits": 41
+      },
+      "bot": {
+        "r0": {
+          "survive": true,
+          "hits": 2,
+          "hpLeft": 3,
+          "detail": {
+            "chainGear": 1,
+            "gear": 1
+          }
+        },
+        "r12": {
+          "survive": true,
+          "hits": 2,
+          "hpLeft": 3,
+          "detail": {
+            "chainGear": 1,
+            "gear": 1
+          }
+        },
+        "r24": {
+          "survive": true,
+          "hits": 2,
+          "hpLeft": 3,
+          "detail": {
+            "chainGear": 1,
+            "gear": 1
+          }
+        }
+      }
+    }
+  ]
+}

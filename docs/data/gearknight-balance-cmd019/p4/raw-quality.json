@@ -1,0 +1,273 @@
+{
+  "generatedAt": "2026-12-27T20:33:38.070Z",
+  "rampage": {
+    "cmd018Row": {
+      "frames": 1447,
+      "medianIdleHits": 5,
+      "minIdleHits": 0,
+      "maxIdleHits": 12,
+      "idleSurvivePoints": 1172,
+      "fixedSafePoints": 112,
+      "fixedSafeRatio": 0.034,
+      "threatMax": 0.135,
+      "threatCombinedMax": 0.456,
+      "threatSlashFrameMax": 0.456,
+      "corridorMinPx": 191.433
+    },
+    "perSeed": [
+      {
+        "seed": 9101,
+        "frames": 1447,
+        "medianIdleHits": 5,
+        "minIdleHits": 0,
+        "maxIdleHits": 12,
+        "idleSurvivePoints": 1102,
+        "idleSurviveRatio": 0.339,
+        "fixedSafePoints": 43,
+        "fixedSafeRatio": 0.013,
+        "idleHitsPer60sMedian": 12.44,
+        "idleHitsPer60sMaxPoint": 29.85
+      },
+      {
+        "seed": 9202,
+        "frames": 1447,
+        "medianIdleHits": 4,
+        "minIdleHits": 0,
+        "maxIdleHits": 12,
+        "idleSurvivePoints": 1172,
+        "idleSurviveRatio": 0.361,
+        "fixedSafePoints": 112,
+        "fixedSafeRatio": 0.034,
+        "idleHitsPer60sMedian": 9.95,
+        "idleHitsPer60sMaxPoint": 29.85
+      }
+    ],
+    "finding": {
+      "value_1172": "idleSurvivePoints(8px 격자 3,249점 중 정지 플레이어가 HP5·90f 무적 규칙으로 1,447f 폭주 창을 버티는 점 수, seed 9202 · 최대값). 피해량이 아니다.",
+      "notDamage": true,
+      "idleHitsPer60s_from_row": 12.44,
+      "whyDashInStageSummary": "rampage는 rows에만 있고 stageSummaries(16구간)에는 없어 §3-1 표의 \"정지 피해/60s 최악\" 칸이 \"–\"로 표기됐다. 값이 0이라는 뜻이 아니다.",
+      "unitNote": "다른 구간의 정지 피해/60s = medianIdleHits × 3600/frames(창 길이 450~540f). 폭주는 1,447f(120 경고+1,320 본공격+7 시작 히트스톱)로 같은 산식 적용 시 5×3600/1,447=12.44회/60s(중앙값), 12×3600/1,447=29.85회/60s(최악 격자점)."
+    }
+  },
+  "easyS1": {
+    "storedRow": {
+      "fixedSafePoints": 2801,
+      "fixedSafeRatio": 0.862,
+      "idleSurvivePoints": 3062,
+      "minIdleHits": 0,
+      "medianIdleHits": 0,
+      "maxIdleHits": 5,
+      "fixedSafeRatioWorst": 0.862,
+      "idleSurviveRatioWorst": 0.942,
+      "idleHitsPer60sWorst": 0
+    },
+    "perSeed": [
+      {
+        "seed": 9101,
+        "frames": 450,
+        "gridPoints": 3249,
+        "fixedSafePoints": 2772,
+        "fixedSafeRatio": 0.853,
+        "idleHitsZeroPoints": 2772,
+        "idleHitsZeroEqualsFixedSafe": true,
+        "idleSurvivePoints": 3062,
+        "idleSurviveRatio": 0.942,
+        "medianIdleHits": 0,
+        "maxIdleHits": 5,
+        "minIdleHits": 0,
+        "idleHitsPer60sMedian": 0
+      },
+      {
+        "seed": 9202,
+        "frames": 450,
+        "gridPoints": 3249,
+        "fixedSafePoints": 2801,
+        "fixedSafeRatio": 0.862,
+        "idleHitsZeroPoints": 2801,
+        "idleHitsZeroEqualsFixedSafe": true,
+        "idleSurvivePoints": 3061,
+        "idleSurviveRatio": 0.942,
+        "medianIdleHits": 0,
+        "maxIdleHits": 5,
+        "minIdleHits": 0,
+        "idleHitsPer60sMedian": 0
+      }
+    ],
+    "finding": {
+      "sameCriterionQuestion": "고정 안전(fixedSafe)은 \"창 전체에서 피해 판정이 한 번도 닿지 않은 격자점 비율\"(seed 최대 86.2%, 2,801/3,249). 정지 피해 0은 \"90f 무적 규칙으로 서 있는 플레이어의 피격 수 중앙값 × 3600/frames = 0\"이라는 뜻(medianIdleHits=0). 두 값은 서로 다른 지표이며 모순이 아니다.",
+      "equivalence": "idleHits==0인 점의 집합 = fixedSafe 집합(직접 재계산 일치: true). fixedSafe ⊂ idleSurvive(94.2%). 최악 격자점은 5회 피격(HP는 90f 무적으로 0까지 안 감).",
+      "worstLabel": "stageSummaries.fixedSafeRatioWorst는 그 구간 시퀀스 집합·시드 중 최댓값(가장 안전한 경우)을 기록한다. easy S1은 단일 집합이라 seed 9202 값 86.2%."
+    }
+  },
+  "softCap": {
+    "source": {
+      "file": "src/game/gearKnight.ts",
+      "constant": "SOFT_CAP = 16 (spawnThrowWave 내부 지역 상수, export 없음 — 테스트 하네스 tests/gearEndlessHarness.ts의 THROW_SOFT_CAP = 16과 동일. \"GEAR_THROW_SOFT_CAP\"라는 심볼은 현재 src에 없다)",
+      "counting": "countThrownGears(state.thrown) — r === 9(톱니 탄환 CHAIN_BULLET_RADIUS) 제외, 즉 r12 투척 기어만 센다.",
+      "singleWaveFormula": "n = min(room, max(1, min(6, mods.forceThrows ?? baseCount + extraThrows))) · room = max(0, 16 - countThrownGears). room==0이면 발사 없음.",
+      "twinFormula": "planTwinThrowWave(room, n): wantPerSide = max(2, min(3, ceil(n/2))), total = max(0, min(room, wantPerSide*2)), 좌우 합계 ≤ room & ≤ 6, 한쪽 ≤ 3."
+    },
+    "twinProbe": {
+      "combos": 204,
+      "violations": 0,
+      "maxTotal": 6,
+      "maxPerSide": 3,
+      "sample_room0to6_n6": [
+        {
+          "room": 0,
+          "n": 6,
+          "left": 0,
+          "right": 0,
+          "total": 0
+        },
+        {
+          "room": 1,
+          "n": 6,
+          "left": 0,
+          "right": 1,
+          "total": 1
+        },
+        {
+          "room": 2,
+          "n": 6,
+          "left": 1,
+          "right": 1,
+          "total": 2
+        },
+        {
+          "room": 3,
+          "n": 6,
+          "left": 1,
+          "right": 2,
+          "total": 3
+        },
+        {
+          "room": 4,
+          "n": 6,
+          "left": 2,
+          "right": 2,
+          "total": 4
+        },
+        {
+          "room": 5,
+          "n": 6,
+          "left": 2,
+          "right": 3,
+          "total": 5
+        },
+        {
+          "room": 6,
+          "n": 6,
+          "left": 3,
+          "right": 3,
+          "total": 6
+        }
+      ]
+    },
+    "singleWaveProbe": {
+      "combos": 80,
+      "violations": 0,
+      "violationRows": []
+    },
+    "endlessPeak": {
+      "frames": 45000,
+      "lastCycle": 18,
+      "lastStage": 3,
+      "maxTotalThrown": 70,
+      "peakFrame": 36651,
+      "peakR12": 16,
+      "peakR9": 54,
+      "cycleAtPeak": 15,
+      "stageAtPeak": 2,
+      "maxR12CountThrownGears": 16,
+      "maxR9ChainShots": 54,
+      "framesOverR12Cap16": 0
+    },
+    "relation70": {
+      "cmd018RecordedMaxThrown": 70,
+      "explanation": "무한 QA의 \"최대 thrown 70\"은 state.thrown 배열 전체 길이(r12 투척 기어 + r9 톱니 탄환). SOFT_CAP 16은 r12만 세므로 r12 ≤ 16, r9 ≤ 54가 합산되어 70 = 16 + 54가 된다(위 endlessPeak 실측으로 확인)."
+    }
+  },
+  "scopeDistinction": {
+    "cmd018_check6": {
+      "type": "rotorOverlapProbe(회전기어 arcRadius 원 위 개방 호 chord · 4px 격자 통로점 · 시드 1개/조합)",
+      "combos": [
+        {
+          "label": "hard-s4-rotor+throw",
+          "seed": 4201,
+          "rotorFrames": 423,
+          "zeroOpenFrames": 0,
+          "minOpenChordPx": 43.25
+        },
+        {
+          "label": "hard-s4-rotor+slash",
+          "seed": 4202,
+          "rotorFrames": 423,
+          "zeroOpenFrames": 0,
+          "minOpenChordPx": 31.58
+        },
+        {
+          "label": "hard-s4-rotor+chain",
+          "seed": 4203,
+          "rotorFrames": 423,
+          "zeroOpenFrames": 0,
+          "minOpenChordPx": 43.25
+        },
+        {
+          "label": "impossible-s4-rotor+throw+chain",
+          "seed": 4204,
+          "rotorFrames": 457,
+          "zeroOpenFrames": 0,
+          "minOpenChordPx": 66.26
+        },
+        {
+          "label": "endless-c1-s4-rotor+throw",
+          "seed": 4205,
+          "rotorFrames": 367,
+          "zeroOpenFrames": 0,
+          "minOpenChordPx": 55.86
+        },
+        {
+          "label": "endless-c12-s4-rotor+throw+chain",
+          "seed": 4206,
+          "rotorFrames": 486,
+          "zeroOpenFrames": 0,
+          "minOpenChordPx": 54.81
+        }
+      ],
+      "scope": "대표 6조합(hard S4 3조합·impossible S4·endless c1 S4·endless c12 S4) 각 시드 1개"
+    },
+    "cmd018_fullSegments": {
+      "staticRows": 37,
+      "stageSummaries": 16,
+      "zeroCorridorKinds": 0,
+      "metric": "24px 격자 최대 여유×2(최소 회피 통로 px) — 회전기어 원호 통로 chord와 다른 지표",
+      "staticSeeds": [
+        9101,
+        9202
+      ],
+      "botSeeds": [
+        7101,
+        7202
+      ],
+      "reactions": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30
+      ],
+      "botRuns": 396
+    },
+    "cmd018_endlessWindows": {
+      "windows": 52,
+      "windowsJson": "docs/data/gearknight-e2e-cmd018/p3/windows-cycles*.json",
+      "botRuns": 312,
+      "metric": "24px 회피 통로·정적 위협·8px 고정 안전점 — 회전기어 6항은 별도(대표 1조합 c12 S4)"
+    },
+    "distinction": "CMD-018의 \"회전기어 중첩 6조합 통로 차단 0\"은 대표 6조합의 원호 개방 chord(rotorOverlapProbe) 결과이고, \"전체 구간 회피 불가 0\"은 16구간 33집합의 24px 격자 최소 통로(static zeroCorridor=0)와 52창 무한 windows의 별도 지표다. 두 분석은 표본·지표가 다르므로 같은 범위로 합산·혼용하지 않는다. CMD-019 P3에서 새 후보 시나리오 5종(easy/normal S3, impossible S3 기준선/B/C)에 원호 chord·2px 도달성(다중 회전기어 대응판)을 다시 수행했다.",
+    "cmd019_newScenarios": "docs/data/gearknight-balance-cmd019/p3/rotor-special.json"
+  }
+}

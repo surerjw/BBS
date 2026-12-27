@@ -1,0 +1,2828 @@
+{
+  "generatedAt": "2026-12-27T20:11:30.373Z",
+  "baseline": {
+    "commit": "1d5b050",
+    "headSrc": "af38d23",
+    "live": "Beta 6.3.7"
+  },
+  "experiments": {
+    "B": "commit 574debe — pickGearSequence impossible stage3 → [rotor,throw,chain] (mods 변경 없음)",
+    "C": "commit 514ba93 — 불가능 3단계 제한적 2부 시간표: segmentTick 270에서 gk 초기화 후 attackSequence [throw,slash,chain] 가동(검격·톱니 450f 재가동)"
+  },
+  "rows": [
+    {
+      "key": "baseline-s3-rotor+throw",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "baseline",
+      "note": "기준선 A(재실행 — CMD-018 대조)",
+      "staticRuns": 2,
+      "maxThrown": 10,
+      "maxChainShots": 0,
+      "maxRotors": 1,
+      "maxChainGearsActive": 0,
+      "maxSlashes": 0,
+      "maxAttackUnits": 11,
+      "meanThrown": 7.407,
+      "threatMax": 0.117,
+      "threatCombinedMax": 0.117,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.066,
+      "corridorMinPx": 441.797,
+      "corridorMeanPx": 802.347,
+      "fixedSafePoints": 714,
+      "fixedSafeRatio": 0.22,
+      "idleSurvivePoints": 2667,
+      "minIdleHits": 0,
+      "medianIdleHits": 2,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 10,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450"
+      ],
+      "spawnCount": 7,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0,
+          "hitsPer60sMean": 0,
+          "hitsMax": 0,
+          "hpLeftMean": 5,
+          "movePxMean": 345,
+          "minClearanceMin": 7.77,
+          "hitSources": [
+            {},
+            {}
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0,
+          "hitsPer60sMean": 0,
+          "hitsMax": 0,
+          "hpLeftMean": 5,
+          "movePxMean": 345,
+          "minClearanceMin": 7.77,
+          "hitSources": [
+            {},
+            {}
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0,
+          "hitsPer60sMean": 0,
+          "hitsMax": 0,
+          "hpLeftMean": 5,
+          "movePxMean": 345,
+          "minClearanceMin": 7.77,
+          "hitSources": [
+            {},
+            {}
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0,
+          "hitsPer60sMean": 0,
+          "hitsMax": 0,
+          "hpLeftMean": 5,
+          "movePxMean": 345,
+          "minClearanceMin": 7.77,
+          "hitSources": [
+            {},
+            {}
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0,
+          "hitsPer60sMean": 0,
+          "hitsMax": 0,
+          "hpLeftMean": 5,
+          "movePxMean": 345,
+          "minClearanceMin": 7.77,
+          "hitSources": [
+            {},
+            {}
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0,
+          "hitsPer60sMean": 0,
+          "hitsMax": 0,
+          "hpLeftMean": 5,
+          "movePxMean": 345,
+          "minClearanceMin": 7.77,
+          "hitSources": [
+            {},
+            {}
+          ]
+        }
+      },
+      "botHitSources": {}
+    },
+    {
+      "key": "baseline-s2-throw+slash+chain",
+      "difficulty": "impossible",
+      "stage": 2,
+      "sequence": [
+        "throw",
+        "slash",
+        "chain"
+      ],
+      "mods": null,
+      "experiment": "baseline",
+      "note": "기준선 압박 곡선 참조(재실행)",
+      "staticRuns": 2,
+      "maxThrown": 40,
+      "maxChainShots": 32,
+      "maxRotors": 0,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 4,
+      "maxAttackUnits": 48,
+      "meanThrown": 28.085,
+      "threatMax": 0.117,
+      "threatCombinedMax": 0.553,
+      "threatSlashFrameMax": 0.553,
+      "meanThreatRatio": 0.226,
+      "corridorMinPx": 132.321,
+      "corridorMeanPx": 666.286,
+      "fixedSafePoints": 68,
+      "fixedSafeRatio": 0.021,
+      "idleSurvivePoints": 1303,
+      "minIdleHits": 0,
+      "medianIdleHits": 4,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 26.667,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "restart/slash@150",
+        "restart/chain@150",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "restart/slash@300",
+        "restart/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/slash@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 12,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2,
+          "movePxMean": 686,
+          "minClearanceMin": -25.42,
+          "hitSources": [
+            {
+              "gear": 2,
+              "slash": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2.5,
+          "movePxMean": 611,
+          "minClearanceMin": -22.82,
+          "hitSources": [
+            {
+              "gear": 3
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 3,
+          "hitsPer60sMean": 20,
+          "hitsMax": 4,
+          "hpLeftMean": 2,
+          "movePxMean": 584,
+          "minClearanceMin": -25.68,
+          "hitSources": [
+            {
+              "gear": 4
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 3.5,
+          "hitsPer60sMean": 23.333,
+          "hitsMax": 4,
+          "hpLeftMean": 1.5,
+          "movePxMean": 635,
+          "minClearanceMin": -26.21,
+          "hitSources": [
+            {
+              "gear": 4
+            },
+            {
+              "chainGear": 1,
+              "gear": 2
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 3.5,
+          "hitsPer60sMean": 23.333,
+          "hitsMax": 4,
+          "hpLeftMean": 1.5,
+          "movePxMean": 658,
+          "minClearanceMin": -26.21,
+          "hitSources": [
+            {
+              "gear": 4
+            },
+            {
+              "chainGear": 1,
+              "gear": 2
+            }
+          ]
+        },
+        "30": {
+          "survive": 1,
+          "runs": 2,
+          "hitsMean": 3.5,
+          "hitsPer60sMean": 23.9,
+          "hitsMax": 4,
+          "hpLeftMean": 1,
+          "movePxMean": 576,
+          "minClearanceMin": -26.21,
+          "hitSources": [
+            {
+              "gear": 3,
+              "slash": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 2
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "gear": 29,
+        "slash": 2,
+        "chainGear": 6
+      }
+    },
+    {
+      "key": "baseline-s4-rotor+throw+chain",
+      "difficulty": "impossible",
+      "stage": 4,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "mods": null,
+      "experiment": "baseline",
+      "note": "기준선 4단계 참조(재실행)",
+      "staticRuns": 2,
+      "maxThrown": 38,
+      "maxChainShots": 32,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 43,
+      "meanThrown": 26.188,
+      "threatMax": 0.202,
+      "threatCombinedMax": 0.202,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.119,
+      "corridorMinPx": 299.297,
+      "corridorMeanPx": 605.871,
+      "fixedSafePoints": 146,
+      "fixedSafeRatio": 0.045,
+      "idleSurvivePoints": 2561,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "restart/chain@150",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "restart/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 18
+      }
+    },
+    {
+      "key": "B0-rotor+throw+chain",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "mods": null,
+      "experiment": "B0",
+      "note": "후보 B(커밋 574debe): 3종 복합·mods 없음(기본 gap45·4발)",
+      "staticRuns": 2,
+      "maxThrown": 39,
+      "maxChainShots": 30,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 43,
+      "meanThrown": 27.671,
+      "threatMax": 0.213,
+      "threatCombinedMax": 0.213,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.128,
+      "corridorMinPx": 204.227,
+      "corridorMeanPx": 611.673,
+      "fixedSafePoints": 109,
+      "fixedSafeRatio": 0.034,
+      "idleSurvivePoints": 2478,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "restart/chain@150",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "restart/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2.5,
+          "movePxMean": 659,
+          "minClearanceMin": -21.7,
+          "hitSources": [
+            {
+              "chainGear": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 3
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2.5,
+          "movePxMean": 659,
+          "minClearanceMin": -21.7,
+          "hitSources": [
+            {
+              "chainGear": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 3
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2.5,
+          "movePxMean": 659,
+          "minClearanceMin": -21.7,
+          "hitSources": [
+            {
+              "chainGear": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 3
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2.5,
+          "movePxMean": 659,
+          "minClearanceMin": -21.7,
+          "hitSources": [
+            {
+              "chainGear": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 3
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2.5,
+          "movePxMean": 659,
+          "minClearanceMin": -21.7,
+          "hitSources": [
+            {
+              "chainGear": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 3
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2.5,
+          "hitsPer60sMean": 16.667,
+          "hitsMax": 3,
+          "hpLeftMean": 2.5,
+          "movePxMean": 658,
+          "minClearanceMin": -15.62,
+          "hitSources": [
+            {
+              "chainGear": 2
+            },
+            {
+              "chainGear": 3
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 25,
+        "gear": 5
+      }
+    },
+    {
+      "key": "B1-force3",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "mods": null,
+      "experiment": "B1",
+      "note": "감도: 후보 B + forceThrows 3",
+      "staticRuns": 2,
+      "maxThrown": 38,
+      "maxChainShots": 32,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 43,
+      "meanThrown": 26.188,
+      "threatMax": 0.211,
+      "threatCombinedMax": 0.211,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.124,
+      "corridorMinPx": 299.297,
+      "corridorMeanPx": 605.871,
+      "fixedSafePoints": 126,
+      "fixedSafeRatio": 0.039,
+      "idleSurvivePoints": 2534,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "restart/chain@150",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "restart/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 18
+      }
+    },
+    {
+      "key": "B2-force2",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "mods": null,
+      "experiment": "B2",
+      "note": "감도: 후보 B + forceThrows 2",
+      "staticRuns": 2,
+      "maxThrown": 34,
+      "maxChainShots": 30,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 39,
+      "meanThrown": 23.943,
+      "threatMax": 0.195,
+      "threatCombinedMax": 0.195,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.114,
+      "corridorMinPx": 204.584,
+      "corridorMeanPx": 608.515,
+      "fixedSafePoints": 231,
+      "fixedSafeRatio": 0.071,
+      "idleSurvivePoints": 2702,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "restart/chain@150",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "restart/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 24
+      }
+    },
+    {
+      "key": "B3-force2-gap50",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "mods": null,
+      "experiment": "B3",
+      "note": "감도: 후보 B + forceThrows 2·gap50",
+      "staticRuns": 2,
+      "maxThrown": 34,
+      "maxChainShots": 30,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 39,
+      "meanThrown": 23.943,
+      "threatMax": 0.186,
+      "threatCombinedMax": 0.186,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.109,
+      "corridorMinPx": 204.584,
+      "corridorMeanPx": 608.515,
+      "fixedSafePoints": 245,
+      "fixedSafeRatio": 0.075,
+      "idleSurvivePoints": 2726,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "restart/chain@150",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "restart/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 2,
+          "hitsPer60sMean": 13.333,
+          "hitsMax": 3,
+          "hpLeftMean": 3,
+          "movePxMean": 443,
+          "minClearanceMin": -21.85,
+          "hitSources": [
+            {
+              "chainGear": 3
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 24
+      }
+    },
+    {
+      "key": "B4-force3-gap50",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw",
+        "chain"
+      ],
+      "mods": null,
+      "experiment": "B4",
+      "note": "감도: 후보 B + 4단계와 동일 mods(S4와 동일 구성)",
+      "staticRuns": 2,
+      "maxThrown": 38,
+      "maxChainShots": 32,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 43,
+      "meanThrown": 26.188,
+      "threatMax": 0.202,
+      "threatCombinedMax": 0.202,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.119,
+      "corridorMinPx": 299.297,
+      "corridorMeanPx": 605.871,
+      "fixedSafePoints": 146,
+      "fixedSafeRatio": 0.045,
+      "idleSurvivePoints": 2561,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "restart/chain@150",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "restart/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 523,
+          "minClearanceMin": -6.86,
+          "hitSources": [
+            {
+              "chainGear": 1
+            },
+            {
+              "chainGear": 2
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 18
+      }
+    },
+    {
+      "key": "C-phase270-TSC",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "C-phase@270->throwslashchain",
+      "note": "후보 C(커밋 514ba93): 0~270f 회전기어+투척 → 270f 구조 초기화 후 투척+검격+톱니",
+      "staticRuns": 2,
+      "maxThrown": 34,
+      "maxChainShots": 26,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 4,
+      "maxAttackUnits": 42,
+      "meanThrown": 14.093,
+      "threatMax": 0.117,
+      "threatCombinedMax": 0.55,
+      "threatSlashFrameMax": 0.55,
+      "meanThreatRatio": 0.141,
+      "corridorMinPx": 143.832,
+      "corridorMeanPx": 691.478,
+      "fixedSafePoints": 175,
+      "fixedSafeRatio": 0.054,
+      "idleSurvivePoints": 2133,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "scheduled/slash@270",
+        "scheduled/chain@270",
+        "throwWave/throw@270",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/slash@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 4,
+          "movePxMean": 478,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 4,
+          "movePxMean": 478,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 4,
+          "movePxMean": 476,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 4,
+          "movePxMean": 476,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 4,
+          "movePxMean": 465,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 4,
+          "movePxMean": 469,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "gear": 6,
+        "chainGear": 6
+      }
+    },
+    {
+      "key": "C-phase240-TSC",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "C-phase@240->throwslashchain",
+      "note": "감도: 전환 240f",
+      "staticRuns": 2,
+      "maxThrown": 32,
+      "maxChainShots": 24,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 4,
+      "maxAttackUnits": 40,
+      "meanThrown": 15.327,
+      "threatMax": 0.117,
+      "threatCombinedMax": 0.552,
+      "threatSlashFrameMax": 0.552,
+      "meanThreatRatio": 0.141,
+      "corridorMinPx": 143.832,
+      "corridorMeanPx": 705.016,
+      "fixedSafePoints": 269,
+      "fixedSafeRatio": 0.083,
+      "idleSurvivePoints": 2116,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "scheduled/slash@240",
+        "scheduled/chain@240",
+        "throwWave/throw@270",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/slash@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 464,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 468,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 2,
+          "hpLeftMean": 4,
+          "movePxMean": 463,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 2
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 450,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 2,
+          "hpLeftMean": 4,
+          "movePxMean": 468,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1,
+              "chainGear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 2,
+          "hpLeftMean": 4,
+          "movePxMean": 434,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1,
+              "chainGear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 5,
+        "gear": 4
+      }
+    },
+    {
+      "key": "C-phase300-TSC",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "C-phase@300->throwslashchain",
+      "note": "감도: 전환 300f",
+      "staticRuns": 2,
+      "maxThrown": 36,
+      "maxChainShots": 28,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 4,
+      "maxAttackUnits": 44,
+      "meanThrown": 14.119,
+      "threatMax": 0.117,
+      "threatCombinedMax": 0.542,
+      "threatSlashFrameMax": 0.542,
+      "meanThreatRatio": 0.143,
+      "corridorMinPx": 180.129,
+      "corridorMeanPx": 680.079,
+      "fixedSafePoints": 260,
+      "fixedSafeRatio": 0.08,
+      "idleSurvivePoints": 2151,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "scheduled/slash@300",
+        "scheduled/chain@300",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/slash@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 10,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3,
+          "movePxMean": 458,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3,
+          "movePxMean": 458,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3,
+          "movePxMean": 458,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3,
+          "movePxMean": 464,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3,
+          "movePxMean": 459,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3,
+          "movePxMean": 456,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1,
+              "gear": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "slash": 6,
+        "gear": 6,
+        "chainGear": 6
+      }
+    },
+    {
+      "key": "C-phase330-TSC",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "C-phase@330->throwslashchain",
+      "note": "감도: 전환 330f",
+      "staticRuns": 2,
+      "maxThrown": 29,
+      "maxChainShots": 18,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 4,
+      "maxAttackUnits": 37,
+      "meanThrown": 12.462,
+      "threatMax": 0.117,
+      "threatCombinedMax": 0.542,
+      "threatSlashFrameMax": 0.542,
+      "meanThreatRatio": 0.141,
+      "corridorMinPx": 180.129,
+      "corridorMeanPx": 674.024,
+      "fixedSafePoints": 265,
+      "fixedSafeRatio": 0.082,
+      "idleSurvivePoints": 2127,
+      "minIdleHits": 0,
+      "medianIdleHits": 3,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 20,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "throwWave/throw@270",
+        "scheduled/slash@330",
+        "scheduled/chain@330",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/slash@450"
+      ],
+      "spawnCount": 9,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 3.5,
+          "movePxMean": 393,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 3.5,
+          "movePxMean": 387,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 3.5,
+          "movePxMean": 391,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 3.5,
+          "movePxMean": 391,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 3.5,
+          "movePxMean": 384,
+          "minClearanceMin": -9.1,
+          "hitSources": [
+            {
+              "slash": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1,
+          "hitsPer60sMean": 6.667,
+          "hitsMax": 1,
+          "hpLeftMean": 3.5,
+          "movePxMean": 354,
+          "minClearanceMin": -11.23,
+          "hitSources": [
+            {
+              "slash": 1
+            },
+            {
+              "chainGear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "slash": 6,
+        "chainGear": 6
+      }
+    },
+    {
+      "key": "C-chain@210-delayed",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "C-chain@210",
+      "note": "감도: 회전+투척 유지 + 210f에 톱니 1회 합류",
+      "staticRuns": 2,
+      "maxThrown": 27,
+      "maxChainShots": 19,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 32,
+      "meanThrown": 13.969,
+      "threatMax": 0.179,
+      "threatCombinedMax": 0.179,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.086,
+      "corridorMinPx": 299.873,
+      "corridorMeanPx": 753.744,
+      "fixedSafePoints": 327,
+      "fixedSafeRatio": 0.101,
+      "idleSurvivePoints": 2656,
+      "minIdleHits": 0,
+      "medianIdleHits": 2,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 13.333,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "scheduled/chain@210",
+        "throwWave/throw@270",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/rotor@450"
+      ],
+      "spawnCount": 8,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 463,
+          "minClearanceMin": -8.86,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 463,
+          "minClearanceMin": -8.86,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 463,
+          "minClearanceMin": -8.86,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 463,
+          "minClearanceMin": -8.86,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 463,
+          "minClearanceMin": -8.86,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 459,
+          "minClearanceMin": -8.86,
+          "hitSources": [
+            {},
+            {
+              "chainGear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "chainGear": 6
+      }
+    },
+    {
+      "key": "C-phase270-TS",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "C-phase@270->throwslash",
+      "note": "감도: 2부 투척+검격",
+      "staticRuns": 2,
+      "maxThrown": 10,
+      "maxChainShots": 0,
+      "maxRotors": 1,
+      "maxChainGearsActive": 0,
+      "maxSlashes": 4,
+      "maxAttackUnits": 14,
+      "meanThrown": 6.687,
+      "threatMax": 0.117,
+      "threatCombinedMax": 0.506,
+      "threatSlashFrameMax": 0.506,
+      "meanThreatRatio": 0.121,
+      "corridorMinPx": 143.832,
+      "corridorMeanPx": 683.799,
+      "fixedSafePoints": 406,
+      "fixedSafeRatio": 0.125,
+      "idleSurvivePoints": 2259,
+      "minIdleHits": 0,
+      "medianIdleHits": 2,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 13.333,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "scheduled/slash@270",
+        "throwWave/throw@270",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/slash@450"
+      ],
+      "spawnCount": 8,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 310,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 310,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 310,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 310,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 310,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 0.5,
+          "hitsPer60sMean": 3.333,
+          "hitsMax": 1,
+          "hpLeftMean": 4.5,
+          "movePxMean": 310,
+          "minClearanceMin": -17.04,
+          "hitSources": [
+            {},
+            {
+              "gear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "gear": 6
+      }
+    },
+    {
+      "key": "C-phase270-TC",
+      "difficulty": "impossible",
+      "stage": 3,
+      "sequence": [
+        "rotor",
+        "throw"
+      ],
+      "mods": null,
+      "experiment": "C-phase@270->throwchain",
+      "note": "감도: 2부 투척+톱니",
+      "staticRuns": 2,
+      "maxThrown": 36,
+      "maxChainShots": 28,
+      "maxRotors": 1,
+      "maxChainGearsActive": 4,
+      "maxSlashes": 0,
+      "maxAttackUnits": 40,
+      "meanThrown": 14.275,
+      "threatMax": 0.152,
+      "threatCombinedMax": 0.152,
+      "threatSlashFrameMax": 0,
+      "meanThreatRatio": 0.082,
+      "corridorMinPx": 398.161,
+      "corridorMeanPx": 735.729,
+      "fixedSafePoints": 395,
+      "fixedSafeRatio": 0.122,
+      "idleSurvivePoints": 2608,
+      "minIdleHits": 0,
+      "medianIdleHits": 2,
+      "maxIdleHits": 6,
+      "idleHitsPer60sMedian": 13.333,
+      "frames": 540,
+      "zeroCorridor": false,
+      "spawnTypes": [
+        "start@0",
+        "throwWave/throw@90",
+        "throwWave/throw@180",
+        "scheduled/chain@270",
+        "throwWave/throw@270",
+        "throwWave/throw@360",
+        "throwWave/throw@450",
+        "restart/chain@450"
+      ],
+      "spawnCount": 8,
+      "bot": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 386,
+          "minClearanceMin": -20.31,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 386,
+          "minClearanceMin": -20.31,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 386,
+          "minClearanceMin": -20.31,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 386,
+          "minClearanceMin": -20.31,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 386,
+          "minClearanceMin": -20.31,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "hitsMean": 1.5,
+          "hitsPer60sMean": 10,
+          "hitsMax": 2,
+          "hpLeftMean": 3.5,
+          "movePxMean": 386,
+          "minClearanceMin": -20.31,
+          "hitSources": [
+            {
+              "gear": 1
+            },
+            {
+              "chainGear": 1,
+              "gear": 1
+            }
+          ]
+        }
+      },
+      "botHitSources": {
+        "gear": 12,
+        "chainGear": 6
+      }
+    }
+  ],
+  "distributions": {
+    "baselineImpossibleS3": {
+      "rotor+throw": 1
+    },
+    "B": {
+      "chain+rotor+throw": 1
+    }
+  },
+  "baselineReference": [
+    {
+      "difficulty": "hard",
+      "stage": 3,
+      "kinds": [
+        "throw+slash+chain"
+      ],
+      "threatCombinedWorst": 0.556,
+      "threatSlashFrameWorst": 0.556,
+      "corridorMinPx": 166.07,
+      "fixedSafeRatioWorst": 0.033,
+      "idleHitsPer60sWorst": 24,
+      "maxAttackUnitsWorst": 47,
+      "botByReaction": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 24,
+          "hitsPer60sMax": 24,
+          "hitsMax": 3,
+          "movePxMean": 530
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 24,
+          "hitsPer60sMax": 24,
+          "hitsMax": 3,
+          "movePxMean": 536
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 24,
+          "hitsPer60sMax": 24,
+          "hitsMax": 3,
+          "movePxMean": 433
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 24,
+          "hitsPer60sMax": 24,
+          "hitsMax": 3,
+          "movePxMean": 449
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 24,
+          "hitsPer60sMax": 24,
+          "hitsMax": 3,
+          "movePxMean": 428
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 24,
+          "hitsPer60sMax": 24,
+          "hitsMax": 3,
+          "movePxMean": 463
+        }
+      }
+    },
+    {
+      "difficulty": "hard",
+      "stage": 4,
+      "kinds": [
+        "rotor+throw",
+        "rotor+slash",
+        "rotor+chain"
+      ],
+      "threatCombinedWorst": 0.573,
+      "threatSlashFrameWorst": 0.573,
+      "corridorMinPx": 115.62,
+      "fixedSafeRatioWorst": 0.002,
+      "idleHitsPer60sWorst": 24,
+      "maxAttackUnitsWorst": 35,
+      "botByReaction": {
+        "0": {
+          "survive": 6,
+          "runs": 6,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10.667,
+          "hitsPer60sMax": 16,
+          "hitsMax": 2,
+          "movePxMean": 560
+        },
+        "6": {
+          "survive": 6,
+          "runs": 6,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10.667,
+          "hitsPer60sMax": 16,
+          "hitsMax": 2,
+          "movePxMean": 559
+        },
+        "12": {
+          "survive": 6,
+          "runs": 6,
+          "surviveRate": 1,
+          "hitsPer60sMean": 9.333,
+          "hitsPer60sMax": 16,
+          "hitsMax": 2,
+          "movePxMean": 510
+        },
+        "18": {
+          "survive": 6,
+          "runs": 6,
+          "surviveRate": 1,
+          "hitsPer60sMean": 9.333,
+          "hitsPer60sMax": 16,
+          "hitsMax": 2,
+          "movePxMean": 510
+        },
+        "24": {
+          "survive": 6,
+          "runs": 6,
+          "surviveRate": 1,
+          "hitsPer60sMean": 9.333,
+          "hitsPer60sMax": 16,
+          "hitsMax": 2,
+          "movePxMean": 513
+        },
+        "30": {
+          "survive": 6,
+          "runs": 6,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10.667,
+          "hitsPer60sMax": 16,
+          "hitsMax": 2,
+          "movePxMean": 545
+        }
+      }
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 1,
+      "kinds": [
+        "throw+chain"
+      ],
+      "threatCombinedWorst": 0.171,
+      "threatSlashFrameWorst": 0,
+      "corridorMinPx": 378.985,
+      "fixedSafeRatioWorst": 0.082,
+      "idleHitsPer60sWorst": 20,
+      "maxAttackUnitsWorst": 43,
+      "botByReaction": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 734
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 734
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 734
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 734
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 734
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 734
+        }
+      }
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 2,
+      "kinds": [
+        "throw+slash+chain"
+      ],
+      "threatCombinedWorst": 0.553,
+      "threatSlashFrameWorst": 0.553,
+      "corridorMinPx": 132.321,
+      "fixedSafeRatioWorst": 0.021,
+      "idleHitsPer60sWorst": 26.667,
+      "maxAttackUnitsWorst": 48,
+      "botByReaction": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 16.667,
+          "hitsPer60sMax": 16.667,
+          "hitsMax": 3,
+          "movePxMean": 686
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 16.667,
+          "hitsPer60sMax": 16.667,
+          "hitsMax": 3,
+          "movePxMean": 611
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 20,
+          "hitsPer60sMax": 20,
+          "hitsMax": 4,
+          "movePxMean": 584
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 23.333,
+          "hitsPer60sMax": 23.333,
+          "hitsMax": 4,
+          "movePxMean": 635
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 23.333,
+          "hitsPer60sMax": 23.333,
+          "hitsMax": 4,
+          "movePxMean": 658
+        },
+        "30": {
+          "survive": 1,
+          "runs": 2,
+          "surviveRate": 0.5,
+          "hitsPer60sMean": 23.9,
+          "hitsPer60sMax": 23.9,
+          "hitsMax": 4,
+          "movePxMean": 576
+        }
+      }
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 3,
+      "kinds": [
+        "rotor+throw"
+      ],
+      "threatCombinedWorst": 0.117,
+      "threatSlashFrameWorst": 0,
+      "corridorMinPx": 441.797,
+      "fixedSafeRatioWorst": 0.22,
+      "idleHitsPer60sWorst": 13.333,
+      "maxAttackUnitsWorst": 11,
+      "botByReaction": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 0,
+          "hitsPer60sMax": 0,
+          "hitsMax": 0,
+          "movePxMean": 345
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 0,
+          "hitsPer60sMax": 0,
+          "hitsMax": 0,
+          "movePxMean": 345
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 0,
+          "hitsPer60sMax": 0,
+          "hitsMax": 0,
+          "movePxMean": 345
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 0,
+          "hitsPer60sMax": 0,
+          "hitsMax": 0,
+          "movePxMean": 345
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 0,
+          "hitsPer60sMax": 0,
+          "hitsMax": 0,
+          "movePxMean": 345
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 0,
+          "hitsPer60sMax": 0,
+          "hitsMax": 0,
+          "movePxMean": 345
+        }
+      }
+    },
+    {
+      "difficulty": "impossible",
+      "stage": 4,
+      "kinds": [
+        "rotor+throw+chain"
+      ],
+      "threatCombinedWorst": 0.202,
+      "threatSlashFrameWorst": 0,
+      "corridorMinPx": 299.297,
+      "fixedSafeRatioWorst": 0.045,
+      "idleHitsPer60sWorst": 20,
+      "maxAttackUnitsWorst": 43,
+      "botByReaction": {
+        "0": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 523
+        },
+        "6": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 523
+        },
+        "12": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 523
+        },
+        "18": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 523
+        },
+        "24": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 523
+        },
+        "30": {
+          "survive": 2,
+          "runs": 2,
+          "surviveRate": 1,
+          "hitsPer60sMean": 10,
+          "hitsPer60sMax": 10,
+          "hitsMax": 2,
+          "movePxMean": 523
+        }
+      }
+    }
+  ]
+}

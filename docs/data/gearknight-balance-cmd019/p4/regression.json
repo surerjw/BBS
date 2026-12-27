@@ -1,0 +1,195 @@
+{
+  "generatedAt": "2026-12-27T20:40:55.835Z",
+  "baseline": {
+    "live": "Beta 6.3.7",
+    "srcCommit": "af38d23",
+    "mainCommit": "1d5b050",
+    "originMain": "1d5b0507c80f0481d00f0f4cc021af1e022d0154"
+  },
+  "finalTree": {
+    "commitHead": "514ba93",
+    "commits": [
+      "1a4480e 후보 A",
+      "574debe 후보 B",
+      "514ba93 후보 C(B 대체)"
+    ],
+    "gearKnightChunk": {
+      "file": "GearKnightBattle-hqMqkznL.js",
+      "bytes": 33138,
+      "sha256": "6604c3c9ef4f42258f76222d046012136df7294bf408b663678e2a6b5d97e3ff",
+      "gzipBytes": 11221
+    },
+    "indexJs": {
+      "file": "index-BtIfVaj8.js",
+      "bytes": 269957,
+      "sha256": "5deaa595697fe3cfdf74998cad5b73296ebb7e6a8e375329d009e157fcf3f75a",
+      "gzipBytes": 82465
+    },
+    "css": {
+      "file": "index-BjZgWNhR.css",
+      "bytes": 38042
+    }
+  },
+  "candidateBuilds": {
+    "baselineCmd018": {
+      "index": "index-BJK1EeVz.js",
+      "indexBytes": 269957,
+      "indexShaPrefix": "3e50142d",
+      "gearKnightChunkBytes": 32777
+    },
+    "candidateA": {
+      "commit": "1a4480e",
+      "buildRc": 0,
+      "typecheckRc": 0,
+      "eslint": "0 errors 1 warning(BossBattle.tsx:1237 기존)",
+      "gearKnightChunk": {
+        "file": "GearKnightBattle-D97gtk1j.js",
+        "bytes": 32750,
+        "sha256": "0be4aef461d31b623b60c5b98b9f7e2d2ac90c11255ec12fd371e0a3ec0d3eec"
+      },
+      "indexJs": {
+        "file": "index-DKMPIeG-.js",
+        "bytes": 269957,
+        "sha256": "4dcbacc45f0be6357043b239b94d1797e80f0e517c16a85a68cc620c13262457"
+      }
+    },
+    "candidateB": {
+      "commit": "574debe",
+      "buildRc": 0,
+      "typecheckRc": 0,
+      "eslint": "0 errors 1 warning(BossBattle.tsx:1237 기존)",
+      "gearKnightChunk": {
+        "file": "GearKnightBattle-KzYatG1P.js",
+        "bytes": 32758,
+        "sha256": "f3697a304f214174466442882087d3d4079e9a194fcbfb6ef9ef48edb758a99f"
+      },
+      "indexJs": {
+        "file": "index-Db4yr1Dm.js",
+        "bytes": 269957,
+        "sha256": "d37905ed28aa12d88b07f489c0229696f2a033bb7f2637b9f8312bbf024a3f5a"
+      }
+    },
+    "candidateC_finalTree": {
+      "commitHead": "514ba93",
+      "commits": [
+        "1a4480e 후보 A",
+        "574debe 후보 B",
+        "514ba93 후보 C(B 대체)"
+      ],
+      "gearKnightChunk": {
+        "file": "GearKnightBattle-hqMqkznL.js",
+        "bytes": 33138,
+        "sha256": "6604c3c9ef4f42258f76222d046012136df7294bf408b663678e2a6b5d97e3ff",
+        "gzipBytes": 11221
+      },
+      "indexJs": {
+        "file": "index-BtIfVaj8.js",
+        "bytes": 269957,
+        "sha256": "5deaa595697fe3cfdf74998cad5b73296ebb7e6a8e375329d009e157fcf3f75a",
+        "gzipBytes": 82465
+      },
+      "css": {
+        "file": "index-BjZgWNhR.css",
+        "bytes": 38042
+      }
+    }
+  },
+  "tests": {
+    "suites": 22,
+    "total": 5958,
+    "list": {
+      "닉네임": 76,
+      "인증": 67,
+      "chronoCurve": 404,
+      "achievements": 51,
+      "voidBoss": 545,
+      "차지 링 페이드 테스트": 37,
+      "gearKnight": 81,
+      "테스트 진입(?playtest) 회귀": 91,
+      "twinThrow room 준수": 1398,
+      "Gear Knight Endless QA": 205,
+      "Gear Knight 8~12사이클 재계측": 485,
+      "voidDodge": 51,
+      "voidEndless 무한모드 계측": 104,
+      "mirrorBoss": 984,
+      "mirrorGenerator": 255,
+      "mirrorRender": 56,
+      "mirrorBattle": 122,
+      "mirrorRampage": 31,
+      "soundBgm": 139,
+      "recordsIntegrity": 89,
+      "recordsWebLocks": 197,
+      "mirrorEdge": 490
+    },
+    "note": "npm test rc=0 · CMD-018과 동일 22스위트 5,958건(신규 테스트 0 — 후보 검증 전용 사이클)"
+  },
+  "framePacer": {
+    "result": "64/64 통과"
+  },
+  "typecheck": {
+    "rc": 0,
+    "log": "tsc --noEmit -p tsconfig.app.json"
+  },
+  "eslint": {
+    "rc": 0,
+    "errors": 0,
+    "warnings": 1,
+    "warningDetail": "BossBattle.tsx:1237 react-hooks/exhaustive-deps (기존)"
+  },
+  "audio": {
+    "chrono.mp3": {
+      "public": "244c7506dcecbdba",
+      "dist": "244c7506dcecbdba",
+      "same": true
+    },
+    "gearknight.mp3": {
+      "public": "26bad07eebf03fa1",
+      "dist": "26bad07eebf03fa1",
+      "same": true
+    },
+    "mirror.mp3": {
+      "public": "dac87311560b0376",
+      "dist": "dac87311560b0376",
+      "same": true
+    },
+    "title.mp3": {
+      "public": "280d1dba31dd433e",
+      "dist": "280d1dba31dd433e",
+      "same": true
+    },
+    "void.mp3": {
+      "public": "649d59566076ba9b",
+      "dist": "649d59566076ba9b",
+      "same": true
+    }
+  },
+  "distGlitchFiles": 0,
+  "versionText": {
+    "TitleScreen": "Beta 6.3.7 (변경 없음)",
+    "packageJson": "0.0.0 (변경 없음)"
+  },
+  "srcDiff": {
+    "files": [
+      "src/components/GearKnightBattle.tsx"
+    ],
+    "insertions": 22,
+    "deletions": 2,
+    "note": "기준 1d5b050 대비. 다른 보스 파일·gearKnight.ts·gearKnightCurve.ts·gearKnightRender.ts·public 0줄"
+  },
+  "db": {
+    "requests": 0,
+    "writes": 0,
+    "note": "전 브라우저 시험에서 **/rest/v1/** 차단·기록 0, env-less 빌드"
+  },
+  "browserRegression": {
+    "candidateComponentQa": "docs/data/gearknight-balance-cmd019/browser/candidate-component-qa.json",
+    "virtualQaT1toT4": "docs/data/gearknight-balance-cmd019/browser/virtual-qa/ (t1 HUD 8/10/12·12→13 정확, t2 전환 스필 5/5 allZero, t3 경계 121/122/54/53, t4 입력·모바일·기록·타이틀)",
+    "inputStuckQa": "31/31 통과 + Glitch N/A TimeoutError (docs/data/gearknight-balance-cmd019/p4/input-stuck/inputstuck.log)"
+  },
+  "worktree": {
+    "path": "/workspace/BBS_gearknight_balance_cmd019",
+    "branch": "tmp/gearknight-balance-cmd019",
+    "base": "1d5b050",
+    "remoteFetch": "git fetch origin rc=0 (origin/main 1d5b050 유지; 착수 직전 403 1회 후 재시도 성공)"
+  }
+}
