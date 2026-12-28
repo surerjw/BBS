@@ -9,7 +9,7 @@
   - **B `09345b6`** — `fix(records)`: `bestRecords.ts`·`achievements.ts` 백업 무결성 + `tests/recordsBackupIntegrity.test.ts` 41건 + `package.json`(`test:records-backup-cmd024`)
   - **C `8bb86a8`** — 하네스 5개 + 원자료 `docs/data/common-fixes-cmd024/` (게임 코드 0줄)
   - **D** — 이 보고서 문서 커밋(뒤이어 기록)
-  - **E** — ChatGPT 기술 검수 판정·다음 CMD 기록(검수 후)
+  - **E** — ChatGPT 기술 검수 판정·다음 CMD 기록 (`docs/GPT_TO_PICKLE.md` 하단 · `docs/data/common-fixes-cmd024/gpt_review_cmd024.txt` · 이 문서 §10)
 - 작업 원문: `docs/AUTONOMOUS_EXECUTION_MASTER_PLAN_20261225.md`, CMD-023 GPT 검수 원문(읽기 전용 `/workspace/BBS_cross_boss_qa_cmd023/docs/data/cross-boss-qa-cmd023/gpt_review_cmd023.txt`), `CMD-20261225-024` P0~P5·합격 기준 8항·계약 9항·검증 11항·게이트 15항.
 
 ## 요약
@@ -21,7 +21,8 @@
 | **P2 백업 무결성 (`09345b6`)** | 원본 raw 그대로 `.backup` 보존 · 가치 있는 이전 백업 유지 · 반복 로드 무복제(쓰기 1회) · 백업 실패/보존 시 성공 안내 금지 + 원본 조용히 덮어쓰기 차단(복구 후 저장) · 손상 업적 JSON 백업 실패 안내 수정 · 상위 스키마 읽기 전용 유지 · 검증 11항 **41/41 PASS** | `p2/records-backup-after.json` · `tests/recordsBackupIntegrity.test.ts` 41건 |
 | **P3 실제 4페이지 다중 탭** | 기록 Web Locks: 3/3 라운드 유실 0·무락 쓰기 0(유지 쓰기 24) · 백업 vs 저장 경합: 5/5 라운드 원본 백업·기록 정상·무락 쓰기 0 · **신규 확정 결함: 업적 동시 지급 유실 10/10 라운드(4건 중 1~2건만 유지)·동일 지표 최댓값 유실 4/10 → 별도 수정 범위로 보고(이번 CMD 미수정)** · Web Locks 미지원 기록 폴백은 5/5 라운드 경합 유실(기존 best-effort 폴백 계약 범위, 기록) | `browser/multitab.json` |
 | **P4 커밋 분리** | A(미러 SFX + 테스트 37) / B(백업 무결성 + 테스트 41) / C(하네스·원자료) / D(문서) / E(검수 기록) 분리 | `git log 3e743f0..HEAD` |
-| **P5 종합 게이트 15항** | **15/15 PASS** — typecheck 0 · eslint 0 errors(기존 warning 1) · **25스위트 6,091건**(기존 23스위트 6,013 + 신규 78) · frame-pacer 64/64 · env-less build 성공`index-BtkKwAWR.js` 274,410 B · 4보스 교차 회귀 PASS · 음원 5트랙 SHA 불변 · DB 0 · 게임 엔진 diff 0 · Glitch/Root 0 | `p5/gate.json` · `p5/logs/` |
+| **P5 종합 게이트 15항** | **15/15 PASS**(제5항은 GPT 정정으로 적용 범위 한정 — §6·§10) — typecheck 0 · eslint 0 errors(기존 warning 1) · **25스위트 6,091건**(기존 23스위트 6,013 + 신규 78) · frame-pacer 64/64 · env-less build 성공 `index-BtkKwAWR.js` 274,410 B · 4보스 교차 회귀 PASS · 음원 5트랙 SHA 불변 · DB 0 · 게임 엔진 diff 0 · Glitch/Root 0 | `p5/gate.json` · `p5/logs/` |
+| **GPT 기술 검수** | **CMD-024 합격·COMPLETED** · 커밋 A 채택 확정 · B 조건부 채택 · P3 업적 다중 탭 유실 `P1_DATA_INTEGRITY` 확정 · **Beta 6.4.1 배포 보류** · 다음 작업 **CMD-20261225-025** `READY_FOR_NEXT_CYCLE`(기록만, 착수 안 함) | §10 · `docs/data/common-fixes-cmd024/gpt_review_cmd024.txt` · `docs/GPT_TO_PICKLE.md` |
 
 ---
 
@@ -181,7 +182,7 @@ env-less dist(`index-BtkKwAWR.js`·`MirrorBattle-DLa6cZcT.js`)를 로컬 서버�
 | 2 | G1 278/278 정시 호출 | PASS — 278/278·지연 0 (브라우저 실제 컴포넌트도 18/18 등 전부 정시) | `p1/g1-sfx-after.json` · `browser/mirror-sfx-browser.json` |
 | 3 | V1 중복 발사음 0 | PASS — 68활성→34이벤트, 동일 시작 중복 0 | `p1/g1-sfx-after.json` · 브라우저 V1 3/3 |
 | 4 | 원본 백업·실패 시 안내 정확 | PASS — 검증 41/41 | `p2/records-backup-after.json` |
-| 5 | 기존 백업·개인 기록·업적 유실 0 | PASS — records 89·recordsWebLocks 197·achievements 51 통과 · 4페이지 Web Locks 3/3 유실 0 · 백업 경합 5/5 | `p5/logs/` · `browser/multitab.json` |
+| 5 | 기존 백업·개인 기록·업적 유실 0 **(GPT 정정: 적용 범위 한정)** | **CMD-024 지정 수정 범위 한정 PASS** — records 89·recordsWebLocks 197·achievements 51 통과 · 4페이지 기록 Web Locks 3/3 유실 0·무락 쓰기 0 · 백업 경합 5/5. **단, 실제 업적 다중 탭 동시 지급 유실 10/10·동일 지표 최댓값 유실 4/10, Web Locks 미지원 기록 폴백 유실 5/5 확인 → 별도 후속 결함 등록·통합 릴리스 승인 보류**(§4·§10) | `p5/logs/` · `browser/multitab.json` |
 | 6 | `typecheck` | PASS (exit 0) | `p5/logs/typecheck.log` |
 | 7 | `eslint` 신규 오류·경고 0 | PASS — 0 errors, 기존 warning 1(`BossBattle.tsx:1237`, 무관) | `p5/logs/eslint.log` |
 | 8 | 기존 23스위트 6,013건 + 추가 영구 회귀 전부 통과 | PASS — **25스위트 6,091건** (기존 23스위트 6,013 + 신규 78) | `p5/gate.json` suites · `p5/logs/test-*.log` |
@@ -212,6 +213,7 @@ GPT CMD-024 제시 후보(「전투 효과음 및 기록 백업 안정성 개선
 3. 데이터 백업 실패 시 안내 문구가 실제 저장 결과와 일치하도록 개선했습니다. → 성공/실패/이전 백업 보존 분기·덮어쓰기 차단.
 4. 기존 보스의 공격 패턴, 난이도, 판정 및 음원은 변경되지 않았습니다. → `src/game` 0줄·음원 SHA 불변·digest 동일.
 - P3에서 확인된 업적 다중 탭 유실은 이번 커밋에 수정이 없으므로, Beta 6.4.1에 포함할지(별도 CMD 선행 여부)는 GPT 판정에 따른다.
+- **GPT 검수 반영(§10)**: 패치노트 초안은 5항으로 갱신되었고(4항: 여러 탭에서 업적 동시 획득 시 일부 업적·최고 지표 유실 개선 — CMD-025 검수 합격 후에만 확정), Beta 6.4.1 통합 배포는 **보류**·다음 작업은 CMD-20261225-025(업적 다중 탭 저장 무결성 수정)이다. 권장 순서 CMD-024 완료 → CMD-025 → CMD-026(Beta 6.4.1 통합 최종 검증·배포).
 
 ## 9. 검토 요청 (GPT)
 
@@ -220,5 +222,12 @@ GPT CMD-024 제시 후보(「전투 효과음 및 기록 백업 안정성 개선
 3. P2 백업 정책(가치 있는 이전 백업 = 현재 원본에 포함되지 않은 항목/손상 원문 보유; 백업 미확보 시 최고 기록 저장 보류)의 계약 적합성 확인.
 4. 마스터 계획서와 지금까지의 작업을 확인해 **Beta 6.4.1 배포 검수·승인 여부** 및 다음 작업(`docs/NEXT_UPDATE_PLAN_20261228.md` 작성 포함 여부) 제시.
 
-## 10. GPT 검수 결과 (검수 후 기록 예정)
-- (ChatGPT 스레드 보고·응답 후 이 절과 `docs/GPT_TO_PICKLE.md` 하단에 기록)
+## 10. GPT 검수 결과 (2026-12-28 11:0x KST · ChatGPT 스레드 `https://chatgpt.com/c/6b1fcada-cb04-83e8-9c81-6d29bca0c854` · 1m 42s 처리 · 원문 `docs/data/common-fixes-cmd024/gpt_review_cmd024.txt` 1,189줄 · `docs/GPT_TO_PICKLE.md` 하단 기록)
+
+- **최종 판정**: **CMD-20261225-024 기술 검수 합격 · `COMPLETED`**. 커밋 A `7c48dd0` **채택 확정**(`CANDIDATE_ACCEPTED`) · 커밋 B `09345b6` **조건부 채택**(`CONDITIONALLY_ACCEPTED`) · C `8bb86a8` 합격·보존 · D `653d233` 합격·일부 판정 문구 정정. **Beta 6.4.1 통합 배포 `RELEASE_BLOCKED_PENDING_FIX`(보류)** — 업적 다중 탭 유실 결함 수정 전까지 미배포, 라이브 **Beta 6.4.0 `f8c1fd3` 유지**. 다음 작업 **`CMD-20261225-025` — 업적 다중 탭 저장 무결성 수정 및 Beta 6.4.1 후보 최종 보완(Tier 1, `READY_FOR_NEXT_CYCLE`)**. 이번 사이클은 기록·보고만 하고 CMD-025 착수는 다음 사이클.
+- **커밋 A**: 추가 수정 없음. `MIRROR_G1_SFX_TIMING_CHECK_PENDING` → **`FIXED_LOCAL — RELEASE_PENDING`**. "278/278은 코드상 효과음 발동 요청의 정시성을 의미한다. 실제 스피커에서 들리는 시각이나 사람 청취 결과까지 검증했다는 표현은 사용하지 않는다."
+- **커밋 B 조건부 채택 — CMD-025에서 보완 2건**: ① `isBackupSubsumedByCurrent` 가치 판정 보수화(수치가 좋아졌다는 이유만으로 과거 백업 정보 보존을 단정 금지; 미지 항목 원문 필드·동일 ID 다른 내용·인식 항목 내 미지원 추가 필드·최초 획득 시각 메타데이터·손상/미지원 스키마·원문 전용 추가 정보를 추가 검증, 불확실하면 기존 백업 유지) ② 저장 보류 상태 처리 검증(메모리 유지·반복 조회/타 탭 저장 이벤트로 소실 0·안전 시 병합·새로고침 전 미저장이면 정확한 안내·무한 재시도 0; 메모리와 실제 localStorage 구분).
+- **P3 확정 결함**: 업적 동시 지급 10/10 유실·동일 지표 최상값 4/10 유실 → **`ACHIEVEMENT_MULTITAB_CONCURRENCY_CHECK_PENDING` 재현 완료 · `P1_DATA_INTEGRITY` 신규 확정 · Tier 1 최우선**. Web Locks 미지원 기록 폴백 유실은 **`RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`** 별도 등록. "단순히 저장 직전에 데이터를 한 번 더 읽는 것으로는 충분하지 않다."
+- **CMD-20261225-025 요지**: worktree `/workspace/BBS_achievement_integrity_cmd025` · 브랜치 `tmp/achievement-integrity-cmd025` · 기준 Beta 6.4.0 `f8c1fd3` + 통합 기준 CMD-024 후보 `653d233` · 로컬 격리 구현·검증·배포 금지. P0 Beta 6.4.0/CMD-024 후보 양쪽 재현·`grantAchievement()` 전수 조사 → P1 업적 전용 Web Lock(배타 락 후 최신 읽기·ID별 병합·`isBetterMetric` 유지·최초 획득 시각 보존·무락 우회 금지·기록 락과 중첩 금지·DB 금지, `achievements.ts` 중심 최소 호출부) → P2 획득 조건과 저장 성공 분리·결과 화면/전투 루프 지연 0·저장 대기/완료 구분·실패 시 성공 주장 금지·히든 업적 사전 노출 금지·정상 저장 후 복원 → P3 **실제 독립 페이지 4개 이상** 30/30/20/10/20/10/10라운드+탭 종료 경계, Web Locks 지원/락 실패·타임아웃/미지원 3환경 분리 → P4 위 백업 보완 → P5 25스위트 6,091건+신규 영구 회귀·frame-pacer 64/64·build·4보스 교차·G1 278/278·기록 Web Locks 유실 0·음원 SHA·DB 0·Glitch/Root 0·엔진 0. 결과물 `docs/ACHIEVEMENT_INTEGRITY_CMD025_20261228.md` · `docs/data/achievement-integrity-cmd025/` · **`docs/NEXT_UPDATE_PLAN_20261228.md` 초안 포함**.
+- **Beta 6.4.1·계획서**: 배포 보류(권장 순서 CMD-024 완료 → CMD-025 → **CMD-026 Beta 6.4.1 통합 최종 검증·배포**). 패치노트 5항 초안(4항 업적 동시 획득 개선은 CMD-025 검수 합격 후에만 확정). 신규 업데이트 계획서는 CMD-025 보고 시 초안 제출(GPT 검수) — 우선순위 ①업적 무결성·6.4.1 ②Web Locks 미지원 기록 안전성 타당성 ③4보스 난이도 후보 종합 비교 ④실기기·브라우저·장시간 생존 ⑤Glitch v1 정합성 점검 ⑥사용자 플레이 피드백 ⑦Root·후속 보스 설계 문서.
+- **정정 반영**: §6 제5항 및 요약의 P5 문구를 GPT 정정 문장(지정 수정 범위 합격·기록 Web Locks/백업 회귀 통과·업적 다중 탭/Web Locks 미지원 폴백 유실 확인·별도 후속 결함 등록·통합 릴리스 보류)으로 한정했다.
