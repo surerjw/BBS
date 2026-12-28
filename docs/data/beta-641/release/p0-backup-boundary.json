@@ -1,0 +1,657 @@
+{
+  "generatedAt": "2026-12-28T02:55:36.740Z",
+  "command": "CMD-20261225-026 P0",
+  "baseline": {
+    "live": "Beta 6.4.0 f8c1fd3",
+    "originMain": "3e743f0",
+    "prefixCommit": "dc7b965",
+    "postfix": "working tree"
+  },
+  "barrierMethod": "MockStorage.getItem 훅: 탭 A가 백업 키를 읽은 직후(판정 직전) 탭 B의 저장 경로 상태 변경을 동기 실행한 뒤 stale 값을 반환. 수정 후에는 MockLocks gate 로 락 요청 순서를 의도적으로 고정.",
+  "prefix": {
+    "achievements": {
+      "barrierFired": 1,
+      "tabBBackedUpZ": true,
+      "finalKeyIsCleanY": true,
+      "backupFinalIsRawX": true,
+      "backupFinalHasBetaInfo": false,
+      "backupFinalHasAlphaInfo": true,
+      "noticeA": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+      "backupWrites": 2,
+      "valueLost": true
+    },
+    "records": {
+      "barrierFired": 1,
+      "tabBBackedUpZ": true,
+      "backupFinalHasBetaInfo": false,
+      "backupFinalHasAlphaInfo": true,
+      "noticeA": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).",
+      "backupWrites": 2,
+      "valueLost": true
+    }
+  },
+  "postfix": {
+    "achievements": {
+      "G1": {
+        "pendingNotice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+        "finalNoticeA": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "finalNoticeB": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "backupHasBetaInfo": true,
+        "backupHasAlphaInfo": false,
+        "backupWrites": 1,
+        "lockRequests": 2,
+        "unlockedWrites": 0
+      },
+      "G2": {
+        "keptExistingNotice": "알 수 없는 업적 1건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.",
+        "backedUpXIntact": true,
+        "keptExistingWrites": 0,
+        "originalUntouched": true,
+        "cleanRaceBackupWrites": 0,
+        "cleanRaceBackupKept": true,
+        "cleanRaceNotice": null,
+        "differentRawFinalBackupHasZ": true,
+        "differentRawBackupWrites": 1
+      },
+      "G3": {
+        "whileHeld": {
+          "backup": null,
+          "unlocked": 0,
+          "pendingNotice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+          "lockReqs": 1
+        },
+        "after": {
+          "backup": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"unlocks\":[{\"id\":\"gear.rotorPerfect\",\"bossId\":\"gearknight\",\"difficulty\":\"impossible\",\"unlockedAt\":\"2026-12-28T00:00:00.000Z\",\"firstUnlockedAt\":\"2026-12-28T00:00:00.000Z\",\"metric\":{\"key\":\"rotorInsideMs\",\"value\":10050,\"threshold\":10000},\"run\":{\"survivalMs\":120000,\"cycle\":1,\"stage\":4,\"outcome\":\"victory\"},\"schemaVersion\":1},{\"id\":\"future.alpha\",\"bossId\":\"future\",\"tag\":\"ALPHA-INFO\"}]}",
+          "unlocked": 0,
+          "notice": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+          "writes": 1
+        }
+      },
+      "G4": {
+        "keyUntouched": true,
+        "backupKept": true,
+        "backupWrites": 0,
+        "grantSaveState": "pending",
+        "heldStorage": "memory",
+        "heldPendingSave": true,
+        "heldLabel": "업적을 이 탭에만 보관 중",
+        "heldLimitHint": "이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다.",
+        "unlockedWrites": 0
+      },
+      "G5Reject": {
+        "backup": null,
+        "unlocked": 0,
+        "notice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).",
+        "claimsSuccess": false,
+        "lockRequests": 1,
+        "lockRequestsAfterRepeats": 1
+      },
+      "G5Timeout": {
+        "settled": true,
+        "elapsedMs": 1004,
+        "backup": null,
+        "unlocked": 0,
+        "notice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).",
+        "lockRequests": 1,
+        "hasSignal": true
+      },
+      "G6": {
+        "afterBurst": {
+          "lockRequests": 1,
+          "writesAtBurst": 0
+        },
+        "afterDone": {
+          "lockRequests": 1,
+          "writes": 1,
+          "listenerCalls": 1,
+          "notice": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관)."
+        },
+        "afterRepeat": {
+          "lockRequests": 1,
+          "writes": 1,
+          "listenerCalls": 1,
+          "timersActive": 0,
+          "timersCreated": 5
+        },
+        "subscriberAfterUnsub": 0
+      },
+      "G7": {
+        "grantSaveState": "pending",
+        "heldStorage": "memory",
+        "heldPending": true,
+        "originalIntact": true,
+        "attemptsDuringHold": 3,
+        "totalBackupAttempts": 4,
+        "recovered": true,
+        "backupEqualsOriginal": true,
+        "finalPending": false,
+        "finalStorage": "local",
+        "unlockedWrites": 0,
+        "nested": 0
+      }
+    },
+    "records": {
+      "R1": {
+        "pendingNotice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+        "backupHasBeta": true,
+        "backupWrites": 1,
+        "finalNoticeA": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).",
+        "unlocked": 0,
+        "lockRequests": 2
+      },
+      "R2": {
+        "whileHeld": {
+          "backup": null,
+          "unlocked": 0,
+          "notice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업을 확인 중입니다."
+        },
+        "after": {
+          "backup": true,
+          "unlocked": 0,
+          "writes": 1,
+          "notice": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관)."
+        }
+      },
+      "R3Reject": {
+        "backup": null,
+        "unlocked": 0,
+        "notice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).",
+        "lockRequests": 1
+      },
+      "R3Timeout": {
+        "settled": true,
+        "elapsedMs": 1002,
+        "backup": null,
+        "unlocked": 0,
+        "lockRequests": 1,
+        "hasSignal": true
+      },
+      "R4": {
+        "done": {
+          "lockRequests": 1,
+          "writes": 1,
+          "listenerCalls": 1
+        },
+        "afterRepeats": {
+          "lockRequests": 1,
+          "writes": 1
+        },
+        "subscribersAfterUnsub": 0
+      },
+      "R5": {
+        "readOnly": true,
+        "notice": "더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+        "backup": null,
+        "keyUnchanged": true,
+        "lockRequests": 0,
+        "writes": 0,
+        "blocked": true,
+        "unlocked": 0
+      },
+      "R6": {
+        "keyUntouched": true,
+        "backupKept": true,
+        "backupWrites": 0,
+        "heldStorage": "memory",
+        "heldPending": true,
+        "unlocked": 0
+      }
+    }
+  },
+  "summary": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "prefixDefectReproduced": true,
+    "allPostfixGatesPassed": true
+  },
+  "checks": [
+    {
+      "group": "prefix-ach",
+      "name": "배리어로 경쟁 순서 재현(getItem 훅 1회 발화)",
+      "ok": true,
+      "detail": {
+        "barrierFired": 1,
+        "tabBBackedUpZ": true,
+        "finalKeyIsCleanY": true,
+        "backupFinalIsRawX": true,
+        "backupFinalHasBetaInfo": false,
+        "backupFinalHasAlphaInfo": true,
+        "noticeA": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "backupWrites": 2,
+        "valueLost": true
+      }
+    },
+    {
+      "group": "prefix-ach",
+      "name": "수정 전: 오래된 판정(raw X)이 가치 있는 백업(raw Z·BETA-INFO)을 덮어 유실",
+      "ok": true,
+      "detail": {
+        "barrierFired": 1,
+        "tabBBackedUpZ": true,
+        "finalKeyIsCleanY": true,
+        "backupFinalIsRawX": true,
+        "backupFinalHasBetaInfo": false,
+        "backupFinalHasAlphaInfo": true,
+        "noticeA": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "backupWrites": 2,
+        "valueLost": true
+      }
+    },
+    {
+      "group": "prefix-ach",
+      "name": "수정 전: 유실된 BETA-INFO 는 KEY(clean Y)·BACKUP(raw X) 어디서도 복구 불가",
+      "ok": true
+    },
+    {
+      "group": "prefix-rec",
+      "name": "배리어로 경쟁 순서 재현(getItem 훅 1회 발화)",
+      "ok": true,
+      "detail": {
+        "barrierFired": 1,
+        "tabBBackedUpZ": true,
+        "backupFinalHasBetaInfo": false,
+        "backupFinalHasAlphaInfo": true,
+        "noticeA": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).",
+        "backupWrites": 2,
+        "valueLost": true
+      }
+    },
+    {
+      "group": "prefix-rec",
+      "name": "수정 전: 오래된 판정(raw X)이 가치 있는 백업(raw Z·REC-BETA)을 덮어 유실",
+      "ok": true,
+      "detail": {
+        "barrierFired": 1,
+        "tabBBackedUpZ": true,
+        "backupFinalHasBetaInfo": false,
+        "backupFinalHasAlphaInfo": true,
+        "noticeA": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).",
+        "backupWrites": 2,
+        "valueLost": true
+      }
+    },
+    {
+      "group": "post-ach-G1",
+      "name": "오래된 원문 판정 이후 백업 쓰기 경쟁: 최신 raw Z 를 락 안에서 재확인해 백업(BETA-INFO 보존)",
+      "ok": true,
+      "detail": {
+        "pendingNotice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+        "finalNoticeA": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "finalNoticeB": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "backupHasBetaInfo": true,
+        "backupHasAlphaInfo": false,
+        "backupWrites": 1,
+        "lockRequests": 2,
+        "unlockedWrites": 0
+      }
+    },
+    {
+      "group": "post-ach-G1",
+      "name": "백업 확보 전 성공 안내 금지(초기 조회는 확인 중)",
+      "ok": true,
+      "detail": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인 중입니다."
+    },
+    {
+      "group": "post-ach-G1",
+      "name": "완료 후 정확한 최종 안내·중복 백업 쓰기 0(1회)",
+      "ok": true,
+      "detail": {
+        "pendingNotice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+        "finalNoticeA": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "finalNoticeB": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+        "backupHasBetaInfo": true,
+        "backupHasAlphaInfo": false,
+        "backupWrites": 1,
+        "lockRequests": 2,
+        "unlockedWrites": 0
+      }
+    },
+    {
+      "group": "post-ach-G1",
+      "name": "무락 백업 쓰기 0·락 요청 중첩 0",
+      "ok": true,
+      "detail": {
+        "unlocked": 0,
+        "nested": 0
+      }
+    },
+    {
+      "group": "post-ach-G2",
+      "name": "서로 다른 보존 대상 원문 경쟁: 가치 있는 이전 백업 유지(쓰기 0·복구 정보 보존)",
+      "ok": true,
+      "detail": {
+        "keptExistingNotice": "알 수 없는 업적 1건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.",
+        "backedUpXIntact": true,
+        "keptExistingWrites": 0,
+        "originalUntouched": true,
+        "cleanRaceBackupWrites": 0,
+        "cleanRaceBackupKept": true,
+        "cleanRaceNotice": null,
+        "differentRawFinalBackupHasZ": true,
+        "differentRawBackupWrites": 1
+      }
+    },
+    {
+      "group": "post-ach-G2",
+      "name": "대기 중 원문이 정상으로 바뀌면 백업 0·기존 백업 유지·불필요 쓰기 0",
+      "ok": true,
+      "detail": {
+        "writes": 0,
+        "notice": null
+      }
+    },
+    {
+      "group": "post-ach-G2",
+      "name": "서로 다른 미지 원문 경쟁: 최신 원문 Z 정보 백업 보존·유실 0",
+      "ok": true,
+      "detail": {
+        "keptExistingNotice": "알 수 없는 업적 1건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.",
+        "backedUpXIntact": true,
+        "keptExistingWrites": 0,
+        "originalUntouched": true,
+        "cleanRaceBackupWrites": 0,
+        "cleanRaceBackupKept": true,
+        "cleanRaceNotice": null,
+        "differentRawFinalBackupHasZ": true,
+        "differentRawBackupWrites": 1
+      }
+    },
+    {
+      "group": "post-ach-G3",
+      "name": "락 보유 중 다른 탭 조회: 대기 중 무락 백업 교체 0",
+      "ok": true,
+      "detail": {
+        "backup": null,
+        "unlocked": 0,
+        "pendingNotice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+        "lockReqs": 1
+      }
+    },
+    {
+      "group": "post-ach-G3",
+      "name": "락 해제 후에만 백업 1회·무락 쓰기 0",
+      "ok": true,
+      "detail": {
+        "whileHeld": {
+          "backup": null,
+          "unlocked": 0,
+          "pendingNotice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+          "lockReqs": 1
+        },
+        "after": {
+          "backup": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"unlocks\":[{\"id\":\"gear.rotorPerfect\",\"bossId\":\"gearknight\",\"difficulty\":\"impossible\",\"unlockedAt\":\"2026-12-28T00:00:00.000Z\",\"firstUnlockedAt\":\"2026-12-28T00:00:00.000Z\",\"metric\":{\"key\":\"rotorInsideMs\",\"value\":10050,\"threshold\":10000},\"run\":{\"survivalMs\":120000,\"cycle\":1,\"stage\":4,\"outcome\":\"victory\"},\"schemaVersion\":1},{\"id\":\"future.alpha\",\"bossId\":\"future\",\"tag\":\"ALPHA-INFO\"}]}",
+          "unlocked": 0,
+          "notice": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+          "writes": 1
+        }
+      }
+    },
+    {
+      "group": "post-ach-G4",
+      "name": "기존 백업 유지 상태 신규 저장: 원문 무단 덮어쓰기 0·원본 유지",
+      "ok": true,
+      "detail": {
+        "keyUntouched": true,
+        "backupKept": true,
+        "backupWrites": 0,
+        "grantSaveState": "pending",
+        "heldStorage": "memory",
+        "heldPendingSave": true,
+        "heldLabel": "업적을 이 탭에만 보관 중",
+        "heldLimitHint": "이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다.",
+        "unlockedWrites": 0
+      }
+    },
+    {
+      "group": "post-ach-G4",
+      "name": "보류 상태 정확(memory·pending·라벨·한계 안내)·무락 쓰기 0",
+      "ok": true,
+      "detail": {
+        "keyUntouched": true,
+        "backupKept": true,
+        "backupWrites": 0,
+        "grantSaveState": "pending",
+        "heldStorage": "memory",
+        "heldPendingSave": true,
+        "heldLabel": "업적을 이 탭에만 보관 중",
+        "heldLimitHint": "이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다.",
+        "unlockedWrites": 0
+      }
+    },
+    {
+      "group": "post-ach-G5",
+      "name": "락 거부: 무락 쓰기 0·성공 안내 금지·반복 조회 추가 요청 0",
+      "ok": true,
+      "detail": {
+        "backup": null,
+        "unlocked": 0,
+        "notice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).",
+        "claimsSuccess": false,
+        "lockRequests": 1,
+        "lockRequestsAfterRepeats": 1
+      }
+    },
+    {
+      "group": "post-ach-G5",
+      "name": "락 타임아웃: 1000ms 상한 내 종료·무락 쓰기 0·성공 안내 금지·AbortSignal 사용",
+      "ok": true,
+      "detail": {
+        "settled": true,
+        "elapsedMs": 1004,
+        "backup": null,
+        "unlocked": 0,
+        "notice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).",
+        "lockRequests": 1,
+        "hasSignal": true
+      }
+    },
+    {
+      "group": "post-ach-G6",
+      "name": "반복 조회 50회: 락 요청 1회(폭주 0)·완료 후 백업 쓰기 1회",
+      "ok": true,
+      "detail": {
+        "afterBurst": {
+          "lockRequests": 1,
+          "writesAtBurst": 0
+        },
+        "afterDone": {
+          "lockRequests": 1,
+          "writes": 1,
+          "listenerCalls": 1,
+          "notice": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관)."
+        }
+      }
+    },
+    {
+      "group": "post-ach-G6",
+      "name": "완료 후 추가 조회 50회: 추가 락 요청 0·추가 쓰기 0",
+      "ok": true,
+      "detail": {
+        "lockRequests": 1,
+        "writes": 1,
+        "listenerCalls": 1,
+        "timersActive": 0,
+        "timersCreated": 5
+      }
+    },
+    {
+      "group": "post-ach-G6",
+      "name": "구독 알림 완료 시 1회 수준·잔존 타이머 0",
+      "ok": true,
+      "detail": {
+        "afterBurst": {
+          "lockRequests": 1,
+          "writesAtBurst": 0
+        },
+        "afterDone": {
+          "lockRequests": 1,
+          "writes": 1,
+          "listenerCalls": 1,
+          "notice": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관)."
+        },
+        "afterRepeat": {
+          "lockRequests": 1,
+          "writes": 1,
+          "listenerCalls": 1,
+          "timersActive": 0,
+          "timersCreated": 5
+        },
+        "subscriberAfterUnsub": 0
+      }
+    },
+    {
+      "group": "post-ach-G6",
+      "name": "구독 해제 후 구독자 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "group": "post-ach-G7",
+      "name": "실패 후 복구: 보류 유지→복구 후 백업 저장·보류 업적 병합",
+      "ok": true,
+      "detail": {
+        "grantSaveState": "pending",
+        "heldStorage": "memory",
+        "heldPending": true,
+        "originalIntact": true,
+        "attemptsDuringHold": 3,
+        "totalBackupAttempts": 4,
+        "recovered": true,
+        "backupEqualsOriginal": true,
+        "finalPending": false,
+        "finalStorage": "local",
+        "unlockedWrites": 0,
+        "nested": 0
+      }
+    },
+    {
+      "group": "post-ach-G7",
+      "name": "유한 재시도·무락 쓰기 0·중첩 0",
+      "ok": true,
+      "detail": {
+        "grantSaveState": "pending",
+        "heldStorage": "memory",
+        "heldPending": true,
+        "originalIntact": true,
+        "attemptsDuringHold": 3,
+        "totalBackupAttempts": 4,
+        "recovered": true,
+        "backupEqualsOriginal": true,
+        "finalPending": false,
+        "finalStorage": "local",
+        "unlockedWrites": 0,
+        "nested": 0
+      }
+    },
+    {
+      "group": "post-rec-R1",
+      "name": "오래된 원문 판정 이후 경쟁: 락 안 최신 raw Z 재확인·백업(BETA 보존)·쓰기 1회",
+      "ok": true,
+      "detail": {
+        "pendingNotice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+        "backupHasBeta": true,
+        "backupWrites": 1,
+        "finalNoticeA": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).",
+        "unlocked": 0,
+        "lockRequests": 2
+      }
+    },
+    {
+      "group": "post-rec-R1",
+      "name": "초기 안내는 확인 중(성공 주장 0)·완료 후 정확한 안내",
+      "ok": true,
+      "detail": {
+        "pending": "알 수 없는 기록 1건을 제외했습니다. 원본 백업을 확인 중입니다.",
+        "final": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관)."
+      }
+    },
+    {
+      "group": "post-rec-R2",
+      "name": "락 보유 중 조회: 무락 백업 교체 0·해제 후 1회 백업",
+      "ok": true,
+      "detail": {
+        "whileHeld": {
+          "backup": null,
+          "unlocked": 0,
+          "notice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업을 확인 중입니다."
+        },
+        "after": {
+          "backup": true,
+          "unlocked": 0,
+          "writes": 1,
+          "notice": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관)."
+        }
+      }
+    },
+    {
+      "group": "post-rec-R3",
+      "name": "락 거부: 무락 쓰기 0·성공 안내 금지",
+      "ok": true,
+      "detail": {
+        "backup": null,
+        "unlocked": 0,
+        "notice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).",
+        "lockRequests": 1
+      }
+    },
+    {
+      "group": "post-rec-R3",
+      "name": "락 타임아웃: 1000ms 상한·무락 쓰기 0·AbortSignal",
+      "ok": true,
+      "detail": {
+        "settled": true,
+        "elapsedMs": 1002,
+        "backup": null,
+        "unlocked": 0,
+        "lockRequests": 1,
+        "hasSignal": true
+      }
+    },
+    {
+      "group": "post-rec-R4",
+      "name": "반복 조회 50회: 락 요청 1·쓰기 1·추가 조회 요청 0·알림 1회 수준",
+      "ok": true,
+      "detail": {
+        "done": {
+          "lockRequests": 1,
+          "writes": 1,
+          "listenerCalls": 1
+        },
+        "afterRepeats": {
+          "lockRequests": 1,
+          "writes": 1
+        },
+        "subscribersAfterUnsub": 0
+      }
+    },
+    {
+      "group": "post-rec-R5",
+      "name": "상위 스키마: 원문 변경 0·백업 0·락 요청 0·읽기 전용",
+      "ok": true,
+      "detail": {
+        "readOnly": true,
+        "notice": "더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+        "backup": null,
+        "keyUnchanged": true,
+        "lockRequests": 0,
+        "writes": 0,
+        "blocked": true,
+        "unlocked": 0
+      }
+    },
+    {
+      "group": "post-rec-R6",
+      "name": "기존 백업 유지 중 신규 저장: 원문 덮어쓰기 0·백업 유지·보류 정확",
+      "ok": true,
+      "detail": {
+        "keyUntouched": true,
+        "backupKept": true,
+        "backupWrites": 0,
+        "heldStorage": "memory",
+        "heldPending": true,
+        "unlocked": 0
+      }
+    }
+  ]
+}
