@@ -756,6 +756,9 @@ async function main(): Promise<void> {
     corruptOnly.rawSet(BEST_RECORDS_KEY, '{not json');
     installStorage(corruptOnly);
     setLocks(new SerialLockManager(2));
+    // CMD-20261225-026: 락 지원 환경의 읽기 경로 백업은 같은 배타 락 안 비동기 작업으로 보호된다(같은 단언, 완료 후 재조회).
+    loadBestRecords();
+    await waitFor(() => corruptOnly.getItem(BEST_RECORDS_BACKUP_KEY) === '{not json', 1500);
     const loadedCorrupt = loadBestRecords();
     equal('손상 로드: 원문은 백업 키에 보관', corruptOnly.getItem(BEST_RECORDS_BACKUP_KEY), '{not json');
     equal('손상 로드: BEST_RECORDS_KEY 쓰기 0(백업만)', corruptOnly.keyWrites.length, 0);

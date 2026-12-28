@@ -178,6 +178,17 @@ export function achievementSaveStateLabel(file: { storage: 'local' | 'memory'; p
   return null;
 }
 
+/**
+ * 아직 영구 저장되지 않은 업적의 한계 안내(CMD-20261225-026 조건 2①).
+ * 업적을 획득한 탭을 닫기 전에 저장이 완료되지 않으면 그 요청은 이후 복원되지 않을 수 있다.
+ * 저장 상태 라벨(`achievementSaveStateLabel`)과 함께 표시해 영구 저장 전에는 완료로 읽히지 않게 한다.
+ */
+export function achievementSaveLimitHint(file: { storage: 'local' | 'memory'; pendingSave?: boolean }): string | null {
+  if (file.storage === 'memory') return '이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다.';
+  if (file.pendingSave) return '탭을 닫기 전에 저장이 완료되어야 합니다. 저장되지 않은 업적은 복원되지 않을 수 있습니다.';
+  return null;
+}
+
 function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null = null): AchievementsFile {
   return {
     schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
@@ -241,6 +252,13 @@ function normalizeUnlock(value: AchievementUnlock): AchievementUnlock {
 
 /** 원본 백업 결과. 안내문과 저장 차단 여부를 이 값으로 분기한다. */
 type AchievementBackupStatus = 'saved' | 'present' | 'kept-existing' | 'failed';
+/**
+ * 읽기 경로 백업의 뷰 상태(CMD-20261225-026 P0).
+ * - `pending`: Web Locks 지원 환경에서 락 안 백업 작업이 진행 중(아직 백업 확보 전 — 성공 안내 금지).
+ * - `lock-failed`: 락 거부·타임아웃·상태 불명확으로 백업을 확보하지 못함(무락 쓰기 0).
+ * - `none`: 락 안에서 최신 원문을 다시 확인했더니 백업이 필요 없음(원문이 정상으로 바뀜).
+ */
+type AchievementReadBackupStatus = AchievementBackupStatus | 'pending' | 'lock-failed' | 'none';
 
 interface ParsedAchievementsFile {
   file: AchievementsFile;
@@ -339,20 +357,196 @@ function ensureAchievementBackup(storage: Storage, raw: string): AchievementBack
   }
 }
 
-function achievementDroppedNotice(dropped: number, status: AchievementBackupStatus): string {
+function achievementDroppedNotice(dropped: number, status: AchievementReadBackupStatus): string {
   if (status === 'saved' || status === 'present') return `알 수 없는 업적 ${dropped}건을 제외했습니다(원본은 백업에 보관).`;
   if (status === 'kept-existing') return `알 수 없는 업적 ${dropped}건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.`;
+  if (status === 'pending') return `알 수 없는 업적 ${dropped}건을 제외했습니다. 원본 백업을 확인 중입니다.`;
+  if (status === 'lock-failed') return `알 수 없는 업적 ${dropped}건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).`;
   return `알 수 없는 업적 ${dropped}건을 제외했습니다. 원본 백업에 실패했습니다.`;
 }
 
-function achievementCorruptNotice(status: AchievementBackupStatus): string {
+function achievementCorruptNotice(status: AchievementReadBackupStatus): string {
   if (status === 'saved' || status === 'present') return '업적을 읽지 못했습니다. 원본은 백업에 보관했습니다.';
   if (status === 'kept-existing') return '업적을 읽지 못했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.';
+  if (status === 'pending') return '업적을 읽지 못했습니다. 원본 백업을 확인 중입니다.';
+  if (status === 'lock-failed') return '업적을 읽지 못했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).';
   return '업적을 읽지 못했습니다. 원본 백업에도 실패했습니다.';
 }
 
-function achievementBackupSecured(status: AchievementBackupStatus): boolean {
+function achievementBackupSecured(status: AchievementReadBackupStatus): boolean {
   return status === 'saved' || status === 'present';
+}
+
+// ── 읽기 경로 백업 보호(CMD-20261225-026 P0) ────────────────────────────────
+// `loadAchievements()` 의 동기 반환 API는 유지하되, 읽기 과정의 백업 쓰기는 Web Locks 를 쓸 수 있는
+// 환경에서 **업적 전용 배타 락 안에서만** 수행한다(GPT CMD-025 검수 §3-3 권장 흐름).
+// - 조회 결과(뷰)는 즉시 반환하고, 백업 필요 여부만 비동기 작업으로 예약한다.
+// - 락 안에서 최신 원문과 기존 백업을 다시 확인한 뒤 안전한 경우에만 백업을 쓴다(오래된 판정으로 덮지 않음).
+// - 백업 확보 전에는 성공 안내를 내지 않는다(`pending` → 완료 후 정확한 안내로 갱신).
+// - 반복 조회로 백업 요청이 누적되지 않는다(원문별 1회 요청·in-flight 1개·락 요청 폭주 0).
+// - 이미 락을 보유한 저장 함수(commitBatchInner)는 같은 락을 다시 요청하지 않고 동기 ensureAchievementBackup 만 쓴다.
+let readBackupResultRaw: string | null = null;
+let readBackupResultStatus: AchievementReadBackupStatus | null = null;
+let readBackupTarget: string | null = null;
+let readBackupInFlight = false;
+let readBackupGeneration = 0;
+
+type BackupLockAttempt =
+  | { kind: 'done'; status: AchievementBackupStatus | 'none-needed'; latestRaw: string | null }
+  | { kind: 'timeout' }
+  | { kind: 'rejected' };
+
+/** 락 안에서 최신 원문을 다시 읽어 백업이 필요한지 재확인하고, 필요할 때만 안전하게 백업한다. */
+function performLockedReadBackup(): { status: AchievementBackupStatus | 'none-needed'; latestRaw: string | null } {
+  const storage = getStorage();
+  if (!storage) return { status: 'failed', latestRaw: null };
+  let latestRaw: string | null = null;
+  try {
+    latestRaw = storage.getItem(ACHIEVEMENTS_KEY);
+  } catch {
+    return { status: 'failed', latestRaw: null };
+  }
+  if (latestRaw === null || latestRaw === '') return { status: 'none-needed', latestRaw };
+  const parsedResult = parseFile(latestRaw);
+  if (!parsedResult) return { status: ensureAchievementBackup(storage, latestRaw), latestRaw };
+  if (parsedResult.dropped > 0) return { status: ensureAchievementBackup(storage, latestRaw), latestRaw };
+  return { status: 'none-needed', latestRaw };
+}
+
+/**
+ * 읽기 경로 백업 작업용 배타 락 요청(대기 상한 AbortSignal·fail-closed).
+ * 락을 얻지 못하면(타임아웃·거부·동기 예외) 어떤 경우에도 잠금 없이 백업을 쓰지 않는다.
+ */
+function requestBackupLock(locks: LockManager): Promise<BackupLockAttempt> {
+  return new Promise<BackupLockAttempt>((resolve) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let granted = false;
+    let done = false;
+    let outcome: { status: AchievementBackupStatus | 'none-needed'; latestRaw: string | null } = { status: 'failed', latestRaw: null };
+
+    const settle = (result: BackupLockAttempt): void => {
+      if (done) return;
+      done = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      resolve(result);
+    };
+
+    const onGranted = (): undefined => {
+      granted = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      try {
+        outcome = performLockedReadBackup();
+      } catch {
+        warnOnce('업적 백업 확인 중 예기치 않은 오류가 발생했습니다.');
+        outcome = { status: 'failed', latestRaw: null };
+      }
+      if (done) {
+        // 이미 타임아웃으로 반환한 뒤의 늦은 grant: 락 안 백업은 유효하다(무락 쓰기 아님). 갱신만 반영한다.
+        applyReadBackupOutcome(outcome);
+        scheduleNotify();
+      }
+      return undefined;
+    };
+
+    if (controller) {
+      timer = setTimeout(() => {
+        timer = null;
+        if (!granted) controller.abort();
+      }, ACHIEVEMENTS_LOCK_TIMEOUT_MS);
+      unrefTimer(timer);
+    }
+    const options: LockOptions = controller ? { mode: 'exclusive', signal: controller.signal } : { mode: 'exclusive' };
+    let promise: Promise<unknown>;
+    try {
+      promise = locks.request(ACHIEVEMENTS_LOCK_NAME, options, () => onGranted()) as Promise<unknown>;
+    } catch (error) {
+      settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      return;
+    }
+    Promise.resolve(promise).then(
+      () => {
+        if (granted) settle({ kind: 'done', ...outcome });
+        else settle({ kind: 'rejected' });
+      },
+      (error) => {
+        if (granted) settle({ kind: 'done', ...outcome });
+        else settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      },
+    );
+  });
+}
+
+function applyReadBackupOutcome(outcome: { status: AchievementBackupStatus | 'none-needed'; latestRaw: string | null }): void {
+  const latestRaw = outcome.latestRaw;
+  if (latestRaw === null || latestRaw === '') {
+    readBackupResultRaw = latestRaw ?? '';
+    readBackupResultStatus = 'none';
+  } else if (outcome.status === 'none-needed') {
+    readBackupResultRaw = latestRaw;
+    readBackupResultStatus = 'none';
+  } else {
+    readBackupResultRaw = latestRaw;
+    readBackupResultStatus = outcome.status;
+  }
+  if (readBackupTarget === readBackupResultRaw) readBackupTarget = null;
+}
+
+function setReadBackupLockFailed(raw: string): void {
+  readBackupResultRaw = raw;
+  readBackupResultStatus = 'lock-failed';
+  if (readBackupTarget === raw) readBackupTarget = null;
+}
+
+/** 읽기 경로에서 백업이 필요할 때 호출한다. Web Locks 지원 환경에서는 락 안 비동기 작업을 예약하고 뷰 상태를 돌려준다. */
+function handleReadBackup(storage: Storage, raw: string): AchievementReadBackupStatus {
+  if (isLegacySyncAllowed()) return ensureAchievementBackup(storage, raw);
+  if (readBackupResultRaw === raw && readBackupResultStatus !== null && readBackupResultStatus !== 'none') {
+    return readBackupResultStatus;
+  }
+  if (lockEnvironment().kind !== 'available') {
+    // API 상태 불명확: 락 없이 쓰지 않는다.
+    if (readBackupResultRaw !== raw) setReadBackupLockFailed(raw);
+    return 'lock-failed';
+  }
+  if (readBackupResultRaw !== raw || readBackupResultStatus !== 'pending') {
+    readBackupResultRaw = raw;
+    readBackupResultStatus = 'pending';
+  }
+  readBackupTarget = raw;
+  void drainReadBackup();
+  return 'pending';
+}
+
+/** 예약된 읽기 경로 백업 작업을 한 번에 하나씩(락 안에서) 처리한다. */
+async function drainReadBackup(): Promise<void> {
+  if (readBackupInFlight) return;
+  readBackupInFlight = true;
+  const generation = readBackupGeneration;
+  try {
+    while (readBackupTarget !== null) {
+      const target = readBackupTarget;
+      readBackupTarget = null;
+      const env = lockEnvironment();
+      if (env.kind !== 'available') {
+        if (generation === readBackupGeneration) setReadBackupLockFailed(target);
+        break;
+      }
+      const attempt = await requestBackupLock(env.locks);
+      if (generation !== readBackupGeneration) break;
+      if (attempt.kind === 'done') {
+        applyReadBackupOutcome(attempt);
+      } else {
+        setReadBackupLockFailed(target);
+        break;
+      }
+    }
+  } catch {
+    if (generation === readBackupGeneration && readBackupResultRaw !== null && readBackupResultStatus === 'pending') setReadBackupLockFailed(readBackupResultRaw);
+  } finally {
+    readBackupInFlight = false;
+    notifyLocal(true);
+  }
 }
 
 function parseFile(raw: string): ParsedAchievementsFile | null {
@@ -493,7 +687,7 @@ function loadAchievementsBase(): AchievementsFile {
   }
   const parsedResult = parseFile(raw);
   if (!parsedResult) {
-    const status = ensureAchievementBackup(storage, raw);
+    const status = handleReadBackup(storage, raw);
     if (status === 'failed') warnOnce('손상된 업적 파일의 백업을 쓰지 못했습니다.');
     memoryFile = emptyFile('local', achievementCorruptNotice(status));
     return memoryFile;
@@ -501,7 +695,8 @@ function loadAchievementsBase(): AchievementsFile {
   const parsed = parsedResult.file;
   if (parsedResult.dropped > 0) {
     // 정상 JSON이어도 미지 업적을 제외했다면 필터링 전 원문을 백업에 보존한다.
-    const status = ensureAchievementBackup(storage, raw);
+    // (Web Locks 지원 환경에서는 락 안 비동기 작업이 최신 원문을 재확인한 뒤 백업한다.)
+    const status = handleReadBackup(storage, raw);
     if (status === 'failed') warnOnce('알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.');
     parsed.notice = achievementDroppedNotice(parsedResult.dropped, status);
   }
@@ -955,7 +1150,8 @@ function notifyLocal(force = false): void {
   lastNotifiedSnapshot = snapshot;
   notifying = true;
   try {
-    const view = memoryFile ?? computeView(false);
+    // 보류 중인 지급이 없으면 백업 안내 등 최신 상태를 반영하기 위해 다시 계산한다(반복 조회 폭주 방지: handleReadBackup 는 원문별 1회만 요청).
+    const view = pendingOps.length === 0 ? computeView(false) : (memoryFile ?? computeView(false));
     for (const listener of Array.from(localListeners)) {
       try {
         listener(view);
@@ -1129,6 +1325,11 @@ export function subscribeAchievements(listener: (file: AchievementsFile) => void
   };
 }
 
+/** 테스트·진단용: 현재 등록된 업적 구독자 수(구독 중복 등록 검증용). */
+export function getAchievementSubscriberCount(): number {
+  return localListeners.size;
+}
+
 /** 테스트·재시작용: 메모리 캐시와 보류 큐를 비운다(저장된 값은 건드리지 않는다). */
 export function resetAchievementCache(): void {
   memoryFile = null;
@@ -1141,4 +1342,9 @@ export function resetAchievementCache(): void {
   if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
   lastDrainEndedAt = 0;
   lastNotifiedSnapshot = '';
+  readBackupGeneration += 1;
+  readBackupResultRaw = null;
+  readBackupResultStatus = null;
+  readBackupTarget = null;
+  readBackupInFlight = false;
 }

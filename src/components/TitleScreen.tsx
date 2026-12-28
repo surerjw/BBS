@@ -17,7 +17,7 @@ import {
   type DifficultyOption,
 } from '../game/modes';
 import { bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
-import { achievementName, achievementSaveStateLabel, loadAchievements, subscribeAchievements, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
+import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, loadAchievements, subscribeAchievements, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
 
 const GEAR_PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
   { value: 'throw', label: '기어 던지기', desc: '던지고 되돌아오는 기어' },
@@ -137,6 +137,8 @@ export default function TitleScreen({
   // 해금된 히든 업적(획득 전에는 아무것도 노출하지 않는다)
   const [hiddenUnlocks, setHiddenUnlocks] = useState<AchievementUnlock[]>([]);
   const [achSaveHint, setAchSaveHint] = useState<string | null>(null);
+  // 영구 저장 전 한계 안내(업적을 획득한 탭을 닫기 전에 저장이 완료되어야 함 — CMD-20261225-026 조건 2①)
+  const [achSaveLimitHint, setAchSaveLimitHint] = useState<string | null>(null);
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPatchNotes, setShowPatchNotes] = useState(false);
@@ -198,7 +200,9 @@ export default function TitleScreen({
   // 최고 생존 기록은 localStorage에서 읽는다(무한모드 전용, 서버 기록과 분리).
   const refreshBest = useCallback(() => {
     setHiddenUnlocks(unlockedAchievements());
-    setAchSaveHint(achievementSaveStateLabel(loadAchievements()));
+    const achFile = loadAchievements();
+    setAchSaveHint(achievementSaveStateLabel(achFile));
+    setAchSaveLimitHint(achievementSaveLimitHint(achFile));
     setBestChrono(getBestRecord('chrono', 'endless', 'impossible'));
     setBestGear(getBestRecord('gearknight', 'endless', 'impossible'));
     setBestVoid(getBestRecord('void', 'endless', 'impossible'));
@@ -601,6 +605,7 @@ export default function TitleScreen({
                   ))}
                 </ul>
                 {achSaveHint && <p className="mt-1 text-[11px] text-amber-200/80">{achSaveHint}</p>}
+                {achSaveLimitHint && <p className="text-[11px] text-amber-200/60">{achSaveLimitHint}</p>}
               </div>
             )}
 

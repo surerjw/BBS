@@ -663,6 +663,9 @@ async function main(): Promise<void> {
       const storage = new MockStorage({ [ACH_KEY]: c.current, [ACH_BACKUP]: c.backup });
       installGlobals(storage, new MockLocks());
       const tab = await newTab(`bakkept-${tabSeq}`) as TabModule;
+      // CMD-20261225-026: Web Locks 지원 환경의 읽기 경로 백업은 락 안 비동기 완료 후 같은 단언으로 확인한다.
+      tab.loadAchievements();
+      await waitFor(() => (tab.loadAchievements().notice ?? '').includes('이전 백업이 보존되어'), 2000);
       const f = tab.loadAchievements();
       check(`${c.name}: 기존 백업 유지`, storage.raw(ACH_BACKUP) === c.backup, storage.raw(ACH_BACKUP)?.slice(0, 80));
       check(`${c.name}: 성공 안내 금지·보존 안내`, (f.notice ?? '').includes('이전 백업이 보존되어'), f.notice);
@@ -675,6 +678,8 @@ async function main(): Promise<void> {
       const storage = new MockStorage({ [ACH_KEY]: subsetCurrent, [ACH_BACKUP]: subsetBackup });
       installGlobals(storage, new MockLocks());
       const tab = await newTab('bakreplace') as TabModule;
+      tab.loadAchievements();
+      await waitFor(() => storage.raw(ACH_BACKUP) === subsetCurrent, 2000);
       const f = tab.loadAchievements();
       check('N9 내용 그대로 포함된 이전 백업은 현재 원본으로 교체', storage.raw(ACH_BACKUP) === subsetCurrent);
       check('N9 안내 정확', f.notice === '알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).', f.notice);
@@ -686,6 +691,7 @@ async function main(): Promise<void> {
       installGlobals(storage, new MockLocks());
       const tab = await newTab('bakreplace-richer') as TabModule;
       tab.loadAchievements();
+      await waitFor(() => storage.raw(ACH_BACKUP) === richerCurrent, 2000);
       check('N10 현재 항목이 필드를 더 갖고 이전 정보를 그대로 포함하면 교체', storage.raw(ACH_BACKUP) === richerCurrent);
       tab.resetAchievementCache();
     }
@@ -729,6 +735,8 @@ async function main(): Promise<void> {
       const storage = new MockStorage({ [REC_KEY]: c.current, [REC_BACKUP]: c.backup });
       installGlobals(storage, new MockLocks());
       const tab = await newTab(`recbakkept-${tabSeq}`) as TabModule;
+      tab.loadBestRecords();
+      await waitFor(() => (tab.loadBestRecords().notice ?? '').includes('이전 백업이 보존되어'), 2000);
       const f = tab.loadBestRecords();
       check(`${c.name}: 기존 백업 유지`, storage.raw(REC_BACKUP) === c.backup, storage.raw(REC_BACKUP)?.slice(0, 80));
       check(`${c.name}: 보존 안내 정확`, (f.notice ?? '').includes('이전 백업이 보존되어'), f.notice);
@@ -740,6 +748,8 @@ async function main(): Promise<void> {
       const storage = new MockStorage({ [REC_KEY]: current, [REC_BACKUP]: subset });
       installGlobals(storage, new MockLocks());
       const tab = await newTab('recbakreplace') as TabModule;
+      tab.loadBestRecords();
+      await waitFor(() => storage.raw(REC_BACKUP) === current, 2000);
       const f = tab.loadBestRecords();
       check('O7 내용 그대로 포함된 이전 백업은 교체', storage.raw(REC_BACKUP) === current);
       check('O7 안내 정확', f.notice === '알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).', f.notice);

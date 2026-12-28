@@ -46,7 +46,7 @@ import {
   createChronoRampageTracker,
   evaluateChronoAchievement,
 } from '../game/achievementTrackers';
-import { achievementName, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
+import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import {
   addFlash,
@@ -148,11 +148,17 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const [unlockedHidden, setUnlockedHidden] = useState<string[]>([]);
   // 업적 저장(획득 조건과 별개)의 대기/완료/실패 상태 — 영구 저장 전에는 완료로 표시하지 않는다.
   const [hiddenSaveHint, setHiddenSaveHint] = useState<string | null>(null);
+  // 영구 저장 전 한계 안내(탭을 닫기 전에 저장이 완료되어야 함 — CMD-20261225-026 조건 2①)
+  const [hiddenSaveLimitHint, setHiddenSaveLimitHint] = useState<string | null>(null);
   const hiddenGrantedRef = useRef(false);
   useEffect(() => subscribeAchievements((file) => {
     if (!hiddenGrantedRef.current) return;
     setHiddenSaveHint((prev) => {
       const next = achievementSaveStateLabel(file);
+      return next === prev ? prev : next;
+    });
+    setHiddenSaveLimitHint((prev) => {
+      const next = achievementSaveLimitHint(file);
       return next === prev ? prev : next;
     });
   }), []);
@@ -561,6 +567,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       if (granted.granted) {
         hiddenGrantedRef.current = true;
         setHiddenSaveHint(achievementSaveStateLabel(granted));
+        setHiddenSaveLimitHint(achievementSaveLimitHint(granted));
         setUnlockedHidden((prev) => [...prev, achievementName('chrono.cycle12.cleared')]);
         sfx.victory();
       }
@@ -655,6 +662,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     setUnlockedHidden([]);
     hiddenGrantedRef.current = false;
     setHiddenSaveHint(null);
+    setHiddenSaveLimitHint(null);
     chronoTrackerRef.current = createChronoRampageTracker();
     cycle12ClearedRef.current = false;
     stateRef.current.counterConsumed = false;
@@ -729,6 +737,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         if (granted.granted) {
           hiddenGrantedRef.current = true;
           setHiddenSaveHint(achievementSaveStateLabel(granted));
+          setHiddenSaveLimitHint(achievementSaveLimitHint(granted));
           setUnlockedHidden((prev) => [...prev, achievementName('chrono.hp1RampageClear')]);
         }
       }
@@ -892,6 +901,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     setUnlockedHidden([]);
     hiddenGrantedRef.current = false;
     setHiddenSaveHint(null);
+    setHiddenSaveLimitHint(null);
     setProgress({ cycle: 1, stageNo: 1 });
     chronoTrackerRef.current = createChronoRampageTracker();
     cycle12ClearedRef.current = false;
@@ -1479,6 +1489,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
                 </p>
                 {hiddenSaveHint && (
                   <p className="text-xs font-normal text-amber-200/70">{hiddenSaveHint}</p>
+                )}
+                {hiddenSaveLimitHint && (
+                  <p className="text-xs font-normal text-amber-200/60">{hiddenSaveLimitHint}</p>
                 )}
               </>
             )}

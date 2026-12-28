@@ -276,6 +276,13 @@ function newSyncId(): string {
 
 /** 원본 백업 결과. 안내문과 저장 차단 여부를 이 값으로 분기한다. */
 type RecordsBackupStatus = 'saved' | 'present' | 'kept-existing' | 'failed';
+/**
+ * 읽기 경로 백업의 뷰 상태(CMD-20261225-026 P0 — 업적 저장소와 동일한 보호).
+ * - `pending`: Web Locks 지원 환경에서 락 안 백업 작업이 진행 중(아직 백업 확보 전 — 성공 안내 금지).
+ * - `lock-failed`: 락 거부·타임아웃·상태 불명확으로 백업을 확보하지 못함(무락 쓰기 0).
+ * - `none`: 락 안에서 최신 원문을 다시 확인했더니 백업이 필요 없음(원문이 정상으로 바뀜).
+ */
+type RecordsReadBackupStatus = RecordsBackupStatus | 'pending' | 'lock-failed' | 'none';
 
 interface ParsedRecordsFile {
   file: BestRecordsFile;
@@ -374,20 +381,192 @@ function ensureRecordsBackup(storage: Storage, raw: string): RecordsBackupStatus
   }
 }
 
-function recordsDroppedNotice(dropped: number, status: RecordsBackupStatus): string {
+function recordsDroppedNotice(dropped: number, status: RecordsReadBackupStatus): string {
   if (status === 'saved' || status === 'present') return `알 수 없는 기록 ${dropped}건을 제외했습니다(원본은 백업에 보관).`;
   if (status === 'kept-existing') return `알 수 없는 기록 ${dropped}건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.`;
+  if (status === 'pending') return `알 수 없는 기록 ${dropped}건을 제외했습니다. 원본 백업을 확인 중입니다.`;
+  if (status === 'lock-failed') return `알 수 없는 기록 ${dropped}건을 제외했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).`;
   return `알 수 없는 기록 ${dropped}건을 제외했습니다. 원본 백업에 실패했습니다.`;
 }
 
-function recordsCorruptNotice(status: RecordsBackupStatus): string {
+function recordsCorruptNotice(status: RecordsReadBackupStatus): string {
   if (status === 'saved' || status === 'present') return '기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.';
   if (status === 'kept-existing') return '기록을 읽지 못했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.';
+  if (status === 'pending') return '기록을 읽지 못했습니다. 원본 백업을 확인 중입니다.';
+  if (status === 'lock-failed') return '기록을 읽지 못했습니다. 원본 백업을 확인하지 못했습니다(저장 잠금 대기 실패).';
   return '기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.';
 }
 
-function backupSecured(status: RecordsBackupStatus): boolean {
+function backupSecured(status: RecordsReadBackupStatus): boolean {
   return status === 'saved' || status === 'present';
+}
+
+// ── 읽기 경로 백업 보호(CMD-20261225-026 P0) ────────────────────────────────
+// `loadBestRecords()` 의 동기 반환 API는 유지하되, 읽기 과정의 백업 쓰기는 Web Locks 를 쓸 수 있는
+// 환경에서 **기록 전용 배타 락 안에서만** 수행한다(업적 저장소와 대칭).
+// - 락 안에서 최신 원문과 기존 백업을 다시 확인한 뒤 안전한 경우에만 백업을 쓴다(오래된 판정으로 덮지 않음).
+// - 백업 확보 전에는 성공 안내를 내지 않는다(`pending` → 완료 후 정확한 안내로 갱신).
+// - 반복 조회로 백업 요청이 누적되지 않는다(원문별 1회 요청·in-flight 1개·락 요청 폭주 0).
+// - 이미 락을 보유한 저장 함수(commitBatchInner)는 같은 락을 다시 요청하지 않고 동기 ensureRecordsBackup 만 쓴다.
+let readBackupResultRaw: string | null = null;
+let readBackupResultStatus: RecordsReadBackupStatus | null = null;
+let readBackupTarget: string | null = null;
+let readBackupInFlight = false;
+
+type BackupLockAttempt =
+  | { kind: 'done'; status: RecordsBackupStatus | 'none-needed'; latestRaw: string | null }
+  | { kind: 'timeout' }
+  | { kind: 'rejected' };
+
+/** 락 안에서 최신 원문을 다시 읽어 백업이 필요한지 재확인하고, 필요할 때만 안전하게 백업한다. */
+function performLockedReadBackup(): { status: RecordsBackupStatus | 'none-needed'; latestRaw: string | null } {
+  const storage = getStorage();
+  if (!storage) return { status: 'failed', latestRaw: null };
+  let latestRaw: string | null = null;
+  try {
+    latestRaw = storage.getItem(BEST_RECORDS_KEY);
+  } catch {
+    return { status: 'failed', latestRaw: null };
+  }
+  if (latestRaw === null || latestRaw === '') return { status: 'none-needed', latestRaw };
+  const parsedResult = parseFile(latestRaw);
+  if (!parsedResult) return { status: ensureRecordsBackup(storage, latestRaw), latestRaw };
+  if (!parsedResult.file.readOnly && parsedResult.dropped > 0) return { status: ensureRecordsBackup(storage, latestRaw), latestRaw };
+  return { status: 'none-needed', latestRaw };
+}
+
+/**
+ * 읽기 경로 백업 작업용 배타 락 요청(대기 상한 AbortSignal·fail-closed).
+ * 락을 얻지 못하면(타임아웃·거부·동기 예외) 어떤 경우에도 잠금 없이 백업을 쓰지 않는다.
+ */
+function requestBackupLock(locks: LockManager): Promise<BackupLockAttempt> {
+  return new Promise<BackupLockAttempt>((resolve) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let granted = false;
+    let done = false;
+    let outcome: { status: RecordsBackupStatus | 'none-needed'; latestRaw: string | null } = { status: 'failed', latestRaw: null };
+
+    const settle = (result: BackupLockAttempt): void => {
+      if (done) return;
+      done = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      resolve(result);
+    };
+
+    const onGranted = (): undefined => {
+      granted = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      try {
+        outcome = performLockedReadBackup();
+      } catch {
+        warnOnce('기록 백업 확인 중 예기치 않은 오류가 발생했습니다.');
+        outcome = { status: 'failed', latestRaw: null };
+      }
+      if (done) {
+        // 이미 타임아웃으로 반환한 뒤의 늦은 grant: 락 안 백업은 유효하다(무락 쓰기 아님). 갱신만 반영한다.
+        applyReadBackupOutcome(outcome);
+        scheduleNotify();
+      }
+      return undefined;
+    };
+
+    if (controller) {
+      timer = setTimeout(() => {
+        timer = null;
+        if (!granted) controller.abort();
+      }, BEST_RECORDS_LOCK_TIMEOUT_MS);
+      unrefTimer(timer);
+    }
+    const options: LockOptions = controller ? { mode: 'exclusive', signal: controller.signal } : { mode: 'exclusive' };
+    let promise: Promise<unknown>;
+    try {
+      promise = locks.request(BEST_RECORDS_LOCK_NAME, options, () => onGranted()) as Promise<unknown>;
+    } catch (error) {
+      settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      return;
+    }
+    Promise.resolve(promise).then(
+      () => {
+        if (granted) settle({ kind: 'done', ...outcome });
+        else settle({ kind: 'rejected' });
+      },
+      (error) => {
+        if (granted) settle({ kind: 'done', ...outcome });
+        else settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      },
+    );
+  });
+}
+
+function applyReadBackupOutcome(outcome: { status: RecordsBackupStatus | 'none-needed'; latestRaw: string | null }): void {
+  const latestRaw = outcome.latestRaw;
+  if (latestRaw === null || latestRaw === '') {
+    readBackupResultRaw = latestRaw ?? '';
+    readBackupResultStatus = 'none';
+  } else if (outcome.status === 'none-needed') {
+    readBackupResultRaw = latestRaw;
+    readBackupResultStatus = 'none';
+  } else {
+    readBackupResultRaw = latestRaw;
+    readBackupResultStatus = outcome.status;
+  }
+  if (readBackupTarget === readBackupResultRaw) readBackupTarget = null;
+}
+
+function setReadBackupLockFailed(raw: string): void {
+  readBackupResultRaw = raw;
+  readBackupResultStatus = 'lock-failed';
+  if (readBackupTarget === raw) readBackupTarget = null;
+}
+
+/** 읽기 경로에서 백업이 필요할 때 호출한다. Web Locks 지원 환경에서는 락 안 비동기 작업을 예약하고 뷰 상태를 돌려준다. */
+function handleReadBackup(storage: Storage, raw: string): RecordsReadBackupStatus {
+  if (isLegacySyncAllowed()) return ensureRecordsBackup(storage, raw);
+  if (readBackupResultRaw === raw && readBackupResultStatus !== null && readBackupResultStatus !== 'none') {
+    return readBackupResultStatus;
+  }
+  if (lockEnvironment().kind !== 'available') {
+    // API 상태 불명확: 락 없이 쓰지 않는다.
+    if (readBackupResultRaw !== raw) setReadBackupLockFailed(raw);
+    return 'lock-failed';
+  }
+  if (readBackupResultRaw !== raw || readBackupResultStatus !== 'pending') {
+    readBackupResultRaw = raw;
+    readBackupResultStatus = 'pending';
+  }
+  readBackupTarget = raw;
+  void drainReadBackup();
+  return 'pending';
+}
+
+/** 예약된 읽기 경로 백업 작업을 한 번에 하나씩(락 안에서) 처리한다. */
+async function drainReadBackup(): Promise<void> {
+  if (readBackupInFlight) return;
+  readBackupInFlight = true;
+  try {
+    while (readBackupTarget !== null) {
+      const target = readBackupTarget;
+      readBackupTarget = null;
+      const env = lockEnvironment();
+      if (env.kind !== 'available') {
+        setReadBackupLockFailed(target);
+        break;
+      }
+      const attempt = await requestBackupLock(env.locks);
+      if (attempt.kind === 'done') {
+        applyReadBackupOutcome(attempt);
+      } else {
+        setReadBackupLockFailed(target);
+        break;
+      }
+    }
+  } catch {
+    if (readBackupResultRaw !== null && readBackupResultStatus === 'pending') setReadBackupLockFailed(readBackupResultRaw);
+  } finally {
+    readBackupInFlight = false;
+    notifyLocal(true);
+  }
 }
 
 function parseFile(raw: string): ParsedRecordsFile | null {
@@ -448,7 +627,8 @@ function loadBestRecordsBase(): BestRecordsFile {
   const parsedResult = parseFile(raw);
   if (!parsedResult) {
     // 손상: 덮어쓰기 전에 원문을 백업한다. 백업 실패를 "보관했습니다"로 표시하지 않는다.
-    const status = ensureRecordsBackup(storage, raw);
+    // (Web Locks 지원 환경에서는 락 안 비동기 작업이 최신 원문을 재확인한 뒤 백업한다.)
+    const status = handleReadBackup(storage, raw);
     if (status === 'failed') warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
     memoryFile = emptyFile('local', recordsCorruptNotice(status));
     return memoryFile;
@@ -460,7 +640,7 @@ function loadBestRecordsBase(): BestRecordsFile {
   }
   if (parsedResult.dropped > 0) {
     // 정상 JSON이어도 미지 항목을 제외했다면 필터링 전 원문을 백업에 보존한다.
-    const status = ensureRecordsBackup(storage, raw);
+    const status = handleReadBackup(storage, raw);
     if (status === 'failed') warnOnce('알 수 없는 기록이 포함된 원본의 백업을 쓰지 못했습니다.');
     parsed.notice = recordsDroppedNotice(parsedResult.dropped, status);
   }
@@ -983,7 +1163,8 @@ function notifyLocal(force = false): void {
   lastNotifiedSnapshot = snapshot;
   notifying = true;
   try {
-    const view = memoryFile ?? computeView(false);
+    // 보류 중인 변경이 없으면 백업 안내 등 최신 상태를 반영하기 위해 다시 계산한다(반복 조회 폭주 방지: handleReadBackup 는 원문별 1회만 요청).
+    const view = pendingOps.length === 0 ? computeView(false) : (memoryFile ?? computeView(false));
     for (const listener of Array.from(localListeners)) {
       try {
         listener(view);
@@ -1160,6 +1341,11 @@ export function markSynced(entries: { syncId: string; syncedAt: string }[]): Bes
 
 export function pendingSyncEntries(): BestEntry[] {
   return loadBestRecords().records.filter((entry) => !entry.synced);
+}
+
+/** 테스트·진단용: 현재 등록된 기록 구독자 수(구독 중복 등록 검증용). */
+export function getBestRecordsSubscriberCount(): number {
+  return localListeners.size;
 }
 
 /**

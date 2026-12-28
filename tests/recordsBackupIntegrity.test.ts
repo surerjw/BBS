@@ -202,6 +202,9 @@ async function main(): Promise<void> {
     const locks = new MockLocks(); locks.attachStorage(storage);
     installGlobals(storage, locks);
     const tab = await newTab('rec1') as TabModule;
+    // CMD-20261225-026: Web Locks 지원 환경에서는 읽기 경로 백업이 락 안 비동기 작업으로 보호된다(같은 단언, 완료 후 재조회).
+    tab.loadBestRecords();
+    await waitFor(() => storage.raw(REC_BACKUP) === raw, 2000);
     const f = tab.loadBestRecords();
     equal('1 미지 기록: 안내 정확', f.notice, '알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).');
     equal('1 미지 기록: 원본 raw 그대로 백업', storage.raw(REC_BACKUP), raw);
@@ -222,6 +225,8 @@ async function main(): Promise<void> {
     const storage = new MockStorage({ [ACH_KEY]: raw });
     installGlobals(storage, new MockLocks());
     const tab = await newTab('ach1') as TabModule;
+    tab.loadAchievements();
+    await waitFor(() => storage.raw(ACH_BACKUP) === raw, 2000);
     const f = tab.loadAchievements();
     equal('2 미지 업적: 안내 정확', f.notice, '알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).');
     equal('2 미지 업적: 원본 raw 그대로 백업', storage.raw(ACH_BACKUP), raw);
@@ -247,6 +252,8 @@ async function main(): Promise<void> {
     const stR = new MockStorage({ [REC_KEY]: rawRec });
     installGlobals(stR, new MockLocks());
     const tabR = await newTab('recMulti') as TabModule;
+    tabR.loadBestRecords();
+    await waitFor(() => stR.raw(REC_BACKUP) === rawRec, 2000);
     equal('3 미지 기록 3건: 개수 안내 정확', tabR.loadBestRecords().notice, '알 수 없는 기록 3건을 제외했습니다(원본은 백업에 보관).');
     equal('3 미지 기록: 원본 백업', stR.raw(REC_BACKUP), rawRec);
 
@@ -254,6 +261,8 @@ async function main(): Promise<void> {
     const stA = new MockStorage({ [ACH_KEY]: rawAch });
     installGlobals(stA, new MockLocks());
     const tabA = await newTab('achMulti') as TabModule;
+    tabA.loadAchievements();
+    await waitFor(() => stA.raw(ACH_BACKUP) === rawAch, 2000);
     equal('3 미지 업적 2건: 개수 안내 정확', tabA.loadAchievements().notice, '알 수 없는 업적 2건을 제외했습니다(원본은 백업에 보관).');
     equal('3 미지 업적: 원본 백업', stA.raw(ACH_BACKUP), rawAch);
   }
@@ -266,6 +275,8 @@ async function main(): Promise<void> {
     const locks = new MockLocks(); locks.attachStorage(storage);
     installGlobals(storage, locks);
     const tab = await newTab('recOldBackup') as TabModule;
+    tab.loadBestRecords();
+    await waitFor(() => (tab.loadBestRecords().notice ?? '').includes('이전 백업이 보존되어'), 2000);
     const f = tab.loadBestRecords();
     equal('6 가치 있는 이전 백업 보존(덮어쓰기 0)', storage.raw(REC_BACKUP), olderBackup);
     equal('6 가치 있는 이전 백업: 쓰기 0', storage.writes(REC_BACKUP), 0);
@@ -279,6 +290,7 @@ async function main(): Promise<void> {
     installGlobals(st2, new MockLocks());
     const tab2 = await newTab('recSupersededBackup') as TabModule;
     tab2.loadBestRecords();
+    await waitFor(() => st2.raw(REC_BACKUP) === raw, 2000);
     equal('6 현재 원본에 포함된 이전 백업은 현재 원본으로 교체', st2.raw(REC_BACKUP), raw);
     equal('6 교체 시 백업 쓰기 1회', st2.writes(REC_BACKUP), 1);
 
@@ -288,6 +300,7 @@ async function main(): Promise<void> {
     installGlobals(stA, new MockLocks());
     const tabA = await newTab('achSupersededBackup') as TabModule;
     tabA.loadAchievements();
+    await waitFor(() => stA.raw(ACH_BACKUP) === rawAch, 2000);
     equal('6 업적: 포함된 이전 백업은 현재 원본으로 교체', stA.raw(ACH_BACKUP), rawAch);
   }
 
@@ -296,18 +309,24 @@ async function main(): Promise<void> {
     const storage = new MockStorage({ [REC_KEY]: '{broken json!!' });
     installGlobals(storage, new MockLocks());
     const tab = await newTab('recCorrupt') as TabModule;
+    tab.loadBestRecords();
+    await waitFor(() => claimsBackupSuccess(tab.loadBestRecords().notice), 2000);
     const f = tab.loadBestRecords();
     check('7 손상 기록: 원문 백업·안내 유지', storage.raw(REC_BACKUP) === '{broken json!!' && (f.notice ?? '').includes('기록을 읽지 못했습니다') && claimsBackupSuccess(f.notice), f.notice);
 
     const stA = new MockStorage({ [ACH_KEY]: '{broken json' });
     installGlobals(stA, new MockLocks());
     const tabA = await newTab('achCorrupt') as TabModule;
+    tabA.loadAchievements();
+    await waitFor(() => claimsBackupSuccess(tabA.loadAchievements().notice), 2000);
     const fA = tabA.loadAchievements();
     check('7 손상 업적: 원문 백업·안내', stA.raw(ACH_BACKUP) === '{broken json' && (fA.notice ?? '').includes('업적을 읽지 못했습니다') && claimsBackupSuccess(fA.notice), fA.notice);
 
     const stAFail = new MockStorage({ [ACH_KEY]: '{broken json' }, { failSetKeys: [ACH_BACKUP] });
     installGlobals(stAFail, new MockLocks());
     const tabAFail = await newTab('achCorruptFail') as TabModule;
+    tabAFail.loadAchievements();
+    await waitFor(() => (tabAFail.loadAchievements().notice ?? '').includes('실패'), 2000);
     const fAFail = tabAFail.loadAchievements();
     check('7 손상 업적+백업 실패: 성공 안내 금지·실패 안내', !claimsBackupSuccess(fAFail.notice) && (fAFail.notice ?? '').includes('실패'), fAFail.notice);
   }
@@ -319,6 +338,8 @@ async function main(): Promise<void> {
     const locks = new MockLocks(); locks.attachStorage(storage);
     installGlobals(storage, locks);
     const tab = await newTab('recBackupFail') as TabModule;
+    tab.loadBestRecords();
+    await waitFor(() => (tab.loadBestRecords().notice ?? '').includes('실패'), 2000);
     const f = tab.loadBestRecords();
     check('8 백업 실패: 성공 안내 금지·실패 안내', !claimsBackupSuccess(f.notice) && (f.notice ?? '').includes('실패'), f.notice);
     tab.submitRun({ bossId: 'mirror', mode: 'normal', difficulty: 'normal', outcome: 'victory', survivalMs: 50000, hpLeft: 4, cycle: 1, stage: 2 });
@@ -336,6 +357,8 @@ async function main(): Promise<void> {
     const stA = new MockStorage({ [ACH_KEY]: rawA }, { failSetKeys: [ACH_BACKUP] });
     installGlobals(stA, new MockLocks());
     const tabA = await newTab('achBackupFail') as TabModule;
+    tabA.loadAchievements();
+    await waitFor(() => (tabA.loadAchievements().notice ?? '').includes('실패'), 2000);
     const fA = tabA.loadAchievements();
     check('8 업적 백업 실패: 성공 안내 금지·실패 안내', !claimsBackupSuccess(fA.notice) && (fA.notice ?? '').includes('실패'), fA.notice);
     tabA.grantAchievement({ id: 'void.eventHorizon', bossId: 'void', difficulty: 'hard', metric: { key: 'voidBandHoldMs', value: 7600, threshold: 7500 }, run: { survivalMs: 90000, cycle: 1, stage: 4, outcome: 'victory' } });
