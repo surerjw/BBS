@@ -1,0 +1,54 @@
+PASS http200 — 200
+PASS titleHas642 — {"has642":true}
+PASS titleNo641
+PASS titleNoGlitch
+PASS normalTitleNoNotice — {"normalNoteCount":0}
+PASS bundleHas642
+PASS patchLazyBeforeOpen0 — 0
+PASS patchChunkAfterOpen1 — 1
+PASS patchTopVersion
+PASS patchTitle
+PASS patchTag
+PASS patchDate
+PASS patchItems — [true,true,true,true]
+PASS patchItemCount41 — {"count":41,"mentions":42}
+PASS patchPrevDateKept
+PASS patchLazySingle — 1
+PASS roster4 — [true,true,true,true]
+PASS rosterNoGlitch
+PASS rosterPortraits — {"imgs":0,"canvases":4}
+PASS fourBossBattleEnter — {"chrono":{"entered":true,"canvasCount":1},"gearknight":{"entered":true,"canvasCount":1},"void":{"entered":true,"canvasCount":1},"mirror":{"entered":true,"canvasCount":1}}
+PASS fourBossBgmRequested — [true,true,true,true]
+PASS audio5Sizes — {"chrono.mp3":{"status":200,"bytes":1393101,"duration":87},"gearknight.mp3":{"status":200,"bytes":1393101,"duration":87},"mirror.mp3":{"status":200,"bytes":950482,"duration":59.35},"title.mp3":{"status":200,"bytes":1393101,"duration":87},"v
+PASS audio5Durations
+PASS mirrorDuration5935 — 59.35
+PASS gearDuration87 — 87
+PASS mobileTitleNoOverflow320 — {"scrollW":320,"innerW":320,"has642":true,"notes":0}
+PASS mobileTitleNoOverflow390 — {"scrollW":390,"innerW":390,"has642":true,"notes":0}
+PASS unsupportedTitleNotice — {"lockEnv":"undefined","noteCount":1}
+PASS unsupportedTitleNoKeys — []
+PASS unsupportedResultNotice_chrono — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS unsupportedResultNotice_gearknight — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS unsupportedResultNotice_void — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS unsupportedResultNotice_mirror — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS mobileTitle320_unsupported — {"horizontalOverflow":false,"notice":{"top":1373,"bottom":1482,"left":24,"right":296,"width":272,"height":109},"challenge":{"top":900,"bottom":960,"left":57,"right":264,"width":207,"height":60}}
+PASS mobileTitle320_normal — {"horizontalOverflow":false,"notice":null,"challenge":{"top":900,"bottom":960,"left":57,"right":264,"width":207,"height":60}}
+PASS unsupportedResultMobile320 — {"chrono":{"ok":true,"horizontalOverflow":false,"noticeInViewport":true,"retry":{"top":370,"bottom":416,"left":39,"right":155,"width":116,"height":46},"titleBtn":{"top":370,"bottom":416,"left":167,"right":281,"width":114,"height":46}},"gear
+PASS mobileTitle390_unsupported — {"horizontalOverflow":false,"notice":{"top":1268,"bottom":1360,"left":24,"right":366,"width":342,"height":92},"challenge":{"top":812,"bottom":872,"left":92,"right":299,"width":207,"height":60}}
+PASS mobileTitle390_normal — {"horizontalOverflow":false,"notice":null,"challenge":{"top":812,"bottom":872,"left":92,"right":299,"width":207,"height":60}}
+PASS unsupportedResultMobile390 — {"chrono":{"ok":true,"horizontalOverflow":false,"noticeInViewport":true,"retry":{"top":499,"bottom":545,"left":74,"right":190,"width":116,"height":46},"titleBtn":{"top":499,"bottom":545,"left":202,"right":316,"width":114,"height":46}},"gear
+PASS lockRejectNoLocklessWrite — {"locks":["clocktower.achievements.v1","clocktower.records.best.v1"]}
+PASS lockRejectPendingNotice — {"achPart":true,"titlePending":true}
+PASS lockTimeoutNoLocklessWrite — {"locks":["clocktower.achievements.v1","clocktower.records.best.v1","clocktower.achievements.v1"]}
+PASS lockTimeoutPendingNotice — {"achPart":true}
+PASS corruptBackupPreserved — {"recBackup":"{broken-json","achBackup":"{bad-unlock-json"}
+PASS upperSchemaReadOnly — {"appLocksC":[],"rawSame":true}
+PASS hiddenAchievementNotExposed — {"hiddenLine":"히든 업적 1/4"}
+PASS recordRestore — {"has12":true,"hasReach":true}
+PASS restoreKeysUnchanged — ["clocktower.achievements.v1","clocktower.records.best.v1"]
+PASS practiceNoNotice — {"noteCount":0,"victory":true}
+PASS consoleErrorsZero — []
+PASS failedRequestsZero — []
+PASS dbWritesZero — {"dbWrites":[],"blocked":0,"dbGets":0}
+PASS glitchZero
+vercel {"ok":true,"failed":[],"checksPass":"53/53","dbWrites":0,"dbGets":0,"consoleErrors":[],"failedRequests":[],"shots":9}

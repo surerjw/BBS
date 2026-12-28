@@ -1,0 +1,50 @@
+
+> vite-react-typescript-starter@0.0.0 test:gear-twin-room
+> esbuild tests/gearTwinThrowRoom.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearTwinThrowRoom.test.mjs && node .tmp-test/gearTwinThrowRoom.test.mjs
+
+
+  .tmp-test/gearTwinThrowRoom.test.mjs  54.8kb
+
+⚡ Done in 7ms
+✅ twinThrow room 준수 통과 1398건
+SUITE gear-twin-room rc=0 9s
+
+> vite-react-typescript-starter@0.0.0 test:gear-endless
+> esbuild tests/gearEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless.test.mjs && node .tmp-test/gearEndless.test.mjs
+
+
+  .tmp-test/gearEndless.test.mjs  71.0kb
+
+⚡ Done in 5ms
+✅ Gear Knight Endless QA 통과 205건
+SUITE gear-endless rc=0 23s
+
+> vite-react-typescript-starter@0.0.0 test:gear-endless-812
+> esbuild tests/gearEndless812.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless812.test.mjs && node .tmp-test/gearEndless812.test.mjs
+
+
+  .tmp-test/gearEndless812.test.mjs  62.9kb
+
+⚡ Done in 4ms
+✅ Gear Knight 8~12사이클 재계측 통과 485건
+SUITE gear-endless-812 rc=0 25s
+
+> vite-react-typescript-starter@0.0.0 test:void-dodge
+> esbuild tests/voidDodge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodge.test.mjs && node .tmp-test/voidDodge.test.mjs
+
+
+  .tmp-test/voidDodge.test.mjs  52.3kb
+
+⚡ Done in 6ms
+✓ voidDodge 하네스 테스트 51건 모두 통과
+SUITE void-dodge rc=0 14s
+
+> vite-react-typescript-starter@0.0.0 test:void-endless
+> esbuild tests/voidEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndless.test.mjs && node .tmp-test/voidEndless.test.mjs
+
+
+  .tmp-test/voidEndless.test.mjs  52.5kb
+
+⚡ Done in 4ms
+✓ voidEndless 무한모드 계측 테스트 104건 모두 통과
+SUITE void-endless rc=0 6s
