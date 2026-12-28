@@ -7,7 +7,7 @@
 - 채택 후보: **`b0c46e0`** (CMD-028 · 코드 `ca40ece`·문서 `0811c04`·검수 기록 `b0c46e0`)
 - 작업 격리: worktree **`/workspace/BBS_beta_642_release_cmd029`** · 브랜치 **`tmp/beta-642-release-cmd029`** (`b0c46e0` 기반, 기존 worktree 무수정)
 - 버전: **`Beta 6.4.2`** (PATCH) · 게시 시작 시각 **`2026.12.28 14:00 KST`** (`#8259` `YYYY.MM.DD HH:MM KST` · 패치노트 최상단 = 버전·패치노트 편집 시점)
-- 상태: **배포 완료 `7198bc0`** (일반 fast-forward push 14:11:33–14:11:36 KST · Actions `Deploy to GitHub Pages` run **`52229613804` success** · deploy 완료 14:12:33 KST) · **양쪽 라이브 스모크 53/53 × Pages·Vercel 통과** · **GPT 최종 검수 대기** · 미지원 다중 탭 유실은 **기술적 미해결** — 추적 상태는 최종 검수 통과 시 **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**으로만 기록한다(`FIXED_LIVE` 금지).
+- 상태: **GPT 최종 검수 합격 `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`** (2026-12-28 14:3x KST · 41s 처리 · 스레드 `6b1fcada-cb04-83e8-9c81-6d29bca0c854` · 원문 `docs/data/beta-642/release/gpt_review_cmd029.txt`) · 배포 완료 **`7198bc0`**(일반 fast-forward push 14:11:33–14:11:36 KST · Actions `Deploy to GitHub Pages` run **`52229613804` success** · deploy 완료 14:12:33 KST) · **양쪽 라이브 스모크 53/53 × Pages·Vercel 통과** · 추적 상태 **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`** 확정 · 미지원 다중 탭 유실은 **기술적 미해결**(`FIXED_LIVE` 금지).
 
 ---
 
@@ -53,7 +53,7 @@ GPT가 GitHub 기준선 `bestRecords.ts`·`achievements.ts` 판별 함수를 직
 | 안내 컴포넌트 렌더링 → 흰 화면·React 렌더링 오류 0 | **PASS** | `react-dom/server renderToStaticMarkup(StorageLimitNotice)`: available `''` · unsupported 제목/본문/`role="note"`/클래스 · locks getter·request getter·navigator 예외 3종 `''`(렌더 오류 0) (I1~I5) |
 | 구조 회귀 | **PASS** | 공용 판별 모듈 부작용 API 0·try/catch 3개 이상·기록/업적 중복 판별 0 (J1~J3) |
 
-> 참고: 데이터 쓰기 0 검사는 저장소 가용성 프로브 키(`__clocktower_probe__`·`__clocktower_ach_probe__` — 기존 헬퍼가 setItem→removeItem으로 남기지 않는 값)를 제외한 실제 데이터 키 쓰기 횟수로 측정했다. 기록·업적 키는 모두 null 유지.
+> 참고: 데이터 쓰기 0 검사는 저장소 가용성 프로브 키(`__clocktower_probe__`·`__clocktower_ach_probe__` — 기존 헬퍼가 setItem→removeItem으로 남기지 않는 값)를 제외한 실제 데이터 키 쓰기 횟수로 측정했다. 기록·업적 키는 모두 null 유지. **표현 기준(GPT 최종 검수 확인)**: 「무락 쓰기 0」은 기록·업적의 **실제 데이터 키 쓰기 0**을 뜻한다. 기존 저장소 가용성 프로브의 임시 쓰기·삭제까지 포함해 모든 저장소 접근이 없었다고 표현하지 않는다.
 
 ---
 
@@ -120,7 +120,7 @@ GPT가 GitHub 기준선 `bestRecords.ts`·`achievements.ts` 판별 함수를 직
 | 5 | 정상 Web Locks 지원 환경: 불필요한 저장 안내 0(타이틀 `role="note"` 0·안내 문구 0 · 모바일 320/390 동일) | PASS | PASS |
 | 6 | Web Locks 미지원 모사: 첫 저장 이전 빈 저장소에서도 타이틀 안내(제목·본문·1개)·저장 키 0 | PASS | PASS |
 | 7 | 미지원 4보스(크로노·기어 나이트·보이드·미러) 결과 화면 공용 안내 — 승리·안내 문구·`role="note"` | PASS | PASS |
-| 8 | 미지원 연습 모드 결과: 안내 미표시(`role="note"` 0) | PASS | PASS |
+| 8 | 미지원 연습 모드 결과: 안내 미표시(`role="note"` 0). 참고: 라이브 JSON은 **연습 모드 미표시를 직접 검증**하고, 기어 나이트·보이드 TEST 모드 미표시는 소스의 조건부 렌더링(`!isPractice && !isPlaytest`)으로 확인했다 — TEST 모드까지 별도 실브라우저 검사로 수행했다고 확대 기록하지 않는다 | PASS | PASS |
 | 9 | 락 거부·타임아웃: 무락 쓰기 0(기록·업적 키 null·두 락 요청 시도)·기존 보류 안내(`업적 저장 대기 중`·탭 종료 한계)·미지원 안내 미표시 | PASS | PASS |
 | 10 | 손상 원문(기록·업적) `.backup` 보존·원문 불변·기존 안내 공존 / 상위 `schemaVersion:2` 읽기 전용·원문 불변·기록/업적 락 요청 0·미지원 안내 미표시 | PASS | PASS |
 | 11 | 기록 복원(12초·2사이클 3단계) · **히든 업적 1/4만 노출·미획득 3건 이름 비노출** · 저장 키 2개 외 추가 0 | PASS | PASS |
@@ -156,9 +156,23 @@ git diff -- src public package.json tests                    # 스테이징되�
 git commit -m "revert: Beta 6.4.2 -> Beta 6.4.1 (de66fec / 7dc8b22 기준)"
 git push origin HEAD:main
 ```
-- **추가 조건**: ① 이후 다른 업데이트가 추가되었다면 해당 후속 변경은 보존한다 ② 역사 문서·QA 원자료(`docs/data/beta-642/`·`scripts/beta642*`)는 보존한다 ③ **부분 롤백 시 `package.json` 전체 복원 금지** — 이번 CMD의 `test:storage-lock-boundary-cmd029` 항목(과 CMD-028의 `test:storage-notice-cmd028`)만 수동 제거하고 이후 CMD의 테스트 체인은 보존한다 ④ 롤백을 위해 사용자의 `localStorage`·기존 업적을 삭제하지 않는다 ⑤ Beta 6.4.1로 롤백하면 미지원 환경 저장 한계 안내가 사라진다(저장 알고리즘은 양 버전 동일 — 미해결 위험 상태 그대로).
+- **추가 조건(GPT 최종 검수 보완 반영)**: ① **이후 업데이트가 추가된 상태에서는 `7dc8b22..origin/main` 범위 전체를 무조건 revert하지 않는다 — Beta 6.4.2 관련 커밋만 식별해 revert하고 이후 변경은 보존한다** ② 역사 문서·QA 원자료(`docs/data/beta-642/`·`scripts/beta642*`)·사용자의 저장 데이터(`localStorage`·기존 업적)는 롤백 과정에서도 보존한다(삭제 금지) ③ **부분 롤백 시 `package.json` 전체 복원 금지** — 이번 CMD의 `test:storage-lock-boundary-cmd029` 항목(과 CMD-028의 `test:storage-notice-cmd028`)만 수동 제거하고 이후 CMD의 테스트 체인은 보존한다 ④ **Beta 6.4.1 전체 롤백 시 안내뿐 아니라 P0 환경 판별 예외 보호(`561a6de`: navigator 접근 예외·locks.request getter 예외 fail-closed)도 함께 제거된다** — 저장 알고리즘은 양 버전 동일(미해결 위험 상태 그대로)이며, 환경 판별 예외 재노출 위험이 있다.
 - 현재 정상 운영 중이므로 실제 롤백은 진행하지 않는다.
 
 ## 7. 미검증 유지
 
 사람 직접 플레이·청취 0 · Android/iOS 실기기 0 · Firefox/WebKit 0(Chromium만 설치) · 하드웨어 GPU 0 · 물리 120/144Hz 0 · 실제 Supabase 쓰기 0(라이브 GET 읽기만 · 테스트 컨텍스트 DB 요청 0) · 10분 단일 자연 생존 미달 · **Web Locks 미지원 환경의 다중 탭 동시 저장 유실은 기술적 미해결**(안내로 위험 고지 — 완화 조치 · `FIXED_LIVE` 금지 · `RISK_DISCLOSED — TECHNICAL_FIX_PENDING`) · 혼합 버전(구버전 탭+신버전 탭) 경합 별도 범위 · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지.
+
+
+---
+
+## 8. GPT 최종 검수 결과 (2026-12-28 14:3x KST · 41s 처리 · 스레드 `6b1fcada-cb04-83e8-9c81-6d29bca0c854` · 원문 `docs/data/beta-642/release/gpt_review_cmd029.txt`)
+
+- **판정**: **합격 — `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`** — Beta 6.4.2 최종 검수 합격 · 릴리스 커밋 `7198bc0` · 2026.12.28 14:00 KST 게시 · 14:12:33 KST Pages 배포 완료 · 롤백 기준 Beta 6.4.1 `de66fec` · **추가 재배포 및 실제 롤백 필요 없음**.
+- **단계 판정**: P0 환경 판별 예외 경계 수정 합격 · P1 독립 릴리스 후보 확정 합격 · P2 최종 릴리스 검증 16항 합격 · P3 자율 배포 합격 · P4 양쪽 라이브 스모크 합격 · P5 문서·증거·롤백 관리 「합격·문서 표현 일부 정정」.
+- **P0 수정(`561a6de`) 승인**: 실제 재현된 경계만 수정(navigator 접근 예외 → 불명확·Fail-closed, `navigator.locks.request` getter 예외 → 예외 처리·불명확) · 기록 병합·업적 지급 알고리즘 변경 0 · 명확한 미지원 폴백 유지 · 불명확 환경 무락 저장 금지 · 영구 회귀 40건 추가 · 기존 CMD-028 50검사 유지 · UI 렌더 예외 전파 방지 검사 추가. 기존 A6 기대값 `unsupported`→`unclear` 변경은 **수정된 안전성 계약에 맞춘 정당한 변경**으로 인정.
+- **표현 정정 반영**: 「무락 쓰기 0」은 기록·업적 실제 데이터 키 쓰기 기준(저장소 가용성 프로브 임시 쓰기·삭제 제외 — 모든 저장소 접근 부재로 표현 금지) · TEST 모드 미표시는 소스 조건부 렌더링 확인으로만 기록(실브라우저 검사 확대 금지) · 롤백 문서에 ① 이후 업데이트 존재 시 `7dc8b22..origin/main` 전체 revert 금지·Beta 6.4.2 관련 커밋만 식별 ② Beta 6.4.1 롤백 시 P0 환경 판별 예외 보호도 제거됨 명시.
+- **성능·기준선**: 초기 JS Beta 6.4.1 288,566 B → CMD-028 후보 288,947 B → Beta 6.4.2 288,995 B(`+429 B · +0.149%`, 권장 +1 kB 이내) · 타이틀 조작 60ms/모바일 모사 230ms — 중대한 로딩 성능 회귀 없음(실기기 성능 향상 보증 아님) · **공식 테스트 기준선 29스위트 6,343건 + 별도 frame-pacer 64/64** 갱신 · 전체 ESLint 기존 120 문제는 증가 0으로 차단 사유 아님(기술 부채 유지·신규 0 정책).
+- **배포·경계 확인**: Actions `52229613804` build·deploy success · 양쪽 라이브 QA 각 53/53 `ok:true` · 일반 fast-forward push·force push/태그 삭제 없음·패치노트 40 보존 총 41항목·정상 지원 불필요 안내 0·미지원 첫 저장 이전 안내·운영 DB 쓰기 0·기존 음원·4보스 전투 유지·Glitch/Root 신규 노출 0 적합.
+- **추적 항목 최종 상태**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**(라이브 반영 완료 · 기술적 미해결 유지 · `FIXED_LIVE` 금지) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 미해결 유지 · `ACHIEVEMENT_MULTITAB_CONCURRENCY_CHECK_PENDING`·`RECORDS_UNKNOWN_ENTRY_BACKUP_FIX_PENDING`(보호 경로 한정)·`MIRROR_G1_SFX_TIMING_CHECK_PENDING` `FIXED_LIVE` 유지 · `VISUAL_FLICKER_FOLLOWUP_PENDING` 추적 유지 · `LONG_RUN_NATURAL_SURVIVAL_PENDING` 미검증 유지 · IndexedDB 정본은 조건부 장기 후보 보존(이번 단계 저장 시스템 추가 변경 0).
+- **다음 작업 `CMD-20261225-030` 확정 — 기존 4보스 난이도·게임성 종합 비교**(`READY_FOR_NEXT_CYCLE` · 분석·설계 전용 · 배포 금지 · 기준 라이브 Beta 6.4.2 `7198bc0` · 문서 기준 커밋 `5f83eb1` · 격리 worktree `/workspace/BBS_boss_balance_review_cmd030` · 브랜치 `tmp/boss-balance-review-cmd030` · `docs/CROSS_BOSS_BALANCE_REVIEW_CMD030_20261228.md` · `docs/data/cross-boss-balance-cmd030/` · 게임 소스 변경 0 · 운영 DB 접근·쓰기 0 · 원격 push·머지·배포 0 · 공식 29스위트 6,343건·frame-pacer 64/64 유지) — **이번 사이클에는 착수하지 않고 기록·보고만 한다.**
