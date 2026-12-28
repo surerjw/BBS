@@ -1,0 +1,173 @@
+{
+  "command": "CMD-20261225-028",
+  "generatedAt": "2026-12-28 (Asia/Seoul)",
+  "base": {
+    "live": "Beta 6.4.1 de66fec",
+    "originMain": "7dc8b22",
+    "fetch": "first attempt 403 -> retry 1 success, origin/main 7dc8b22 unchanged"
+  },
+  "worktree": "/workspace/BBS_storage_notice_cmd028",
+  "branch": "tmp/storage-fallback-notice-cmd028",
+  "typecheck": {
+    "exit": 0,
+    "log": "logs/typecheck.log"
+  },
+  "eslint": {
+    "src": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 1,
+      "warning": "BossBattle.tsx:1266 react-hooks/exhaustive-deps (7dc8b22 기존 경고, 신규 0)",
+      "log": "logs/eslint-src.log"
+    },
+    "full": {
+      "problems": 120,
+      "errors": 110,
+      "warnings": 10,
+      "baselineAt7dc8b22": {
+        "problems": 120,
+        "errors": 110,
+        "warnings": 10
+      },
+      "newProblems": 0,
+      "log": "logs/eslint-all.log"
+    }
+  },
+  "tests": {
+    "existingSuites": 27,
+    "existingTests": 6253,
+    "newSuites": 1,
+    "newTests": 50,
+    "totalSuites": 28,
+    "totalTests": 6303,
+    "allPass": true,
+    "splitRunNote": "npm test 체인은 26스위트 완료 후 shell 300s 상한에 걸려 중단(실패 아님) → 마지막 beta641-backup-boundary 41건과 신규 storage-notice-cmd028 50건을 각각 실행해 모두 exit 0. 합산 28스위트 6,303건.",
+    "suites": {
+      "nickname": 76,
+      "auth": 67,
+      "chronoCurve": 404,
+      "achievements": 51,
+      "voidBoss": 545,
+      "voidCollapseFade": 37,
+      "gearKnight": 81,
+      "playtest": 91,
+      "gearTwinThrowRoom": 1398,
+      "gearEndless": 205,
+      "gearEndless812": 485,
+      "voidDodge": 51,
+      "voidEndless": 104,
+      "mirrorBoss": 984,
+      "mirrorGenerator": 255,
+      "mirrorRender": 56,
+      "mirrorBattle": 122,
+      "mirrorRampage": 31,
+      "soundBgm": 139,
+      "recordsIntegrity": 89,
+      "recordsWebLocks": 197,
+      "mirrorEdge": 490,
+      "gearBalance640": 55,
+      "mirrorSfxTiming": 37,
+      "recordsBackupIntegrity": 41,
+      "achievementIntegrity": 121,
+      "beta641BackupBoundary": 41,
+      "storageNoticeCmd028": 50
+    },
+    "requiredExistingCounts": {
+      "recordsWebLocks": 197,
+      "recordsBackupIntegrity": 41,
+      "achievementIntegrity": 121,
+      "beta641BackupBoundary": 41
+    },
+    "logs": [
+      "logs/npm-test-chain.log",
+      "logs/npm-test-beta641-boundary.log",
+      "logs/npm-test-storage-notice-cmd028.log"
+    ]
+  },
+  "framePacer": {
+    "passed": 64,
+    "total": 64,
+    "log": "logs/frame-pacer.log"
+  },
+  "g1Sfx": {
+    "allPass": true,
+    "g1OnTime": 278,
+    "g1Activations": 278,
+    "file": "g1-sfx.json",
+    "log": "logs/g1-sfx.log"
+  },
+  "build": {
+    "envLessViteBuild": "success",
+    "log": "logs/vite-build.log",
+    "baselineIndexJs": {
+      "file": "index-BTZ5q8md.js",
+      "bytes": 288566
+    },
+    "candidateIndexJs": {
+      "file": "index-DmJDfr6e.js",
+      "bytes": 288947
+    },
+    "deltaBytes": 381,
+    "deltaPercent": 0.132,
+    "limitBytes": 1024,
+    "withinLimit": true,
+    "css": {
+      "file": "index-BGBmzMyn.css",
+      "bytes": 38123
+    },
+    "bossChunks": {
+      "BossBattle": 35766,
+      "GearKnightBattle": 33716,
+      "VoidBattle": 49561,
+      "MirrorBattle": 54209
+    }
+  },
+  "audioSha256": {
+    "tracks": {
+      "chrono.mp3": {
+        "public": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "dist": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f"
+      },
+      "gearknight.mp3": {
+        "public": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "dist": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7"
+      },
+      "mirror.mp3": {
+        "public": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "dist": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd"
+      },
+      "title.mp3": {
+        "public": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "dist": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06"
+      },
+      "void.mp3": {
+        "public": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "dist": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+      }
+    },
+    "unchangedVsBeta641": true
+  },
+  "boundaries": {
+    "srcGameLines": 0,
+    "publicLines": 0,
+    "distGlitchMatches": 0,
+    "dbWrites": 0,
+    "dbRequests": "browser QA에서 /rest/v1/** 차단·기록(env-less 빌드 Supabase 미설정으로 실제 요청 0)",
+    "versionMarkingUnchanged": "Beta 6.4.1",
+    "patchNotesChanged": false,
+    "originPush": false,
+    "merge": false,
+    "deploy": false,
+    "forcePush": false,
+    "newLocalStorageKeys": 0,
+    "indexedDb": false,
+    "userTracking": false,
+    "lockLeaseHeartbeatLeaderElection": false
+  },
+  "p2BrowserQa": {
+    "file": "p2-browser-qa.json",
+    "passed": 64,
+    "total": 64,
+    "log": "logs/browser-qa.log"
+  }
+}

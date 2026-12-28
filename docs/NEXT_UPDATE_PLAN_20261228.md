@@ -3,7 +3,7 @@
 - 작성·제출: **피클**(CLOCK TOWER 개발·QA 담당) · 검증·보고 창구: 주 에이전트 루나·ChatGPT 스레드 · 2026-12-28
 - **상태: `APPROVED`** — GPT `CMD-20261225-025` 검수(2026-12-28 11:4x KST)에서 차기 운영 계획서로 채택되고 보완 5건(① Beta 6.4.1 버전 분류 PATCH 확정 ② CMD-026 선행 게이트에 읽기 경로 동기 백업 경합 최종 검증 포함 ③ P2 범위에 업적 저장 안전성 포함 ④ 작성 담당자 정정(초안의 '루나' 표기 → 실제 작성·제출 담당 피클) ⑤ 기술 완료와 콘텐츠 완료 구분 유지)을 반영해 확정했다. 기존 마스터 계획서는 운영 규칙 문서로 유지하고 이 문서를 그 아래 실행 로드맵으로 연결한다.
 - 근거: `docs/AUTONOMOUS_EXECUTION_MASTER_PLAN_20261225.md`(운영 규칙·대체 항목 표·§3 우선순위·§9 4보스 전수 검증·§10 Glitch/Root 조건·§12 계획서 갱신) + 승찬님 지시 `#8171`·`#8182`·`#8202`·`#8238`·`#8259` + GPT `CMD-024`·`CMD-025` 검수 + 2026-12-28까지의 실제 작업 결과(CMD-014~025)
-- 현재 라이브: **Beta 6.4.1 `de66fec`** (2026.12.28 12:04 KST 게시 · Pages 12:18:08 KST 배포 완료 · CMD-20261225-026 최종 검수 합격 `LIVE_VERIFIED`/`RELEASE_ACCEPTED`/`COMPLETED`) · 롤백 기준 Beta 6.4.0 `f8c1fd3` / 배포 직전 main `3e743f0` · 공식 자동 테스트 기준선 **27스위트 6,253건** · **다음 작업 `CMD-20261225-027`**(Web Locks 미지원 환경 기록·업적 저장 안전성 개선 타당성 검증 — `READY_FOR_NEXT_CYCLE`, 착수는 다음 사이클)
+- 현재 라이브: **Beta 6.4.1 `de66fec`** (2026.12.28 12:04 KST 게시 · Pages 12:18:08 KST 배포 완료 · CMD-20261225-026 최종 검수 합격 `LIVE_VERIFIED`/`RELEASE_ACCEPTED`/`COMPLETED`) · 롤백 기준 Beta 6.4.0 `f8c1fd3` / 배포 직전 main `3e743f0` · 공식 자동 테스트 기준선 **27스위트 6,253건** · **CMD-20261225-027 완료**(기술 검수 합격 `COMPLETED` · `docs/STORAGE_FALLBACK_AUDIT_CMD027_20261228.md`) · **CMD-20261225-028 로컬 후보 완료**(Beta 6.4.2 로컬 후보 · 커밋 `ca40ece` · `docs/STORAGE_FALLBACK_NOTICE_CMD028_20261228.md` · GPT 검수 대기 · push/배포 0) — 신규 테스트 기준선 후보 28스위트 6,303건(GPT 검수 확정 전 공식 기준선 27스위트 6,253건 유지)
 - 이 문서는 확정된 차기 계획서이며, 항목별 착수·배포는 각 CMD 지시와 마스터 계획서의 경계를 따른다. 기존 마스터 계획서·과거 계획서(`NEXT_UPDATE_PLAN_20261213.md` 등)·역사 기록은 삭제하지 않는다.
 
 ## 0. 한 장 요약
@@ -11,7 +11,7 @@
 | 순서 | 항목 | 상태 | 성격 | 선행·경계 |
 |---|---|---|---|---|
 | **P1** | **Beta 6.4.1 통합 최종 검증·배포** (CMD-026) | **완료** — `de66fec` 라이브 배포(2026.12.28 12:04 KST 게시) · GPT 최종 검수 합격(2026-12-28) · 게이트 17항·27스위트 6,253건·Pages/Vercel 41/41·G1 프로브 allPass | 릴리스(PATCH) | 종료 · 롤백 Beta 6.4.0 `f8c1fd3` / `3e743f0` |
-| **P2** | Web Locks 미지원 기록·업적 저장 안전성 개선 **타당성** | **다음 작업 `CMD-20261225-027` 확정(`READY_FOR_NEXT_CYCLE`)** · 추적 항목 `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` | 조사·설계·실험(로컬) → 별도 구현 CMD | worktree `/workspace/BBS_storage_fallback_cmd027` · 브랜치 `tmp/storage-fallback-audit-cmd027` · 기준 Beta 6.4.1 `de66fec` · 게임 소스 수정·배포 금지 · 저장 구조 전면 변경은 별도 CMD 검수 후 |
+| **P2** | Web Locks 미지원 기록·업적 저장 안내·상태 표시 개선 (CMD-027 타당성 → CMD-028 구현) | **CMD-027 완료**(기술 검수 합격 `COMPLETED` — 현행 유지 + 제한적 안내 권고) · **CMD-028 로컬 후보 완료(`ca40ece`, Beta 6.4.2 로컬 후보, GPT 검수 대기)** · 추적 `RECORDS_...`·`ACHIEVEMENTS_...` = **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**(완화 안내 · 저장 안전성 해결 아님 · `FIXED_LIVE` 금지) + `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지 | 안내·상태 표시(로컬) → GPT 검수 후 별도 릴리스 CMD | worktree `/workspace/BBS_storage_notice_cmd028` · 브랜치 `tmp/storage-fallback-notice-cmd028` · 기준 Beta 6.4.1 `de66fec` · 저장 구조 변경(IndexedDB 정본·락 리스) 금지 · push·배포 금지 |
 | **P3** | 기존 4보스 난이도 개선 후보 **종합 비교** | 분석 대기(개별 QA·기어 나이트 곡선 완료) | 분석·설계 우선(코드 변경 없음) | 사람 직접 플레이 피드백은 언제든 최우선 |
 | **P4** | 실기기·브라우저 호환성·장시간 생존 검증 | 지속 대기(자동화 불가 항목 분리) | 검증 계획·자동화 가능분 로컬 | 실기기·Firefox/WebKit·HW GPU·120/144Hz·10분 자연 생존 |
 | **P5** | Glitch v1 기존 후보 최신 기준 정합성 점검 | 동결(`origin/glitch-v1`, 미출시) | 로컬 점검만(음원 공개 금지) | 미러 직접 플레이 완료 판정 전 신규 콘텐츠 구현·출시 금지 |
@@ -35,15 +35,14 @@
 - **경계**: 배포 전 `origin/main` 최신 정상 커밋 재기록·롤백 기준 Beta 6.4.0 `f8c1fd3` · fast-forward push만 · 부분 롤백 시 `package.json` 전체 복원 금지(마스터 §7-2) · 대규모 DB/외부 설정 변경 없음.
 - **완료 기준**: Actions success + Pages/Vercel 라이브 스모크 + GPT 최종 배포 검수(`LIVE_VERIFIED`/`RELEASE_ACCEPTED`/`COMPLETED`).
 
-## P2. Web Locks 미지원 기록·업적 저장 안전성 개선 타당성 (확정 CMD: `CMD-20261225-027` — `READY_FOR_NEXT_CYCLE`)
+## P2. Web Locks 미지원 기록·업적 저장 안내·상태 표시 개선 (CMD-027 완료 → CMD-028 로컬 후보 완료 · GPT 검수 대기)
 
-- **CMD-027 (2026-12-28 GPT 확정·기록만·착수 안 함)**: worktree `/workspace/BBS_storage_fallback_cmd027` · 브랜치 `tmp/storage-fallback-audit-cmd027` · 기준 라이브 Beta 6.4.1 `de66fec` · 문서 커밋 `a8254d8` · 로컬 조사·설계·실험 · **게임 소스 수정·Beta 6.4.2 표기·원격 push·배포·운영 DB 접근·외부 서비스 설정 변경 금지**. P0 환경 3분류(Web Locks 사용 가능/거부·타임아웃/미지원)·공식 호환성 자료 기록·사용자 비율 임의 추정 금지 → P1 폴백 결함 재현(서로 다른 키·동일 키 최고값·서로 다른 업적·동일 업적 최고 지표·백업 경쟁·탭 종료/새로고침·용량 부족·미지원 스키마·지원/미지원 탭 혼합·구버전 탭과 Beta 6.4.1 혼합) → P2 후보 비교 A IndexedDB 트랜잭션(우선 비교 권장) / B 단일 저장 담당 탭 / C BroadcastChannel / D localStorage 락 리스 / E 보수적 저장 보류 / F 기존 폴백 유지 → P3 별도 하네스 실험(기록 4페이지 30·동일 ID 30·업적 4페이지 30·동일 업적 30·백업·원본 20·담당 탭 종료 승계 20·실패 복원 10 + 결정론적 배리어) → P4 10개 평가 기준 → P5 채택/미채택 권고(`docs/STORAGE_FALLBACK_AUDIT_CMD027_20261228.md` · `docs/data/storage-fallback-cmd027/`). 원문 전문 `docs/data/beta-641/release/gpt_review_cmd026.txt`.
-- **공통 추적**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` 유지·CMD-027. 구버전 탭과 신버전 탭이 공존할 때의 저장 경합도 CMD-027 검토 대상에 추가.
-- **배경**: CMD-024 P3에서 `navigator.locks` 미지원 환경의 기록 동기 폴백이 4페이지 동시 제출 5/5 라운드에서 유실을 보였다(기존 best-effort 계약 한계, 신규 결함 아님으로 등록). CMD-025에서도 Web Locks 미지원 업적 폴백의 4개 업적 동시 지급 5라운드 보존 개수가 **`[1,2,1,1,1]`** 로 기록됐다(`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` 신규 등록).
-
-- **배경**: CMD-024 P3에서 `navigator.locks` 미지원 환경의 기록 동기 폴백이 4페이지 동시 제출 5/5 라운드에서 유실을 보였다(기존 best-effort 계약 한계, 신규 결함 아님으로 등록). CMD-025에서도 Web Locks 미지원 업적 폴백의 4개 업적 동시 지급 5라운드 보존 개수가 **`[1,2,1,1,1]`** 로 기록됐다(`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` 신규 등록). Beta 6.4.1 배포 후 **기록·업적 공통 분석을 하나의 분석 CMD로 묶는 것을 권장**(GPT CMD-025 검수).
-- **할 일(로컬 조사·설계 우선)**: ① 미지원 환경 점유율·영향 범위 추정(구형 브라우저·임베디드 WebView) ② 대안 비교 — **IndexedDB 트랜잭션 · 단일 탭 쓰기 위임 · 브라우저 간 메시지 전달** 등(단순 `localStorage` 락 리스나 `BroadcastChannel`만으로 완전한 배타 저장이 보장된다고 가정하지 않는다) ③ 각 대안의 지연·복잡도·기존 계약(동기 반환·낙관 뷰·기록 197건·백업 41건·업적 121건) 영향 ④ 채택 권고(또는 현행 유지 권고)와 별도 구현 CMD 제안.
-- **경계**: 이 항목 자체는 설계·분석만(코드 변경은 별도 CMD). **저장 구조 전면 변경은 별도 CMD 검수 후 진행**하고 성급하게 전면 교체하지 않는다.
+- **CMD-027 완료(2026-12-28 · GPT 기술 검수 합격 `COMPLETED` · 로컬 커밋 `feb230d`·`c3127f6` · push/배포 0)**: `docs/STORAGE_FALLBACK_AUDIT_CMD027_20261228.md` · `docs/data/storage-fallback-cmd027/` 보존. P0 환경 3분류 확정(available / 거부·타임아웃 fail-closed / 미지원 동기 RMW / unclear fail-closed) · 공식 호환성 기록(MDN·caniuse; Safari <15.4는 Web Locks·BroadcastChannel 둘 다 없음 · 사용자 비율 추정 안 함) · P1 결함 재현(결정론 11/11 · 실브라우저 4페이지 기록 5/5 유실 · 업적 `[1,1,1,1,1]` · 혼합 0/5) · P2/P3 대안 6종 실험(A IndexedDB 30/30×4·20/20·20/20·10/10 등 · F 0/30·13/30·0/30·13/30·0/20·N/A·10/10) · P5 **현행 유지(F) + 제한적 경고·안내 정책 개선 권고**(A는 조건부 장기 후보 · B+C·D·E 미채택). **미지원 환경 데이터 유실은 미해결 유지.**
+- **CMD-028 로컬 후보 완료(2026-12-28 · Beta 6.4.2 로컬 후보 · 커밋 `ca40ece` · GPT 검수 대기 · push/배포 0)**: `docs/STORAGE_FALLBACK_NOTICE_CMD028_20261228.md` · `docs/data/storage-fallback-cmd028/`. 공용 판별 `src/lib/storageLockEnvironment.ts`(기존 `bestRecords.ts`·`achievements.ts`의 동일 복제 902자 단일화) + 공용 컴포넌트 `StorageLimitNotice`를 **타이틀 기록 영역 + 4보스 결과 화면**에 동일 정책으로 배치. 4환경 구분: 정상 지원 기존 UI 유지(불필요 경고 0) / **명확히 미지원은 다중 탭 감지 여부와 무관하게 한계 안내**(권장 문구 원문 그대로) / 락 거부·타임아웃 기존 보류 안내 유지 / 불명확 기존 fail-closed 유지. 새 `localStorage` 키·별도 DB·사용자 추적·리스/heartbeat/담당 탭 선출 0 · 저장 스키마·산식·읽기 경로 백업 락 보호·업적 병합 0줄 · 버전 표기·패치노트 0. **P2 실브라우저 QA 12항목 64/64 PASS**(미지원 단일 탭·4페이지·혼합·락 거부/타임아웃 무락 쓰기 0·용량 부족 거짓 성공 0·손상/상위 스키마·복원/히든·4보스 결과/재도전/타이틀·320/390px 가로 넘침/버튼 가림 0·구독자/리스너/타이머 잔존 0) · **P3 게이트**: typecheck 0 · `eslint src` 0 errors(기존 warning 1) · **28스위트 6,303건**(기존 27스위트 6,253 + 신규 영구 회귀 50) · frame-pacer 64/64 · G1 278/278 · env-less build `index-DmJDfr6e.js` 288,947 B(+381 B·+0.132%, +1 kB 이내) · 음원 5트랙 SHA 불변 · DB 쓰기 0 · Glitch 0. **완화 조치이며 저장 안전성 자체 해결(`FIXED_LIVE`) 아님 — `RISK_DISCLOSED — TECHNICAL_FIX_PENDING`.**
+- **이전 CMD-027 확정 지시 기록(역사)**: worktree `/workspace/BBS_storage_fallback_cmd027` · 브랜치 `tmp/storage-fallback-audit-cmd027` · 기준 Beta 6.4.1 `de66fec` · 로컬 조사·설계·실험 전용.
+- **추적**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**(GPT 검수 확인 후 확정; `FIXED_LIVE` 금지) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지.
+- **배경(역사)**: CMD-024 P3에서 Web Locks 미지원 환경 기록 동기 폴백이 4페이지 동시 제출 5/5 라운드에서 유실을 보였다. CMD-025에서도 미지원 업적 폴백 4개 동시 지급 5라운드 보존 `[1,2,1,1,1]`이 기록됐고, CMD-027에서 실브라우저 4페이지 보존 `[1,1,1,1,1]`·결정론 배리어 11/11로 재현 후 대안 6종을 평가해 「현행 유지 + 제한적 안내 개선」을 권고·수용했다.
+- **다음 단계**: CMD-028 GPT 기술 검수 → 채택 시 별도 릴리스 CMD(`Beta 6.4.2`)로 버전·패치노트 반영·배포 검증. 미지원 다중 탭 유실은 저장 구조 개선(IndexedDB A 조건부 후보 등) 별도 CMD 전까지 미해결로 남긴다.
 
 ## P3. 기존 4보스 난이도 개선 후보 종합 비교
 
@@ -74,13 +73,14 @@
 
 ## 1. 버전 계획
 
-- 다음 릴리스: **Beta 6.4.1(PATCH 확정)** — CMD-024+CMD-025 통합, 「전투 효과음 및 기록·업적 저장 안정성 개선」·`버그 수정`·`Wrench`·확정 5항(총 40항목, 기존 39개 유지). 게시 시각은 실제 배포 시작 시각 `YYYY.MM.DD HH:MM KST`(마스터 §1-5).
+- **Beta 6.4.2(로컬 후보 · CMD-20261225-028)**: Web Locks 미지원 환경 기록·업적 저장 안내·상태 표시 개선(저장 구조 변경 없음 · 커밋 `ca40ece` · GPT 검수 대기). 실제 버전 표기·패치노트 반영·배포는 GPT 검수에서 결정한다.
+- 다음 릴리스 **Beta 6.4.1(PATCH)** 은 2026-12-28 라이브 배포·최종 검수 합격 완료(`de66fec`).
 - 이후 기능 릴리스 후보는 P3(난이도 개선 후보 비교)에서 채택된 항목이 있을 때만; 없으면 PATCH 안정화·검증 항목(P2·P4·P5) 중심.
 - Glitch·Root 관련 버전은 조건(음원 라이선스·미러 완료 판정·승인) 충족 전까지 계획하지 않는다.
 
 ## 2. 지금 당장 할 수 있는 것 / 기다려야 하는 것
 
-- **지금(로컬·승인 불필요)**: P1(CMD-026 승인 시 최종 검증·자율 배포) · P2 타당성 조사 · P3 후보 종합 비교 · P5 정합성 점검 · P4 자동화 가능분.
+- **지금(로컬·승인 불필요)**: **CMD-028 GPT 검수 대기** · P3 후보 종합 비교 · P5 정합성 점검 · P4 자동화 가능분. (CMD-027 타당성 조사·CMD-028 구현 로컬 완료 · P1 Beta 6.4.1 릴리스 완료)
 - **기다림**: 승찬님 직접 플레이 피드백(P6, 오면 최우선) · 실기기/사람 청취/실브라우저(P4) · Glitch 음원 라이선스·공개 조건 · Root 제작 승인.
 - 확인 필요 항목이 걸려도 대기하지 않고 다른 독립 항목을 진행한다(마스터 §1-3·§8).
 
@@ -89,11 +89,12 @@
 - `LONG_RUN_NATURAL_SURVIVAL_PENDING` — 10분 단일 자연 생존 미달성(판당 합산 보고 금지)
 - `VISUAL_FLICKER_FOLLOWUP_PENDING` — 시각 픽셀 변화 후속(광과민 안전 보증 아님)
 - `GEARKNIGHT_DIFFICULTY_CURVE_FOLLOWUP_PENDING` — 불능 S2 vs S3·S4 격차
-- `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` — Web Locks 미지원 기록 폴백 경합
-- `ACHIEVEMENT_MULTITAB_CONCURRENCY_CHECK_PENDING` — **`FIXED_LOCAL — RELEASE_PENDING`**(Web Locks 지원 경로 · CMD-025 로컬 수정 완료)
-- `ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` — 신규 등록(Web Locks 미지원 업적 저장 안전성 · 5라운드 보존 `[1,2,1,1,1]`)
-- `RECORDS_UNKNOWN_ENTRY_BACKUP_FIX_PENDING` — CMD-026 최종 경계 검증 대기(읽기 경로 동기 백업 경합)
-- `MIRROR_G1_SFX_TIMING_CHECK_PENDING` — CMD-024 A로 `FIXED_LOCAL — RELEASE_PENDING`(Beta 6.4.1 배포 대기)
+- `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` — **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**(CMD-027 재현·기술 검수 합격 · CMD-028 로컬 안내 후보 완료 · GPT 검수 대기 · 저장 안전성 자체 해결 아님 · `FIXED_LIVE` 금지)
+- `ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` — **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**(CMD-027 실브라우저 4페이지 동시 지급 보존 `[1,1,1,1,1]` · CMD-028 로컬 안내 후보 완료 · GPT 검수 대기 · `FIXED_LIVE` 금지)
+- `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` — **신규 등록(CMD-027 검수)**: 구버전·신버전 탭 혼합 저장 경쟁 · Web Locks 지원/미지원 쓰기 경로 공유 경쟁 · IndexedDB 도입 시 정본–미러 불일치 위험 · 결정론 모델 검증과 실제 구버전 빌드 브라우저 검증 구분
+- `ACHIEVEMENT_MULTITAB_CONCURRENCY_CHECK_PENDING` — **`FIXED_LIVE`**(Web Locks 지원 및 동일 락 계약 준수 환경 한정 · Beta 6.4.1)
+- `RECORDS_UNKNOWN_ENTRY_BACKUP_FIX_PENDING` — **`FIXED_LIVE`**(Web Locks 보호 경로 한정 · Beta 6.4.1)
+- `MIRROR_G1_SFX_TIMING_CHECK_PENDING` — **`FIXED_LIVE`**(Beta 6.4.1)
 - 크로노·보이드·미러 밸런스 개선 후보(분석 대기) · 사람 직접 플레이·청취 · 실기기 · Firefox/WebKit · 하드웨어 GPU · 물리 120/144Hz · Glitch 음원 라이선스·공개 배포 조건 · 미러 콘텐츠 최종 완료 판정
 
 ## 4. 이 계획에서 지키는 선

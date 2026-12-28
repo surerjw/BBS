@@ -2096,3 +2096,14 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **추적 항목**: `ACHIEVEMENT_MULTITAB_CONCURRENCY_CHECK_PENDING` → 라이브 반영(Beta 6.4.1) · `MIRROR_G1_SFX_TIMING_CHECK_PENDING` → 라이브 반영(Beta 6.4.1) · `RECORDS_UNKNOWN_ENTRY_BACKUP_FIX_PENDING` → P0 경계 검증·수정·라이브 검증 완료(GPT 최종 검수 대기) · `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` 차기 우선 작업 유지.
 - **다음 실행 로드맵**: `docs/NEXT_UPDATE_PLAN_20261228.md`(APPROVED) 기준 ① Beta 6.4.1 통합 배포 **완료** ② Web Locks 미지원 기록·업적 저장 안전성 조사(차기 우선) ③ 기존 4보스 난이도·게임성 종합 비교(분석 우선) ④ 브라우저 호환성·모바일·장시간 안정성 ⑤ Glitch v1 정합성 점검(비교만) ⑥ 승찬님 직접 플레이 피드백 최우선 ⑦ Root 설계 문서 한정.
 - **미검증 유지**: 사람 직접 플레이·청취·Android/iOS 실기기·Firefox/WebKit·하드웨어 GPU·물리 120/144Hz·10분 단일 자연 생존·혼합 버전 경합·Web Locks 미지원 동시 저장 완전 안전성.
+
+
+## 2026-12-28 — CMD-20261225-028 Web Locks 미지원 환경 기록·업적 저장 안내 및 상태 표시 개선 로컬 후보 완료(Beta 6.4.2 로컬 후보 · GPT 검수 대기)
+
+- 기준 라이브 **Beta 6.4.1 `de66fec`** · 기준 `origin/main` `7dc8b22`(fetch 첫 403→재시도 성공·변동 0) · worktree `/workspace/BBS_storage_notice_cmd028` · 브랜치 `tmp/storage-fallback-notice-cmd028` · 로컬 커밋 **`ca40ece`** · push/배포 0.
+- **P0**: `lockEnvironment()` 902자 동일 복제 확인(`bestRecords.ts`·`achievements.ts`)→ 공용 `src/lib/storageLockEnvironment.ts` 단일화. 미지원=동기 폴백 / unclear·거부·타임아웃=fail-closed 유지. 동기 API 불변·판별 부작용 0. 기존 저장 상태·백업 안내 문구 목록 작성.
+- **P1**: 정상 지원 기존 UI(경고 0) / **명확히 미지원은 다중 탭 감지 여부와 무관하게 한계 안내**(`StorageLimitNotice` — 타이틀 기록 영역 + 4보스 결과 화면, 연습·TEST 제외, 권장 문구 원문 그대로) / 락 거부·타임아웃·불명확 기존 안내 유지. 새 localStorage 키·별도 DB·사용자 추적·리스/heartbeat/담당 탭 선출 0·저장 경로 0줄.
+- **P2**: 실브라우저 QA 12항목 **64/64 PASS** (`docs/data/storage-fallback-cmd028/p2-browser-qa.json`·`shots/` 26장) — 불필요 경고 0·미지원 단일/4페이지 안내·혼합 계약·락 거부/타임아웃 무락 쓰기 0·용량 부족 거짓 성공 0·손상/상위 스키마·복원/히든·4보스 결과/재도전/타이틀·320/390px·구독자/리스너/타이머 잔존 0.
+- **P3**: typecheck 0 · `eslint src` 0 errors(기존 warning 1) · **28스위트 6,303건**(기존 27스위트 6,253 + 신규 50) · frame-pacer 64/64 · G1 278/278 · env-less build 288,947 B(+381 B·+0.132%) · 음원 SHA 불변 · DB 0 · Glitch 0.
+- **추적**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**(완화 조치, 저장 안전성 자체 해결 아님·`FIXED_LIVE` 금지) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지.
+- 상세 `docs/STORAGE_FALLBACK_NOTICE_CMD028_20261228.md` · `docs/data/storage-fallback-cmd028/` · `docs/GPT_TO_PICKLE.md` 하단. **GPT 기술 검수·Beta 6.4.2 채택 판정 대기.**
