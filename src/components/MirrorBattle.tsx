@@ -8,11 +8,11 @@ import {
 import {
   MIRROR_RAMPAGE_WARMUP,
   MIRROR_RAMPAGE_WINDOW,
-  mirrorActivationIndex,
   mirrorHitTest,
   mirrorWarningStarts,
   type MirrorAttackId,
   type MirrorProgram,
+  type MirrorUnit,
 } from '../game/mirrorBoss';
 import { drawMirrorScene, drawMirrorWarnings } from '../game/mirrorRender';
 import { drawPlayer, drawParticles, drawFloats } from '../game/render';
@@ -81,6 +81,34 @@ const KEYS: Record<string, [number, number]> = {
 
 /** 전환 연출을 **프레임**으로 센다(탭 전환·일시정지에서 함께 멈춘다). */
 const TRANSITION_FRAMES = Math.round((MIRROR_TRANSITION_MS / 1000) * 60);
+
+/**
+ * 이 프레임(clock)에 발사음이 울려야 하는 **활성 시작 이벤트**의 키(없으면 -1).
+ *
+ * - 각 활성 구간(activation)의 **시작 프레임**에만 1회 울린다(활성 유지 전체를 대상으로 하지 않는다).
+ *   G1은 검격 띠마다 활성 시작이 12f 간격으로 겹치지만, 띠가 시작되는 프레임에 각각 1회 울린다.
+ * - 같은 유닛에서 같은 시작 프레임에 겹치는 활성(예: V1 폭발탄·파편)은 하나의 사건으로 묶어 1회만 울린다.
+ * - 키 = uid*10 + 첫 활성 인덱스(유닛당 활성은 최대 4개 — G1 띠 4개).
+ * - 호출부는 `s.fired` Set으로 활성 시작마다 1회를 보장하고, 일시정지·히트스톱 동안에는 `s.clock`이
+ *   전진하지 않으며, 재도전·단계 전환·연습 재시작 때 `s.fired`를 새로 만든다.
+ */
+function mirrorFireEventKey(unit: MirrorUnit, clock: number): number {
+  const activations = unit.activations;
+  for (let i = 0; i < activations.length; i += 1) {
+    const start = activations[i].start;
+    if (start !== clock) continue;
+    // 같은 시작 프레임을 공유하는 첫 인덱스만 사건으로 인정한다(V1 폭발탄·파편 = 폭발 1회).
+    let first = i;
+    for (let j = 0; j < i; j += 1) {
+      if (activations[j].start === start) {
+        first = j;
+        break;
+      }
+    }
+    return first === i ? unit.uid * 10 + i : -1;
+  }
+  return -1;
+}
 
 /** 반격 창 이동 속도 — 기존 보스와 같은 값(공격 창 2.6 / 반격 창 4.2). */
 const MOVE_SPEED_BOSS = 2.6;
@@ -728,11 +756,11 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
           }
           s.warnCursor += 1;
         }
-        // 발사음 — 유닛의 활성 구간(들어서는 첫 프레임)마다 1회. B4는 1단·2단 두 번 난다.
+        // 발사음 — 각 활성 구간이 **시작되는 프레임**에 1회(활성 유지 전체가 아님). V1 폭발탄·파편처럼
+        // 같은 시작 프레임의 활성은 한 사건으로 묶어 1회만 울린다. 본체/분신은 다른 음을 쓴다.
         for (const unit of s.program.units) {
-          const index = mirrorActivationIndex(unit, s.clock);
-          if (index < 0) continue;
-          const key = unit.uid * 10 + index;
+          const key = mirrorFireEventKey(unit, s.clock);
+          if (key < 0) continue;
           if (s.fired.has(key)) continue;
           s.fired.add(key);
           if (unit.entity === 'body') sfx.mirrorFire();
