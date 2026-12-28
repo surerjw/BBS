@@ -175,31 +175,27 @@
 
 ---
 
-## 6. 롤백 기준·절차
+## 6. 롤백 기준·절차 (GPT CMD-20261225-026 최종 검수 정정 반영)
 
 - **롤백 기준: Beta 6.4.0 `f8c1fd3` / 배포 직전 `origin/main` `3e743f0`**.
-- Beta 6.4.1은 **단일 PATCH 릴리스**로, CMD-024 A/B + CMD-025 A/B + CMD-026 P0 코드 + 테스트·문서가 한 트리에 있다. 전체 롤백은 **Beta 6.4.0과 동일한 `src`·`package.json`·테스트 체인**으로 되돌린다.
+- Beta 6.4.1은 **단일 PATCH 릴리스**로, CMD-024 A/B + CMD-025 A/B + CMD-026 P0 코드 + 테스트·문서가 한 트리에 있다(커밋 `7c48dd0`·`09345b6`·`da8dcfb`·`67f86e7`·`80ecf77`·`a59c37c`·`08535c3`·`de66fec`·`a8254d8` 및 이 검수 기록 커밋). 전체 롤백은 **Beta 6.4.0과 동일한 `src`·`package.json`·테스트 체인**으로 되돌린다.
 
 ```bash
 # 0) 최신 main에서 시작, force push 금지
 git fetch origin && git switch -c revert/beta-641-to-640 origin/main
-# 1) 이번 릴리스 커밋을 시간 역순으로 되돌린다(문서·테스트·하네스 포함)
-#    de66fec(release) · 08535c3 · a59c37c · 80ecf77(fix) · 6feea75·5d4cf56·9bf5192·dc7b965·653d233·8bb86a8·09345b6·7c48dd0 등
-#    origin/main..f8c1fd3 사이에 새로 들어온 커밋 목록을 먼저 확인:
+# 1) 실제 포함된 코드·테스트 커밋 목록을 모두 확정한다(일부만 되돌리지 말 것)
 git log --oneline 3e743f0..origin/main
-# 2) 위 목록을 역순으로 revert(--no-commit → 충돌 시 해결)
-git revert --no-commit <최신커밋> ... <dc7b965 바로 다음 커밋>
-# 3) 소스·테스트 체인이 Beta 6.4.0과 동일한지 확인
-git diff 3e743f0 HEAD -- src public package.json   # 출력 0줄이어야 함
-#    단, 이후 다른 업데이트가 추가된 시점에서 부분 롤백할 때는 package.json 전체를 과거 버전으로
-#    복원해 무관한 변경까지 제거하지 말고, 그 시점 기준으로 이번 CMD의 test:* 항목만 수동 제거한다.
+# 2) 이번 릴리스 범위 커밋을 시간 역순으로 revert 준비(충돌 시 해결)
+git revert --no-commit <최신 커밋> ... <dc7b965 바로 다음 커밋>
+# 3) revert 준비 이후 스테이징된 변경을 기준 커밋과 검증한다(아직 커밋 전이므로 --cached 사용)
+git diff --cached 3e743f0 -- src public package.json tests   # 출력 0줄이어야 함
+git diff -- src public package.json tests                    # 스테이징되지 않은 변경 0줄 확인
+# 4) 커밋 → 일반 fast-forward push(force 0) → Actions success → Pages·Vercel Beta 6.4.0 확인
 git commit -m "revert: Beta 6.4.1 -> Beta 6.4.0 (f8c1fd3 / 3e743f0 기준)"
-# 4) 일반 fast-forward push(force 0) → Actions success → Pages·Vercel Beta 6.4.0 확인
 git push origin HEAD:main
 ```
-- 문서·원자료(`docs/data/beta-641/`·`scripts/beta641*`)는 역사 증거로 보존한다. 장애 시 격리 브랜치에서 절차 검증 후 일반 ff push로 복구.
-
----
+- **추가 조건(GPT 검수)**: ① 향후 다른 업데이트가 추가되었다면 해당 후속 변경은 보존한다 ② 역사 문서·QA 원자료(`docs/data/beta-641/`·`scripts/beta641*`)는 보존한다 ③ 테스트 스크립트와 `package.json`의 테스트 체인 정합성을 확인한다(이후 시점의 부분 롤백 시 `package.json` 전체 복원 금지 — 이번 CMD의 `test:*` 항목만 수동 제거) ④ 롤백을 위해 실제 사용자의 `localStorage`나 기존 업적을 삭제하지 않는다 ⑤ **Beta 6.4.0으로 롤백할 경우 이미 해결했던 다중 탭 업적 경합·읽기 경로 백업 경합이 다시 노출될 수 있음을 장애 대응 문서에 명시**한다.
+- 현재 정상 운영 중이므로 실제 롤백은 진행하지 않는다.
 
 ## 7. 미검증 유지
 
