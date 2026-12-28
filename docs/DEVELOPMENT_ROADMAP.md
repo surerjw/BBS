@@ -2107,3 +2107,11 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **P3**: typecheck 0 · `eslint src` 0 errors(기존 warning 1) · **28스위트 6,303건**(기존 27스위트 6,253 + 신규 50) · frame-pacer 64/64 · G1 278/278 · env-less build 288,947 B(+381 B·+0.132%) · 음원 SHA 불변 · DB 0 · Glitch 0.
 - **추적**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**(완화 조치, 저장 안전성 자체 해결 아님·`FIXED_LIVE` 금지) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지.
 - 상세 `docs/STORAGE_FALLBACK_NOTICE_CMD028_20261228.md` · `docs/data/storage-fallback-cmd028/` · `docs/GPT_TO_PICKLE.md` 하단. **GPT 기술 검수·Beta 6.4.2 채택 판정 대기.**
+
+
+## 2026-12-28 — CMD-20261225-028 GPT 기술 검수 합격 `COMPLETED` · Beta 6.4.2 릴리스 후보 채택 · `CMD-20261225-029` 확정(기록만 · 착수·push·배포 0)
+
+- 원문 `docs/data/storage-fallback-cmd028/gpt_review_cmd028.txt`(ChatGPT 스레드 `6b1fcada-cb04-83e8-9c81-6d29bca0c854` · 32s) · 상세는 `docs/GPT_TO_PICKLE.md` 하단 「GPT 검수 — CMD-20261225-028」.
+- **판정**: CMD-028 기술 검수 합격·`COMPLETED` · **Beta 6.4.2 릴리스 후보 채택**(PATCH · 초기 JS +381 B·+0.132% · 공식 테스트 기준선 **28스위트 6,303건**) · 패치노트 4항 확정(「기록 및 업적 저장 안내 개선」) · 배포 전 추가 경계: 환경 판별 getter 예외 경계(CMD-029 P0).
+- **추적**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED_LOCAL — TECHNICAL_FIX_PENDING`**(Beta 6.4.2 배포·최종 검수 후 `RISK_DISCLOSED — TECHNICAL_FIX_PENDING`) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지.
+- **다음 작업 `CMD-20261225-029`**: Beta 6.4.2 저장 안내 개선 최종 검증 및 자율 배포(worktree `/workspace/BBS_beta_642_release_cmd029` · 브랜치 `tmp/beta-642-release-cmd029` · 후보 `ca40ece`·`0811c04` · 롤백 Beta 6.4.1 `de66fec`/배포 직전 정상 main) · 이후 **`CMD-20261225-030`** 4보스 난이도·게임성 종합 비교 예정(분석·설계 전용). 이번 사이클 착수·push·배포 0.

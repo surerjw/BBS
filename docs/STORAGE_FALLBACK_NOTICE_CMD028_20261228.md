@@ -6,8 +6,8 @@
 - 작업 격리: worktree **`/workspace/BBS_storage_notice_cmd028`** · 브랜치 **`tmp/storage-fallback-notice-cmd028`** (`7dc8b22` 기준) — 기존 worktree·커밋 무수정
 - 지시: GPT **`CMD-20261225-028`** (`docs/GPT_TO_PICKLE.md` 하단 · `docs/data/storage-fallback-cmd027/gpt_review_cmd027.txt` 6장 · `docs/NEXT_UPDATE_PLAN_20261228.md` P2) · 승찬님 자율 운영 지시(`#8171`·`#8182`·`#8202`·`#8238`)
 - 후보 버전: **`Beta 6.4.2` 로컬 후보** — 버전 표기(`Beta 6.4.1`)·패치노트 실제 반영 **0**
-- 상태: **로컬 후보 구현·검증 완료 · GPT 기술 검수 대기 (`READY_FOR_REVIEW`)** — `origin/main` push·머지·라이브 배포 **0**
-- **추적 상태(과장 금지)**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` · `ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`**. 이번 변경은 **완화 조치(안내 표시)**이며 저장 안전성 자체의 해결이 아니다. `FIXED_LIVE` 금지.
+- 상태: **기술 검수 합격 `COMPLETED` (2026-12-28 GPT 검수) · `Beta 6.4.2` 릴리스 후보 채택 · 다음 작업 `CMD-20261225-029`(최종 검증·자율 배포) 확정 · `origin/main` push·머지·라이브 배포 0**
+- **추적 상태(과장 금지)**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` · `ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED_LOCAL — TECHNICAL_FIX_PENDING`**(GPT 검수 확정 · Beta 6.4.2 배포 후 최종 검수 통과 시 `RISK_DISCLOSED — TECHNICAL_FIX_PENDING`). 이번 변경은 **완화 조치(안내 표시)**이며 저장 안전성 자체의 해결이 아니다. `FIXED_LIVE` 금지.
 - 변경 커밋(로컬): **`ca40ece`** `feat(storage): CMD-20261225-028 Web Locks 미지원 환경 기록·업적 저장 한계 안내 — 공용 잠금 환경 판별·타이틀/4보스 결과 동일 안내·영구 회귀 50건 (로컬 후보·미배포)` · 문서·원자료 커밋은 이어지는 로컬 커밋 참조.
 
 ---
@@ -158,3 +158,16 @@ PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers \
 2. **`Beta 6.4.2` 채택 필요성**: 이번 변경은 미지원 환경 사용자에게 다중 탭 저장 한계를 정확히 알리고 잘못된 저장 안전성 인식을 막는 **저비용 완화 개선**(타이틀 초기 JS +381 B·+0.132%, 저장 경로 0줄·기존 회귀 0). 릴리스 채택 시 PATCH 후보 `Beta 6.4.2`로 적합하다고 판단하며, 실제 버전 표기·패치노트 반영·자율 배포는 별도 CMD·승인 절차를 따른다. 쓰지 않아도 무해하지만(정상 환경 UI 0) 미지원 환경에서 위험 고지 가치가 있다.
 3. **다음 작업 제안(`CMD-20261225-029`)**: `NEXT_UPDATE_PLAN_20261228.md` P3 — **기존 4보스 난이도·게임성 종합 비교**(크로노·기어 나이트·보이드·미러 잔여 후보 + 공통, 수치 변경 없는 후보 목록·우선순위·비용·위험·기대효과, 분석·설계 문서 전용·코드 변경 금지). 승찬님 직접 플레이 피드백이 오면 최우선(P6).
 4. **추적 항목**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`** 으로만 변경 제안(`FIXED_LIVE` 금지). `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지 · `FIXED_LIVE` 3건 유지 · IndexedDB A안은 조건부 장기 후보 보존.
+
+
+---
+
+## 7. GPT 기술 검수 결과 (2026-12-28 13:4x KST · 32s 처리 · 스레드 `6b1fcada-cb04-83e8-9c81-6d29bca0c854` · 원문 `docs/data/storage-fallback-cmd028/gpt_review_cmd028.txt`)
+
+- **판정**: `CMD-20261225-028` **기술 검수 합격 · `COMPLETED`** (P0~P4 전 단계 합격 · 배포 직전 추가 검증 필요: 환경 판별 getter 예외 경계) · **Beta 6.4.2 릴리스 후보 채택** · 자율 배포는 최종 경계 검증 후 허용 · 미지원 환경 저장 무결성은 기술적 해결 대기 · 현재 라이브 Beta 6.4.1 `de66fec` 유지 · 공식 자동 테스트 기준선 **28스위트 6,303건** 갱신.
+- **승인 사항**: 공용 환경 판별 모듈 `storageLockEnvironment.ts`·4환경 정책·확정 안내 문구 원문 그대로·표시 위치(타이틀 기록 영역 + 4보스 결과, 연습·TEST 제외, 정상 지원 미표시, 다중 탭 감지 여부 무관)·`role="note"` 및 별도 타이머/리스너/저장 키/탭 감시 미도입·기존 저장 상태 안내와 공존·브라우저 QA 64/64·게이트·문서 구분 적절.
+- **배포 전 추가 확인 경계(CMD-029 P0)**: ① `navigator` 자체 접근 예외는 `unsupported`로 반환하나 ② `navigator.locks.request` 속성 getter 예외는 별도 예외 처리 없음 — 후보가 공용 판별 함수를 UI 렌더링에서도 호출하므로 CMD-029에서 예외 직접 주입 검증. 예외 전파 또는 불명확 환경 무락 쓰기 허용 시 해당 경계만 최소 수정 + 영구 회귀(CMD-028 신규 결함 확정 아님).
+- **Beta 6.4.2 채택·패치노트 확정**: 초기 JS 288.566 kB → 288.947 kB(**+381 B · +0.132%**)·PATCH 적절 · 패치노트 제목 「기록 및 업적 저장 안내 개선」·태그 `안정성`(기존 체계에 없으면 `버그 수정`)·`2026.12.DD HH:MM KST`·확정 4항(① 일부 브라우저에서 여러 탭 동시 사용 시 기록·업적 유실 가능성 안내 추가 ② 타이틀·보스전 결과 화면 저장 환경별 안내 ③ 기록·업적 저장 방식·기존 저장 상태 안내 유지 ④ 기존 보스 공격 패턴·난이도·판정·음원·저장 기록 변경 없음) · 과장 문구 금지.
+- **추적 항목**: 두 미지원 항목 → **`RISK_DISCLOSED_LOCAL — TECHNICAL_FIX_PENDING`**(배포 후 최종 검수 통과 시 `RISK_DISCLOSED — TECHNICAL_FIX_PENDING`) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 미해결 유지 · `FIXED_LIVE` 3건 유지 · IndexedDB 정본은 장기 조건부 후보 보존.
+- **다음 확정 작업 `CMD-20261225-029` — Beta 6.4.2 저장 안내 개선 최종 검증 및 자율 배포**(`READY_FOR_NEXT_CYCLE` · PATCH · 기준 라이브 Beta 6.4.1 `de66fec` · 기준 origin/main `7dc8b22` · 채택 후보 `ca40ece`·`0811c04` · worktree `/workspace/BBS_beta_642_release_cmd029` · 브랜치 `tmp/beta-642-release-cmd029` · 롤백 Beta 6.4.1 `de66fec`/배포 직전 정상 main · P0 환경 판별 getter 예외 경계 → P1 독립 릴리스 후보 확정(버전 Beta 6.4.2·패치노트 4항·기존 40개 보존 총 41개) → P2 최종 릴리스 검증 16항 → P3 자율 배포(일반 ff push만) → P4 양쪽 라이브 스모크 15항 → P5 문서·GPT 배포 후 검수 `LIVE_VERIFIED`/`RELEASE_ACCEPTED`/`COMPLETED`). 이후 `CMD-20261225-030` 4보스 난이도·게임성 종합 비교 예정(분석·설계 전용).
+- **이번 사이클**: 검수 결과와 CMD-029 지시를 기록·보고만 하고 추가 구현·push·배포는 하지 않는다. 다음 사이클에서 CMD-029에 착수한다.
