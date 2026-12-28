@@ -1,0 +1,165 @@
+[
+ {
+  "boss": "chrono",
+  "source": "chrono-e2e-cmd015/p2/verify.json idleByDiff",
+  "method": "이동 0 · 반격 자동 완벽 · 30시드(불가능 20시드) 전체 판(4단계+반격) · HP5·90f 무적",
+  "byDifficulty": {
+   "easy": {
+    "runs": 30,
+    "victories": 13,
+    "winRatePct": 43.3,
+    "hitsMean": 3.7
+   },
+   "normal": {
+    "runs": 30,
+    "victories": 6,
+    "winRatePct": 20,
+    "hitsMean": 3.57
+   },
+   "hard": {
+    "runs": 30,
+    "victories": 1,
+    "winRatePct": 3.3,
+    "hitsMean": 4.27
+   },
+   "impossible": {
+    "runs": 20,
+    "victories": 0,
+    "winRatePct": 0,
+    "hitsMean": 4.65
+   }
+  }
+ },
+ {
+  "boss": "gearknight",
+  "source": "gearknight-e2e-cmd019/p3/verify.json idle + cmd018/p2/verify.json idleByDiff",
+  "method": "이동 0 · 반격 자동 완벽 · 30시드(불가능 20시드) 전체 판",
+  "byDifficulty": {
+   "easy": {
+    "baseline": {
+     "runs": 30,
+     "victories": 2,
+     "winRatePct": 6.7
+    },
+    "current": {
+     "runs": 30,
+     "victories": 4,
+     "winRatePct": 13.3
+    }
+   },
+   "normal": {
+    "baseline": {
+     "runs": 30,
+     "victories": 0,
+     "winRatePct": 0
+    },
+    "current": {
+     "runs": 30,
+     "victories": 0,
+     "winRatePct": 0
+    }
+   },
+   "hard": {
+    "current": {
+     "runs": 30,
+     "victories": 0,
+     "winRatePct": 0
+    }
+   },
+   "impossible": {
+    "baseline": {
+     "runs": 20,
+     "victories": 0,
+     "winRatePct": 0
+    },
+    "current": {
+     "runs": 20,
+     "victories": 0,
+     "winRatePct": 0
+    }
+   }
+  }
+ },
+ {
+  "boss": "void",
+  "source": "void-e2e-cmd021/p2/verify.json idleFull",
+  "method": "이동 0 · 자동 완벽 반격 · 30시드 · 실제 보이드 물리 엔진",
+  "byDifficulty": {
+   "easy": {
+    "runs": 30,
+    "victories": 0,
+    "winRatePct": 0,
+    "hitsMean": 5
+   },
+   "normal": {
+    "runs": 30,
+    "victories": 0,
+    "winRatePct": 0,
+    "hitsMean": 5
+   },
+   "hard": {
+    "runs": 30,
+    "victories": 0,
+    "winRatePct": 0,
+    "hitsMean": 5
+   },
+   "impossible": {
+    "runs": 30,
+    "victories": 0,
+    "winRatePct": 0,
+    "hitsMean": 5
+   }
+  }
+ },
+ {
+  "boss": "mirror",
+  "source": "mirror-e2e-cmd022/p2/bots.json idleSpawn (segments.json 정적)",
+  "method": "스폰 위치 고정 무입력 · 결정론 1회 · 단계별 피해 누적",
+  "byDifficulty": {
+   "easy": {
+    "damagePerStage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "totalDamageAtSpawn": 0,
+    "fullRunClear": true,
+    "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+   },
+   "normal": {
+    "damagePerStage": [
+     1,
+     2,
+     0,
+     2
+    ],
+    "totalDamageAtSpawn": 5,
+    "fullRunClear": false,
+    "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+   },
+   "hard": {
+    "damagePerStage": [
+     0,
+     0,
+     2,
+     3
+    ],
+    "totalDamageAtSpawn": 5,
+    "fullRunClear": false,
+    "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+   },
+   "impossible": {
+    "damagePerStage": [
+     1,
+     1,
+     3,
+     3
+    ],
+    "totalDamageAtSpawn": 8,
+    "fullRunClear": false,
+    "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+   }
+  }
+ }
+]

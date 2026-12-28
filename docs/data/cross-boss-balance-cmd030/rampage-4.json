@@ -1,0 +1,132 @@
+[
+ {
+  "boss": "chrono",
+  "windowFrames": 1440,
+  "withHitstopFrames": 1447,
+  "warmupOrWarningFrames": 120,
+  "bodyFrames": 1320,
+  "firstAttackTick": "patternTick 211 (elapsed 91 = 예고 종료 91f 뒤)",
+  "firstAttackDelayAfterWarningPct": 75.8,
+  "segments": "elapsed<300 hands+radial 2 → <600 hourglass 3 → <1080 blades 4 → 이후 4종 3 (총 12스폰)",
+  "maxSimultaneous": 120,
+  "maxThreatPct": 30.6,
+  "maxThreatBasis": "late(18~22s) 구간 · 8px 격자 · 탄환만",
+  "corridorMinPx": 102.8,
+  "fixedSafePct": 1.05,
+  "fixedSafeLatePoints": 34,
+  "botDamage": {
+   "hp5": "생존 16/16 · 평균 피격 1.5(최대 2) · 반응 0~30f 각 4시드",
+   "hp1": "생존 0/18 (반응 0/12/24 × 6시드) → HP1 폭주 통과는 사실상 무피격 요구"
+  },
+  "notes": "예고 120f 스폰 0 → 첫 스폰까지 91f 공백(총 3.52초). early 17.7% / mid1 9.9% / mid2 19.4% / late 30.6% 편중. 종료 시 탄환·경고선 0.",
+  "source": "chrono-e2e-cmd015/p3/rampage.json"
+ },
+ {
+  "boss": "gearknight",
+  "windowFrames": 1440,
+  "withHitstopFrames": 1447,
+  "warmupOrWarningFrames": 120,
+  "bodyFrames": 1320,
+  "firstAttackTick": "예고 120f 후 0f 즉시 1구간 시작(throw+chain·forceThrows2)",
+  "firstAttackDelayAfterWarningPct": 0,
+  "segments": "5구간 [210 throw+chain] → [390 rotor+throw] → [330 slash+chain 강화] → [240 throw+chain] → [150 slash] (누적 0/210/600/930/1170)",
+  "maxSimultaneous": 28,
+  "maxThreatPct": 13.5,
+  "maxThreatBasis": "비검격(구조물·탄환) · 8px 격자 · 검격 프레임 위협 별도 45.6%",
+  "slashFrameThreatPct": 45.6,
+  "corridorMinPx": 191.4,
+  "fixedSafePct": 3.4,
+  "fixedSafePoints": 112,
+  "botDamage": {
+   "hp5": "2/2 생존 · 평균 피격 2 · hpLeft 3 · 4.98/60s(전 지연 동일)"
+  },
+  "notes": "1구간 즉시 공격 시작(공백 없음). 4구간·5구간 완화 구간. idle 정지 생존점 1,172(8px 3,249점 중) · 정지 피해 중앙값 12.44/60s(최악 29.85).",
+  "source": "gearknight-e2e-cmd018/p2/segments.json (rampage row) + cmd019 P4"
+ },
+ {
+  "boss": "void",
+  "windowFrames": 1494,
+  "withHitstopFrames": 1501,
+  "warmupOrWarningFrames": 119,
+  "bodyFrames": 1374,
+  "firstAttackTick": "예열 119f(+7 히트스톱) → 1구간 시작 120f에 collapse charge·flip warn 동시 시작, 첫 탄환 tick 239",
+  "firstAttackDelayAfterWarningPct": 0,
+  "segments": "5구간 240 [collapse+flip] → 360 [orbit] → 414 [compress+flip] → 180 [collapse+orbit] → 180 [collapse] (240/360/414/180/180)",
+  "maxSimultaneous": 90,
+  "maxThreatPct": 82.3,
+  "maxThreatBasis": "압축 영역 포함 82.3% · 탄환만 15.5% (정적 2시드 최대)",
+  "corridorMinPx": 172,
+  "fixedSafePct": 0.8,
+  "fixedSafePoints": 25,
+  "botDamage": {
+   "hp5": "r0 0피해(2/2 HP5) · r12 1피해(2/2 HP4) · 2.41/60s(r12)"
+  },
+  "notes": "구간 시작마다 이전 공격 정리(첫 프레임 탄환 0). 3구간 압축 반폭 96(192×192). 1·4·5구간 붕괴 폭발 각 1회. 전체 흐름 봇 r0 2/4 승리(HP2·3) · r12 0/2.",
+  "source": "void-e2e-cmd021/p3/rampage.json + p2/segments.json (rampage)",
+  "phases": [
+   {
+    "phase": 1,
+    "duration": 240,
+    "patterns": [
+     "collapse",
+     "flip"
+    ],
+    "startTick": 120
+   },
+   {
+    "phase": 2,
+    "duration": 360,
+    "patterns": [
+     "orbit"
+    ],
+    "startTick": 360
+   },
+   {
+    "phase": 3,
+    "duration": 414,
+    "patterns": [
+     "compress",
+     "flip"
+    ],
+    "startTick": 720
+   },
+   {
+    "phase": 4,
+    "duration": 180,
+    "patterns": [
+     "collapse",
+     "orbit"
+    ],
+    "startTick": 1134
+   },
+   {
+    "phase": 5,
+    "duration": 180,
+    "patterns": [
+     "collapse"
+    ],
+    "startTick": 1314
+   }
+  ]
+ },
+ {
+  "boss": "mirror",
+  "windowFrames": 1440,
+  "withHitstopFrames": 1440,
+  "warmupOrWarningFrames": 120,
+  "bodyFrames": 1320,
+  "firstAttackTick": "예열 120f(활성 0·예고 0) → 첫 유닛 C1 body 예고 120f, 활성 150f",
+  "firstAttackDelayAfterWarningPct": 0,
+  "segments": "4구간 120–480 / 480–760 / 760–1100 / 1100–1440 · Δ24 · 분신 2 · 유닛 16",
+  "maxSimultaneous": 98,
+  "maxThreatPct": 99.96,
+  "maxThreatBasis": "총 위협(2.6px 셀 · fixedSafe 보색). 순간 최소 빈 원 72px · 40px 지속 통로 5/5",
+  "corridorMinPx": 72,
+  "fixedSafePct": 0.04,
+  "botDamage": {
+   "hp5": "r0~r30 공통 평균 피해 2(1회 피격 · HP3) — 3출발점 모두 t=1394 M1/body"
+  },
+  "notes": "V1 복제 1300 예고→1420~1439 blast 20f·shard 20f(창 종료 1440 활성 0·예고 0·30,276표본 피해 0). 본체 V1 748→420f 최대 수명 도달 1건. 활성 1,278f(88.8%).",
+  "source": "mirror-e2e-cmd022/p3/rampage.json"
+ }
+]

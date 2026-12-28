@@ -1,0 +1,427 @@
+{
+ "chrono": {
+  "source": "chrono-e2e-cmd015/p4/endless.json",
+  "ghost": {
+   "cycles": "1→15 완료 (16 진입 아님)",
+   "totalFrames": 40571,
+   "totalSec": 676.183,
+   "cycle12ClearTick": 31736
+  },
+  "representative": {
+   "12-2": "위협 최대 33.6%(hands+radial+hourglass) · 최대 탄환 162",
+   "13+": "수치 고정 630f/78f/강도 4 · 조합 AB/BCD/ACD/ABCD 회전 · 탄속 배율 1.00 고정",
+   "13-4": "위협 32.7% · 최소 통로 112.5px"
+  },
+  "windows52": {
+   "windows": 52,
+   "corridorMinPx": 69.9,
+   "corridorMinWindow": "11-2",
+   "threatMaxPct": 33.6,
+   "threatMaxWindow": "12-2",
+   "fixedSafeZeroWindows": [
+    "4-4",
+    "7-3",
+    "7-4",
+    "8-2",
+    "9-1",
+    "9-3",
+    "9-4",
+    "10-2",
+    "10-4",
+    "11-1",
+    "11-2",
+    "11-4",
+    "12-1",
+    "12-2",
+    "12-4",
+    "13-1",
+    "13-2",
+    "13-3",
+    "13-4"
+   ],
+   "botSurvive": "312/312 (52창×2시드×3지연)"
+  },
+  "natural": {
+   "runs": 6,
+   "maxCycle": "4~5사이클",
+   "bestSec": 183.9,
+   "note": "봇 h18b14 · 실제 피격 적용 · 실시간 840초 세션 3구간 평균 59.8FPS"
+  },
+  "achievements": "12사이클 완료 업적 chrono.cycle12.cleared 있음 · 13+ 전용 연출 없음(공용 사이클 배너·5색 아우라)",
+  "botSurvive": "52창×2시드×3지연 = 312/312 창 종료 · 최고 피해/60s 12-1·13-2 8.6(r24 11.4)",
+  "tenMinNatural": "미달(최고 183.9s)"
+ },
+ "gearknight": {
+  "source": "gearknight-e2e-cmd018/p3/endless.json + windows-cycles9-13.json",
+  "ghost": {
+   "cycles": "1→16 진입(15사이클 완료)",
+   "totalFrames": 38087,
+   "totalSec": 634.783,
+   "cycle12To13Tick": 30011
+  },
+  "curve": "1~12 명시 행(450→630f·간격 100→70·속도 1→1.2·회전 1→1.16·extra 0→3/+1/+2) · 13+ 12행 재사용 · 10사이클 stage2Patterns 3 · 10·12 라벨만 다름",
+  "windows52": {
+   "windows": 52,
+   "corridorMinPx": 84.403,
+   "corridorMinWindow": "10-3",
+   "threatNonSlashMaxPct": 25.1,
+   "threatNonSlashWindow": "9-1",
+   "slashFrameMaxPct": 58.4,
+   "slashFrameWindow": "4-3",
+   "fixedSafeZeroWindows": [
+    "c8s2"
+   ],
+   "maxThrown": 69,
+   "maxAttackUnits": 78,
+   "botSurvive": "52창×2시드×3지연 = 312/312 통과"
+  },
+  "representative": {
+   "8-4": "rotor+chain · 유닛 56 · 위협 22.1% · 통로 160.3px · 고정 23점 · 봇 11.43/60s",
+   "10-4": "rotor+throw · 유닛 10 · 위협 12.3% · 통로 441.4px · 봇 5.71/60s",
+   "12-4": "rotor+throw+chain · 유닛 66 · 위협 24.4% · 통로 137.7px · 봇 11.43/60s",
+   "13-4": "rotor+throw(구성 회전) · 유닛 10 · 위협 12.2% · 통로 441.4px · 봇 5.71/60s"
+  },
+  "natural": {
+   "runs": 8,
+   "allDefeat": true,
+   "bestSec": 201.467,
+   "bestReach": "6사이클 4단계"
+  },
+  "achievements": "gear.rotorPerfect(불가능·회전기어 내부 10초)만 · 12사이클 완료 업적 없음 · 9+ 전용 연출 없음",
+  "tenMinNatural": "미달(최고 201.5s)"
+ },
+ "void": {
+  "source": "void-e2e-cmd021/p4/endless.json + ghost.json + static-c9-10-11-12-13.json + natural.json",
+  "ghost": {
+   "cycles": "1→14 진입(13사이클 52창 완료)",
+   "totalFrames": 26776,
+   "totalSec": 446.267,
+   "cycle13StartTick": 24400,
+   "windowMismatch": 0,
+   "patternMismatch": 0,
+   "maxBullets": 140
+  },
+  "curve": "1~12 표(450→594f·흡인 1.05→1.20·압축 깊이 0.6 캡) · 13+ 12행 재사용 + 패턴 회전(S2 flip·S3 flip+불능 collapse) → 불능 13 S3=S4 동일",
+  "static913Summary": [
+   {
+    "cycle": 9,
+    "window": 538,
+    "maxBullets": 109,
+    "s4MaxBullets": 109,
+    "s4ThreatPct": 90.3,
+    "s4BulletThreatPct": 15.6,
+    "s4CorridorMinPx": 47.5,
+    "fixedSafeS1": 1326,
+    "fixedSafeS3": 216,
+    "fixedSafeS4": 53,
+    "patternsS3": [
+     "compress",
+     "orbit",
+     "flip"
+    ],
+    "patternsS4": [
+     "collapse",
+     "orbit",
+     "compress",
+     "flip"
+    ]
+   },
+   {
+    "cycle": 10,
+    "window": 556,
+    "maxBullets": 110,
+    "s4MaxBullets": 110,
+    "s4ThreatPct": 90.6,
+    "s4BulletThreatPct": 16.3,
+    "s4CorridorMinPx": 46.4,
+    "fixedSafeS1": 1295,
+    "fixedSafeS3": 216,
+    "fixedSafeS4": 53,
+    "patternsS3": [
+     "compress",
+     "orbit",
+     "flip"
+    ],
+    "patternsS4": [
+     "collapse",
+     "orbit",
+     "compress",
+     "flip"
+    ]
+   },
+   {
+    "cycle": 11,
+    "window": 574,
+    "maxBullets": 110,
+    "s4MaxBullets": 110,
+    "s4ThreatPct": 90,
+    "s4BulletThreatPct": 14.8,
+    "s4CorridorMinPx": 46.2,
+    "fixedSafeS1": 1296,
+    "fixedSafeS3": 216,
+    "fixedSafeS4": 53,
+    "patternsS3": [
+     "compress",
+     "orbit",
+     "flip"
+    ],
+    "patternsS4": [
+     "collapse",
+     "orbit",
+     "compress",
+     "flip"
+    ]
+   },
+   {
+    "cycle": 12,
+    "window": 594,
+    "maxBullets": 110,
+    "s4MaxBullets": 110,
+    "s4ThreatPct": 89.4,
+    "s4BulletThreatPct": 13.8,
+    "s4CorridorMinPx": 46.9,
+    "fixedSafeS1": 1307,
+    "fixedSafeS3": 216,
+    "fixedSafeS4": 53,
+    "patternsS3": [
+     "compress",
+     "orbit",
+     "flip"
+    ],
+    "patternsS4": [
+     "collapse",
+     "orbit",
+     "compress",
+     "flip"
+    ]
+   },
+   {
+    "cycle": 13,
+    "window": 594,
+    "maxBullets": 110,
+    "s4MaxBullets": 110,
+    "s4ThreatPct": 89.4,
+    "s4BulletThreatPct": 13.8,
+    "s4CorridorMinPx": 46.9,
+    "fixedSafeS1": 1307,
+    "fixedSafeS3": 53,
+    "fixedSafeS4": 53,
+    "patternsS3": [
+     "compress",
+     "orbit",
+     "flip",
+     "collapse"
+    ],
+    "patternsS4": [
+     "collapse",
+     "orbit",
+     "compress",
+     "flip"
+    ]
+   }
+  ],
+  "natural": {
+   "runs": 10,
+   "allDefeat": true,
+   "bestSec": 336.317,
+   "bestReach": "11사이클 4단계",
+   "maxBullets": 141
+  },
+  "achievements": "void.eventHorizon(어려움 무피격 밴드 7.5초)만 · 12사이클 완료 업적 없음 · 9~12 전용 연출 없음",
+  "tenMinNatural": "미달(최고 336.3s)"
+ },
+ "mirror": {
+  "source": "mirror-e2e-cmd022/p3/endless.json + natural.json",
+  "program": "600f/사이클 · 1~3 Δ24/분신1/cap2 → 4~5 Δ21/2/3 → 6~7 Δ20/2/3 → 8+ Δ18/2/4 상한 · 20사이클 위반 0",
+  "rows": [
+   {
+    "cycle": 1,
+    "delta": 24,
+    "cloneCount": 1,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 2,
+    "delta": 24,
+    "cloneCount": 1,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 3,
+    "delta": 24,
+    "cloneCount": 1,
+    "warnCap": 4,
+    "units": 7,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 4,
+    "delta": 21,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 7,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 5,
+    "delta": 21,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 6,
+    "delta": 20,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   },
+   {
+    "cycle": 7,
+    "delta": 20,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 8,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   },
+   {
+    "cycle": 9,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 10,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   },
+   {
+    "cycle": 11,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 12,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   },
+   {
+    "cycle": 13,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 14,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   },
+   {
+    "cycle": 15,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 16,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   },
+   {
+    "cycle": 17,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 18,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   },
+   {
+    "cycle": 19,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 72,
+    "activePct": 95
+   },
+   {
+    "cycle": 20,
+    "delta": 18,
+    "cloneCount": 2,
+    "warnCap": 4,
+    "units": 6,
+    "maxBullets": 62,
+    "activePct": 88
+   }
+  ],
+  "natural": {
+   "runs": 8,
+   "allDied": true,
+   "bestSec": 92,
+   "bestReach": "9사이클 완료 → 10사이클"
+  },
+  "achievements": "미러 전용 히든 업적 없음 · 12사이클 완료 업적 없음 · 13+ 추가 상승 없음(상한 고정)",
+  "tenMinNatural": "미달(최고 92.0s)"
+ }
+}

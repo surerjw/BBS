@@ -1,0 +1,243 @@
+{
+ "generatedAt": "2026-12-28T06:04:22.223Z",
+ "basis": {
+  "live": "Beta 6.4.2 7198bc0",
+  "originMain": "152c6c6",
+  "branch": "tmp/boss-balance-review-cmd030",
+  "worktree": "/workspace/BBS_boss_balance_review_cmd030"
+ },
+ "typecheck": {
+  "rc": 0,
+  "log": "logs/typecheck.log"
+ },
+ "eslintSrc": {
+  "rc": 0,
+  "errors": 0,
+  "warnings": 1,
+  "warning": "src/components/BossBattle.tsx:1266 react-hooks/exhaustive-deps (기존 warning 1)"
+ },
+ "tests": {
+  "suites": 29,
+  "total": 6343,
+  "allPass": true,
+  "detail": [
+   {
+    "script": "test:nickname",
+    "rc": 0,
+    "count": 76,
+    "line": "닉네임 테스트 통과: 76건"
+   },
+   {
+    "script": "test:auth",
+    "rc": 0,
+    "count": 67,
+    "line": "인증 테스트 통과: 67건 (서버 접근 0회 · 실제 네트워크 요청 0회)"
+   },
+   {
+    "script": "test:chrono",
+    "rc": 0,
+    "count": 404,
+    "line": "✓ chronoCurve 테스트 통과 404건"
+   },
+   {
+    "script": "test:achievements",
+    "rc": 0,
+    "count": 51,
+    "line": "✓ achievements 테스트 통과 51건"
+   },
+   {
+    "script": "test:void",
+    "rc": 0,
+    "count": 545,
+    "line": "✓ voidBoss 테스트 545건 모두 통과"
+   },
+   {
+    "script": "test:void-fade",
+    "rc": 0,
+    "count": 37,
+    "line": "✅ 차지 링 페이드 테스트 통과 37건"
+   },
+   {
+    "script": "test:gear",
+    "rc": 0,
+    "count": 81,
+    "line": "✓ gearKnight 테스트 81건 모두 통과"
+   },
+   {
+    "script": "test:playtest",
+    "rc": 0,
+    "count": 91,
+    "line": "✅ 테스트 진입(?playtest) 회귀 통과 91건"
+   },
+   {
+    "script": "test:gear-twin-room",
+    "rc": 0,
+    "count": 1398,
+    "line": "✅ twinThrow room 준수 통과 1398건"
+   },
+   {
+    "script": "test:gear-endless",
+    "rc": 0,
+    "count": 205,
+    "line": "✅ Gear Knight Endless QA 통과 205건"
+   },
+   {
+    "script": "test:gear-endless-812",
+    "rc": 0,
+    "count": 485,
+    "line": "✅ Gear Knight 8~12사이클 재계측 통과 485건"
+   },
+   {
+    "script": "test:void-dodge",
+    "rc": 0,
+    "count": 51,
+    "line": "✓ voidDodge 하네스 테스트 51건 모두 통과"
+   },
+   {
+    "script": "test:void-endless",
+    "rc": 0,
+    "count": 104,
+    "line": "✓ voidEndless 무한모드 계측 테스트 104건 모두 통과"
+   },
+   {
+    "script": "test:mirror",
+    "rc": 0,
+    "count": 984,
+    "line": "✓ mirrorBoss 테스트 984건 모두 통과"
+   },
+   {
+    "script": "test:mirror-generator",
+    "rc": 0,
+    "count": 255,
+    "line": "✓ mirrorGenerator 테스트 255건 모두 통과"
+   },
+   {
+    "script": "test:mirror-render",
+    "rc": 0,
+    "count": 56,
+    "line": "✓ mirrorRender 테스트 56건 모두 통과"
+   },
+   {
+    "script": "test:mirror-battle",
+    "rc": 0,
+    "count": 122,
+    "line": "✓ mirrorBattle 테스트 122건 모두 통과"
+   },
+   {
+    "script": "test:mirror-rampage",
+    "rc": 0,
+    "count": 31,
+    "line": "✓ mirrorRampage 테스트 31건 모두 통과"
+   },
+   {
+    "script": "test:sound",
+    "rc": 0,
+    "count": 139,
+    "line": "✓ soundBgm 테스트 139건 모두 통과"
+   },
+   {
+    "script": "test:records",
+    "rc": 0,
+    "count": 89,
+    "line": "✓ recordsIntegrity 테스트 89건 모두 통과"
+   },
+   {
+    "script": "test:mirror-edge",
+    "rc": 0,
+    "count": 490,
+    "line": "✓ mirrorEdge 테스트 490건 모두 통과"
+   },
+   {
+    "script": "test:gear-balance-640",
+    "rc": 0,
+    "count": 55,
+    "line": "✓ gearBalance640 계약(①~⑥) 55건 모두 통과"
+   },
+   {
+    "script": "test:mirror-sfx-timing",
+    "rc": 0,
+    "count": 37,
+    "line": "✓ mirrorSfxTiming 테스트 통과 37건"
+   },
+   {
+    "script": "test:records-backup-cmd024",
+    "rc": 0,
+    "count": 41,
+    "line": "✓ recordsBackupIntegrity 테스트 통과 41건"
+   },
+   {
+    "script": "test:achievement-integrity-cmd025",
+    "rc": 0,
+    "count": 121,
+    "line": "✓ achievementIntegrity 테스트 통과 121건"
+   },
+   {
+    "script": "test:beta641-backup-boundary",
+    "rc": 0,
+    "count": 41,
+    "line": "✓ beta641BackupBoundary 테스트 통과 41건"
+   },
+   {
+    "script": "test:storage-notice-cmd028",
+    "rc": 0,
+    "count": 50,
+    "line": "✓ storageNoticeCmd028 테스트 50건 모두 통과"
+   },
+   {
+    "script": "test:storage-lock-boundary-cmd029",
+    "rc": 0,
+    "count": 40,
+    "line": "✓ storageLockBoundaryCmd029 테스트 40건 모두 통과"
+   },
+   {
+    "script": "test:records-weblocks",
+    "rc": 0,
+    "count": 197,
+    "line": "✓ recordsWebLocks 테스트 197건 모두 통과"
+   }
+  ]
+ },
+ "framePacer": {
+  "pass": 64,
+  "total": 64,
+  "rc": 0
+ },
+ "buildEnvless": {
+  "rc": 0,
+  "index": "assets/index-BCrRUHSN.js",
+  "bytes": 288995,
+  "note": "Beta 6.4.2 릴리스와 바이트 동일"
+ },
+ "audioSha5": {
+  "publicEqualsDist": true,
+  "tracks": [
+   {
+    "track": "title",
+    "public": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+    "dist": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06"
+   },
+   {
+    "track": "chrono",
+    "public": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+    "dist": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f"
+   },
+   {
+    "track": "gearknight",
+    "public": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+    "dist": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7"
+   },
+   {
+    "track": "void",
+    "public": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+    "dist": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+   },
+   {
+    "track": "mirror",
+    "public": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+    "dist": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd"
+   }
+  ]
+ },
+ "distGlitchFiles": 0,
+ "gameSourceDiffLinesVs152c6c6": 0
+}

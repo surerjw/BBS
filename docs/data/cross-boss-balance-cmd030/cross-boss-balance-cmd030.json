@@ -1,0 +1,4239 @@
+{
+ "generatedAt": "2026-12-28T06:04:22.354Z",
+ "cmd": "CMD-20261225-030",
+ "basis": {
+  "live": "Beta 6.4.2 7198bc0",
+  "originMain": "152c6c6",
+  "note": "분석·설계 전용 — 게임 코드 0줄"
+ },
+ "sourceManifest": [
+  {
+   "key": "chrono",
+   "rel": "p2/segments.json",
+   "path": "/workspace/BBS_chrono_e2e_cmd015/docs/data/chrono-e2e-cmd015/p2/segments.json",
+   "sha256": "accb64d4982dd96b922c68f4b1830c1c12fa06cb3b50d1f044397d179704fa75"
+  },
+  {
+   "key": "chrono",
+   "rel": "p2/static-raw.json",
+   "path": "/workspace/BBS_chrono_e2e_cmd015/docs/data/chrono-e2e-cmd015/p2/static-raw.json",
+   "sha256": "ce7797049c44b7533f235738bcba55749c4e595d9a4250a8c14313a9659b1e98"
+  },
+  {
+   "key": "chrono",
+   "rel": "p2/verify.json",
+   "path": "/workspace/BBS_chrono_e2e_cmd015/docs/data/chrono-e2e-cmd015/p2/verify.json",
+   "sha256": "2a2da28f454a700121fc54b5e4ed0eb34d2ebc5ad1efe2c8879465269d1263a9"
+  },
+  {
+   "key": "chrono",
+   "rel": "p3/rampage.json",
+   "path": "/workspace/BBS_chrono_e2e_cmd015/docs/data/chrono-e2e-cmd015/p3/rampage.json",
+   "sha256": "946657ca884824901856c06a97d20ee3fee0b83a9edf38b6c4e35aa97dafc437"
+  },
+  {
+   "key": "chrono",
+   "rel": "p4/endless.json",
+   "path": "/workspace/BBS_chrono_e2e_cmd015/docs/data/chrono-e2e-cmd015/p4/endless.json",
+   "sha256": "30d66dbf12fbcd9306c203be10d4819c2d7e0daf0ca177ac06b5ec19dc044766"
+  },
+  {
+   "key": "gear18",
+   "rel": "p2/segments.json",
+   "path": "/workspace/BBS_gearknight_e2e_cmd018/docs/data/gearknight-e2e-cmd018/p2/segments.json",
+   "sha256": "98fba10815fdf9d9cf4d00b49ff25ccdd6c04717ff815a7fcb3c3428c623574f"
+  },
+  {
+   "key": "gear18",
+   "rel": "p2/verify.json",
+   "path": "/workspace/BBS_gearknight_e2e_cmd018/docs/data/gearknight-e2e-cmd018/p2/verify.json",
+   "sha256": "ac43ea770023b4185962b15515e54ca86f4704a48be0180eaf2d614d7791b18b"
+  },
+  {
+   "key": "gear19",
+   "rel": "p1/candidate-a.json",
+   "path": "/workspace/BBS_gearknight_balance_cmd019/docs/data/gearknight-balance-cmd019/p1/candidate-a.json",
+   "sha256": "daee2bcb755827f0e51fc7dd02763fb463a54f8232058b81bbdd21ed7bdb9068"
+  },
+  {
+   "key": "gear19",
+   "rel": "p2/impossible-s3.json",
+   "path": "/workspace/BBS_gearknight_balance_cmd019/docs/data/gearknight-balance-cmd019/p2/impossible-s3.json",
+   "sha256": "dd6eaf14efcc1b7ff76a7ca5f77c12e62cff358811b3210728593d3071328a9b"
+  },
+  {
+   "key": "gear19",
+   "rel": "p3/verify.json",
+   "path": "/workspace/BBS_gearknight_balance_cmd019/docs/data/gearknight-balance-cmd019/p3/verify.json",
+   "sha256": "38eb879cc20592ab7a494b88d1f68c77ddf34d56a3a4e20ee421c780843fc813"
+  },
+  {
+   "key": "gear18",
+   "rel": "p3/endless.json",
+   "path": "/workspace/BBS_gearknight_e2e_cmd018/docs/data/gearknight-e2e-cmd018/p3/endless.json",
+   "sha256": "cde6c75122035563e71f019310d4848da0407d10ea6032cb91fe6fcb0c454252"
+  },
+  {
+   "key": "gear18",
+   "rel": "p3/windows-cycles9-13.json",
+   "path": "/workspace/BBS_gearknight_e2e_cmd018/docs/data/gearknight-e2e-cmd018/p3/windows-cycles9-13.json",
+   "sha256": "83711df4cf51185d740440be6007643ac550565e52720635212a91889dd9dc1f"
+  },
+  {
+   "key": "void",
+   "rel": "p2/segments.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p2/segments.json",
+   "sha256": "93e49163da4d26781f70d3d39b23aeafe51aafeb6e595f6d8aea7d7bfe7fb1b1"
+  },
+  {
+   "key": "void",
+   "rel": "p0/design.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p0/design.json",
+   "sha256": "c82d70bc8d0ba69966fa93a666a3eb5db72be974f5812ed6ba280a18beba2cd0"
+  },
+  {
+   "key": "void",
+   "rel": "p2/verify.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p2/verify.json",
+   "sha256": "b3aa8b4753742cd17996d84a27864db40717f2214d7e8f6e83d4051532d7a6b1"
+  },
+  {
+   "key": "void",
+   "rel": "p3/rampage.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p3/rampage.json",
+   "sha256": "e804a248e5df5c094f78f2fb8b8bb88c5cf7ab0b1c2c77d2d51bdb2adb490f59"
+  },
+  {
+   "key": "void",
+   "rel": "p4/endless.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p4/endless.json",
+   "sha256": "a9edabe83dc6f87e3bffe0b05515f0e365aae72c0460a2095d8e332cb30bb780"
+  },
+  {
+   "key": "void",
+   "rel": "p4/static-c9-10-11-12-13.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p4/static-c9-10-11-12-13.json",
+   "sha256": "f80efaf0024077b23cd9cf32379993910be77205d46c45e3b5c15bd3a2334d6b"
+  },
+  {
+   "key": "void",
+   "rel": "p4/ghost.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p4/ghost.json",
+   "sha256": "91d96cda03dc42994c13e3415bbd99c21d6af68fda19785d92e7c9bd61a64031"
+  },
+  {
+   "key": "void",
+   "rel": "p4/natural.json",
+   "path": "/workspace/BBS_void_e2e_cmd021/docs/data/void-e2e-cmd021/p4/natural.json",
+   "sha256": "537191d177ba0837dc12731199c0658bae47eafecc77e6a77a0da7f62c6776a2"
+  },
+  {
+   "key": "mirror",
+   "rel": "p2/segments.json",
+   "path": "/workspace/BBS_mirror_e2e_cmd022/docs/data/mirror-e2e-cmd022/p2/segments.json",
+   "sha256": "3e3547655dfd67627b3a595e84ad78bb9ab32208e328d197a59b5b5ed5ac61c6"
+  },
+  {
+   "key": "mirror",
+   "rel": "p2/bots.json",
+   "path": "/workspace/BBS_mirror_e2e_cmd022/docs/data/mirror-e2e-cmd022/p2/bots.json",
+   "sha256": "1808b47da84b67dfa645ddcccae4b07a76bbb5d2fbf38d2d81a766dac2ed7bc7"
+  },
+  {
+   "key": "mirror",
+   "rel": "p3/rampage.json",
+   "path": "/workspace/BBS_mirror_e2e_cmd022/docs/data/mirror-e2e-cmd022/p3/rampage.json",
+   "sha256": "36d0b6b445aaca72b40c6a386bf825c4d1898506e403a4a55ccec534fe52c6d3"
+  },
+  {
+   "key": "mirror",
+   "rel": "p3/endless.json",
+   "path": "/workspace/BBS_mirror_e2e_cmd022/docs/data/mirror-e2e-cmd022/p3/endless.json",
+   "sha256": "e95ee6c20256d18d25a74507e0a9b0bb5dd2338299dfff44e3b194948024df7d"
+  },
+  {
+   "key": "mirror",
+   "rel": "p3/natural.json",
+   "path": "/workspace/BBS_mirror_e2e_cmd022/docs/data/mirror-e2e-cmd022/p3/natural.json",
+   "sha256": "c8bb2d951f56f2866929b564d492772d18d92d5e364c500aa98372427374b004"
+  }
+ ],
+ "definitions": {
+  "units": {
+   "segment": "정규 난이도 16구간 = 4난이도(easy/normal/hard/impossible) × 4단계. 4보스 × 16 = 64구간.",
+   "grid": "정적 위협·고정 안전: 크로노·기어·보이드는 8px 격자 3,249점(+필요 시 4px 12,996점), 미러는 2.6px 셀(beta630Gate) — 격자·분모가 다르므로 값 비교 시 이 차이를 전제로 읽는다.",
+   "corridor": "크로노·기어·보이드 최소 통로 = 24px 격자 최대 여유×2 px. 미러 = 2px 격자 순간 최소 빈 원(지름 px)·30f 지속 최소·40px 지속 통로. 서로 다른 격자·정의이며 직접 순위 매김에 쓰지 않는다.",
+   "threat": "크로노=탄환만(8px) + 검격 발사 프레임 별도. 기어=비검격 구조물·탄환 + 검격 잔류 프레임 별도(잔류 30~45f 계속 판정). 보이드=탄환만(괄호 b) + 압축 영역 밖 포함 별도(정지 기준). 미러=총 위협(fixedSafe 보색·2.6px 셀).",
+   "botDamage": "봇 피해/60s = hitsPer60sMean(크로노·기어·보이드) · 미러는 단계별 평균 피해를 60초로 환산. 봇 구현·파라미터·시드가 보스별로 다르므로 보스 간 난이도 서열로 단정하지 않는다. 사람 클리어 확률 아님.",
+   "fixedSafe": "고정 안전지대 = 창 전체에서 피해 판정이 한 번도 닿지 않은 격자점 비율(정적·시작 위치 고정·플레이어 위치 이동 없음 가정). 정적 안전점 존재만으로 전체 회피 가능을 단정하지 않는다(연속 경로·봇 별도 지표 참조). 보이드 압축 중 \"위협%\"는 압축 영역 밖 정지 기준이며 탄환 위협과 분리한다.",
+   "stationary": "정지 클리어 = 이동 입력 0 · 반격 자동 완벽 · 전체 판(4단계+반격/폭주). 크로노·기어·보이드는 30시드(불능 20시드), 미러는 결정론 1회(스폰 고정 무입력).",
+   "windowVs60s": "\"창당 피해\"와 \"60초 환산 피해\"를 혼용하지 않는다 — 원자료에 창 길이(450/540/630f 등)가 있으므로 환산 배수를 함께 본다.",
+   "ghostExclusion": "무피격 강제·ghost 실행은 자연 생존에 합산하지 않는다(구조 검증 전용)."
+  },
+  "cautions7": [
+   "정적 격자 8px(3,249점) · 고정 안전점 4px(12,996점) · 시간연속 경로 2px/2.6px를 구분한다.",
+   "정적 안전점(고정 안전지대)만으로 전체 회피 가능을 단정하지 않는다(시간연속 경로·자동 회피 봇·실제 엔진 결과를 함께 본다).",
+   "조준형 공격(보이드 collapse: 불능은 플레이어 머리 위 / 기어 slash 수직 조준 / 미러 M1 반쪽·V1 머리 위)은 시작 위치 고정 정적 계측이 실제 플레이와 다를 수 있어 구분한다.",
+   "보이드 압축 위협 비율은 \"압축 영역 밖(정지 기준)\"이 포함된 값이므로 탄환만의 위협(b)과 분리해 읽는다.",
+   "창당 피해와 60초 환산 피해를 구분한다(창 길이 450/540f, 무한 630f 등).",
+   "봇 생존율·자동 회피 성공률을 사람 클리어 확률로 표현하지 않는다.",
+   "무피격 강제·ghost 실행은 자연 생존에 합산하지 않는다."
+  ]
+ },
+ "segments64": [
+  {
+   "boss": "chrono",
+   "difficulty": "easy",
+   "stage": 1,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass"
+   ],
+   "variantsCount": 3,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass"
+   ],
+   "activeFramePct": 100,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 19,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 4.2,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 48.4,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 198,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "6/6",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "easy",
+   "stage": 1,
+   "patterns": [
+    "throw"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 4,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 2.5,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 86.2,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "easy",
+   "stage": 1,
+   "patterns": [
+    "collapse",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 30,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 0·파동 18·파편 12)",
+   "threatPct": 5,
+   "specialThreatPct": 5,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 72.2,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "easy",
+   "stage": 1,
+   "patterns": [
+    "C1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1"
+   ],
+   "activeFramePct": 93.3,
+   "activeFramePctMax": 93.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 14,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 41.4,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 58.57,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 148.4px",
+   "corridorMinPx": 162,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 148.4,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "easy",
+   "stage": 2,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "variantsCount": 4,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "activeFramePct": 75.3,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 23,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 6.8,
+   "specialThreatPct": 17.5,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 31,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 190.8,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "8/8",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "easy",
+   "stage": 2,
+   "patterns": [
+    "throw+slash",
+    "throw+chain",
+    "slash+chain"
+   ],
+   "variantsCount": 3,
+   "variantsList": [
+    "throw+slash",
+    "throw+chain",
+    "slash+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 21,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 9.6,
+   "specialThreatPct": 40.4,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 47.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 147.7,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 1.33,
+   "botR12": 1.33,
+   "botR24": 1.33,
+   "botR30": 1.33,
+   "botSurvive": "6/6",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "easy",
+   "stage": 2,
+   "patterns": [
+    "orbit",
+    "collapse"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "orbit",
+    "collapse"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 53,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 24·파동 29·파편 12)",
+   "threatPct": 8.7,
+   "specialThreatPct": 8.7,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 49.5,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "easy",
+   "stage": 2,
+   "patterns": [
+    "G1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "G1"
+   ],
+   "activeFramePct": 56,
+   "activeFramePctMax": 56,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 0,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 57.8,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 42.18,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 102.2px",
+   "corridorMinPx": 102.2,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 102.2,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "easy",
+   "stage": 3,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "variantsCount": 4,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "activeFramePct": 75.3,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 58,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 11.3,
+   "specialThreatPct": 17.5,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 23.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 135.8,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "8/8",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "easy",
+   "stage": 3,
+   "patterns": [
+    "rotor"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "rotor"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격(회전기어·던지기·톱니)은 창 전 구간 상주·검격은 잔류 45f. CMD-018/019는 활성 프레임 비율을 별도 계량하지 않음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 1,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 6.1,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 53.1,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시드 2",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도(CMD-019 P3)",
+   "corridorMinPx": 489.1,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-balance-cmd019/p1/candidate-a.json (후보 A 채택)",
+   "changeNote": "CMD-019 후보 A (Beta 6.4.0 채택)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "easy",
+   "stage": 3,
+   "patterns": [
+    "compress",
+    "orbit"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "compress",
+    "orbit"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 0.94 → 사실상 창 전 구간 활성",
+   "overlapRatio": 0.94,
+   "maxSimultaneous": 24,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 24·파동 12·파편 0)",
+   "threatPct": 5,
+   "specialThreatPct": 54.7,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 161.52px)",
+   "fixedSafePct": 22.1,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 122.2,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "easy",
+   "stage": 3,
+   "patterns": [
+    "C1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "V1"
+   ],
+   "activeFramePct": 73.3,
+   "activeFramePctMax": 73.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 32,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 54.8,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 45.16,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 116.2px",
+   "corridorMinPx": 127.6,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 116.2,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "easy",
+   "stage": 4,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "variantsCount": 4,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "activeFramePct": 75.4,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 66,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 12.9,
+   "specialThreatPct": 17.5,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 13.9,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 132.6,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 1,
+   "botR30": 4,
+   "botSurvive": "8/8",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "easy",
+   "stage": 4,
+   "patterns": [
+    "throw",
+    "slash",
+    "chain"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw",
+    "slash",
+    "chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격(회전기어·던지기·톱니)은 창 전 구간 상주·검격은 잔류 45f. CMD-018/019는 활성 프레임 비율을 별도 계량하지 않음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 21,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 9.2,
+   "specialThreatPct": 39.2,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 16.4,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시드 2",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도(CMD-019 P3)",
+   "corridorMinPx": 309.8,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-balance-cmd019/p1/candidate-a.json (후보 A 채택)",
+   "changeNote": "CMD-019 후보 A (Beta 6.4.0 채택)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "easy",
+   "stage": 4,
+   "patterns": [
+    "collapse",
+    "orbit",
+    "compress"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "orbit",
+    "compress"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 53,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 24·파동 29·파편 12)",
+   "threatPct": 8.7,
+   "specialThreatPct": 56.1,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 159.35999999999999px)",
+   "fixedSafePct": 18.7,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 88.5,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "easy",
+   "stage": 4,
+   "patterns": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "activeFramePct": 73.3,
+   "activeFramePctMax": 73.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 34,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 81.7,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 18.27,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 98.9px",
+   "corridorMinPx": 102.2,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 98.9,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "normal",
+   "stage": 1,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass"
+   ],
+   "variantsCount": 3,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass"
+   ],
+   "activeFramePct": 100,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 24,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 5.6,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 31.7,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 202.7,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 1.33,
+   "botSurvive": "6/6",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "normal",
+   "stage": 1,
+   "patterns": [
+    "throw"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 6,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 3.4,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 79.6,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 4,
+   "botR12": 4,
+   "botR24": 4,
+   "botR30": 4,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "normal",
+   "stage": 1,
+   "patterns": [
+    "collapse",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 36,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 0·파동 24·파편 12)",
+   "threatPct": 6.9,
+   "specialThreatPct": 6.9,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 63.2,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "normal",
+   "stage": 1,
+   "patterns": [
+    "C1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1"
+   ],
+   "activeFramePct": 93.3,
+   "activeFramePctMax": 93.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 24,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 66.5,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 33.53,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 134.4px",
+   "corridorMinPx": 139,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 134.4,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "normal",
+   "stage": 2,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "variantsCount": 4,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "activeFramePct": 75.3,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 53,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 10.7,
+   "specialThreatPct": 26.3,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 16.9,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 161.3,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "8/8",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "normal",
+   "stage": 2,
+   "patterns": [
+    "throw+slash",
+    "throw+chain",
+    "slash+chain"
+   ],
+   "variantsCount": 3,
+   "variantsList": [
+    "throw+slash",
+    "throw+chain",
+    "slash+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 40,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 15.4,
+   "specialThreatPct": 49.9,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 29.2,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 137.2,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 10.67,
+   "botR12": 10.67,
+   "botR24": 9.33,
+   "botR30": 9.33,
+   "botSurvive": "6/6",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "normal",
+   "stage": 2,
+   "patterns": [
+    "orbit",
+    "collapse"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "orbit",
+    "collapse"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 79,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 43·파동 52·파편 12)",
+   "threatPct": 12.1,
+   "specialThreatPct": 12.1,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 49.5,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "normal",
+   "stage": 2,
+   "patterns": [
+    "G1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "G1"
+   ],
+   "activeFramePct": 70,
+   "activeFramePctMax": 70,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 0,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 67,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 33.03,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 80.9px",
+   "corridorMinPx": 80.9,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 80.9,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "normal",
+   "stage": 3,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "variantsCount": 4,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "activeFramePct": 75.3,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 61,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 11.6,
+   "specialThreatPct": 26.3,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 11.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 138.3,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 1,
+   "botR30": 3,
+   "botSurvive": "8/8",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "normal",
+   "stage": 3,
+   "patterns": [
+    "rotor"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "rotor"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격(회전기어·던지기·톱니)은 창 전 구간 상주·검격은 잔류 45f. CMD-018/019는 활성 프레임 비율을 별도 계량하지 않음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 2,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 13.5,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 16.8,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시드 2",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도(CMD-019 P3)",
+   "corridorMinPx": 372.3,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-balance-cmd019/p1/candidate-a.json (후보 A 채택)",
+   "changeNote": "CMD-019 후보 A (Beta 6.4.0 채택)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "normal",
+   "stage": 3,
+   "patterns": [
+    "compress",
+    "orbit"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "compress",
+    "orbit"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 0.94 → 사실상 창 전 구간 활성",
+   "overlapRatio": 0.94,
+   "maxSimultaneous": 43,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 43·파동 28·파편 0)",
+   "threatPct": 6.4,
+   "specialThreatPct": 67,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 140.59199999999998px)",
+   "fixedSafePct": 15.5,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 95.1,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "normal",
+   "stage": 3,
+   "patterns": [
+    "C1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "V1"
+   ],
+   "activeFramePct": 88,
+   "activeFramePctMax": 88,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 39,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 66.2,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 33.81,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 80.8px",
+   "corridorMinPx": 119.8,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 80.8,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "normal",
+   "stage": 4,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades",
+    "mixed"
+   ],
+   "variantsCount": 5,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades",
+    "mixed"
+   ],
+   "activeFramePct": 80.6,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 106,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 17.4,
+   "specialThreatPct": 34.3,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 0.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 85,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 4,
+   "botR12": 4,
+   "botR24": 4.8,
+   "botR30": 8.21,
+   "botSurvive": "10/10",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "normal",
+   "stage": 4,
+   "patterns": [
+    "throw",
+    "slash",
+    "chain"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw",
+    "slash",
+    "chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격(회전기어·던지기·톱니)은 창 전 구간 상주·검격은 잔류 45f. CMD-018/019는 활성 프레임 비율을 별도 계량하지 않음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 43,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 14.9,
+   "specialThreatPct": 51.2,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 9.1,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시드 2",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도(CMD-019 P3)",
+   "corridorMinPx": 243.2,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 8,
+   "botR12": 16,
+   "botR24": 12,
+   "botR30": 20,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-balance-cmd019/p1/candidate-a.json (후보 A 채택)",
+   "changeNote": "CMD-019 후보 A (Beta 6.4.0 채택)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "normal",
+   "stage": 4,
+   "patterns": [
+    "collapse",
+    "orbit",
+    "compress"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "orbit",
+    "compress"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 79,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 43·파동 52·파편 12)",
+   "threatPct": 12.1,
+   "specialThreatPct": 70.8,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 137.856px)",
+   "fixedSafePct": 12.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 86.6,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "normal",
+   "stage": 4,
+   "patterns": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "activeFramePct": 92,
+   "activeFramePctMax": 92,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 85,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 94.6,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 5.45,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 64px",
+   "corridorMinPx": 80.9,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 64,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "hard",
+   "stage": 1,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass"
+   ],
+   "variantsCount": 3,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass"
+   ],
+   "activeFramePct": 100,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 24,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 7.8,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 21.1,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 187.2,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "6/6",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "hard",
+   "stage": 1,
+   "patterns": [
+    "throw"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 8,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 4.6,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 73.4,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "hard",
+   "stage": 1,
+   "patterns": [
+    "collapse",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 21,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 0·파동 13·파편 8)",
+   "threatPct": 3.9,
+   "specialThreatPct": 3.9,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 57.6,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 4,
+   "botR24": 4,
+   "botR30": 8,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "hard",
+   "stage": 1,
+   "patterns": [
+    "C1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1"
+   ],
+   "activeFramePct": 93.3,
+   "activeFramePctMax": 93.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 21,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 64.7,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 35.27,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 136.4px",
+   "corridorMinPx": 148.5,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 136.4,
+   "corridor40Width": 40,
+   "botR0": 5.33,
+   "botR12": 5.33,
+   "botR24": 5.33,
+   "botR30": 5.33,
+   "botDamagePerWindowR0": 0.67,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "hard",
+   "stage": 2,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "variantsCount": 4,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades"
+   ],
+   "activeFramePct": 75.3,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 42,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 10.8,
+   "specialThreatPct": 26.3,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 9,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 143.2,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 1,
+   "botSurvive": "8/8",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "hard",
+   "stage": 2,
+   "patterns": [
+    "throw+slash",
+    "throw+chain",
+    "slash+chain"
+   ],
+   "variantsCount": 3,
+   "variantsList": [
+    "throw+slash",
+    "throw+chain",
+    "slash+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 43,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 16.9,
+   "specialThreatPct": 54.1,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 19.6,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 142.1,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 9.33,
+   "botR12": 9.33,
+   "botR24": 10.67,
+   "botR30": 10.67,
+   "botSurvive": "6/6",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "hard",
+   "stage": 2,
+   "patterns": [
+    "orbit",
+    "collapse"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "orbit",
+    "collapse"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 72,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 54·파동 30·파편 8)",
+   "threatPct": 11.6,
+   "specialThreatPct": 11.6,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 37.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 4,
+   "botR12": 4,
+   "botR24": 4,
+   "botR30": 4,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "hard",
+   "stage": 2,
+   "patterns": [
+    "G1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "G1"
+   ],
+   "activeFramePct": 71.3,
+   "activeFramePctMax": 71.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 0,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 72.7,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 27.35,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 30px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 72px",
+   "corridorMinPx": 72,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 72,
+   "corridor40Width": 30,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "hard",
+   "stage": 3,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades",
+    "mixed"
+   ],
+   "variantsCount": 5,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades",
+    "mixed"
+   ],
+   "activeFramePct": 80.5,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 53,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 13.6,
+   "specialThreatPct": 30.4,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 2.7,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 145.1,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 4,
+   "botR12": 4,
+   "botR24": 4,
+   "botR30": 5.6,
+   "botSurvive": "10/10",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "hard",
+   "stage": 3,
+   "patterns": [
+    "throw+slash+chain"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw+slash+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 47,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 10.3,
+   "specialThreatPct": 55.6,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 3.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 166.1,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 24,
+   "botR12": 24,
+   "botR24": 24,
+   "botR30": 24,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "hard",
+   "stage": 3,
+   "patterns": [
+    "compress",
+    "orbit",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "compress",
+    "orbit",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 54,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 54·파동 18·파편 0)",
+   "threatPct": 9,
+   "specialThreatPct": 77.4,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 119.66399999999999px)",
+   "fixedSafePct": 12.8,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 87.6,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "hard",
+   "stage": 3,
+   "patterns": [
+    "C1",
+    "G1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "V1"
+   ],
+   "activeFramePct": 86.7,
+   "activeFramePctMax": 86.7,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 36,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 81.9,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 18.07,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 72px",
+   "corridorMinPx": 72,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 72,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "hard",
+   "stage": 4,
+   "patterns": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades",
+    "mixed"
+   ],
+   "variantsCount": 5,
+   "variantsList": [
+    "hands",
+    "radial",
+    "hourglass",
+    "blades",
+    "mixed"
+   ],
+   "activeFramePct": 80.6,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 95,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 17.5,
+   "specialThreatPct": 36.6,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 0.7,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 90.3,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 8.1,
+   "botR12": 7.3,
+   "botR24": 10.07,
+   "botR30": 11.3,
+   "botSurvive": "9/10",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "hard",
+   "stage": 4,
+   "patterns": [
+    "rotor+throw",
+    "rotor+slash",
+    "rotor+chain"
+   ],
+   "variantsCount": 3,
+   "variantsList": [
+    "rotor+throw",
+    "rotor+slash",
+    "rotor+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 35,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 29.9,
+   "specialThreatPct": 57.3,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 0.2,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 115.6,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 10.67,
+   "botR12": 9.33,
+   "botR24": 9.33,
+   "botR30": 10.67,
+   "botSurvive": "6/6",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "hard",
+   "stage": 4,
+   "patterns": [
+    "collapse",
+    "orbit",
+    "compress",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "orbit",
+    "compress",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 72,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 54·파동 30·파편 8)",
+   "threatPct": 11.6,
+   "specialThreatPct": 79.8,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 116.35199999999998px)",
+   "fixedSafePct": 3.9,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 68.7,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 4,
+   "botR12": 4,
+   "botR24": 4,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "hard",
+   "stage": 4,
+   "patterns": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "activeFramePct": 81.3,
+   "activeFramePctMax": 81.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 78,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 90.8,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 9.23,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 56.4px",
+   "corridorMinPx": 72,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 56.4,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "impossible",
+   "stage": 1,
+   "patterns": [
+    "mixed"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "mixed"
+   ],
+   "activeFramePct": 100,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 60,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 13.1,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 2.1,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 133.4,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 3.33,
+   "botR12": 3.33,
+   "botR24": 3.33,
+   "botR30": 3.33,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "impossible",
+   "stage": 1,
+   "patterns": [
+    "throw+chain"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 43,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 17.1,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 8.2,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 379,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 10,
+   "botR12": 10,
+   "botR24": 10,
+   "botR30": 10,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "impossible",
+   "stage": 1,
+   "patterns": [
+    "collapse",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 31,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 0·파동 23·파편 8)",
+   "threatPct": 5.7,
+   "specialThreatPct": 5.7,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 34.2,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 3.33,
+   "botR12": 10,
+   "botR24": 6.67,
+   "botR30": 13.33,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "impossible",
+   "stage": 1,
+   "patterns": [
+    "C1",
+    "G1",
+    "M1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "M1"
+   ],
+   "activeFramePct": 94.4,
+   "activeFramePctMax": 94.4,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 45,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 95.4,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 4.63,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 66.8px",
+   "corridorMinPx": 72,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 66.8,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "impossible",
+   "stage": 2,
+   "patterns": [
+    "mixed"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "mixed"
+   ],
+   "activeFramePct": 100,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 49,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 15.6,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 133.4,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 3.33,
+   "botR12": 3.33,
+   "botR24": 3.33,
+   "botR30": 3.33,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "impossible",
+   "stage": 2,
+   "patterns": [
+    "throw+slash+chain"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "throw+slash+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 48,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 11.7,
+   "specialThreatPct": 55.3,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 2.1,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 132.3,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 16.67,
+   "botR12": 20,
+   "botR24": 23.33,
+   "botR30": 23.9,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "impossible",
+   "stage": 2,
+   "patterns": [
+    "orbit",
+    "collapse"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "orbit",
+    "collapse"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 113,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 83·파동 60·파편 8)",
+   "threatPct": 14.8,
+   "specialThreatPct": 14.8,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 240px)",
+   "fixedSafePct": 14.3,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 960,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 6.67,
+   "botR12": 6.67,
+   "botR24": 3.33,
+   "botR30": 6.67,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "impossible",
+   "stage": 2,
+   "patterns": [
+    "C1",
+    "G1",
+    "M1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "M1"
+   ],
+   "activeFramePct": 86.3,
+   "activeFramePctMax": 86.3,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 40,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 93.9,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 6.15,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 72px",
+   "corridorMinPx": 72,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 72,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "impossible",
+   "stage": 3,
+   "patterns": [
+    "mixed"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "mixed"
+   ],
+   "activeFramePct": 100,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 80,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 18.5,
+   "specialThreatPct": 27.4,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 1.7,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 113.1,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 6.67,
+   "botR12": 6.67,
+   "botR24": 6.67,
+   "botR30": 6.67,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "impossible",
+   "stage": 3,
+   "patterns": [
+    "rotor+throw (0~270f)",
+    "throw+slash+chain (270~540f)"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "rotor+throw (0~270f) → throw+slash+chain (270~540f)"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "2부 시간표(전반 회전+투척 270f → 후반 투척+검격+톱니 270f). 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 42,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 11.7,
+   "specialThreatPct": 55,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(후반 270f)",
+   "fixedSafePct": 5.4,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시드 2 (4px 775/12,996 = 6.0%)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 · 회전기어 2px 연속 경로·통로 개방 270/270f (CMD-019 P3)",
+   "corridorMinPx": 143.8,
+   "corridorBasis": "24px 격자 최대 여유×2",
+   "botR0": 6.67,
+   "botR12": 6.67,
+   "botR24": 6.67,
+   "botR30": 6.67,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-balance-cmd019/p2/impossible-s3.json C-phase270-TSC (후보 C 채택)",
+   "changeNote": "CMD-019 후보 C (Beta 6.4.0 채택, phase270)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "impossible",
+   "stage": 3,
+   "patterns": [
+    "compress",
+    "orbit",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "compress",
+    "orbit",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 83,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 83·파동 39·파편 0)",
+   "threatPct": 10.2,
+   "specialThreatPct": 84.5,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 98.73599999999998px)",
+   "fixedSafePct": 6.6,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 81.5,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "impossible",
+   "stage": 3,
+   "patterns": [
+    "C1",
+    "G1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "V1"
+   ],
+   "activeFramePct": 88.9,
+   "activeFramePctMax": 88.9,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 70,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 97.9,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 2.07,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 70.4px",
+   "corridorMinPx": 72,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 70.4,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "impossible",
+   "stage": 4,
+   "patterns": [
+    "mixed"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "mixed"
+   ],
+   "activeFramePct": 100,
+   "activeFramePctMax": 100,
+   "activeFrameBasis": "8px 정적 원자료 framesWithBullets·bladeStrikeFrames / 창 450·540f (패턴 행 평균/최대). 검격은 1f 판정",
+   "maxSimultaneous": 64,
+   "maxSimultaneousUnit": "탄환 수 max(검격 띠 별도)",
+   "threatPct": 17.5,
+   "specialThreatPct": 26.3,
+   "specialThreatBasis": "검격 발사 프레임 위협 비율(최대, 8px 격자)",
+   "fixedSafePct": 0.8,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 패턴 행 최소(시드 2개)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 계측 아님",
+   "corridorMinPx": 131.9,
+   "corridorBasis": "24px 격자 최대 여유×2 (탄환만, 경고선·검격 띠 제외)",
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 × 지연별 = hitsPer60sMean(창 내 피해를 60초로 환산). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "chrono-e2e-cmd015/p2/segments.json + static-raw.json"
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "impossible",
+   "stage": 4,
+   "patterns": [
+    "rotor+throw+chain"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "rotor+throw+chain"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "구조물형 공격은 창 전 구간 상주·검격은 잔류 30~45f. 활성 프레임 비율 별도 계량 없음(검격 잔류 비율은 specialThreatPct)",
+   "maxSimultaneous": 43,
+   "maxSimultaneousUnit": "공격 유닛(던진 기어·톱니·회전·연쇄기어·검격)",
+   "threatPct": 20.2,
+   "specialThreatPct": 0,
+   "specialThreatBasis": "검격 잔류 프레임 위협 비율(잔류 30~45f 동안 계속 판정)",
+   "fixedSafePct": 4.5,
+   "fixedSafeBasis": "8px 격자 3,249점 · 구간 내 시퀀스·시드 최악",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 시간연속 2px 경로 별도",
+   "corridorMinPx": 299.3,
+   "corridorBasis": "24px 격자 최대 여유×2 (잔류 검격 포함)",
+   "botR0": 10,
+   "botR12": 10,
+   "botR24": 10,
+   "botR30": 10,
+   "botSurvive": "2/2",
+   "botBasis": "빔 탐색 봇(h18·beam14) · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "gearknight-e2e-cmd018/p2/segments.json (기준선 유지)",
+   "changeNote": "CMD-018 기준선 (Beta 6.4.0 변경 없음)"
+  },
+  {
+   "boss": "void",
+   "difficulty": "impossible",
+   "stage": 4,
+   "patterns": [
+    "collapse",
+    "orbit",
+    "compress",
+    "flip"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "collapse",
+    "orbit",
+    "compress",
+    "flip"
+   ],
+   "activeFramePct": null,
+   "activeFramePctMax": null,
+   "activeFrameBasis": "단일 활성 프레임 비율은 원자료에 없음. overlapRatio(2종 이상 피해원 동시 활성) 1 → 사실상 창 전 구간 활성",
+   "overlapRatio": 1,
+   "maxSimultaneous": 108,
+   "maxSimultaneousUnit": "탄환 수 max(궤도 78·파동 23·파편 9)",
+   "threatPct": 13.9,
+   "specialThreatPct": 86.9,
+   "specialThreatBasis": "\"압축 영역 밖(정지 기준)\" 포함 위협 비율. 공간 압축(반폭 최소 96px)",
+   "fixedSafePct": 1.9,
+   "fixedSafeBasis": "8px 격자 3,249점 · 시작 위치 고정·이동 0 정지 기준(중력 미적용 정적)",
+   "continuousPathOk": true,
+   "continuousPathBasis": "24px 격자 최대 여유×2 > 0 (zeroCorridor 0) — 압축+중력 포함 실제 엔진 봇·연속 경로 별도(CMD-021 P1-B)",
+   "corridorMinPx": 68,
+   "corridorBasis": "24px 격자 최대 여유×2 (압축 중이면 안쪽 여백 반영, 960=위험 없음 포화값)",
+   "botR0": 3.33,
+   "botR12": 10,
+   "botR24": 10,
+   "botR30": 10,
+   "botSurvive": "2/2",
+   "botBasis": "룩어헤드 24f·빔12·압축 가중 봇 · 반응 지연 0/12/24/30f · 시드 2 · hitsPer60sMean. 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "void-e2e-cmd021/p2/segments.json + p0/design.json"
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "impossible",
+   "stage": 4,
+   "patterns": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "variantsCount": 1,
+   "variantsList": [
+    "C1",
+    "G1",
+    "M1",
+    "V1"
+   ],
+   "activeFramePct": 94.4,
+   "activeFramePctMax": 94.4,
+   "activeFrameBasis": "활성 판정이 있는 프레임 / 창 450·540f (실프로그램 계측)",
+   "maxSimultaneous": 98,
+   "maxSimultaneousUnit": "탄환 수 max(C1·V1 폭발탄·파편만 — G1 검격 띠 제외)",
+   "threatPct": 97.5,
+   "specialThreatPct": null,
+   "specialThreatBasis": "미러 원자료는 총 위협(fixedSafe 보색)만 기록 — 검격 프레임 분리 없음",
+   "fixedSafePct": 2.55,
+   "fixedSafeBasis": "2.6px 셀 격자 · 창 전체 무피해 셀 비율(beta630Gate) — 타 보스 8px와 격자 상이",
+   "continuousPathOk": true,
+   "continuousPathBasis": "2px 격자 40px 지속 통로 40px (예외 30px 2건) · 1f 생존 시작 5/5 · 30f 지속 최소 44.4px",
+   "corridorMinPx": 72,
+   "corridorBasis": "2px 격자 순간 최소 빈 원(지름 px) — 타 보스 24px 격자와 상이",
+   "minSustained30f": 44.4,
+   "corridor40Width": 40,
+   "botR0": 0,
+   "botR12": 0,
+   "botR24": 0,
+   "botR30": 0,
+   "botDamagePerWindowR0": 0,
+   "botSurvive": "3/3",
+   "botBasis": "휴리스틱 빔 탐색(horizon10·beam4·5방향) · 시작 위치 3곳 · 반응 지연 0/12/24/30f · 평균 피해를 60초로 환산(창 450f=×8, 540f=×6.67). 사람 클리어 확률 아님",
+   "zeroCorridor": false,
+   "source": "mirror-e2e-cmd022/p2/segments.json + p2/bots.json"
+  }
+ ],
+ "rampage4": [
+  {
+   "boss": "chrono",
+   "windowFrames": 1440,
+   "withHitstopFrames": 1447,
+   "warmupOrWarningFrames": 120,
+   "bodyFrames": 1320,
+   "firstAttackTick": "patternTick 211 (elapsed 91 = 예고 종료 91f 뒤)",
+   "firstAttackDelayAfterWarningPct": 75.8,
+   "segments": "elapsed<300 hands+radial 2 → <600 hourglass 3 → <1080 blades 4 → 이후 4종 3 (총 12스폰)",
+   "maxSimultaneous": 120,
+   "maxThreatPct": 30.6,
+   "maxThreatBasis": "late(18~22s) 구간 · 8px 격자 · 탄환만",
+   "corridorMinPx": 102.8,
+   "fixedSafePct": 1.05,
+   "fixedSafeLatePoints": 34,
+   "botDamage": {
+    "hp5": "생존 16/16 · 평균 피격 1.5(최대 2) · 반응 0~30f 각 4시드",
+    "hp1": "생존 0/18 (반응 0/12/24 × 6시드) → HP1 폭주 통과는 사실상 무피격 요구"
+   },
+   "notes": "예고 120f 스폰 0 → 첫 스폰까지 91f 공백(총 3.52초). early 17.7% / mid1 9.9% / mid2 19.4% / late 30.6% 편중. 종료 시 탄환·경고선 0.",
+   "source": "chrono-e2e-cmd015/p3/rampage.json"
+  },
+  {
+   "boss": "gearknight",
+   "windowFrames": 1440,
+   "withHitstopFrames": 1447,
+   "warmupOrWarningFrames": 120,
+   "bodyFrames": 1320,
+   "firstAttackTick": "예고 120f 후 0f 즉시 1구간 시작(throw+chain·forceThrows2)",
+   "firstAttackDelayAfterWarningPct": 0,
+   "segments": "5구간 [210 throw+chain] → [390 rotor+throw] → [330 slash+chain 강화] → [240 throw+chain] → [150 slash] (누적 0/210/600/930/1170)",
+   "maxSimultaneous": 28,
+   "maxThreatPct": 13.5,
+   "maxThreatBasis": "비검격(구조물·탄환) · 8px 격자 · 검격 프레임 위협 별도 45.6%",
+   "slashFrameThreatPct": 45.6,
+   "corridorMinPx": 191.4,
+   "fixedSafePct": 3.4,
+   "fixedSafePoints": 112,
+   "botDamage": {
+    "hp5": "2/2 생존 · 평균 피격 2 · hpLeft 3 · 4.98/60s(전 지연 동일)"
+   },
+   "notes": "1구간 즉시 공격 시작(공백 없음). 4구간·5구간 완화 구간. idle 정지 생존점 1,172(8px 3,249점 중) · 정지 피해 중앙값 12.44/60s(최악 29.85).",
+   "source": "gearknight-e2e-cmd018/p2/segments.json (rampage row) + cmd019 P4"
+  },
+  {
+   "boss": "void",
+   "windowFrames": 1494,
+   "withHitstopFrames": 1501,
+   "warmupOrWarningFrames": 119,
+   "bodyFrames": 1374,
+   "firstAttackTick": "예열 119f(+7 히트스톱) → 1구간 시작 120f에 collapse charge·flip warn 동시 시작, 첫 탄환 tick 239",
+   "firstAttackDelayAfterWarningPct": 0,
+   "segments": "5구간 240 [collapse+flip] → 360 [orbit] → 414 [compress+flip] → 180 [collapse+orbit] → 180 [collapse] (240/360/414/180/180)",
+   "maxSimultaneous": 90,
+   "maxThreatPct": 82.3,
+   "maxThreatBasis": "압축 영역 포함 82.3% · 탄환만 15.5% (정적 2시드 최대)",
+   "corridorMinPx": 172,
+   "fixedSafePct": 0.8,
+   "fixedSafePoints": 25,
+   "botDamage": {
+    "hp5": "r0 0피해(2/2 HP5) · r12 1피해(2/2 HP4) · 2.41/60s(r12)"
+   },
+   "notes": "구간 시작마다 이전 공격 정리(첫 프레임 탄환 0). 3구간 압축 반폭 96(192×192). 1·4·5구간 붕괴 폭발 각 1회. 전체 흐름 봇 r0 2/4 승리(HP2·3) · r12 0/2.",
+   "source": "void-e2e-cmd021/p3/rampage.json + p2/segments.json (rampage)",
+   "phases": [
+    {
+     "phase": 1,
+     "duration": 240,
+     "patterns": [
+      "collapse",
+      "flip"
+     ],
+     "startTick": 120
+    },
+    {
+     "phase": 2,
+     "duration": 360,
+     "patterns": [
+      "orbit"
+     ],
+     "startTick": 360
+    },
+    {
+     "phase": 3,
+     "duration": 414,
+     "patterns": [
+      "compress",
+      "flip"
+     ],
+     "startTick": 720
+    },
+    {
+     "phase": 4,
+     "duration": 180,
+     "patterns": [
+      "collapse",
+      "orbit"
+     ],
+     "startTick": 1134
+    },
+    {
+     "phase": 5,
+     "duration": 180,
+     "patterns": [
+      "collapse"
+     ],
+     "startTick": 1314
+    }
+   ]
+  },
+  {
+   "boss": "mirror",
+   "windowFrames": 1440,
+   "withHitstopFrames": 1440,
+   "warmupOrWarningFrames": 120,
+   "bodyFrames": 1320,
+   "firstAttackTick": "예열 120f(활성 0·예고 0) → 첫 유닛 C1 body 예고 120f, 활성 150f",
+   "firstAttackDelayAfterWarningPct": 0,
+   "segments": "4구간 120–480 / 480–760 / 760–1100 / 1100–1440 · Δ24 · 분신 2 · 유닛 16",
+   "maxSimultaneous": 98,
+   "maxThreatPct": 99.96,
+   "maxThreatBasis": "총 위협(2.6px 셀 · fixedSafe 보색). 순간 최소 빈 원 72px · 40px 지속 통로 5/5",
+   "corridorMinPx": 72,
+   "fixedSafePct": 0.04,
+   "botDamage": {
+    "hp5": "r0~r30 공통 평균 피해 2(1회 피격 · HP3) — 3출발점 모두 t=1394 M1/body"
+   },
+   "notes": "V1 복제 1300 예고→1420~1439 blast 20f·shard 20f(창 종료 1440 활성 0·예고 0·30,276표본 피해 0). 본체 V1 748→420f 최대 수명 도달 1건. 활성 1,278f(88.8%).",
+   "source": "mirror-e2e-cmd022/p3/rampage.json"
+  }
+ ],
+ "endless": {
+  "chrono": {
+   "source": "chrono-e2e-cmd015/p4/endless.json",
+   "ghost": {
+    "cycles": "1→15 완료 (16 진입 아님)",
+    "totalFrames": 40571,
+    "totalSec": 676.183,
+    "cycle12ClearTick": 31736
+   },
+   "representative": {
+    "12-2": "위협 최대 33.6%(hands+radial+hourglass) · 최대 탄환 162",
+    "13+": "수치 고정 630f/78f/강도 4 · 조합 AB/BCD/ACD/ABCD 회전 · 탄속 배율 1.00 고정",
+    "13-4": "위협 32.7% · 최소 통로 112.5px"
+   },
+   "windows52": {
+    "windows": 52,
+    "corridorMinPx": 69.9,
+    "corridorMinWindow": "11-2",
+    "threatMaxPct": 33.6,
+    "threatMaxWindow": "12-2",
+    "fixedSafeZeroWindows": [
+     "4-4",
+     "7-3",
+     "7-4",
+     "8-2",
+     "9-1",
+     "9-3",
+     "9-4",
+     "10-2",
+     "10-4",
+     "11-1",
+     "11-2",
+     "11-4",
+     "12-1",
+     "12-2",
+     "12-4",
+     "13-1",
+     "13-2",
+     "13-3",
+     "13-4"
+    ],
+    "botSurvive": "312/312 (52창×2시드×3지연)"
+   },
+   "natural": {
+    "runs": 6,
+    "maxCycle": "4~5사이클",
+    "bestSec": 183.9,
+    "note": "봇 h18b14 · 실제 피격 적용 · 실시간 840초 세션 3구간 평균 59.8FPS"
+   },
+   "achievements": "12사이클 완료 업적 chrono.cycle12.cleared 있음 · 13+ 전용 연출 없음(공용 사이클 배너·5색 아우라)",
+   "botSurvive": "52창×2시드×3지연 = 312/312 창 종료 · 최고 피해/60s 12-1·13-2 8.6(r24 11.4)",
+   "tenMinNatural": "미달(최고 183.9s)"
+  },
+  "gearknight": {
+   "source": "gearknight-e2e-cmd018/p3/endless.json + windows-cycles9-13.json",
+   "ghost": {
+    "cycles": "1→16 진입(15사이클 완료)",
+    "totalFrames": 38087,
+    "totalSec": 634.783,
+    "cycle12To13Tick": 30011
+   },
+   "curve": "1~12 명시 행(450→630f·간격 100→70·속도 1→1.2·회전 1→1.16·extra 0→3/+1/+2) · 13+ 12행 재사용 · 10사이클 stage2Patterns 3 · 10·12 라벨만 다름",
+   "windows52": {
+    "windows": 52,
+    "corridorMinPx": 84.403,
+    "corridorMinWindow": "10-3",
+    "threatNonSlashMaxPct": 25.1,
+    "threatNonSlashWindow": "9-1",
+    "slashFrameMaxPct": 58.4,
+    "slashFrameWindow": "4-3",
+    "fixedSafeZeroWindows": [
+     "c8s2"
+    ],
+    "maxThrown": 69,
+    "maxAttackUnits": 78,
+    "botSurvive": "52창×2시드×3지연 = 312/312 통과"
+   },
+   "representative": {
+    "8-4": "rotor+chain · 유닛 56 · 위협 22.1% · 통로 160.3px · 고정 23점 · 봇 11.43/60s",
+    "10-4": "rotor+throw · 유닛 10 · 위협 12.3% · 통로 441.4px · 봇 5.71/60s",
+    "12-4": "rotor+throw+chain · 유닛 66 · 위협 24.4% · 통로 137.7px · 봇 11.43/60s",
+    "13-4": "rotor+throw(구성 회전) · 유닛 10 · 위협 12.2% · 통로 441.4px · 봇 5.71/60s"
+   },
+   "natural": {
+    "runs": 8,
+    "allDefeat": true,
+    "bestSec": 201.467,
+    "bestReach": "6사이클 4단계"
+   },
+   "achievements": "gear.rotorPerfect(불가능·회전기어 내부 10초)만 · 12사이클 완료 업적 없음 · 9+ 전용 연출 없음",
+   "tenMinNatural": "미달(최고 201.5s)"
+  },
+  "void": {
+   "source": "void-e2e-cmd021/p4/endless.json + ghost.json + static-c9-10-11-12-13.json + natural.json",
+   "ghost": {
+    "cycles": "1→14 진입(13사이클 52창 완료)",
+    "totalFrames": 26776,
+    "totalSec": 446.267,
+    "cycle13StartTick": 24400,
+    "windowMismatch": 0,
+    "patternMismatch": 0,
+    "maxBullets": 140
+   },
+   "curve": "1~12 표(450→594f·흡인 1.05→1.20·압축 깊이 0.6 캡) · 13+ 12행 재사용 + 패턴 회전(S2 flip·S3 flip+불능 collapse) → 불능 13 S3=S4 동일",
+   "static913Summary": [
+    {
+     "cycle": 9,
+     "window": 538,
+     "maxBullets": 109,
+     "s4MaxBullets": 109,
+     "s4ThreatPct": 90.3,
+     "s4BulletThreatPct": 15.6,
+     "s4CorridorMinPx": 47.5,
+     "fixedSafeS1": 1326,
+     "fixedSafeS3": 216,
+     "fixedSafeS4": 53,
+     "patternsS3": [
+      "compress",
+      "orbit",
+      "flip"
+     ],
+     "patternsS4": [
+      "collapse",
+      "orbit",
+      "compress",
+      "flip"
+     ]
+    },
+    {
+     "cycle": 10,
+     "window": 556,
+     "maxBullets": 110,
+     "s4MaxBullets": 110,
+     "s4ThreatPct": 90.6,
+     "s4BulletThreatPct": 16.3,
+     "s4CorridorMinPx": 46.4,
+     "fixedSafeS1": 1295,
+     "fixedSafeS3": 216,
+     "fixedSafeS4": 53,
+     "patternsS3": [
+      "compress",
+      "orbit",
+      "flip"
+     ],
+     "patternsS4": [
+      "collapse",
+      "orbit",
+      "compress",
+      "flip"
+     ]
+    },
+    {
+     "cycle": 11,
+     "window": 574,
+     "maxBullets": 110,
+     "s4MaxBullets": 110,
+     "s4ThreatPct": 90,
+     "s4BulletThreatPct": 14.8,
+     "s4CorridorMinPx": 46.2,
+     "fixedSafeS1": 1296,
+     "fixedSafeS3": 216,
+     "fixedSafeS4": 53,
+     "patternsS3": [
+      "compress",
+      "orbit",
+      "flip"
+     ],
+     "patternsS4": [
+      "collapse",
+      "orbit",
+      "compress",
+      "flip"
+     ]
+    },
+    {
+     "cycle": 12,
+     "window": 594,
+     "maxBullets": 110,
+     "s4MaxBullets": 110,
+     "s4ThreatPct": 89.4,
+     "s4BulletThreatPct": 13.8,
+     "s4CorridorMinPx": 46.9,
+     "fixedSafeS1": 1307,
+     "fixedSafeS3": 216,
+     "fixedSafeS4": 53,
+     "patternsS3": [
+      "compress",
+      "orbit",
+      "flip"
+     ],
+     "patternsS4": [
+      "collapse",
+      "orbit",
+      "compress",
+      "flip"
+     ]
+    },
+    {
+     "cycle": 13,
+     "window": 594,
+     "maxBullets": 110,
+     "s4MaxBullets": 110,
+     "s4ThreatPct": 89.4,
+     "s4BulletThreatPct": 13.8,
+     "s4CorridorMinPx": 46.9,
+     "fixedSafeS1": 1307,
+     "fixedSafeS3": 53,
+     "fixedSafeS4": 53,
+     "patternsS3": [
+      "compress",
+      "orbit",
+      "flip",
+      "collapse"
+     ],
+     "patternsS4": [
+      "collapse",
+      "orbit",
+      "compress",
+      "flip"
+     ]
+    }
+   ],
+   "natural": {
+    "runs": 10,
+    "allDefeat": true,
+    "bestSec": 336.317,
+    "bestReach": "11사이클 4단계",
+    "maxBullets": 141
+   },
+   "achievements": "void.eventHorizon(어려움 무피격 밴드 7.5초)만 · 12사이클 완료 업적 없음 · 9~12 전용 연출 없음",
+   "tenMinNatural": "미달(최고 336.3s)"
+  },
+  "mirror": {
+   "source": "mirror-e2e-cmd022/p3/endless.json + natural.json",
+   "program": "600f/사이클 · 1~3 Δ24/분신1/cap2 → 4~5 Δ21/2/3 → 6~7 Δ20/2/3 → 8+ Δ18/2/4 상한 · 20사이클 위반 0",
+   "rows": [
+    {
+     "cycle": 1,
+     "delta": 24,
+     "cloneCount": 1,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 2,
+     "delta": 24,
+     "cloneCount": 1,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 3,
+     "delta": 24,
+     "cloneCount": 1,
+     "warnCap": 4,
+     "units": 7,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 4,
+     "delta": 21,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 7,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 5,
+     "delta": 21,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 6,
+     "delta": 20,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    },
+    {
+     "cycle": 7,
+     "delta": 20,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 8,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    },
+    {
+     "cycle": 9,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 10,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    },
+    {
+     "cycle": 11,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 12,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    },
+    {
+     "cycle": 13,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 14,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    },
+    {
+     "cycle": 15,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 16,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    },
+    {
+     "cycle": 17,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 18,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    },
+    {
+     "cycle": 19,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 72,
+     "activePct": 95
+    },
+    {
+     "cycle": 20,
+     "delta": 18,
+     "cloneCount": 2,
+     "warnCap": 4,
+     "units": 6,
+     "maxBullets": 62,
+     "activePct": 88
+    }
+   ],
+   "natural": {
+    "runs": 8,
+    "allDied": true,
+    "bestSec": 92,
+    "bestReach": "9사이클 완료 → 10사이클"
+   },
+   "achievements": "미러 전용 히든 업적 없음 · 12사이클 완료 업적 없음 · 13+ 추가 상승 없음(상한 고정)",
+   "tenMinNatural": "미달(최고 92.0s)"
+  }
+ },
+ "stationary": [
+  {
+   "boss": "chrono",
+   "source": "chrono-e2e-cmd015/p2/verify.json idleByDiff",
+   "method": "이동 0 · 반격 자동 완벽 · 30시드(불가능 20시드) 전체 판(4단계+반격) · HP5·90f 무적",
+   "byDifficulty": {
+    "easy": {
+     "runs": 30,
+     "victories": 13,
+     "winRatePct": 43.3,
+     "hitsMean": 3.7
+    },
+    "normal": {
+     "runs": 30,
+     "victories": 6,
+     "winRatePct": 20,
+     "hitsMean": 3.57
+    },
+    "hard": {
+     "runs": 30,
+     "victories": 1,
+     "winRatePct": 3.3,
+     "hitsMean": 4.27
+    },
+    "impossible": {
+     "runs": 20,
+     "victories": 0,
+     "winRatePct": 0,
+     "hitsMean": 4.65
+    }
+   }
+  },
+  {
+   "boss": "gearknight",
+   "source": "gearknight-e2e-cmd019/p3/verify.json idle + cmd018/p2/verify.json idleByDiff",
+   "method": "이동 0 · 반격 자동 완벽 · 30시드(불가능 20시드) 전체 판",
+   "byDifficulty": {
+    "easy": {
+     "baseline": {
+      "runs": 30,
+      "victories": 2,
+      "winRatePct": 6.7
+     },
+     "current": {
+      "runs": 30,
+      "victories": 4,
+      "winRatePct": 13.3
+     }
+    },
+    "normal": {
+     "baseline": {
+      "runs": 30,
+      "victories": 0,
+      "winRatePct": 0
+     },
+     "current": {
+      "runs": 30,
+      "victories": 0,
+      "winRatePct": 0
+     }
+    },
+    "hard": {
+     "current": {
+      "runs": 30,
+      "victories": 0,
+      "winRatePct": 0
+     }
+    },
+    "impossible": {
+     "baseline": {
+      "runs": 20,
+      "victories": 0,
+      "winRatePct": 0
+     },
+     "current": {
+      "runs": 20,
+      "victories": 0,
+      "winRatePct": 0
+     }
+    }
+   }
+  },
+  {
+   "boss": "void",
+   "source": "void-e2e-cmd021/p2/verify.json idleFull",
+   "method": "이동 0 · 자동 완벽 반격 · 30시드 · 실제 보이드 물리 엔진",
+   "byDifficulty": {
+    "easy": {
+     "runs": 30,
+     "victories": 0,
+     "winRatePct": 0,
+     "hitsMean": 5
+    },
+    "normal": {
+     "runs": 30,
+     "victories": 0,
+     "winRatePct": 0,
+     "hitsMean": 5
+    },
+    "hard": {
+     "runs": 30,
+     "victories": 0,
+     "winRatePct": 0,
+     "hitsMean": 5
+    },
+    "impossible": {
+     "runs": 30,
+     "victories": 0,
+     "winRatePct": 0,
+     "hitsMean": 5
+    }
+   }
+  },
+  {
+   "boss": "mirror",
+   "source": "mirror-e2e-cmd022/p2/bots.json idleSpawn (segments.json 정적)",
+   "method": "스폰 위치 고정 무입력 · 결정론 1회 · 단계별 피해 누적",
+   "byDifficulty": {
+    "easy": {
+     "damagePerStage": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "totalDamageAtSpawn": 0,
+     "fullRunClear": true,
+     "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+    },
+    "normal": {
+     "damagePerStage": [
+      1,
+      2,
+      0,
+      2
+     ],
+     "totalDamageAtSpawn": 5,
+     "fullRunClear": false,
+     "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+    },
+    "hard": {
+     "damagePerStage": [
+      0,
+      0,
+      2,
+      3
+     ],
+     "totalDamageAtSpawn": 5,
+     "fullRunClear": false,
+     "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+    },
+    "impossible": {
+     "damagePerStage": [
+      1,
+      1,
+      3,
+      3
+     ],
+     "totalDamageAtSpawn": 8,
+     "fullRunClear": false,
+     "note": "결정론(시드 없음) · 스폰 위치(240,396) 고정 무입력 · 각 단계 450/540f 창 피해 누적(HP5·90f 무적 적용)"
+    }
+   }
+  }
+ ],
+ "fullRun": {
+  "chrono": {
+   "source": "chrono-e2e-cmd015/p3/rampage.json fullNatural + p2/verify.json botByReaction + p1",
+   "impossibleNatural": {
+    "seeds": 6,
+    "victories": 5,
+    "defeats": 1,
+    "note": "HP5·반응 0f·완벽 반격 전제. 패배 1판은 폭주 진입 HP1에서 피격"
+   },
+   "perStageBot": "16구간 봇 2/2 생존(피해 0이 아닌 구간은 threat/피해 표 참조)",
+   "wholeRunEasyNormalHard": "개별 30시드 정지 클리어만 계측 · 일반 난이도 전체 판 자동 회피 봇 기록 없음"
+  },
+  "gearknight": {
+   "source": "gearknight-balance-cmd019/p3/verify.json botFull + cmd018/p2/verify.json botFull",
+   "baseline": {
+    "easy": "4/4 승리(피격 1)",
+    "normal": "4/4(2~3)",
+    "hard": "1/4(승리 41.9s · 패배 27.0/37.1/32.8s)",
+    "impossible": "3/6 승리"
+   },
+   "current": {
+    "easy": "4/4 승리(피격 1)",
+    "normal": "4/4(피격 1~2)",
+    "hard": "기준선과 동일(변경 없음 · 1/4)",
+    "impossible": "5/6 승리 (C 후보)"
+   }
+  },
+  "void": {
+   "source": "void-e2e-cmd021/p2/verify.json fullBot",
+   "summary": {
+    "easy": {
+     "runs": 4,
+     "victories": 4,
+     "detail": [
+      "r0/s7101:승리 HP5 피격0",
+      "r0/s7202:승리 HP5 피격0",
+      "r12/s7101:승리 HP5 피격0",
+      "r12/s7202:승리 HP5 피격0"
+     ]
+    },
+    "normal": {
+     "runs": 4,
+     "victories": 4,
+     "detail": [
+      "r0/s7101:승리 HP5 피격0",
+      "r0/s7202:승리 HP5 피격0",
+      "r12/s7101:승리 HP5 피격0",
+      "r12/s7202:승리 HP5 피격0"
+     ]
+    },
+    "hard": {
+     "runs": 4,
+     "victories": 4,
+     "detail": [
+      "r0/s7101:승리 HP5 피격0",
+      "r0/s7202:승리 HP5 피격0",
+      "r12/s7101:승리 HP3 피격2",
+      "r12/s7202:승리 HP4 피격1"
+     ]
+    },
+    "impossible": {
+     "runs": 4,
+     "victories": 2,
+     "detail": [
+      "r0/s7101:승리 HP2 피격3",
+      "r0/s7202:승리 HP3 피격2",
+      "r12/s7101:패배 HP0 피격5",
+      "r12/s7202:패배 HP0 피격5"
+     ]
+    }
+   }
+  },
+  "mirror": {
+   "source": "mirror-e2e-cmd022/p2/bots.json (단계별) · p3/natural.json (무한)",
+   "regularStages": "16단계 × 6지연 × 3출발점 = 288런 전부 생존(사망 0). hard-1만 평균 피해 0.67(2/3 출발점 1피격) = 5.33/60s · 나머지 15단계 평균 피해 0 · 폭주 평균 피해 2(HP3)",
+   "note": "일반 모드 4단계 연속 전체 판 자동 회피 기록은 없음(단계별 288런으로 대체)"
+  }
+ },
+ "curveFlags": [
+  {
+   "boss": "chrono",
+   "difficulty": "easy",
+   "botR0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "threatPct": [
+    4.2,
+    6.8,
+    11.3,
+    12.9
+   ],
+   "corridorMinPx": [
+    198,
+    190.8,
+    135.8,
+    132.6
+   ],
+   "flags": []
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "normal",
+   "botR0": [
+    0,
+    0,
+    0,
+    4
+   ],
+   "threatPct": [
+    5.6,
+    10.7,
+    11.6,
+    17.4
+   ],
+   "corridorMinPx": [
+    202.7,
+    161.3,
+    138.3,
+    85
+   ],
+   "flags": []
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "hard",
+   "botR0": [
+    0,
+    0,
+    4,
+    8.1
+   ],
+   "threatPct": [
+    7.8,
+    10.8,
+    13.6,
+    17.5
+   ],
+   "corridorMinPx": [
+    187.2,
+    143.2,
+    145.1,
+    90.3
+   ],
+   "flags": [
+    {
+     "type": "corridor-widen",
+     "from": "2→3",
+     "fromVal": 143.2,
+     "toVal": 145.1
+    }
+   ]
+  },
+  {
+   "boss": "chrono",
+   "difficulty": "impossible",
+   "botR0": [
+    3.33,
+    3.33,
+    6.67,
+    0
+   ],
+   "threatPct": [
+    13.1,
+    15.6,
+    18.5,
+    17.5
+   ],
+   "corridorMinPx": [
+    133.4,
+    133.4,
+    113.1,
+    131.9
+   ],
+   "flags": [
+    {
+     "type": "bot-drop",
+     "from": "3→4",
+     "fromVal": 6.67,
+     "toVal": 0
+    },
+    {
+     "type": "threat-drop",
+     "from": "3→4",
+     "fromVal": 18.5,
+     "toVal": 17.5
+    },
+    {
+     "type": "corridor-widen",
+     "from": "3→4",
+     "fromVal": 113.1,
+     "toVal": 131.9
+    }
+   ]
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "easy",
+   "botR0": [
+    0,
+    1.33,
+    0,
+    0
+   ],
+   "threatPct": [
+    2.5,
+    9.6,
+    6.1,
+    9.2
+   ],
+   "corridorMinPx": [
+    960,
+    147.7,
+    489.1,
+    309.8
+   ],
+   "flags": [
+    {
+     "type": "bot-drop",
+     "from": "2→3",
+     "fromVal": 1.33,
+     "toVal": 0
+    },
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 9.6,
+     "toVal": 6.1
+    },
+    {
+     "type": "corridor-widen",
+     "from": "2→3",
+     "fromVal": 147.7,
+     "toVal": 489.1
+    }
+   ]
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "normal",
+   "botR0": [
+    4,
+    10.67,
+    0,
+    8
+   ],
+   "threatPct": [
+    3.4,
+    15.4,
+    13.5,
+    14.9
+   ],
+   "corridorMinPx": [
+    960,
+    137.2,
+    372.3,
+    243.2
+   ],
+   "flags": [
+    {
+     "type": "bot-drop",
+     "from": "2→3",
+     "fromVal": 10.67,
+     "toVal": 0
+    },
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 15.4,
+     "toVal": 13.5
+    },
+    {
+     "type": "corridor-widen",
+     "from": "2→3",
+     "fromVal": 137.2,
+     "toVal": 372.3
+    }
+   ]
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "hard",
+   "botR0": [
+    0,
+    9.33,
+    24,
+    10.67
+   ],
+   "threatPct": [
+    4.6,
+    16.9,
+    10.3,
+    29.9
+   ],
+   "corridorMinPx": [
+    960,
+    142.1,
+    166.1,
+    115.6
+   ],
+   "flags": [
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 16.9,
+     "toVal": 10.3
+    },
+    {
+     "type": "corridor-widen",
+     "from": "2→3",
+     "fromVal": 142.1,
+     "toVal": 166.1
+    },
+    {
+     "type": "bot-drop",
+     "from": "3→4",
+     "fromVal": 24,
+     "toVal": 10.67
+    }
+   ]
+  },
+  {
+   "boss": "gearknight",
+   "difficulty": "impossible",
+   "botR0": [
+    10,
+    16.67,
+    6.67,
+    10
+   ],
+   "threatPct": [
+    17.1,
+    11.7,
+    11.7,
+    20.2
+   ],
+   "corridorMinPx": [
+    379,
+    132.3,
+    143.8,
+    299.3
+   ],
+   "flags": [
+    {
+     "type": "threat-drop",
+     "from": "1→2",
+     "fromVal": 17.1,
+     "toVal": 11.7
+    },
+    {
+     "type": "bot-drop",
+     "from": "2→3",
+     "fromVal": 16.67,
+     "toVal": 6.67
+    },
+    {
+     "type": "corridor-widen",
+     "from": "2→3",
+     "fromVal": 132.3,
+     "toVal": 143.8
+    },
+    {
+     "type": "corridor-widen",
+     "from": "3→4",
+     "fromVal": 143.8,
+     "toVal": 299.3
+    }
+   ]
+  },
+  {
+   "boss": "void",
+   "difficulty": "easy",
+   "botR0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "threatPct": [
+    5,
+    8.7,
+    5,
+    8.7
+   ],
+   "corridorMinPx": [
+    960,
+    960,
+    122.2,
+    88.5
+   ],
+   "flags": [
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 8.7,
+     "toVal": 5
+    }
+   ]
+  },
+  {
+   "boss": "void",
+   "difficulty": "normal",
+   "botR0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "threatPct": [
+    6.9,
+    12.1,
+    6.4,
+    12.1
+   ],
+   "corridorMinPx": [
+    960,
+    960,
+    95.1,
+    86.6
+   ],
+   "flags": [
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 12.1,
+     "toVal": 6.4
+    }
+   ]
+  },
+  {
+   "boss": "void",
+   "difficulty": "hard",
+   "botR0": [
+    0,
+    4,
+    0,
+    4
+   ],
+   "threatPct": [
+    3.9,
+    11.6,
+    9,
+    11.6
+   ],
+   "corridorMinPx": [
+    960,
+    960,
+    87.6,
+    68.7
+   ],
+   "flags": [
+    {
+     "type": "bot-drop",
+     "from": "2→3",
+     "fromVal": 4,
+     "toVal": 0
+    },
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 11.6,
+     "toVal": 9
+    }
+   ]
+  },
+  {
+   "boss": "void",
+   "difficulty": "impossible",
+   "botR0": [
+    3.33,
+    6.67,
+    0,
+    3.33
+   ],
+   "threatPct": [
+    5.7,
+    14.8,
+    10.2,
+    13.9
+   ],
+   "corridorMinPx": [
+    960,
+    960,
+    81.5,
+    68
+   ],
+   "flags": [
+    {
+     "type": "bot-drop",
+     "from": "2→3",
+     "fromVal": 6.67,
+     "toVal": 0
+    },
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 14.8,
+     "toVal": 10.2
+    }
+   ]
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "easy",
+   "botR0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "threatPct": [
+    41.4,
+    57.8,
+    54.8,
+    81.7
+   ],
+   "corridorMinPx": [
+    162,
+    102.2,
+    127.6,
+    102.2
+   ],
+   "flags": [
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 57.8,
+     "toVal": 54.8
+    },
+    {
+     "type": "corridor-widen",
+     "from": "2→3",
+     "fromVal": 102.2,
+     "toVal": 127.6
+    }
+   ]
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "normal",
+   "botR0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "threatPct": [
+    66.5,
+    67,
+    66.2,
+    94.6
+   ],
+   "corridorMinPx": [
+    139,
+    80.9,
+    119.8,
+    80.9
+   ],
+   "flags": [
+    {
+     "type": "threat-drop",
+     "from": "2→3",
+     "fromVal": 67,
+     "toVal": 66.2
+    },
+    {
+     "type": "corridor-widen",
+     "from": "2→3",
+     "fromVal": 80.9,
+     "toVal": 119.8
+    }
+   ]
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "hard",
+   "botR0": [
+    5.33,
+    0,
+    0,
+    0
+   ],
+   "threatPct": [
+    64.7,
+    72.7,
+    81.9,
+    90.8
+   ],
+   "corridorMinPx": [
+    148.5,
+    72,
+    72,
+    72
+   ],
+   "flags": [
+    {
+     "type": "bot-drop",
+     "from": "1→2",
+     "fromVal": 5.33,
+     "toVal": 0
+    }
+   ]
+  },
+  {
+   "boss": "mirror",
+   "difficulty": "impossible",
+   "botR0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "threatPct": [
+    95.4,
+    93.9,
+    97.9,
+    97.5
+   ],
+   "corridorMinPx": [
+    72,
+    72,
+    72,
+    72
+   ],
+   "flags": [
+    {
+     "type": "threat-drop",
+     "from": "1→2",
+     "fromVal": 95.4,
+     "toVal": 93.9
+    },
+    {
+     "type": "threat-drop",
+     "from": "3→4",
+     "fromVal": 97.9,
+     "toVal": 97.5
+    }
+   ]
+  }
+ ],
+ "baselineGate": {
+  "generatedAt": "2026-12-28T06:04:22.223Z",
+  "basis": {
+   "live": "Beta 6.4.2 7198bc0",
+   "originMain": "152c6c6",
+   "branch": "tmp/boss-balance-review-cmd030",
+   "worktree": "/workspace/BBS_boss_balance_review_cmd030"
+  },
+  "typecheck": {
+   "rc": 0,
+   "log": "logs/typecheck.log"
+  },
+  "eslintSrc": {
+   "rc": 0,
+   "errors": 0,
+   "warnings": 1,
+   "warning": "src/components/BossBattle.tsx:1266 react-hooks/exhaustive-deps (기존 warning 1)"
+  },
+  "tests": {
+   "suites": 29,
+   "total": 6343,
+   "allPass": true,
+   "detail": [
+    {
+     "script": "test:nickname",
+     "rc": 0,
+     "count": 76,
+     "line": "닉네임 테스트 통과: 76건"
+    },
+    {
+     "script": "test:auth",
+     "rc": 0,
+     "count": 67,
+     "line": "인증 테스트 통과: 67건 (서버 접근 0회 · 실제 네트워크 요청 0회)"
+    },
+    {
+     "script": "test:chrono",
+     "rc": 0,
+     "count": 404,
+     "line": "✓ chronoCurve 테스트 통과 404건"
+    },
+    {
+     "script": "test:achievements",
+     "rc": 0,
+     "count": 51,
+     "line": "✓ achievements 테스트 통과 51건"
+    },
+    {
+     "script": "test:void",
+     "rc": 0,
+     "count": 545,
+     "line": "✓ voidBoss 테스트 545건 모두 통과"
+    },
+    {
+     "script": "test:void-fade",
+     "rc": 0,
+     "count": 37,
+     "line": "✅ 차지 링 페이드 테스트 통과 37건"
+    },
+    {
+     "script": "test:gear",
+     "rc": 0,
+     "count": 81,
+     "line": "✓ gearKnight 테스트 81건 모두 통과"
+    },
+    {
+     "script": "test:playtest",
+     "rc": 0,
+     "count": 91,
+     "line": "✅ 테스트 진입(?playtest) 회귀 통과 91건"
+    },
+    {
+     "script": "test:gear-twin-room",
+     "rc": 0,
+     "count": 1398,
+     "line": "✅ twinThrow room 준수 통과 1398건"
+    },
+    {
+     "script": "test:gear-endless",
+     "rc": 0,
+     "count": 205,
+     "line": "✅ Gear Knight Endless QA 통과 205건"
+    },
+    {
+     "script": "test:gear-endless-812",
+     "rc": 0,
+     "count": 485,
+     "line": "✅ Gear Knight 8~12사이클 재계측 통과 485건"
+    },
+    {
+     "script": "test:void-dodge",
+     "rc": 0,
+     "count": 51,
+     "line": "✓ voidDodge 하네스 테스트 51건 모두 통과"
+    },
+    {
+     "script": "test:void-endless",
+     "rc": 0,
+     "count": 104,
+     "line": "✓ voidEndless 무한모드 계측 테스트 104건 모두 통과"
+    },
+    {
+     "script": "test:mirror",
+     "rc": 0,
+     "count": 984,
+     "line": "✓ mirrorBoss 테스트 984건 모두 통과"
+    },
+    {
+     "script": "test:mirror-generator",
+     "rc": 0,
+     "count": 255,
+     "line": "✓ mirrorGenerator 테스트 255건 모두 통과"
+    },
+    {
+     "script": "test:mirror-render",
+     "rc": 0,
+     "count": 56,
+     "line": "✓ mirrorRender 테스트 56건 모두 통과"
+    },
+    {
+     "script": "test:mirror-battle",
+     "rc": 0,
+     "count": 122,
+     "line": "✓ mirrorBattle 테스트 122건 모두 통과"
+    },
+    {
+     "script": "test:mirror-rampage",
+     "rc": 0,
+     "count": 31,
+     "line": "✓ mirrorRampage 테스트 31건 모두 통과"
+    },
+    {
+     "script": "test:sound",
+     "rc": 0,
+     "count": 139,
+     "line": "✓ soundBgm 테스트 139건 모두 통과"
+    },
+    {
+     "script": "test:records",
+     "rc": 0,
+     "count": 89,
+     "line": "✓ recordsIntegrity 테스트 89건 모두 통과"
+    },
+    {
+     "script": "test:mirror-edge",
+     "rc": 0,
+     "count": 490,
+     "line": "✓ mirrorEdge 테스트 490건 모두 통과"
+    },
+    {
+     "script": "test:gear-balance-640",
+     "rc": 0,
+     "count": 55,
+     "line": "✓ gearBalance640 계약(①~⑥) 55건 모두 통과"
+    },
+    {
+     "script": "test:mirror-sfx-timing",
+     "rc": 0,
+     "count": 37,
+     "line": "✓ mirrorSfxTiming 테스트 통과 37건"
+    },
+    {
+     "script": "test:records-backup-cmd024",
+     "rc": 0,
+     "count": 41,
+     "line": "✓ recordsBackupIntegrity 테스트 통과 41건"
+    },
+    {
+     "script": "test:achievement-integrity-cmd025",
+     "rc": 0,
+     "count": 121,
+     "line": "✓ achievementIntegrity 테스트 통과 121건"
+    },
+    {
+     "script": "test:beta641-backup-boundary",
+     "rc": 0,
+     "count": 41,
+     "line": "✓ beta641BackupBoundary 테스트 통과 41건"
+    },
+    {
+     "script": "test:storage-notice-cmd028",
+     "rc": 0,
+     "count": 50,
+     "line": "✓ storageNoticeCmd028 테스트 50건 모두 통과"
+    },
+    {
+     "script": "test:storage-lock-boundary-cmd029",
+     "rc": 0,
+     "count": 40,
+     "line": "✓ storageLockBoundaryCmd029 테스트 40건 모두 통과"
+    },
+    {
+     "script": "test:records-weblocks",
+     "rc": 0,
+     "count": 197,
+     "line": "✓ recordsWebLocks 테스트 197건 모두 통과"
+    }
+   ]
+  },
+  "framePacer": {
+   "pass": 64,
+   "total": 64,
+   "rc": 0
+  },
+  "buildEnvless": {
+   "rc": 0,
+   "index": "assets/index-BCrRUHSN.js",
+   "bytes": 288995,
+   "note": "Beta 6.4.2 릴리스와 바이트 동일"
+  },
+  "audioSha5": {
+   "publicEqualsDist": true,
+   "tracks": [
+    {
+     "track": "title",
+     "public": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+     "dist": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06"
+    },
+    {
+     "track": "chrono",
+     "public": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+     "dist": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f"
+    },
+    {
+     "track": "gearknight",
+     "public": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+     "dist": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7"
+    },
+    {
+     "track": "void",
+     "public": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+     "dist": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+    },
+    {
+     "track": "mirror",
+     "public": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+     "dist": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd"
+    }
+   ]
+  },
+  "distGlitchFiles": 0,
+  "gameSourceDiffLinesVs152c6c6": 0
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "chrono": {
+  "source": "chrono-e2e-cmd015/p3/rampage.json fullNatural + p2/verify.json botByReaction + p1",
+  "impossibleNatural": {
+   "seeds": 6,
+   "victories": 5,
+   "defeats": 1,
+   "note": "HP5·반응 0f·완벽 반격 전제. 패배 1판은 폭주 진입 HP1에서 피격"
+  },
+  "perStageBot": "16구간 봇 2/2 생존(피해 0이 아닌 구간은 threat/피해 표 참조)",
+  "wholeRunEasyNormalHard": "개별 30시드 정지 클리어만 계측 · 일반 난이도 전체 판 자동 회피 봇 기록 없음"
+ },
+ "gearknight": {
+  "source": "gearknight-balance-cmd019/p3/verify.json botFull + cmd018/p2/verify.json botFull",
+  "baseline": {
+   "easy": "4/4 승리(피격 1)",
+   "normal": "4/4(2~3)",
+   "hard": "1/4(승리 41.9s · 패배 27.0/37.1/32.8s)",
+   "impossible": "3/6 승리"
+  },
+  "current": {
+   "easy": "4/4 승리(피격 1)",
+   "normal": "4/4(피격 1~2)",
+   "hard": "기준선과 동일(변경 없음 · 1/4)",
+   "impossible": "5/6 승리 (C 후보)"
+  }
+ },
+ "void": {
+  "source": "void-e2e-cmd021/p2/verify.json fullBot",
+  "summary": {
+   "easy": {
+    "runs": 4,
+    "victories": 4,
+    "detail": [
+     "r0/s7101:승리 HP5 피격0",
+     "r0/s7202:승리 HP5 피격0",
+     "r12/s7101:승리 HP5 피격0",
+     "r12/s7202:승리 HP5 피격0"
+    ]
+   },
+   "normal": {
+    "runs": 4,
+    "victories": 4,
+    "detail": [
+     "r0/s7101:승리 HP5 피격0",
+     "r0/s7202:승리 HP5 피격0",
+     "r12/s7101:승리 HP5 피격0",
+     "r12/s7202:승리 HP5 피격0"
+    ]
+   },
+   "hard": {
+    "runs": 4,
+    "victories": 4,
+    "detail": [
+     "r0/s7101:승리 HP5 피격0",
+     "r0/s7202:승리 HP5 피격0",
+     "r12/s7101:승리 HP3 피격2",
+     "r12/s7202:승리 HP4 피격1"
+    ]
+   },
+   "impossible": {
+    "runs": 4,
+    "victories": 2,
+    "detail": [
+     "r0/s7101:승리 HP2 피격3",
+     "r0/s7202:승리 HP3 피격2",
+     "r12/s7101:패배 HP0 피격5",
+     "r12/s7202:패배 HP0 피격5"
+    ]
+   }
+  }
+ },
+ "mirror": {
+  "source": "mirror-e2e-cmd022/p2/bots.json (단계별) · p3/natural.json (무한)",
+  "regularStages": "16단계 × 6지연 × 3출발점 = 288런 전부 생존(사망 0). hard-1만 평균 피해 0.67(2/3 출발점 1피격) = 5.33/60s · 나머지 15단계 평균 피해 0 · 폭주 평균 피해 2(HP3)",
+  "note": "일반 모드 4단계 연속 전체 판 자동 회피 기록은 없음(단계별 288런으로 대체)"
+ }
+}

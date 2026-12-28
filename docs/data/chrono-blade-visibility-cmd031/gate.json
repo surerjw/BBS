@@ -1,0 +1,2287 @@
+{
+  "cmd": "CMD-20261225-031",
+  "generatedAt": "2026-12-28T06:58:06.777Z",
+  "basis": {
+    "live": "Beta 6.4.2 7198bc0",
+    "originMain": "152c6c6",
+    "branch": "tmp/chrono-blade-visibility-cmd031",
+    "worktree": "/workspace/BBS_chrono_blade_visibility_cmd031",
+    "baseLocalCommits": "4be6780 (CMD-030 완료 기록 로컬 커밋 fast-forward 포함)",
+    "adoptedCandidate": "B",
+    "releaseCandidate": "Beta 6.4.3 (PATCH) — 로컬 후보만, 버전 표기·패치노트 미반영"
+  },
+  "p0": {
+    "file": "docs/data/chrono-blade-visibility-cmd031/p0/baseline-p0.json",
+    "constants": {
+      "warningBandWidth": 26,
+      "warningHalfWidth": 13,
+      "collisionMarginPerSide": 6,
+      "collisionHalfWidth": 19,
+      "collisionFullWidth": 38,
+      "strictLess": true,
+      "warningDrawAlpha": 0.5,
+      "warningDrawStyle": "#fbbf24",
+      "firedVisualLineWidths": [
+        18,
+        8
+      ],
+      "firedShadowBlur": 26,
+      "firedGlareVisibleCondition": "timer > -14 (14 frames: timer 0..-13)"
+    },
+    "directions": [
+      {
+        "orientation": "h",
+        "endpoints": [
+          0,
+          240,
+          480,
+          240
+        ],
+        "displayBandWidth": 26,
+        "collisionHalfWidth": 19,
+        "boundary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            12.99,
+            true,
+            12.99
+          ],
+          [
+            13,
+            true,
+            13
+          ],
+          [
+            13.01,
+            true,
+            13.01
+          ],
+          [
+            18.99,
+            true,
+            18.99
+          ],
+          [
+            19,
+            false,
+            19
+          ],
+          [
+            19.01,
+            false,
+            19.01
+          ]
+        ]
+      },
+      {
+        "orientation": "v",
+        "endpoints": [
+          240,
+          0,
+          240,
+          480
+        ],
+        "displayBandWidth": 26,
+        "collisionHalfWidth": 19,
+        "boundary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            12.99,
+            true,
+            12.99
+          ],
+          [
+            13,
+            true,
+            13
+          ],
+          [
+            13.01,
+            true,
+            13.01
+          ],
+          [
+            18.99,
+            true,
+            18.99
+          ],
+          [
+            19,
+            false,
+            19
+          ],
+          [
+            19.01,
+            false,
+            19.01
+          ]
+        ]
+      },
+      {
+        "orientation": "d1",
+        "endpoints": [
+          0,
+          0,
+          480,
+          480
+        ],
+        "displayBandWidth": 26,
+        "collisionHalfWidth": 19,
+        "boundary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            12.99,
+            true,
+            12.99
+          ],
+          [
+            13,
+            true,
+            13
+          ],
+          [
+            13.01,
+            true,
+            13.01
+          ],
+          [
+            18.99,
+            true,
+            18.99
+          ],
+          [
+            19,
+            false,
+            19
+          ],
+          [
+            19.01,
+            false,
+            19.01
+          ]
+        ]
+      },
+      {
+        "orientation": "d2",
+        "endpoints": [
+          480,
+          0,
+          0,
+          480
+        ],
+        "displayBandWidth": 26,
+        "collisionHalfWidth": 19,
+        "boundary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            12.99,
+            true,
+            12.99
+          ],
+          [
+            13,
+            true,
+            13
+          ],
+          [
+            13.01,
+            true,
+            13.01
+          ],
+          [
+            18.99,
+            true,
+            18.99
+          ],
+          [
+            19,
+            false,
+            19
+          ],
+          [
+            19.01,
+            false,
+            19.01
+          ]
+        ]
+      }
+    ],
+    "timelines": [
+      {
+        "initialTimer": 54,
+        "strikeStep": 54,
+        "onStrike": 1,
+        "unfiredDrawFrames": 53,
+        "firedDrawFrames": 14,
+        "firstNoDrawStep": 68,
+        "firedVisibleTimers": [
+          0,
+          -1,
+          -2,
+          -3,
+          -4,
+          -5,
+          -6,
+          -7,
+          -8,
+          -9,
+          -10,
+          -11,
+          -12,
+          -13
+        ]
+      },
+      {
+        "initialTimer": 38,
+        "strikeStep": 38,
+        "onStrike": 1,
+        "unfiredDrawFrames": 37,
+        "firedDrawFrames": 14,
+        "firstNoDrawStep": 52,
+        "firedVisibleTimers": [
+          0,
+          -1,
+          -2,
+          -3,
+          -4,
+          -5,
+          -6,
+          -7,
+          -8,
+          -9,
+          -10,
+          -11,
+          -12,
+          -13
+        ]
+      },
+      {
+        "initialTimer": 46,
+        "strikeStep": 46,
+        "onStrike": 1,
+        "unfiredDrawFrames": 45,
+        "firedDrawFrames": 14,
+        "firstNoDrawStep": 60,
+        "firedVisibleTimers": [
+          0,
+          -1,
+          -2,
+          -3,
+          -4,
+          -5,
+          -6,
+          -7,
+          -8,
+          -9,
+          -10,
+          -11,
+          -12,
+          -13
+        ]
+      },
+      {
+        "initialTimer": 30,
+        "strikeStep": 30,
+        "onStrike": 1,
+        "unfiredDrawFrames": 29,
+        "firedDrawFrames": 14,
+        "firstNoDrawStep": 44,
+        "firedVisibleTimers": [
+          0,
+          -1,
+          -2,
+          -3,
+          -4,
+          -5,
+          -6,
+          -7,
+          -8,
+          -9,
+          -10,
+          -11,
+          -12,
+          -13
+        ]
+      }
+    ],
+    "source": "1030-1045"
+  },
+  "gate": {
+    "typecheck": 0,
+    "eslintSrc": "0 errors / 1 warning (BossBattle.tsx:1266 기존)",
+    "eslintAll": "120 problems (기존 동일)",
+    "tests": {
+      "suites": 30,
+      "total": 6620,
+      "baselineSuites": 29,
+      "baselineTests": 6343,
+      "newSuite": "chronoBladeVisibilityCmd031",
+      "newTests": 277
+    },
+    "framePacer": "64/64",
+    "buildEnvless": {
+      "index": "index-CUeTyVM7.js",
+      "indexBytes": 288995,
+      "indexSha256": "4aada0143e733444cf91f4d3d17ea419d6c6b58c844799ae828a273ab20b8b2a",
+      "indexGzipBytes": 86342,
+      "bossBattle": "BossBattle-CPbzVbCi.js",
+      "bossBattleBytes": 35766,
+      "bossBattleSha256": "046379d574bad813d1914a79d4e78066bf5bed34c709c12779523eddd78cdb56",
+      "bossBattleGzipBytes": 11796,
+      "baselineIndex": "index-BCrRUHSN.js",
+      "baselineIndexBytes": 288995,
+      "baselineIndexSha256": "b9abd258a3b0f5ba7f8a6fdfd3675e5918bfc915a85a49f5b87419fb7f8c8616",
+      "baselineBossBattle": "BossBattle-Zq64-Zbv.js",
+      "baselineBossBattleBytes": 35766,
+      "baselineBossBattleSha256": "7094aad4cf98b6f1f2bc5d096c364a9e5932cb6bdc14c5e4d18bceac74057531"
+    },
+    "audio": [
+      {
+        "track": "title",
+        "public": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "dist": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "baselineSame": true
+      },
+      {
+        "track": "chrono",
+        "public": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "dist": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "baselineSame": true
+      },
+      {
+        "track": "gearknight",
+        "public": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "dist": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "baselineSame": true
+      },
+      {
+        "track": "void",
+        "public": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "dist": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "baselineSame": true
+      },
+      {
+        "track": "mirror",
+        "public": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "dist": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "baselineSame": true
+      }
+    ],
+    "audioAllUnchanged": true,
+    "dbWrites": 0,
+    "dbRequests": 0,
+    "glitchStringsInDistIndex": 0
+  },
+  "sourceDiff": {
+    "renderTsLines": "+36 -1 (drawBlades 경고 분기만)",
+    "bossBattleDiffLines": 0,
+    "bulletsDiffLines": 0,
+    "publicDiffLines": 0,
+    "drawBladesCallers": [
+      "src/components/BossBattle.tsx"
+    ]
+  },
+  "captures": {
+    "baseline": 79,
+    "candidateB": 79,
+    "candidateA": 24,
+    "scenariosBaseline": 19,
+    "scenariosB": 19
+  },
+  "compare": {
+    "baselineVsB": {
+      "capturesCompared": 79,
+      "stateEqualAll": true,
+      "tickEqualAll": true,
+      "scenarioDigestAllEqual": true,
+      "outsideMaskTotal": 0,
+      "maxChannelDelta": 206,
+      "byScenario": {
+        "practice-basic": {
+          "captures": 8,
+          "stateEqual": 8,
+          "tickEqual": 8,
+          "diffPixels": 55259,
+          "maxChannelDelta": 197,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "practice-enhanced": {
+          "captures": 4,
+          "stateEqual": 4,
+          "tickEqual": 4,
+          "diffPixels": 28272,
+          "maxChannelDelta": 188,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "diff-easy": {
+          "captures": 5,
+          "stateEqual": 5,
+          "tickEqual": 5,
+          "diffPixels": 43166,
+          "maxChannelDelta": 138,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "diff-normal": {
+          "captures": 4,
+          "stateEqual": 4,
+          "tickEqual": 4,
+          "diffPixels": 69146,
+          "maxChannelDelta": 151,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "diff-hard": {
+          "captures": 4,
+          "stateEqual": 4,
+          "tickEqual": 4,
+          "diffPixels": 68363,
+          "maxChannelDelta": 132,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "diff-impossible": {
+          "captures": 12,
+          "stateEqual": 12,
+          "tickEqual": 12,
+          "diffPixels": 199740,
+          "maxChannelDelta": 194,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "endless-early": {
+          "captures": 9,
+          "stateEqual": 9,
+          "tickEqual": 9,
+          "diffPixels": 116073,
+          "maxChannelDelta": 137,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "effect-off": {
+          "captures": 5,
+          "stateEqual": 5,
+          "tickEqual": 5,
+          "diffPixels": 41084,
+          "maxChannelDelta": 190,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "hit-invuln-shake": {
+          "captures": 7,
+          "stateEqual": 7,
+          "tickEqual": 7,
+          "diffPixels": 14152,
+          "maxChannelDelta": 188,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "edge-corner": {
+          "captures": 1,
+          "stateEqual": 1,
+          "tickEqual": 1,
+          "diffPixels": 25111,
+          "maxChannelDelta": 185,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "mobile-320": {
+          "captures": 6,
+          "stateEqual": 6,
+          "tickEqual": 6,
+          "diffPixels": 49558,
+          "maxChannelDelta": 190,
+          "outsideMask": 0,
+          "viewCaptures": 2,
+          "mismatch": []
+        },
+        "mobile-390": {
+          "captures": 6,
+          "stateEqual": 6,
+          "tickEqual": 6,
+          "diffPixels": 63306,
+          "maxChannelDelta": 188,
+          "outsideMask": 0,
+          "viewCaptures": 2,
+          "mismatch": []
+        },
+        "cross-gearknight": {
+          "captures": 1,
+          "stateEqual": 1,
+          "tickEqual": 1,
+          "diffPixels": 0,
+          "maxChannelDelta": 0,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "cross-void": {
+          "captures": 1,
+          "stateEqual": 1,
+          "tickEqual": 1,
+          "diffPixels": 0,
+          "maxChannelDelta": 0,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "cross-mirror": {
+          "captures": 1,
+          "stateEqual": 1,
+          "tickEqual": 1,
+          "diffPixels": 0,
+          "maxChannelDelta": 0,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "endless-late": {
+          "captures": 5,
+          "stateEqual": 5,
+          "tickEqual": 5,
+          "diffPixels": 95214,
+          "maxChannelDelta": 206,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        }
+      },
+      "scenarioDigest": {
+        "practice-basic": {
+          "digestEqual": true,
+          "frames": [
+            89,
+            89
+          ]
+        },
+        "practice-enhanced": {
+          "digestEqual": true,
+          "frames": [
+            64,
+            64
+          ]
+        },
+        "diff-easy": {
+          "digestEqual": true,
+          "frames": [
+            560,
+            560
+          ]
+        },
+        "diff-normal": {
+          "digestEqual": true,
+          "frames": [
+            1561,
+            1561
+          ]
+        },
+        "diff-hard": {
+          "digestEqual": true,
+          "frames": [
+            1561,
+            1561
+          ]
+        },
+        "diff-impossible": {
+          "digestEqual": true,
+          "frames": [
+            3551,
+            3551
+          ]
+        },
+        "endless-early": {
+          "digestEqual": true,
+          "frames": [
+            1573,
+            1573
+          ]
+        },
+        "effect-off": {
+          "digestEqual": true,
+          "frames": [
+            60,
+            60
+          ]
+        },
+        "boundary-real": {
+          "digestEqual": true,
+          "frames": [
+            132,
+            132
+          ]
+        },
+        "hit-invuln-shake": {
+          "digestEqual": true,
+          "frames": [
+            235,
+            235
+          ]
+        },
+        "edge-corner": {
+          "digestEqual": true,
+          "frames": [
+            67,
+            67
+          ]
+        },
+        "stability": {
+          "digestEqual": true,
+          "frames": [
+            15,
+            15
+          ]
+        },
+        "perf": {
+          "digestEqual": true,
+          "frames": [
+            1,
+            1
+          ]
+        },
+        "mobile-320": {
+          "digestEqual": true,
+          "frames": [
+            60,
+            60
+          ]
+        },
+        "mobile-390": {
+          "digestEqual": true,
+          "frames": [
+            60,
+            60
+          ]
+        },
+        "cross-gearknight": {
+          "digestEqual": true,
+          "frames": [
+            90,
+            90
+          ]
+        },
+        "cross-void": {
+          "digestEqual": true,
+          "frames": [
+            90,
+            90
+          ]
+        },
+        "cross-mirror": {
+          "digestEqual": true,
+          "frames": [
+            90,
+            90
+          ]
+        },
+        "endless-late": {
+          "digestEqual": true,
+          "frames": [
+            30205,
+            30205
+          ]
+        }
+      }
+    },
+    "baselineVsA": {
+      "capturesCompared": 24,
+      "stateEqualAll": true,
+      "scenarioDigestAllEqual": true,
+      "outsideMaskTotal": 0,
+      "maxChannelDelta": 186,
+      "byScenario": {
+        "practice-basic": {
+          "captures": 8,
+          "stateEqual": 8,
+          "tickEqual": 8,
+          "diffPixels": 50134,
+          "maxChannelDelta": 180,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "endless-early": {
+          "captures": 9,
+          "stateEqual": 9,
+          "tickEqual": 9,
+          "diffPixels": 112374,
+          "maxChannelDelta": 124,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "edge-corner": {
+          "captures": 1,
+          "stateEqual": 1,
+          "tickEqual": 1,
+          "diffPixels": 24253,
+          "maxChannelDelta": 186,
+          "outsideMask": 0,
+          "viewCaptures": 0,
+          "mismatch": []
+        },
+        "mobile-320": {
+          "captures": 6,
+          "stateEqual": 6,
+          "tickEqual": 6,
+          "diffPixels": 45002,
+          "maxChannelDelta": 178,
+          "outsideMask": 0,
+          "viewCaptures": 2,
+          "mismatch": []
+        }
+      }
+    }
+  },
+  "boundaryReal": {
+    "scenario": "boundary-real",
+    "orientationDistanceHit": {
+      "h": [
+        [
+          0,
+          true
+        ],
+        [
+          12.99,
+          true
+        ],
+        [
+          13,
+          true
+        ],
+        [
+          13.01,
+          true
+        ],
+        [
+          18.99,
+          true
+        ],
+        [
+          19,
+          false
+        ],
+        [
+          19.01,
+          false
+        ]
+      ],
+      "v": [
+        [
+          0,
+          true
+        ],
+        [
+          12.99,
+          true
+        ],
+        [
+          13,
+          true
+        ],
+        [
+          13.01,
+          true
+        ],
+        [
+          18.99,
+          true
+        ],
+        [
+          19,
+          false
+        ],
+        [
+          19.01,
+          false
+        ]
+      ],
+      "d1": [
+        [
+          0,
+          true
+        ],
+        [
+          12.99,
+          true
+        ],
+        [
+          13,
+          true
+        ],
+        [
+          13.01,
+          true
+        ],
+        [
+          18.99,
+          true
+        ],
+        [
+          19,
+          false
+        ],
+        [
+          19.01,
+          false
+        ]
+      ],
+      "d2": [
+        [
+          0,
+          true
+        ],
+        [
+          12.99,
+          true
+        ],
+        [
+          13,
+          true
+        ],
+        [
+          13.01,
+          true
+        ],
+        [
+          18.99,
+          true
+        ],
+        [
+          19,
+          false
+        ],
+        [
+          19.01,
+          false
+        ]
+      ]
+    },
+    "invulnProbe": {
+      "hpBefore": 5,
+      "hpAfter": 5,
+      "invulnAfter": 89,
+      "timerAfter": 0,
+      "fired": true,
+      "freezeAfter": 0,
+      "tick": 123,
+      "overlay": "bossTurn"
+    },
+    "hitstopProbe": [
+      {
+        "frame": 1,
+        "tick": 124,
+        "timer": 1,
+        "fired": false,
+        "hp": 5,
+        "invuln": 0,
+        "freeze": 4
+      },
+      {
+        "frame": 2,
+        "tick": 125,
+        "timer": 1,
+        "fired": false,
+        "hp": 5,
+        "invuln": 0,
+        "freeze": 3
+      },
+      {
+        "frame": 3,
+        "tick": 126,
+        "timer": 1,
+        "fired": false,
+        "hp": 5,
+        "invuln": 0,
+        "freeze": 2
+      },
+      {
+        "frame": 4,
+        "tick": 127,
+        "timer": 1,
+        "fired": false,
+        "hp": 5,
+        "invuln": 0,
+        "freeze": 1
+      },
+      {
+        "frame": 5,
+        "tick": 128,
+        "timer": 1,
+        "fired": false,
+        "hp": 5,
+        "invuln": 0,
+        "freeze": 0
+      },
+      {
+        "frame": 6,
+        "tick": 129,
+        "timer": 0,
+        "fired": true,
+        "hp": 3,
+        "invuln": 89,
+        "freeze": 0
+      },
+      {
+        "frame": 7,
+        "tick": 130,
+        "timer": -1,
+        "fired": true,
+        "hp": 3,
+        "invuln": 88,
+        "freeze": 0
+      },
+      {
+        "frame": 8,
+        "tick": 131,
+        "timer": -2,
+        "fired": true,
+        "hp": 3,
+        "invuln": 87,
+        "freeze": 0
+      },
+      {
+        "frame": 9,
+        "tick": 132,
+        "timer": -3,
+        "fired": true,
+        "hp": 3,
+        "invuln": 86,
+        "freeze": 0
+      }
+    ],
+    "sameAsBaseline": true
+  },
+  "hitInvulnShake": {
+    "hit": {
+      "hpAfter": 3,
+      "invuln": 89,
+      "fx": {
+        "shake": 8,
+        "shakeMax": 8,
+        "shakeMag": 3,
+        "flash": 5,
+        "flashMax": 5,
+        "flashAlpha": 0.4,
+        "freeze": 0,
+        "waves": []
+      },
+      "blade": {
+        "orientation": "v",
+        "pos": 148.89858417212963,
+        "width": 26,
+        "timer": 51,
+        "fired": false
+      }
+    },
+    "invuln": {
+      "hpAfter": 5,
+      "invuln": 39,
+      "blade": {
+        "orientation": "h",
+        "pos": 351.80748648941517,
+        "width": 26,
+        "timer": 51,
+        "fired": false
+      }
+    },
+    "hitstopFrames": [
+      {
+        "step": 1,
+        "tick": 227,
+        "hp": 5,
+        "freeze": 4,
+        "timers": [
+          2,
+          2
+        ]
+      },
+      {
+        "step": 2,
+        "tick": 228,
+        "hp": 5,
+        "freeze": 3,
+        "timers": [
+          2,
+          2
+        ]
+      },
+      {
+        "step": 3,
+        "tick": 229,
+        "hp": 5,
+        "freeze": 2,
+        "timers": [
+          2,
+          2
+        ]
+      },
+      {
+        "step": 4,
+        "tick": 230,
+        "hp": 5,
+        "freeze": 1,
+        "timers": [
+          2,
+          2
+        ]
+      },
+      {
+        "step": 5,
+        "tick": 231,
+        "hp": 5,
+        "freeze": 0,
+        "timers": [
+          2,
+          2
+        ]
+      },
+      {
+        "step": 6,
+        "tick": 232,
+        "hp": 5,
+        "freeze": 0,
+        "timers": [
+          1,
+          1
+        ]
+      },
+      {
+        "step": 7,
+        "tick": 233,
+        "hp": 3,
+        "freeze": 0,
+        "timers": []
+      },
+      {
+        "step": 8,
+        "tick": 234,
+        "hp": 3,
+        "freeze": 0,
+        "timers": []
+      },
+      {
+        "step": 9,
+        "tick": 235,
+        "hp": 3,
+        "freeze": 0,
+        "timers": []
+      }
+    ],
+    "sameAsBaseline": true
+  },
+  "stability": {
+    "baseline": [
+      {
+        "tick": 2,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 3,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 4,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 5,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 6,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 7,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 8,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 9,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 10,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 11,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 12,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 13,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 14,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 15,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            14,
+            21,
+            35,
+            255
+          ],
+          "marginMinus": [
+            16,
+            22,
+            35,
+            255
+          ],
+          "edgePlus": [
+            13,
+            19,
+            33,
+            255
+          ],
+          "edgeMinus": [
+            14,
+            20,
+            33,
+            255
+          ]
+        }
+      }
+    ],
+    "candidateB": [
+      {
+        "tick": 2,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 3,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 4,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 5,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 6,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 7,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 8,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 9,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 10,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 11,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 12,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 13,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 14,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      },
+      {
+        "tick": 15,
+        "pixels": {
+          "center": [
+            133,
+            106,
+            35,
+            255
+          ],
+          "marginPlus": [
+            57,
+            52,
+            35,
+            255
+          ],
+          "marginMinus": [
+            59,
+            53,
+            35,
+            255
+          ],
+          "edgePlus": [
+            36,
+            39,
+            43,
+            255
+          ],
+          "edgeMinus": [
+            76,
+            68,
+            43,
+            255
+          ]
+        }
+      }
+    ],
+    "distinctBaseline": {
+      "center": 1,
+      "marginPlus": 1,
+      "marginMinus": 1,
+      "edgePlus": 1,
+      "edgeMinus": 1
+    },
+    "distinctB": {
+      "center": 1,
+      "marginPlus": 1,
+      "marginMinus": 1,
+      "edgePlus": 1,
+      "edgeMinus": 1
+    }
+  },
+  "perf": {
+    "baseline": {
+      "practiceMsPerFrameMedian": 1.9246,
+      "practiceMsPerFrame": [
+        2.1108,
+        2.0633,
+        1.8617,
+        1.8942,
+        1.9442,
+        1.905
+      ],
+      "practiceLastFrameCalls": 1633,
+      "denseMsPerFrameMedian": 0.2592,
+      "denseMsPerFrame": [
+        0.2433,
+        0.2667,
+        0.2517,
+        0.2667
+      ],
+      "denseLastFrameCalls": 1585
+    },
+    "candidateB": {
+      "practiceMsPerFrameMedian": 1.8954,
+      "practiceMsPerFrame": [
+        1.9125,
+        1.9633,
+        1.85,
+        1.8233,
+        1.9933,
+        1.8783
+      ],
+      "practiceLastFrameCalls": 1669,
+      "denseMsPerFrameMedian": 0.26,
+      "denseMsPerFrame": [
+        0.26,
+        0.245,
+        0.26,
+        0.27
+      ],
+      "denseLastFrameCalls": 1693
+    }
+  },
+  "mobile": {
+    "mobile320": [
+      {
+        "name": "spawn",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-320-spawn-t0001.png",
+        "view": false
+      },
+      {
+        "name": "spawn-view",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-320-spawn-t0001-view.png",
+        "view": true,
+        "layout": {
+          "viewport": {
+            "w": 320,
+            "h": 568
+          },
+          "scrollWidth": 320,
+          "canvases": [
+            {
+              "w": 480,
+              "h": 480,
+              "cssW": 288,
+              "cssH": 288
+            }
+          ],
+          "dpr": 2
+        }
+      },
+      {
+        "name": "mid",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-320-mid-t0032.png",
+        "view": false
+      },
+      {
+        "name": "strike",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-320-strike-t0052.png",
+        "view": false
+      },
+      {
+        "name": "strike-view",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-320-strike-t0052-view.png",
+        "view": true,
+        "layout": {
+          "viewport": {
+            "w": 320,
+            "h": 568
+          },
+          "scrollWidth": 320,
+          "canvases": [
+            {
+              "w": 480,
+              "h": 480,
+              "cssW": 288,
+              "cssH": 288
+            }
+          ],
+          "dpr": 2
+        }
+      },
+      {
+        "name": "fade",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-320-fade-t0060.png",
+        "view": false
+      }
+    ],
+    "mobile390": [
+      {
+        "name": "spawn",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-390-spawn-t0001.png",
+        "view": false
+      },
+      {
+        "name": "spawn-view",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-390-spawn-t0001-view.png",
+        "view": true,
+        "layout": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "scrollWidth": 390,
+          "canvases": [
+            {
+              "w": 480,
+              "h": 480,
+              "cssW": 358,
+              "cssH": 358
+            }
+          ],
+          "dpr": 2
+        }
+      },
+      {
+        "name": "mid",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-390-mid-t0032.png",
+        "view": false
+      },
+      {
+        "name": "strike",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-390-strike-t0052.png",
+        "view": false
+      },
+      {
+        "name": "strike-view",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-390-strike-t0052-view.png",
+        "view": true,
+        "layout": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "scrollWidth": 390,
+          "canvases": [
+            {
+              "w": 480,
+              "h": 480,
+              "cssW": 358,
+              "cssH": 358
+            }
+          ],
+          "dpr": 2
+        }
+      },
+      {
+        "name": "fade",
+        "file": "docs/data/chrono-blade-visibility-cmd031/capture/b/mobile-390-fade-t0060.png",
+        "view": false
+      }
+    ]
+  },
+  "crossBoss": {
+    "gearknight": {
+      "diffPixels": 0,
+      "digestEq": true
+    },
+    "void": {
+      "diffPixels": 0,
+      "digestEq": true
+    },
+    "mirror": {
+      "diffPixels": 0,
+      "digestEq": true
+    },
+    "chronoCoveredByAllOtherScenarios": true
+  }
+}
