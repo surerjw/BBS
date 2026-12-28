@@ -434,6 +434,13 @@ function bladeEnds(l: WarningLine): [number, number, number, number] {
   return [ARENA.w, 0, 0, ARENA.h];
 }
 
+/**
+ * CMD-20261225-031 — 검격 경고 띠 표시 전용 여유(px).
+ * 충돌 판정(`BossBattle.tsx` stepBlades 콜백: `const half = l.width / 2 + 6`)은 l.width(26)를
+ * 그대로 쓰므로, 렌더링에서만 이 여유를 더한 판정 폭(반폭 19px = 전체 38px)을 드러낸다(l.width 불변).
+ */
+export const BLADE_HIT_MARGIN = 6;
+
 export function drawBlades(ctx: CanvasRenderingContext2D, blades: WarningLine[]): void {
   for (const l of blades) {
     const [x1, y1, x2, y2] = bladeEnds(l);
@@ -445,11 +452,39 @@ export function drawBlades(ctx: CanvasRenderingContext2D, blades: WarningLine[])
       // 예고: 금빛 선 + 순차 점등되는 시계 눈금
       // CMD-20261222-006 P0-A: 8f 토글(3.75Hz)로 경고선 밝기가 반복 전환되던 것을 지속 표시로 바꾼다.
       // 판정 기하·예고 시간·수치는 그대로이고 그리기 알파만 고정한다(경고선은 사라지지 않는다).
+      // CMD-20261225-031 후보 B: 기존 26px 중심 띠는 유지하고, 양쪽 6px(반폭 13→19px)에
+      // 낮은 강도의 위험 여유 띠와 실제 판정 경계선을 렌더링 전용으로 추가한다.
+      // l.width(26)는 판정 값이므로 변경하지 않는다. 투명도는 고정(점멸 없음).
+      const centerWidth = l.width;
+      const margin = BLADE_HIT_MARGIN;
+      const hitHalf = centerWidth / 2 + margin; // 19px — 실제 충돌 판정 반폭(l.width / 2 + 6)
+      const marginOffset = centerWidth / 2 + margin / 2; // 16px — 양쪽 6px 띠의 중심
       const progress = Math.max(0, Math.min(1, 1 - l.timer / 60));
       ctx.save();
+      // 양쪽 6px 저강도 위험 여유 띠(고정 알파 0.18)
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = margin;
+      ctx.beginPath();
+      ctx.moveTo(x1 - uy * marginOffset, y1 + ux * marginOffset);
+      ctx.lineTo(x2 - uy * marginOffset, y2 + ux * marginOffset);
+      ctx.moveTo(x1 + uy * marginOffset, y1 - ux * marginOffset);
+      ctx.lineTo(x2 + uy * marginOffset, y2 - ux * marginOffset);
+      ctx.stroke();
+      // 실제 위험 경계(±19px) 얇은 금빛 선(고정 알파 0.6)
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1 - uy * hitHalf, y1 + ux * hitHalf);
+      ctx.lineTo(x2 - uy * hitHalf, y2 + ux * hitHalf);
+      ctx.moveTo(x1 + uy * hitHalf, y1 - ux * hitHalf);
+      ctx.lineTo(x2 + uy * hitHalf, y2 - ux * hitHalf);
+      ctx.stroke();
+      // 기존 26px 중심 띠(기준선과 같은 색·알파·폭)
       ctx.globalAlpha = 0.5;
       ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = l.width;
+      ctx.lineWidth = centerWidth;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
