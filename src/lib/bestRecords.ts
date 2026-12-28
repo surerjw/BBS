@@ -274,7 +274,85 @@ function newSyncId(): string {
   return `${random()}${random()}-${random()}-${random()}-${random()}-${random()}${random()}${random()}`;
 }
 
-function parseFile(raw: string): BestRecordsFile | null {
+/** 원본 백업 결과. 안내문과 저장 차단 여부를 이 값으로 분기한다. */
+type RecordsBackupStatus = 'saved' | 'present' | 'kept-existing' | 'failed';
+
+interface ParsedRecordsFile {
+  file: BestRecordsFile;
+  /** 유효하지 않아 제외한 기록 수(읽기 전용 상위 스키마는 0). */
+  dropped: number;
+}
+
+/**
+ * 기존 `.backup` 이 현재 원본에 이미 포함된 내용만 담고 있는지(=교체해도 잃을 정보가 없는지).
+ * - 파싱 불가(손상 원문)·형식 불명·현재 원본에 없는 항목(미지 항목 포함)이 하나라도 있으면 **가치 있는 백업**으로 본다.
+ */
+function isBackupSubsumedByCurrent(existingRaw: string, currentRaw: string): boolean {
+  let existing: unknown;
+  let current: unknown;
+  try {
+    existing = JSON.parse(existingRaw);
+    current = JSON.parse(currentRaw);
+  } catch {
+    return false;
+  }
+  if (!existing || typeof existing !== 'object' || !current || typeof current !== 'object') return false;
+  const exRecords = (existing as Record<string, unknown>).records;
+  const curRecords = (current as Record<string, unknown>).records;
+  if (!Array.isArray(exRecords) || !Array.isArray(curRecords)) return false;
+  if (exRecords.length === 0) return true;
+  const currentCanon = new Set(curRecords.map((record) => JSON.stringify(record)));
+  const currentValid = curRecords.filter(isEntryLike);
+  for (const rawEntry of exRecords) {
+    if (currentCanon.has(JSON.stringify(rawEntry))) continue;
+    if (!rawEntry || typeof rawEntry !== 'object') return false;
+    const entry = rawEntry as Record<string, unknown>;
+    if (typeof entry.bossId !== 'string' || typeof entry.mode !== 'string' || typeof entry.difficulty !== 'string'
+      || typeof entry.survivalMs !== 'number' || !Number.isFinite(entry.survivalMs)) return false;
+    // 같은 키(보스·모드·난이도)의 현재 유효 기록이 이전 기록보다 같거나 좋으면 잃을 정보가 없다.
+    const kept = currentValid.some((candidate) => candidate.bossId === entry.bossId
+      && candidate.mode === entry.mode && candidate.difficulty === entry.difficulty
+      && candidate.survivalMs >= (entry.survivalMs as number));
+    if (!kept) return false;
+  }
+  return true;
+}
+
+/**
+ * 원문(필터링·재직렬화 전 그대로)을 `.backup` 키에 보존한다.
+ * - 기존 백업이 있으면 무조건 덮어쓰지 않는다: 가치 있는 이전 백업은 유지하고 `kept-existing`.
+ * - 같은 원본이 이미 백업되어 있으면 다시 쓰지 않는다(`present`).
+ * - 백업 쓰기 실패는 `failed`로 돌려준다(호출자가 성공 안내·덮어쓰기를 막는다).
+ */
+function ensureRecordsBackup(storage: Storage, raw: string): RecordsBackupStatus {
+  try {
+    const existing = storage.getItem(BEST_RECORDS_BACKUP_KEY);
+    if (existing === raw) return 'present';
+    if (existing !== null && existing !== '' && !isBackupSubsumedByCurrent(existing, raw)) return 'kept-existing';
+    storage.setItem(BEST_RECORDS_BACKUP_KEY, raw);
+    return 'saved';
+  } catch {
+    return 'failed';
+  }
+}
+
+function recordsDroppedNotice(dropped: number, status: RecordsBackupStatus): string {
+  if (status === 'saved' || status === 'present') return `알 수 없는 기록 ${dropped}건을 제외했습니다(원본은 백업에 보관).`;
+  if (status === 'kept-existing') return `알 수 없는 기록 ${dropped}건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.`;
+  return `알 수 없는 기록 ${dropped}건을 제외했습니다. 원본 백업에 실패했습니다.`;
+}
+
+function recordsCorruptNotice(status: RecordsBackupStatus): string {
+  if (status === 'saved' || status === 'present') return '기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.';
+  if (status === 'kept-existing') return '기록을 읽지 못했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.';
+  return '기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.';
+}
+
+function backupSecured(status: RecordsBackupStatus): boolean {
+  return status === 'saved' || status === 'present';
+}
+
+function parseFile(raw: string): ParsedRecordsFile | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -293,18 +371,18 @@ function parseFile(raw: string): BestRecordsFile | null {
   const readOnly = schemaVersion > BEST_SCHEMA_VERSION;
 
   return {
-    schemaVersion,
-    updatedAt,
-    records: valid,
-    readOnly,
-    storage: 'local',
-    pendingSave: false,
-    pendingReason: null,
-    notice: readOnly
-      ? '더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.'
-      : dropped > 0
-        ? `알 수 없는 기록 ${dropped}건을 제외했습니다(원본은 백업에 보관).`
-        : null,
+    file: {
+      schemaVersion,
+      updatedAt,
+      records: valid,
+      readOnly,
+      storage: 'local',
+      pendingSave: false,
+      pendingReason: null,
+      // 미지 항목 안내는 호출자가 원본 백업 결과를 확인한 뒤 정확한 문구로 채운다.
+      notice: readOnly ? '더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.' : null,
+    },
+    dropped: readOnly ? 0 : dropped,
   };
 }
 
@@ -329,24 +407,24 @@ function loadBestRecordsBase(): BestRecordsFile {
     memoryFile = emptyFile('local');
     return memoryFile;
   }
-  const parsed = parseFile(raw);
-  if (!parsed) {
+  const parsedResult = parseFile(raw);
+  if (!parsedResult) {
     // 손상: 덮어쓰기 전에 원문을 백업한다. 백업 실패를 "보관했습니다"로 표시하지 않는다.
-    let backupSaved = false;
-    try {
-      storage.setItem(BEST_RECORDS_BACKUP_KEY, raw);
-      backupSaved = true;
-    } catch {
-      warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
-    }
-    memoryFile = emptyFile('local', backupSaved
-      ? '기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.'
-      : '기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.');
+    const status = ensureRecordsBackup(storage, raw);
+    if (status === 'failed') warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
+    memoryFile = emptyFile('local', recordsCorruptNotice(status));
     return memoryFile;
   }
+  const parsed = parsedResult.file;
   if (parsed.readOnly) {
     memoryFile = parsed;
     return parsed;
+  }
+  if (parsedResult.dropped > 0) {
+    // 정상 JSON이어도 미지 항목을 제외했다면 필터링 전 원문을 백업에 보존한다.
+    const status = ensureRecordsBackup(storage, raw);
+    if (status === 'failed') warnOnce('알 수 없는 기록이 포함된 원본의 백업을 쓰지 못했습니다.');
+    parsed.notice = recordsDroppedNotice(parsedResult.dropped, status);
   }
   // 같은 세션에서 quota 등으로 메모리에만 보관한 기록이 있으면, 영구 기록과 키별로 합쳐 더 좋은 쪽을 남긴다.
   // 단 Web Locks 를 쓸 수 있는 환경에서는 미확정 변경을 pendingOps로 병합하므로 여기서 잠금 밖 동기 persist를 하지 않는다.
@@ -415,6 +493,33 @@ function persist(file: BestRecordsFile): BestRecordsFile {
     warnOnce('localStorage를 쓸 수 없어 이번 세션 동안만 기록을 유지합니다.');
     memoryFile = { ...next, storage: 'memory' };
     return memoryFile;
+  }
+  // 원본에 미지 항목이 있거나 손상돼 있고 아직 백업을 확보하지 못했으면 조용히 덮어쓰지 않는다.
+  let rawNow: string | null = null;
+  try {
+    rawNow = storage.getItem(BEST_RECORDS_KEY);
+  } catch {
+    warnOnce('localStorage를 읽지 못해 이번 세션 동안만 기록을 유지합니다.');
+    memoryFile = { ...next, storage: 'memory' };
+    return memoryFile;
+  }
+  if (rawNow !== null && rawNow !== '') {
+    const parsedNow = parseFile(rawNow);
+    if (!parsedNow) {
+      const status = ensureRecordsBackup(storage, rawNow);
+      if (!backupSecured(status)) {
+        warnOnce('손상된 기록의 백업을 확보할 때까지 새 저장을 보류합니다.');
+        memoryFile = { ...next, storage: 'memory', notice: recordsCorruptNotice(status) };
+        return memoryFile;
+      }
+    } else if (!parsedNow.file.readOnly && parsedNow.dropped > 0) {
+      const status = ensureRecordsBackup(storage, rawNow);
+      if (!backupSecured(status)) {
+        warnOnce('알 수 없는 기록이 포함된 원본의 백업을 확보할 때까지 새 저장을 보류합니다.');
+        memoryFile = { ...next, storage: 'memory', notice: recordsDroppedNotice(parsedNow.dropped, status) };
+        return memoryFile;
+      }
+    }
   }
   try {
     storage.setItem(BEST_RECORDS_KEY, JSON.stringify({
@@ -543,19 +648,30 @@ function commitBatchInner(batch: PendingOp[]): CommitStatus {
   }
   let parsed: BestRecordsFile | null = null;
   if (raw !== null && raw !== '') {
-    parsed = parseFile(raw);
-    if (!parsed) {
+    const parsedResult = parseFile(raw);
+    if (!parsedResult) {
       // 손상: 덮어쓰기 전에 원문을 백업한다(loadBestRecords와 같은 규칙).
-      let backupSaved = false;
-      try {
-        storage.setItem(BEST_RECORDS_BACKUP_KEY, raw);
-        backupSaved = true;
-      } catch {
-        warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
+      const status = ensureRecordsBackup(storage, raw);
+      if (status === 'failed') warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
+      if (!backupSecured(status)) {
+        // 백업을 확보하지 못한 채 손상 원문을 덮어쓰지 않는다(다음 재시도에서 다시 시도).
+        memoryFile = { ...(memoryFile ?? emptyFile('memory')), storage: 'memory', notice: recordsCorruptNotice(status) };
+        return 'memory';
       }
-      parsed = emptyFile('local', backupSaved
-        ? '기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.'
-        : '기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.');
+      parsed = emptyFile('local', recordsCorruptNotice(status));
+    } else {
+      parsed = parsedResult.file;
+      if (!parsed.readOnly && parsedResult.dropped > 0) {
+        // 정상 JSON이라도 미지 항목을 제외했으면 덮어쓰기 전에 필터링 전 원문을 백업한다.
+        const status = ensureRecordsBackup(storage, raw);
+        if (status === 'failed') warnOnce('알 수 없는 기록이 포함된 원본의 백업을 쓰지 못했습니다.');
+        if (!backupSecured(status)) {
+          // 백업을 확보하지 못한 채 미지 항목이 포함된 원본을 조용히 덮어쓰지 않는다.
+          memoryFile = { ...parsed, storage: 'memory', notice: recordsDroppedNotice(parsedResult.dropped, status) };
+          return 'memory';
+        }
+        parsed = { ...parsed, notice: recordsDroppedNotice(parsedResult.dropped, status) };
+      }
     }
   }
   let base: BestRecordsFile;

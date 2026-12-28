@@ -166,7 +166,85 @@ function normalizeUnlock(value: AchievementUnlock): AchievementUnlock {
   };
 }
 
-function parseFile(raw: string): AchievementsFile | null {
+/** 원본 백업 결과. 안내문과 저장 차단 여부를 이 값으로 분기한다. */
+type AchievementBackupStatus = 'saved' | 'present' | 'kept-existing' | 'failed';
+
+interface ParsedAchievementsFile {
+  file: AchievementsFile;
+  /** 유효하지 않아 제외한 업적 수. */
+  dropped: number;
+}
+
+/**
+ * 기존 `.backup` 이 현재 원본에 이미 포함된 내용만 담고 있는지(=교체해도 잃을 정보가 없는지).
+ * - 파싱 불가(손상 원문)·형식 불명·현재 원본에 없는 항목(미지 업적 포함)이 하나라도 있으면 **가치 있는 백업**으로 본다.
+ */
+function isAchievementBackupSubsumedByCurrent(existingRaw: string, currentRaw: string): boolean {
+  let existing: unknown;
+  let current: unknown;
+  try {
+    existing = JSON.parse(existingRaw);
+    current = JSON.parse(currentRaw);
+  } catch {
+    return false;
+  }
+  if (!existing || typeof existing !== 'object' || !current || typeof current !== 'object') return false;
+  const exUnlocks = (existing as Record<string, unknown>).unlocks;
+  const curUnlocks = (current as Record<string, unknown>).unlocks;
+  if (!Array.isArray(exUnlocks) || !Array.isArray(curUnlocks)) return false;
+  if (exUnlocks.length === 0) return true;
+  const currentCanon = new Set(curUnlocks.map((entry) => JSON.stringify(entry)));
+  const currentIds = new Set<string>();
+  for (const entry of curUnlocks) {
+    if (!entry || typeof entry !== 'object') continue;
+    const id = (entry as Record<string, unknown>).id;
+    if (typeof id === 'string' && id in ACHIEVEMENT_META) currentIds.add(id);
+  }
+  for (const rawEntry of exUnlocks) {
+    if (currentCanon.has(JSON.stringify(rawEntry))) continue;
+    if (!rawEntry || typeof rawEntry !== 'object') return false;
+    const id = (rawEntry as Record<string, unknown>).id;
+    // 같은 업적 id가 현재 원본에 있으면 획득 사실이 보존된다(미지 업적은 원문 일치만 인정).
+    if (typeof id !== 'string' || !(id in ACHIEVEMENT_META) || !currentIds.has(id)) return false;
+  }
+  return true;
+}
+
+/**
+ * 원문(필터링·재직렬화 전 그대로)을 `.backup` 키에 보존한다.
+ * - 기존 백업이 있으면 무조건 덮어쓰지 않는다: 가치 있는 이전 백업은 유지하고 `kept-existing`.
+ * - 같은 원본이 이미 백업되어 있으면 다시 쓰지 않는다(`present`).
+ * - 백업 쓰기 실패는 `failed`로 돌려준다(호출자가 성공 안내·덮어쓰기를 막는다).
+ */
+function ensureAchievementBackup(storage: Storage, raw: string): AchievementBackupStatus {
+  try {
+    const existing = storage.getItem(ACHIEVEMENTS_BACKUP_KEY);
+    if (existing === raw) return 'present';
+    if (existing !== null && existing !== '' && !isAchievementBackupSubsumedByCurrent(existing, raw)) return 'kept-existing';
+    storage.setItem(ACHIEVEMENTS_BACKUP_KEY, raw);
+    return 'saved';
+  } catch {
+    return 'failed';
+  }
+}
+
+function achievementDroppedNotice(dropped: number, status: AchievementBackupStatus): string {
+  if (status === 'saved' || status === 'present') return `알 수 없는 업적 ${dropped}건을 제외했습니다(원본은 백업에 보관).`;
+  if (status === 'kept-existing') return `알 수 없는 업적 ${dropped}건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.`;
+  return `알 수 없는 업적 ${dropped}건을 제외했습니다. 원본 백업에 실패했습니다.`;
+}
+
+function achievementCorruptNotice(status: AchievementBackupStatus): string {
+  if (status === 'saved' || status === 'present') return '업적을 읽지 못했습니다. 원본은 백업에 보관했습니다.';
+  if (status === 'kept-existing') return '업적을 읽지 못했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.';
+  return '업적을 읽지 못했습니다. 원본 백업에도 실패했습니다.';
+}
+
+function achievementBackupSecured(status: AchievementBackupStatus): boolean {
+  return status === 'saved' || status === 'present';
+}
+
+function parseFile(raw: string): ParsedAchievementsFile | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -180,11 +258,15 @@ function parseFile(raw: string): AchievementsFile | null {
   const valid = rawUnlocks.filter(isUnlockLike).map((entry) => normalizeUnlock(entry as AchievementUnlock));
   const dropped = rawUnlocks.length - valid.length;
   return {
-    schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
-    updatedAt: typeof envelope.updatedAt === 'string' ? envelope.updatedAt : nowIso(),
-    unlocks: valid,
-    storage: 'local',
-    notice: dropped > 0 ? `알 수 없는 업적 ${dropped}건을 제외했습니다(원본은 백업에 보관).` : null,
+    file: {
+      schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
+      updatedAt: typeof envelope.updatedAt === 'string' ? envelope.updatedAt : nowIso(),
+      unlocks: valid,
+      storage: 'local',
+      // 미지 업적 안내는 호출자가 원본 백업 결과를 확인한 뒤 정확한 문구로 채운다.
+      notice: null,
+    },
+    dropped,
   };
 }
 
@@ -208,15 +290,19 @@ export function loadAchievements(): AchievementsFile {
     memoryFile = memoryFile && memoryFile.storage === 'memory' ? memoryFile : emptyFile('local');
     return memoryFile;
   }
-  const parsed = parseFile(raw);
-  if (!parsed) {
-    try {
-      storage.setItem(ACHIEVEMENTS_BACKUP_KEY, raw);
-    } catch {
-      warnOnce('손상된 업적 파일의 백업을 쓰지 못했습니다.');
-    }
-    memoryFile = emptyFile('local', '업적을 읽지 못했습니다. 원본은 백업에 보관했습니다.');
+  const parsedResult = parseFile(raw);
+  if (!parsedResult) {
+    const status = ensureAchievementBackup(storage, raw);
+    if (status === 'failed') warnOnce('손상된 업적 파일의 백업을 쓰지 못했습니다.');
+    memoryFile = emptyFile('local', achievementCorruptNotice(status));
     return memoryFile;
+  }
+  const parsed = parsedResult.file;
+  if (parsedResult.dropped > 0) {
+    // 정상 JSON이어도 미지 업적을 제외했다면 필터링 전 원문을 백업에 보존한다.
+    const status = ensureAchievementBackup(storage, raw);
+    if (status === 'failed') warnOnce('알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.');
+    parsed.notice = achievementDroppedNotice(parsedResult.dropped, status);
   }
   memoryFile = parsed;
   return parsed;
@@ -227,6 +313,33 @@ function persist(file: AchievementsFile): AchievementsFile {
   if (!storage) {
     memoryFile = { ...file, storage: 'memory' };
     return memoryFile;
+  }
+  // 원본에 미지 업적이 있거나 손상돼 있고 아직 백업을 확보하지 못했으면 조용히 덮어쓰지 않는다.
+  let rawNow: string | null = null;
+  try {
+    rawNow = storage.getItem(ACHIEVEMENTS_KEY);
+  } catch {
+    warnOnce('localStorage를 읽지 못해 이번 세션 동안만 업적을 유지합니다.');
+    memoryFile = { ...file, storage: 'memory' };
+    return memoryFile;
+  }
+  if (rawNow !== null && rawNow !== '') {
+    const parsedNow = parseFile(rawNow);
+    if (!parsedNow) {
+      const status = ensureAchievementBackup(storage, rawNow);
+      if (!achievementBackupSecured(status)) {
+        warnOnce('손상된 업적 파일의 백업을 확보할 때까지 새 저장을 보류합니다.');
+        memoryFile = { ...file, storage: 'memory', notice: achievementCorruptNotice(status) };
+        return memoryFile;
+      }
+    } else if (parsedNow.dropped > 0) {
+      const status = ensureAchievementBackup(storage, rawNow);
+      if (!achievementBackupSecured(status)) {
+        warnOnce('알 수 없는 업적이 포함된 원본의 백업을 확보할 때까지 새 저장을 보류합니다.');
+        memoryFile = { ...file, storage: 'memory', notice: achievementDroppedNotice(parsedNow.dropped, status) };
+        return memoryFile;
+      }
+    }
   }
   try {
     storage.setItem(ACHIEVEMENTS_KEY, JSON.stringify({
