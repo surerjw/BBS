@@ -1,0 +1,12 @@
+[A1] different x30: {"all":true,"loss":0,"held":120,"unlocked":0}
+[A2] metric x30: {"maxPreserved":30,"loss":0}
+[A3] mixed x20: {"all":true,"bad":0}
+[A4] firstUnlockedAt x10: {"all":true,"violations":0}
+[A5] backup race x20: {"all":true,"lost":0}
+[A6] failure recovery x10: {"all":true,"falseNotices":0}
+[A7] records parallel x10: {"all":true,"bad":0}
+[A8] tab close/reload boundary: {"all":true,"loss":0}
+[B1] lock reject: {"ok":true,"noWrite":true,"recovered":true}
+[B2] lock timeout: {"ok":true,"noWrite":true,"reqs":2,"recovered":true}
+[C] no Web Locks: {"fallback":true,"concurrentAll4":0,"rounds":[1,2,1,1,1]}
+wrote docs/data/beta-641/release/browser/multitab.json {"different30AllOk":true,"metricRace30AllOk":true,"mixed20AllOk":true,"firstUnlockedAt10AllOk":true,"backupRace20AllOk":true,"failureRecovery10AllOk":true,"recordsParallel10AllOk":true,"tabCloseBoundaryAllOk":true,"lockRejectOk":true,"lockTimeoutOk":true,"noWebLocksFallbackOk":true,"allErrorsZero":true,"dbRequestsZero":true,"allPass":true}

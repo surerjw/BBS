@@ -536,8 +536,16 @@ const results = { generatedAt: new Date().toISOString(), method: '4 actual indep
     await seedAll(tabs, { [ACH_KEY]: rawOriginal });
     // p0: 백업 키 쓰기 실패 상태에서 로드 → 거짓 성공 안내 금지
     if (r === 0 && process.env.QA_DEBUG === '1') console.log('[A6 dbg]', JSON.stringify(await tabs[0].evaluate(() => ({ failKey: window.__qa.failKey }))));
-    const loadRes = await tabs[0].evaluate(() => window.__qaActions.load());
-    const falseSuccessNotice = /원본은 백업에 보관(?!하지)/.test(loadRes.notice ?? '');
+    let loadRes = await tabs[0].evaluate(() => window.__qaActions.load());
+    // CMD-20261225-026: Web Locks 지원 환경의 읽기 경로 백업은 락 안 비동기 작업으로 보호된다.
+    // 즉시 반환된 안내(확인 중)가 성공을 주장하지 않는지 확인하고, 완료 후 최종 안내를 재조회한다(같은 단언 유지).
+    const immediateNotice = loadRes.notice ?? '';
+    await waitUntil(async () => {
+      const v = await tabs[0].evaluate(() => window.__qaActions.load());
+      loadRes = v;
+      return (v.notice ?? '').includes('실패') || (v.notice ?? '').includes('보존되어');
+    }, 1500);
+    const falseSuccessNotice = /원본은 백업에 보관(?!하지)/.test(immediateNotice) || /원본은 백업에 보관(?!하지)/.test(loadRes.notice ?? '');
     const loadFailureNotice = (loadRes.notice ?? '').includes('실패') || (loadRes.notice ?? '').includes('보존되어');
     // p1: 같은 실패 상태에서 지급 → 보류(메모리), 원본 유지
     const grantRes = await barrierGrantSingle(tabs[1]);

@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-28T03:16:47.261Z",
+  "baseline": {
+    "live": "Beta 6.4.0 f8c1fd3",
+    "liveCommit": "f8c1fd37dfe634f36c666ab3f9b585cbfff401bd",
+    "originMain": "3e743f0a8ecf32edb4b4736f0b2f1fb920107761",
+    "originMainShort": "3e743f0",
+    "candidateBase": "dc7b9658960b476d71da379af5d0b1fba5ec39fd",
+    "worktree": "/workspace/BBS_beta_641_release_cmd026",
+    "branch": "tmp/beta-641-release-cmd026",
+    "node": "v22.14.0"
+  },
+  "rollback": {
+    "live": "Beta 6.4.0",
+    "liveCommit": "f8c1fd3",
+    "preDeployMain": "3e743f0",
+    "preDeployMainFull": "3e743f0a8ecf32edb4b4736f0b2f1fb920107761"
+  },
+  "candidateCommits": [
+    "a59c37c test(beta641): 배리어 기반 읽기 백업 경계 영구 회귀 41건·하네스·수정 전 결함 재현 원자료 (CMD-20261225-026 P0)",
+    "80ecf77 fix(backup): 읽기 경로 백업 보존 쓰기를 Web Locks 배타 락 안 비동기로 보호 — 무락 백업 교체 경쟁 제거·저장 전 한계 안내 (CMD-20261225-026 P0)",
+    "dc7b965 docs(cmd025): GPT 검수 반영 마스터 계획서·로드맵 갱신 (CMD-026 수령 기록만)",
+    "9bf5192 docs(cmd025): GPT 검수 판정·CMD-026 지시 기록 — CMD-025 COMPLETED, Beta 6.4.1 PATCH 조건부 승인, 계획서 APPROVED",
+    "5d4cf56 docs(cmd025): 업적 무결성 수정 보고서·신규 업데이트 계획 초안·마스터 계획서/로드맵 갱신 (GPT 검수 요청)",
+    "6feea75 test(achievements): CMD-025 영구 회귀 121건·다중 탭 하네스·원자료 (업적 경합 30/30/20/10/20/10/10라운드·3환경·P0/P2/P5 증거)",
+    "67f86e7 fix(records): 업적·기록 백업 가치 판정 보수화 — 정보 보존 불확실 시 기존 백업 유지 (CMD-20261225-025 커밋 B)",
+    "da8dcfb fix(achievements): 업적 다중 탭 저장 무결성 — 업적 전용 Web Lock 직렬화·ID별 병합·저장 상태 분리 (CMD-20261225-025 커밋 A)",
+    "6a70804 docs(cmd024): GPT 기술 검수 결과·다음 CMD(025) 기록 — CMD-024 COMPLETED, Beta 6.4.1 배포 보류, P3 업적 다중 탭 결함 P1_DATA_INTEGRITY 확정",
+    "653d233 docs(cmd024): CMD-20261225-024 미러 검격 효과음·기록·업적 백업 무결성 수정 보고서",
+    "8bb86a8 qa(cmd024): CMD-20261225-024 전후 대조 하네스·원자료 — G1 SFX·백업 무결성·4페이지 다중 탭 (게임 코드 0줄 추가)",
+    "09345b6 fix(records): 기록·업적 미지 항목 원본 백업 무결성 — 실패 시 안내·덮어쓰기 차단 (CMD-20261225-024 커밋 B)",
+    "7c48dd0 fix(mirror): 활성 시작 프레임에 미러 발사음 1회 — G1 검격 띠 시작음 정시화 (CMD-20261225-024 커밋 A)"
+  ],
+  "allowedFiles": [
+    "src/components/MirrorBattle.tsx",
+    "src/lib/achievements.ts",
+    "src/lib/bestRecords.ts",
+    "src/components/BossBattle.tsx",
+    "src/components/VoidBattle.tsx",
+    "src/components/GearKnightBattle.tsx",
+    "src/components/TitleScreen.tsx",
+    "src/components/PatchNotesModal.tsx",
+    "package.json",
+    "tests/*",
+    "scripts/*",
+    "docs/*"
+  ],
+  "srcDiff": [
+    {
+      "file": "src/components/BossBattle.tsx",
+      "added": 40,
+      "deleted": 4
+    },
+    {
+      "file": "src/components/GearKnightBattle.tsx",
+      "added": 37,
+      "deleted": 4
+    },
+    {
+      "file": "src/components/MirrorBattle.tsx",
+      "added": 33,
+      "deleted": 5
+    },
+    {
+      "file": "src/components/PatchNotesModal.tsx",
+      "added": 14,
+      "deleted": 0
+    },
+    {
+      "file": "src/components/TitleScreen.tsx",
+      "added": 16,
+      "deleted": 3
+    },
+    {
+      "file": "src/components/VoidBattle.tsx",
+      "added": 40,
+      "deleted": 4
+    },
+    {
+      "file": "src/lib/achievements.ts",
+      "added": 1071,
+      "deleted": 41
+    },
+    {
+      "file": "src/lib/bestRecords.ts",
+      "added": 377,
+      "deleted": 37
+    }
+  ],
+  "gameAndPublicDiffLines": 0,
+  "audioSha": {
+    "chrono.mp3": {
+      "public": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "dist": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f"
+    },
+    "gearknight.mp3": {
+      "public": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "dist": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7"
+    },
+    "mirror.mp3": {
+      "public": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "dist": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd"
+    },
+    "title.mp3": {
+      "public": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "dist": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06"
+    },
+    "void.mp3": {
+      "public": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+      "dist": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+    }
+  },
+  "distGlitchFiles": 0
+}

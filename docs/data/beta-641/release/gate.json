@@ -1,0 +1,163 @@
+{
+  "generatedAt": "2026-12-28T03:16:47.306Z",
+  "version": "Beta 6.4.1",
+  "patchDate": "2026.12.28 12:04 KST",
+  "patchItems": 40,
+  "patchTitle": "전투 효과음 및 기록·업적 저장 안정성 개선",
+  "gates": {
+    "typecheck": {
+      "pass": true,
+      "exit": 0
+    },
+    "eslint": {
+      "pass": true,
+      "errors": 0,
+      "warnings": 1,
+      "note": "기존 BossBattle.tsx exhaustive-deps 1건(기준선 동일)"
+    },
+    "unitTests": {
+      "pass": true,
+      "suites": 27,
+      "checks": 6253,
+      "baseline": "26스위트 6,212건 + 신규 41건",
+      "list": {
+        "nickname": 76,
+        "auth": 67,
+        "chronoCurve": 404,
+        "achievements": 51,
+        "voidBoss": 545,
+        "voidCollapseFade": 37,
+        "gearKnight": 81,
+        "playtest": 91,
+        "gearTwinRoom": 1398,
+        "gearEndless": 205,
+        "gearEndless812": 485,
+        "voidDodge": 51,
+        "voidEndless": 104,
+        "mirrorBoss": 984,
+        "mirrorGenerator": 255,
+        "mirrorRender": 56,
+        "mirrorBattle": 122,
+        "mirrorRampage": 31,
+        "soundBgm": 139,
+        "recordsIntegrity": 89,
+        "recordsWebLocks": 197,
+        "mirrorEdge": 490,
+        "gearBalance640": 55,
+        "mirrorSfxTiming": 37,
+        "recordsBackupIntegrity": 41,
+        "achievementIntegrity": 121,
+        "beta641BackupBoundary": 41
+      }
+    },
+    "framePacer": {
+      "pass": true,
+      "checks": 64
+    },
+    "g1Sfx": {
+      "pass": true,
+      "G1": {
+        "units": 76,
+        "activations": 278,
+        "onTime": 278,
+        "delayed": 0,
+        "missed": 0
+      }
+    },
+    "build": {
+      "pass": true,
+      "envLess": true,
+      "indexFile": "index-BTZ5q8md.js",
+      "indexBytes": 288566,
+      "cmd025IndexBytes": 283513,
+      "deltaFromCmd025": 5053,
+      "deltaFromCmd025Pct": 1.78,
+      "beta640IndexBytes": 269957,
+      "deltaFromBeta640": 18609,
+      "patchNotesChunkBytes": 48413,
+      "gearKnightBattleBytes": 33659,
+      "bossBattleBytes": 35713,
+      "voidBattleBytes": 49504,
+      "mirrorBattleBytes": 54156,
+      "cssBytes": 38042
+    },
+    "p0BarrierNode": {
+      "pass": true,
+      "total": 32,
+      "passed": 32,
+      "prefixDefectReproduced": true
+    },
+    "p0Browser": {
+      "pass": true,
+      "total": 11,
+      "passed": 11,
+      "browserBusyWaitBarrierAchieved": false,
+      "note": "Chromium 같은 오리진 탭은 렌더러 메인 스레드를 공유해 busy-wait 배리어로 다른 페이지를 끼워 넣지 못함(기록용). 결정적 경쟁 순서 재현은 p0-backup-boundary.json(Node MockStorage.getItem 배리어)에서 확인."
+    },
+    "uiConditions": {
+      "pass": true,
+      "total": 10,
+      "passed": 10,
+      "titleInteractiveMsDesktop": 58,
+      "titleInteractiveMsMobile4x": 259,
+      "titleLockRequestsClean": 0,
+      "subscriptionMaxAch": 1,
+      "subscriptionMaxRec": 1
+    },
+    "achievementMultitab4pages": {
+      "pass": true,
+      "different30": true,
+      "metric30": true,
+      "mixed20": true,
+      "firstUnlockedAt10": true,
+      "backupRace20": true,
+      "failureRecovery10": true,
+      "recordsParallel10": true,
+      "tabCloseBoundary": true,
+      "lockReject": true,
+      "lockTimeout": true,
+      "noWebLocksFallback": true
+    },
+    "p2Ui": {
+      "pass": true
+    },
+    "audioShaUnchanged": {
+      "pass": true,
+      "audio": {
+        "chrono.mp3": {
+          "public": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+          "dist": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f"
+        },
+        "gearknight.mp3": {
+          "public": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+          "dist": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7"
+        },
+        "mirror.mp3": {
+          "public": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+          "dist": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd"
+        },
+        "title.mp3": {
+          "public": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+          "dist": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06"
+        },
+        "void.mp3": {
+          "public": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+          "dist": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+        }
+      }
+    },
+    "dbRequestsZero": {
+      "pass": true,
+      "p0BrowserDbRequests": 0,
+      "note": "모든 브라우저/노드 하네스 /rest/v1/** 차단·기록 0"
+    },
+    "srcGamePublicZeroLines": {
+      "pass": true,
+      "diff": ""
+    },
+    "distGlitchZero": {
+      "pass": true,
+      "files": 0
+    }
+  }
+}
