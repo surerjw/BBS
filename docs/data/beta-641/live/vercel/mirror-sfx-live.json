@@ -1,0 +1,310 @@
+{
+  "generatedAt": "2026-12-28T03:20:47.929Z",
+  "p1": {
+    "g1NormalStage2": {
+      "programWindow": 450,
+      "stage2Done": true,
+      "initFiredCount": 0,
+      "totalFrames": 449,
+      "analysis": {
+        "expected": 18,
+        "onTime": 18,
+        "delayed": 0,
+        "missed": 0,
+        "afterEnd": 0,
+        "duplicates": 0,
+        "extraKeys": 0
+      },
+      "g1Expected": 18,
+      "callCount": 18,
+      "callsSample": [
+        {
+          "key": 10,
+          "clock": 36
+        },
+        {
+          "key": 11,
+          "clock": 48
+        },
+        {
+          "key": 12,
+          "clock": 60
+        },
+        {
+          "key": 20,
+          "clock": 72
+        },
+        {
+          "key": 21,
+          "clock": 84
+        },
+        {
+          "key": 22,
+          "clock": 96
+        },
+        {
+          "key": 30,
+          "clock": 197
+        },
+        {
+          "key": 31,
+          "clock": 209
+        },
+        {
+          "key": 32,
+          "clock": 221
+        },
+        {
+          "key": 40,
+          "clock": 233
+        },
+        {
+          "key": 41,
+          "clock": 245
+        },
+        {
+          "key": 42,
+          "clock": 257
+        }
+      ],
+      "audio": {
+        "noiseStarts": 28,
+        "noiseFrames": [
+          0,
+          38,
+          50,
+          62,
+          74,
+          86,
+          98,
+          199,
+          211,
+          223,
+          235,
+          247,
+          259,
+          347,
+          359,
+          371,
+          383,
+          395,
+          407
+        ],
+        "contexts": 1
+      },
+      "noiseStartsAtDistinctCallTimes": true,
+      "fireFrames": 18,
+      "errors": [],
+      "dbRequests": 0
+    },
+    "g1PauseResume": {
+      "pausedClock": {
+        "before": {
+          "overlay": "paused",
+          "clock": 40,
+          "fired": 1
+        },
+        "after": {
+          "overlay": "paused",
+          "clock": 40,
+          "fired": 1
+        }
+      },
+      "pausedFiredSize": {
+        "overlay": "bossTurn",
+        "clock": 40,
+        "fired": 1
+      },
+      "analysis": {
+        "expected": 18,
+        "onTime": 18,
+        "delayed": 0,
+        "missed": 0,
+        "afterEnd": 0,
+        "duplicates": 0,
+        "extraKeys": 0
+      },
+      "calls": [
+        {
+          "key": 10,
+          "clock": 36
+        },
+        {
+          "key": 11,
+          "clock": 48
+        },
+        {
+          "key": 12,
+          "clock": 60
+        },
+        {
+          "key": 20,
+          "clock": 72
+        },
+        {
+          "key": 21,
+          "clock": 84
+        },
+        {
+          "key": 22,
+          "clock": 96
+        },
+        {
+          "key": 30,
+          "clock": 197
+        },
+        {
+          "key": 31,
+          "clock": 209
+        },
+        {
+          "key": 32,
+          "clock": 221
+        },
+        {
+          "key": 40,
+          "clock": 233
+        },
+        {
+          "key": 41,
+          "clock": 245
+        },
+        {
+          "key": 42,
+          "clock": 257
+        }
+      ],
+      "errors": [],
+      "dbRequests": 0,
+      "pauseVerified": true
+    },
+    "g1Hitstop": {
+      "hitstop": {
+        "before": 45,
+        "during": [
+          {
+            "clock": 45,
+            "freeze": 5,
+            "added": 0
+          },
+          {
+            "clock": 45,
+            "freeze": 4,
+            "added": 0
+          },
+          {
+            "clock": 45,
+            "freeze": 3,
+            "added": 0
+          }
+        ]
+      },
+      "analysis": {
+        "expected": 18,
+        "onTime": 18,
+        "delayed": 0,
+        "missed": 0,
+        "afterEnd": 0,
+        "duplicates": 0,
+        "extraKeys": 0
+      },
+      "hitstopClockFrozen": true,
+      "errors": []
+    },
+    "patternsAndRetry": {
+      "c1": {
+        "units": 5,
+        "window": 450,
+        "analysis": {
+          "expected": 5,
+          "onTime": 5,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "noiseCalls": 5
+      },
+      "v1": {
+        "units": 2,
+        "activations": 4,
+        "window": 450,
+        "analysis": {
+          "expected": 3,
+          "onTime": 3,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "distinctKeys": 3,
+        "doubleOrMissingAtStartUnits": 0,
+        "v1Index1KeyFired": false
+      },
+      "m1": {
+        "units": 1,
+        "activations": 1,
+        "window": 450,
+        "analysis": {
+          "expected": 10,
+          "onTime": 10,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "multiStageUnits": 0
+      },
+      "retryReset": {
+        "analysis": {
+          "expected": 18,
+          "onTime": 18,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "calls": 18
+      },
+      "errors": [],
+      "dbRequests": 0
+    },
+    "m1HardStage4": {
+      "difficulty": "hard",
+      "window": 450,
+      "m1Units": 1,
+      "m1Activations": 2,
+      "m1MultiStageUnits": 1,
+      "m1Starts": [
+        [
+          72,
+          118
+        ]
+      ],
+      "analysis": {
+        "expected": 13,
+        "onTime": 13,
+        "delayed": 0,
+        "missed": 0,
+        "afterEnd": 0,
+        "duplicates": 0,
+        "extraKeys": 0
+      },
+      "errors": [],
+      "dbRequests": 0
+    }
+  },
+  "cross": {},
+  "summary": {
+    "g1NormalStage2": true,
+    "g1PauseResume": true,
+    "g1Hitstop": true,
+    "patternsAndRetry": true,
+    "m1HardStage4": true,
+    "allPass": true
+  }
+}
