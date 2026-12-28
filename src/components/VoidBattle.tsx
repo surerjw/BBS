@@ -61,7 +61,7 @@ import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
-import { achievementName, grantAchievement } from '../lib/achievements';
+import { achievementName, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
@@ -197,6 +197,16 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   }, [runOutcomeKey]);
   // 이번 판에서 해금한 히든 업적 이름(결과 화면 한 줄 표시용)
   const [unlockedHidden, setUnlockedHidden] = useState<string[]>([]);
+  // 업적 저장(획득 조건과 별개)의 대기/완료/실패 상태 — 영구 저장 전에는 완료로 표시하지 않는다.
+  const [hiddenSaveHint, setHiddenSaveHint] = useState<string | null>(null);
+  const hiddenGrantedRef = useRef(false);
+  useEffect(() => subscribeAchievements((file) => {
+    if (!hiddenGrantedRef.current) return;
+    setHiddenSaveHint((prev) => {
+      const next = achievementSaveStateLabel(file);
+      return next === prev ? prev : next;
+    });
+  }), []);
   const [exitArmed, setExitArmed] = useState(false);
   const [turn, setTurn] = useState<Turn>('boss');
   const [message, setMessage] = useState('공허의 지배자 보이드가 모습을 드러냈다!');
@@ -522,6 +532,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     setSurvivalMs(0);
     setRunOutcome(null);
     setUnlockedHidden([]);
+    hiddenGrantedRef.current = false;
+    setHiddenSaveHint(null);
     bandTrackerRef.current = createVoidBandTracker();
     surpassShownRef.current = false;
     setSurpassFlash(false);
@@ -581,6 +593,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     setSurvivalMs(0);
     setRunOutcome(null);
     setUnlockedHidden([]);
+    hiddenGrantedRef.current = false;
+    setHiddenSaveHint(null);
     bandTrackerRef.current = createVoidBandTracker();
     surpassShownRef.current = false;
     setSurpassFlash(false);
@@ -680,6 +694,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
           run: { survivalMs: clockRef.current.elapsedMs(), cycle: 1, stage: Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4, outcome: 'victory' },
         });
         if (granted.granted) {
+          hiddenGrantedRef.current = true;
+          setHiddenSaveHint(achievementSaveStateLabel(granted));
           setUnlockedHidden((prev) => [...prev, achievementName('void.eventHorizon')]);
         }
       }
@@ -834,6 +850,8 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
     announcedStageRef.current = 1;
     bandTrackerRef.current = createVoidBandTracker();
     setUnlockedHidden([]);
+    hiddenGrantedRef.current = false;
+    setHiddenSaveHint(null);
     setPlayerHp(PLAYER_MAX_HP);
     setBossHits(0);
     setStageNo(1);
@@ -1397,9 +1415,14 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
               </div>
             )}
             {unlockedHidden.length > 0 && (
-              <p className="text-sm font-bold text-amber-300 break-keep">
-                히든 업적 · {unlockedHidden.join(' · ')}
-              </p>
+              <>
+                <p className="text-sm font-bold text-amber-300 break-keep">
+                  히든 업적 · {unlockedHidden.join(' · ')}
+                </p>
+                {hiddenSaveHint && (
+                  <p className="text-xs font-normal text-amber-200/70">{hiddenSaveHint}</p>
+                )}
+              </>
             )}
             <div className="flex gap-3 justify-center">
               <button

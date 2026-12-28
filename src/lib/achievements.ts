@@ -1,5 +1,5 @@
 /**
- * 히든 업적 저장소 (CMD-20261211-007 A6).
+ * 히든 업적 저장소 (CMD-20261211-007 A6 · CMD-20261225-025 Web Locks 직렬화).
  *
  * 기존 두 저장소는 **읽지도 쓰지도 않는다**.
  * - `clock_tower_records`(Supabase): 전투 기록
@@ -7,6 +7,15 @@
  *
  * 업적은 여러 개가 동시에 쌓이는 목록이라 위 두 구조에 맞지 않는다. 그래서 신규 키 하나를 쓴다.
  * 서버 동기화는 하지 않는다(DB·마이그레이션·RLS·기능 플래그 무접촉).
+ *
+ * CMD-20261225-025:
+ * - 여러 탭이 동시에 업적을 지급해도 유실되지 않도록 **업적 전용 Web Lock**(`ACHIEVEMENTS_LOCK_NAME`)으로
+ *   읽기→최신값 재파싱→업적 ID별 병합→쓰기를 직렬화한다. 기록 저장 락(`clocktower.records.best.v1`)과는
+ *   서로 다른 이름이며 중첩해서 얻지 않는다.
+ * - 락을 얻지 못하면(타임아웃·거부·상태 불명확) **잠금 없이 쓰지 않는다**(fail-closed). 보류한 지급은
+ *   이 탭 메모리에서 즉시 조회 가능하고, 제한적 backoff 뒤 자연 이벤트(load·storage·focus·visibility)로 재시도한다.
+ * - Web Locks 미지원 환경(구형 브라우저·Node)만 기존 동기 read-merge-write 폴백을 유지한다(best-effort).
+ * - 획득 조건(`granted`)과 저장 성공(`saveState`)을 분리한다. 저장 전에는 성공을 주장하지 않는다.
  */
 
 import type { BossId, Difficulty } from '../game/types';
@@ -14,6 +23,27 @@ import type { BossId, Difficulty } from '../game/types';
 export const ACHIEVEMENTS_KEY = 'clocktower.achievements.v1';
 export const ACHIEVEMENTS_BACKUP_KEY = 'clocktower.achievements.v1.backup';
 export const ACHIEVEMENTS_SCHEMA_VERSION = 1 as const;
+
+/**
+ * 업적 저장 직렬화용 Web Lock 이름.
+ * 같은 오리진의 모든 탭이 같은 이름의 배타 락 안에서 읽기→최신값 재파싱→ID별 병합→쓰기를 수행한다.
+ * 기록 저장 락(`clocktower.records.best.v1`)과는 별개이며 중첩 획득하지 않는다.
+ */
+export const ACHIEVEMENTS_LOCK_NAME = 'clocktower.achievements.v1';
+/** 잠금 대기 상한(ms). 넘기면 요청을 취소하고 잠금 없이 쓰지 않는다(pending 유지 + 제한적 backoff). */
+export const ACHIEVEMENTS_LOCK_TIMEOUT_MS = 1000;
+/** 락 획득 실패 후 자동 재요청 간격(ms). 이 배열 길이만큼(총 5회) 실패하면 자동 재시도를 멈춘다(무한 busy retry 금지). */
+export const ACHIEVEMENTS_RETRY_DELAYS_MS = [100, 200, 400, 800, 1600] as const;
+/** 자동 재시도를 모두 소진한 뒤 loadAchievements 호출로 다시 깨울 때의 최소 간격(ms). */
+export const ACHIEVEMENTS_NATURAL_RETRY_COOLDOWN_MS = 1500;
+
+/** 저장 대기 사유: 'lock' = 락 대기·타임아웃·거부·상태 불명확, 'storage' = 용량 초과·저장소 접근 실패·백업 미확보 */
+export type AchievementPendingReason = 'lock' | 'storage';
+/**
+ * 저장 상태. `saved` = localStorage 반영 완료, `pending` = 락 대기·재시도 중(아직 영구 저장 전),
+ * `memory` = 이 탭 메모리에만 보관(용량 초과·사생활 모드·백업 미확보로 영구 저장 실패).
+ */
+export type AchievementSaveState = 'saved' | 'pending' | 'memory';
 
 export type AchievementId =
   | 'chrono.hp1RampageClear'
@@ -54,6 +84,10 @@ export interface AchievementsFile {
   unlocks: AchievementUnlock[];
   storage: 'local' | 'memory';
   notice: string | null;
+  /** 아직 영구 저장소에 커밋되지 않은 지급(pendingOps)이 남아 있으면 true. */
+  pendingSave: boolean;
+  /** 저장 대기 사유. pendingSave가 false면 null */
+  pendingReason: AchievementPendingReason | null;
 }
 
 export interface AchievementGrantInput {
@@ -94,8 +128,27 @@ const HIGHER_IS_BETTER: Record<string, boolean> = {
   cycle12SurvivalMs: true,
 };
 
+/**
+ * Web Locks 를 쓸 수 있는 환경에서, 아직 저장소에 반영되지 않은 지급의 큐.
+ * 각 항목은 자기 완결적 변경(업적 1건 지급)이라 잠금 안에서 최신 저장소 파일에 다시 적용해도 안전하다(멱등).
+ */
+type PendingGrantOp = { id: number; type: 'grant'; at: string; input: AchievementGrantInput };
+type CommitStatus = 'written' | 'memory' | 'error';
+
 let memoryFile: AchievementsFile | null = null;
 let warned = false;
+let pendingOps: PendingGrantOp[] = [];
+let opSeq = 0;
+let draining = false;
+let pendingReason: AchievementPendingReason | null = null;
+let retryAttempts = 0;
+let retryExhausted = false;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let lastDrainEndedAt = 0;
+let notifying = false;
+let lastNotifiedSnapshot = '';
+const localListeners = new Set<(file: AchievementsFile) => void>();
+let naturalTriggersInstalled = false;
 
 function warnOnce(message: string): void {
   if (warned) return;
@@ -107,6 +160,24 @@ function nowIso(): string {
   return new Date().toISOString();
 }
 
+function unrefTimer(timer: ReturnType<typeof setTimeout> | null): void {
+  if (timer === null) return;
+  const maybe = timer as unknown as { unref?: () => void };
+  if (typeof maybe.unref === 'function') maybe.unref();
+}
+
+function pendingFields(): { pendingSave: boolean; pendingReason: AchievementPendingReason | null } {
+  if (pendingOps.length === 0) return { pendingSave: false, pendingReason: null };
+  return { pendingSave: true, pendingReason: pendingReason ?? 'lock' };
+}
+
+/** 화면에 보여 줄 저장 상태 한 줄. 영구 저장 전에는 '저장 완료'로 표시하지 않도록 이 함수만 쓴다. */
+export function achievementSaveStateLabel(file: { storage: 'local' | 'memory'; pendingSave?: boolean }): string | null {
+  if (file.storage === 'memory') return '업적을 이 탭에만 보관 중';
+  if (file.pendingSave) return '업적 저장 대기 중';
+  return null;
+}
+
 function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null = null): AchievementsFile {
   return {
     schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
@@ -114,6 +185,8 @@ function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null 
     unlocks: [],
     storage,
     notice,
+    pendingSave: false,
+    pendingReason: null,
   };
 }
 
@@ -176,10 +249,38 @@ interface ParsedAchievementsFile {
 }
 
 /**
- * 기존 `.backup` 이 현재 원본에 이미 포함된 내용만 담고 있는지(=교체해도 잃을 정보가 없는지).
- * - 파싱 불가(손상 원문)·형식 불명·현재 원본에 없는 항목(미지 업적 포함)이 하나라도 있으면 **가치 있는 백업**으로 본다.
+ * `existing` 이 `current` 안에 정보 손실 없이 포함되는지 깊이 비교한다.
+ * - 객체: existing 의 모든 키가 current 에 있고 재귀적으로 포함되어야 한다(current 에 추가 필드가 있는 것은 허용).
+ * - 배열: 길이가 같고 같은 위치의 원소가 포함되어야 한다.
+ * - 원시값: Object.is 로 같아야 한다(더 좋은 수치라도 다르면 정보가 다르다고 본다).
+ */
+function deepContains(existing: unknown, current: unknown): boolean {
+  if (Object.is(existing, current)) return true;
+  if (typeof existing !== 'object' || existing === null || typeof current !== 'object' || current === null) return false;
+  if (Array.isArray(existing) || Array.isArray(current)) {
+    if (!Array.isArray(existing) || !Array.isArray(current)) return false;
+    if (existing.length !== current.length) return false;
+    return existing.every((item, index) => deepContains(item, current[index]));
+  }
+  const ex = existing as Record<string, unknown>;
+  const cur = current as Record<string, unknown>;
+  for (const key of Object.keys(ex)) {
+    if (!(key in cur)) return false;
+    if (!deepContains(ex[key], cur[key])) return false;
+  }
+  return true;
+}
+
+/**
+ * 기존 `.backup` 을 현재 원본으로 교체해도 잃는 정보가 없는지 — **보수적 가치 판정**(CMD-20261225-025 P4).
+ * - 최고 지표 수치가 더 좋다·업적을 다시 얻었다는 사실만으로 과거 백업의 정보가 보존됐다고 판단하지 않는다.
+ * - 파싱 불가(손상 원문)·형식 불명·최상위 메타데이터 차이(updatedAt 제외)·
+ *   미지 업적·동일 ID의 다른 내용·인식 항목의 미지원 추가 필드·최초 획득 시각 변경·원문 전용 정보가
+ *   하나라도 다르면 **가치 있는 백업으로 유지**한다(교체 거부).
+ * - 교체(true)는 이전 항목 전부가 현재 원본에 **내용 그대로**(또는 더 많은 필드와 함께) 일대일로 존재할 때만 허용한다.
  */
 function isAchievementBackupSubsumedByCurrent(existingRaw: string, currentRaw: string): boolean {
+  if (existingRaw === currentRaw) return true;
   let existing: unknown;
   let current: unknown;
   try {
@@ -188,24 +289,34 @@ function isAchievementBackupSubsumedByCurrent(existingRaw: string, currentRaw: s
   } catch {
     return false;
   }
-  if (!existing || typeof existing !== 'object' || !current || typeof current !== 'object') return false;
-  const exUnlocks = (existing as Record<string, unknown>).unlocks;
-  const curUnlocks = (current as Record<string, unknown>).unlocks;
+  if (!existing || typeof existing !== 'object' || Array.isArray(existing)) return false;
+  if (!current || typeof current !== 'object' || Array.isArray(current)) return false;
+  const ex = existing as Record<string, unknown>;
+  const cur = current as Record<string, unknown>;
+  // 스키마 버전이 없거나 다르면(미지원 스키마 포함) 정보 보존을 단정할 수 없다.
+  if (typeof ex.schemaVersion !== 'number' || ex.schemaVersion !== cur.schemaVersion) return false;
+  const exUnlocks = ex.unlocks;
+  const curUnlocks = cur.unlocks;
   if (!Array.isArray(exUnlocks) || !Array.isArray(curUnlocks)) return false;
-  if (exUnlocks.length === 0) return true;
-  const currentCanon = new Set(curUnlocks.map((entry) => JSON.stringify(entry)));
-  const currentIds = new Set<string>();
-  for (const entry of curUnlocks) {
-    if (!entry || typeof entry !== 'object') continue;
-    const id = (entry as Record<string, unknown>).id;
-    if (typeof id === 'string' && id in ACHIEVEMENT_META) currentIds.add(id);
+  // 최상위 메타데이터: updatedAt 은 저장할 때마다 갱신되는 값이라 제외하고, 나머지는 모두 보존돼야 한다.
+  for (const key of Object.keys(ex)) {
+    if (key === 'updatedAt' || key === 'unlocks') continue;
+    if (!(key in cur)) return false;
+    if (!deepContains(ex[key], cur[key])) return false;
   }
+  // 이전 항목마다 현재 원본의 **서로 다른** 항목 하나가 그 정보를 그대로 포함해야 한다(중복 항목 소실도 교체 거부).
+  const used = new Set<number>();
   for (const rawEntry of exUnlocks) {
-    if (currentCanon.has(JSON.stringify(rawEntry))) continue;
-    if (!rawEntry || typeof rawEntry !== 'object') return false;
-    const id = (rawEntry as Record<string, unknown>).id;
-    // 같은 업적 id가 현재 원본에 있으면 획득 사실이 보존된다(미지 업적은 원문 일치만 인정).
-    if (typeof id !== 'string' || !(id in ACHIEVEMENT_META) || !currentIds.has(id)) return false;
+    let matched = false;
+    for (let index = 0; index < curUnlocks.length; index += 1) {
+      if (used.has(index)) continue;
+      if (deepContains(rawEntry, curUnlocks[index])) {
+        used.add(index);
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) return false;
   }
   return true;
 }
@@ -263,6 +374,8 @@ function parseFile(raw: string): ParsedAchievementsFile | null {
       updatedAt: typeof envelope.updatedAt === 'string' ? envelope.updatedAt : nowIso(),
       unlocks: valid,
       storage: 'local',
+      pendingSave: false,
+      pendingReason: null,
       // 미지 업적 안내는 호출자가 원본 백업 결과를 확인한 뒤 정확한 문구로 채운다.
       notice: null,
     },
@@ -270,7 +383,92 @@ function parseFile(raw: string): ParsedAchievementsFile | null {
   };
 }
 
-export function loadAchievements(): AchievementsFile {
+function isBetterMetric(key: string, value: number, previous: number): boolean {
+  return HIGHER_IS_BETTER[key] === false ? value < previous : value > previous;
+}
+
+/** 업적 1건 지급을 목록에 적용한다. 기존 항목이 있으면 최초 획득 시각을 보존하고 지표가 더 좋을 때만 갱신한다. */
+function applyGrant(unlocks: AchievementUnlock[], input: AchievementGrantInput, at: string): {
+  unlocks: AchievementUnlock[];
+  changed: boolean;
+  granted: boolean;
+  improved: boolean;
+  unlock: AchievementUnlock;
+} {
+  const existing = unlocks.find((entry) => entry.id === input.id);
+  if (existing) {
+    const improved = isBetterMetric(input.metric.key, input.metric.value, existing.metric.value);
+    const updated: AchievementUnlock = {
+      ...existing,
+      unlockedAt: at,
+      difficulty: input.difficulty,
+      metric: improved ? input.metric : existing.metric,
+      run: input.run,
+      firstUnlockedAt: existing.firstUnlockedAt,
+    };
+    if (!improved) return { unlocks, changed: false, granted: false, improved: false, unlock: updated };
+    return {
+      unlocks: unlocks.map((entry) => (entry.id === input.id ? updated : entry)),
+      changed: true,
+      granted: false,
+      improved: true,
+      unlock: updated,
+    };
+  }
+  const unlock: AchievementUnlock = {
+    id: input.id,
+    bossId: input.bossId,
+    difficulty: input.difficulty,
+    unlockedAt: at,
+    firstUnlockedAt: at,
+    metric: input.metric,
+    run: input.run,
+    schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
+  };
+  return { unlocks: [...unlocks, unlock], changed: true, granted: true, improved: false, unlock };
+}
+
+/** 두 업적 목록을 ID별로 합친다. 같은 ID는 더 좋은 지표를 남기고 최초 획득 시각은 더 이른 쪽을 보존한다. */
+function mergeUnlocks(base: AchievementUnlock[], incoming: AchievementUnlock[]): AchievementUnlock[] {
+  const map = new Map(base.map((entry) => [entry.id, entry]));
+  for (const entry of incoming) {
+    const current = map.get(entry.id);
+    if (!current) {
+      map.set(entry.id, entry);
+      continue;
+    }
+    const firstCandidates = [current.firstUnlockedAt, entry.firstUnlockedAt]
+      .filter((value): value is string => typeof value === 'string' && value.length > 0)
+      .sort();
+    const first = firstCandidates[0] ?? current.firstUnlockedAt;
+    if (isBetterMetric(entry.metric.key, entry.metric.value, current.metric.value)) {
+      map.set(entry.id, { ...entry, firstUnlockedAt: first });
+    } else if (first !== current.firstUnlockedAt) {
+      map.set(entry.id, { ...current, firstUnlockedAt: first });
+    }
+  }
+  return Array.from(map.values());
+}
+
+/** 미반영 지급(pendingOps)을 파일에 적용한다. 변경이 없으면 changed=false. */
+function applyOpsToFile(file: AchievementsFile, ops: PendingGrantOp[]): { file: AchievementsFile; changed: boolean } {
+  let unlocks = file.unlocks;
+  let updatedAt = file.updatedAt;
+  let notice = file.notice;
+  let changed = false;
+  for (const op of ops) {
+    const result = applyGrant(unlocks, op.input, op.at);
+    if (result.changed) {
+      unlocks = result.unlocks;
+      if (op.at > updatedAt) updatedAt = op.at;
+      notice = null;
+      changed = true;
+    }
+  }
+  return { file: { ...file, updatedAt, unlocks, notice }, changed };
+}
+
+function loadAchievementsBase(): AchievementsFile {
   const storage = getStorage();
   if (!storage) {
     if (!memoryFile || memoryFile.storage !== 'memory') {
@@ -287,7 +485,10 @@ export function loadAchievements(): AchievementsFile {
     return memoryFile;
   }
   if (raw === null || raw === '') {
-    memoryFile = memoryFile && memoryFile.storage === 'memory' ? memoryFile : emptyFile('local');
+    // 용량 초과 등으로 방금 메모리에만 보관한 업적이 있거나 아직 커밋 대기 중인 변경이 있으면,
+    // 저장 키가 비었다는 이유로 메모리 뷰를 지우지 않는다(pendingOps가 있으면 computeView가 다시 적용한다).
+    if (memoryFile && (memoryFile.storage === 'memory' || pendingOps.length > 0)) return memoryFile;
+    memoryFile = emptyFile('local');
     return memoryFile;
   }
   const parsedResult = parseFile(raw);
@@ -304,14 +505,53 @@ export function loadAchievements(): AchievementsFile {
     if (status === 'failed') warnOnce('알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.');
     parsed.notice = achievementDroppedNotice(parsedResult.dropped, status);
   }
+  if (memoryFile && memoryFile.storage === 'memory') {
+    // Web Locks 를 쓸 수 있는(또는 상태 불명확) 환경에서는 미확정 변경을 pendingOps 로 병합하므로
+    // 여기서 잠금 밖 동기 persist(ACHIEVEMENTS_KEY 쓰기)를 하지 않는다. 미지원 환경만 기존 동기 병합을 유지한다.
+    if (!isLegacySyncAllowed() || pendingOps.length > 0) return parsed;
+    const mergedUnlocks = mergeUnlocks(parsed.unlocks, memoryFile.unlocks);
+    const hasMemoryOnly = mergedUnlocks.length !== parsed.unlocks.length
+      || mergedUnlocks.some((entry, index) => entry !== parsed.unlocks[index]);
+    if (hasMemoryOnly) {
+      const merged: AchievementsFile = {
+        ...parsed,
+        unlocks: mergedUnlocks,
+        storage: 'memory',
+        notice: memoryFile.notice ?? parsed.notice,
+      };
+      // 저장이 다시 가능해졌으면 이 시점에 영구 반영을 시도한다(성공하면 storage local로 복귀).
+      return persist(merged);
+    }
+  }
   memoryFile = parsed;
   return parsed;
 }
 
+function computeView(allowNaturalRetry: boolean): AchievementsFile {
+  const base = loadAchievementsBase();
+  if (pendingOps.length === 0) return base;
+  const { file: view } = applyOpsToFile(base, pendingOps);
+  const stillMemory = base.storage === 'memory' || memoryFile?.storage === 'memory';
+  const result: AchievementsFile = {
+    ...view,
+    storage: stillMemory ? 'memory' : view.storage,
+    notice: view.notice ?? base.notice,
+    ...pendingFields(),
+  };
+  memoryFile = result;
+  if (allowNaturalRetry) requestNaturalRetry(false);
+  return result;
+}
+
+export function loadAchievements(): AchievementsFile {
+  return computeView(true);
+}
+
+/** 미지원 환경(동기 폴백) 전용으로만 호출한다. Web Locks 지원/불명확 환경에서는 호출 금지. */
 function persist(file: AchievementsFile): AchievementsFile {
   const storage = getStorage();
   if (!storage) {
-    memoryFile = { ...file, storage: 'memory' };
+    memoryFile = { ...file, storage: 'memory', pendingSave: false, pendingReason: null };
     return memoryFile;
   }
   // 원본에 미지 업적이 있거나 손상돼 있고 아직 백업을 확보하지 못했으면 조용히 덮어쓰지 않는다.
@@ -320,7 +560,7 @@ function persist(file: AchievementsFile): AchievementsFile {
     rawNow = storage.getItem(ACHIEVEMENTS_KEY);
   } catch {
     warnOnce('localStorage를 읽지 못해 이번 세션 동안만 업적을 유지합니다.');
-    memoryFile = { ...file, storage: 'memory' };
+    memoryFile = { ...file, storage: 'memory', pendingSave: false, pendingReason: null };
     return memoryFile;
   }
   if (rawNow !== null && rawNow !== '') {
@@ -329,14 +569,14 @@ function persist(file: AchievementsFile): AchievementsFile {
       const status = ensureAchievementBackup(storage, rawNow);
       if (!achievementBackupSecured(status)) {
         warnOnce('손상된 업적 파일의 백업을 확보할 때까지 새 저장을 보류합니다.');
-        memoryFile = { ...file, storage: 'memory', notice: achievementCorruptNotice(status) };
+        memoryFile = { ...file, storage: 'memory', pendingSave: false, pendingReason: null, notice: achievementCorruptNotice(status) };
         return memoryFile;
       }
     } else if (parsedNow.dropped > 0) {
       const status = ensureAchievementBackup(storage, rawNow);
       if (!achievementBackupSecured(status)) {
         warnOnce('알 수 없는 업적이 포함된 원본의 백업을 확보할 때까지 새 저장을 보류합니다.');
-        memoryFile = { ...file, storage: 'memory', notice: achievementDroppedNotice(parsedNow.dropped, status) };
+        memoryFile = { ...file, storage: 'memory', pendingSave: false, pendingReason: null, notice: achievementDroppedNotice(parsedNow.dropped, status) };
         return memoryFile;
       }
     }
@@ -347,63 +587,514 @@ function persist(file: AchievementsFile): AchievementsFile {
       updatedAt: file.updatedAt,
       unlocks: file.unlocks,
     }));
-    memoryFile = { ...file, storage: 'local' };
+    memoryFile = { ...file, storage: 'local', pendingSave: false, pendingReason: null };
     return memoryFile;
   } catch {
     warnOnce('업적을 저장하지 못했습니다(용량 초과 또는 사생활 모드).');
-    memoryFile = { ...file, storage: 'memory' };
+    memoryFile = { ...file, storage: 'memory', pendingSave: false, pendingReason: null };
     return memoryFile;
   }
 }
 
-function isBetterMetric(key: string, value: number, previous: number): boolean {
-  return HIGHER_IS_BETTER[key] === false ? value < previous : value > previous;
+// ── Web Locks 기반 직렬화(읽기→최신값 재파싱→ID별 병합→쓰기) ─────────────────
+
+/**
+ * navigator.locks 환경 분류.
+ * - available: LockManager.request 를 쓸 수 있다 → 반드시 락 안에서만 ACHIEVEMENTS_KEY 를 쓴다.
+ * - unsupported: navigator.locks 자체가 없다(구형 브라우저·Node) → 기존 동기 RMW 폴백(best-effort).
+ * - unclear: API 객체는 있는데 접근이 던지거나 request 가 함수가 아니다 → **상태 불명확으로 보고 락 없이 쓰지 않는다**.
+ */
+type LockEnvironment =
+  | { kind: 'available'; locks: LockManager }
+  | { kind: 'unsupported' }
+  | { kind: 'unclear' };
+
+function lockEnvironment(): LockEnvironment {
+  let nav: unknown;
+  try {
+    nav = (globalThis as unknown as { navigator?: unknown }).navigator;
+  } catch {
+    return { kind: 'unsupported' };
+  }
+  if (!nav || typeof nav !== 'object') return { kind: 'unsupported' };
+  let locks: unknown;
+  try {
+    locks = (nav as { locks?: unknown }).locks;
+  } catch {
+    return { kind: 'unclear' };
+  }
+  if (locks === undefined || locks === null) return { kind: 'unsupported' };
+  if (typeof (locks as { request?: unknown }).request !== 'function') return { kind: 'unclear' };
+  return { kind: 'available', locks: locks as LockManager };
 }
 
+/** 미지원 환경(navigator.locks 없음)만 기존 동기 폴백을 허용한다. */
+function isLegacySyncAllowed(): boolean {
+  return lockEnvironment().kind === 'unsupported';
+}
+
+/** 락 안에서 실행할 배치: 최신 저장소를 다시 읽어 파싱→ID별 병합→저장 포맷 그대로 쓰기. */
+function commitBatch(batch: PendingGrantOp[]): CommitStatus {
+  try {
+    return commitBatchInner(batch);
+  } catch {
+    warnOnce('업적 저장 중 예기치 않은 오류가 발생했습니다.');
+    return 'error';
+  }
+}
+
+function commitBatchInner(batch: PendingGrantOp[]): CommitStatus {
+  const storage = getStorage();
+  const fallbackToMemory = (): CommitStatus => {
+    const fallback = memoryFile ?? emptyFile('memory');
+    const { file: view } = applyOpsToFile({ ...fallback, storage: 'memory' }, batch);
+    memoryFile = { ...view, storage: 'memory' };
+    return 'memory';
+  };
+  if (!storage) {
+    warnOnce('localStorage를 쓸 수 없어 이번 세션 동안만 업적을 유지합니다.');
+    return fallbackToMemory();
+  }
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(ACHIEVEMENTS_KEY);
+  } catch {
+    warnOnce('localStorage를 읽지 못해 이번 세션 동안만 업적을 유지합니다.');
+    return fallbackToMemory();
+  }
+  let base: AchievementsFile | null = null;
+  if (raw !== null && raw !== '') {
+    const parsedResult = parseFile(raw);
+    if (!parsedResult) {
+      // 손상: 덮어쓰기 전에 원문을 백업한다(loadAchievements와 같은 규칙).
+      const status = ensureAchievementBackup(storage, raw);
+      if (status === 'failed') warnOnce('손상된 업적 파일의 백업을 쓰지 못했습니다.');
+      if (!achievementBackupSecured(status)) {
+        // 백업을 확보하지 못한 채 손상 원문을 덮어쓰지 않는다(다음 재시도에서 다시 시도).
+        memoryFile = { ...(memoryFile ?? emptyFile('memory')), storage: 'memory', notice: achievementCorruptNotice(status) };
+        return 'memory';
+      }
+      base = emptyFile('local', achievementCorruptNotice(status));
+    } else {
+      base = parsedResult.file;
+      if (parsedResult.dropped > 0) {
+        // 정상 JSON이라도 미지 업적을 제외했으면 덮어쓰기 전에 필터링 전 원문을 백업한다.
+        const status = ensureAchievementBackup(storage, raw);
+        if (status === 'failed') warnOnce('알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.');
+        if (!achievementBackupSecured(status)) {
+          // 백업을 확보하지 못한 채 미지 항목이 포함된 원본을 조용히 덮어쓰지 않는다.
+          memoryFile = { ...base, storage: 'memory', notice: achievementDroppedNotice(parsedResult.dropped, status) };
+          return 'memory';
+        }
+        base = { ...base, notice: achievementDroppedNotice(parsedResult.dropped, status) };
+      }
+    }
+  }
+  if (base) {
+    // quota 등으로 메모리에만 있던 업적이 있으면 최신 영구 목록과 ID별로 합친다.
+    if (memoryFile && memoryFile.storage === 'memory' && memoryFile.unlocks.length > 0) {
+      base = { ...base, unlocks: mergeUnlocks(base.unlocks, memoryFile.unlocks) };
+    }
+  } else {
+    base = { ...(memoryFile ?? emptyFile('local')), storage: 'local' };
+  }
+  const { file: merged } = applyOpsToFile(base, batch);
+  const next: AchievementsFile = { ...merged, storage: 'local', pendingSave: false, pendingReason: null };
+  try {
+    storage.setItem(ACHIEVEMENTS_KEY, JSON.stringify({
+      schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
+      updatedAt: next.updatedAt,
+      unlocks: next.unlocks,
+    }));
+    memoryFile = next;
+    return 'written';
+  } catch {
+    warnOnce('업적을 저장하지 못했습니다(용량 초과 또는 사생활 모드).');
+    memoryFile = { ...next, storage: 'memory' };
+    return 'memory';
+  }
+}
+
+function isAbortLike(error: unknown): boolean {
+  if (!error) return false;
+  const name = (error as { name?: unknown }).name;
+  return name === 'AbortError' || name === 'TimeoutError';
+}
+
+type LockAttempt =
+  | { kind: 'granted'; status: CommitStatus }
+  | { kind: 'timeout' }
+  | { kind: 'rejected' };
+
+/**
+ * 배타 락을 요청하고(대기 상한 AbortSignal) **락 안에서만** commitBatch를 실행한다.
+ * 락을 얻지 못하면(타임아웃·거부·동기 예외) 어떤 경우에도 잠금 없이 쓰지 않고 실패를 돌려준다(fail-closed).
+ * - 콜백은 동기 RMW만 한다(내부 await/DB/타이머 없음, 진입 시 타임아웃 타이머 해지).
+ * - abort와 grant가 엇갈리는 경쟁에서도 이중 commit·큐 유실이 없도록, abort로 이미 반환한 뒤 늦게 grant된 콜백은
+ *   락 안 커밋이 성공했을 때만 그 op id를 큐에서 제거한다(op 내용은 멱등).
+ */
+function requestLockCommit(locks: LockManager, batch: PendingGrantOp[]): Promise<LockAttempt> {
+  return new Promise<LockAttempt>((resolve) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let granted = false;
+    let done = false;
+    let status: CommitStatus = 'error';
+
+    const settle = (outcome: LockAttempt): void => {
+      if (done) return;
+      done = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      resolve(outcome);
+    };
+
+    const onGranted = (): CommitStatus => {
+      granted = true;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      try {
+        status = commitBatch(batch);
+      } catch {
+        warnOnce('업적 저장 중 예기치 않은 오류가 발생했습니다.');
+        status = 'error';
+      }
+      if (done) {
+        // 이미 타임아웃으로 실패 반환한 뒤의 늦은 grant: 락 안 커밋은 유효하다(무락 쓰기 아님).
+        if (status === 'written') {
+          removePendingByIds(batch);
+          if (pendingOps.length === 0) {
+            pendingReason = null;
+            resetRetryState();
+          } else {
+            pendingReason = pendingReason ?? 'lock';
+          }
+          decorateMemory();
+          scheduleNotify();
+        } else if (status === 'memory') {
+          pendingReason = 'storage';
+          scheduleNotify();
+        }
+      }
+      return status;
+    };
+
+    if (controller) {
+      timer = setTimeout(() => {
+        timer = null;
+        if (!granted) controller.abort();
+      }, ACHIEVEMENTS_LOCK_TIMEOUT_MS);
+      unrefTimer(timer);
+    }
+    const options: LockOptions = controller ? { mode: 'exclusive', signal: controller.signal } : { mode: 'exclusive' };
+    let promise: Promise<unknown>;
+    try {
+      promise = locks.request(ACHIEVEMENTS_LOCK_NAME, options, () => onGranted()) as Promise<unknown>;
+    } catch (error) {
+      settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      return;
+    }
+    Promise.resolve(promise).then(
+      () => {
+        if (granted) settle({ kind: 'granted', status });
+        else settle({ kind: 'rejected' });
+      },
+      (error) => {
+        if (granted) settle({ kind: 'granted', status });
+        else settle(isAbortLike(error) ? { kind: 'timeout' } : { kind: 'rejected' });
+      },
+    );
+  });
+}
+
+function removePendingByIds(batch: PendingGrantOp[]): void {
+  if (batch.length === 0) return;
+  const done = new Set(batch.map((op) => op.id));
+  pendingOps = pendingOps.filter((op) => !done.has(op.id));
+}
+
+function resetRetryState(): void {
+  retryAttempts = 0;
+  retryExhausted = false;
+  if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
+}
+
+/** memoryFile 캐시에 현재 저장 대기 상태를 반영한다(pendingOps가 남아 있으면 pending 표시). */
+function decorateMemory(): void {
+  if (!memoryFile) return;
+  memoryFile = { ...memoryFile, ...pendingFields() };
+}
+
+/** 실패 후 제한적 backoff 재시도를 예약한다(1회 in-flight, 상한·소진 시 정지). */
+function scheduleRetry(): void {
+  if (pendingOps.length === 0 || draining) return;
+  if (retryTimer !== null) return;
+  if (retryExhausted) return;
+  if (retryAttempts >= ACHIEVEMENTS_RETRY_DELAYS_MS.length) {
+    // 자동 재시도 소진: 다음 자연 이벤트(load/submit/storage/focus/visible)까지 대기한다(무한 busy retry 금지).
+    retryExhausted = true;
+    return;
+  }
+  const delay = ACHIEVEMENTS_RETRY_DELAYS_MS[retryAttempts];
+  retryAttempts += 1;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    kickDrain();
+  }, delay);
+  unrefTimer(retryTimer);
+}
+
+/** 즉시 drain을 시작한다(이미 진행 중이면 아무것도 하지 않는다 — 동시 1회 in-flight). */
+function kickDrain(): void {
+  if (draining || pendingOps.length === 0) return;
+  if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
+  void drainLoop();
+}
+
+/** 새 지급이 큐에 들어올 때: 재시도 예산을 초기화하고 지금 시도한다. */
+function startDrainForWrite(): void {
+  retryExhausted = false;
+  retryAttempts = 0;
+  if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
+  kickDrain();
+}
+
+/**
+ * 자연 이벤트(storage·focus·visibility·online 또는 loadAchievements)에서 재시도한다.
+ * - 이미 backoff 타이머가 예약돼 있으면 그 시각을 따른다(이벤트 폭주로 인한 연속 재요청 방지).
+ * - 자동 재시도를 소진한 뒤에는, 실제 사용자 이벤트(force)만 즉시 깨우고
+ *   loadAchievements 호출은 쿨다운 간격을 둔다(렌더/조회로 인한 무한 재시도 방지).
+ */
+function requestNaturalRetry(force: boolean): void {
+  if (pendingOps.length === 0 || draining || retryTimer !== null) return;
+  if (!retryExhausted) {
+    kickDrain();
+    return;
+  }
+  if (!force && Date.now() - lastDrainEndedAt < ACHIEVEMENTS_NATURAL_RETRY_COOLDOWN_MS) return;
+  retryExhausted = false;
+  retryAttempts = 0;
+  kickDrain();
+}
+
+/**
+ * 보류된 지급을 순서대로 락 안에서 커밋한다.
+ * - navigator.locks 지원(또는 상태 불명확): 락을 얻었을 때만 쓴다. 타임아웃·거부·불명확 → 무락 쓰기 금지, pending 유지+backoff.
+ * - 미지원(navigator.locks 없음)만: 기존 동기 RMW 폴백(best-effort, 동시 탭 경합 범위 밖).
+ * - quota·백업 미확보로 저장하지 못하면 메모리 업적을 유지한 채 큐를 남겨 재시도한다.
+ * 어떤 경우에도 예외를 밖으로 던져 앱을 멈추지 않는다.
+ */
+async function drainLoop(): Promise<void> {
+  draining = true;
+  let blocked: 'lock' | 'storage' | null = null;
+  try {
+    while (pendingOps.length > 0) {
+      const batch = pendingOps.slice();
+      const env = lockEnvironment();
+      if (env.kind === 'unsupported') {
+        // 미지원 환경(구형 브라우저·Node): 기존 동기 read-merge-write 그대로.
+        const status = commitBatch(batch);
+        if (status === 'written') { removePendingByIds(batch); continue; }
+        blocked = 'storage';
+        break;
+      }
+      if (env.kind === 'unclear') {
+        // API 상태 불명확: 락 없이 영구 쓰기 금지.
+        warnOnce('업적 저장 잠금 상태를 확인할 수 없어 저장을 보류합니다(다음에 다시 시도).');
+        blocked = 'lock';
+        break;
+      }
+      const attempt = await requestLockCommit(env.locks, batch);
+      if (attempt.kind === 'granted') {
+        if (attempt.status === 'written') { removePendingByIds(batch); continue; }
+        if (attempt.status === 'memory') { blocked = 'storage'; break; }
+        blocked = 'lock';
+        break;
+      }
+      // timeout/rejected: 무락 영구 쓰기 금지. pending 유지.
+      warnOnce(attempt.kind === 'timeout'
+        ? '업적 저장 잠금 대기 시간이 초과되어 저장을 보류합니다(다음에 다시 시도).'
+        : '업적 저장 잠금을 얻지 못해 저장을 보류합니다(다음에 다시 시도).');
+      blocked = 'lock';
+      break;
+    }
+  } catch {
+    warnOnce('업적 저장 중 예기치 않은 오류가 발생했습니다.');
+    if (pendingOps.length > 0) blocked = pendingReason ?? 'lock';
+  } finally {
+    draining = false;
+    lastDrainEndedAt = Date.now();
+    if (pendingOps.length > 0) {
+      if (blocked !== null) pendingReason = blocked;
+      decorateMemory();
+      scheduleRetry();
+    } else {
+      pendingReason = null;
+      resetRetryState();
+      decorateMemory();
+    }
+    notifyLocal();
+  }
+}
+
+function stateSnapshot(): string {
+  const pf = pendingFields();
+  const file = memoryFile;
+  return [
+    pf.pendingSave, pf.pendingReason, pendingOps.length, file?.storage ?? '', file?.updatedAt ?? '',
+    file?.unlocks.map((u) => `${u.id}:${u.metric.value}:${u.firstUnlockedAt}:${u.unlockedAt}`).join('|') ?? '',
+  ].join('~');
+}
+
+/**
+ * 이 탭의 구독자에게 최신 뷰를 알린다(기본 storage 이벤트는 다른 탭에만 발화하므로 성공한 로컬 쓰기도 이 경로로 알린다).
+ * 같은 상태를 반복 알리지 않고(스냅샷 비교), 알림 중 리스너가 다시 조회해도 재진입하지 않는다.
+ */
+function notifyLocal(force = false): void {
+  if (localListeners.size === 0 || notifying) return;
+  const snapshot = stateSnapshot();
+  if (!force && snapshot === lastNotifiedSnapshot) return;
+  lastNotifiedSnapshot = snapshot;
+  notifying = true;
+  try {
+    const view = memoryFile ?? computeView(false);
+    for (const listener of Array.from(localListeners)) {
+      try {
+        listener(view);
+      } catch {
+        // 리스너 예외가 저장 흐름을 막지 않는다.
+      }
+    }
+  } finally {
+    notifying = false;
+  }
+}
+
+function scheduleNotify(): void {
+  // 이미 알림 중이거나 콜백 바로 안에서 부른 경우를 대비해 마이크로태스크로 미룬다(락 보유 중 외부 작업 금지).
+  queueMicrotask(() => {
+    decorateMemory();
+    notifyLocal();
+  });
+}
+
+function installNaturalTriggers(): void {
+  if (naturalTriggersInstalled) return;
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  naturalTriggersInstalled = true;
+  const wake = () => requestNaturalRetry(true);
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== null && event.key !== ACHIEVEMENTS_KEY) return;
+    // 다른 탭의 커밋을 이 탭 뷰에 반영한다.
+    computeView(false);
+    wake();
+    notifyLocal(true);
+  });
+  window.addEventListener('focus', wake);
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('online', wake);
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) wake();
+    });
+  }
+}
+
+installNaturalTriggers();
+
 export interface GrantResult {
-  /** 이번 호출로 새로 획득했는가(결과 화면 표시용) */
+  /** 이번 호출로 획득 **조건**을 새로 충족했는가(결과 화면 표시용). 저장 성공 여부가 아니다. */
   granted: boolean;
   /** 이번 호출로 지표가 갱신됐는가 */
   improved: boolean;
   unlock: AchievementUnlock;
+  /** 영구 저장(localStorage) 완료 여부. 저장 대기·메모리 보관 중에는 false다. */
+  saved: boolean;
+  /** 'saved' | 'pending' | 'memory' — 저장 대기/완료/실패를 구분한다. */
+  saveState: AchievementSaveState;
+  pendingSave: boolean;
+  storage: 'local' | 'memory';
+}
+
+function saveStateOf(view: AchievementsFile): AchievementSaveState {
+  if (view.storage === 'memory') return 'memory';
+  if (view.pendingSave) return 'pending';
+  return 'saved';
 }
 
 /**
  * 업적 지급. 해당 전투 클리어 직후 1회만 호출한다(패배·중도 이탈·연습 모드 제외).
  * - 최초 1회만 `firstUnlockedAt` 확정
  * - 재획득은 지표가 더 좋을 때만 `metric` 갱신
+ * - Web Locks 지원 환경: 지급은 큐에 넣고 업적 전용 락 안에서 최신 저장소와 ID별 병합해 저장한다.
+ *   반환은 즉시이며(전투 루프·결과 화면 지연 0) `saveState`로 저장 대기/완료/실패를 정확히 알린다.
+ * - Web Locks 미지원 환경: 기존 동기 저장(폴백) 그대로.
  */
 export function grantAchievement(input: AchievementGrantInput): GrantResult {
-  const file = loadAchievements();
+  const view = computeView(true);
   const at = nowIso();
-  const existing = file.unlocks.find((entry) => entry.id === input.id);
+  const existing = view.unlocks.find((entry) => entry.id === input.id);
 
+  let granted = false;
+  let improved = false;
+  let unlock: AchievementUnlock;
   if (existing) {
-    const improved = isBetterMetric(input.metric.key, input.metric.value, existing.metric.value);
-    const updated: AchievementUnlock = {
+    improved = isBetterMetric(input.metric.key, input.metric.value, existing.metric.value);
+    unlock = {
       ...existing,
       unlockedAt: at,
       difficulty: input.difficulty,
       metric: improved ? input.metric : existing.metric,
       run: input.run,
+      firstUnlockedAt: existing.firstUnlockedAt,
     };
-    const unlocks = file.unlocks.map((entry) => (entry.id === input.id ? updated : entry));
-    if (improved) persist({ ...file, updatedAt: at, unlocks });
-    return { granted: false, improved, unlock: updated };
+    if (!improved) {
+      const state = saveStateOf(view);
+      return { granted: false, improved: false, unlock, saved: state === 'saved', saveState: state, pendingSave: view.pendingSave, storage: view.storage };
+    }
+  } else {
+    granted = true;
+    unlock = {
+      id: input.id,
+      bossId: input.bossId,
+      difficulty: input.difficulty,
+      unlockedAt: at,
+      firstUnlockedAt: at,
+      metric: input.metric,
+      run: input.run,
+      schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
+    };
   }
 
-  const unlock: AchievementUnlock = {
-    id: input.id,
-    bossId: input.bossId,
-    difficulty: input.difficulty,
-    unlockedAt: at,
-    firstUnlockedAt: at,
-    metric: input.metric,
-    run: input.run,
-    schemaVersion: ACHIEVEMENTS_SCHEMA_VERSION,
+  // 미지원 환경(구형 브라우저·Node 등): 기존 동기 read-merge-write 동작을 그대로 유지한다.
+  if (isLegacySyncAllowed()) {
+    const op: PendingGrantOp = { id: 0, type: 'grant', at, input };
+    const { file: updated } = applyOpsToFile(view, [op]);
+    const next = persist({ ...updated, updatedAt: at });
+    const state: AchievementSaveState = next.storage === 'local' ? 'saved' : 'memory';
+    return { granted, improved, unlock, saved: state === 'saved', saveState: state, pendingSave: false, storage: next.storage };
+  }
+
+  // Web Locks 지원(또는 상태 불명확) 환경: 지급을 큐에 넣어 락 안에서 최신 저장소에 병합·저장한다.
+  // 락을 못 얻으면 잠금 없이 쓰지 않고 보류한다(fail-closed). 반환값은 기다리지 않은 로컬 낙관 뷰다.
+  const op: PendingGrantOp = { id: ++opSeq, type: 'grant', at, input };
+  pendingOps.push(op);
+  pendingReason = pendingReason ?? 'lock';
+  const { file: optimistic } = applyOpsToFile(view, [op]);
+  memoryFile = {
+    ...optimistic,
+    storage: view.storage === 'memory' ? 'memory' : 'local',
+    ...pendingFields(),
   };
-  persist({ ...file, updatedAt: at, unlocks: [...file.unlocks, unlock] });
-  return { granted: true, improved: false, unlock };
+  startDrainForWrite();
+  const state: AchievementSaveState = memoryFile.storage === 'memory' ? 'memory' : 'pending';
+  return {
+    granted,
+    improved,
+    unlock,
+    saved: false,
+    saveState: state,
+    pendingSave: true,
+    storage: memoryFile.storage,
+  };
 }
 
 export function getAchievement(id: AchievementId): AchievementUnlock | null {
@@ -426,8 +1117,28 @@ export function achievementName(id: AchievementId): string {
   return ACHIEVEMENT_META[id].name;
 }
 
-/** 테스트·재시작용: 메모리 캐시를 비운다(저장된 값은 건드리지 않는다). */
+/**
+ * 업적 저장 상태가 바뀌면(커밋 완료·보류·다른 탭 저장) 구독자에게 알린다.
+ * 결과 화면의 저장 대기/완료 표시와 타이틀 화면 갱신에 쓴다.
+ */
+export function subscribeAchievements(listener: (file: AchievementsFile) => void): () => void {
+  installNaturalTriggers();
+  localListeners.add(listener);
+  return () => {
+    localListeners.delete(listener);
+  };
+}
+
+/** 테스트·재시작용: 메모리 캐시와 보류 큐를 비운다(저장된 값은 건드리지 않는다). */
 export function resetAchievementCache(): void {
   memoryFile = null;
   warned = false;
+  pendingOps = [];
+  pendingReason = null;
+  draining = false;
+  retryAttempts = 0;
+  retryExhausted = false;
+  if (retryTimer !== null) { clearTimeout(retryTimer); retryTimer = null; }
+  lastDrainEndedAt = 0;
+  lastNotifiedSnapshot = '';
 }
