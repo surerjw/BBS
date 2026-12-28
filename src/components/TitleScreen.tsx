@@ -18,6 +18,7 @@ import {
 } from '../game/modes';
 import { bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, loadAchievements, subscribeAchievements, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
+import StorageLimitNotice from './StorageLimitNotice';
 
 const GEAR_PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
   { value: 'throw', label: '기어 던지기', desc: '던지고 되돌아오는 기어' },
@@ -586,6 +587,8 @@ export default function TitleScreen({
               </div>
               {bestNotice && <p className="mt-1 text-[11px] text-amber-300/70">{bestNotice}</p>}
               {bestSaveHint && <p className="mt-1 text-[11px] text-amber-200/80">{bestSaveHint}</p>}
+              {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 표시(다중 탭 감지 여부 무관, 지원 환경 경고 0) */}
+              <StorageLimitNotice className="mt-2" />
             </div>
 
             {hiddenUnlocks.length > 0 && (

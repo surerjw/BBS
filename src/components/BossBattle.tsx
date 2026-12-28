@@ -65,6 +65,7 @@ import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+import StorageLimitNotice from './StorageLimitNotice';
 import { useTouchControls } from '../lib/useTouchControls';
 import { useGameSettings } from '../lib/settings';
 import { sfx, sound } from '../game/sound';
@@ -1495,6 +1496,8 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
                 )}
               </>
             )}
+            {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
+            {!isPractice && <StorageLimitNotice className="mx-auto max-w-sm" />}
             <div className="flex gap-3 justify-center">
               <button
                 onClick={resetGame}

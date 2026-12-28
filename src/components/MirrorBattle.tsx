@@ -37,6 +37,7 @@ import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+import StorageLimitNotice from './StorageLimitNotice';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -1168,6 +1169,8 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
               </div>
             )}
             {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
+            {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
+            {!isPractice && <StorageLimitNotice className="mx-auto max-w-sm" />}
             <div className="flex justify-center gap-3">
               <button
                 onClick={resetGame}

@@ -19,6 +19,7 @@
  */
 
 import type { BossId, Difficulty } from '../game/types';
+import { isLegacySyncAllowed, lockEnvironment } from './storageLockEnvironment';
 
 export const ACHIEVEMENTS_KEY = 'clocktower.achievements.v1';
 export const ACHIEVEMENTS_BACKUP_KEY = 'clocktower.achievements.v1.backup';
@@ -792,41 +793,7 @@ function persist(file: AchievementsFile): AchievementsFile {
 }
 
 // ── Web Locks 기반 직렬화(읽기→최신값 재파싱→ID별 병합→쓰기) ─────────────────
-
-/**
- * navigator.locks 환경 분류.
- * - available: LockManager.request 를 쓸 수 있다 → 반드시 락 안에서만 ACHIEVEMENTS_KEY 를 쓴다.
- * - unsupported: navigator.locks 자체가 없다(구형 브라우저·Node) → 기존 동기 RMW 폴백(best-effort).
- * - unclear: API 객체는 있는데 접근이 던지거나 request 가 함수가 아니다 → **상태 불명확으로 보고 락 없이 쓰지 않는다**.
- */
-type LockEnvironment =
-  | { kind: 'available'; locks: LockManager }
-  | { kind: 'unsupported' }
-  | { kind: 'unclear' };
-
-function lockEnvironment(): LockEnvironment {
-  let nav: unknown;
-  try {
-    nav = (globalThis as unknown as { navigator?: unknown }).navigator;
-  } catch {
-    return { kind: 'unsupported' };
-  }
-  if (!nav || typeof nav !== 'object') return { kind: 'unsupported' };
-  let locks: unknown;
-  try {
-    locks = (nav as { locks?: unknown }).locks;
-  } catch {
-    return { kind: 'unclear' };
-  }
-  if (locks === undefined || locks === null) return { kind: 'unsupported' };
-  if (typeof (locks as { request?: unknown }).request !== 'function') return { kind: 'unclear' };
-  return { kind: 'available', locks: locks as LockManager };
-}
-
-/** 미지원 환경(navigator.locks 없음)만 기존 동기 폴백을 허용한다. */
-function isLegacySyncAllowed(): boolean {
-  return lockEnvironment().kind === 'unsupported';
-}
+// 환경 판별(`lockEnvironment`·`isLegacySyncAllowed`)은 CMD-20261225-028부터 `storageLockEnvironment.ts` 공용 모듈 하나를 쓴다.
 
 /** 락 안에서 실행할 배치: 최신 저장소를 다시 읽어 파싱→ID별 병합→저장 포맷 그대로 쓰기. */
 function commitBatch(batch: PendingGrantOp[]): CommitStatus {

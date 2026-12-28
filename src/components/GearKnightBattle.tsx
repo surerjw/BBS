@@ -48,6 +48,7 @@ import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '..
 import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+import StorageLimitNotice from './StorageLimitNotice';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -1549,6 +1550,8 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
                 )}
               </>
             )}
+            {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
+            {!isPractice && !isPlaytest && <StorageLimitNotice className="mx-auto max-w-sm" />}
             <div className="flex gap-3 justify-center">
               <button
                 onClick={resetGame}
