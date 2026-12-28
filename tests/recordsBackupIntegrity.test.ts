@@ -150,6 +150,7 @@ interface TabModule {
   submitRun: (r: Record<string, unknown>) => { isNewBest: boolean; file: { pendingSave: boolean; storage: string } };
   loadAchievements: () => { unlocks: Array<{ id: string }>; notice: string | null; storage: string };
   grantAchievement: (g: Record<string, unknown>) => { granted: boolean; improved: boolean };
+  resetAchievementCache?: () => void;
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function newTab(label: string): Promise<any> {
@@ -230,8 +231,13 @@ async function main(): Promise<void> {
       metric: { key: 'voidBandHoldMs', value: 7600, threshold: 7500 },
       run: { survivalMs: 90000, cycle: 1, stage: 4, outcome: 'victory' },
     });
+    // CMD-20261225-025: Web Locks 환경에서는 지급이 업적 전용 락 안에서 비동기 커밋된다(동기 반환 계약 유지).
+    const achCommitted = await waitFor(() => {
+      const saved = JSON.parse(storage.raw(ACH_KEY) ?? '{}');
+      return Array.isArray(saved.unlocks) && saved.unlocks.length === 2 && saved.unlocks.some((u: { id: string }) => u.id === 'void.eventHorizon');
+    }, 2000);
     const saved = JSON.parse(storage.raw(ACH_KEY) ?? '{}');
-    check('4 업적 지급 후 2건 저장', g.granted && (saved.unlocks ?? []).length === 2, saved.unlocks?.length);
+    check('4 업적 지급 후 2건 저장', g.granted && achCommitted && (saved.unlocks ?? []).length === 2, saved.unlocks?.length);
     equal('4 업적 지급 후 미지 항목 원문 백업 유지', storage.raw(ACH_BACKUP), raw);
   }
 
@@ -334,6 +340,8 @@ async function main(): Promise<void> {
     check('8 업적 백업 실패: 성공 안내 금지·실패 안내', !claimsBackupSuccess(fA.notice) && (fA.notice ?? '').includes('실패'), fA.notice);
     tabA.grantAchievement({ id: 'void.eventHorizon', bossId: 'void', difficulty: 'hard', metric: { key: 'voidBandHoldMs', value: 7600, threshold: 7500 }, run: { survivalMs: 90000, cycle: 1, stage: 4, outcome: 'victory' } });
     equal('8 업적 백업 실패: 원본(미지 항목 포함) 조용히 덮어쓰지 않음', stA.raw(ACH_KEY), rawA);
+    // 비동기 재시도 타이머가 다음 시나리오의 전역 저장소에 닿지 않게 이 탭의 보류 큐만 정리한다(저장된 값은 그대로).
+    tabA.resetAchievementCache?.();
   }
 
   // 9 future schema read-only

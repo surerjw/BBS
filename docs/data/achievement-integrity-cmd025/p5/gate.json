@@ -1,0 +1,350 @@
+{
+  "generatedAt": "2026-12-28T02:37:48.904Z",
+  "base": {
+    "originMain": "3e743f0a8ecf32edb4b4736f0b2f1fb920107761",
+    "cmd024Candidate": "6a708041506fc46fb932d43ae66a193fefd4f1e9",
+    "beta640": "f8c1fd37dfe634f36c666ab3f9b585cbfff401bd"
+  },
+  "branch": "tmp/achievement-integrity-cmd025",
+  "gitDiff653d233To6a70804DocsOnly": true,
+  "typecheck": {
+    "exit": 0,
+    "log": "docs/data/achievement-integrity-cmd025/p5/logs/typecheck.log"
+  },
+  "eslint": {
+    "errors": 0,
+    "warnings": 1,
+    "warningNote": "BossBattle.tsx:1255 기존 react-hooks/exhaustive-deps 경고 1(CMD-024와 동일, 신규 경고 0)",
+    "log": "docs/data/achievement-integrity-cmd025/p5/logs/eslint.log"
+  },
+  "tests": {
+    "suiteCount": 26,
+    "existing25SuitesCount": 6091,
+    "newSuite": "achievement-integrity-cmd025 (121)",
+    "totalCount": 6212,
+    "suites": [
+      {
+        "suite": "nickname",
+        "passLine": "닉네임 테스트 통과: 76건",
+        "count": 76
+      },
+      {
+        "suite": "auth",
+        "passLine": "인증 테스트 통과: 67건 (서버 접근 0회 · 실제 네트워크 요청 0회)",
+        "count": 67
+      },
+      {
+        "suite": "chrono",
+        "passLine": "✓ chronoCurve 테스트 통과 404건",
+        "count": 404
+      },
+      {
+        "suite": "achievements",
+        "passLine": "✓ achievements 테스트 통과 51건",
+        "count": 51
+      },
+      {
+        "suite": "void",
+        "passLine": "✓ voidBoss 테스트 545건 모두 통과",
+        "count": 545
+      },
+      {
+        "suite": "void-fade",
+        "passLine": "✅ 차지 링 페이드 테스트 통과 37건",
+        "count": 37
+      },
+      {
+        "suite": "gear",
+        "passLine": "✓ gearKnight 테스트 81건 모두 통과",
+        "count": 81
+      },
+      {
+        "suite": "playtest",
+        "passLine": "✅ 테스트 진입(?playtest) 회귀 통과 91건",
+        "count": 91
+      },
+      {
+        "suite": "gear-twin-room",
+        "passLine": "✅ twinThrow room 준수 통과 1398건",
+        "count": 1398
+      },
+      {
+        "suite": "gear-endless",
+        "passLine": "✅ Gear Knight Endless QA 통과 205건",
+        "count": 205
+      },
+      {
+        "suite": "gear-endless-812",
+        "passLine": "✅ Gear Knight 8~12사이클 재계측 통과 485건",
+        "count": 485
+      },
+      {
+        "suite": "void-dodge",
+        "passLine": "✓ voidDodge 하네스 테스트 51건 모두 통과",
+        "count": 51
+      },
+      {
+        "suite": "void-endless",
+        "passLine": "✓ voidEndless 무한모드 계측 테스트 104건 모두 통과",
+        "count": 104
+      },
+      {
+        "suite": "mirror",
+        "passLine": "✓ mirrorBoss 테스트 984건 모두 통과",
+        "count": 984
+      },
+      {
+        "suite": "mirror-generator",
+        "passLine": "✓ mirrorGenerator 테스트 255건 모두 통과",
+        "count": 255
+      },
+      {
+        "suite": "mirror-render",
+        "passLine": "✓ mirrorRender 테스트 56건 모두 통과",
+        "count": 56
+      },
+      {
+        "suite": "mirror-battle",
+        "passLine": "✓ mirrorBattle 테스트 122건 모두 통과",
+        "count": 122
+      },
+      {
+        "suite": "mirror-rampage",
+        "passLine": "✓ mirrorRampage 테스트 31건 모두 통과",
+        "count": 31
+      },
+      {
+        "suite": "sound",
+        "passLine": "✓ soundBgm 테스트 139건 모두 통과",
+        "count": 139
+      },
+      {
+        "suite": "records",
+        "passLine": "✓ recordsIntegrity 테스트 89건 모두 통과",
+        "count": 89
+      },
+      {
+        "suite": "records-weblocks",
+        "passLine": "✓ recordsWebLocks 테스트 197건 모두 통과",
+        "count": 197
+      },
+      {
+        "suite": "mirror-edge",
+        "passLine": "✓ mirrorEdge 테스트 490건 모두 통과",
+        "count": 490
+      },
+      {
+        "suite": "gear-balance-640",
+        "passLine": "✓ gearBalance640 계약(①~⑥) 55건 모두 통과",
+        "count": 55
+      },
+      {
+        "suite": "mirror-sfx-timing",
+        "passLine": "✓ mirrorSfxTiming 테스트 통과 37건",
+        "count": 37
+      },
+      {
+        "suite": "records-backup-cmd024",
+        "passLine": "✓ recordsBackupIntegrity 테스트 통과 41건",
+        "count": 41
+      },
+      {
+        "suite": "achievement-integrity-cmd025",
+        "passLine": "✓ achievementIntegrity 테스트 통과 121건",
+        "count": 121
+      }
+    ],
+    "allPass": true
+  },
+  "framePacer": {
+    "status": "64/64",
+    "log": "docs/data/achievement-integrity-cmd025/p5/logs/frame-pacer.log"
+  },
+  "build": {
+    "envLess": true,
+    "indexFile": "index-CbRlQi0n.js",
+    "indexSize": 283513,
+    "indexSha256": "d8a34ad821a53fdbe5a66d6f19a42a4bf281177c1730b827c206167c4261f9cc",
+    "cmd024IndexSize": 274410,
+    "deltaBytes": 9103,
+    "deltaPercent": 3.32,
+    "chunks": [
+      {
+        "file": "BossBattle-D8uvmDwJ.js",
+        "bytes": 35526
+      },
+      {
+        "file": "GearKnightBattle-Cm9eaVOZ.js",
+        "bytes": 33477
+      },
+      {
+        "file": "MirrorBattle-DlxOetxT.js",
+        "bytes": 54151
+      },
+      {
+        "file": "PatchNotesModal-0OW5C8Yt.js",
+        "bytes": 47447
+      },
+      {
+        "file": "RotateNotice-CImazbgI.js",
+        "bytes": 25547
+      },
+      {
+        "file": "VoidBattle-KRZdOcCS.js",
+        "bytes": 49308
+      },
+      {
+        "file": "achievementTrackers-EsTh8NPC.js",
+        "bytes": 25475
+      },
+      {
+        "file": "gearKnightCurve-CaP2730I.js",
+        "bytes": 4480
+      },
+      {
+        "file": "index-CbRlQi0n.js",
+        "bytes": 283513
+      }
+    ],
+    "log": "docs/data/achievement-integrity-cmd025/p5/logs/build.log"
+  },
+  "g1": {
+    "onTime": 278,
+    "total": 278,
+    "delayed": 0,
+    "allPass": true
+  },
+  "crossBoss": {
+    "allOk": true,
+    "bosses": [
+      {
+        "boss": "chrono",
+        "overlay": "bossTurn",
+        "exitedToTitle": true,
+        "errors": 0,
+        "dbRequests": 0
+      },
+      {
+        "boss": "gearknight",
+        "overlay": "bossTurn",
+        "exitedToTitle": true,
+        "errors": 0,
+        "dbRequests": 0
+      },
+      {
+        "boss": "void",
+        "overlay": "bossTurn",
+        "exitedToTitle": true,
+        "errors": 0,
+        "dbRequests": 0
+      },
+      {
+        "boss": "mirror",
+        "overlay": "bossTurn",
+        "exitedToTitle": true,
+        "errors": 0,
+        "dbRequests": 0
+      }
+    ]
+  },
+  "audio": {
+    "tracks": [
+      {
+        "track": "title",
+        "publicSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "distSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "equal": true
+      },
+      {
+        "track": "chrono",
+        "publicSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "distSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "equal": true
+      },
+      {
+        "track": "gearknight",
+        "publicSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "distSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "equal": true
+      },
+      {
+        "track": "void",
+        "publicSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "distSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "equal": true
+      },
+      {
+        "track": "mirror",
+        "publicSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "distSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "equal": true
+      }
+    ],
+    "allEqualPublicDist": true
+  },
+  "db": {
+    "zero": false
+  },
+  "engineDiff": {
+    "srcGameChanged": 0,
+    "publicChanged": 0,
+    "zero": true
+  },
+  "glitchRoot": {
+    "changed": 0,
+    "distGlitchAssets": 0
+  },
+  "p0Reproduced": {
+    "beta640": {
+      "lossDifferent": 10,
+      "lossMetric": 3
+    },
+    "cmd024": {
+      "lossDifferent": 10,
+      "lossMetric": 4
+    },
+    "reproducedOnBoth": true
+  },
+  "p2Ui": {
+    "allPass": true,
+    "summary": {
+      "hiddenPreExposureZero": true,
+      "restoredAfterReload": true,
+      "normalUnlockShown": true,
+      "normalCommittedSaved": true,
+      "normalNoPendingAfterCommit": true,
+      "normalRestoredOnTitle": true,
+      "holdShowsPendingNoFalseWrite": true,
+      "holdReleaseCommitsAndClears": true,
+      "rejectNoWriteStaysPending": true,
+      "quotaShowsMemoryNoFalseWrite": true,
+      "quotaRecoverCommitsAndClears": true,
+      "allErrorsZero": true,
+      "dbRequestsZero": true,
+      "allPass": true
+    }
+  },
+  "p3Multitab": {
+    "allPass": true,
+    "summary": {
+      "different30AllOk": true,
+      "metricRace30AllOk": true,
+      "mixed20AllOk": true,
+      "firstUnlockedAt10AllOk": true,
+      "backupRace20AllOk": true,
+      "failureRecovery10AllOk": true,
+      "recordsParallel10AllOk": true,
+      "tabCloseBoundaryAllOk": true,
+      "lockRejectOk": true,
+      "lockTimeoutOk": true,
+      "noWebLocksFallbackOk": true,
+      "allErrorsZero": true,
+      "dbRequestsZero": true,
+      "allPass": true
+    }
+  },
+  "p4BackupPolicy": {
+    "nodeRegression121": true,
+    "cases": "N1~N10(업적) · O1~O7(기록) · P1~P8(기록 보류)"
+  }
+}
