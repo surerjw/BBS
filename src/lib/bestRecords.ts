@@ -284,10 +284,38 @@ interface ParsedRecordsFile {
 }
 
 /**
- * 기존 `.backup` 이 현재 원본에 이미 포함된 내용만 담고 있는지(=교체해도 잃을 정보가 없는지).
- * - 파싱 불가(손상 원문)·형식 불명·현재 원본에 없는 항목(미지 항목 포함)이 하나라도 있으면 **가치 있는 백업**으로 본다.
+ * `existing` 이 `current` 안에 정보 손실 없이 포함되는지 깊이 비교한다(CMD-20261225-025 P4 보수화).
+ * - 객체: existing 의 모든 키가 current 에 있고 재귀적으로 포함되어야 한다(current 에 추가 필드가 있는 것은 허용).
+ * - 배열: 길이가 같고 같은 위치의 원소가 포함되어야 한다.
+ * - 원시값: Object.is 로 같아야 한다(수치가 더 좋다는 사실만으로 과거 정보가 보존됐다고 보지 않는다).
+ */
+function deepContains(existing: unknown, current: unknown): boolean {
+  if (Object.is(existing, current)) return true;
+  if (typeof existing !== 'object' || existing === null || typeof current !== 'object' || current === null) return false;
+  if (Array.isArray(existing) || Array.isArray(current)) {
+    if (!Array.isArray(existing) || !Array.isArray(current)) return false;
+    if (existing.length !== current.length) return false;
+    return existing.every((item, index) => deepContains(item, current[index]));
+  }
+  const ex = existing as Record<string, unknown>;
+  const cur = current as Record<string, unknown>;
+  for (const key of Object.keys(ex)) {
+    if (!(key in cur)) return false;
+    if (!deepContains(ex[key], cur[key])) return false;
+  }
+  return true;
+}
+
+/**
+ * 기존 `.backup` 을 현재 원본으로 교체해도 잃는 정보가 없는지 — **보수적 가치 판정**(CMD-20261225-025 P4).
+ * - 최고 기록 수치가 더 좋아졌다는 이유만으로 과거 백업의 정보가 보존됐다고 판단하지 않는다.
+ * - 파싱 불가(손상 원문)·형식 불명·최상위 메타데이터 차이(updatedAt 제외)·미지 항목·
+ *   동일 키의 다른 내용·인식 항목의 미지원 추가 필드·원문 전용 추가 정보가 하나라도 다르면
+ *   **가치 있는 백업으로 유지**한다(교체 거부).
+ * - 교체(true)는 이전 항목 전부가 현재 원본에 **내용 그대로**(또는 더 많은 필드와 함께) 일대일로 존재할 때만 허용한다.
  */
 function isBackupSubsumedByCurrent(existingRaw: string, currentRaw: string): boolean {
+  if (existingRaw === currentRaw) return true;
   let existing: unknown;
   let current: unknown;
   try {
@@ -296,24 +324,34 @@ function isBackupSubsumedByCurrent(existingRaw: string, currentRaw: string): boo
   } catch {
     return false;
   }
-  if (!existing || typeof existing !== 'object' || !current || typeof current !== 'object') return false;
-  const exRecords = (existing as Record<string, unknown>).records;
-  const curRecords = (current as Record<string, unknown>).records;
+  if (!existing || typeof existing !== 'object' || Array.isArray(existing)) return false;
+  if (!current || typeof current !== 'object' || Array.isArray(current)) return false;
+  const ex = existing as Record<string, unknown>;
+  const cur = current as Record<string, unknown>;
+  // 스키마 버전이 없거나 다르면(미지원 스키마 포함) 정보 보존을 단정할 수 없다.
+  if (typeof ex.schemaVersion !== 'number' || ex.schemaVersion !== cur.schemaVersion) return false;
+  const exRecords = ex.records;
+  const curRecords = cur.records;
   if (!Array.isArray(exRecords) || !Array.isArray(curRecords)) return false;
-  if (exRecords.length === 0) return true;
-  const currentCanon = new Set(curRecords.map((record) => JSON.stringify(record)));
-  const currentValid = curRecords.filter(isEntryLike);
+  // 최상위 메타데이터: updatedAt 은 저장할 때마다 갱신되는 값이라 제외하고, 나머지는 모두 보존돼야 한다.
+  for (const key of Object.keys(ex)) {
+    if (key === 'updatedAt' || key === 'records') continue;
+    if (!(key in cur)) return false;
+    if (!deepContains(ex[key], cur[key])) return false;
+  }
+  // 이전 항목마다 현재 원본의 **서로 다른** 항목 하나가 그 정보를 그대로 포함해야 한다(중복 항목 소실도 교체 거부).
+  const used = new Set<number>();
   for (const rawEntry of exRecords) {
-    if (currentCanon.has(JSON.stringify(rawEntry))) continue;
-    if (!rawEntry || typeof rawEntry !== 'object') return false;
-    const entry = rawEntry as Record<string, unknown>;
-    if (typeof entry.bossId !== 'string' || typeof entry.mode !== 'string' || typeof entry.difficulty !== 'string'
-      || typeof entry.survivalMs !== 'number' || !Number.isFinite(entry.survivalMs)) return false;
-    // 같은 키(보스·모드·난이도)의 현재 유효 기록이 이전 기록보다 같거나 좋으면 잃을 정보가 없다.
-    const kept = currentValid.some((candidate) => candidate.bossId === entry.bossId
-      && candidate.mode === entry.mode && candidate.difficulty === entry.difficulty
-      && candidate.survivalMs >= (entry.survivalMs as number));
-    if (!kept) return false;
+    let matched = false;
+    for (let index = 0; index < curRecords.length; index += 1) {
+      if (used.has(index)) continue;
+      if (deepContains(rawEntry, curRecords[index])) {
+        used.add(index);
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) return false;
   }
   return true;
 }
