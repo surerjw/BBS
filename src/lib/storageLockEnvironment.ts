@@ -10,8 +10,10 @@
 /**
  * navigator.locks 환경 분류.
  * - available: LockManager.request 를 쓸 수 있다 → 반드시 락 안에서만 저장 키를 쓴다.
- * - unsupported: navigator.locks 자체가 없다(구형 브라우저·Node) → 기존 동기 RMW 폴백(best-effort).
- * - unclear: API 객체는 있는데 접근이 던지거나 request 가 함수가 아니다 → **상태 불명확으로 보고 락 없이 쓰지 않는다**.
+ * - unsupported: navigator·navigator.locks 자체가 없다(구형 브라우저·Node) → 기존 동기 RMW 폴백(best-effort).
+ * - unclear: navigator/locks/request 접근이 던지거나 request 가 함수가 아니다 → **상태 불명확으로 보고 락 없이 쓰지 않는다**.
+ *   (CMD-20261225-029 P0: navigator 접근 예외를 unsupported 로 오판해 무락 쓰기를 허용하지 않는다.
+ *    navigator.locks.request getter 예외도 UI 렌더를 포함한 어떤 호출부로도 전파하지 않는다.)
  */
 export type LockEnvironment =
   | { kind: 'available'; locks: LockManager }
@@ -23,7 +25,8 @@ export function lockEnvironment(): LockEnvironment {
   try {
     nav = (globalThis as unknown as { navigator?: unknown }).navigator;
   } catch {
-    return { kind: 'unsupported' };
+    // navigator 접근 자체가 던지면 Web Locks 미지원을 "명확히" 알 수 없다 → fail-closed(unclear).
+    return { kind: 'unclear' };
   }
   if (!nav || typeof nav !== 'object') return { kind: 'unsupported' };
   let locks: unknown;
@@ -33,7 +36,14 @@ export function lockEnvironment(): LockEnvironment {
     return { kind: 'unclear' };
   }
   if (locks === undefined || locks === null) return { kind: 'unsupported' };
-  if (typeof (locks as { request?: unknown }).request !== 'function') return { kind: 'unclear' };
+  let request: unknown;
+  try {
+    request = (locks as { request?: unknown }).request;
+  } catch {
+    // request 속성 getter 예외도 예외를 밖으로 전파하지 않고 불명확으로 분류한다.
+    return { kind: 'unclear' };
+  }
+  if (typeof request !== 'function') return { kind: 'unclear' };
   return { kind: 'available', locks: locks as LockManager };
 }
 

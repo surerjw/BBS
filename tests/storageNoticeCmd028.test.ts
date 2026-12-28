@@ -118,7 +118,8 @@ async function main(): Promise<void> {
     equal('A5 unsupported: navigator 가 null 이어도 kind=unsupported', lockEnvironment().kind, 'unsupported');
 
     Object.defineProperty(globalThis, 'navigator', { configurable: true, get() { throw new Error('denied'); } });
-    equal('A6 unsupported: navigator 접근이 던지면 기존처럼 kind=unsupported', lockEnvironment().kind, 'unsupported');
+    // CMD-20261225-029 P0 경계 정정: navigator 접근 예외는 명확한 미지원이 아니므로 unclear(fail-closed).
+    equal('A6 unclear: navigator 접근이 던지면 kind=unclear(무락 쓰기 허용 금지)', lockEnvironment().kind, 'unclear');
 
     setNavigator({ get locks(): unknown { throw new Error('SecurityError'); } });
     equal('A7 unclear: locks getter 가 던지면 kind=unclear', lockEnvironment().kind, 'unclear');
