@@ -1,0 +1,305 @@
+{
+  "command": "CMD-20261225-032 P2 final autonomous deployment gate",
+  "phase": "P2",
+  "generatedAt": "2026-12-28 (Asia/Seoul)",
+  "base": {
+    "live": "Beta 6.4.2 7198bc0",
+    "originMain": "152c6c6",
+    "candidateB": "fb214bf (독립 커밋, 5854e09 최종 render.ts와 바이트 동일)",
+    "releaseCommit": "c8e4cc4"
+  },
+  "worktree": "/workspace/BBS_beta_643_release_cmd032",
+  "branch": "tmp/beta-643-release-cmd032",
+  "typecheck": {
+    "exit": 0,
+    "log": "runlogs/typecheck.log"
+  },
+  "eslint": {
+    "src": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 1,
+      "warning": "BossBattle.tsx:1266 react-hooks/exhaustive-deps (152c6c6 기존 경고, 신규 0)",
+      "log": "runlogs/eslint-src.log"
+    },
+    "full": {
+      "exit": 1,
+      "problems": 120,
+      "errors": 110,
+      "warnings": 10,
+      "baselineAt152c6c6": {
+        "problems": 120,
+        "errors": 110,
+        "warnings": 10
+      },
+      "log": "runlogs/eslint-all.log"
+    }
+  },
+  "tests": {
+    "existingSuites": 29,
+    "existingTests": 6343,
+    "newSuites": 1,
+    "newTests": 277,
+    "totalSuites": 30,
+    "totalTests": 6620,
+    "counts": [
+      {
+        "n": 76,
+        "label": "닉네임 테스트 통과: 76건"
+      },
+      {
+        "n": 67,
+        "label": "인증 테스트 통과: 67건 (서버 접근 0회 · 실제 네트워크 요청 0회)"
+      },
+      {
+        "n": 404,
+        "label": "✓ chronoCurve 테스트 통과 404건"
+      },
+      {
+        "n": 51,
+        "label": "✓ achievements 테스트 통과 51건"
+      },
+      {
+        "n": 545,
+        "label": "✓ voidBoss 테스트 545건 모두 통과"
+      },
+      {
+        "n": 37,
+        "label": "✅ 차지 링 페이드 테스트 통과 37건"
+      },
+      {
+        "n": 81,
+        "label": "✓ gearKnight 테스트 81건 모두 통과"
+      },
+      {
+        "n": 91,
+        "label": "✅ 테스트 진입(?playtest) 회귀 통과 91건"
+      },
+      {
+        "n": 1398,
+        "label": "✅ twinThrow room 준수 통과 1398건"
+      },
+      {
+        "n": 205,
+        "label": "✅ Gear Knight Endless QA 통과 205건"
+      },
+      {
+        "n": 485,
+        "label": "✅ Gear Knight 8~12사이클 재계측 통과 485건"
+      },
+      {
+        "n": 51,
+        "label": "✓ voidDodge 하네스 테스트 51건 모두 통과"
+      },
+      {
+        "n": 104,
+        "label": "✓ voidEndless 무한모드 계측 테스트 104건 모두 통과"
+      },
+      {
+        "n": 984,
+        "label": "✓ mirrorBoss 테스트 984건 모두 통과"
+      },
+      {
+        "n": 255,
+        "label": "✓ mirrorGenerator 테스트 255건 모두 통과"
+      },
+      {
+        "n": 56,
+        "label": "✓ mirrorRender 테스트 56건 모두 통과"
+      },
+      {
+        "n": 122,
+        "label": "✓ mirrorBattle 테스트 122건 모두 통과"
+      },
+      {
+        "n": 31,
+        "label": "✓ mirrorRampage 테스트 31건 모두 통과"
+      },
+      {
+        "n": 139,
+        "label": "✓ soundBgm 테스트 139건 모두 통과"
+      },
+      {
+        "n": 89,
+        "label": "✓ recordsIntegrity 테스트 89건 모두 통과"
+      },
+      {
+        "n": 197,
+        "label": "✓ recordsWebLocks 테스트 197건 모두 통과"
+      },
+      {
+        "n": 490,
+        "label": "✓ mirrorEdge 테스트 490건 모두 통과"
+      },
+      {
+        "n": 55,
+        "label": "✓ gearBalance640 계약(①~⑥) 55건 모두 통과"
+      },
+      {
+        "n": 37,
+        "label": "✓ mirrorSfxTiming 테스트 통과 37건"
+      },
+      {
+        "n": 41,
+        "label": "✓ recordsBackupIntegrity 테스트 통과 41건"
+      },
+      {
+        "n": 121,
+        "label": "✓ achievementIntegrity 테스트 통과 121건"
+      },
+      {
+        "n": 41,
+        "label": "✓ beta641BackupBoundary 테스트 통과 41건"
+      },
+      {
+        "n": 50,
+        "label": "✓ storageNoticeCmd028 테스트 50건 모두 통과"
+      },
+      {
+        "n": 40,
+        "label": "✓ storageLockBoundaryCmd029 테스트 40건 모두 통과"
+      },
+      {
+        "n": 277,
+        "label": "✓ chronoBladeVisibilityCmd031 테스트 277건 모두 통과"
+      }
+    ],
+    "logs": [
+      "runlogs/npm-test-group1.log",
+      "runlogs/npm-test-group2.log",
+      "runlogs/npm-test-group3.log",
+      "runlogs/npm-test-group4.log"
+    ],
+    "note": "shell 300s 상한으로 4그룹 분할 실행 · 전부 exit 0 · 누락 0"
+  },
+  "framePacer": {
+    "passed": 64,
+    "total": 64,
+    "exit": 0,
+    "log": "runlogs/frame-pacer.log"
+  },
+  "g1Sfx": {
+    "file": "g1-sfx.json",
+    "allPass": true,
+    "G1": "278/278 onTime·delayed 0·missed 0·duplicates 0·maxLag 0",
+    "V1": "34/34",
+    "C1": "90/90",
+    "M1": "94/94"
+  },
+  "storageNoticeBrowserQa": {
+    "harness": "scripts/beta643StorageNoticeQa.mjs (beta642 하네스 출력 경로·버전만 조정)",
+    "file": "storage-notice-qa/p2-browser-qa.json",
+    "passed": 64,
+    "total": 64,
+    "log": "runlogs/storage-notice-qa.log"
+  },
+  "uiConditions": {
+    "harness": "scripts/beta643UiConditions.mjs (beta642 하네스 버전·출력 경로 사본)",
+    "file": "ui-conditions.json",
+    "passed": 10,
+    "total": 10,
+    "allPassed": true,
+    "titleVersion": "Beta 6.4.3",
+    "log": "runlogs/ui-conditions.log"
+  },
+  "build": {
+    "mode": "env-less vite build (VITE_SUPABASE_URL/ANON_KEY 미설정)",
+    "exit": 0,
+    "indexJs": {
+      "file": "index-K6FjVhk-.js",
+      "bytes": 288995,
+      "sha256": "2ee75cf337daf082fe90f37548b08bc86178a71817089fd23db04e0b778af788",
+      "gzipKB": 86.47
+    },
+    "baselineBeta642": {
+      "file": "index-BCrRUHSN.js",
+      "bytes": 288995
+    },
+    "bossChunk": {
+      "file": "BossBattle-192g22uO.js",
+      "bytes": 35766,
+      "note": "release 전 후보 빌드 BossBattle-CPbzVbCi.js(35,766 B)와 바이트 동일(import하는 index 청크 파일명 참조만 변경)"
+    },
+    "patchNotesChunk": {
+      "file": "PatchNotesModal-DhZ7JVPb.js",
+      "bytes": 49639
+    },
+    "deltaIndexBytesVsBeta642": 0
+  },
+  "p0": {
+    "perf": "p0/perf/{desktop,mobile,lowend}.json",
+    "visual": "p0/visual/compare-baseline-vs-cand.json",
+    "rollback": "p0/rollback.json",
+    "summary": "p0/summary.json"
+  },
+  "audioSha256": {
+    "public": {
+      "chrono": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "gearknight": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "mirror": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "title": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "void": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+    },
+    "dist": {
+      "chrono": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "gearknight": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "mirror": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "title": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "void": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a"
+    },
+    "publicEqualsDist": true,
+    "unchangedVsBeta642": {
+      "chrono": "244c7506…",
+      "gearknight": "26bad07e…",
+      "mirror": "dac87311…",
+      "title": "280d1dba…",
+      "void": "649d5956…"
+    }
+  },
+  "boundaries": {
+    "diffVs152c6c6": {
+      "src/game/render.ts": "+36/-1 (후보 B만)",
+      "src/components/TitleScreen.tsx": "+1/-1 (Beta 6.4.3)",
+      "src/components/PatchNotesModal.tsx": "+13/-0 (최상단 1항목)",
+      "tests/chronoBladeVisibilityCmd031.test.ts": "+341 (신규)",
+      "package.json": "+3/-2 (test:chrono-blade-cmd031 추가·체인 append)",
+      "BossBattle.tsx": "0줄",
+      "bullets.ts": "0줄",
+      "types.ts": "0줄",
+      "public": "0줄 -> audio 5트랙 동일"
+    },
+    "dbWritesLocalQa": 0,
+    "distGlitchFiles": 0,
+    "releaseVersion": "Beta 6.4.3",
+    "patchNotesEntries": 42,
+    "patchNotesTop": {
+      "version": "Beta 6.4.3",
+      "date": "2026.12.28 16:35 KST",
+      "title": "크로노 검격 위험 범위 표시 개선",
+      "tag": "시인성 개선",
+      "icon": "Sparkles",
+      "items": 4
+    },
+    "prevEntriesPreserved": 41,
+    "otherBossesPixelDiff": 0,
+    "rollbackPreverified": true
+  },
+  "gates": {
+    "1_typecheck0": true,
+    "2_eslintSrc0NewWarn0": true,
+    "3_30suites6620": true,
+    "4_newBladeRegression277": true,
+    "5_framepacer64": true,
+    "6_digest19_state79": true,
+    "7_4bossCross": true,
+    "8_g1sfx278": true,
+    "9_recordsAchievementsBackup": true,
+    "10_storageNoticeContract": true,
+    "11_buildSuccess": true,
+    "12_audio5ShaUnchanged": true,
+    "13_glitchRoot0": true,
+    "14_dbWrites0": true,
+    "15_rollbackPrechecked": true,
+    "16_p0PerfVisual": true
+  }
+}

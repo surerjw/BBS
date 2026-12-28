@@ -1,0 +1,15 @@
+{
+  "cmd": "CMD-20261225-032 P0-C",
+  "testedAt": "2026-12-28 (Asia/Seoul)",
+  "method": "release worktree HEAD에서 단일 후보 B 커밋 fb214bf만 git revert (임시 worktree /workspace/_cmd032_rollback_test, 원격 반영 없음) 후 152c6c6과 비교",
+  "candidateCommit": "fb214bf",
+  "baseCommit": "152c6c6",
+  "baseLive": "Beta 6.4.2 7198bc0",
+  "renderTsBaseBlob": "09697581c83aed3fe5942901ec20ce0e42ecc5fe",
+  "renderTsAfterRevertBlob": "09697581c83aed3fe5942901ec20ce0e42ecc5fe",
+  "byteIdentical": true,
+  "lineWidthAfterRevert": "ctx.lineWidth = l.width; // 26px 기준선 복귀",
+  "nonDocsDiffLinesVs152c6c6": 0,
+  "singleCommitRevertSufficient": true,
+  "note": "후보 A ef22345는 release 원격 이력에 포함하지 않았으므로(B 독립 커밋 fb214bf) B 단독 revert만으로 기준선 완전 복귀. docs/CHRONO_BLADE_VISIBILITY·CROSS_BOSS 등 문서는 되돌리지 않음(롤백 시 역사 문서·원자료 보존 원칙)."
+}

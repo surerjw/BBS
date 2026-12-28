@@ -1,0 +1,81 @@
+=== test:nickname
+
+> vite-react-typescript-starter@0.0.0 test:nickname
+> esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs
+
+
+  .tmp-test/nickname.test.mjs  8.4kb
+
+⚡ Done in 13ms
+닉네임 테스트 통과: 76건
+=== test:auth
+
+> vite-react-typescript-starter@0.0.0 test:auth
+> esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{"VITE_SUPABASE_URL":"https://fake.local","VITE_SUPABASE_ANON_KEY":"fake"}' && node .tmp-test/auth.test.mjs
+
+
+  .tmp-test/auth.test.mjs  58.6kb
+
+⚡ Done in 10ms
+[bestRecords] localStorage를 쓸 수 없어 이번 세션 동안만 기록을 유지합니다.
+인증 테스트 통과: 67건 (서버 접근 0회 · 실제 네트워크 요청 0회)
+=== test:chrono
+
+> vite-react-typescript-starter@0.0.0 test:chrono
+> esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs
+
+
+  .tmp-test/chronoCurve.test.mjs  13.2kb
+
+⚡ Done in 3ms
+✓ chronoCurve 테스트 통과 404건
+=== test:achievements
+
+> vite-react-typescript-starter@0.0.0 test:achievements
+> esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs
+
+
+  .tmp-test/achievements.test.mjs  51.2kb
+
+⚡ Done in 5ms
+✓ achievements 테스트 통과 51건
+=== test:void
+
+> vite-react-typescript-starter@0.0.0 test:void
+> esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs
+
+
+  .tmp-test/voidBoss.test.mjs  157.1kb
+
+⚡ Done in 17ms
+✓ voidBoss 테스트 545건 모두 통과
+=== test:void-fade
+
+> vite-react-typescript-starter@0.0.0 test:void-fade
+> esbuild tests/voidCollapseFade.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidCollapseFade.test.mjs && node .tmp-test/voidCollapseFade.test.mjs
+
+
+  .tmp-test/voidCollapseFade.test.mjs  113.7kb
+
+⚡ Done in 6ms
+✅ 차지 링 페이드 테스트 통과 37건
+=== test:gear
+
+> vite-react-typescript-starter@0.0.0 test:gear
+> esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs
+
+
+  .tmp-test/gearKnight.test.mjs  25.3kb
+
+⚡ Done in 4ms
+✓ gearKnight 테스트 81건 모두 통과
+=== test:playtest
+
+> vite-react-typescript-starter@0.0.0 test:playtest
+> esbuild tests/playtest.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/playtest.test.mjs && node .tmp-test/playtest.test.mjs
+
+
+  .tmp-test/playtest.test.mjs  18.6kb
+
+⚡ Done in 3ms
+✅ 테스트 진입(?playtest) 회귀 통과 91건

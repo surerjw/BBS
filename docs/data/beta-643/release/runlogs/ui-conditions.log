@@ -1,0 +1,12 @@
+PASS 조건 2① 정상: 히든 업적 표시·커밋 후 대기/한계 문구 없음·업적 락 요청 1회 — {"mode":"normal","driven":{"ok":true,"before":{"overlay":"bossTurn","bossHits":0,"tracker":{"insideFrames":0,"insideMs":0}},"afterTracker":{"insideFrames":660,"insideMs":11000},"post":{"overlay":"victory","bossHits":4},"hasTracker":true},"u
+PASS 조건 2① 락 지연: 대기 라벨 + 탭 종료 한계 안내 표시·쓰기 0 → 해제 후 문구 사라짐 — {"mode":"hold","driven":{"ok":true,"before":{"overlay":"bossTurn","bossHits":0,"tracker":{"insideFrames":0,"insideMs":0}},"afterTracker":{"insideFrames":660,"insideMs":11000},"post":{"overlay":"victory","bossHits":4},"hasTracker":true},"unl
+PASS 조건 2① 락 거부: 대기 라벨 + 한계 안내·쓰기 0 — {"mode":"reject","driven":{"ok":true,"before":{"overlay":"bossTurn","bossHits":0,"tracker":{"insideFrames":0,"insideMs":0}},"afterTracker":{"insideFrames":660,"insideMs":11000},"post":{"overlay":"victory","bossHits":4},"hasTracker":true},"u
+PASS 조건 2① 용량 실패: 메모리 라벨 + 탭 종료 한계 안내·쓰기 0 → 복구 후 사라짐 — {"mode":"quota","driven":{"ok":true,"before":{"overlay":"bossTurn","bossHits":0,"tracker":{"insideFrames":0,"insideMs":0}},"afterTracker":{"insideFrames":660,"insideMs":11000},"post":{"overlay":"victory","bossHits":4},"hasTracker":true},"un
+PASS 조건 2② 타이틀·전투·결과·다시 도전·재입장 반복에도 구독자 최대 1(중복 등록 0) — {"maxAch":1,"maxRec":1,"steps":[{"label":"title-mount-1","ach":1,"rec":1},{"label":"battle-mount-cycle1","ach":1,"rec":0},{"label":"result-cycle1","ach":1,"rec":0},{"label":"retry1-cycle1","ach":1,"rec":0},{"label":"result-after-retry1-cycl
+PASS 4보스 × 재입장 2회: 각 진입 bossTurn·캔버스 정상·타이틀 복귀·오류 0·DB 0 — ["chrono:bossTurn:1:328ms","chrono:bossTurn:1:269ms","gearknight:bossTurn:1:304ms","gearknight:bossTurn:1:269ms","void:bossTurn:1:255ms","void:bossTurn:1:251ms","mirror:null:1:272ms","mirror:null:1:251ms"]
+PASS 타이틀 최초 조작 가능 시각(데스크톱 실시간) 기록·3초 이내 — 59
+PASS 저사양 모바일 모사(390×844·CPU 4x) 조작 가능·넘침 0·10초 이내 — 392
+PASS 대기열 비어 있는 정상 타이틀 로드: 불필요한 업적/기록 락 요청 0 — {"desktop":[],"mobile":[]}
+PASS 타이틀 Beta 6.4.3 표기·Glitch 0 — {"has643":true,"glitch":false}
+
+✓ beta643 ui conditions: 10/10

@@ -1,0 +1,80 @@
+=== test:mirror-edge
+
+> vite-react-typescript-starter@0.0.0 test:mirror-edge
+> esbuild tests/mirrorEdge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorEdge.test.mjs && node .tmp-test/mirrorEdge.test.mjs
+
+
+  .tmp-test/mirrorEdge.test.mjs  67.9kb
+
+⚡ Done in 26ms
+✓ mirrorEdge 테스트 490건 모두 통과
+=== test:gear-balance-640
+
+> vite-react-typescript-starter@0.0.0 test:gear-balance-640
+> esbuild tests/gearBalance640.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearBalance640.test.mjs && node .tmp-test/gearBalance640.test.mjs
+
+
+  .tmp-test/gearBalance640.test.mjs  37.6kb
+
+⚡ Done in 4ms
+✓ gearBalance640 계약(①~⑥) 55건 모두 통과
+=== test:mirror-sfx-timing
+
+> vite-react-typescript-starter@0.0.0 test:mirror-sfx-timing
+> esbuild tests/mirrorSfxTiming.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorSfxTiming.test.mjs --log-level=error && node .tmp-test/mirrorSfxTiming.test.mjs
+
+✓ mirrorSfxTiming 테스트 통과 37건
+=== test:records-backup-cmd024
+
+> vite-react-typescript-starter@0.0.0 test:records-backup-cmd024
+> esbuild scripts/commonFixesCmd024RecordsEntry.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsBackupTabBase.mjs --log-level=error && esbuild tests/recordsBackupIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsBackupIntegrity.test.mjs --log-level=error && node .tmp-test/recordsBackupIntegrity.test.mjs
+
+[achievements] 손상된 업적 파일의 백업을 쓰지 못했습니다.
+[bestRecords] 알 수 없는 기록이 포함된 원본의 백업을 쓰지 못했습니다.
+[bestRecords] 알 수 없는 기록이 포함된 원본의 백업을 쓰지 못했습니다.
+[achievements] 알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.
+[bestRecords] localStorage를 쓸 수 없어 이번 세션 동안만 기록을 유지합니다.
+[bestRecords] localStorage를 쓸 수 없어 이번 세션 동안만 기록을 유지합니다.
+✓ recordsBackupIntegrity 테스트 통과 41건
+=== test:achievement-integrity-cmd025
+
+> vite-react-typescript-starter@0.0.0 test:achievement-integrity-cmd025
+> esbuild scripts/commonFixesCmd024RecordsEntry.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achIntegrityTabBase.mjs --log-level=error && esbuild tests/achievementIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievementIntegrity.test.mjs --log-level=error && node .tmp-test/achievementIntegrity.test.mjs
+
+[achievements] 알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.
+[achievements] 업적 저장 잠금 대기 시간이 초과되어 저장을 보류합니다(다음에 다시 시도).
+[achievements] 업적 저장 잠금을 얻지 못해 저장을 보류합니다(다음에 다시 시도).
+[achievements] 업적 저장 잠금을 얻지 못해 저장을 보류합니다(다음에 다시 시도).
+[achievements] 업적 저장 잠금 상태를 확인할 수 없어 저장을 보류합니다(다음에 다시 시도).
+[achievements] 업적을 저장하지 못했습니다(용량 초과 또는 사생활 모드).
+[bestRecords] 알 수 없는 기록이 포함된 원본의 백업을 쓰지 못했습니다.
+✓ achievementIntegrity 테스트 통과 121건
+=== test:beta641-backup-boundary
+
+> vite-react-typescript-starter@0.0.0 test:beta641-backup-boundary
+> esbuild scripts/commonFixesCmd024RecordsEntry.ts --bundle --platform=node --format=esm --outfile=.tmp-test/beta641BoundaryTabBase.mjs --log-level=error && esbuild tests/beta641BackupBoundary.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/beta641BackupBoundary.test.mjs --log-level=error && node .tmp-test/beta641BackupBoundary.test.mjs
+
+[achievements] 알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.
+✓ beta641BackupBoundary 테스트 통과 41건
+=== test:storage-notice-cmd028
+
+> vite-react-typescript-starter@0.0.0 test:storage-notice-cmd028
+> esbuild tests/storageNoticeCmd028.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/storageNoticeCmd028.test.mjs --log-level=error && node .tmp-test/storageNoticeCmd028.test.mjs
+
+[bestRecords] 기록 저장 잠금 상태를 확인할 수 없어 저장을 보류합니다(다음에 다시 시도).
+[achievements] 업적 저장 잠금 상태를 확인할 수 없어 저장을 보류합니다(다음에 다시 시도).
+✓ storageNoticeCmd028 테스트 50건 모두 통과
+=== test:storage-lock-boundary-cmd029
+
+> vite-react-typescript-starter@0.0.0 test:storage-lock-boundary-cmd029
+> esbuild tests/storageLockBoundaryCmd029.test.ts --bundle --platform=node --format=esm --jsx=automatic --outfile=.tmp-test/storageLockBoundaryCmd029.test.mjs --log-level=error --banner:js="import{createRequire as __cr}from 'module';const require=__cr(import.meta.url);" && node .tmp-test/storageLockBoundaryCmd029.test.mjs
+
+[bestRecords] 기록 저장 잠금을 얻지 못해 저장을 보류합니다(다음에 다시 시도).
+[achievements] 업적 저장 잠금 상태를 확인할 수 없어 저장을 보류합니다(다음에 다시 시도).
+✓ storageLockBoundaryCmd029 테스트 40건 모두 통과
+=== test:chrono-blade-cmd031
+
+> vite-react-typescript-starter@0.0.0 test:chrono-blade-cmd031
+> esbuild tests/chronoBladeVisibilityCmd031.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoBladeVisibilityCmd031.test.mjs --log-level=error && node .tmp-test/chronoBladeVisibilityCmd031.test.mjs
+
+✓ chronoBladeVisibilityCmd031 테스트 277건 모두 통과

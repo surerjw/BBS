@@ -1,0 +1,799 @@
+{
+  "cmd": "CMD-20261225-032 P0",
+  "generatedAt": "2026-12-28 (Asia/Seoul)",
+  "p0A_perf": {
+    "method": "실제 rAF 타임스탬프 · CDP CPU 스로틀(모사) · headless Chromium 소프트웨어 래스터 · 회차마다 기준선→후보 교대 · 각 5초 측정 × 5회 중앙값",
+    "baseline": "Beta 6.4.2 152c6c6 (index-BCrRUHSN.js 288,995 B)",
+    "candidate": "Beta 6.4.3 후보 B fb214bf (index-CUeTyVM7.js 288,995 B · BossBattle-CPbzVbCi.js 35,766 B)",
+    "results": {
+      "desktop": {
+        "envLabel": "Desktop 1280×800 dpr1 · CPU 제한 없음",
+        "runs": 5,
+        "measureMs": 5000,
+        "scenes": {
+          "practice-basic": {
+            "base": {
+              "runs": 5,
+              "fps": 59.8,
+              "stepsPerSec": 59.6,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 0.411,
+              "rafWorkP95": 0.6,
+              "canvasDrawAvg": 0.085,
+              "canvasDrawP95": 0.2,
+              "canvasCallsAvg": 1536.817,
+              "bladesAvg": 5.32,
+              "bladesUnfiredAvg": 1.08,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 59.81,
+              "stepsPerSec": 59.61,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.7,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 0.42,
+              "rafWorkP95": 0.6,
+              "canvasDrawAvg": 0.086,
+              "canvasDrawP95": 0.2,
+              "canvasCallsAvg": 1555.86,
+              "bladesAvg": 5.329,
+              "bladesUnfiredAvg": 1.076,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": 0.02,
+              "frameIntervalP95": -0.6,
+              "frameIntervalP99": 0,
+              "rafWorkAvg": 2.19,
+              "canvasDrawAvg": 1.18,
+              "over33Count": null
+            }
+          },
+          "practice-enhanced": {
+            "base": {
+              "runs": 5,
+              "fps": 59.78,
+              "stepsPerSec": 59.59,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.7,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 0.4,
+              "rafWorkP95": 0.6,
+              "canvasDrawAvg": 0.083,
+              "canvasDrawP95": 0.2,
+              "canvasCallsAvg": 1536.057,
+              "bladesAvg": 5.34,
+              "bladesUnfiredAvg": 1.073,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 59.81,
+              "stepsPerSec": 59.61,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.7,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 0.423,
+              "rafWorkP95": 0.6,
+              "canvasDrawAvg": 0.088,
+              "canvasDrawP95": 0.2,
+              "canvasCallsAvg": 1556.257,
+              "bladesAvg": 5.32,
+              "bladesUnfiredAvg": 1.08,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": 0.05,
+              "frameIntervalP95": 0,
+              "frameIntervalP99": 0,
+              "rafWorkAvg": 5.75,
+              "canvasDrawAvg": 6.02,
+              "over33Count": null
+            }
+          },
+          "impossible-rampage": {
+            "base": {
+              "runs": 5,
+              "fps": 59.8,
+              "stepsPerSec": 59.6,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 0.397,
+              "rafWorkP95": 0.6,
+              "canvasDrawAvg": 0.082,
+              "canvasDrawP95": 0.2,
+              "canvasCallsAvg": 1584.273,
+              "bladesAvg": 7.29,
+              "bladesUnfiredAvg": 1.497,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 59.8,
+              "stepsPerSec": 59.6,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 0.406,
+              "rafWorkP95": 0.6,
+              "canvasDrawAvg": 0.088,
+              "canvasDrawP95": 0.2,
+              "canvasCallsAvg": 1611.99,
+              "bladesAvg": 7.29,
+              "bladesUnfiredAvg": 1.507,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": 0,
+              "frameIntervalP95": 0,
+              "frameIntervalP99": 0,
+              "rafWorkAvg": 2.27,
+              "canvasDrawAvg": 7.32,
+              "over33Count": null
+            }
+          }
+        }
+      },
+      "mobile": {
+        "envLabel": "Mobile 390×844 dpr2 · CPU 4×",
+        "runs": 5,
+        "measureMs": 5000,
+        "scenes": {
+          "practice-basic": {
+            "base": {
+              "runs": 5,
+              "fps": 59.52,
+              "stepsPerSec": 59.33,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 1.461,
+              "rafWorkP95": 2.3,
+              "canvasDrawAvg": 0.318,
+              "canvasDrawP95": 0.9,
+              "canvasCallsAvg": 1533.737,
+              "bladesAvg": 5.4,
+              "bladesUnfiredAvg": 1.053,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 59.55,
+              "stepsPerSec": 59.35,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 1.417,
+              "rafWorkP95": 2.4,
+              "canvasDrawAvg": 0.306,
+              "canvasDrawP95": 0.9,
+              "canvasCallsAvg": 1552.66,
+              "bladesAvg": 5.4,
+              "bladesUnfiredAvg": 1.053,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": 0.05,
+              "frameIntervalP95": 0,
+              "frameIntervalP99": 0,
+              "rafWorkAvg": -3.01,
+              "canvasDrawAvg": -3.77,
+              "over33Count": null
+            }
+          },
+          "practice-enhanced": {
+            "base": {
+              "runs": 5,
+              "fps": 59.64,
+              "stepsPerSec": 59.44,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 1.498,
+              "rafWorkP95": 2.3,
+              "canvasDrawAvg": 0.307,
+              "canvasDrawP95": 0.9,
+              "canvasCallsAvg": 1533.7,
+              "bladesAvg": 5.4,
+              "bladesUnfiredAvg": 1.053,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 59.56,
+              "stepsPerSec": 59.36,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 16.8,
+              "over33Count": 0,
+              "over50Count": 0,
+              "rafWorkAvg": 1.434,
+              "rafWorkP95": 2.1,
+              "canvasDrawAvg": 0.32,
+              "canvasDrawP95": 0.9,
+              "canvasCallsAvg": 1552.66,
+              "bladesAvg": 5.4,
+              "bladesUnfiredAvg": 1.053,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": -0.13,
+              "frameIntervalP95": 0,
+              "frameIntervalP99": 0,
+              "rafWorkAvg": -4.27,
+              "canvasDrawAvg": 4.23,
+              "over33Count": null
+            }
+          },
+          "impossible-rampage": {
+            "base": {
+              "runs": 5,
+              "fps": 58.89,
+              "stepsPerSec": 58.7,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.7,
+              "frameIntervalP99": 33.3,
+              "frameIntervalMax": 33.4,
+              "over33Count": 2,
+              "over50Count": 0,
+              "rafWorkAvg": 1.67,
+              "rafWorkP95": 2.6,
+              "canvasDrawAvg": 0.323,
+              "canvasDrawP95": 1,
+              "canvasCallsAvg": 1582.809,
+              "bladesAvg": 7.259,
+              "bladesUnfiredAvg": 1.468,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 58.7,
+              "stepsPerSec": 58.5,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 33.3,
+              "frameIntervalMax": 33.4,
+              "over33Count": 2,
+              "over50Count": 0,
+              "rafWorkAvg": 1.702,
+              "rafWorkP95": 2.7,
+              "canvasDrawAvg": 0.332,
+              "canvasDrawP95": 1,
+              "canvasCallsAvg": 1610.081,
+              "bladesAvg": 7.236,
+              "bladesUnfiredAvg": 1.483,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": -0.32,
+              "frameIntervalP95": 0.6,
+              "frameIntervalP99": 0,
+              "rafWorkAvg": 1.92,
+              "canvasDrawAvg": 2.79,
+              "over33Count": 0
+            }
+          }
+        }
+      },
+      "lowend": {
+        "envLabel": "Lowend 320×568 dpr2 · CPU 6×",
+        "runs": 5,
+        "measureMs": 5000,
+        "scenes": {
+          "practice-basic": {
+            "base": {
+              "runs": 5,
+              "fps": 58.67,
+              "stepsPerSec": 58.47,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 33.3,
+              "frameIntervalMax": 33.4,
+              "over33Count": 1,
+              "over50Count": 0,
+              "rafWorkAvg": 2.181,
+              "rafWorkP95": 3.5,
+              "canvasDrawAvg": 0.467,
+              "canvasDrawP95": 1.5,
+              "canvasCallsAvg": 1533.172,
+              "bladesAvg": 5.414,
+              "bladesUnfiredAvg": 1.051,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 57.23,
+              "stepsPerSec": 57.04,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 33.4,
+              "frameIntervalMax": 33.4,
+              "over33Count": 4,
+              "over50Count": 0,
+              "rafWorkAvg": 2.384,
+              "rafWorkP95": 4,
+              "canvasDrawAvg": 0.534,
+              "canvasDrawP95": 1.6,
+              "canvasCallsAvg": 1555.266,
+              "bladesAvg": 5.343,
+              "bladesUnfiredAvg": 1.08,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": -2.45,
+              "frameIntervalP95": 0,
+              "frameIntervalP99": 0.3,
+              "rafWorkAvg": 9.31,
+              "canvasDrawAvg": 14.35,
+              "over33Count": 300
+            }
+          },
+          "practice-enhanced": {
+            "base": {
+              "runs": 5,
+              "fps": 58.96,
+              "stepsPerSec": 58.77,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 16.8,
+              "frameIntervalMax": 33.4,
+              "over33Count": 1,
+              "over50Count": 0,
+              "rafWorkAvg": 2.228,
+              "rafWorkP95": 3.5,
+              "canvasDrawAvg": 0.47,
+              "canvasDrawP95": 1.5,
+              "canvasCallsAvg": 1532.812,
+              "bladesAvg": 5.423,
+              "bladesUnfiredAvg": 1.047,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 58.95,
+              "stepsPerSec": 58.75,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.7,
+              "frameIntervalP99": 33.3,
+              "frameIntervalMax": 33.4,
+              "over33Count": 1,
+              "over50Count": 0,
+              "rafWorkAvg": 2.12,
+              "rafWorkP95": 3.4,
+              "canvasDrawAvg": 0.46,
+              "canvasDrawP95": 1.5,
+              "canvasCallsAvg": 1551.658,
+              "bladesAvg": 5.423,
+              "bladesUnfiredAvg": 1.047,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": -0.02,
+              "frameIntervalP95": -0.6,
+              "frameIntervalP99": 98.21,
+              "rafWorkAvg": -4.85,
+              "canvasDrawAvg": -2.13,
+              "over33Count": 0
+            }
+          },
+          "impossible-rampage": {
+            "base": {
+              "runs": 5,
+              "fps": 53.25,
+              "stepsPerSec": 53.05,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 33.4,
+              "frameIntervalP99": 33.4,
+              "frameIntervalMax": 33.4,
+              "over33Count": 13,
+              "over50Count": 0,
+              "rafWorkAvg": 2.417,
+              "rafWorkP95": 3.7,
+              "canvasDrawAvg": 0.467,
+              "canvasDrawP95": 1.5,
+              "canvasCallsAvg": 1590.895,
+              "bladesAvg": 6.825,
+              "bladesUnfiredAvg": 1.473,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 54.3,
+              "stepsPerSec": 54.11,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 33.3,
+              "frameIntervalP99": 33.4,
+              "frameIntervalMax": 33.5,
+              "over33Count": 13,
+              "over50Count": 0,
+              "rafWorkAvg": 2.387,
+              "rafWorkP95": 3.7,
+              "canvasDrawAvg": 0.507,
+              "canvasDrawP95": 1.5,
+              "canvasCallsAvg": 1612.531,
+              "bladesAvg": 6.866,
+              "bladesUnfiredAvg": 1.451,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": 1.97,
+              "frameIntervalP95": -0.3,
+              "frameIntervalP99": 0,
+              "rafWorkAvg": -1.24,
+              "canvasDrawAvg": 8.57,
+              "over33Count": 0
+            }
+          }
+        }
+      },
+      "lowendConfirmPracticeBasic": {
+        "note": "lowend practice-basic 1차 5회에서 FPS −2.45% 변동이 관측되어 동일 세션 방식으로 5회 추가 재측정",
+        "envLabel": "Lowend 320×568 dpr2 · CPU 6×",
+        "scenes": {
+          "practice-basic": {
+            "base": {
+              "runs": 5,
+              "fps": 57.79,
+              "stepsPerSec": 57.59,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 33.3,
+              "frameIntervalMax": 33.4,
+              "over33Count": 2,
+              "over50Count": 0,
+              "rafWorkAvg": 2.482,
+              "rafWorkP95": 3.9,
+              "canvasDrawAvg": 0.527,
+              "canvasDrawP95": 1.6,
+              "canvasCallsAvg": 1534.41,
+              "bladesAvg": 5.379,
+              "bladesUnfiredAvg": 1.065,
+              "bulletsAvg": 0
+            },
+            "cand": {
+              "runs": 5,
+              "fps": 58.5,
+              "stepsPerSec": 58.3,
+              "frameIntervalP50": 16.7,
+              "frameIntervalP95": 16.8,
+              "frameIntervalP99": 33.4,
+              "frameIntervalMax": 33.4,
+              "over33Count": 3,
+              "over50Count": 0,
+              "rafWorkAvg": 2.401,
+              "rafWorkP95": 3.9,
+              "canvasDrawAvg": 0.471,
+              "canvasDrawP95": 1.4,
+              "canvasCallsAvg": 1552.432,
+              "bladesAvg": 5.405,
+              "bladesUnfiredAvg": 1.054,
+              "bulletsAvg": 0
+            },
+            "deltaPct": {
+              "fps": 1.23,
+              "frameIntervalP95": 0,
+              "frameIntervalP99": 0.3,
+              "rafWorkAvg": -3.26,
+              "canvasDrawAvg": -10.63,
+              "over33Count": 50
+            }
+          }
+        }
+      }
+    },
+    "verdict": "FPS 중앙값 변화 −2.45%~+1.97% (모든 환경·시나리오 5% 미만) · p95 프레임 간격 악화 0(전부 동일 16.7~33.4ms) · 50ms 초과 프레임 0 · lowend practice-basic 1차 −2.45%는 5회 반복 재측정에서 +1.23%로 회귀 아님 확인"
+  },
+  "p0B_visual": {
+    "method": "동일 시드·동일 tick(가상 rAF 60Hz) 캡처 79장/19시나리오 · 480×480 캔버스 RGBA · premultiplied 채널 차 · 허용 마스크 = 미발사 경고 검격 중심선 수직거리 ≤ 19px + AA 2px",
+    "capturesCompared": 79,
+    "scenarios": 19,
+    "missing": 0,
+    "stateEqualAll": true,
+    "scenarioDigestAllEqual": true,
+    "outsideMaskTotal": 0,
+    "diffPositiveWithoutUnfiredBlade": [],
+    "otherBossesDiffPx": {
+      "cross-gearknight": 0,
+      "cross-void": 0,
+      "cross-mirror": 0
+    },
+    "practiceBasicFiredFramesDiffZero": {
+      "strike": true,
+      "fade": true,
+      "last-visible": true,
+      "expired": true,
+      "evidence": "compare rows: practice-basic strike/fade/last-visible/expired diffPixels=0"
+    },
+    "stabilityCandidate": {
+      "center": {
+        "first": [
+          133,
+          106,
+          35,
+          255
+        ],
+        "const14": true
+      },
+      "marginPlus": {
+        "first": [
+          57,
+          52,
+          35,
+          255
+        ],
+        "const14": true
+      },
+      "marginMinus": {
+        "first": [
+          59,
+          53,
+          35,
+          255
+        ],
+        "const14": true
+      },
+      "edgePlus": {
+        "first": [
+          36,
+          39,
+          43,
+          255
+        ],
+        "const14": true
+      },
+      "edgeMinus": {
+        "first": [
+          76,
+          68,
+          43,
+          255
+        ],
+        "const14": true
+      }
+    },
+    "stabilityBaseline": {
+      "center": {
+        "first": [
+          133,
+          106,
+          35,
+          255
+        ],
+        "const14": true
+      },
+      "marginPlus": {
+        "first": [
+          14,
+          21,
+          35,
+          255
+        ],
+        "const14": true
+      },
+      "marginMinus": {
+        "first": [
+          16,
+          22,
+          35,
+          255
+        ],
+        "const14": true
+      },
+      "edgePlus": {
+        "first": [
+          13,
+          19,
+          33,
+          255
+        ],
+        "const14": true
+      },
+      "edgeMinus": {
+        "first": [
+          14,
+          20,
+          33,
+          255
+        ],
+        "const14": true
+      }
+    },
+    "mobileLayout": {
+      "mobile-320": {
+        "viewport": {
+          "w": 320,
+          "h": 568
+        },
+        "scrollWidth": 320,
+        "scrollHeight": 568,
+        "overflow": false
+      },
+      "mobile-390": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "overflow": false
+      }
+    },
+    "boundaryRealHit": {
+      "h@0": [
+        true
+      ],
+      "h@12.99": [
+        true
+      ],
+      "h@13": [
+        true
+      ],
+      "h@13.01": [
+        true
+      ],
+      "h@18.99": [
+        true
+      ],
+      "h@19": [
+        false
+      ],
+      "h@19.01": [
+        false
+      ],
+      "v@0": [
+        true
+      ],
+      "v@12.99": [
+        true
+      ],
+      "v@13": [
+        true
+      ],
+      "v@13.01": [
+        true
+      ],
+      "v@18.99": [
+        true
+      ],
+      "v@19": [
+        false
+      ],
+      "v@19.01": [
+        false
+      ],
+      "d1@0": [
+        true
+      ],
+      "d1@12.99": [
+        true
+      ],
+      "d1@13": [
+        true
+      ],
+      "d1@13.01": [
+        true
+      ],
+      "d1@18.99": [
+        true
+      ],
+      "d1@19": [
+        false
+      ],
+      "d1@19.01": [
+        false
+      ],
+      "d2@0": [
+        true
+      ],
+      "d2@12.99": [
+        true
+      ],
+      "d2@13": [
+        true
+      ],
+      "d2@13.01": [
+        true
+      ],
+      "d2@18.99": [
+        true
+      ],
+      "d2@19": [
+        false
+      ],
+      "d2@19.01": [
+        false
+      ]
+    },
+    "invulnProbe": {
+      "hpBefore": 5,
+      "hpAfter": 5,
+      "invulnAfter": 89,
+      "timerAfter": 0,
+      "fired": true,
+      "freezeAfter": 0,
+      "tick": 123,
+      "overlay": "bossTurn"
+    },
+    "hitProbe": {
+      "hpAfter": 3,
+      "invuln": 89,
+      "fx": {
+        "shake": 8,
+        "shakeMax": 8,
+        "shakeMag": 3,
+        "flash": 5,
+        "flashMax": 5,
+        "flashAlpha": 0.4,
+        "freeze": 0,
+        "waves": []
+      },
+      "blade": {
+        "orientation": "v",
+        "pos": 148.89858417212963,
+        "width": 26,
+        "timer": 51,
+        "fired": false
+      }
+    },
+    "invulnHitProbe": {
+      "hpAfter": 5,
+      "invuln": 39,
+      "blade": {
+        "orientation": "h",
+        "pos": 351.80748648941517,
+        "width": 26,
+        "timer": 51,
+        "fired": false
+      }
+    },
+    "verdict": "79/79 상태 일치 · 19/19 시나리오 digest 일치 · 표시 영역(±19px+AA) 밖 변화 0 · 미발사 경고가 없는 캡처는 전부 픽셀 변화 0(발사·잔광·소멸 무변경) · 다른 3보스 픽셀 변화 0 · 320/390 넘침 0 · 추가 점멸 없음(14f 고정) · 여유/경계 픽셀 휘도 < 중심 띠"
+  },
+  "p0C_rollback": {
+    "cmd": "CMD-20261225-032 P0-C",
+    "testedAt": "2026-12-28 (Asia/Seoul)",
+    "method": "release worktree HEAD에서 단일 후보 B 커밋 fb214bf만 git revert (임시 worktree /workspace/_cmd032_rollback_test, 원격 반영 없음) 후 152c6c6과 비교",
+    "candidateCommit": "fb214bf",
+    "baseCommit": "152c6c6",
+    "baseLive": "Beta 6.4.2 7198bc0",
+    "renderTsBaseBlob": "09697581c83aed3fe5942901ec20ce0e42ecc5fe",
+    "renderTsAfterRevertBlob": "09697581c83aed3fe5942901ec20ce0e42ecc5fe",
+    "byteIdentical": true,
+    "lineWidthAfterRevert": "ctx.lineWidth = l.width; // 26px 기준선 복귀",
+    "nonDocsDiffLinesVs152c6c6": 0,
+    "singleCommitRevertSufficient": true,
+    "note": "후보 A ef22345는 release 원격 이력에 포함하지 않았으므로(B 독립 커밋 fb214bf) B 단독 revert만으로 기준선 완전 복귀. docs/CHRONO_BLADE_VISIBILITY·CROSS_BOSS 등 문서는 되돌리지 않음(롤백 시 역사 문서·원자료 보존 원칙)."
+  }
+}
