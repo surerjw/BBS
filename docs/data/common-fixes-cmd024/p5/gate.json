@@ -1,0 +1,1252 @@
+{
+  "generatedAt": "2026-12-28T01:43:59.864Z",
+  "baseline": {
+    "ref": "3e743f0",
+    "live": "Beta 6.4.0 f8c1fd3"
+  },
+  "gate15": {
+    "1_수정전_재현_결과_확보": {
+      "pass": true,
+      "evidence": {
+        "g1Before": "docs/data/common-fixes-cmd024/p0/g1-sfx-before.json",
+        "recordsBefore": "docs/data/common-fixes-cmd024/p0/records-backup-before.json",
+        "preserved": "docs/data/common-fixes-cmd024/p0/preserved.json"
+      },
+      "detail": {
+        "g1Activations": 278,
+        "g1OnTime": 76,
+        "g1Delayed": 202,
+        "recordsChecks": "22/41"
+      }
+    },
+    "2_G1_278_278_정시": {
+      "pass": true,
+      "evidence": "docs/data/common-fixes-cmd024/p1/g1-sfx-after.json",
+      "detail": {
+        "units": 76,
+        "activations": 278,
+        "events": 278,
+        "onTime": 278,
+        "delayed": 0,
+        "missed": 0,
+        "firedAfterEnd": 0,
+        "duplicatesAtStart": 0,
+        "sameStartGroupedActivations": 0,
+        "maxLag": 0,
+        "exampleEvents": [
+          {
+            "program": "easy-2",
+            "entity": "body",
+            "start": 36,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 36,
+            "lag": 0
+          },
+          {
+            "program": "easy-2",
+            "entity": "body",
+            "start": 48,
+            "activationIndexes": [
+              1
+            ],
+            "fireFrame": 48,
+            "lag": 0
+          },
+          {
+            "program": "easy-2",
+            "entity": "clone1",
+            "start": 88,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 88,
+            "lag": 0
+          },
+          {
+            "program": "easy-2",
+            "entity": "clone1",
+            "start": 100,
+            "activationIndexes": [
+              1
+            ],
+            "fireFrame": 100,
+            "lag": 0
+          }
+        ]
+      }
+    },
+    "3_V1_중복_발사음_0": {
+      "pass": true,
+      "detail": {
+        "units": 34,
+        "activations": 68,
+        "events": 34,
+        "onTime": 34,
+        "delayed": 0,
+        "missed": 0,
+        "firedAfterEnd": 0,
+        "duplicatesAtStart": 0,
+        "sameStartGroupedActivations": 34,
+        "maxLag": 0,
+        "exampleEvents": [
+          {
+            "program": "easy-3",
+            "entity": "body",
+            "start": 120,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 120,
+            "lag": 0
+          },
+          {
+            "program": "easy-3",
+            "entity": "clone1",
+            "start": 340,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 340,
+            "lag": 0
+          },
+          {
+            "program": "easy-4",
+            "entity": "body",
+            "start": 120,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 120,
+            "lag": 0
+          },
+          {
+            "program": "normal-3",
+            "entity": "body",
+            "start": 120,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 120,
+            "lag": 0
+          }
+        ]
+      },
+      "browser": {
+        "units": 2,
+        "activations": 4,
+        "window": 450,
+        "analysis": {
+          "expected": 3,
+          "onTime": 3,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "distinctKeys": 3,
+        "doubleOrMissingAtStartUnits": 0,
+        "v1Index1KeyFired": false
+      }
+    },
+    "4_원본_백업_및_실패시_안내_정확": {
+      "pass": true,
+      "evidence": "docs/data/common-fixes-cmd024/p2/records-backup-after.json",
+      "detail": {
+        "checks": 41,
+        "passed": 41,
+        "failed": 0
+      }
+    },
+    "5_기존_백업_기록_업적_유실_0": {
+      "pass": true,
+      "detail": {
+        "recordsIntegrity": 89,
+        "recordsWebLocks": 197,
+        "achievements": 51,
+        "multitabRecordsWebLocks": [
+          true,
+          true,
+          true
+        ],
+        "multitabBackupRace": [
+          {
+            "settled": true,
+            "backupOk": true
+          },
+          {
+            "settled": true,
+            "backupOk": true
+          },
+          {
+            "settled": true,
+            "backupOk": true
+          },
+          {
+            "settled": true,
+            "backupOk": true
+          },
+          {
+            "settled": true,
+            "backupOk": true
+          }
+        ]
+      }
+    },
+    "6_typecheck": {
+      "pass": true,
+      "log": "docs/data/common-fixes-cmd024/p5/logs/typecheck.log",
+      "exit": 0
+    },
+    "7_eslint_신규_오류_경고_0": {
+      "pass": true,
+      "errors": 0,
+      "warnings": 1,
+      "note": "기존 warning 1(BossBattle.tsx:1237, 본 작업 무관) 외 신규 0",
+      "log": "docs/data/common-fixes-cmd024/p5/logs/eslint.log"
+    },
+    "8_기존_23스위트_6013_및_추가_영구_회귀": {
+      "pass": true,
+      "baselineSuites": 23,
+      "baselineChecks": 6013,
+      "addedSuites": 2,
+      "addedChecks": 78,
+      "totalSuites": 25,
+      "totalChecks": 6091,
+      "suites": [
+        {
+          "suite": "nickname",
+          "expected": 76,
+          "observed": 76,
+          "pass": true,
+          "logBytes": 289
+        },
+        {
+          "suite": "auth",
+          "expected": 67,
+          "observed": 67,
+          "pass": true,
+          "logBytes": 574
+        },
+        {
+          "suite": "chrono",
+          "expected": 404,
+          "observed": 404,
+          "pass": true,
+          "logBytes": 305
+        },
+        {
+          "suite": "achievements",
+          "expected": 51,
+          "observed": 51,
+          "pass": true,
+          "logBytes": 315
+        },
+        {
+          "suite": "void",
+          "expected": 545,
+          "observed": 545,
+          "pass": true,
+          "logBytes": 297
+        },
+        {
+          "suite": "void-fade",
+          "expected": 37,
+          "observed": 37,
+          "pass": true,
+          "logBytes": 337
+        },
+        {
+          "suite": "gear",
+          "expected": 81,
+          "observed": 81,
+          "pass": true,
+          "logBytes": 304
+        },
+        {
+          "suite": "playtest",
+          "expected": 91,
+          "observed": 91,
+          "pass": true,
+          "logBytes": 307
+        },
+        {
+          "suite": "gear-twin-room",
+          "expected": 1398,
+          "observed": 1398,
+          "pass": true,
+          "logBytes": 338
+        },
+        {
+          "suite": "gear-endless",
+          "expected": 205,
+          "observed": 205,
+          "pass": true,
+          "logBytes": 312
+        },
+        {
+          "suite": "gear-endless-812",
+          "expected": 485,
+          "observed": 485,
+          "pass": true,
+          "logBytes": 341
+        },
+        {
+          "suite": "void-dodge",
+          "expected": 51,
+          "observed": 51,
+          "pass": true,
+          "logBytes": 315
+        },
+        {
+          "suite": "void-endless",
+          "expected": 104,
+          "observed": 104,
+          "pass": true,
+          "logBytes": 338
+        },
+        {
+          "suite": "mirror",
+          "expected": 984,
+          "observed": 984,
+          "pass": true,
+          "logBytes": 308
+        },
+        {
+          "suite": "mirror-generator",
+          "expected": 255,
+          "observed": 255,
+          "pass": true,
+          "logBytes": 342
+        },
+        {
+          "suite": "mirror-render",
+          "expected": 56,
+          "observed": 56,
+          "pass": true,
+          "logBytes": 323
+        },
+        {
+          "suite": "mirror-battle",
+          "expected": 122,
+          "observed": 122,
+          "pass": true,
+          "logBytes": 495
+        },
+        {
+          "suite": "mirror-rampage",
+          "expected": 31,
+          "observed": 31,
+          "pass": true,
+          "logBytes": 329
+        },
+        {
+          "suite": "sound",
+          "expected": 139,
+          "observed": 139,
+          "pass": true,
+          "logBytes": 345
+        },
+        {
+          "suite": "records",
+          "expected": 89,
+          "observed": 89,
+          "pass": true,
+          "logBytes": 430
+        },
+        {
+          "suite": "records-weblocks",
+          "expected": 197,
+          "observed": 197,
+          "pass": true,
+          "logBytes": 600
+        },
+        {
+          "suite": "mirror-edge",
+          "expected": 490,
+          "observed": 490,
+          "pass": true,
+          "logBytes": 312
+        },
+        {
+          "suite": "gear-balance-640",
+          "expected": 55,
+          "observed": 55,
+          "pass": true,
+          "logBytes": 342
+        },
+        {
+          "suite": "mirror-sfx-timing",
+          "expected": 37,
+          "observed": 37,
+          "pass": true,
+          "logBytes": 290
+        },
+        {
+          "suite": "records-backup-cmd024",
+          "expected": 41,
+          "observed": 41,
+          "pass": true,
+          "logBytes": 1023
+        }
+      ]
+    },
+    "9_frame_pacer_64_64": {
+      "pass": true,
+      "log": "docs/data/common-fixes-cmd024/p5/logs/frame-pacer.log",
+      "detail": "framePacer 64건 모두 통과"
+    },
+    "10_vite_build_성공": {
+      "pass": true,
+      "log": "docs/data/common-fixes-cmd024/p5/logs/build.log",
+      "index": {
+        "file": "index-BtkKwAWR.js",
+        "bytes": 274410,
+        "sha256": "8253b114e429a69e8e3961d753ba828f746e8fe599b67941e9a57799124606d2"
+      },
+      "assets": [
+        {
+          "file": "index-BtkKwAWR.js",
+          "bytes": 274410,
+          "sha256": "8253b114e429a69e8e3961d753ba828f746e8fe599b67941e9a57799124606d2"
+        },
+        {
+          "file": "MirrorBattle-DLa6cZcT.js",
+          "bytes": 54156,
+          "sha256": "d4aedee69054a019e96701612658e42f777557333278773ccdf8258c092b6c9d"
+        },
+        {
+          "file": "VoidBattle-BIF3lGFJ.js",
+          "bytes": 48951,
+          "sha256": "01736de1263c0acfa4e3ce4ce3d6096cd7e3678fe8c45f285a1e86d2dd91b9e8"
+        },
+        {
+          "file": "PatchNotesModal-BHoq9Uqw.js",
+          "bytes": 47447,
+          "sha256": "00ff9ce70fb2f27021f22abe0b84f6b1451c6ff51a7e2e98eccc059bf21fb90c"
+        },
+        {
+          "file": "BossBattle-TM26X8dT.js",
+          "bytes": 35165,
+          "sha256": "ddbf4518c5f2356b1f241cf56044287e93a9add6938ab2d57fd3ee2858331c83"
+        },
+        {
+          "file": "GearKnightBattle-CbY5ABLU.js",
+          "bytes": 33138,
+          "sha256": "52b23fc53eaa149caafb77048f89c3ac85a2b7d0cba4ad0f42d58d286fa17256"
+        },
+        {
+          "file": "RotateNotice-Cik8ZYcm.js",
+          "bytes": 25542,
+          "sha256": "a4e7fe67d3dd7fdb4da65c621b0fd39c7b2bb9305b0d6938b1a5adba81697eb6"
+        },
+        {
+          "file": "achievementTrackers-I8yHSciO.js",
+          "bytes": 25475,
+          "sha256": "d7bf8023d2d9d8fa31dc0280bb9be37a80e10ed8a0cce780cdbe0044e704d8fd"
+        },
+        {
+          "file": "gearKnightCurve-CaP2730I.js",
+          "bytes": 4480,
+          "sha256": "1b9ce927c3c199fc81fc62282eab5770b1b2b4c5663d4817ce0841baa415440a"
+        }
+      ]
+    },
+    "11_4보스_교차_회귀_정상": {
+      "pass": true,
+      "evidence": "docs/data/common-fixes-cmd024/browser/mirror-sfx-browser.json",
+      "bosses": [
+        {
+          "boss": "chrono",
+          "overlay": "bossTurn",
+          "exitedToTitle": true,
+          "errors": 0,
+          "vtErrors": 0,
+          "db": 0
+        },
+        {
+          "boss": "gearknight",
+          "overlay": "bossTurn",
+          "exitedToTitle": true,
+          "errors": 0,
+          "vtErrors": 0,
+          "db": 0
+        },
+        {
+          "boss": "void",
+          "overlay": "bossTurn",
+          "exitedToTitle": true,
+          "errors": 0,
+          "vtErrors": 0,
+          "db": 0
+        },
+        {
+          "boss": "mirror",
+          "overlay": "bossTurn",
+          "exitedToTitle": true,
+          "errors": 0,
+          "vtErrors": 0,
+          "db": 0
+        }
+      ]
+    },
+    "12_음원_5트랙_SHA256_불변": {
+      "pass": true,
+      "audio": {
+        "title": {
+          "publicSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+          "distSha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+          "bytes": 1393101
+        },
+        "chrono": {
+          "publicSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+          "distSha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+          "bytes": 1393101
+        },
+        "gearknight": {
+          "publicSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+          "distSha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+          "bytes": 1393101
+        },
+        "void": {
+          "publicSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+          "distSha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+          "bytes": 2148765
+        },
+        "mirror": {
+          "publicSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+          "distSha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+          "bytes": 950482
+        }
+      },
+      "baselineNote": "CMD-023 기준 해시와 동일: title 280d1dba… · chrono 244c7506… · gearknight 26bad07e… · void 649d5956… · mirror dac87311…"
+    },
+    "13_운영_DB_요청_쓰기_0": {
+      "pass": true,
+      "detail": {
+        "browserDbRequests": 0,
+        "multitabDbRequests": 0,
+        "envLessSupabase": null
+      }
+    },
+    "14_공격_밸런스_판정_불변": {
+      "pass": true,
+      "srcGameDiffLines": 0,
+      "programDigestsEqual": true,
+      "digestsCount": 45
+    },
+    "15_Glitch_Root_변경_0": {
+      "pass": true,
+      "glitchDistFiles": 0,
+      "changedFiles": [
+        "package.json",
+        "src/components/MirrorBattle.tsx",
+        "src/lib/achievements.ts",
+        "src/lib/bestRecords.ts"
+      ]
+    }
+  },
+  "p1": {
+    "before": {
+      "units": 76,
+      "activations": 278,
+      "events": 278,
+      "onTime": 76,
+      "delayed": 202,
+      "missed": 0,
+      "firedAfterEnd": 0,
+      "duplicatesAtStart": 0,
+      "sameStartGroupedActivations": 0,
+      "maxLag": 33,
+      "exampleEvents": [
+        {
+          "program": "easy-2",
+          "entity": "body",
+          "start": 36,
+          "activationIndexes": [
+            0
+          ],
+          "fireFrame": 36,
+          "lag": 0
+        },
+        {
+          "program": "easy-2",
+          "entity": "body",
+          "start": 48,
+          "activationIndexes": [
+            1
+          ],
+          "fireFrame": 66,
+          "lag": 18
+        },
+        {
+          "program": "easy-2",
+          "entity": "clone1",
+          "start": 88,
+          "activationIndexes": [
+            0
+          ],
+          "fireFrame": 88,
+          "lag": 0
+        },
+        {
+          "program": "easy-2",
+          "entity": "clone1",
+          "start": 100,
+          "activationIndexes": [
+            1
+          ],
+          "fireFrame": 118,
+          "lag": 18
+        }
+      ]
+    },
+    "after": {
+      "G1": {
+        "units": 76,
+        "activations": 278,
+        "events": 278,
+        "onTime": 278,
+        "delayed": 0,
+        "missed": 0,
+        "firedAfterEnd": 0,
+        "duplicatesAtStart": 0,
+        "sameStartGroupedActivations": 0,
+        "maxLag": 0,
+        "exampleEvents": [
+          {
+            "program": "easy-2",
+            "entity": "body",
+            "start": 36,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 36,
+            "lag": 0
+          },
+          {
+            "program": "easy-2",
+            "entity": "body",
+            "start": 48,
+            "activationIndexes": [
+              1
+            ],
+            "fireFrame": 48,
+            "lag": 0
+          },
+          {
+            "program": "easy-2",
+            "entity": "clone1",
+            "start": 88,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 88,
+            "lag": 0
+          },
+          {
+            "program": "easy-2",
+            "entity": "clone1",
+            "start": 100,
+            "activationIndexes": [
+              1
+            ],
+            "fireFrame": 100,
+            "lag": 0
+          }
+        ]
+      },
+      "C1": {
+        "units": 90,
+        "activations": 90,
+        "events": 90,
+        "onTime": 90,
+        "delayed": 0,
+        "missed": 0,
+        "firedAfterEnd": 0,
+        "duplicatesAtStart": 0,
+        "sameStartGroupedActivations": 0,
+        "maxLag": 0,
+        "exampleEvents": [
+          {
+            "program": "easy-1",
+            "entity": "body",
+            "start": 30,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 30,
+            "lag": 0
+          },
+          {
+            "program": "easy-1",
+            "entity": "clone1",
+            "start": 82,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 82,
+            "lag": 0
+          },
+          {
+            "program": "easy-1",
+            "entity": "body",
+            "start": 335,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 335,
+            "lag": 0
+          },
+          {
+            "program": "easy-1",
+            "entity": "clone1",
+            "start": 387,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 387,
+            "lag": 0
+          }
+        ]
+      },
+      "V1": {
+        "units": 34,
+        "activations": 68,
+        "events": 34,
+        "onTime": 34,
+        "delayed": 0,
+        "missed": 0,
+        "firedAfterEnd": 0,
+        "duplicatesAtStart": 0,
+        "sameStartGroupedActivations": 34,
+        "maxLag": 0,
+        "exampleEvents": [
+          {
+            "program": "easy-3",
+            "entity": "body",
+            "start": 120,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 120,
+            "lag": 0
+          },
+          {
+            "program": "easy-3",
+            "entity": "clone1",
+            "start": 340,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 340,
+            "lag": 0
+          },
+          {
+            "program": "easy-4",
+            "entity": "body",
+            "start": 120,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 120,
+            "lag": 0
+          },
+          {
+            "program": "normal-3",
+            "entity": "body",
+            "start": 120,
+            "activationIndexes": [
+              0,
+              1
+            ],
+            "fireFrame": 120,
+            "lag": 0
+          }
+        ]
+      },
+      "M1": {
+        "units": 49,
+        "activations": 94,
+        "events": 94,
+        "onTime": 94,
+        "delayed": 0,
+        "missed": 0,
+        "firedAfterEnd": 0,
+        "duplicatesAtStart": 0,
+        "sameStartGroupedActivations": 0,
+        "maxLag": 0,
+        "exampleEvents": [
+          {
+            "program": "easy-4",
+            "entity": "body",
+            "start": 270,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 270,
+            "lag": 0
+          },
+          {
+            "program": "normal-4",
+            "entity": "body",
+            "start": 401,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 401,
+            "lag": 0
+          },
+          {
+            "program": "hard-4",
+            "entity": "body",
+            "start": 72,
+            "activationIndexes": [
+              0
+            ],
+            "fireFrame": 72,
+            "lag": 0
+          },
+          {
+            "program": "hard-4",
+            "entity": "body",
+            "start": 118,
+            "activationIndexes": [
+              1
+            ],
+            "fireFrame": 118,
+            "lag": 0
+          }
+        ]
+      }
+    },
+    "contracts": {
+      "g1AllOnTime_278": true,
+      "g1DelayedZero": true,
+      "duplicatesZero": true,
+      "afterEndZero": true,
+      "v1SameStartDuplicateZero": true,
+      "c1ContractMaintained": true,
+      "m1ContractMaintained": true,
+      "g1EachBarOneEvent": true,
+      "entitySoundDistinct": true,
+      "missedZero": true,
+      "programCount": true
+    },
+    "cooldown": {
+      "before": {
+        "rawCalls": 496,
+        "audible": 492,
+        "suppressed": 4,
+        "programsWithSuppression": 4
+      },
+      "after": {
+        "rawCalls": 496,
+        "audible": 493,
+        "suppressed": 3,
+        "programsWithSuppression": 2
+      },
+      "afterByProgram": [
+        {
+          "key": "normal-4",
+          "suppressed": 1,
+          "samples": [
+            {
+              "uid": 2,
+              "id": "G1",
+              "entity": "body",
+              "clock": 60
+            }
+          ]
+        },
+        {
+          "key": "impossible-2",
+          "suppressed": 2,
+          "samples": [
+            {
+              "uid": 7,
+              "id": "G1",
+              "entity": "body",
+              "clock": 415
+            },
+            {
+              "uid": 7,
+              "id": "G1",
+              "entity": "body",
+              "clock": 427
+            }
+          ]
+        }
+      ]
+    },
+    "browser": {
+      "g1NormalStage2": {
+        "programWindow": 450,
+        "stage2Done": true,
+        "initFiredCount": 0,
+        "totalFrames": 449,
+        "analysis": {
+          "expected": 18,
+          "onTime": 18,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "g1Expected": 18,
+        "callCount": 18,
+        "callsSample": [
+          {
+            "key": 10,
+            "clock": 36
+          },
+          {
+            "key": 11,
+            "clock": 48
+          },
+          {
+            "key": 12,
+            "clock": 60
+          },
+          {
+            "key": 20,
+            "clock": 72
+          },
+          {
+            "key": 21,
+            "clock": 84
+          },
+          {
+            "key": 22,
+            "clock": 96
+          },
+          {
+            "key": 30,
+            "clock": 197
+          },
+          {
+            "key": 31,
+            "clock": 209
+          },
+          {
+            "key": 32,
+            "clock": 221
+          },
+          {
+            "key": 40,
+            "clock": 233
+          },
+          {
+            "key": 41,
+            "clock": 245
+          },
+          {
+            "key": 42,
+            "clock": 257
+          }
+        ],
+        "audio": {
+          "noiseStarts": 28,
+          "noiseFrames": [
+            0,
+            38,
+            50,
+            62,
+            74,
+            86,
+            98,
+            199,
+            211,
+            223,
+            235,
+            247,
+            259,
+            347,
+            359,
+            371,
+            383,
+            395,
+            407
+          ],
+          "contexts": 1
+        },
+        "noiseStartsAtDistinctCallTimes": true,
+        "fireFrames": 18,
+        "errors": [],
+        "dbRequests": 0
+      },
+      "g1PauseResume": {
+        "pausedClock": {
+          "before": {
+            "overlay": "paused",
+            "clock": 40,
+            "fired": 1
+          },
+          "after": {
+            "overlay": "paused",
+            "clock": 40,
+            "fired": 1
+          }
+        },
+        "pausedFiredSize": {
+          "overlay": "bossTurn",
+          "clock": 40,
+          "fired": 1
+        },
+        "analysis": {
+          "expected": 18,
+          "onTime": 18,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "calls": [
+          {
+            "key": 10,
+            "clock": 36
+          },
+          {
+            "key": 11,
+            "clock": 48
+          },
+          {
+            "key": 12,
+            "clock": 60
+          },
+          {
+            "key": 20,
+            "clock": 72
+          },
+          {
+            "key": 21,
+            "clock": 84
+          },
+          {
+            "key": 22,
+            "clock": 96
+          },
+          {
+            "key": 30,
+            "clock": 197
+          },
+          {
+            "key": 31,
+            "clock": 209
+          },
+          {
+            "key": 32,
+            "clock": 221
+          },
+          {
+            "key": 40,
+            "clock": 233
+          },
+          {
+            "key": 41,
+            "clock": 245
+          },
+          {
+            "key": 42,
+            "clock": 257
+          }
+        ],
+        "errors": [],
+        "dbRequests": 0,
+        "pauseVerified": true
+      },
+      "g1Hitstop": {
+        "hitstop": {
+          "before": 45,
+          "during": [
+            {
+              "clock": 45,
+              "freeze": 5,
+              "added": 0
+            },
+            {
+              "clock": 45,
+              "freeze": 4,
+              "added": 0
+            },
+            {
+              "clock": 45,
+              "freeze": 3,
+              "added": 0
+            }
+          ]
+        },
+        "analysis": {
+          "expected": 18,
+          "onTime": 18,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "hitstopClockFrozen": true,
+        "errors": []
+      },
+      "patternsAndRetry": {
+        "c1": {
+          "units": 5,
+          "window": 450,
+          "analysis": {
+            "expected": 5,
+            "onTime": 5,
+            "delayed": 0,
+            "missed": 0,
+            "afterEnd": 0,
+            "duplicates": 0,
+            "extraKeys": 0
+          },
+          "noiseCalls": 5
+        },
+        "v1": {
+          "units": 2,
+          "activations": 4,
+          "window": 450,
+          "analysis": {
+            "expected": 3,
+            "onTime": 3,
+            "delayed": 0,
+            "missed": 0,
+            "afterEnd": 0,
+            "duplicates": 0,
+            "extraKeys": 0
+          },
+          "distinctKeys": 3,
+          "doubleOrMissingAtStartUnits": 0,
+          "v1Index1KeyFired": false
+        },
+        "m1": {
+          "units": 1,
+          "activations": 1,
+          "window": 450,
+          "analysis": {
+            "expected": 10,
+            "onTime": 10,
+            "delayed": 0,
+            "missed": 0,
+            "afterEnd": 0,
+            "duplicates": 0,
+            "extraKeys": 0
+          },
+          "multiStageUnits": 0
+        },
+        "retryReset": {
+          "analysis": {
+            "expected": 18,
+            "onTime": 18,
+            "delayed": 0,
+            "missed": 0,
+            "afterEnd": 0,
+            "duplicates": 0,
+            "extraKeys": 0
+          },
+          "calls": 18
+        },
+        "errors": [],
+        "dbRequests": 0
+      },
+      "m1HardStage4": {
+        "difficulty": "hard",
+        "window": 450,
+        "m1Units": 1,
+        "m1Activations": 2,
+        "m1MultiStageUnits": 1,
+        "m1Starts": [
+          [
+            72,
+            118
+          ]
+        ],
+        "analysis": {
+          "expected": 13,
+          "onTime": 13,
+          "delayed": 0,
+          "missed": 0,
+          "afterEnd": 0,
+          "duplicates": 0,
+          "extraKeys": 0
+        },
+        "errors": [],
+        "dbRequests": 0
+      }
+    }
+  },
+  "p2": {
+    "before": {
+      "checks": 41,
+      "passed": 22,
+      "failed": 19
+    },
+    "after": {
+      "checks": 41,
+      "passed": 41,
+      "failed": 0
+    }
+  },
+  "p3": {
+    "recordsWebLocks": {
+      "allSettled": true,
+      "heldWrites": 24,
+      "unlockedWrites": 0
+    },
+    "recordsNoLocksFallback": {
+      "allMaxRetained": false,
+      "roundsWithLoss": 5
+    },
+    "achievementsDifferentSimultaneous": {
+      "allFourRetainedRounds": 0,
+      "roundsWithLoss": 10,
+      "minRetained": 1,
+      "maxRetained": 2,
+      "retained": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        2
+      ]
+    },
+    "achievementMetricSimultaneous": {
+      "maxPreservedRounds": 6,
+      "lossRounds": 4,
+      "values": [
+        11000,
+        12000,
+        14000,
+        14000,
+        14000,
+        13000,
+        14000,
+        14000,
+        12000,
+        14000
+      ]
+    },
+    "backupVsSaveRace": {
+      "allSettled": true,
+      "allBackupsEqualOriginal": true,
+      "unlockedPrimaryWrites": 0
+    }
+  }
+}

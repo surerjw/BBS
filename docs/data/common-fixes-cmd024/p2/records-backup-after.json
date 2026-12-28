@@ -1,0 +1,396 @@
+{
+  "generatedAt": "2026-12-28T01:18:11.660Z",
+  "phase": "after",
+  "issue": "RECORDS_UNKNOWN_ENTRY_BACKUP_FIX_PENDING / CMD-20261225-024 P2",
+  "summary": {
+    "checks": 41,
+    "passed": 41,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "A1 미지 기록 1건: 안내에 백업 보관 표기",
+      "pass": true,
+      "actual": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관)."
+    },
+    {
+      "id": "A2 미지 기록 1건: 원본 raw 그대로 백업",
+      "pass": true
+    },
+    {
+      "id": "A3 미지 기록 1건: 정상 기록 유지(1건)",
+      "pass": true,
+      "actual": [
+        "chrono:normal:normal:survival"
+      ]
+    },
+    {
+      "id": "A4 이후 정상 저장: 기록 2건 저장",
+      "pass": true,
+      "actual": 2
+    },
+    {
+      "id": "A5 이후 정상 저장: 미지 항목 원문 백업 유지(복구 가능)",
+      "pass": true
+    },
+    {
+      "id": "A6 락 계약: 무락 쓰기 0·동시 보유 최대 1",
+      "pass": true,
+      "actual": {
+        "wl": 0,
+        "max": 1
+      }
+    },
+    {
+      "id": "B1 미지 업적 1건: 안내에 백업 보관 표기",
+      "pass": true,
+      "actual": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관)."
+    },
+    {
+      "id": "B2 미지 업적 1건: 원본 raw 그대로 백업",
+      "pass": true
+    },
+    {
+      "id": "B3 미지 업적 1건: 정상 업적 유지(1건)",
+      "pass": true,
+      "actual": [
+        "gear.rotorPerfect"
+      ]
+    },
+    {
+      "id": "B4 이후 업적 지급: 정상 업적 2건 저장",
+      "pass": true,
+      "actual": 2
+    },
+    {
+      "id": "B5 이후 업적 지급: 미지 항목 원문 백업 유지",
+      "pass": true
+    },
+    {
+      "id": "C1 여러 미지 기록(3건): 개수 안내 정확",
+      "pass": true,
+      "actual": "알 수 없는 기록 3건을 제외했습니다(원본은 백업에 보관)."
+    },
+    {
+      "id": "C2 여러 미지 기록: 정상 1건 유지·원본 백업",
+      "pass": true
+    },
+    {
+      "id": "C3 여러 미지 업적(2건): 개수 안내 정확",
+      "pass": true,
+      "actual": "알 수 없는 업적 2건을 제외했습니다(원본은 백업에 보관)."
+    },
+    {
+      "id": "C4 여러 미지 업적: 정상 1건 유지·원본 백업",
+      "pass": true
+    },
+    {
+      "id": "D1 미지 기록 반복 6회 로드: 백업 쓰기 1회(반복 없음)",
+      "pass": true,
+      "actual": 1
+    },
+    {
+      "id": "D2 반복 로드 모두 정확한 안내",
+      "pass": true
+    },
+    {
+      "id": "D3 미지 업적 반복 6회 로드: 백업 쓰기 1회(반복 없음)",
+      "pass": true,
+      "actual": 1
+    },
+    {
+      "id": "E1 기존 가치 있는 백업: 이전 백업 보존(덮어쓰기 0)",
+      "pass": true,
+      "actual": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-27T00:00:00.000Z\",\"records\":[{\"bossId\":\"olderfuture\",\"mode\":\"normal\",\"difficulty\":\"easy\",\"survivalMs\":7777}]}"
+    },
+    {
+      "id": "E2 기존 가치 있는 백업: 백업 쓰기 0",
+      "pass": true,
+      "actual": 0
+    },
+    {
+      "id": "E3 새 원본 미보관: 안내가 백업 보관 성공을 주장하지 않음",
+      "pass": true,
+      "actual": "알 수 없는 기록 1건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다."
+    },
+    {
+      "id": "E4 백업 미확보 상태: 원본(미지 항목 포함) 조용히 덮어쓰지 않음",
+      "pass": true,
+      "actual": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-27T00:00:00.000Z\",\"records\":[{\"key\":\"chr"
+    },
+    {
+      "id": "E5 기존 백업이 현재 원본에 포함(가치 없음): 현재 원본으로 교체 가능",
+      "pass": true,
+      "actual": {
+        "writes": 1
+      }
+    },
+    {
+      "id": "E6 기존 업적 백업이 현재 원본에 포함(가치 없음): 현재 원본으로 교체",
+      "pass": true,
+      "actual": 1
+    },
+    {
+      "id": "F1 손상 기록: 원문 백업·안내 유지",
+      "pass": true,
+      "actual": "기록을 읽지 못했습니다. 원본은 백업에 보관했습니다."
+    },
+    {
+      "id": "F2 손상 업적: 원문 백업·안내",
+      "pass": true,
+      "actual": "업적을 읽지 못했습니다. 원본은 백업에 보관했습니다."
+    },
+    {
+      "id": "F3 손상 업적+백업 실패: 성공 안내 금지·실패 안내",
+      "pass": true,
+      "actual": "업적을 읽지 못했습니다. 원본 백업에도 실패했습니다."
+    },
+    {
+      "id": "F4 손상 기록+백업 실패: 성공 안내 금지·실패 안내",
+      "pass": true,
+      "actual": "기록을 읽지 못했습니다. 원본 백업에도 실패했습니다."
+    },
+    {
+      "id": "G1 미지 기록+백업 실패: 안내가 성공을 주장하지 않고 실패 표기",
+      "pass": true,
+      "actual": "알 수 없는 기록 1건을 제외했습니다. 원본 백업에 실패했습니다."
+    },
+    {
+      "id": "G2 미지 기록+백업 실패: 원본(미지 항목 포함) 조용히 덮어쓰지 않음",
+      "pass": true,
+      "actual": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-27T00:00:00.000Z\",\"records\":[{\"key\":\"chr"
+    },
+    {
+      "id": "G3 백업 복구 후: 백업 저장 + 새 기록 정상 커밋",
+      "pass": true,
+      "actual": {
+        "recovered": true,
+        "keys": [
+          "chrono",
+          "mirror"
+        ]
+      }
+    },
+    {
+      "id": "G4 백업 복구 후: 미지 항목 원문 복구 가능",
+      "pass": true
+    },
+    {
+      "id": "G5 락 계약: 무락 쓰기 0",
+      "pass": true,
+      "actual": 0
+    },
+    {
+      "id": "G6 미지 업적+백업 실패: 안내가 성공을 주장하지 않고 실패 표기",
+      "pass": true,
+      "actual": "알 수 없는 업적 1건을 제외했습니다. 원본 백업에 실패했습니다."
+    },
+    {
+      "id": "G7 미지 업적+백업 실패: 원본(미지 항목 포함) 조용히 덮어쓰지 않음",
+      "pass": true,
+      "actual": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-27T00:00:00.000Z\",\"unlocks\":[{\"id\":\"gear"
+    },
+    {
+      "id": "H1 상위 schemaVersion: 읽기 전용·안내 유지",
+      "pass": true,
+      "actual": "더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다."
+    },
+    {
+      "id": "H2 상위 schemaVersion: 백업 쓰기 0·원문 불변·기록 거부",
+      "pass": true
+    },
+    {
+      "id": "I1 저장 불가 환경: 예외 0",
+      "pass": true,
+      "actual": 0
+    },
+    {
+      "id": "I2 저장 불가 환경: 유한 재시도(무한 재시도 0)",
+      "pass": true,
+      "actual": {
+        "p": 0,
+        "b": 0
+      }
+    },
+    {
+      "id": "I3 저장 불가 환경: 원본(미지 항목 포함) 유지",
+      "pass": true
+    },
+    {
+      "id": "I4 localStorage 없음: 예외 0·memory 보관",
+      "pass": true,
+      "actual": {
+        "thrown": 0,
+        "storage": "memory"
+      }
+    }
+  ],
+  "scenarios": {
+    "unknownRecord1": {
+      "notice": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).",
+      "backupEqualsRaw": true,
+      "backupWrites": 1,
+      "validRecords": [
+        "chrono:normal:normal:survival"
+      ],
+      "submitIsNewBest": true,
+      "committed": true,
+      "savedKeysAfter": [
+        "chrono:10000",
+        "futureboss:2222"
+      ],
+      "backupStillRaw": true,
+      "backupWritesTotal": 1,
+      "lockWritesWhileHeld": 0,
+      "lockWritesWithoutLock": 0,
+      "maxActive": 1
+    },
+    "unknownAchievement1": {
+      "notice": "알 수 없는 업적 1건을 제외했습니다(원본은 백업에 보관).",
+      "backupEqualsRaw": true,
+      "backupWrites": 1,
+      "validUnlocks": [
+        "gear.rotorPerfect"
+      ],
+      "granted": true,
+      "savedIdsAfter": [
+        "gear.rotorPerfect",
+        "void.eventHorizon"
+      ],
+      "backupStillRaw": true
+    },
+    "multipleUnknownRecords": {
+      "notice": "알 수 없는 기록 3건을 제외했습니다(원본은 백업에 보관).",
+      "validRecords": 1,
+      "backupEqualsRaw": true
+    },
+    "multipleUnknownAchievements": {
+      "notice": "알 수 없는 업적 2건을 제외했습니다(원본은 백업에 보관).",
+      "validUnlocks": 1,
+      "backupEqualsRaw": true
+    },
+    "repeatLoadRecords": {
+      "loads": 6,
+      "backupWrites": 1,
+      "backupAttempts": 1,
+      "backupEqualsRaw": true,
+      "noticeEveryLoadAccurate": true
+    },
+    "repeatLoadAchievements": {
+      "loads": 6,
+      "backupWrites": 1,
+      "backupAttempts": 1,
+      "backupEqualsRaw": true
+    },
+    "existingValuableBackupRecord": {
+      "notice": "알 수 없는 기록 1건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.",
+      "previousBackupPreserved": true,
+      "backupWritesAfterLoad": 0,
+      "submitIsNewBest": true,
+      "primaryUnchangedAfterSubmit": true,
+      "viewPending": true,
+      "viewPendingReason": "storage",
+      "viewStorage": "memory",
+      "noticeAfterSubmit": "알 수 없는 기록 1건을 제외했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다."
+    },
+    "existingSupersededBackupRecord": {
+      "notice": "알 수 없는 기록 1건을 제외했습니다(원본은 백업에 보관).",
+      "backupReplacedWithCurrent": true,
+      "backupWrites": 1
+    },
+    "existingSupersededBackupAchievement": {
+      "backupReplacedWithCurrent": true,
+      "backupWrites": 1
+    },
+    "corruptRecords": {
+      "notice": "기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+      "backupEqualsRaw": true,
+      "records": 0
+    },
+    "corruptAchievements": {
+      "notice": "업적을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+      "backupEqualsRaw": true,
+      "unlocks": 0
+    },
+    "corruptAchievementsBackupFail": {
+      "notice": "업적을 읽지 못했습니다. 원본 백업에도 실패했습니다.",
+      "backup": null
+    },
+    "corruptRecordsBackupFail": {
+      "notice": "기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.",
+      "backup": null
+    },
+    "recordBackupFail": {
+      "notice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업에 실패했습니다.",
+      "backupPresentWhileFailing": true,
+      "submitIsNewBest": true,
+      "primaryUnchangedWhileFailing": true,
+      "viewAfterFailed": {
+        "storage": "memory",
+        "pendingSave": true,
+        "pendingReason": "storage",
+        "notice": "알 수 없는 기록 1건을 제외했습니다. 원본 백업에 실패했습니다."
+      },
+      "recoveredAfterBackupRestored": true,
+      "finalKeys": [
+        "chrono:10000",
+        "mirror:50000"
+      ],
+      "backupEqualsRaw": true,
+      "backupAttempts": 8,
+      "lockWritesWithoutLock": 0
+    },
+    "achievementBackupFail": {
+      "notice": "알 수 없는 업적 1건을 제외했습니다. 원본 백업에 실패했습니다.",
+      "backupPresentWhileFailing": false,
+      "grantResult": {
+        "granted": true,
+        "improved": false,
+        "unlock": {
+          "id": "void.eventHorizon",
+          "bossId": "void",
+          "difficulty": "hard",
+          "unlockedAt": "2026-12-28T01:18:07.852Z",
+          "firstUnlockedAt": "2026-12-28T01:18:07.852Z",
+          "metric": {
+            "key": "voidBandHoldMs",
+            "value": 7600,
+            "threshold": 7500
+          },
+          "run": {
+            "survivalMs": 90000,
+            "cycle": 1,
+            "stage": 4,
+            "outcome": "victory"
+          },
+          "schemaVersion": 1
+        }
+      },
+      "primaryUnchangedWhileFailing": true,
+      "backupAttempts": 3
+    },
+    "futureSchemaReadOnly": {
+      "readOnly": true,
+      "notice": "더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+      "backupPresent": false,
+      "backupWrites": 0,
+      "primaryUnchanged": true,
+      "blockedIsNewBest": false
+    },
+    "storageUnavailable": {
+      "thrown": 0,
+      "primaryIntact": true,
+      "attemptsPrimary": 0,
+      "attemptsBackup": 0,
+      "view": {
+        "storage": "memory",
+        "pendingSave": true,
+        "pendingReason": "storage"
+      }
+    },
+    "noLocalStorage": {
+      "thrown": 0,
+      "storage": "memory"
+    }
+  }
+}
