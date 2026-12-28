@@ -8,8 +8,16 @@
  * - 캐시 키는 (글꼴·정렬·색·그림자·문구·절대 좌표)뿐 — tick·진행도·남은 시간 숫자를 넣지 않는다
  *   (남은 시간은 표시 문자열 자체가 키라 0.1초 단위로 바뀐다).
  * - 상한(항목 수·바이트)을 넘으면 가장 오래 쓰지 않은 항목부터 퇴출한다.
- * - 캔버스 생성 실패·2D 컨텍스트 없음·drawImage 예외·비항등 변환(translate/scale 등) 시 기존 fillText 경로로 폴백한다
- *   (실패 키는 재시도하지 않음).
+ * - 변환 상태를 `identity` / `transformed` / `unavailable` 3상태로 구분한다(CMD-20261225-040 후보 A).
+ *   - `identity`: 기존 캐시 생성·재사용.
+ *   - `transformed`(화면 흔들림 translate 등 일시적 비항등 변환): 현재 프레임만 벡터 fillText로 폴백하고
+ *     실패 키로 등록하지 않는다. 항등 상태로 돌아오면 최초 스프라이트를 생성·재사용한다(기존 항목은 보존).
+ *   - `unavailable`(getTransform 예외)·캔버스 생성 실패·2D 컨텍스트 없음·drawImage 예외·텍스트 측정 실패:
+ *     기존처럼 실패 키로 등록하고 fillText로 폴백한다(실패 키는 재시도하지 않음).
+ * - 통계 의미: `hits`는 캐시 항목이 있어 재사용 경로에 들어간 호출 수(비항등 변환으로 이번 프레임 fillText로 그린 경우도 항목이
+ *   보존되므로 포함). `fallbacks`는 캐시 미스/실패 경로에서 벡터 fillText로 끝난 호출 수(실패 키·일시적 비항등 변환 미스 포함).
+ *   `failures`는 실제 생성·복사 실패 및 getTransform 예외(unavailable)로 실패 키가 된 횟수(일시적 비항등 변환은 제외).
+ *   `transientFallbacks`는 일시적 비항등 변환 때문에 이번 프레임 스프라이트를 쓰지 못한 호출 수(적중·미스 모두).
  *
  * 인스턴스 두 개를 쓴다.
  *  - `counterLabelTextCache`: '반격 타이밍' / '지금이다!' (후보 A)
@@ -37,6 +45,7 @@ export type CounterTextSpriteCacheStats = {
   evictions: number;
   failures: number;
   fallbacks: number;
+  transientFallbacks: number;
 };
 
 type Sprite = { canvas: HTMLCanvasElement; x: number; y: number; bytes: number };
@@ -73,25 +82,35 @@ function cacheKey(options: CounterCachedTextOptions): string {
   return `${options.font}|${options.align}|${options.color}|${options.shadowColor}|${options.shadowBlur}|${options.x}|${options.y}|${options.text}`;
 }
 
-/** 캔버스 변환이 항등행렬인지 — 절대 좌표 스프라이트를 그대로 쓸 수 있는지 판단. */
-function isIdentityTransform(ctx: CanvasRenderingContext2D): boolean {
+/**
+ * 캔버스 변환 상태 — 절대 좌표 스프라이트를 그대로 쓸 수 있는지 판단한다.
+ *  - 'identity': 항등행렬 → 기존 캐시 생성·재사용.
+ *  - 'transformed': 비항등(화면 흔들림 translate 등) → 이번 프레임만 벡터 폴백, 실패 키 미등록.
+ *  - 'unavailable': getTransform 예외 → 정상 항등으로 간주하지 않고 기존 실패 처리.
+ */
+function transformState(ctx: CanvasRenderingContext2D): 'identity' | 'transformed' | 'unavailable' {
   try {
     const m = ctx.getTransform();
-    return Math.abs(m.a - 1) < 1e-6 && Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && Math.abs(m.d - 1) < 1e-6 && Math.abs(m.e) < 1e-6 && Math.abs(m.f) < 1e-6;
+    const identity = Math.abs(m.a - 1) < 1e-6 && Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && Math.abs(m.d - 1) < 1e-6 && Math.abs(m.e) < 1e-6 && Math.abs(m.f) < 1e-6;
+    return identity ? 'identity' : 'transformed';
   } catch {
-    return false;
+    return 'unavailable';
   }
 }
 
-function buildSprite(ctx: CanvasRenderingContext2D, options: CounterCachedTextOptions): Sprite | null {
+type BuildOutcome = { sprite: Sprite | null; transient: boolean };
+
+function buildSprite(ctx: CanvasRenderingContext2D, options: CounterCachedTextOptions): BuildOutcome {
   try {
-    if (!isIdentityTransform(ctx)) return null;
+    const ts = transformState(ctx);
+    if (ts === 'transformed') return { sprite: null, transient: true };
+    if (ts === 'unavailable') return { sprite: null, transient: false };
     const metrics = ctx.measureText(options.text);
     const left = metrics.actualBoundingBoxLeft;
     const right = metrics.actualBoundingBoxRight;
     const ascent = metrics.actualBoundingBoxAscent;
     const descent = metrics.actualBoundingBoxDescent;
-    if (![left, right, ascent, descent].every((v) => Number.isFinite(v))) return null;
+    if (![left, right, ascent, descent].every((v) => Number.isFinite(v))) return { sprite: null, transient: false };
     const canvasW = ctx.canvas.width;
     const canvasH = ctx.canvas.height;
     const sx = Math.max(0, Math.floor(options.x - left - SHADOW_PAD));
@@ -100,13 +119,13 @@ function buildSprite(ctx: CanvasRenderingContext2D, options: CounterCachedTextOp
     const ey = Math.min(canvasH, Math.ceil(options.y + descent + SHADOW_PAD));
     const sw = ex - sx;
     const sh = ey - sy;
-    if (sw <= 0 || sh <= 0) return null;
+    if (sw <= 0 || sh <= 0) return { sprite: null, transient: false };
     // 같은 크기·같은 절대 좌표의 오프스크린 캔버스에서 기준선과 같은 fillText를 그린다.
     const full = document.createElement('canvas');
     full.width = canvasW;
     full.height = canvasH;
     const fo = full.getContext('2d');
-    if (!fo) return null;
+    if (!fo) return { sprite: null, transient: false };
     fo.font = options.font;
     fo.textAlign = options.align;
     fo.textBaseline = 'alphabetic';
@@ -118,11 +137,11 @@ function buildSprite(ctx: CanvasRenderingContext2D, options: CounterCachedTextOp
     canvas.width = sw;
     canvas.height = sh;
     const so = canvas.getContext('2d');
-    if (!so) return null;
+    if (!so) return { sprite: null, transient: false };
     so.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
-    return { canvas, x: sx, y: sy, bytes: sw * sh * 4 };
+    return { sprite: { canvas, x: sx, y: sy, bytes: sw * sh * 4 }, transient: false };
   } catch {
-    return null;
+    return { sprite: null, transient: false };
   }
 }
 
@@ -163,10 +182,15 @@ function draw(cache: Cache, ctx: CanvasRenderingContext2D, options: CounterCache
     cache.stats.fallbacks += 1;
   } else {
     cache.stats.misses += 1;
-    sprite = buildSprite(ctx, options);
+    const built = buildSprite(ctx, options);
+    sprite = built.sprite;
     if (sprite) {
       cache.stats.builds += 1;
       store(cache, key, sprite);
+    } else if (built.transient) {
+      // 일시적 비항등 변환 — 이번 프레임만 벡터 폴백, 실패 키로 등록하지 않는다.
+      cache.stats.transientFallbacks += 1;
+      cache.stats.fallbacks += 1;
     } else {
       cache.stats.failures += 1;
       if (cache.failedKeys.size < FAILED_KEY_CAP) cache.failedKeys.add(key);
@@ -174,20 +198,26 @@ function draw(cache: Cache, ctx: CanvasRenderingContext2D, options: CounterCache
     }
   }
 
-  if (sprite && isIdentityTransform(ctx)) {
-    const prevBlur = ctx.shadowBlur;
-    ctx.shadowBlur = 0;
-    try {
-      ctx.drawImage(sprite.canvas, sprite.x, sprite.y);
-      ctx.shadowBlur = prevBlur;
-      return;
-    } catch {
-      ctx.shadowBlur = prevBlur;
-      cache.stats.failures += 1;
-      cache.stats.fallbacks += 1;
-      if (cache.failedKeys.size < FAILED_KEY_CAP) cache.failedKeys.add(key);
-      cache.entries.delete(key);
-      cache.stats.bytes -= sprite.bytes;
+  if (sprite) {
+    const ts = transformState(ctx);
+    if (ts === 'identity') {
+      const prevBlur = ctx.shadowBlur;
+      ctx.shadowBlur = 0;
+      try {
+        ctx.drawImage(sprite.canvas, sprite.x, sprite.y);
+        ctx.shadowBlur = prevBlur;
+        return;
+      } catch {
+        ctx.shadowBlur = prevBlur;
+        cache.stats.failures += 1;
+        cache.stats.fallbacks += 1;
+        if (cache.failedKeys.size < FAILED_KEY_CAP) cache.failedKeys.add(key);
+        cache.entries.delete(key);
+        cache.stats.bytes -= sprite.bytes;
+      }
+    } else if (ts === 'transformed') {
+      // 항목은 있으나 현재 프레임이 비항등 변환 — 이번 프레임만 벡터 폴백(항목·실패 키 상태 보존).
+      cache.stats.transientFallbacks += 1;
     }
   }
   // 폴백: 기준선과 같은 fillText.
@@ -198,7 +228,7 @@ function createCounterTextCache(maxEntries: number, maxBytes: number): CounterTe
   const cache: Cache = {
     entries: new Map(),
     failedKeys: new Set(),
-    stats: { entries: 0, maxEntries, bytes: 0, peakBytes: 0, maxBytes, builds: 0, hits: 0, misses: 0, evictions: 0, failures: 0, fallbacks: 0 },
+    stats: { entries: 0, maxEntries, bytes: 0, peakBytes: 0, maxBytes, builds: 0, hits: 0, misses: 0, evictions: 0, failures: 0, fallbacks: 0, transientFallbacks: 0 },
   };
   return {
     draw: (ctx, options) => draw(cache, ctx, options),
@@ -208,7 +238,7 @@ function createCounterTextCache(maxEntries: number, maxBytes: number): CounterTe
       cache.failedKeys.clear();
       cache.stats = {
         entries: 0, maxEntries: cache.stats.maxEntries, bytes: 0, peakBytes: 0, maxBytes: cache.stats.maxBytes,
-        builds: 0, hits: 0, misses: 0, evictions: 0, failures: 0, fallbacks: 0,
+        builds: 0, hits: 0, misses: 0, evictions: 0, failures: 0, fallbacks: 0, transientFallbacks: 0,
       };
     },
     setMaxEntries: (value) => {
