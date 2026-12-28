@@ -7,7 +7,7 @@
 - 채택 후보: **`5854e09`**(CMD-031 후보 B) — `origin/main 152c6c6`에서 직접 분기한 **독립 커밋 `fb214bf`**로 재적용(후보 A `ef22345` 이력 미포함 · `git show 5854e09:src/game/render.ts`와 바이트 동일 확인)
 - 작업 격리: worktree **`/workspace/BBS_beta_643_release_cmd032`** · 브랜치 **`tmp/beta-643-release-cmd032`** (기존 worktree 무수정)
 - 버전: **`Beta 6.4.3`** (PATCH) · 게시 시작 시각 **`2026.12.28 16:35 KST`** (`#8259` `YYYY.MM.DD HH:MM KST` · 패치노트 최상단 = 버전·패치노트 편집 시점)
-- 상태: **배포 완료 `c8e4cc4`** (일반 fast-forward push 16:47:10–16:47:12 KST · Actions `Deploy to GitHub Pages` **run `52250770064` success** · deploy 완료 **16:48:07 KST**) · **양쪽 라이브 스모크 59/59 × Pages·Vercel 통과** · GPT 최종 검수 대기(`FIXED_LIVE` 표기 보류)
+- 상태: **배포 완료 `c8e4cc4`** (일반 fast-forward push 16:47:10–16:47:12 KST · Actions `Deploy to GitHub Pages` **run `52250770064` success** · deploy 완료 **16:48:07 KST**) · **양쪽 라이브 스모크 59/59 × Pages·Vercel 통과** · **GPT 최종 배포 검수 합격 `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`**(2026-12-28 17:16 KST · 35s · 원문 `docs/data/beta-643/release/gpt_review_cmd032.txt`) · `BAL-01` **`FIXED_LIVE`** · 다음 `CMD-20261225-033` 기록(착수 안 함)
 
 ---
 
@@ -177,6 +177,7 @@ git commit -m "revert: Beta 6.4.3 -> Beta 6.4.2 (152c6c6 / 7198bc0 기준)"
 git push origin HEAD:main
 ```
 - **P0-C로 사전 검증 완료**: `fb214bf` 단독 revert 시 `src/game/render.ts`가 `152c6c6`과 바이트 동일하고 `src·public·package.json·tests` diff 0줄(문서 제외).
+- **P0-C 원자료 표기 보완(GPT CMD-032 최종 검수)**: `p0/rollback.json`의 `release worktree HEAD`는 **실제 버전 커밋 `c8e4cc4` 적용 전의 후보 HEAD(`fb214bf`) 기준** 검증이다(버전 반영 후 `fb214bf`만 revert하면 타이틀·패치노트는 Beta 6.4.3으로 남는다). **검격 표시 코드만 복원 = `fb214bf` revert** / **Beta 6.4.2 전체 릴리스 복원 = `c8e4cc4` → `fb214bf` 역순 revert**로 구분한다.
 - **주의**: ① 이후 업데이트가 추가된 상태에서는 `152c6c6..origin/main` 전체를 무조건 revert하지 않는다 — Beta 6.4.3 관련 커밋(`c8e4cc4`·`fb214bf`)만 식별해 revert하고 이후 변경은 보존한다 ② 부분 롤백 시 `package.json` 전체 복원 금지 — 이번 CMD의 `test:chrono-blade-cmd031` 항목과 체인 한 조각만 수동 제거하고 이후 테스트 체인은 보존한다 ③ 역사 문서·QA 원자료(`docs/data/beta-643/`·`docs/data/chrono-blade-visibility-cmd031/`·`scripts/beta643*`·`chronoBladeCmd032*`)·사용자 저장 데이터(`localStorage`)는 롤백 과정에서도 보존한다.
 - 현재 정상 운영 중이므로 실제 롤백은 진행하지 않는다.
 
@@ -187,3 +188,24 @@ git push origin HEAD:main
 사람 직접 플레이·청취 0 · Android/iOS 실기기 0 · Firefox/WebKit 0(Chromium만 설치) · 하드웨어 GPU 0 · 물리 120/144Hz 0 · **광과민 안전성·사람의 실가독성 보증 아님**(headless Chromium 소프트웨어 래스터·가상 rAF/CPU 스로틀 모사) · 실제 Supabase 쓰기 0(라이브 GET 읽기만 · 테스트 컨텍스트 DB 요청 0) · 10분 단일 자연 생존 미달(`LONG_RUN_NATURAL_SURVIVAL_PENDING`) · 시각 픽셀 변화 후속(`VISUAL_FLICKER_FOLLOWUP_PENDING`) · Web Locks 미지원 다중 탭 저장 유실은 기술적 미해결(`RISK_DISCLOSED — TECHNICAL_FIX_PENDING` · `FIXED_LIVE` 금지) · 혼합 버전 경합(`MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING`).
 
 ---
+
+## 8. GPT 최종 배포 검수 결과 및 다음 CMD 기록 (2026-12-28 17:16 KST · 35s 처리)
+
+- **판정**: **최종 배포 검수 합격 `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`** · `FINAL_TECHNICAL_REVIEW: PASS` · `RELEASE_COMMIT: c8e4cc4` · `ACCEPTED_CODE: fb214bf` · 라이브 버전 **Beta 6.4.3** · 최종 배포 게이트 **16/16** · 전체 단위 테스트 6,620건 · GitHub Pages 59/59 · Vercel 59/59 · 게임 상태 동등성 79/79 · 충돌 판정 변경 0줄 · `ROLLBACK_REQUIRED: NO` · `BAL-01: FIXED_LIVE` · 원문 `docs/data/beta-643/release/gpt_review_cmd032.txt`(ChatGPT 스레드 `6b1fcada-cb04-83e8-9c81-6d29bca0c854`).
+- **P0~P5 검수**: 전 항목 PASS — P0-A 실제 rAF 성능(지정 5% 회귀 기준 충족 · 저사양 기본형 1차 −2.45%·재측정 +1.23% 차이는 환경 변동 가능성으로 보고 추가 재측정 +1.23%를 성능 향상 증거로 해석하지 않음 · Canvas 호출 +1.3~1.9% 예상 비용 수용) · P0-B 상태 79/79·digest 19/19 · P0-C 독립 B 커밋 revert로 코드 복원 확인 · P1 A안 미포함·패치노트 확정 문구 반영 · P2 16항·30스위트 6,620건 · P3 일반 fast-forward·Actions 성공 · P4 총 118/118 체크 · P5 계획서·릴리스 기록 갱신 확인. 자율 배포 절차는 승찬님 `#8171`·`#8182`·`#8202`·`#8238` 운영 지침에 부합.
+- **문서 보완 사항(릴리스 결함 아님)**:
+  - 라이브에서 측정한 `R+148` 등은 **적색 채널 변화량** — 전체 휘도 증가량·광과민 안전성 지표로 혼용하지 않는다. 사람의 실제 가독성·광과민 안전성까지 보장하는 판정은 내리지 않는다.
+  - 롤백 절차 구분: **검격 표시 코드만 복원 = `fb214bf` revert** / **Beta 6.4.2 전체 릴리스 복원 = `c8e4cc4` → `fb214bf` 역순 revert** · 역사 문서·검증 증거 보존 · 사용자 저장 데이터 보존 · 현재 롤백 불필요.
+  - P0-C 원자료의 `release worktree HEAD` 표현은 **실제 버전 커밋 적용 전의 후보 HEAD** 기준임을 명시(버전 반영 후 `fb214bf`만 revert하면 타이틀·패치노트는 Beta 6.4.3으로 남음).
+  - Vercel env-less 예상 DB 저장 거부 5건(`expectedEnvlessDbErrors: 5`)은 기존 환경 계약에 따른 결과로 결함 아님.
+  - `BAL-01`의 `FIXED_LIVE`는 검격 위험 범위 시각화 개선이 라이브에 정상 반영되었다는 의미로 한정한다(전체 크로노 난이도·사람 시각 안전성 검증 완료 아님).
+- **추적 상태 확정**: `BAL-01 크로노 검격 위험 범위 표시` → **`FIXED_LIVE`** · `LONG_RUN_NATURAL_SURVIVAL_PENDING` 유지 · `VISUAL_FLICKER_FOLLOWUP_PENDING` 유지 · Firefox/WebKit·실기기 검증 미검증 유지 · BAL-02~05 사용자 체감 대기 · BAL-06 후보 보존 · `MIRROR_DIFFICULTY_FOLLOWUP_PENDING` 유지(현행 밸런스 동결) · Web Locks 미지원 기록·업적 경합 `RISK_DISCLOSED — TECHNICAL_FIX_PENDING` · 혼합 버전 저장 경합 유지 · Glitch 신규 개발·출시 미승인 · Root 실제 제작 미승인.
+- **다음 작업 `CMD-20261225-033` — 4보스 브라우저 호환성·모바일 환경·장시간 안정성 확대 QA**(기록만 · **착수 안 함**): 로컬 QA 승인 · 제품 코드 변경 금지 · 배포 금지 · 기준 라이브 Beta 6.4.3 · 기준 코드 `c8e4cc4` · 기준 main 착수 시 최신 정상 main 확인 · worktree `/workspace/BBS_cross_platform_qa_cmd033` · 브랜치 `tmp/cross-platform-qa-cmd033` · 작업 유형 분석·계측·자동 QA · 버전 변경 없음 · 이번 사이클 기록·보고만.
+  - **P0 실행 환경 조사**: Chromium / Firefox / WebKit / Android Chrome / iOS Safari / 하드웨어 GPU / 120Hz·144Hz — 실행 가능한 경우만 실제 엔진 검증, 불가 시 `ENVIRONMENT_UNAVAILABLE` 또는 `NOT_TESTED`로 기록하고 나머지 계속 · **UA 변경 대체 금지**.
+  - **P1 브라우저 엔진별 필수 호환성 15항**: 초기 실행 · 코드 스플리팅 · 패치노트 · 보스 초상화 · 전투(4보스 진입·공격·반격·복귀) · 크로노 검격 · 기어 캐시 · 보이드 압축 · 미러(C1/G1/V1/M1·G1 효과음) · 오디오 · 입력 · 일시정지 · 저장 · Web Locks · 자원 정리 — 엔진 간 PNG 바이트 일치 요구 금지, 공격 상태·기하학적 표시 범위·충돌 판정·공격 시간표 동일성·폴백 검증.
+  - **P2 모바일 환경 확대 QA**: 320×568 · 360×640 · 390×844 · 430×932 · 768×1024 · 1024×768 (전부 **모바일 모사** — 실기기 검증 대체 아님) · 조이스틱 자동/항상/끔 · 터치 이동·반격·다중 입력·해제 · 회전·일시정지 · 패치노트·설정·기록 안내 · 경고선·위험 경계 공간 · 넘침·버튼 접근 불가·전투 화면 가림.
+  - **P3 장시간 안정성 3분리**: A. 장시간 실제 rAF 세션(보스별 10분 이상 연속 목표 · 30~60초 간격 FPS·steps/s·배열 크기·rAF/타이머·리스너·캐시·heap·AudioContext·입력 고착·재도전 자원 정리 · 300초 셸 제한 시 실제 측정 시간만 기록) · B. 단일 자연 자동 생존(보스별 최대 5시드 · 무적·회복·피해 무효화·공격 삭제·판 합산 금지 · **10분 달성은 CMD-033 전체 필수 합격 조건 아님** · 기존 최장 크로노 3:03.9·기어 3:21.5·보이드 5:36.3·미러 1:32) · C. 가상 rAF 후기 구조 검증(1~20사이클 · 후기 전이·배열 상한·시간표 위반·HUD·캐시·반격·일시정지·전환 계약 · B와 별도 표).
+  - **P4 Web Locks·저장 안전성 교차 확인**: 정상 지원=배타 락 · 명확한 미지원=폴백+한 탭 안내 · 락 거부/타임아웃=보류·무락 쓰기 금지 · 판별 불명확·getter 예외=fail-closed · 손상 데이터=원문 백업 보존·안내 · 상위 스키마=읽기 전용. IndexedDB 정본·localStorage 리스·저장 스키마 변경은 범위 제외.
+  - **P5 합격 기준 15항**: 환경 구분 · 실행 가능 브라우저 필수 기능 QA · 모바일·태블릿 확대 · 크로노 검격 비회귀 · 4보스 전투·입력·반격 계약 · 오디오·저장 계약 · 장시간 세션 추이 기록 · 자연 생존·실시간·가상 검증 분리 · 결함 재현 절차·우선순위 · 공식 **30스위트 6,620건** 유지 · frame-pacer 64/64 · typecheck·`eslint src`·build 통과 · 음원 5트랙 SHA-256 불변 · 제품 코드·버전·저장 정책 변경 0 · 운영 DB 요청·쓰기·원격 push·배포 0. 실행 불가 항목 억지 PASS 금지, PASS·FAIL·N/A·미검증 구분 보고, 결함 발견 시 이번 CMD 임의 수정 금지.
+  - **산출물**: `docs/CROSS_PLATFORM_LONG_RUN_QA_CMD033_20261228.md` · `docs/data/cross-platform-qa-cmd033/{environment,browser,mobile,long-run,storage,summary.json}`.
+- **최종 코드**: `CMD-20261225-032: COMPLETED / LIVE_VERSION: Beta 6.4.3 / RELEASE_COMMIT: c8e4cc4 / ACCEPTED_CODE: fb214bf / FINAL_TECHNICAL_REVIEW: PASS / LIVE_VERIFIED: TRUE / RELEASE_ACCEPTED: TRUE / LIVE_QA_PAGES: 59/59 / LIVE_QA_VERCEL: 59/59 / ROLLBACK_REQUIRED: NO / BAL-01: FIXED_LIVE / NEXT_CMD: CMD-20261225-033 / NEXT_TASK: CROSS_PLATFORM_LONG_RUN_QA / PRODUCT_CODE_CHANGE: NOT_AUTHORIZED / DEPLOYMENT: NOT_AUTHORIZED / CURRENT_CYCLE: RECORD_AND_REPORT_ONLY`.
