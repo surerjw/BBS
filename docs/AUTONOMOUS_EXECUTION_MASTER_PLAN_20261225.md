@@ -462,3 +462,12 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 - **추적**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED_LOCAL — TECHNICAL_FIX_PENDING`**(Beta 6.4.2 배포 후 최종 검수 통과 시 `RISK_DISCLOSED — TECHNICAL_FIX_PENDING`) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 미해결 유지 · `FIXED_LIVE` 3건 유지 · IndexedDB 정본 장기 조건부 후보 보존(추가 구현 착수 금지).
 - **다음 작업 `CMD-20261225-029` — Beta 6.4.2 저장 안내 개선 최종 검증 및 자율 배포**(READY_FOR_NEXT_CYCLE · PATCH · 기준 Beta 6.4.1 `de66fec`/origin/main `7dc8b22` · 후보 `ca40ece`·`0811c04` · worktree `/workspace/BBS_beta_642_release_cmd029` · 브랜치 `tmp/beta-642-release-cmd029` · 롤백 Beta 6.4.1 `de66fec`/배포 직전 정상 main · P0~P5; 배포 후 GPT 검수 `LIVE_VERIFIED`/`RELEASE_ACCEPTED`/`COMPLETED`) · **`CMD-20261225-030`** 4보스 난이도·게임성 종합 비교 예정(분석·설계 전용).
 - **이번 사이클**: 검수 결과·CMD-029 지시 기록·보고만 — 추가 구현·push·배포 0.
+
+
+## 2026-12-28 — CMD-20261225-029 완료: Beta 6.4.2 저장 안내 개선 최종 검증·자율 배포·양쪽 라이브 스모크
+
+- 기준 라이브 Beta 6.4.1 `de66fec` · 배포 직전 `origin/main` `7dc8b22` → **릴리스 `7198bc0`**(일반 ff push 14:11:36 KST · Actions `52229613804` success 14:12:33 KST · 게시 시작 `2026.12.28 14:00 KST`). 롤백 기준 Beta 6.4.1 `de66fec` / `7dc8b22`(`docs/RELEASE_PREP_BETA_6_4_2_20261228.md` §6).
+- **P0 환경 판별 getter 예외 경계**: 수정 전 `b0c46e0`에서 `navigator.locks.request` getter 예외 전파·`navigator` 접근 예외 `unsupported` 오판 재현 → 공용 판별 함수만 최소 수정(`561a6de`: navigator 접근 예외 `unclear` · request getter 접근 try/catch → `unclear`·예외 전파 0) → 영구 회귀 `tests/storageLockBoundaryCmd029.test.ts` **40건**(Node + react-dom/server UI 렌더). 기록 병합·업적 지급·저장 스키마·백업 정책 변경 0.
+- **P1/P2**: 릴리스 커밋 `7198bc0` — 타이틀 `Beta 6.4.2` · 패치노트 4항·41항목·`2026.12.28 14:00 KST` · `src/game`·`public` 0줄 · **29스위트 6,343건**(기존 28스위트 6,303 + P0 40) · 저장 안내 QA 64/64 · frame-pacer 64/64 · G1 278/278 · build `index-BCrRUHSN.js` 288,995 B(+429 B·+0.149%) · 타이틀 조작 60ms/230ms · 음원 SHA 불변 · DB 0 · dist glitch 0.
+- **P4**: Pages·Vercel 실시간+가상 rAF 라이브 스모크 **53/53 ×양쪽**(타이틀 6.4.2·패치노트 4항·41항목·청크 0→1→1·정상 안내 0·미지원 타이틀/4보스 결과 안내·연습 제외·320/390 넘침/버튼 접근성·락 거부/타임아웃 무락 0·손상 백업·상위 스키마·히든 1/4·4보스 진입/BGM·mirror 59.35초·DB 쓰기 0·오류 0).
+- **GPT 최종 검수**: 아래 `GPT_TO_PICKLE.md` 기록 참조. 다음 작업 `CMD-20261225-030`(4보스 난이도·게임성 종합 비교)은 착수하지 않고 기록·보고만 한다.

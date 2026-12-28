@@ -1,0 +1,188 @@
+{
+  "command": "CMD-20261225-029",
+  "phase": "P2",
+  "generatedAt": "2026-12-28 (Asia/Seoul)",
+  "base": {
+    "live": "Beta 6.4.1 de66fec",
+    "originMain": "7dc8b22",
+    "candidate": "b0c46e0 (CMD-20261225-028)",
+    "p0FixCommit": "561a6de"
+  },
+  "worktree": "/workspace/BBS_beta_642_release_cmd029",
+  "branch": "tmp/beta-642-release-cmd029",
+  "typecheck": {
+    "exit": 0,
+    "log": "runlogs/typecheck.log"
+  },
+  "eslint": {
+    "src": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 1,
+      "warning": "BossBattle.tsx:1266 react-hooks/exhaustive-deps (7dc8b22 기존 경고, 신규 0)",
+      "log": "runlogs/eslint-src.log"
+    },
+    "full": {
+      "exit": 1,
+      "problems": 120,
+      "errors": 110,
+      "warnings": 10,
+      "baselineAt7dc8b22": { "problems": 120, "errors": 110, "warnings": 10 },
+      "newProblems": 0,
+      "log": "runlogs/eslint-all.log"
+    }
+  },
+  "tests": {
+    "existingSuites": 28,
+    "existingTests": 6303,
+    "newSuites": 1,
+    "newTests": 40,
+    "totalSuites": 29,
+    "totalTests": 6343,
+    "allPass": true,
+    "splitRunNote": "shell 300초 상한 때문에 4개 그룹으로 분할 실행(전부 exit 0·누락 0): group1 nickname→playtest(8) · group2 gear-twin-room→void-endless(5) · group3 mirror→records-weblocks(8) · group4 mirror-edge→storage-lock-boundary-cmd029(8). 기존 28스위트 6,303건 유지 + P0 신규 storageLockBoundaryCmd029 40건 = 29스위트 6,343건.",
+    "suites": {
+      "nickname": 76,
+      "auth": 67,
+      "chronoCurve": 404,
+      "achievements": 51,
+      "voidBoss": 545,
+      "voidCollapseFade": 37,
+      "gearKnight": 81,
+      "playtest": 91,
+      "gearTwinThrowRoom": 1398,
+      "gearEndless": 205,
+      "gearEndless812": 485,
+      "voidDodge": 51,
+      "voidEndless": 104,
+      "mirrorBoss": 984,
+      "mirrorGenerator": 255,
+      "mirrorRender": 56,
+      "mirrorBattle": 122,
+      "mirrorRampage": 31,
+      "soundBgm": 139,
+      "recordsIntegrity": 89,
+      "recordsWebLocks": 197,
+      "mirrorEdge": 490,
+      "gearBalance640": 55,
+      "mirrorSfxTiming": 37,
+      "recordsBackupIntegrity": 41,
+      "achievementIntegrity": 121,
+      "beta641BackupBoundary": 41,
+      "storageNoticeCmd028": 50,
+      "storageLockBoundaryCmd029": 40
+    },
+    "requiredExistingCounts": {
+      "recordsWebLocks": 197,
+      "recordsBackupIntegrity": 41,
+      "achievementIntegrity": 121,
+      "beta641BackupBoundary": 41,
+      "storageNoticeCmd028": 50
+    },
+    "logs": [
+      "runlogs/npm-test-group1.log",
+      "runlogs/npm-test-group2.log",
+      "runlogs/npm-test-group3.log",
+      "runlogs/npm-test-group4.log",
+      "runlogs/p0-storage-lock-boundary.log"
+    ]
+  },
+  "p0LockBoundary": {
+    "file": "p0-lock-boundary.json",
+    "regression": "tests/storageLockBoundaryCmd029.test.ts",
+    "passed": 40,
+    "failed": 0,
+    "reproducedBeforeFix": "navigator.locks.request getter 예외 전파 + navigator 접근 예외 unsupported 오판 → 공용 판별 함수 최소 수정(별도 커밋 561a6de)"
+  },
+  "framePacer": {
+    "passed": 64,
+    "total": 64,
+    "exit": 0,
+    "log": "runlogs/frame-pacer.log"
+  },
+  "g1Sfx": {
+    "file": "g1-sfx.json",
+    "allPass": true,
+    "G1": "278/278 onTime·delayed 0·missed 0·duplicates 0·maxLag 0",
+    "V1": "34/34",
+    "C1": "90/90",
+    "M1": "94/94",
+    "log": "runlogs/g1-sfx.log"
+  },
+  "storageNoticeBrowserQa": {
+    "harness": "scripts/beta642StorageNoticeQa.mjs (CMD-028 하네스 출력 경로·포트만 조정한 사본)",
+    "file": "storage-notice-qa/p2-browser-qa.json",
+    "passed": 64,
+    "failed": 0,
+    "total": 64,
+    "dbBlocked": 0,
+    "shots": "storage-notice-qa/shots/",
+    "log": "runlogs/storage-notice-qa.log"
+  },
+  "uiConditions": {
+    "harness": "scripts/beta642UiConditions.mjs (beta641UiConditions의 Beta 6.4.2 판·출력 경로 사본)",
+    "file": "ui-conditions.json",
+    "passed": 10,
+    "total": 10,
+    "allPassed": true,
+    "dbRequests": 0,
+    "titleInteractiveMs": { "desktop": 60, "mobile4x390x844": 230, "baselineBeta641": { "desktop": 58, "mobile4x390x844": 259 } },
+    "fourBossReentry": "chrono 331/284ms · gearknight 288/289ms · void 302/285ms · mirror 318/279ms — bossTurn·캔버스 정상·오류 0·DB 0",
+    "subscriptionsMax": { "ach": 1, "rec": 1 },
+    "log": "runlogs/ui-conditions.log"
+  },
+  "build": {
+    "mode": "env-less vite build (VITE_SUPABASE_URL/ANON_KEY 미설정)",
+    "exit": 0,
+    "indexJs": { "file": "index-BCrRUHSN.js", "bytes": 288995, "gzip": "86.47 kB" },
+    "baselineBeta641": { "file": "index-BTZ5q8md.js", "bytes": 288566 },
+    "candidateCmd028": { "file": "index-DmJDfr6e.js", "bytes": 288947 },
+    "deltaVsBeta641": { "bytes": 429, "percent": 0.149 },
+    "css": { "file": "index-BGBmzMyn.css", "bytes": 38123 },
+    "bossChunks": {
+      "BossBattle-Zq64-Zbv.js": 35766,
+      "GearKnightBattle-B-njyhlQ.js": 33716,
+      "VoidBattle-BeurIpU0.js": 49561,
+      "MirrorBattle-BePjUdzR.js": 54209,
+      "PatchNotesModal-B0Zc8H-2.js": 49022
+    },
+    "log": "runlogs/vite-build.log"
+  },
+  "audioSha256": {
+    "publicEqualsDist": true,
+    "unchangedVsBaseline": true,
+    "chrono": "244c7506dcecbdba",
+    "gearknight": "26bad07eebf03fa1",
+    "mirror": "dac87311560b0376",
+    "title": "280d1dba31dd433e",
+    "void": "649d59566076ba9b",
+    "bytes": { "chrono": 1393101, "gearknight": 1393101, "mirror": 950482, "title": 1393101, "void": 2148765 }
+  },
+  "boundaries": {
+    "srcGamePublicDiffLines": 0,
+    "dbWritesLocalQa": 0,
+    "distGlitchFiles": 0,
+    "releaseVersion": "Beta 6.4.2",
+    "patchNotesEntries": 41,
+    "patchNotesTop": { "version": "Beta 6.4.2", "date": "2026.12.28 14:00 KST", "title": "기록 및 업적 저장 안내 개선", "tag": "안정성", "icon": "ShieldCheck", "changes": 4 },
+    "glitchRoot": 0
+  },
+  "gates16": {
+    "1_typecheck0": true,
+    "2_eslintSrc0NewWarn0": true,
+    "3_existing28Suites6303": true,
+    "4_p0Regression40": true,
+    "5_framepacer64": true,
+    "6_storageNoticeQa64": true,
+    "7_recordsWebLocks197": true,
+    "8_recordsAchievementsBackupIntegrity": true,
+    "9_achievementMultitabIntegrity": true,
+    "10_mirrorG1Sfx278": true,
+    "11_viteBuild": true,
+    "12_loadingPerfNoMajorRegression": true,
+    "13_audio5ShaUnchanged": true,
+    "14_dbRequestsWrites0Local": true,
+    "15_gameEngineDifficulty0": true,
+    "16_glitchRoot0": true
+  }
+}

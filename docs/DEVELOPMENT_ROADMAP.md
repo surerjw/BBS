@@ -2115,3 +2115,11 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **판정**: CMD-028 기술 검수 합격·`COMPLETED` · **Beta 6.4.2 릴리스 후보 채택**(PATCH · 초기 JS +381 B·+0.132% · 공식 테스트 기준선 **28스위트 6,303건**) · 패치노트 4항 확정(「기록 및 업적 저장 안내 개선」) · 배포 전 추가 경계: 환경 판별 getter 예외 경계(CMD-029 P0).
 - **추적**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` → **`RISK_DISCLOSED_LOCAL — TECHNICAL_FIX_PENDING`**(Beta 6.4.2 배포·최종 검수 후 `RISK_DISCLOSED — TECHNICAL_FIX_PENDING`) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지.
 - **다음 작업 `CMD-20261225-029`**: Beta 6.4.2 저장 안내 개선 최종 검증 및 자율 배포(worktree `/workspace/BBS_beta_642_release_cmd029` · 브랜치 `tmp/beta-642-release-cmd029` · 후보 `ca40ece`·`0811c04` · 롤백 Beta 6.4.1 `de66fec`/배포 직전 정상 main) · 이후 **`CMD-20261225-030`** 4보스 난이도·게임성 종합 비교 예정(분석·설계 전용). 이번 사이클 착수·push·배포 0.
+
+
+## 2026-12-28 — Beta 6.4.2 릴리스 완료(CMD-20261225-029) · 저장 위험 안내 개선 라이브
+
+- **릴리스**: Beta 6.4.2(`7198bc0`) 라이브 — Web Locks 미지원 환경 기록·업적 저장 한계 안내(타이틀 기록 영역 + 4보스 결과 동일 정책 · 정상 지원/불명확 환경 미표시) + CMD-029 P0 `storageLockEnvironment` getter 예외 경계(`561a6de`). 게이트 16항 · 29스위트 6,343건(기존 28스위트 6,303 + P0 40) · 저장 안내 QA 64/64 · G1 278/278 · Actions `52229613804` success · Pages/Vercel 라이브 53/53 ×양쪽. 상세 `docs/RELEASE_PREP_BETA_6_4_2_20261228.md`.
+- **추적 상태**: `RECORDS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING`·`ACHIEVEMENTS_NO_WEBLOCKS_MULTITAB_FOLLOWUP_PENDING` = `RISK_DISCLOSED_LOCAL — TECHNICAL_FIX_PENDING`(Beta 6.4.2 배포 완료·GPT 최종 검수 대기 → 통과 시 `RISK_DISCLOSED — TECHNICAL_FIX_PENDING` 확정 · 저장 안전성 자체의 해결 아님 · `FIXED_LIVE` 금지) · `MIXED_VERSION_STORAGE_CONCURRENCY_FOLLOWUP_PENDING` 유지 · `FIXED_LIVE` 3건 유지.
+- **다음 실행 로드맵**: `docs/NEXT_UPDATE_PLAN_20261228.md`(APPROVED) 기준 ① Beta 6.4.1 완료 ② Beta 6.4.2(저장 안내 안정성 PATCH) **배포 완료** ③ `CMD-20261225-030` 기존 4보스 난이도·게임성 종합 비교(분석·설계 전용) ④ 실기기·브라우저 호환성·장시간 검증 ⑤ Glitch v1 정합성 점검(로컬 한정) ⑥ 승찬님 직접 플레이 피드백 최우선 ⑦ Root 설계 문서 한정.
+- **미검증 유지**: 사람 직접 플레이·청취·Android/iOS 실기기·Firefox/WebKit·하드웨어 GPU·물리 120/144Hz·10분 단일 자연 생존·혼합 버전 경합·Web Locks 미지원 동시 저장(완화 안내만 — 기술적 미해결).

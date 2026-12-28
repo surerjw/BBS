@@ -1,0 +1,44 @@
+{
+  "command": "CMD-20261225-029",
+  "phase": "P0",
+  "generatedAt": "2026-12-28 (Asia/Seoul)",
+  "regressionTest": "tests/storageLockBoundaryCmd029.test.ts",
+  "npmScript": "test:storage-lock-boundary-cmd029",
+  "preFixReproduction": {
+    "runOn": "b0c46e0 (CMD-028 candidate, unfixed storageLockEnvironment.ts)",
+    "result": "FAIL — navigator.locks.request getter 예외가 lockEnvironment()에서 그대로 전파됨 (SecurityError: request getter at storageLockEnvironment.ts:47 → isLegacySyncAllowed → 안내/저장 호출부 전파)",
+    "failDetail": [
+      "C1 navigator.locks.request getter 예외 → 예외 전파 0·unclear — null",
+      "예외: Error: SecurityError: request getter at lockEnvironment (storageLockEnvironment.ts request 속성 접근)"
+    ],
+    "navigatorAccessExceptionBeforeFix": "unsupported 반환(기존 bestRecords.ts·achievements.ts 원문 그대로) → 명확한 미지원으로 오판해 무락 동기 쓰기 허용 → CMD-029 P0 기준 위반"
+  },
+  "fix": {
+    "file": "src/lib/storageLockEnvironment.ts (공용 판별 함수만 최소 수정)",
+    "changes": [
+      "navigator 자체 접근 try/catch: return { kind: 'unsupported' } → return { kind: 'unclear' } (fail-closed)",
+      "navigator.locks.request 속성 getter 접근을 try/catch로 감싸 예외 전파 없이 { kind: 'unclear' } 반환",
+      "unsupported 조건은 그대로: navigator 없음/null·non-object, navigator.locks undefined/null"
+    ]
+  },
+  "checks": {
+    "A_locksUndefined": "unsupported + isLegacySyncAllowed=true + 미지원 안내 반환 (A1~A3)",
+    "B_locksGetterThrow": "unclear + isLegacySyncAllowed=false + 안내 null, 예외 전파 0 (B1~B3)",
+    "C_requestGetterThrow": "unclear + isLegacySyncAllowed=false + 안내 null, 예외 전파 0 (C1~C3)",
+    "D_navigatorAccessThrow": "unclear + isLegacySyncAllowed=false + 안내 null, 예외 전파 0 (D1~D3)",
+    "E_navigatorAbsentNode": "unsupported + isLegacySyncAllowed=true + 기존 정상 폴백 계약 유지 (E1~E4, G1~G4)",
+    "F_availableContract": "available + 락 요청 0 + 안내 null (F1~F3)",
+    "G_legacyFallback": "navigator 부재 시 동기 저장 즉시 반영 (G1~G4)",
+    "H_failClosedNoLocklessWrite": "락 요청 동기 예외·Promise reject·request getter 예외·navigator 접근 예외·locks getter 예외 × 기록/업적 — 데이터 쓰기 0·보류(pending lock)·기존 보류 안내 (H1~H8)",
+    "I_uiRender": "react-dom/server renderToStaticMarkup(StorageLimitNotice): available ''·unsupported 제목/본문/role=note/클래스·예외 3종 '' (렌더 오류·흰 화면 0) (I1~I5)",
+    "J_structure": "공용 판별 모듈 부작용 API 0·try/catch 3개 이상·기록/업적 중복 판별 0 (J1~J3)"
+  },
+  "testResult": {
+    "suite": "storageLockBoundaryCmd029",
+    "passed": 40,
+    "failed": 0,
+    "total": 40,
+    "exit": 0,
+    "existingStorageNoticeCmd028": "50/50 pass (A6 기대값을 CMD-029 P0 경계에 맞춰 unclear로 갱신)"
+  }
+}
