@@ -6,7 +6,7 @@
 - 기준 라이브: **Beta 6.4.5 `44132bb`** · 기준 `origin/main`: **`21c7c73`** (`git fetch origin` 첫 403 → 재시도 1회 rc=0 · 변동 0 · push 직전 재확인 동일)
 - 작업 격리: worktree **`/workspace/BBS_beta_646_release_cmd049`** · 브랜치 **`tmp/beta-646-release-cmd049`** (기존 worktree 무수정)
 - 버전: **`Beta 6.4.6`** (PATCH) · 게시 시작 시각 **`2026.12.29 15:48 KST`** (`#8259` `YYYY.MM.DD HH:MM KST` · 패치노트 최상단 = 릴리스 커밋 `b845b5e` 작성 시각 15:47:43)
-- 상태: **배포 완료 `b845b5e`** (일반 fast-forward push 15:59:31–15:59:34 KST · Actions `Deploy to GitHub Pages` **run `52468900402` success** · deploy 완료 **16:00:22 KST**) · **양쪽 라이브 스모크 82/82 × Pages·Vercel 통과** · GPT 최종 배포 검수 **대기**(§9)
+- 상태: **배포 완료 `b845b5e`** (일반 fast-forward push 15:59:31–15:59:34 KST · Actions `Deploy to GitHub Pages` **run `52468900402` success** · deploy 완료 **16:00:22 KST**) · **양쪽 라이브 스모크 82/82 × Pages·Vercel 통과** · **GPT 최종 배포 검수 합격 `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`** (2026-12-29 16:2x KST · §9 · 원문 `docs/data/beta-646/release/gpt_review_cmd049.txt`) · **현재 정상 라이브 기준선 Beta 6.4.6 `b845b5e`**
 
 ---
 
@@ -175,4 +175,9 @@ Beta 6.4.5(=`21c7c73` 빌드 `index-CdMpLPqR.js` 288,995 B)와 Beta 6.4.6 후보
 
 ## 9. GPT 최종 검수 결과
 
-- (검수 수신 후 기록) 원문 `docs/data/beta-646/release/gpt_review_cmd049.txt`.
+- **판정**: **최종 배포 검수 합격** — `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED` · Beta 6.4.6을 현재 정상 라이브 기준선으로 확정 · 롤백 필요 NO · 문서 커밋 `61823e2` Actions `52470766740` 성공 확인. 원문 `docs/data/beta-646/release/gpt_review_cmd049.txt`.
+- **수용**: P0 보완 4건(기어 투척 문구·보이드 공통/패턴별 구분·800→960조합 정정·롤백 계약 정정) 채택/확인 · P0 DEF-01 수정 합격 — 단일 `MirrorPracticeSelection`·순수 전이 `nextMirrorPracticeSelection` 승인 · `live646_77_mirrorSelectionConflictResolved` 양쪽 true 확인.
+- **추적**: `PRACTICE_MIRROR_SELECTION_CONFLICT_FOLLOWUP_PENDING` → **`FIXED_LIVE`** · **`DEF-01: CLOSED`**(수정 `d61ba4b` · 릴리스 `b845b5e`) · 신규 **`PRACTICE_VOID_COMPRESS_TIER_LABEL_FOLLOWUP_PENDING`**(`분류: P3 표시 일관성 · 상태: CONFIRMED_FOLLOWUP` — 긴급 수정·롤백 사유 아님 · PC-03·04 연습모드 UX 개선 2차에서 함께 검증, 필요 시 `practiceTierApplies`와 실제 적용 티어 표시 일치, 기존 회귀 테스트 중 잘못된 표시 기대 항목은 근거 기록 후 올바른 계약 정정, 공간 압축 깊이·속도·유예 시간·공격 엔진 변경 금지).
+- **P1 검수**: 합격 — 5% 표시 2건(Desktop DCL/load +0.9ms · Tablet 타이틀 +2.7ms)은 "현재 측정 범위에서 중대한 성능 회귀가 발견되지 않았다"는 판정으로 기록(5회 측정으로 통계적 동등성 증명 아님). 단 보고서 요약의 연습 진입 개선율 `−9.7~−19.0%`는 Desktop·Mobile·Lowend 세 환경에 해당하며 Tablet −2.1%·큰 글꼴 +0.8%는 구분해 기록. 초기 JS +11,489 B(+3.98%) 수용 — 신규 병목 증거 전까지 재경량화 진행 안 함.
+- **다음 작업 `CMD-20261225-050` — 승인된 QA 자산 선별 통합 및 회귀 검사 체계 정비**(`QA_ONLY` · `QUEUED` · 기준 Beta 6.4.6 `b845b5e` · 기준 main `61823e2` · worktree `/workspace/BBS_qa_assets_integration_cmd050` · 브랜치 `tmp/qa-assets-integration-cmd050` · 제품 코드 수정 금지 · 버전 상승 없음 · 원격 push 금지 · 기준 공식 테스트 34스위트 15,446건 · P0 통합 대상(CMD-045 `0031b58`·`39f804c`·`ccd012e`, CMD-046 `9cd6fb9`·`739fee1`·`2d7253f`, CMD-047 누락분만, CMD-037 기준선 보호 가드) · P1 선별 통합(CMD-034·038 미채택 회전기어 후보·CMD-035 Glitch 후보 배제) · P2 장시간 계측 하네스 계약(링버퍼 3,600·히스토그램 1,101구간·버퍼 33,204 B·WeakRef) · P3 `OVERSIZED_BYTES` 1줄 제거(ESLint 121→120) · P4 대상 회귀(CMD-045 124/124·CMD-043 34/34·typecheck 0·eslint src 0 errors·vite build·제품 불변 `src`/`public`/버전/패치노트/음원 SHA 불변/DB 0) · P5 `docs/QA_ASSET_INTEGRATION_CMD050_20261229.md`·`docs/QA_ASSET_REGISTRY.md` · 로컬 검수 후보 상태로만 보고·원격 main 반영은 GPT 검수 후 결정). **이번 사이클은 기록·보고만 — 착수 금지.**
+- **중장기 순서**: 연습모드 UX 1차(Beta 6.4.6 완료·라이브) → QA 자산 선별 통합(CMD-050) → 연습모드 UX 2차(PC-03·04 + 보이드 강화형 표시 정합성) → PC-07 공통 반격 타이밍 연습 → 기록·업적 화면 사용성 개선 → 무한모드 장기 콘텐츠 설계(LC-01~06). 승찬님 실제 플레이 피드백 우선 · 미러 밸런스 동결·BAL-06 성능 보류·Web Locks 미해결·600초 제한·Glitch/Root 승인 경계 유지.

@@ -9,6 +9,7 @@
 - **양쪽 라이브 스모크 82/82(`scripts/beta646LiveQa.mjs` = 기존 72 + 신규 10항 73~82)**: **Pages·Vercel 모두 `ok:true` 82/82** · DB 쓰기 0(Pages GET 20 읽기만 / Vercel 0) · 오류 0 · 실패 요청 0 · 스크린숏 Pages 24장·Vercel 19장 → `docs/data/beta-646/live[/vercel]/`. 신규: Beta 6.4.6 버전·패치노트 / 4보스 연습 선택 / 강화 안내 정정 / 16패턴 설명 / 미러 선택 경합 해소 / 4보스 연습 진입·상태 표시 / 연습 패배·재도전·타이틀 / 모바일 버튼·스크롤 / 기록·업적 미저장 / 일반 전투 비회귀.
 - **롤백 기준 Beta 6.4.5 `44132bb` / 배포 직전 `origin/main` `21c7c73`** — `docs/RELEASE_PREP_BETA_6_4_6_20261229.md` §6: `git revert --no-commit b845b5e 373ffd8 d61ba4b 2af30a0 b8af758 8067ead 0296b2b 2617d43 8e2f915 c25ba07 7561779` 역순 → `src public package.json tests` `21c7c73`과 0줄 → 일반 ff push.
 - 미검증 유지: 사람 직접 플레이·청취 · 실기기 · Firefox/WebKit · HW GPU · 120/144Hz · 실제 Supabase 쓰기 · 600초 단일 연속·10분 자연 생존 · Web Locks 미지원 다중 탭(`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`) · 미러 난이도 `FROZEN_PENDING_USER_FEEDBACK` · Glitch/Root 보류.
+- **GPT 최종 배포 검수 합격(2026-12-29 16:2x KST · `docs/data/beta-646/release/gpt_review_cmd049.txt`)**: `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED` · Beta 6.4.6 정상 라이브 기준선 확정 · `DEF-01: CLOSED` · `PRACTICE_MIRROR_SELECTION_CONFLICT_FOLLOWUP_PENDING → FIXED_LIVE` · 신규 `PRACTICE_VOID_COMPRESS_TIER_LABEL_FOLLOWUP_PENDING`(CONFIRMED_FOLLOWUP, PC-03·04에서 검증). 다음 작업 `CMD-20261225-050`(승인된 QA 자산 선별 통합·QA_ONLY)은 기록만.
 
 ## [2026-12-29] **Beta 6.4.5 라이브 배포** — 반격 UI 캐시 관리 안정성 개선 (CMD-20261225-043 채택 + CMD-20261225-044 P0 재검증·자율 배포, 승찬님 `#8182`·`memory/AUTONOMY.md` 위임)
 
