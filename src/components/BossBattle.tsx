@@ -1456,7 +1456,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
               }}
               className="px-8 py-3 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"
             >
-              전투 시작
+              {isPractice ? '연습 시작' : '전투 시작'}
             </button>
           </div>
         </div>
