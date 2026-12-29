@@ -194,6 +194,39 @@
       }
     ]
   },
-  "gptReview": null,
-  "nextCommand": null
+  "gptReview": {
+    "verdict": "PASS — 기술 검수 합격",
+    "status": "COMPLETED",
+    "criteria": "16/16",
+    "unitTests": "6694/6694",
+    "framePacer": "64/64",
+    "checklistAccepted": "19항목",
+    "newProductDefectsConfirmed": 0,
+    "p1Disposition": "환경 제한 보류(조건부 작업 미실시는 누락 아님)",
+    "bal04": "난이도별 처분 동의 — 쉬움 현행 유지·보통 개선 후보·어려움 낮은 우선순위 후보·불가능 현행 유지",
+    "bal05": "ANALYZED_PENDING_USER_FEEDBACK — 원인 분석 수용 · C 현행 유지/A1 1순위 후보/A2 예비 후보/A3 비교 후보/B 현 범위 미채택 · 추가 설계 후보 A4(미검증·구현·배포 승인 아님) · 향후 검증 필수 비교 6항 · 보고서 §4-1 시간 기준 정정 완료",
+    "docsCorrection": "보고서 §4-1 폭주 시작 기준/예고 종료 기준 두 열 분리 + 첫 스폰 시각과 실제 도달 최초 시각 구분(적용 완료, 재시험 불필요) · MR-3 미러 G1 통과 폭 문구는 CMD-022 원자료·실제 판정 기준 재대조 후 확정(미해결)",
+    "tracking": "COUNTER_CACHE_TEST_UNUSED_CONST_FOLLOWUP_PENDING RESOLVED_QA_ONLY 유지 + 로컬 수정 완료(ccd012e)·main 미반영 설명 추가 · CMD-045 채택 커밋 0031b58·39f804c·ccd012e 향후 QA 자산 통합 대상 · 환경 항목(ENVIRONMENT_UNAVAILABLE/INCOMPLETE_ENVIRONMENT_LIMIT/PENDING) 환경 변화 전 반복 검증 제외",
+    "existingPlanDisposition": "NEXT_UPDATE_PLAN_20261228 자율 실행 가능 항목 사실상 소진 → 역사 기록 유지 · docs/NEXT_UPDATE_PLAN_20261229.md 신규 작성 지시",
+    "source": "docs/data/remaining-qa-gameplay-cmd046/gpt_review_cmd046.txt",
+    "capturedAt": "2026-12-29 KST"
+  },
+  "nextCommand": {
+    "id": "CMD-20261225-047",
+    "title": "차기 업데이트 계획서 수립 및 기존 보스 플레이 경험 개선 과제 발굴",
+    "status": "READY_FOR_NEXT_CYCLE",
+    "type": "PLANNING / QA_ONLY",
+    "baseline": "Beta 6.4.5",
+    "productChangeAllowed": false,
+    "worktree": "/workspace/BBS_next_update_plan_cmd047",
+    "branch": "tmp/next-update-plan-cmd047",
+    "outputs": [
+      "docs/NEXT_UPDATE_PLAN_20261229.md",
+      "docs/NEXT_UPDATE_PLANNING_CMD047_20261229.md",
+      "docs/data/next-update-planning-cmd047/"
+    ],
+    "started": false,
+    "currentCycle": "RECORD_AND_REPORT_ONLY"
+  },
+  "finalRecord": "CMD-20261225-046: COMPLETED · REVIEW 16/16 · UNIT_TESTS 6694/6694 · FRAME_PACER 64/64 · CHECKLIST 19 · COMMITS 9cd6fb9,739fee1 · CURRENT_LIVE Beta 6.4.5 · NEW_PRODUCT_DEFECTS 0 · NEXT_CMD CMD-20261225-047 · NEXT_CMD_STATUS READY_FOR_NEXT_CYCLE · CURRENT_CYCLE RECORD_AND_REPORT_ONLY"
 }

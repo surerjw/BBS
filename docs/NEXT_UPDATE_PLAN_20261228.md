@@ -183,3 +183,9 @@
   - **P3**: 4보스+공통 19항목 직접 플레이 체크리스트(`p3/play-checklist.json`).
   - **P4**: 16/16 PASS — 32스위트 6,694건 · frame-pacer 64/64 · typecheck 0 · eslint src 0 errors(기존 warning 1) · env-less build `index-CdMpLPqR.js` 288,995 B sha256 `9f31a177…` · 음원 5트랙 SHA 불변 · 제품 diff 0줄 · DB 0 · push/배포 0.
   - 산출물: `docs/REMAINING_QA_GAMEPLAY_REVIEW_CMD046_20261229.md` · `docs/data/remaining-qa-gameplay-cmd046/` · `scripts/remainingQaGameplayCmd046{Env,Gate,GateStatic}.mjs` · `scripts/chronoRampageCmd046Analysis.mjs`. **GPT 검수·다음 CMD 대기.**
+
+### CMD-20261225-046 GPT 검수 확정 및 CMD-20261225-047 지시 (2026-12-29 KST · 원문 `docs/data/remaining-qa-gameplay-cmd046/gpt_review_cmd046.txt`)
+
+- **판정**: CMD-20261225-046 **기술 검수 합격 `COMPLETED`** — 16/16 · 6,694/6,694 · frame-pacer 64/64 · 체크리스트 19항목 채택 · 신규 제품 결함 0건 · Beta 6.4.5 유지 · P1 환경 제한 보류 · BAL-05 `ANALYZED_PENDING_USER_FEEDBACK`(A1 1순위·A4 추가 설계 후보)·보고서 §4-1 시간 열 정정 완료 · 19항목 중 우선 핵심 질문 5개(미러 최우선) · MR-3 G1 통과 폭 문구는 CMD-022 원자료 재대조 후 확정.
+- **기존 계획 종료**: `docs/NEXT_UPDATE_PLAN_20261228.md` 자율 실행 가능 항목 사실상 소진 → 역사 기록으로 유지(신규 계획서 `docs/NEXT_UPDATE_PLAN_20261229.md`는 CMD-047에서 작성).
+- **다음 작업 `CMD-20261225-047` — 차기 업데이트 계획서 수립 및 기존 보스 플레이 경험 개선 과제 발굴**(`READY_FOR_NEXT_CYCLE` · `PLANNING / QA_ONLY` · 기준 Beta 6.4.5 · 제품 코드 변경·push·배포 금지 · worktree `/workspace/BBS_next_update_plan_cmd047` · branch `tmp/next-update-plan-cmd047` · P0 CMD-001~046 상태 정리·QA 자산 통합 · P1 `NEXT_UPDATE_PLAN_20261229.md` 8개 축 · P2 4보스 연습모드 사용성 감사 · P3 BAL-08/09 장기 콘텐츠 후보 · P4 대기·중단 방지 규칙 · P5 산출물·합격 기준 12항). **이번 사이클은 기록·보고만, CMD-047 미착수.**
