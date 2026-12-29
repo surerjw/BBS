@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-057 P0 baseline (pre-fix)",
+    "at": "2026-12-29T12:57:21.310Z",
+    "base": "db61d1f (Beta 6.5.0)",
+    "dist": {
+      "file": "index-DEuNESwI.js",
+      "bytes": 302842
+    },
+    "note": "수정 전 env-less 빌드 재현 · /rest/v1/** 차단 · 결과 오버레이 강제 패배는 QA fiber 계측(__qaForceDefeat) · 실제 플레이 아님."
+  },
+  "scenarios": {
+    "F-01": {
+      "label": "결과 화면 메모리 보관 라벨 누락(레거시: Web Locks 미지원 + 용량 초과)",
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 2초 · 1사이클 1단계 생존 2초 · 1사이클 1단계 최고 기록 갱신! 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "overlayHasBestUpdated": true,
+      "overlayHasMemoryLabel": false,
+      "overlayHasPendingLabel": false,
+      "storedBestMsBeforeTitleReturn": 1000,
+      "titleBestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 무한모드 기록 없음 크로노 2초 · 1사이클 1단계 보이드 무한모드 기록 없음 미러 무한모드 기록 없음 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요.",
+      "titleShowsMemoryLabel": true
+    },
+    "F-02a": {
+      "label": "업적 손상 원문 + 획득 0종 — 업적 안내 미표시",
+      "bodyHasAchCorruptNotice": false,
+      "hiddenAchievements": null,
+      "bodyTextSnippet": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 기록을 불러올 수 없습니다. 오류 상세: Supabase environment variables are not configured. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 무한모드 기록 없음 크로노 3:04 · 5사이클 3단계 보이드 무한모드 기록 없음 미러 무한모드 기록 없음 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0"
+    },
+    "F-02b": {
+      "label": "저장소 접근 불가 + 업적 0종 — 업적 메모리 보관 상태 누락",
+      "bodyHasAchMemoryLabel": false,
+      "bodyHasAchLimitHint": false,
+      "bodyHasRecordMemoryLabel": true,
+      "hiddenAchievements": null
+    },
+    "F-03": {
+      "label": "손상 원문에서 카드가 기록 없음으로 표시",
+      "titleBestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 무한모드 기록 없음 크로노 무한모드 기록 없음 보이드 무한모드 기록 없음 미러 무한모드 기록 없음 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+      "noneCountOnTitle": 4,
+      "hasCorruptNotice": true,
+      "bossSelectNoneCount": 4
+    },
+    "F-07": {
+      "label": "env-less 빌드(서버 기록 설정 없음) — 내부 오류 문자열 노출",
+      "recentRecordsText": "최근 전투 기록 기록을 불러올 수 없습니다. 오류 상세: Supabase environment variables are not configured.",
+      "showsInternalError": true,
+      "bodySnippet": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 기록을 불러올 수 없습니다. 오류 상세: Supabase environment variables are not configured. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 무한모드 기록 없음 크로노 무한모드 기록 없음 보이드 무한모드 기록 없음 미러 무한모드 기록 없음 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0"
+    }
+  },
+  "checks": [
+    {
+      "name": "F-01 재현: 결과는 갱신 표시·메모리 보관 라벨 없음, 타이틀은 이 탭에만 보관 중",
+      "ok": true
+    },
+    {
+      "name": "F-02a 재현: 업적 손상 원문인데 타이틀에 \"업적을 읽지 못했습니다\" 안내 없음",
+      "ok": true
+    },
+    {
+      "name": "F-02b 재현: 업적 0종이면 업적 저장 상태·한계 안내 미표시(기록 라벨만 표시)",
+      "ok": true
+    },
+    {
+      "name": "F-03 재현: 손상 원문에서 카드 \"무한모드 기록 없음\" ×4(타이틀·보스 선택) + 손상 notice",
+      "ok": true
+    },
+    {
+      "name": "F-07 재현: 최근 전투 기록에 \"오류 상세: Supabase environment variables are not configured.\" 노출",
+      "ok": true
+    }
+  ],
+  "dbRequests": 0,
+  "pageErrors": [],
+  "summary": {
+    "checks": 5,
+    "passed": 5,
+    "failed": [],
+    "dbRequests": 0,
+    "pageErrors": 0
+  }
+}

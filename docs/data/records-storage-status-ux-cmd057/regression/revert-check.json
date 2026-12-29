@@ -1,0 +1,23 @@
+{
+  "cmd": "CMD-20261225-057",
+  "at": "2026-12-29T13:21:08.055998+00:00",
+  "fixCommit": "36edbc9f5c0c41d66a89afcda340b2cd58f767c6",
+  "base": "db61d1fb9a51ddf9054a50bd2eb1c71200eaec9b",
+  "method": "temp worktree /workspace/BBS_storage_status_ux_cmd057_revert_tmp (detached at fix commit) → git revert --no-commit <fixCommit> → git diff --cached db61d1f -- src public package.json tests index.html | wc -l",
+  "revertAppliedCleanly": true,
+  "diffLinesVsBase": 0,
+  "scopeFilesReverted": [
+    "src/components/BossBattle.tsx",
+    "src/components/GearKnightBattle.tsx",
+    "src/components/MirrorBattle.tsx",
+    "src/components/TitleScreen.tsx",
+    "src/components/VoidBattle.tsx",
+    "src/lib/bestRecords.ts",
+    "src/lib/records.ts",
+    "tests/storageStatusUxCmd057.test.ts",
+    "tests/keyboardFocusCmd055.test.ts",
+    "tests/counterPracticeCmd054.test.ts",
+    "package.json"
+  ],
+  "note": "롤백 시 제품 코드·테스트·package.json 이 기준 db61d1f 와 0줄 차이(문서·데이터 산출물은 유지)."
+}

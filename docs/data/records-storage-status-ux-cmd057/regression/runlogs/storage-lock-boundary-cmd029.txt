@@ -1,0 +1,10 @@
+$ npm run test:storage-lock-boundary-cmd029
+# rc=0 elapsed=0.2s
+
+
+> vite-react-typescript-starter@0.0.0 test:storage-lock-boundary-cmd029
+> esbuild tests/storageLockBoundaryCmd029.test.ts --bundle --platform=node --format=esm --jsx=automatic --outfile=.tmp-test/storageLockBoundaryCmd029.test.mjs --log-level=error --banner:js="import{createRequire as __cr}from 'module';const require=__cr(import.meta.url);" && node .tmp-test/storageLockBoundaryCmd029.test.mjs
+
+✓ storageLockBoundaryCmd029 테스트 40건 모두 통과
+[bestRecords] 기록 저장 잠금을 얻지 못해 저장을 보류합니다(다음에 다시 시도).
+[achievements] 업적 저장 잠금 상태를 확인할 수 없어 저장을 보류합니다(다음에 다시 시도).

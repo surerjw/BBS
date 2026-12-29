@@ -1,0 +1,181 @@
+{
+  "cmd": "CMD-20261225-057",
+  "kind": "LOCAL_PRODUCT_CANDIDATE · RC-03",
+  "at": "2026-12-29T13:22:42.301451+00:00",
+  "base": "db61d1fb9a51ddf9054a50bd2eb1c71200eaec9b",
+  "liveVersion": "Beta 6.5.0 (1d2855d) — unchanged, no deploy",
+  "fixCommit": "36edbc9f5c0c41d66a89afcda340b2cd58f767c6",
+  "items": [
+    {
+      "id": "P0-BASE",
+      "name": "수정 전 결함 재현 5/5(F-01·F-02a/b·F-03·F-07) — 기준 db61d1f env-less 빌드(302,842 B, index-DEuNESwI.js)",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/baseline/browser-baseline.json · shots/7장"
+    },
+    {
+      "id": "P0-ISO",
+      "name": "격리 worktree /workspace/BBS_storage_status_ux_cmd057 · 브랜치 tmp/storage-status-ux-cmd057 · 기준 db61d1f(fetch 1차 403 → 재시도 rc=0·변동 0) · CMD-056 원자료 읽기 전용 재사용",
+      "pass": true,
+      "evidence": "git fetch origin 1차 403→재시도 1차 rc=0 · origin/main db61d1f"
+    },
+    {
+      "id": "P1-F01",
+      "name": "F-01 결과 화면 저장 상태 라벨 — pendingSave 단독 게이트 제거·bestSaveStateLabel(runOutcome) 게이트·4보스 정상/메모리(미지원+용량초과) 8/8",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json bossDefeats(8) · tests/storageStatusUxCmd057.test.ts 123(AS/S1~S9) · src 4보스"
+    },
+    {
+      "id": "P1-READONLY",
+      "name": "읽기 전용 — BestRecordOutcome.readOnly 를 outcomeFromSubmit·reconcileBestOutcome 모두에서 반영·결과에 \"기록 읽기 전용 — 새 기록을 저장하지 않습니다\" 안내(S10·4화면 조건)",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json states.10-readonly · tests 123(D18~D29)"
+    },
+    {
+      "id": "P1-NOSUCCESS",
+      "name": "\"저장 완료/저장되었습니다\" 성공 문구 신규 0 — 결과·타이틀 전 시나리오 검색 0",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json successClaim false 전 시나리오 · tests S6/S32"
+    },
+    {
+      "id": "P2-F02",
+      "name": "F-02 업적 상태·손상 안내를 획득 수와 무관하게 표시(achFile.notice 경로·0종도 표시)·미획득 업적 비노출(0종 DOM 0·1종만·4/4)",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json achievementStates(T1~T5)·victoryResults.chrono/void · tests 123(C1~C7·S10~S15)"
+    },
+    {
+      "id": "P2-F03",
+      "name": "F-03 정상 빈 기록(\"아직 무한모드 기록이 없습니다.\")과 손상·읽기 실패(\"기록을 확인할 수 없습니다.\")를 readStatus 상태 필드로 구분(한글 notice 문자열 판별 0)·타이틀·보스 선택 카드·읽기 전용 값 유지",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json states.07/08/09/10·titleMatrix T6~T8 · tests 123(D1~D33·S16~S21)"
+    },
+    {
+      "id": "P2-F07",
+      "name": "F-07 서버 기록 오류 — env-less 안내(\"이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다.\")와 일시 실패 문구(\"서버 전투 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.\") 구분·내부 env 문자열/오류 상세 화면 노출 0(콘솔 warn 최소)",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json states.07-server-error · tests 123(E1~E6·S22~S25)"
+    },
+    {
+      "id": "P2-POLICY",
+      "name": "Web Locks 미지원 위험 안내 유지(RISK_DISCLOSED 완화·축소 0)·읽기 전용 유지·공용 StorageLimitNotice 4보스·타이틀 그대로",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json states.02-unsupported·06b · tests 123(S7/S26)"
+    },
+    {
+      "id": "P3-STATES",
+      "name": "브라우저 QA 필수 상태 11종 + 서버 오류 = 54/54 PASS — 명확 지원·미지원·불명확·락 거부·타임아웃·용량 초과(지원/미지원 레거시)·손상 원문·기존 백업 보존·백업 실패·읽기 전용·오류 복구 후 정상화",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json (54/54) · storage-state-matrix.json(12)"
+    },
+    {
+      "id": "P3-BOSSES",
+      "name": "4보스 무한모드 패배 결과 — 정상 4/4(갱신·라벨 없음·영구 저장) + F-01 메모리 4/4(\"이 탭에만 보관 중\"·미저장 1000 유지) = 8/8(강제 패배 QA fiber 계측, 자연 플레이 아님)",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json bossDefeats(8) · shots boss-*-available/memory"
+    },
+    {
+      "id": "P3-VICTORY",
+      "name": "기존 업적 획득 경로 승리 결과 3/3 — 크로노 불가능·기어 나이트 불가능·보이드 어려움(트래커·반격 QA fiber 강제 상태 주입, 자연 플레이 구분 기록): 히든 업적·\"업적 저장 대기 중\"/커밋 후 라벨 해소·한계 안내·\"저장 완료\" 0",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json victoryResults(3) · shots victory-*"
+    },
+    {
+      "id": "P3-TITLE",
+      "name": "타이틀 복귀·저장 상태 갱신 — 거부 결과→타이틀 저장 대기 중 유지 / 락 허용 후 커밋 완료(영구 저장 >1000·라벨 해소·저장 완료 문구 0)·업적 승리 후 타이틀 1/4 + 업적 저장 대기 중",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json states.04/11·victoryResults.chrono"
+    },
+    {
+      "id": "P3-PRACTICE",
+      "name": "연습·반격 전용 연습·플레이테스트 — 기존 미저장 계약 유지(\"연습 모드 · 기록 미저장\"·\"연습 · 기록 미저장\"·\"TEST 모드 · 기록 미저장\")·최고 기록/저장 라벨 0·localStorage 불변",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json practice(3) · shots practice-*/counter-practice/playtest"
+    },
+    {
+      "id": "P3-LAYOUT",
+      "name": "320×568·390×844·768×1024·큰 글꼴 20px — 타이틀 35 스냅숏 가로 넘침 0·결과 오버레이 8 케이스(메모리 보관·읽기 전용) 가로 넘침 0·가로 잘림 0·버튼 화면 밖 0",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json titleMatrix(35)·layout(8)"
+    },
+    {
+      "id": "P3-INTEGRITY",
+      "name": "저장 무결성 — 정상 조회 락 0·기록/업적 저장 키 쓰기 0(probe 키 7회 별도 계수)·손상 시 읽기 백업 락 1회+.backup 1회·스키마 불변(최상위 records/schemaVersion/updatedAt, readStatus 미저장)·신규 제출/지급 경로 0·구독자 증가 0·DB 0·pageErrors 0·consoleErrors 0",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json integrity·states.01/07 · tests 123(S27~S33)"
+    },
+    {
+      "id": "P4-TESTS",
+      "name": "공식 테스트 38스위트 16,108건 전부 rc=0 — 기존 37스위트 15,985건 스위트별 건수 동일 보존 + 신규 storage-status-cmd057 123건",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/regression/tests-summary.json·runlogs/38"
+    },
+    {
+      "id": "P4-FRAMEPACER",
+      "name": "frame-pacer 64/64",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/regression/runlogs/frame-pacer.txt"
+    },
+    {
+      "id": "P4-TYPECHECK",
+      "name": "typecheck 0 errors",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/regression/runlogs/typecheck.txt"
+    },
+    {
+      "id": "P4-ESLINT",
+      "name": "ESLint src 0 errors(기존 warning 1 유지)·전체 120 problems = 기준선 120(신규 문제 0)",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/regression/runlogs/eslint-src.txt·eslint-total.txt"
+    },
+    {
+      "id": "P4-BUILD",
+      "name": "Vite build 성공 · 초기 JS 302,842→303,647 B(+805 B·+0.266%, gzip +427 B) — 목표 +1.5KB 이내 · CSS −38 B · counterPractice/기타 청크 불변",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/bundle.json · regression/runlogs/build.txt"
+    },
+    {
+      "id": "P4-PRACTICE-REG",
+      "name": "연습모드 회귀 PC-01~08 보존 — 영구 계약 practice-ux-cmd048 534·practice-ux2-cmd051 150·counter-practice-cmd054 301·keyboard-focus-cmd055 87 전부 rc=0 + 브라우저 연습 3종 확인(패턴/반격 전용/플레이테스트). 과거 3개 브라우저 QA(674)는 CMD-057 P4 필수 목록 아님으로 미재실행",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/regression/tests-summary.json · browser-qa.json practice"
+    },
+    {
+      "id": "P4-COUNTER",
+      "name": "반격 전용 연습 270틱·54활성 틱·입력 계약 보존 — counterPracticeCmd054 301건·키보드 포커스 87건 통과 · MirrorBattle 해시 가드 2건은 승인 계약 갱신(결과 오버레이 저장 상태 3줄·reconcile readOnly 비교·상수 import만; 반격/입력 계약 0줄)",
+      "pass": true,
+      "evidence": "tests/counterPracticeCmd054.test.ts · tests/keyboardFocusCmd055.test.ts · git diff 36edbc9"
+    },
+    {
+      "id": "P4-ASSETS",
+      "name": "음원 5트랙 SHA-256 불변 · Glitch/Root 신규 노출 0(diff 추가 줄 0) · 의존성 4/14 유지",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/bundle.json"
+    },
+    {
+      "id": "P4-DB",
+      "name": "운영 DB 요청·쓰기 0 — 전 시나리오 /rest/v1/** abort(dbRequests 0) · Supabase/Vercel 설정 변경 0",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/browser-qa.json dbRequests=0"
+    },
+    {
+      "id": "P4-REVERT",
+      "name": "롤백 검증 — 독립 수정 커밋 36edbc9 revert → db61d1f 대비 src/public/package.json/tests/index.html 0줄",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/regression/revert-check.json"
+    },
+    {
+      "id": "P4-PERF",
+      "name": "저사양 12회 교대(동일 조건) — 타이틀 조작 가능 131.6→132.4ms(+0.6%·paired 중앙 +3.3ms) / 기존 패턴 연습 진입 550.3→565.2ms(+2.7%·+14.9ms·paired +24.7ms·관찰) · click→첫 rAF 0.1→0.2ms · DOM 200=200",
+      "pass": true,
+      "evidence": "docs/data/records-storage-status-ux-cmd057/perf/lowend-focus.json"
+    },
+    {
+      "id": "P5-OUT",
+      "name": "산출물 — docs/RECORDS_STORAGE_STATUS_UX_CMD057_20261229.md · docs/data/records-storage-status-ux-cmd057/{baseline/browser-baseline.json, storage-state-matrix.json, browser-qa.json, bundle.json, regression/, perf/, gate.json, shots/} · scripts/storageStatusUxCmd057*",
+      "pass": true,
+      "evidence": "문서·데이터·스크립트 로컬 커밋만(원격 push·배포 0)"
+    }
+  ],
+  "passed": 28,
+  "total": 28,
+  "allPass": true
+}

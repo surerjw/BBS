@@ -1,0 +1,1952 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-057 P3 browser QA",
+    "at": "2026-12-29T13:05:47.598Z",
+    "base": "db61d1f + CMD-057 RC-03 fix (Beta 6.5.0 code + fix, version unchanged)",
+    "dist": {
+      "file": "index-CziPlJmy.js",
+      "bytes": 303647
+    },
+    "browser": "chromium headless (playwright) · real rAF · env-less build served at /BBS/",
+    "injection": "endless defeat: QA fiber __qaForceDefeat (forced, not natural play) · achievement victory: QA fiber tracker/counter injection + Space keydown (forced, not natural play)",
+    "db": "/rest/v1/** aborted · dbRequests counted"
+  },
+  "viewports": {
+    "mobile-320x568": {
+      "width": 320,
+      "height": 568,
+      "fontSize": null
+    },
+    "mobile-390x844": {
+      "width": 390,
+      "height": 844,
+      "fontSize": null
+    },
+    "tablet-768x1024": {
+      "width": 768,
+      "height": 1024,
+      "fontSize": null
+    },
+    "largefont-390x844": {
+      "width": 390,
+      "height": 844,
+      "fontSize": 20
+    },
+    "desktop-1280x800": {
+      "width": 1280,
+      "height": 800,
+      "fontSize": null
+    }
+  },
+  "states": {
+    "01-available": {
+      "label": "명확한 Web Locks 지원",
+      "titleLockRequests": 0,
+      "titleRecordStoreWrites": 0,
+      "titleProbeWrites": 7,
+      "titleBestEmptyCount": 2,
+      "titleBestUnreadableCount": 0,
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 다시 도전 타이틀로",
+      "storedMs": 1417,
+      "storedTopLevelKeys": [
+        "records",
+        "schemaVersion",
+        "updatedAt"
+      ],
+      "titleNoStoreWrites": true,
+      "overlayNoPendingOrMemory": true
+    },
+    "02-unsupported": {
+      "label": "명확한 Web Locks 미지원",
+      "titleNotice": "기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요.",
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "storedMs": 1433
+    },
+    "03-unclear": {
+      "label": "접근 getter 예외(불명확)",
+      "titleNotice": null,
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 저장 대기 중 다시 도전 타이틀로",
+      "titleAfterBest": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 1초 · 1사이클 1단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 저장 대기 중",
+      "storedMs": 1000
+    },
+    "04-rejected": {
+      "label": "락 거부",
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 저장 대기 중 다시 도전 타이틀로",
+      "titleAfterBest": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 1초 · 1사이클 1단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 저장 대기 중",
+      "storedMs": 1000
+    },
+    "05-timeout": {
+      "label": "락 타임아웃",
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 저장 대기 중 다시 도전 타이틀로",
+      "storedMs": 1000
+    },
+    "06a-supported-quota": {
+      "label": "저장 용량 초과(Web Locks 지원)",
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 다시 도전 타이틀로",
+      "titleAfterBest": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 1초 · 1사이클 1단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 이 탭에만 보관 중",
+      "storedMs": 1000
+    },
+    "06b-unsupported-quota-legacy": {
+      "label": "저장 용량 초과(미지원 레거시 · F-01)",
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "titleAfterBest": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 1초 · 1사이클 1단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요.",
+      "storedMs": 1000
+    },
+    "07-corrupt-raw": {
+      "label": "손상 원문(백업 없음)",
+      "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+      "unreadableCount": 4,
+      "emptyCount": 0,
+      "oldEmptyCount": 0,
+      "corruptNotice": true,
+      "backupSaved": true,
+      "lockRequests": 1,
+      "lockNames": [
+        "clocktower.records.best.v1"
+      ],
+      "backupWrites": 1,
+      "bossSelectUnreadable": 4,
+      "bossSelectEmpty": 0,
+      "bossSelectOldEmpty": 0
+    },
+    "08-corrupt-backup": {
+      "label": "손상 원문 + 가치 있는 기존 백업",
+      "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 이전 백업이 보존되어 원본은 백업에 보관하지 못했습니다.",
+      "unreadableCount": 4,
+      "emptyCount": 0,
+      "backupUnchanged": true
+    },
+    "09-backup-failed": {
+      "label": "백업 실패",
+      "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본 백업에도 실패했습니다.",
+      "settled": true,
+      "unreadableCount": 4,
+      "emptyCount": 0,
+      "backup": null
+    },
+    "10-readonly": {
+      "label": "상위 스키마 읽기 전용",
+      "titleBestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+      "unreadableCount": 0,
+      "emptyCount": 3,
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 3:04 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로",
+      "schemaAfter": 2,
+      "msAfter": 184000
+    },
+    "11-recovery": {
+      "label": "오류 복구 후 정상화",
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 저장 대기 중 다시 도전 타이틀로",
+      "storedDuring": 1000,
+      "titlePendingBest": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 1초 · 1사이클 1단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 저장 대기 중",
+      "committed": true,
+      "titleAfterBest": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 1초 · 1사이클 1단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+      "storedMs": 1417,
+      "successClaim": false
+    },
+    "07-server-error": {
+      "label": "서버 기록 오류(env-less 빌드)",
+      "recentRecordsText": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+    }
+  },
+  "bossDefeats": {
+    "chrono-available": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 다시 도전 타이틀로",
+      "storedMs": 1433
+    },
+    "chrono-memory": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "storedMs": 1000
+    },
+    "gearknight-available": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 기어의 톱니에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 최고 도달 1사이클 1단계 · 이번 판이 최고! 다시 도전 타이틀로",
+      "storedMs": 1417
+    },
+    "gearknight-memory": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 기어의 톱니에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 최고 도달 1사이클 1단계 · 이번 판이 최고! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "storedMs": 1000
+    },
+    "void-available": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 공허에 삼켜졌다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 최고 도달 1사이클 1단계 · 이번 판이 최고! 다시 도전 타이틀로",
+      "storedMs": 1417
+    },
+    "void-memory": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 공허에 삼켜졌다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 최고 도달 1사이클 1단계 · 이번 판이 최고! 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "storedMs": 1000
+    },
+    "mirror-available": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 거울에 삼켜졌다... 생존 2초 · 1사이클 1단계 생존 2초 · 1사이클 1단계 최고 기록 갱신! 다시 도전 타이틀로",
+      "storedMs": 2167
+    },
+    "mirror-memory": {
+      "forcedDefeat": true,
+      "overlayText": "패배... 거울에 삼켜졌다... 생존 2초 · 1사이클 1단계 생존 2초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "storedMs": 1000
+    }
+  },
+  "victoryResults": {
+    "chrono-impossible": {
+      "forcedStateInjection": true,
+      "drive": {
+        "ok": true,
+        "tracker": {
+          "hpAtRampageEntry": 1
+        }
+      },
+      "overlayText": "승리! 시계탑의 관리자 크로노를 쓰러뜨렸다! 히든 업적 · 시간의 틈새 업적 저장 대기 중 탭을 닫기 전에 저장이 완료되어야 합니다. 저장되지 않은 업적은 복원되지 않을 수 있습니다. 다시 도전 타이틀로",
+      "titleHidden": "히든 업적 1/4 시간의 틈새· 크로노 업적 저장 대기 중 탭을 닫기 전에 저장이 완료되어야 합니다. 저장되지 않은 업적은 복원되지 않을 수 있습니다.",
+      "titleAchPending": true,
+      "titleAchLimitPending": true
+    },
+    "gearknight-impossible": {
+      "forcedStateInjection": true,
+      "drive": {
+        "ok": true,
+        "tracker": {
+          "insideFrames": 660,
+          "insideMs": 11000
+        }
+      },
+      "overlayText": "승리! 폭주까지 견디고 기계 탑의 수호자 기어 나이트를 쓰러뜨렸다! 히든 업적 · 완벽한 톱니바퀴 다시 도전 타이틀로",
+      "cleared": true,
+      "storedAch": [
+        "gear.rotorPerfect"
+      ],
+      "successClaim": false
+    },
+    "void-hard": {
+      "forcedStateInjection": true,
+      "drive": {
+        "ok": true,
+        "tracker": {
+          "holdMs": 8000,
+          "bestHoldMs": 8000,
+          "everDamaged": false
+        }
+      },
+      "overlayText": "승리! 공허의 지배자 보이드를 쓰러뜨렸다! 히든 업적 · 사건의 지평선 업적 저장 대기 중 탭을 닫기 전에 저장이 완료되어야 합니다. 저장되지 않은 업적은 복원되지 않을 수 있습니다. 다시 도전 타이틀로"
+    }
+  },
+  "titleMatrix": {
+    "mobile-320x568": {
+      "fresh": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 4,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "docHeight": 1429
+      },
+      "partial": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 1/4",
+          "text": "히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 2,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "완벽한 톱니바퀴"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "docHeight": 1507
+      },
+      "full": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계 히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계"
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 4/4",
+          "text": "히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계",
+        "unreadableCount": 0,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "시간의 틈새",
+          "완벽한 톱니바퀴",
+          "사건의 지평선",
+          "영원의 지배자"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "docHeight": 1609
+      },
+      "corrupt-raw": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "docHeight": 1449
+      },
+      "ach-corrupt": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 업적을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": true,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "docHeight": 1473
+      },
+      "readonly-v2": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "docHeight": 1466
+      },
+      "storage-blocked": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중 업적을 이 탭에만 보관 중 이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중"
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": true,
+        "achPendingShown": false,
+        "achLimitMemoryShown": true,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "docHeight": 1527
+      }
+    },
+    "mobile-390x844": {
+      "fresh": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 4,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1340
+      },
+      "partial": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 1/4",
+          "text": "히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 2,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "완벽한 톱니바퀴"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1418
+      },
+      "full": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계 히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계"
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 4/4",
+          "text": "히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계",
+        "unreadableCount": 0,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "시간의 틈새",
+          "완벽한 톱니바퀴",
+          "사건의 지평선",
+          "영원의 지배자"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1452
+      },
+      "corrupt-raw": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1360
+      },
+      "ach-corrupt": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 업적을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": true,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1384
+      },
+      "readonly-v2": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1360
+      },
+      "storage-blocked": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중 업적을 이 탭에만 보관 중 이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중"
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": true,
+        "achPendingShown": false,
+        "achLimitMemoryShown": true,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1421
+      }
+    },
+    "tablet-768x1024": {
+      "fresh": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 4,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "docHeight": 1171
+      },
+      "partial": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 1/4",
+          "text": "히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 2,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "완벽한 톱니바퀴"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "docHeight": 1249
+      },
+      "full": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계 히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계"
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 4/4",
+          "text": "히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계",
+        "unreadableCount": 0,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "시간의 틈새",
+          "완벽한 톱니바퀴",
+          "사건의 지평선",
+          "영원의 지배자"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "docHeight": 1249
+      },
+      "corrupt-raw": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "docHeight": 1192
+      },
+      "ach-corrupt": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 업적을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": true,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "docHeight": 1216
+      },
+      "readonly-v2": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "docHeight": 1192
+      },
+      "storage-blocked": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중 업적을 이 탭에만 보관 중 이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중"
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": true,
+        "achPendingShown": false,
+        "achLimitMemoryShown": true,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "docHeight": 1253
+      }
+    },
+    "largefont-390x844": {
+      "fresh": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 4,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "20px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1702
+      },
+      "partial": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 1/4",
+          "text": "히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 2,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "완벽한 톱니바퀴"
+        ],
+        "successClaim": false,
+        "rootFontSize": "20px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1799
+      },
+      "full": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계 히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계"
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 4/4",
+          "text": "히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계",
+        "unreadableCount": 0,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "시간의 틈새",
+          "완벽한 톱니바퀴",
+          "사건의 지평선",
+          "영원의 지배자"
+        ],
+        "successClaim": false,
+        "rootFontSize": "20px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1925
+      },
+      "corrupt-raw": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "20px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1723
+      },
+      "ach-corrupt": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 업적을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": true,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "20px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1753
+      },
+      "readonly-v2": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "20px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1740
+      },
+      "storage-blocked": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중 업적을 이 탭에만 보관 중 이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중"
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": true,
+        "achPendingShown": false,
+        "achLimitMemoryShown": true,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "20px",
+        "horizontalOverflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "docHeight": 1808
+      }
+    },
+    "desktop-1280x800": {
+      "fresh": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 아직 무한모드 기록이 없습니다. 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 4,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "docHeight": 1171
+      },
+      "partial": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 1/4",
+          "text": "히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 2,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "완벽한 톱니바퀴"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "docHeight": 1249
+      },
+      "full": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계 히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계"
+        },
+        "hiddenAchievements": {
+          "heading": "히든 업적 4/4",
+          "text": "히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노"
+        },
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 3:21 · 6사이클 4단계 크로노 3:04 · 5사이클 3단계 보이드 5:36 · 11사이클 4단계 미러 5:00 · 7사이클 2단계",
+        "unreadableCount": 0,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [
+          "시간의 틈새",
+          "완벽한 톱니바퀴",
+          "사건의 지평선",
+          "영원의 지배자"
+        ],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "docHeight": 1249
+      },
+      "corrupt-raw": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본은 백업에 보관했습니다.",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "docHeight": 1192
+      },
+      "ach-corrupt": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 업적을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": true,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "docHeight": 1216
+      },
+      "readonly-v2": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다."
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.",
+        "unreadableCount": 0,
+        "emptyCount": 3,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": false,
+        "achPendingShown": false,
+        "achLimitMemoryShown": false,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "docHeight": 1192
+      },
+      "storage-blocked": {
+        "bodyText": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중 업적을 이 탭에만 보관 중 이 탭을 닫으면 아직 저장되지 않은 업적은 복원되지 않을 수 있습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0",
+        "recentRecords": {
+          "heading": "최근 전투 기록",
+          "text": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+        },
+        "bestRecords": {
+          "heading": "최고 생존 기록 · 무한모드",
+          "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중"
+        },
+        "hiddenAchievements": null,
+        "bestText": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 이 탭에만 보관 중",
+        "unreadableCount": 4,
+        "emptyCount": 0,
+        "oldEmptyCount": 0,
+        "achCorruptNotice": false,
+        "achDroppedNotice": false,
+        "achMemoryShown": true,
+        "achPendingShown": false,
+        "achLimitMemoryShown": true,
+        "achLimitPendingShown": false,
+        "storageNotice": null,
+        "htmlLeak": [],
+        "successClaim": false,
+        "rootFontSize": "16px",
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "docHeight": 1253
+      }
+    }
+  },
+  "achievementStates": {
+    "zero": {
+      "hidden": null,
+      "leak": [],
+      "achNotice": false,
+      "achMemory": false
+    },
+    "partial": {
+      "hidden": {
+        "heading": "히든 업적 1/4",
+        "text": "히든 업적 1/4 완벽한 톱니바퀴· 기어 나이트"
+      },
+      "leak": [
+        "완벽한 톱니바퀴"
+      ]
+    },
+    "full": {
+      "hidden": {
+        "heading": "히든 업적 4/4",
+        "text": "히든 업적 4/4 완벽한 톱니바퀴· 기어 나이트 사건의 지평선· 보이드 시간의 틈새· 크로노 영원의 지배자· 크로노"
+      },
+      "leak": [
+        "시간의 틈새",
+        "완벽한 톱니바퀴",
+        "사건의 지평선",
+        "영원의 지배자"
+      ]
+    },
+    "achCorruptZero": {
+      "hidden": null,
+      "leak": [],
+      "notice": true,
+      "bodyHasNotice": true
+    },
+    "storageBlockedZero": {
+      "hidden": null,
+      "leak": [],
+      "achMemoryShown": true,
+      "achLimitMemoryShown": true
+    }
+  },
+  "practice": {
+    "pattern": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 다시 도전하자. 연습 모드 · 기록 미저장 같은 패턴 다시 패턴 선택으로 타이틀로",
+      "storageSame": true
+    },
+    "counter": {
+      "liveText": "타이틀로 시계탑의 관리자 크로노 연습 · 반격 타이밍 반격 타이밍 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 이동 조이스틱 반격 타이밍 연습 — 금빛 구간에서 공격하세요. 공격! 다시 시작 일시정지 연습 선택으로 연습 · 기록 미저장",
+      "overlay1": "playerTurn",
+      "overlay2": "playerTurn",
+      "storageSame": true
+    },
+    "playtest": {
+      "defeated": true,
+      "overlayText": "패배... [TEST] 생존 0초 · 8사이클 1단계 생존 0초 · 8사이클 1단계 TEST 모드 · 기록 미저장 다시 도전 타이틀로",
+      "storageSame": true,
+      "keysBefore": [
+        "__qa_seeded__",
+        "clocktower.achievements.v1",
+        "clocktower.records.best.v1"
+      ],
+      "keysAfter": [
+        "__qa_seeded__",
+        "clocktower.achievements.v1",
+        "clocktower.records.best.v1"
+      ]
+    }
+  },
+  "layout": {
+    "320-memory": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": [],
+      "rootFontSize": "16px"
+    },
+    "320-readonly": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 3:04 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": []
+    },
+    "390-memory": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": [],
+      "rootFontSize": "16px"
+    },
+    "390-readonly": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 3:04 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": []
+    },
+    "768-memory": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": [],
+      "rootFontSize": "16px"
+    },
+    "768-readonly": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 3:04 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": []
+    },
+    "20px-memory": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": [],
+      "rootFontSize": "20px"
+    },
+    "20px-readonly": {
+      "overlayText": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 3:04 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로",
+      "overflow": false,
+      "clippedX": [],
+      "offscreenButtons": [],
+      "offscreenTextY": []
+    }
+  },
+  "integrity": {
+    "dbRequests": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "expectedEnvLessConsoleErrors": 1,
+    "titleReadAvailable": {
+      "lockRequests": 0,
+      "recordStoreWrites": 0,
+      "probeWrites": 7
+    },
+    "corruptBackup": {
+      "lockRequests": 1,
+      "lockNames": [
+        "clocktower.records.best.v1"
+      ],
+      "backupWrites": 1,
+      "backupSaved": true
+    },
+    "schema": {
+      "bestKey": "clocktower.records.best.v1",
+      "bestBackupKey": "clocktower.records.best.v1.backup",
+      "achKey": "clocktower.achievements.v1",
+      "achBackupKey": "clocktower.achievements.v1.backup",
+      "storedTopLevelKeys": [
+        "records",
+        "schemaVersion",
+        "updatedAt"
+      ]
+    },
+    "transientServerErrorNote": "env-less 빌드에서는 Supabase 가 null 이라 일시 네트워크 오류 분기를 브라우저로 만들 수 없다 — 일시 실패 문구·분기는 영구 회귀 테스트(E1~E6·S22~S25)에서 검증.",
+    "subscriberIncrease": 0,
+    "newSubmitOrGrantPaths": 0
+  },
+  "checks": [
+    {
+      "name": "S01 지원: 타이틀 정상 조회 락 0·기록/업적 저장 키 쓰기 0(probe 키는 별도 계수)",
+      "ok": true,
+      "detail": {
+        "counters": {
+          "lockRequests": 0,
+          "setItemKeys": [
+            "__clocktower_ach_probe__",
+            "__clocktower_ach_probe__",
+            "__clocktower_probe__",
+            "__clocktower_probe__",
+            "__clocktower_probe__",
+            "__clocktower_probe__",
+            "__clocktower_probe__"
+          ],
+          "getItemKeys": [
+            "clocktower.audio.v2",
+            "clocktower.sfx.muted",
+            "clocktower.sfx.volume",
+            "clocktower.settings.v1",
+            "clocktower.nickname.draft.v1",
+            "clocktower.nickname.draft.v1",
+            "clocktower.achievements.v1",
+            "clocktower.achievements.v1",
+            "clocktower.records.best.v1",
+            "clocktower.records.best.v1",
+            "clocktower.records.best.v1",
+            "clocktower.records.best.v1",
+            "clocktower.records.best.v1"
+          ],
+          "lockNames": []
+        },
+        "recordStoreWrites": [],
+        "probeWrites": [
+          "__clocktower_ach_probe__",
+          "__clocktower_ach_probe__",
+          "__clocktower_probe__",
+          "__clocktower_probe__",
+          "__clocktower_probe__",
+          "__clocktower_probe__",
+          "__clocktower_probe__"
+        ]
+      }
+    },
+    {
+      "name": "S01 지원: 시드된 기록·업적 값 불변(조회 쓰기 0)",
+      "ok": true
+    },
+    {
+      "name": "S01 지원: 무한 패배 결과 정상 갱신·저장 라벨 없음·저장 완료 문구 없음",
+      "ok": true,
+      "detail": {
+        "overlay": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 다시 도전 타이틀로",
+        "storedMs": 1417
+      }
+    },
+    {
+      "name": "S02 미지원: 타이틀·결과 화면에 저장 한계 안내 유지(위험 문구 완화 0)",
+      "ok": true
+    },
+    {
+      "name": "S02 미지원: 동기 저장 성공·결과 라벨 없음(정상 저장은 침묵)",
+      "ok": true
+    },
+    {
+      "name": "S03 불명확: 안내(role=note) 없음·결과 \"저장 대기 중\"·무락 쓰기 0(기존 기록 1000 유지)",
+      "ok": true,
+      "detail": {
+        "storedMs": 1000
+      }
+    },
+    {
+      "name": "S03 불명확: 타이틀 복귀 후에도 \"저장 대기 중\" 유지",
+      "ok": true
+    },
+    {
+      "name": "S04 락 거부: 결과 \"저장 대기 중\"·무락 저장 0·타이틀 복귀 후 유지",
+      "ok": true,
+      "detail": {
+        "storedMs": 1000
+      }
+    },
+    {
+      "name": "S05 타임아웃: 1,300ms 후에도 \"저장 대기 중\"·무락 저장 0",
+      "ok": true
+    },
+    {
+      "name": "S06a 지원+용량초과: 결과·타이틀 \"이 탭에만 보관 중\"·영구 저장 미변경(1000)",
+      "ok": true
+    },
+    {
+      "name": "S06b F-01 수정: 미지원+용량초과 결과에 \"이 탭에만 보관 중\"(pendingSave 단독 아님)·타이틀과 일치·영구 저장 미변경",
+      "ok": true,
+      "detail": {
+        "storedMs": 1000
+      }
+    },
+    {
+      "name": "S07 손상 원문: 카드 \"기록을 확인할 수 없습니다.\" ×4·\"아직 무한모드 기록이 없습니다.\" 0·손상 안내 유지",
+      "ok": true,
+      "detail": {
+        "u": 4,
+        "e": 0
+      }
+    },
+    {
+      "name": "S07 손상 원문: 보스 선택 화면도 \"기록을 확인할 수 없습니다.\" ×4(기록 없음 오인 0)",
+      "ok": true
+    },
+    {
+      "name": "S07 손상 원문: 원문 백업 보호 경로 유지(읽기 백업 락 1회·.backup 저장)",
+      "ok": true,
+      "detail": {
+        "locks": [
+          "clocktower.records.best.v1"
+        ],
+        "backupWrites": 1
+      }
+    },
+    {
+      "name": "S08 기존 백업: kept-existing 안내·카드 기록 확인 불가 ×4·기존 백업 불변",
+      "ok": true
+    },
+    {
+      "name": "S09 백업 실패: \"원본 백업에도 실패했습니다.\" 안내·카드 기록 확인 불가 ×4·백업 없음",
+      "ok": true,
+      "detail": {
+        "best": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 기록을 확인할 수 없습니다. 크로노 기록을 확인할 수 없습니다. 보이드 기록을 확인할 수 없습니다. 미러 기록을 확인할 수 없습니다. 기록을 읽지 못했습니다. 원본 백업에도 실패했습니다."
+      }
+    },
+    {
+      "name": "S10 읽기 전용(타이틀): 값(3:04)과 읽기 전용 안내 유지·다른 보스는 정상 빈 문구·읽기 불가 문구 0",
+      "ok": true,
+      "detail": {
+        "e": 3,
+        "u": 0
+      }
+    },
+    {
+      "name": "S10 읽기 전용(결과): \"기록 읽기 전용 — 새 기록을 저장하지 않습니다\" 안내·\"최고 기록 갱신!\" 아님·저장 라벨 없음·원본 불변(schema 2·184000)",
+      "ok": true,
+      "detail": {
+        "text": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 3:04 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "S11 복구: 거부 중 결과·타이틀 \"저장 대기 중\"·영구 저장 1000 유지",
+      "ok": true
+    },
+    {
+      "name": "S11 복구: 락 허용 후 커밋 완료(영구 저장 >1000)·타이틀 라벨 해소·\"저장 완료\" 문구 0",
+      "ok": true,
+      "detail": {
+        "storedMs": 1417,
+        "text": "최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 1초 · 1사이클 1단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다."
+      }
+    },
+    {
+      "name": "B chrono 정상: 무한 패배 결과 갱신·저장 라벨 없음·영구 저장·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "storedMs": 1433,
+        "text": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "B chrono F-01: 미지원+용량초과 결과에 \"이 탭에만 보관 중\" 표시·영구 저장 미변경(1000)",
+      "ok": true,
+      "detail": {
+        "storedMs": 1000,
+        "text": "패배... 크로노의 시간 속에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "B gearknight 정상: 무한 패배 결과 갱신·저장 라벨 없음·영구 저장·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "storedMs": 1417,
+        "text": "패배... 기어의 톱니에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 최고 도달 1사이클 1단계 · 이번 판이 최고! 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "B gearknight F-01: 미지원+용량초과 결과에 \"이 탭에만 보관 중\" 표시·영구 저장 미변경(1000)",
+      "ok": true,
+      "detail": {
+        "storedMs": 1000,
+        "text": "패배... 기어의 톱니에 갇혔다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 최고 도달 1사이클 1단계 · 이번 판이 최고! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "B void 정상: 무한 패배 결과 갱신·저장 라벨 없음·영구 저장·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "storedMs": 1417,
+        "text": "패배... 공허에 삼켜졌다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 최고 도달 1사이클 1단계 · 이번 판이 최고! 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "B void F-01: 미지원+용량초과 결과에 \"이 탭에만 보관 중\" 표시·영구 저장 미변경(1000)",
+      "ok": true,
+      "detail": {
+        "storedMs": 1000,
+        "text": "패배... 공허에 삼켜졌다... 생존 1초 · 1사이클 1단계 생존 1초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 최고 도달 1사이클 1단계 · 이번 판이 최고! 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "B mirror 정상: 무한 패배 결과 갱신·저장 라벨 없음·영구 저장·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "storedMs": 2167,
+        "text": "패배... 거울에 삼켜졌다... 생존 2초 · 1사이클 1단계 생존 2초 · 1사이클 1단계 최고 기록 갱신! 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "B mirror F-01: 미지원+용량초과 결과에 \"이 탭에만 보관 중\" 표시·영구 저장 미변경(1000)",
+      "ok": true,
+      "detail": {
+        "storedMs": 1000,
+        "text": "패배... 거울에 삼켜졌다... 생존 2초 · 1사이클 1단계 생존 2초 · 1사이클 1단계 최고 기록 갱신! 이 탭에만 보관 중 기록 및 업적 저장 안내 이 브라우저에서는 게임을 여러 탭에서 동시에 실행하면 기록이나 업적이 유실될 수 있습니다. 원활한 저장을 위해 게임을 한 탭에서만 이용해 주세요. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "V1 크로노 불가능 승리(락 거부): 히든 업적 「시간의 틈새」·\"업적 저장 대기 중\"·한계 안내·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "text": "승리! 시계탑의 관리자 크로노를 쓰러뜨렸다! 히든 업적 · 시간의 틈새 업적 저장 대기 중 탭을 닫기 전에 저장이 완료되어야 합니다. 저장되지 않은 업적은 복원되지 않을 수 있습니다. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "V1 타이틀 복귀: 획득 1/4 업적 + \"업적 저장 대기 중\"·한계 안내 표시(획득 수와 무관한 상태 안내)",
+      "ok": true
+    },
+    {
+      "name": "V2 기어 나이트 불가능 승리(정상 지원): 히든 업적 표시·커밋 후 업적 저장 라벨 해소·영구 저장·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "cleared": true,
+        "storedAch": [
+          "gear.rotorPerfect"
+        ],
+        "text": "승리! 폭주까지 견디고 기계 탑의 수호자 기어 나이트를 쓰러뜨렸다! 히든 업적 · 완벽한 톱니바퀴 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "V3 보이드 어려움 승리(락 거부): 히든 업적 「사건의 지평선」·\"업적 저장 대기 중\"·한계 안내·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "text": "승리! 공허의 지배자 보이드를 쓰러뜨렸다! 히든 업적 · 사건의 지평선 업적 저장 대기 중 탭을 닫기 전에 저장이 완료되어야 합니다. 저장되지 않은 업적은 복원되지 않을 수 있습니다. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "T1 업적 0종(fresh): 히든 업적 섹션 없음·이름 4종 DOM 0·상태 안내 없음",
+      "ok": true
+    },
+    {
+      "name": "T2 업적 일부(1종): 1/4·획득 1종 이름만 노출·획득 안 된 3종 DOM 0",
+      "ok": true
+    },
+    {
+      "name": "T3 업적 전체(4종): 4/4·이름 4종 노출",
+      "ok": true
+    },
+    {
+      "name": "T4 F-02 업적 손상 원문(0종): 업적 안내 표시·히든 업적 섹션 없음·이름 4종 DOM 0",
+      "ok": true,
+      "detail": {
+        "ach": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다. 최고 생존 기록 · 무한모드 생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다. 기어 나이트 아직 무한모드 기록이 없습니다. 크로노 3:04 · 5사이클 3단계 보이드 아직 무한모드 기록이 없습니다. 미러 아직 무한모드 기록이 없습니다. 업적을 읽지 못했습니다. 원본은 백업에 보관했습니다. 방향키 / WASD로 이동 · Space 또는 클릭으로 공격 · 특수 탄환은 피해가 2배다 Beta 6.5.0"
+      }
+    },
+    {
+      "name": "T5 F-02 저장소 차단(업적 0종): \"업적을 이 탭에만 보관 중\"·한계 안내 표시·이름 4종 DOM 0·기록 라벨도 표시",
+      "ok": true,
+      "detail": {
+        "achMemory": true,
+        "u": 4
+      }
+    },
+    {
+      "name": "T6 신규(fresh): 카드 \"아직 무한모드 기록이 없습니다.\" ×4·\"무한모드 기록 없음\" 0",
+      "ok": true
+    },
+    {
+      "name": "T7 손상 원문: 카드 \"기록을 확인할 수 없습니다.\" ×4·정상 빈 문구 0·손상 안내",
+      "ok": true
+    },
+    {
+      "name": "T8 타이틀 전체 화면 조건: 가로 넘침 0·\"저장 완료\" 문구 0",
+      "ok": true
+    },
+    {
+      "name": "F07 env-less: 사용자용 문구 \"이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다.\"·내부 env 문자열·\"오류 상세\" 0",
+      "ok": true,
+      "detail": "최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다."
+    },
+    {
+      "name": "P1 패턴 연습: \"연습 모드 · 기록 미저장\" 표시·최고 기록/저장 라벨 없음·localStorage 불변",
+      "ok": true,
+      "detail": {
+        "text": "패배... 크로노의 시간 속에 갇혔다... 다시 도전하자. 연습 모드 · 기록 미저장 같은 패턴 다시 패턴 선택으로 타이틀로"
+      }
+    },
+    {
+      "name": "P2 반격 전용 연습: 헤더 \"연습 · 기록 미저장\"·상태 바 \"기록 미저장\"·결과/저장 라벨 0·localStorage 불변",
+      "ok": true,
+      "detail": {
+        "text": "타이틀로 시계탑의 관리자 크로노 연습 · 반격 타이밍 반격 타이밍 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 이동 조이스틱 반격 타이밍 연습 — 금빛 구간에서 공격하세요. 공격! 다시 시작 일시정지 연습 선택으로 연습 · 기록 미저장"
+      }
+    },
+    {
+      "name": "P3 플레이테스트: \"TEST 모드 · 기록 미저장\" 표시·최고 기록/저장 라벨 0·localStorage 불변(기록 키 0)",
+      "ok": true,
+      "detail": {
+        "text": "패배... [TEST] 생존 0초 · 8사이클 1단계 생존 0초 · 8사이클 1단계 TEST 모드 · 기록 미저장 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "L 320 메모리 보관 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·라벨 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "L 320 읽기 전용 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·읽기 전용 안내 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "L 390 메모리 보관 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·라벨 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "L 390 읽기 전용 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·읽기 전용 안내 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "L 768 메모리 보관 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·라벨 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "L 768 읽기 전용 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·읽기 전용 안내 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "L 20px 메모리 보관 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·라벨 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "L 20px 읽기 전용 결과: 가로 넘침 0·텍스트 가로 잘림 0·버튼 화면 밖 0·읽기 전용 안내 표시",
+      "ok": true,
+      "detail": {
+        "clipped": [],
+        "offB": [],
+        "offT": []
+      }
+    },
+    {
+      "name": "I1 운영 DB 요청 0(전체 시나리오 route abort)·pageErrors 0·consoleErrors 0",
+      "ok": true,
+      "detail": {
+        "db": 0,
+        "pe": [],
+        "ce": []
+      }
+    },
+    {
+      "name": "I2 저장 파일 최상위 키 불변(schemaVersion·updatedAt·records) — readStatus 미저장",
+      "ok": true,
+      "detail": [
+        "records",
+        "schemaVersion",
+        "updatedAt"
+      ]
+    }
+  ],
+  "dbRequests": 0,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "expectedEnvLessConsoleErrors": [
+    "[Void DB] 승리 기록 저장 실패: ServerRecordsUnavailableError: Supabase environment variables are not configured.\n    at Kg (http://127.0.0.1:4872/BBS/assets/index-CziPlJmy.js:9:64904)\n    at http://127.0.0.1:"
+  ],
+  "summary": {
+    "checks": 54,
+    "passed": 54,
+    "failed": [],
+    "dbRequests": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "bossDefeats": 8,
+    "victoryResults": 3,
+    "titleSnapshots": 35,
+    "layoutCases": 8,
+    "expectedEnvLessConsoleErrors": 1
+  }
+}
