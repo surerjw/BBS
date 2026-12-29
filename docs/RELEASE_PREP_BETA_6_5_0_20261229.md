@@ -74,9 +74,9 @@ flags 0 · DCL 57.1→57.8ms(+1.2%) · load 59.8→59.8ms(0%) · 5% 경고선 �
 - 6초 실제 rAF: **FPS 58.0 / 58.84 / 59.17(중앙값 58.8)** · p95 **16.8 ms** · **50ms 초과 1회/6초** · 같은 세션 기존 패턴 연습 FPS 59.0 · p95 16.8 ms · 50ms 초과 0. (세션이 달라 CMD-054의 54.1 FPS와 직접 비교하지 않고 관찰값으로 기록)
 
 ### 2-4. 초기 JS·gzip·공유 청크·요청 시점 (`release/static.json`, `perf/network-assets.json`)
-- 초기 `index`: **301,695 → 302,842 B(+1,147 B · +0.38%)** · gzip(zlib level 9) 89,729 → 90,008 B(+280 B) · CSS 41,438 B 불변.
+- 초기 `index`: **301,695 → 302,842 B(+1,147 B · +0.38%)** · gzip(zlib level 9) 89,729 → **90,009 B(+280 B)** · CSS 41,438 B 불변.
 - **공용 지연 청크 별도 회계**: `achievementTrackers` 25,475 B → `counterPractice` 26,558 B (**+1,083 B**) — 초기 index에 포함되지 않고 load 이후 별도 `script` 요청(6.4.7도 같은 시점에 같은 방식으로 로드: base start 392ms vs cand 252ms는 loadEventEnd 세션 차이). 초기 실행 경로 신규 모듈 유입은 "기존과 동일한 지연 청크" 수준이며 초기 index 증가와는 구분됨.
-- 보스/지연 청크: BossBattle 39,122→41,773(+2,651) · GearKnightBattle 37,176→39,740(+2,564) · VoidBattle 53,012→55,548(+2,536) · PatchNotesModal 52,452→53,723(+1,271) · MirrorBattle 55,487(바이트 동일 — 공용 청크명 변경에 따른 참조만 변경) · RotateNotice 26,275 불변 · gearKnightCurve 4,480 불변.
+- 보스/지연 청크: BossBattle 39,122→41,773(+2,651) · GearKnightBattle 37,176→39,740(+2,564) · VoidBattle 53,012→55,548(+2,536) · PatchNotesModal 52,452→53,723(+1,271) · **MirrorBattle 크기 55,487 B 동일·SHA 상이**(소스 파일 `MirrorBattle.tsx` 등 미러 모듈 무변경 — 청크 안에서는 import 참조 2곳의 해시 파일명만 변경: `./index-APvVfEN7.js`→`./index-DEuNESwI.js` · `./RotateNotice-Dx2s4u1x.js`→`./RotateNotice-BVytX9YG.js`. 해시 참조를 정규화하면 바이트 동일 — `release/mirror-chunk-normalized.json`) · RotateNotice 26,275 불변 · gearKnightCurve 4,480 불변.
 - 요청 시점(`network-assets.json`): 타이틀 진입 시 `index`·CSS 후 load 직후 지연 청크(보스·공용·RotateNotice·curve) 요청, 패턴 연습 클릭 시 `title.mp3`만, 전투 시작 후 추가 자산 0 — 양쪽 동일.
 
 ---
@@ -123,7 +123,7 @@ flags 0 · DCL 57.1→57.8ms(+1.2%) · load 59.8→59.8ms(0%) · 5% 경고선 �
 | 공격·판정 수치 | 변경 0 (`counter.ts`·MirrorBattle·mirror 모듈·sound.ts·App.tsx 해시 불변, 기존 테스트 기대값 수정 0) |
 | 기존 기록·업적 | 변경 0 (기록/업적 경로 0줄 · 라이브 99 기록 오지급 0) |
 | 음원 5트랙 | SHA-256 불변 (`static.json audio5.unchanged=true`) |
-| Glitch·Root | 미포함 |
+| Glitch·Root | 미포함 — 정적 문자열 스캔 `src public index.html` 히트 4건은 **전부 기존 주석**(`src/lib/bestRecords.ts` 1 · 3보스 `clear-input` 주석 3 "Mirror/Glitch 기존 clear-input 방식 재사용")뿐 · `dist` 스캔 0 · 미출시 기능 노출 0(보스 id·음원·UI·로직 없음) |
 | 운영 DB | 요청·쓰기 0 (로컬 전부 abort · 라이브 Pages dbWrites 0/읽기 60 · Vercel 0) |
 | 롤백 | 역순 revert → `32a66ac`과 0줄 |
 
@@ -160,7 +160,7 @@ flags 0 · DCL 57.1→57.8ms(+1.2%) · load 59.8→59.8ms(0%) · 5% 경고선 �
 | 100 | 미러 기존 반격 전용 연습 및 고급 옵션 유지 | 실제 rAF: 미러 details 13버튼(2단계·4사이클·최종 폭주 포함) · `반격 타이밍만 연습` aria-pressed false→true·`켜짐`·요약 `미러 · 반격 타이밍` · 진입 후 `반격 타이밍 연습 — 금빛 구간에서 공격하세요.`·캔버스 1 | PASS |
 
 - 경계값(121/122/54/53·270 만료·54 홀드·7f 히트스톱)은 결정론적 가상 rAF(`virtual-qa` 301 계약·343 실제 rAF 로컬 QA)로 검증, 라이브 90~100은 진입·자연 타이머·재시작·모바일·키보드 포커스를 실제 rAF로 검증.
-- 하네스 메모: 첫 Pages 실행에서 96번이 `계속하기` 재개 직후 overlay를 `playerTurn`으로만 기대해 99/100이 나왔고, 실제 overlay는 홀드 복귀(`transition`)임을 확인해 검사 기대값을 `transition|playerTurn`으로 정정(제품 변경 0) → 100/100.
+- **하네스 메모(1차 Pages 실행 99/100 보존 기록)**: 1차 Pages 실행은 **99/100** — `live650_96_pauseHoldTabRotationProtection`의 `holdResumeOk`만 false. 원인은 제품이 아니라 하네스 기대값으로, `계속하기` 재개 직후 overlay를 `playerTurn`만으로 기대했으나 실제는 홀드 복귀(`overlay: transition`, pausedFrom 보존)였다. 검사 조건을 `holdResumed.overlay ∈ {"transition","playerTurn"} && reopened`로 정정(제품 변경 0) → 2차 실행 **100/100**. 1차 실행 원본 로그는 2차 실행이 같은 경로(`live/live-qa.json`)를 덮어써 별도 파일로 남아 있지 않고, 이 절과 §11에 경위·체크명·원인을 기록한다.
 - 대표 스크린숏(`/workspace/BBS_beta_650_release_cmd055/` 기준):
   - `docs/data/beta-650/live/01-title-beta650.png`
   - `docs/data/beta-650/live/02-patch-notes-beta650.png`
@@ -201,4 +201,12 @@ flags 0 · DCL 57.1→57.8ms(+1.2%) · load 59.8→59.8ms(0%) · 5% 경고선 �
 
 ## 11. GPT 최종 검수 결과
 
-(검수 수신 후 기록 예정)
+- **원문**: `docs/data/beta-650/release/gpt_review_cmd055.txt` (ChatGPT 스레드 "S3-B 구현 승인 (1)" `https://chatgpt.com/c/6b1fcada-cb04-83e8-9c81-6d29bca0c854` · 2026-12-29 21:1x KST 수집 · 응답 7,686자 보존 · `docs/GPT_TO_PICKLE.md` 하단 기록)
+- **판정**: **`LIVE_VERIFIED` PASS · `RELEASE_ACCEPTED` PASS · `CMD-20261225-055` COMPLETED** — "Beta 6.5.0 배포를 승인하며, CMD-20261225-055를 완료 처리한다." · "PC-07은 단순한 표시 개선이 아니라 크로노·기어 나이트·보이드에 신규 연습 콘텐츠를 추가한 작업이므로 Beta 6.4.7 → Beta 6.5.0 버전 상승이 적절하다." · 롤백 필요성 없음.
+- **검수 확인 항목**: 릴리스 커밋 `1d2855d` · 배포 문서 커밋 `b69710b` · Actions `52514399399` Success · Actions `52516927369` Success(문서 커밋 — 2026-12-29 21:07:10 KST success 확인) · 버전 정책 MINOR 적합 · 패치노트 확정 5항·누적 47항목 · 운영 DB 쓰기 0건 · 음원 5트랙 SHA 불변 · Pages 100/100 · Vercel 100/100 · 자동 회귀 15,985/15,985 · 게이트 33/33.
+- **P0~P4 세부 판정**: 전부 합격 — P0-A 키보드 포커스(`0e8f593` 승인: 버튼 포커스 Space 네이티브 활성화·키보드 공격 버튼·포인터/click 중복 반격 방지·캔버스 조작 시 버튼 포커스 해제·일시정지/재시작 오소비 0·비연습·미러 기존 입력 계약 유지 · 영구 87/87 · 포커스 127/127 · 가상 307/307 · 실제 343/343 · 674/674) · P0-B 저사양 성능(12회 집중: 타이틀 133.5→127.0ms 4.9% 개선 · 연습 진입 525.7→531.2ms +1.0%/+5.5ms — CMD-054의 +33.5ms 재현 안 됨 · "현재 측정 범위에서 재현 가능한 중대 회귀가 확인되지 않았다"로 정확히 기록, 요청 집합·프레임 분포 동일만으로 UI·청크 무영향 단정 금지 지적 수용 · 반격 전용 연습 58.8 FPS·p95 16.8ms 수용) · P0-C 7커밋 역순 revert 합격 · P1 릴리스 구성 합격 · P2 37스위트 15,985건 합격 · P3 일반 fast-forward·Actions 성공 합격 · P4 양쪽 100/100 합격. P4 신규 11항목(3보스 선택·진입 / 최초 270틱 창 / 정상·완벽·미스 / 54활성 틱 홀드 및 다음 창 / 중복·repeat 차단 / 재시작·단일 rAF / 오디오 중복 방지 / 일시정지·탭 숨김·회전 보호 / 연습 선택 복귀·옵션 복원 / 모바일·키보드 접근성 / 기록·업적 격리·미러 유지) 전부 승인 · 번들 +1,147 B 예산(+1,200 B) 충족 긍정 평가.
+- **문서 정정 4건(GPT 지적 · 배포 취소 결함 아님 · 제품 재배포 불요)**: ① MirrorBattle "바이트 동일" 표현 → 크기 동일·SHA 상이, 소스 무변경과 청크 바이트 동일은 구분하고 공유 청크 참조 변경 여부를 정규화 diff로 확인(본 보고서 §2-4 정정 · `release/mirror-chunk-normalized.json`: 해시 참조 2곳 정규화 후 바이트 동일 확인) ② gzip 크기 → 원자료 기준 **90,009 B**로 통일(§2-4 정정, `release/static.json` 원본 값) ③ Glitch/Root 검사 → 정적 스캔 `hits=4`의 문자열 검출(전부 주석)과 실제 미출시 기능 노출 0 구분(§5 정정) ④ 최초 Pages 실행 99/100 결과 보존 + 이후 100/100 및 전환 홀드 상태를 고려한 단언 수정 근거 병기(§7 정정).
+- **추적 항목 최종 처분**: `LOWEND_PRACTICE_ENTRY_LATENCY_FOLLOWUP_PENDING` → **`CLOSED_NOT_REPRODUCED`** · `LOWEND_TITLE_INTERACTIVE_LATENCY_FOLLOWUP_PENDING` → **`MONITOR_NEXT_RELEASE`**(Beta 6.4.6부터의 누적 영향을 동일 세션에서 직접 비교하지 않았으므로 다음 제품 릴리스에서 한 번 더 관찰, 이를 이유로 동일 성능 테스트를 독립 CMD로 무한 반복하지 않음) · `PC-07` → `IMPLEMENTED_LIVE` · 반격 연습 키보드 포커스 결함 → `FIXED_LIVE` · 600초 단일 연속 QA → `INCOMPLETE_ENVIRONMENT_LIMIT` · 10분 자연 생존 → `PENDING` · Web Locks 미지원 다중 탭 유실 → `RISK_DISCLOSED — TECHNICAL_FIX_PENDING` · 미러 최종 완료 → `FROZEN_PENDING_USER_FEEDBACK` · Glitch·Root → 기존 승인 대기 유지.
+- **계획서**: `docs/NEXT_UPDATE_PLAN_20261229.md` 확인 — 승인 없이 진행 가능한 작업이 남아 있어 신규 업데이트 계획서 불필요, 기존 계획서 계속 사용.
+- **다음 작업 `CMD-20261225-056` — 기록·업적 화면 사용성 감사 및 성장 확인 기능 통합 설계** (`PLANNING / QA_ONLY` · 기준 Beta 6.5.0 · 기준 릴리스 `1d2855d` · 확인된 문서 기준 `b69710b` · 실행 상태 **기록만·착수 대기** · worktree `/workspace/BBS_records_ux_audit_cmd056` · 브랜치 `tmp/records-ux-audit-cmd056` · 산출물 `docs/RECORDS_ACHIEVEMENTS_UX_AUDIT_CMD056_20261229.md` · `docs/data/records-ux-audit-cmd056/{current-contract.json,browser-audit.json,candidate-comparison.json,gate.json,shots/}` · P0 기존 기록·업적 시스템 계약 조사(`bestRecords.ts`·`achievements.ts`·`TitleScreen.tsx`·4보스 결과 화면·`StorageLimitNotice`·`formatReach`·구독/저장 상태 표시 · 4보스 일반 3난이도·불가능·무한, 연습은 미저장 별도 분류 · 비교 원칙: 생존 시간 길수록·클리어 시간 짧을수록·무한 도달 기존 계약·크로노 `reachVersion` 구분·획득 업적만 표시·이전 기록 없음=최초·읽기 실패/저장 보류를 기록 없음으로 오인 금지) · P1 실제 브라우저 사용성 감사(Desktop 1280×800·Mobile 320×568·390×844·Tablet 768×1024·큰 글꼴 20px · 데이터 조건 10종 · 미획득 히든 업적 비노출 유지) · P2 RC-01(보스별 기록·업적 통합 조회) · RC-02+LC-04(플레이 성장 확인: 신규 기록 이력 저장소 생성 금지, 실제 제출 전 스냅숏/기존 비교 결과만 사용, 추정 금지, 생존/클리어 우열 혼동·구/신 기준 도달 비교 금지) · RC-03(저장 상태·안내 일관성: 저장 완료/보류/메모리 보관/백업 확인 중/읽기 전용/저장 실패/Web Locks 미지원 안내 · 미저장인데 성공 문구 금지) · P3 후보 비교(A 기존 기록 영역 재구성·최소 확장 / B 별도 기록·업적 상세 모달 필요 시 지연 로딩 / F 현행 유지 — 모달 확정 전 동적 로딩 구현 금지) · P4 합격 기준 12항(스키마·저장 경로·Web Locks 정책 변경 없음 · 신규 기록 제출·업적 지급 없음 · 정상 조회 불필요 쓰기·락 증가 없음 · 손상 백업 보호 유지 · DB 0 · 제품 코드·버전·패치노트 변경 0 · 전체 15,985건 재실행 불요) · P5 산출물 · NEXT_UPDATE_PLAN·DEVELOPMENT_ROADMAP 진행 상태 갱신(이력 보존) · 제품 구현·원격 push·배포·버전 상승 금지 · 이후 순서: CMD-055 완료 → CMD-056 감사 → 채택 범위 구현 → LC-01·02·05 설계 → 사용자 피드백·환경 확대 QA → 계획서 갱신).
+- **마지막 지시**: "피클은 CMD-055를 완료 처리하고 CMD-056을 다음 작업으로 기록한다. 이번 사이클에서는 신규 작업에 착수하지 않는다."
