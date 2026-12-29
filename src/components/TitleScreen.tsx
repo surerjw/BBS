@@ -9,7 +9,7 @@ import PatchNotesModalLoader from './PatchNotesModalLoader';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
 import type { MirrorAttackId } from '../game/mirrorTitleMeta';
-import { PRACTICE_PATTERNS, mirrorPracticeModeLabelFrom, practicePrimaryLabel, type PracticeUiConfig } from '../game/practiceUi';
+import { PRACTICE_PATTERNS, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, practiceGuideText, practicePrimaryLabel, type PracticeUiConfig } from '../game/practiceUi';
 import {
   formatDuration,
   formatReach,
@@ -219,6 +219,9 @@ export default function TitleScreen({
   };
   const selectedPracticeLabel = practicePrimaryLabel(practiceUiConfig);
   const mirrorEffectiveLabel = selectedPracticeBoss === 'mirror' ? mirrorPracticeModeLabelFrom(practiceUiConfig) : '';
+  // PC-01: 선택한 패턴 1개의 회피 안내만 표시한다(미러 단계·사이클·특수 모드에서는 단일 패턴 안내를 대신하지 않는다).
+  const showPatternGuide = selectedPracticeBoss !== 'mirror' || mirrorPracticeKindFrom(practiceUiConfig) === 'pattern';
+  const selectedPracticeGuide = showPatternGuide ? practiceGuideText(selectedPracticeBoss, selectedPracticePattern) : '';
 
   // PC-05: 하단 고정 시작 바가 키보드 포커스된 요소를 가리지 않도록 포커스 시 바 위로 스크롤한다.
   const keepFocusAboveStartBar = (event: FocusEvent<HTMLDivElement>) => {
@@ -322,6 +325,18 @@ export default function TitleScreen({
                   {BOSSES[id].name}
                 </button>
               ))}
+            </div>
+            <div className="w-full rounded-xl border border-amber-400/30 bg-amber-500/5 px-3 py-2 text-left" aria-live="polite">
+              <p className="text-[11px] font-bold text-amber-300/90 break-keep">
+                선택한 패턴 · {BOSSES[selectedPracticeBoss].name} · <span className="text-amber-100">{selectedPracticeLabel}</span>
+              </p>
+              {showPatternGuide ? (
+                <p className="mt-0.5 text-xs leading-relaxed text-amber-50/85 break-keep">{selectedPracticeGuide}</p>
+              ) : (
+                <p className="mt-0.5 text-xs leading-relaxed text-amber-50/70 break-keep">
+                  선택한 단계·사이클의 실제 전투 흐름을 불러옵니다. 패턴 하나만 연습하려면 추가 연습 옵션에서 ‘패턴만’을 선택하세요.
+                </p>
+              )}
             </div>
             <div className="grid w-full grid-cols-2 gap-1.5 text-left sm:gap-2" role="group" aria-label="연습할 패턴 선택">
               {practicePatterns.map(({ value, label, desc }) => (
