@@ -186,10 +186,15 @@ export const BEST_EMPTY_RECORD_MESSAGE = '아직 무한모드 기록이 없습�
 export const BEST_UNREADABLE_RECORD_MESSAGE = '기록을 확인할 수 없습니다.';
 /** 결과 화면 읽기 전용 안내 — 새 기록을 저장하지 않는다는 사실만 알린다('저장 완료' 문구 아님). */
 export const BEST_RECORD_READ_ONLY_MESSAGE = '기록 읽기 전용 — 새 기록을 저장하지 않습니다';
+/**
+ * 읽기 전용(상위 스키마) 상태에서 해당 보스의 기록이 확인되지 않을 때의 표시(CMD-20261225-059 P4).
+ * 상위 스키마에는 이 버전이 이해하지 못하는 데이터가 있을 수 있으므로 '기록 없음'으로 단정하지 않는다.
+ */
+export const BEST_READONLY_EMPTY_RECORD_MESSAGE = '이 버전에서 확인 가능한 기록이 없습니다.';
 
-/** 무한모드 기록이 없을 때 카드에 보여 줄 문구를 읽기 상태로 결정한다(손상 원문·저장소 접근 불가 ≠ 기록 없음). */
+/** 무한모드 기록이 없을 때 카드에 보여 줄 문구를 읽기 상태로 결정한다(손상 원문·저장소 접근 불가 ≠ 기록 없음 · 읽기 전용 ≠ 기록 없음). */
 export function bestEmptyRecordMessage(file: { readStatus?: BestRecordsReadStatus; readOnly?: boolean }): string {
-  if (file.readOnly) return BEST_EMPTY_RECORD_MESSAGE;
+  if (file.readOnly) return BEST_READONLY_EMPTY_RECORD_MESSAGE;
   return file.readStatus === 'corrupt' || file.readStatus === 'unavailable' ? BEST_UNREADABLE_RECORD_MESSAGE : BEST_EMPTY_RECORD_MESSAGE;
 }
 

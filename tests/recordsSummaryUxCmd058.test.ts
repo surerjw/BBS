@@ -149,8 +149,9 @@ async function main(): Promise<void> {
     check('D6 타이틀: F-07 서버 오류 분기·콘솔 최소 기록 유지',
       title.includes('setLoadMessage(isServerRecordsUnavailable(error) ? SERVER_RECORDS_UNAVAILABLE_MESSAGE : SERVER_RECORDS_TRANSIENT_MESSAGE)')
       && title.includes("console.warn(`[clocktower] 서버 전투 기록 조회 실패") && !title.includes('오류 상세') && !title.includes('environment variables'));
-    check('D7 bestRecords.ts: readStatus 비영속 표시 필드·bestEmptyRecordMessage 계약 유지',
-      best.includes("export type BestRecordsReadStatus = 'ok' | 'corrupt' | 'unavailable';") && best.includes("if (file.readOnly) return BEST_EMPTY_RECORD_MESSAGE;")
+    check('D7 bestRecords.ts: readStatus 비영속 표시 필드·bestEmptyRecordMessage 계약 유지(읽기 전용 빈 기록 문구는 CMD-059 P4 승인 계약)',
+      best.includes("export type BestRecordsReadStatus = 'ok' | 'corrupt' | 'unavailable';") && best.includes("if (file.readOnly) return BEST_READONLY_EMPTY_RECORD_MESSAGE;")
+      && best.includes("export const BEST_READONLY_EMPTY_RECORD_MESSAGE = '이 버전에서 확인 가능한 기록이 없습니다.';")
       && best.includes("return file.readStatus === 'corrupt' || file.readStatus === 'unavailable' ? BEST_UNREADABLE_RECORD_MESSAGE : BEST_EMPTY_RECORD_MESSAGE;"));
     check('D8 bestRecords.ts: 저장 키·락·스키마 버전 불변',
       best.includes("export const BEST_RECORDS_KEY = 'clocktower.records.best.v1';") && best.includes('export const BEST_SCHEMA_VERSION = 1;') && best.includes("export const BEST_RECORDS_LOCK_NAME = 'clocktower.records.best.v1';"));

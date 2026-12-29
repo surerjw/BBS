@@ -191,7 +191,7 @@ async function main(): Promise<void> {
     equal('D20 읽기 전용: 기존 값 유지(3:04 값)', file.records[0]?.survivalMs, 184000);
     equal('D21 읽기 전용: 안내 문구 유지', file.notice, '더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.');
     equal('D22 읽기 전용: 저장 상태 라벨 null', mod.bestSaveStateLabel(file), null);
-    equal('D23 읽기 전용: 기록 있는 보스 외 빈 카드는 정상 빈 기록 문구', mod.bestEmptyRecordMessage(file), '아직 무한모드 기록이 없습니다.');
+    equal('D23 읽기 전용: 기록 있는 보스 외 빈 카드는 "이 버전에서 확인 가능한 기록이 없습니다."(CMD-20261225-059 P4 승인 문구 계약으로 갱신)', mod.bestEmptyRecordMessage(file), '이 버전에서 확인 가능한 기록이 없습니다.');
     const submitted = mod.submitRun({ bossId: 'chrono', mode: 'endless', difficulty: 'impossible', outcome: 'defeat', survivalMs: 50000, hpLeft: 0, cycle: 6, stage: 1 });
     check('D24 읽기 전용: submitRun 은 새 최고 아님·저장 0', submitted.isNewBest === false && submitted.file.readOnly === true && storage.writes.filter((k) => k === BEST_KEY).length === 0);
     const outcome = mod.outcomeFromSubmit(submitted, 'chrono:endless:impossible:survival');
