@@ -325,6 +325,72 @@
     }
   },
   "forcePush": false,
-  "gptReview": null,
-  "nextCommand": null
+  "gptReview": {
+    "verdict": "PASS — 최종 배포 검수 합격",
+    "status": [
+      "LIVE_VERIFIED",
+      "RELEASE_ACCEPTED",
+      "COMPLETED"
+    ],
+    "reviewedAtKst": "2026-12-29 KST",
+    "reviewFile": "docs/data/beta-645/release/gpt_review_cmd044.txt",
+    "releaseVersion": "Beta 6.4.5",
+    "releaseCommit": "44132bb",
+    "releaseGate": "20/20 PASS",
+    "unitTests": "6,694/6,694 PASS",
+    "pagesLiveQa": "72/72 PASS",
+    "vercelLiveQa": "72/72 PASS",
+    "liveQaTotal": "144/144 PASS",
+    "rollbackRequired": false,
+    "liveVerified": true,
+    "releaseAccepted": true,
+    "completed": true,
+    "injectionClassification": "RESOLVED — 3145 = 3089(733+2356) + 56(failedKeys 기등록으로 drawImage 미시도)",
+    "p0Acceptance": {
+      "P0-A": "PASS (R1~R6·34/34·혼합 20,000회 음수 0·불일치 0·56회 분류 원자료 일치)",
+      "P0-B": "PASS (최대 FPS 하락 0.42%·p95 유지·>50ms 0·지속 폴백 0·복구 32표본 최대 13.5ms; Lowend chrono p99 25.1→33.3 단일 프레임은 기록 유지)",
+      "P0-C": "PASS (제품 단독 revert 기준선 바이트 동일·전체 revert 지정 범위 0줄)"
+    },
+    "trackingUpdates": {
+      "COUNTER_UI_CACHE_BYTE_ACCOUNTING_FOLLOWUP_PENDING": "FIXED_LIVE (RELEASE Beta 6.4.5 · COMMIT 44132bb · PRODUCT_COMMIT 7429c6a · CMD-20261225-044 · LIVE_QA 144/144 PASS · ROLLBACK_REQUIRED NO)",
+      "COUNTER_UI_TRANSIENT_TRANSFORM_CACHE_FOLLOWUP_PENDING": "FIXED_LIVE 유지",
+      "LONG_RUN_POST_GC_HEAP_GROWTH_FOLLOWUP_PENDING": "ANALYZED_BOUNDED_WARMUP 유지",
+      "LONG_RUN_QA_INSTRUMENTATION_RETENTION_FOLLOWUP_PENDING": "FOLLOWUP_PENDING — QA_ONLY (CMD-045로 지정)",
+      "LONG_RUN_CONTINUOUS_10MIN_PENDING": "INCOMPLETE_ENVIRONMENT_LIMIT 유지",
+      "LONG_RUN_NATURAL_SURVIVAL_PENDING": "PENDING 유지",
+      "BAL-06": "현행 F 유지",
+      "Web Locks 미지원 다중 탭 경합": "RISK_DISCLOSED — TECHNICAL_FIX_PENDING 유지",
+      "미러 콘텐츠 최종 완료": "FROZEN_PENDING_USER_FEEDBACK 유지",
+      "Glitch 신규 구현·출시": "보류",
+      "Root 실제 제작": "보류"
+    },
+    "newFollowups": [
+      {
+        "id": "COUNTER_CACHE_TEST_UNUSED_CONST_FOLLOWUP_PENDING",
+        "type": "QA_MAINTENANCE",
+        "priority": "LOW",
+        "releaseBlocker": false,
+        "detail": "tests/counterCacheByteAccountingCmd043.test.ts OVERSIZED_BYTES 미사용 상수 — CMD-045 P5에서 선언만 제거(검증 내용 삭제·무시 주석·설정 완화·기존 120건 전체 정리 금지)"
+      }
+    ],
+    "notes": "검수는 첨부 보고서·원격 릴리스 소스·혼합 연산 JSON·Actions 결과·양쪽 라이브 QA JSON 조회 기반. 별도 브라우저 144개 체크 재수행·사람 직접 플레이·청취·실기기 시험은 새로 수행하지 않음(미검증 유지)."
+  },
+  "nextCommand": {
+    "id": "CMD-20261225-045",
+    "title": "장시간 QA 하네스 계측 메모리 및 통계 정확성 개선",
+    "status": "READY_FOR_NEXT_CYCLE",
+    "type": "QA_ONLY",
+    "thisCycle": "RECORD_AND_REPORT_ONLY",
+    "started": false,
+    "baselineLive": "Beta 6.4.5 · 44132bb",
+    "baselineMain": "착수 시 최신 정상 main 확인",
+    "goal": "장시간 QA 자체의 메모리 증가 및 통계 오차 방지",
+    "productChangeAllowed": false,
+    "versionChange": false,
+    "pushDeploymentAllowed": false,
+    "worktree": "/workspace/BBS_long_run_qa_instrumentation_cmd045",
+    "branch": "tmp/long-run-qa-instrumentation-cmd045",
+    "acceptanceGate": "18항",
+    "summary": "P0 CMD-037·042 하네스 계약 조사 · P1 온라인 누적 통계+고정 크기 링 버퍼(전체 세션/최근 구간 p95/p99 분리) · P2 instanceRef WeakRef 기반 참조 해제 · P3 결정론적 통계 검증(60/120/144Hz·불규칙·경계·30,000프레임 초과 합성) · P4 실제 브라우저 A/B/C 비교(기어 우선·약 235초·300초 상한 유지) · P5 tests/counterCacheByteAccountingCmd043.test.ts OVERSIZED_BYTES 선언 제거(34/34·6,694건 유지·전체 ESLint 121→120) · P6 합격 기준 18항 · P7 산출물 4커밋 분리(제품 코드·버전·패치노트 불변, Beta 6.4.6 미작성)"
+  }
 }

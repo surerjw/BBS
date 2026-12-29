@@ -7,7 +7,7 @@
 - 채택 커밋: 제품 코드 **`dd526b7` → 독립 cherry-pick `7429c6a`** · 테스트/체인 **`e1daf7f` → 독립 cherry-pick `e328789`** (각 원본과 `git diff` 0줄) · CMD-043 문서·원자료(`cf26b8a`→`b62068b`, `637c073`→`351fa81`) 보존
 - 작업 격리: worktree **`/workspace/BBS_beta_645_release_cmd044`** · 브랜치 **`tmp/beta-645-release-cmd044`** (기존 worktree 무수정)
 - 버전: **`Beta 6.4.5`** (PATCH) · 게시 시작 시각 **`2026.12.29 12:17 KST`** (`#8259` `YYYY.MM.DD HH:MM KST` · 패치노트 최상단 = 버전·패치노트 편집 시점)
-- 상태: **배포 완료 `44132bb`** (일반 fast-forward push 12:21:16–12:21:19 KST · Actions `Deploy to GitHub Pages` **run `52440265034` success** · deploy 완료 **12:22:12 KST**) · **양쪽 라이브 스모크 72/72 × Pages·Vercel 통과** · GPT 최종 배포 검수 요청 단계
+- 상태: **배포 완료 `44132bb`** (일반 fast-forward push 12:21:16–12:21:19 KST · Actions `Deploy to GitHub Pages` **run `52440265034` success** · deploy 완료 **12:22:12 KST**) · **양쪽 라이브 스모크 72/72 × Pages·Vercel 통과** · **문서 커밋 `6aa267d` push(12:37:15 KST) → Actions run `52442376327` success(12:38:10 KST)** · **GPT 최종 배포 검수 합격 — `LIVE_VERIFIED / RELEASE_ACCEPTED / COMPLETED`** (§9)
 
 ---
 
@@ -194,4 +194,22 @@
 
 ## 9. GPT 최종 검수 결과
 
-(검수 대기 — 결과 수령 후 기록)
+- **원문**: `docs/data/beta-645/release/gpt_review_cmd044.txt` (ChatGPT 스레드 `https://chatgpt.com/c/6b1fcada-cb04-83e8-9c81-6d29bca0c854` · 2026-12-29 KST · 34초 처리).
+- **판정**: **최종 배포 검수 합격** — `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED` · 최종 배포 게이트 **20/20** · 공식 자동 테스트 **6,694/6,694** · Pages **72/72** · Vercel **72/72** · 합계 **144/144** 라이브 체크 · 롤백 필요 여부 **NO** · 추가 긴급 수정 요구 없음.
+- **P0 판정**: P0-A B4a R1~R6 전부 통과 · 34/34 · 혼합 20,000회 계수 불일치 0 · 실패 주입 56회 분류 원인 확인(3,145 = 3,089(2,356+733) + 56) PASS. P0-B 정상 경로 성능 PASS(최대 FPS 하락 0.42%, p95 16.8ms 유지, 33ms 초과 총계 11→7·50ms 초과 2→0, 지속 폴백 0, 복구 32표본 최대 13.5ms) — Lowend 크로노 p99 25.1→33.3 단일 프레임·반격 UI 0.058→0.067ms는 기록 유지, 실제 Android/iOS·하드웨어 GPU 성능 보장 아님. P0-C 롤백 기준 확정(제품 단독 revert 바이트 동일·신규 테스트 rc=1은 검출 증거·전체 revert 지정 범위 0줄) — 현재 롤백 불필요.
+- **Actions·라이브 확인**: GPT가 Actions run `52440265034` 작업 결과(Checkout~Deploy to GitHub Pages 전부 성공·completed/success)를 직접 조회 · 양쪽 `live-qa.json` 원자료 직접 확인(실패 0·콘솔 오류 0·실패 요청 0·DB 쓰기 0·Pages GET 7 / Vercel 0·스크린숏 19장×양쪽·`ok: true`) · B4a 68~71은 격리 실행·72는 실제 라이브 앱이라는 구분 인정, 일반 사용자 앱 인스턴스 자연 발생 복구로 표현 금지 · 게시 시작 2026.12.29 12:17·ff push 12:21:16~19·Actions 배포 완료 12:22:12 KST로 `#8259` 준수 확인.
+- **번들·패치노트**: 초기 JS 288,995 B(증가 0 B) · 공유 지연 청크 −134 B · 패치노트 청크 +590 B · 패치노트 제목·확정 4항·총 44항목·직전 43항목 보존 수용.
+- **신규 관찰(ESLint 1건)**: 전체 ESLint 120→121건(신규 테스트 `tests/counterCacheByteAccountingCmd043.test.ts` 미사용 상수 `OVERSIZED_BYTES` 1건) — `src` 0 errors·신규 경고 0 게이트로 릴리스 합격 유지. 새 추적 항목 **`COUNTER_CACHE_TEST_UNUSED_CONST_FOLLOWUP_PENDING`** (`TYPE: QA_MAINTENANCE · PRIORITY: LOW · RELEASE_BLOCKER: NO`) 등록 — CMD-045에서 실제 미사용 확인 후 선언만 제거(검증 내용 삭제·ESLint 무시 주석·설정 완화·기존 120건 전체 정리 금지).
+- **추적 확정**: `COUNTER_UI_CACHE_BYTE_ACCOUNTING_FOLLOWUP_PENDING` → **`FIXED_LIVE`** (RELEASE Beta 6.4.5 · COMMIT `44132bb` · PRODUCT_COMMIT `7429c6a` · CMD-20261225-044 · MIXED_OPERATIONS 20000 · NEGATIVE_BYTES 0 · ACCOUNTING_MISMATCH 0 · LIVE_QA 144/144 PASS · ROLLBACK_REQUIRED NO) — 별도 후속 구현 없이 해결 완료 · `COUNTER_UI_TRANSIENT_TRANSFORM_CACHE_FOLLOWUP_PENDING` `FIXED_LIVE` 유지 · `LONG_RUN_POST_GC_HEAP_GROWTH_FOLLOWUP_PENDING` `ANALYZED_BOUNDED_WARMUP` 유지 · `LONG_RUN_QA_INSTRUMENTATION_RETENTION_FOLLOWUP_PENDING` 다음 작업 지정 · `LONG_RUN_CONTINUOUS_10MIN_PENDING` `INCOMPLETE_ENVIRONMENT_LIMIT` · `LONG_RUN_NATURAL_SURVIVAL_PENDING` `PENDING` · BAL-06 현행 F 유지 · 시각 안정성 추적 유지 · Web Locks `RISK_DISCLOSED — TECHNICAL_FIX_PENDING` · 미러 콘텐츠 `FROZEN_PENDING_USER_FEEDBACK` · Glitch 신규 구현·출시 보류 · Root 실제 제작 보류.
+- **최종 확정 기록**: `CMD-20261225-044: COMPLETED · CURRENT_LIVE: Beta 6.4.5 · RELEASE_COMMIT: 44132bb · LIVE_VERIFIED: YES · RELEASE_ACCEPTED: YES · ROLLBACK_REQUIRED: NO · RELEASE_GATE: 20/20 PASS · UNIT_TESTS: 6694/6694 PASS · PAGES_LIVE_QA: 72/72 PASS · VERCEL_LIVE_QA: 72/72 PASS · COUNTER_UI_CACHE_BYTE_ACCOUNTING: FIXED_LIVE · INJECTION_CLASSIFICATION: RESOLVED — 3145 = 3089 + 56 · COUNTER_CACHE_TEST_UNUSED_CONST: QA_MAINTENANCE_PENDING · NEXT_CMD: CMD-20261225-045 · NEXT_CMD_STATUS: READY_FOR_NEXT_CYCLE · PRODUCT_CHANGE_ALLOWED: NO · DEPLOYMENT_ALLOWED: NO · CURRENT_CYCLE: RECORD_AND_REPORT_ONLY`.
+- **다음 CMD — `CMD-20261225-045` 장시간 QA 하네스 계측 메모리 및 통계 정확성 개선**(`READY_FOR_NEXT_CYCLE` · `QA_ONLY` · 기준 라이브 Beta 6.4.5 `44132bb` · 기준 main 착수 시 최신 정상 main 확인 · 목표: 장시간 QA 자체의 메모리 증가 및 통계 오차 방지 · 제품 코드 변경 금지 · 버전 변경 없음 · 원격 push·배포 금지 · 이번 사이클 **기록·보고만** · 미착수):
+  - **P0** CMD-037·042 장시간 QA 하네스 읽기 전용 계약 조사(`__lr.frames` 생성·보관, 최대 30,000 타임스탬프, FPS·p95/p99 산식, 33/50ms 초과 집계, 실제 경과 시간 vs 게임 프레임, `instanceRef` 유지·해제, GC 표본 전후 참조, 재현성 — 타임스탬프 +0.081 MB/230초, instanceRef 누수 가능성 기준)
+  - **P1** 후보 A — 온라인 누적 통계(누적 프레임 수·실제 경과 시간·초과 횟수·최대·분위수) + 고정 크기 링 버퍼(최근 구간 p95/p99·순간 드랍). 전체 세션 통계는 덮어쓰기 후에도 유지 · 전체/최근 구간 p95/p99 명확 분리 · 근사 사용 시 오차 문서화 · 3,600개 ≈ 명목 60FPS 60초 분량 명시 · 배열 축소로 기존 통계 의미 변경 금지
+  - **P2** `instanceRef` — WeakRef 기반 동일성 판단·종료/재도전/타이틀 복귀 시 참조 해제·이전/신규 인스턴스 구분·기록 객체/클로저 보유 검사. 제품 React·전투 상태 코드 수정 금지
+  - **P3** 결정론적 통계 검증 — 60Hz 고정 · 120/144Hz 가상 · 불규칙 · `>` 경계 유지 · 긴 프레임 1회 · 링 버퍼 1바퀴/여러 바퀴 · 30,000프레임 초과 합성 입력 · 세션 재시작 · 일시정지/탭 숨김 분리 · 전체 p95/p99 정확값(또는 명시 오차) · 최근 구간 p95/p99 일치. 합성 시험은 600초 실제 rAF 완료로 기록 금지
+  - **P4** 실제 브라우저 비회귀 — 기어 나이트 우선 · A(CMD-037 전체) / B(개선 제한 메모리) / C(CMD-042 최소) 비교 · GC 후 heap·타임스탬프 보관량·실제 프레임/FPS·p95/p99·초과 프레임·rAF/콜백 수·이전 인스턴스 수거 · 셸 300초 상한 유지·약 235초(단축 시 실제 시간 명시) · V8 워밍업 제거 아님
+  - **P5** 소규모 QA 유지보수 — `tests/counterCacheByteAccountingCmd043.test.ts` `OVERSIZED_BYTES` 미사용 확인 후 선언만 제거(34/34·6,694건 유지·전체 ESLint 121→120·제품 코드·검증 기능 변경 0) · 하네스 개선과 별도 커밋
+  - **P6** 최종 합격 기준 **18항** · **P7** 산출물 `docs/LONG_RUN_QA_INSTRUMENTATION_CMD045_20261229.md`·`docs/data/long-run-qa-instrumentation-cmd045/`·`scripts/longRunQaInstrumentationCmd045*.mjs` · worktree `/workspace/BBS_long_run_qa_instrumentation_cmd045`·브랜치 `tmp/long-run-qa-instrumentation-cmd045` · 커밋 4분리 · 제품 업데이트 아님(**Beta 6.4.6 표기·패치노트 미작성**)
+- **로드맵 메모**: CMD-045와 잔여 QA 정리 후에는 작은 성능 개선 반복보다 **실제 게임성·콘텐츠 완성도 개선 중심**으로 전환 권고 · 승찬님 직접 플레이 피드백 최우선 · 미러 콘텐츠 완료 판정은 승찬님·Glitch/Root 보류 유지.
+- **검수 한계**: GPT는 첨부 보고서·원격 릴리스 소스·혼합 연산 JSON·Actions 결과·양쪽 라이브 QA JSON을 조회했으며 별도 브라우저 144개 체크 재수행·사람 직접 플레이·청취·실기기 시험은 새로 수행하지 않음(미검증 유지).
+- **이번 사이클**: CMD-044 검수 결과를 `gpt_review_cmd044.txt`·`gate.json`·본 문서·`GPT_TO_PICKLE.md`에 기록·push하고 **CMD-045는 착수하지 않고 기록·보고만** 완료. **현재 라이브 Beta 6.4.5 `44132bb` 유지.**
