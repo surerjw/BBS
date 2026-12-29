@@ -209,13 +209,25 @@ export function practiceTierNote(config: PracticeUiConfig): string {
     return '강화형은 어려움 난이도 수치(속도·탄 구성)로 연습합니다.';
   }
   if (config.bossId === 'gearknight') {
-    if (config.pattern === 'throw') return '강화형은 기어를 두 방향으로 0.8초 간격 번갈아 던집니다.';
+    // CMD-20261225-049 보완: 강화형 투척은 48f(0.8초) 뒤 교차 방향 1회 추가 후 180f(3초) 주기로 반복한다.
+    if (config.pattern === 'throw') return '강화형은 첫 투척 0.8초 후 교차 방향으로 기어를 한 번 더 던지며, 이 공격을 3초 주기로 반복합니다.';
     if (config.pattern === 'slash') return '강화형은 3연격 뒤 방향을 바꿔 3연격을 한 번 더 발사합니다.';
     if (config.pattern === 'rotor') return '회전기어는 기본형과 강화형의 실제 차이가 없습니다.';
     return '기어 톱니는 기본형과 강화형의 실제 차이가 없습니다.';
   }
   if (config.bossId === 'void') {
-    return '강화형은 탄환 수 +4 · 속도 ×1.06 · 공격 주기 ×0.88 수치가 적용됩니다.';
+    // CMD-20261225-049 보완: 공통 강화 설정(modsFor: 탄환 +4·속도 ×1.06·주기 ×0.88)과
+    // 패턴별 실제 효과를 구분한다. voidBoss.ts 실측 기준.
+    if (config.pattern === 'collapse') {
+      return '공통 강화 설정은 탄환 수 +4 · 속도 ×1.06 · 주기 ×0.88이며, 특이점 붕괴에는 폭발 탄환 +4 · 폭발 속도 ×1.06 · 재발동 주기 ×0.88이 적용됩니다.';
+    }
+    if (config.pattern === 'flip') {
+      return '공통 강화 설정은 탄환 수 +4 · 속도 ×1.06 · 주기 ×0.88이며, 중력 반전에는 재발동 주기 ×0.88만 적용됩니다(중력 세기·지속 시간은 그대로).';
+    }
+    if (config.pattern === 'orbit') {
+      return '공통 강화 설정은 탄환 수 +4 · 속도 ×1.06 · 주기 ×0.88이며, 궤도 탄막에는 궤도탄 +4 · 궤도 2바퀴 회전 뒤 방출(기본형 1바퀴) · 방출 속도 ×1.06 · 재발동 주기 ×0.88이 적용됩니다.';
+    }
+    return '공통 강화 설정은 탄환 수 +4 · 속도 ×1.06 · 주기 ×0.88이지만, 공간 압축은 수축 깊이와 실제 재발동 간격(450f)이 기본형과 같아 차이가 없습니다.';
   }
   const kind = mirrorPracticeKindFrom(config);
   if (kind === 'pattern') {
