@@ -1,0 +1,114 @@
+{
+  "cmd": "CMD-20261225-043",
+  "generatedAt": "2026-12-29T02:30:00.000Z",
+  "baseline": {
+    "live": "Beta 6.4.4 5b5ce6a",
+    "originMain": "96f96d64f2f38340e5c6231744dae2092e0d247c",
+    "fetch": "git fetch origin 첫 시도 403 → 재시도 1회 rc=0 · origin/main 변동 0",
+    "worktree": "/workspace/BBS_counter_cache_bytes_cmd043",
+    "branch": "tmp/counter-cache-byte-accounting-cmd043"
+  },
+  "p0": {
+    "repro": "docs/data/counter-cache-bytes-cmd043/p0/b4a-repro-pre-post.json",
+    "R1_empty_cache_oversized_copy_failure": { "preBytes": -16192, "postBytes": 0, "preNegativeBytes": true, "postNegativeBytes": false },
+    "R2_existing_entry_oversized_copy_failure": { "preBytes": -17856, "postBytes": 16192, "postPreservedExistingBytes": true },
+    "R3_stored_new_sprite_copy_failure_preEqualsPost": true,
+    "R4_cached_hit_copy_failure_preEqualsPost": true,
+    "R5_negative_counter_affects_store": { "preBytesAfterTwo": -1664, "postBytesAfterTwo": 16192, "preExceedsMaxBytesAfterTwo": true, "postWithinMaxBytesAfterTwo": true },
+    "R6_default_vs_forced": { "preEqualsPost": true, "maxEntries": 8, "maxBytes": 524288, "normalLabelBytes": 16192, "labelToMaxBytesPct": 3.09, "reachableWithNormalLabelAtDefaults": false },
+    "otherBoundaryAllIdentical": {
+      "B1_actual_failure_retry_limit": true,
+      "B2_failed_key_cap_boundary": true,
+      "B3a_getTransform_exception_on_hit": true,
+      "B3b_getTransform_exception_on_miss": true,
+      "B4b_stored_sprite_copy_failure": true,
+      "B5_failed_key_across_shake": true
+    }
+  },
+  "p1": {
+    "file": "src/game/counterTextSpriteCache.ts",
+    "change": "+12/−11 (removeStoredEntry helper · store eviction / drawImage catch / setMaxEntries / setMaxBytes 모두 실제 저장 항목 제거 시에만 차감)",
+    "mathMaxGuardUsed": false,
+    "maxEntriesUnchanged": 8,
+    "maxBytesUnchanged": 524288
+  },
+  "p2": {
+    "testFile": "tests/counterCacheByteAccountingCmd043.test.ts",
+    "script": "test:counter-cache-byte-cmd043",
+    "cases": "16항 + 결정론적 혼합 연산 3,000회 불변조건",
+    "checks": 34,
+    "passed": 34,
+    "failed": 0
+  },
+  "p3": {
+    "boundaryQa": { "passed": 36, "failed": 0, "guard": "PURE_FILLTEXT_PRE_CMD012", "officialResult": true },
+    "cacheQa": { "passed": 19, "failed": 0 },
+    "callerStateProbe": { "passed": 5, "failed": 0 },
+    "cmd040Regression": { "passed": 40, "failed": 0 },
+    "isolatedEquivalence": { "passed": 63, "failed": 0 },
+    "realGameRegression": { "passed": 219, "failed": 0, "scenarios": 19, "digestChecks": 20, "pngComparisons": 123 },
+    "gearknightCacheContract": { "booleanChecks": 12, "plusA5Stats": true, "ok": true },
+    "rasterCacheBoundary": { "passed": 19, "failed": 0 },
+    "mirrorG1Sfx": { "G1": "278/278", "delayed": 0, "missed": 0, "maxLag": 0, "allPass": true },
+    "storageNoticeQa": { "passed": 64, "failed": 0 }
+  },
+  "p4": {
+    "performance": {
+      "analysis": "docs/data/counter-cache-bytes-cmd043/p4/perf/analysis.json",
+      "envs": ["desktop", "mobile", "lowend"],
+      "scenes": ["boss-chrono", "boss-gearknight"],
+      "paths": ["F_normal(pre 96f96d6 dist)", "A_normal(post B4a fix dist)", "A_recovered(post 1f shake recovery)"],
+      "runsPerEnvScenePath": 5,
+      "measureMs": 2000,
+      "normalPathFpsDropUnder5Pct": true,
+      "worstFpsPct": 0,
+      "normalPathOver50Total": 0,
+      "normalPathOver33Total": 1,
+      "firstRecoveryOver33": 0,
+      "firstRecoveryOver50": 0,
+      "firstRecoveryMaxMs": 12.8,
+      "note": "Desktop·Mobile 4× FPS Δ 0.00%, Lowend 6× +0.02% (BOSS-chrono over33 Δ +1, over50 0) · A_recovered 1f 흔들림 복구 정상 · 실패 주입은 가짜 캔버스 결정론 하네스에서 분리 검증"
+    },
+    "cacheOpsInvariants": {
+      "artifact": "docs/data/counter-cache-bytes-cmd043/p4/cache-ops-invariants.json",
+      "steps": 20000,
+      "copyFailureInjections": 3145,
+      "oversizedCopyFailureInjections": 733,
+      "storedCopyFailureInjections": 2356,
+      "preNegativeBytes": 4416,
+      "preMismatches": 5906,
+      "postNegativeBytes": 0,
+      "postMismatches": 0,
+      "postLimitViolations": 0,
+      "postInvariantsPass": true
+    }
+  },
+  "p5": {
+    "typecheck": { "rc": 0, "errors": 0 },
+    "eslintSrc": { "rc": 0, "errors": 0, "warnings": 1, "warningNote": "기존 BossBattle.tsx:1266 · 신규 0" },
+    "officialSuites": { "suites": 32, "tests": 6694, "existing": "31스위트 6,660건", "new": "CMD-043 34건", "allPass": true },
+    "framePacer": { "passed": 64, "failed": 0 },
+    "build": { "rc": 0, "entry": "index-DXL2kwxw.js", "entryBytes": 288995, "entrySha256": "7ff66fff60096cd1613887cc3cdbdf42eb52aadd5e7cbb606969cdc92cb36f9c", "rotateNotice": "RotateNotice-CBoh42qM.js 26270 B (pre 26404 B, −134 B)", "glitchStrings": 0, "audioFiles": 5 },
+    "audioSha256Unchanged": { "tracks": 5, "publicEqualsDistEqualsBaseline": true },
+    "productDiff": { "files": 1, "file": "src/game/counterTextSpriteCache.ts", "otherProductFiles": 0 },
+    "dbRequests": 0,
+    "glitchRootChanges": 0,
+    "remotePush": 0,
+    "deploy": 0,
+    "versionPatchNotesChanges": 0
+  },
+  "p6": {
+    "report": "docs/COUNTER_UI_CACHE_BYTE_ACCOUNTING_CMD043_20261229.md",
+    "dataDir": "docs/data/counter-cache-bytes-cmd043/",
+    "test": "tests/counterCacheByteAccountingCmd043.test.ts",
+    "scripts": [
+      "scripts/counterCacheByteAccountingCmd043Repro.mjs",
+      "scripts/counterCacheByteAccountingCmd043Invariants.mjs",
+      "scripts/counterCacheByteAccountingCmd043Isolated.mjs",
+      "scripts/counterCacheByteAccountingCmd043RealGame.mjs",
+      "scripts/counterCacheByteAccountingCmd043PerfAnalyze.mjs"
+    ],
+    "commitSplit": ["제품 코드 최소 수정", "영구 회귀 테스트·공식 체인 등록", "QA 원자료·문서·계획서 갱신"],
+    "rollback": "제품 코드 커밋 단독 revert → 96f96d6의 src/game/counterTextSpriteCache.ts (d11d9f8f…1fd09ef) 복귀"
+  }
+}

@@ -1,0 +1,119 @@
+{
+ "cmd": "CMD-20261225-043 P4",
+ "generatedAt": "2026-12-29T02:38:24.542Z",
+ "steps": 20000,
+ "preSrc": "/workspace/BBS_counter_cache_bytes_cmd043/.tmp-cmd043/counterTextSpriteCache.pre.ts",
+ "postSrc": "/workspace/BBS_counter_cache_bytes_cmd043/src/game/counterTextSpriteCache.ts",
+ "pre": {
+  "counters": {
+   "ops": 20000,
+   "drawOps": 13607,
+   "copyFailureInjections": 3145,
+   "oversizedCopyFailureInjections": 733,
+   "storedCopyFailureInjections": 2356,
+   "limitChanges": 4014,
+   "resets": 990,
+   "transientOps": 1389,
+   "evictionsObserved": 4955,
+   "negativeBytes": 4416,
+   "mismatches": 5906,
+   "limitViolations": 0,
+   "entryViolations": 0,
+   "peakViolations": 0,
+   "maxAbsDiff": 253216,
+   "firstFailure": {
+    "step": 20,
+    "kind": "negative",
+    "stats": {
+     "entries": 0,
+     "maxEntries": 8,
+     "bytes": -16192,
+     "peakBytes": 98816,
+     "maxBytes": 1000,
+     "builds": 9,
+     "hits": 2,
+     "misses": 9,
+     "evictions": 6,
+     "failures": 3,
+     "fallbacks": 3,
+     "transientFallbacks": 0
+    },
+    "modelSum": 0
+   }
+  },
+  "finalStats": {
+   "entries": 1,
+   "maxEntries": 1,
+   "bytes": -64768,
+   "peakBytes": 32384,
+   "maxBytes": 30000,
+   "builds": 42,
+   "hits": 0,
+   "misses": 47,
+   "evictions": 22,
+   "failures": 11,
+   "fallbacks": 20,
+   "transientFallbacks": 5
+  },
+  "invariantsPass": false,
+  "modelFinal": {
+   "entries": 0,
+   "bytes": 0,
+   "maxEntries": 1,
+   "maxBytes": 30000
+  },
+  "expected": "수정 전(B4a): 과대 미저장 복사 실패 후 음수 계수·저장량 불일치 재현"
+ },
+ "post": {
+  "counters": {
+   "ops": 20000,
+   "drawOps": 13607,
+   "copyFailureInjections": 3145,
+   "oversizedCopyFailureInjections": 733,
+   "storedCopyFailureInjections": 2356,
+   "limitChanges": 4014,
+   "resets": 990,
+   "transientOps": 1389,
+   "evictionsObserved": 5149,
+   "negativeBytes": 0,
+   "mismatches": 0,
+   "limitViolations": 0,
+   "entryViolations": 0,
+   "peakViolations": 0,
+   "maxAbsDiff": 0,
+   "firstFailure": null
+  },
+  "finalStats": {
+   "entries": 0,
+   "maxEntries": 1,
+   "bytes": 0,
+   "peakBytes": 48576,
+   "maxBytes": 30000,
+   "builds": 42,
+   "hits": 0,
+   "misses": 47,
+   "evictions": 23,
+   "failures": 11,
+   "fallbacks": 20,
+   "transientFallbacks": 5
+  },
+  "invariantsPass": true,
+  "modelFinal": {
+   "entries": 0,
+   "bytes": 0,
+   "maxEntries": 1,
+   "maxBytes": 30000
+  },
+  "expected": "수정 후: 음수 0·저장량=계수 일치·상한 준수"
+ },
+ "criteria": {
+  "preDefectReproduced": true,
+  "postNegativeBytesZero": true,
+  "postMismatchZero": true,
+  "postLimitViolationsZero": true,
+  "postInvariantsPass": true,
+  "oversizeFailureInjections": 733,
+  "storedCopyFailureInjections": 2356,
+  "totalCopyFailureInjections": 3145
+ }
+}
