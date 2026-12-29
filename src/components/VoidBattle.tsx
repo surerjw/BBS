@@ -60,6 +60,7 @@ import { saveRecord, VOID_DB_ENABLED } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
+import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
@@ -166,6 +167,13 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const isPlaytestVoid = launch.playtest?.kind === 'void-rampage';
   const practicePattern = isPractice ? (launch.practice?.pattern as VoidPattern | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
+  const practiceUi: PracticeUiConfig | null = isPractice
+    ? { bossId: 'void', pattern: practicePattern ?? 'collapse', tier: practiceTier }
+    : null;
+  const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
+  const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
+  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
+  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
   // 무한·불가능은 불가능 기본 수치에서 시작한다(넓은 안전 영역·느린 중력).
   const voidDifficulty: Difficulty = mode === 'normal' || mode === 'practice' ? difficulty : 'impossible';
 
@@ -1173,7 +1181,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const headerLabel = isPlaytestVoid
     ? '[TEST] 최종 폭주'
     : isPractice
-      ? '연습모드'
+      ? practiceHeader
       : mode === 'endless'
         ? `사이클 ${cycle} · ${stageNo}단계`
         : mode === 'impossible'
@@ -1182,7 +1190,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
   const introText = isPlaytestVoid
     ? `[TEST] 불가능 4단계를 통과한 것으로 처리하지 않고 최종 폭주만 바로 시작합니다. 예고 ${(VOID_RAMPAGE_WARNING / 60).toFixed(1)}초 뒤 ${(VOID_RAMPAGE_DURATION / 60).toFixed(1)}초 폭주가 시작되며, 기록·업적·통계에 반영되지 않습니다.`
     : isPractice
-    ? `연습모드 · ${PATTERN_LABEL[practicePattern ?? 'collapse']} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
+    ? practiceIntro
     : mode === 'endless'
       ? '반격 없이 이어지는 중력·공간 공격을 버티며 생존 시간을 기록합니다. 4단계를 마치면 사이클이 오르며 공허가 거세집니다.'
       : mode === 'impossible'
@@ -1238,6 +1246,18 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
           )}
         </div>
       </div>
+
+      {isPractice && practiceUi && (
+        <div
+          role="status"
+          aria-label="연습 상태"
+          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-violet-400/30 bg-slate-950/80 px-3 py-1 text-[11px] leading-snug text-violet-100/75"
+        >
+          <span className="font-bold text-violet-200">{practicePrimary}</span>
+          <span>{practiceTierStatus}</span>
+          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
+        </div>
+      )}
 
       {!isPractice && mode !== 'endless' && (
         <div className="w-full max-w-[520px]">
@@ -1438,6 +1458,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
                 )}
               </>
             )}
+            {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
             {!isPractice && !isPlaytestVoid && <StorageLimitNotice className="mx-auto max-w-sm" />}
             <div className="flex gap-3 justify-center">

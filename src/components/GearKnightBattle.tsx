@@ -45,6 +45,7 @@ import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '../game/modes';
+import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
@@ -221,6 +222,13 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const isPractice = mode === 'practice';
   const practicePattern = isPractice ? (launch.practice?.pattern as GearAttackKind | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
+  const practiceUi: PracticeUiConfig | null = isPractice
+    ? { bossId: 'gearknight', pattern: practicePattern ?? 'throw', tier: practiceTier }
+    : null;
+  const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
+  const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
+  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
+  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
   // 테스트 진입(?playtest=8|10|12): 기록·업적·통계에 반영하지 않는 관찰 전용 실행.
   // 무한모드와 같은 엔진 경로를 쓰되 시작 사이클만 8·10·12로 올린다.
   const isPlaytest = launch.playtest?.kind === 'gearknight-cycle';
@@ -1295,7 +1303,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const headerLabel = isPlaytest
     ? `[TEST] 사이클 ${cycle} · ${stageNo}단계`
     : isPractice
-      ? '연습모드'
+      ? practiceHeader
       : mode === 'endless'
         ? `사이클 ${cycle} · ${stageNo}단계`
         : mode === 'impossible'
@@ -1304,7 +1312,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   const introText = isPlaytest
     ? `[TEST] ${playtestStartCycle}사이클부터 시작하는 관찰 전용 모드입니다. 기록·최고 기록·업적·통계에 반영되지 않습니다.`
     : isPractice
-    ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
+    ? practiceIntro
     : mode === 'endless'
       ? '반격 없이 이어지는 공격을 버티며 생존 시간을 기록합니다. 승리는 없고, 4단계를 마치면 사이클이 오르며 기어가 거세집니다.'
       : mode === 'impossible'
@@ -1351,6 +1359,18 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
           <span className="shrink-0 whitespace-nowrap text-xs text-amber-200/60">{headerLabel}</span>
         </div>
       </div>
+
+      {isPractice && practiceUi && (
+        <div
+          role="status"
+          aria-label="연습 상태"
+          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-cyan-400/25 bg-slate-900/80 px-3 py-1 text-[11px] leading-snug text-slate-200/75"
+        >
+          <span className="font-bold text-cyan-200">{practicePrimary}</span>
+          <span>{practiceTierStatus}</span>
+          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
+        </div>
+      )}
 
       {!isPractice && mode !== 'endless' && <div className="w-full max-w-[520px]">
         <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
@@ -1550,6 +1570,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
                 )}
               </>
             )}
+            {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
             {!isPractice && !isPlaytest && <StorageLimitNotice className="mx-auto max-w-sm" />}
             <div className="flex gap-3 justify-center">

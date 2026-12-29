@@ -64,6 +64,7 @@ import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
+import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
 import { useTouchControls } from '../lib/useTouchControls';
@@ -120,6 +121,13 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   const isPractice = mode === 'practice';
   const practicePattern = isPractice ? (launch.practice?.pattern as AttackKind | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
+  const practiceUi: PracticeUiConfig | null = isPractice
+    ? { bossId: 'chrono', pattern: practicePattern ?? 'hands', tier: practiceTier }
+    : null;
+  const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
+  const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
+  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
+  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
   const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'paused' | 'victory' | 'defeat'>('intro');
@@ -1312,9 +1320,21 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <h1 className="min-w-0 flex-1 truncate font-bold tracking-wide text-amber-200">시계탑의 관리자 크로노</h1>
-          <span className="shrink-0 whitespace-nowrap text-xs text-amber-200/60">{isPractice ? '연습모드' : infiniteStageLabel}</span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-amber-200/60">{isPractice ? practiceHeader : infiniteStageLabel}</span>
         </div>
       </div>
+
+      {isPractice && practiceUi && (
+        <div
+          role="status"
+          aria-label="연습 상태"
+          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-amber-500/30 bg-slate-900/80 px-3 py-1 text-[11px] leading-snug text-amber-100/75"
+        >
+          <span className="font-bold text-amber-200">{practicePrimary}</span>
+          <span>{practiceTierStatus}</span>
+          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
+        </div>
+      )}
 
       {mode !== 'endless' && !isPractice && (
         <div className="w-full max-w-[520px]">
@@ -1428,7 +1448,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
             <p className="text-3xl font-bold text-amber-200">시계탑의 마지막 관리자</p>
             <h2 className="text-5xl font-black text-amber-400 tracking-widest">크로노</h2>
             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
-              {isPractice ? `연습모드 · ${practicePattern === 'hands' ? '시곗바늘' : practicePattern === 'radial' ? '방사형 탄막' : practicePattern === 'hourglass' ? '모래시계' : '검격 레이저'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : mode === 'endless' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계를 버티고 반격한 뒤, 4단계를 넘기면 시간이 역행해 다음 사이클로 갑니다. 승리 없이 생존 시간만 겨룹니다.' : '방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!'}
+              {isPractice ? practiceIntro : mode === 'endless' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계를 버티고 반격한 뒤, 4단계를 넘기면 시간이 역행해 다음 사이클로 갑니다. 승리 없이 생존 시간만 겨룹니다.' : '방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!'}
             </p>
             <button
               onClick={() => {
@@ -1496,6 +1516,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
                 )}
               </>
             )}
+            {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
             {!isPractice && <StorageLimitNotice className="mx-auto max-w-sm" />}
             <div className="flex gap-3 justify-center">

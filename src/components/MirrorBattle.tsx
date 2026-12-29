@@ -36,6 +36,7 @@ import { supabase } from '../lib/supabaseClient';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
 import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
+import { practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
 import { useTouchControls } from '../lib/useTouchControls';
@@ -61,7 +62,6 @@ import {
   mirrorFlowStart,
   mirrorFlowTransitionEnd,
   mirrorFlowWindowEnd,
-  MIRROR_ATTACK_LABEL,
   mirrorPracticeProgramFor,
   mirrorProgramFor,
   mirrorReach,
@@ -173,17 +173,20 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       : null),
     [isPractice, launch.practice],
   );
-  const practiceLabel = practiceConfig
-    ? practiceConfig.counterOnly
-      ? '반격 타이밍'
-      : practiceConfig.rampage
-        ? '최종 폭주'
-        : practiceConfig.cycle
-        ? `무한 ${practiceConfig.cycle}사이클`
-        : practiceConfig.stage
-          ? `${practiceConfig.stage}단계`
-          : MIRROR_ATTACK_LABEL[practiceConfig.pattern].name
-    : '';
+  const practiceUi: PracticeUiConfig | null = isPractice && practiceConfig
+    ? {
+      bossId: 'mirror',
+      pattern: practiceConfig.pattern,
+      tier: practiceConfig.tier,
+      mirrorStage: practiceConfig.stage,
+      mirrorCycle: practiceConfig.cycle,
+      mirrorCounterOnly: practiceConfig.counterOnly,
+      mirrorRampage: practiceConfig.rampage,
+    }
+    : null;
+  const practiceLabel = practiceUi ? practicePrimaryLabel(practiceUi) : '';
+  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
+  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
@@ -902,7 +905,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
   const introText = isPlaytestRampage
     ? '불가능 4단계를 통과한 것으로 처리하지 않고 최종 폭주만 바로 시작합니다. 2초 예열 뒤 22초 폭주가 이어지고, 끝나면 마지막 반격 1회가 열립니다. 기록·업적·통계에 반영되지 않습니다.'
     : isPractice
-    ? `${practiceLabel} 연습 — 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.`
+    ? practiceIntro
     : isEndless
       ? '반격 없이 이어지는 복제 공격을 버티며 생존 시간을 기록합니다. 한 사이클을 넘기면 거울이 더 겹칩니다.'
       : '분신의 공격도 아프다. 순서를 봐 — 먼저 움직인 쪽이 본체다. 반격 창에는 본체만 유효하다.';
@@ -951,6 +954,18 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
           )}
         </div>
       </div>
+
+      {isPractice && practiceUi && (
+        <div
+          role="status"
+          aria-label="연습 상태"
+          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-teal-400/30 bg-slate-950/80 px-3 py-1 text-[11px] leading-snug text-teal-100/75"
+        >
+          <span className="font-bold text-teal-200">{practiceLabel}</span>
+          <span>{practiceTierStatus}</span>
+          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
+        </div>
+      )}
 
       {!isPractice && !isEndless && (
         <div className="w-full max-w-[520px]">
