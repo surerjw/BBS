@@ -8,6 +8,8 @@ import {
   GROWTH_FIRST_LABEL,
   GROWTH_NEW_BEST_LABEL,
   GROWTH_TIE_LABEL,
+  GROWTH_UNCONFIRMED_DETAIL,
+  GROWTH_UNCONFIRMED_LABEL,
 } from '../lib/recordsGrowth';
 
 /**
@@ -28,12 +30,19 @@ export default function ResultGrowth({ bossId, outcome, idleClassName }: {
   const growth = compareGrowth(outcome);
 
   if (growth.kind === 'unavailable') {
-    // 기존 계약 그대로: 갱신이면 '최고 기록 갱신!', 아니면 확인 가능한 최고 기록만(성장 비교·수치 없음).
-    // 읽기 전용으로 전이된 경우에는 확정 갱신 표시를 하지 않는다(읽기 전용 안내는 기존 결과 화면이 담당).
+    // 읽기 전용 전이·유효하지 않은 제출: 확인 가능한 최고 기록만 표시한다(확정 갱신 표시·성장 비교·수치 없음).
+    // 읽기 전용 안내는 기존 결과 화면이 담당한다.
+    return <p className={idleClassName}>{bestRecordLine(bossId, outcome.best)}</p>;
+  }
+
+  if (growth.kind === 'unconfirmed') {
+    // CMD-20261225-060 P0-A: 제출 전 이전 기록을 확인할 수 없었던 경우(손상 원문·저장소 불가).
+    // '최초 기록'·'최고 기록 갱신!' 대신 중립 제목과 비교 불가 안내를 표시한다(저장 상태는 기존 RC-03 계약대로 별도).
     return (
-      <p className={outcome.isNewBest && !outcome.readOnly ? 'font-bold text-amber-300' : idleClassName}>
-        {outcome.isNewBest && !outcome.readOnly ? GROWTH_NEW_BEST_LABEL : bestRecordLine(bossId, outcome.best)}
-      </p>
+      <>
+        <p className="font-bold text-amber-100">{GROWTH_UNCONFIRMED_LABEL}</p>
+        <p className="text-xs font-normal text-amber-200/70">{GROWTH_UNCONFIRMED_DETAIL}</p>
+      </>
     );
   }
 

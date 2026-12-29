@@ -233,8 +233,11 @@ async function main(): Promise<void> {
     // A41 비교 불가(읽기 전용·조회 불가·유효하지 않은 제출)
     check('A41 읽기 전용: 성장 비교 unavailable', compareGrowth({ ...base, readOnly: true, previousBest: cur4, thisRun: cur4, isNewBest: false, best: cur4 }).kind === 'unavailable');
     check('A41b 읽기 전용 전이 후(isNewBest true 여도): unavailable — 확정 갱신 표시 금지', compareGrowth({ ...base, readOnly: true, previousBest: prev4, thisRun: cur4, isNewBest: true, best: cur4 }).kind === 'unavailable');
-    check('A42 조회 불가(previousReadable false): previousBest null 이어도 최초 기록으로 분류 금지 → unavailable',
-      compareGrowth({ previousReadable: false, readOnly: false, previousBest: null, thisRun: cur4, isNewBest: true, best: cur4 }).kind === 'unavailable');
+    // CMD-20261225-060 P0-A 승인 계약: 조회 불가(previousReadable=false)는 최초 기록·갱신이 아니라 unconfirmed('이번 전투 기록').
+    check('A42 조회 불가(previousReadable false): previousBest null 이어도 최초 기록으로 분류 금지 → unconfirmed', (() => {
+      const g = compareGrowth({ previousReadable: false, readOnly: false, previousBest: null, thisRun: cur4, isNewBest: true, best: cur4 });
+      return g.kind === 'unconfirmed' && g.thisRun.survivalMs === 192000;
+    })());
     check('A43 thisRun null(유효하지 않은 제출 등): unavailable', compareGrowth({ ...base, previousBest: cur4, thisRun: null, isNewBest: false, best: cur4 }).kind === 'unavailable');
     check('A44 미갱신+best null: unavailable', compareGrowth({ ...base, previousBest: null, thisRun: cur4, isNewBest: false, best: null }).kind === 'unavailable');
 
@@ -355,8 +358,8 @@ async function main(): Promise<void> {
     check('B27 손상 원문: readStatus corrupt', file.readStatus === 'corrupt');
     const r = best.submitRun({ bossId: 'chrono', mode: 'endless', difficulty: 'impossible', outcome: 'defeat', survivalMs: 100000, hpLeft: 0, cycle: 1, stage: 1, reachVersion: 2 });
     const o = best.outcomeFromSubmit(r, KEY);
-    check('B28 손상 원문 제출: 최초 기록으로 분류하지 않는다(previousReadable false → unavailable) · 백업 보존',
-      r.isNewBest === true && r.previousBest === null && o.previousReadable === false && compareGrowth(o).kind === 'unavailable' && storage.getItem(BEST_BACKUP_KEY) === '{broken json');
+    check('B28 손상 원문 제출: 최초 기록으로 분류하지 않는다(previousReadable false → unconfirmed) · 백업 보존',
+      r.isNewBest === true && r.previousBest === null && o.previousReadable === false && compareGrowth(o).kind === 'unconfirmed' && storage.getItem(BEST_BACKUP_KEY) === '{broken json');
   }
   {
     setLocks(undefined);
@@ -366,7 +369,7 @@ async function main(): Promise<void> {
     equal('B29 저장소 불가: readStatus unavailable', file.readStatus, 'unavailable');
     const r = best.submitRun({ bossId: 'chrono', mode: 'endless', difficulty: 'impossible', outcome: 'defeat', survivalMs: 100000, hpLeft: 0, cycle: 1, stage: 1, reachVersion: 2 });
     const o = best.outcomeFromSubmit(r, KEY);
-    check('B30 저장소 불가(메모리 보관) 제출: 비교 불가 · storage memory 라벨', o.previousReadable === false && compareGrowth(o).kind === 'unavailable' && o.storage === 'memory' && best.bestSaveStateLabel(o) === '이 탭에만 보관 중');
+    check('B30 저장소 불가(메모리 보관) 제출: 비교 불가(unconfirmed) · storage memory 라벨', o.previousReadable === false && compareGrowth(o).kind === 'unconfirmed' && o.storage === 'memory' && best.bestSaveStateLabel(o) === '이 탭에만 보관 중');
   }
 
   // B31~B33 크로노 구 기준(v1) 저장 → 신 기준(v2) 제출 혼재(런타임)
@@ -397,11 +400,12 @@ async function main(): Promise<void> {
     const battles = ['BossBattle.tsx', 'GearKnightBattle.tsx', 'VoidBattle.tsx', 'MirrorBattle.tsx'];
     const battleSrc: Record<string, string> = Object.fromEntries(battles.map((f) => [f, read(`src/components/${f}`)]));
 
-    check('C1 SubmitResult: previousBest·thisRun 반환 필드', bestSrc.includes('previousBest: BestEntry | null;\n  /** 이번 판에서 실제 비교에 사용한 정규화된 결과')
-      && bestSrc.includes('thisRun: BestEntry | null;\n}'));
-    check('C2 BestRecordOutcome: previousBest·thisRun·previousReadable', bestSrc.includes('previousBest: BestEntry | null;') && bestSrc.includes('previousReadable: boolean;')
-      && bestSrc.includes('previousReadable: result.thisRun !== null && result.file.readStatus === \'ok\' && !result.file.readOnly,'));
-    check('C3 submitRun 모든 반환에 previousBest·thisRun 포함', (bestSrc.match(/return \{ file[^}]*previousBest/g) ?? []).length === 5);
+    check('C1 SubmitResult: previousBest·thisRun·previousReadable 반환 필드', bestSrc.includes('previousBest: BestEntry | null;\n  /** 이번 판에서 실제 비교에 사용한 정규화된 결과')
+      && bestSrc.includes('thisRun: BestEntry | null;\n  /**\n   * CMD-20261225-060 P0-A') && bestSrc.includes('previousReadable: boolean;\n}'));
+    check('C2 BestRecordOutcome: previousBest·thisRun·previousReadable(CMD-060: 제출 전 스냅숏 전달)', bestSrc.includes('previousBest: BestEntry | null;') && bestSrc.includes('previousReadable: boolean;')
+      && bestSrc.includes('previousReadable: result.previousReadable,') && bestSrc.includes('const preSubmitReadable = file.readStatus === \'ok\' && !file.readOnly;'));
+    check('C3 submitRun 모든 반환에 previousBest·thisRun·previousReadable 포함', (bestSrc.match(/return \{ file[^}]*previousBest/g) ?? []).length === 5
+      && (bestSrc.match(/previousReadable: (false|preSubmitReadable)/g) ?? []).length === 5);
     check('C4 reconcileBestOutcome 은 스냅숏을 보존(...outcome)하고 isNewBest 를 최신 syncId 로만 판정',
       /export function reconcileBestOutcome\(outcome: BestRecordOutcome, file: BestRecordsFile\): BestRecordOutcome \{[\s\S]*?return \{\s*\.\.\.outcome,/.test(bestSrc)
       && bestSrc.includes("const isNewBest = outcome.submittedSyncId !== null && best !== null && best.syncId === outcome.submittedSyncId;"));
@@ -436,7 +440,9 @@ async function main(): Promise<void> {
       resultGrowth.includes("if (growth.kind === 'first')") && resultGrowth.includes("if (growth.kind === 'improved')")
       && resultGrowth.includes("if (growth.kind === 'tie')") && resultGrowth.includes('GROWTH_FIRST_LABEL') && resultGrowth.includes('GROWTH_FIRST_DETAIL')
       && resultGrowth.includes('GROWTH_NEW_BEST_LABEL') && resultGrowth.includes('GROWTH_TIE_LABEL') && resultGrowth.includes('도달 비교 없음')
-      && resultGrowth.includes('기존 최고 대비') && resultGrowth.includes('outcome.isNewBest && !outcome.readOnly ? GROWTH_NEW_BEST_LABEL : bestRecordLine(bossId, outcome.best)'));
+      && resultGrowth.includes('기존 최고 대비') && resultGrowth.includes("if (growth.kind === 'unconfirmed')")
+      && resultGrowth.includes('GROWTH_UNCONFIRMED_LABEL') && resultGrowth.includes('GROWTH_UNCONFIRMED_DETAIL')
+      && !resultGrowth.includes("outcome.isNewBest && !outcome.readOnly ? GROWTH_NEW_BEST_LABEL"));
     check('C13 ResultGrowth: 저장 상태·읽기 전용 안내·StorageLimitNotice 는 기존 결과 화면 담당(중복 문구 0)',
       !resultGrowth.includes('BEST_RECORD_READ_ONLY_MESSAGE') && !resultGrowth.includes('StorageLimitNotice') && !resultGrowth.includes('bestSaveStateLabel')
       && battles.every((f) => battleSrc[f].includes('{bestSaveStateLabel(runOutcome)}</p>') && battleSrc[f].includes('{BEST_RECORD_READ_ONLY_MESSAGE}')));
@@ -446,7 +452,7 @@ async function main(): Promise<void> {
       resultGrowth.includes('최고 기록 ${formatDuration(best.survivalMs)}') && !battles.some((f) => battleSrc[f].includes('이번 판이 최고!')));
     check('C16 GearKnight 플레이테스트 합성 outcome: 비교 불가(previousBest null·thisRun null·previousReadable false)',
       battleSrc['GearKnightBattle.tsx'].includes('readOnly: false, previousBest: null, thisRun: null, previousReadable: false, survivalMs, cycle, stage }'));
-    check('C17 package.json: 신규 영구 회귀 스크립트 편입(기존 체인 보존)', pkg.includes('"test:records-growth-cmd059"') && pkg.includes('&& npm run test:records-growth-cmd059"'));
+    check('C17 package.json: 신규 영구 회귀 스크립트 편입(기존 체인 보존)', pkg.includes('"test:records-growth-cmd059"') && pkg.includes('&& npm run test:records-growth-cmd059'));
     check('C18 결과 오버레이에 과도한 변경 없음: 전투 화면(canvas·아레나) 변경 0 — ResultGrowth 는 runOutcome 블록 안에서만', battles.every((f) => !battleSrc[f].includes('<ResultGrowth') || battleSrc[f].indexOf('<ResultGrowth') > battleSrc[f].indexOf('생존 {formatDuration(runOutcome.survivalMs)}')));
   }
 }

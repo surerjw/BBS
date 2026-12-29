@@ -5,8 +5,10 @@
  * - previousBest 는 '제출 직전 해당 탭이 확인한 동일 키 최고 기록 스냅숏'이다(제출 후 상태 변화로 덮어쓰지 않는다).
  * - 이 함수는 렌더 시점의 outcome(isNewBest·best 는 reconcile 반영값)을 읽는다. 다른 탭의 더 높은 기록이 확인되어
  *   isNewBest 가 false 로 수렴하면 성장 주장을 즉시 철회하고, 실제 최신 최고(outcome.best) 기준 동률/미달로 재분류한다.
- * - 정상 조회가 아니었던 제출(previousReadable=false)·읽기 전용(readOnly)·유효하지 않은 제출(thisRun=null)은
- *   비교를 표시하지 않는다('조회 불가'를 '최초 기록'으로 오인시키지 않는다).
+ * - 읽기 전용(readOnly)·유효하지 않은 제출(thisRun=null)은 비교를 표시하지 않는다(unavailable).
+ * - 이전 기록을 확인할 수 없었던 제출(previousReadable=false, 예: 손상 원문·저장소 불가)은 최초 기록이나
+ *   '최고 기록 갱신!'으로 표시하지 않고 unconfirmed('이번 전투 기록' + '기존 기록과 비교할 수 없습니다.')로 분류한다
+ *   (CMD-20261225-060 P0-A). previousReadable 은 제출 전 상태 스냅숏이며 제출 후 정상화·reconcile로 바뀌지 않는다).
  * - 실제 밀리초 값으로만 비교한다. 초 단위 표시가 같아도 값이 다르면 동률이 아니다.
  * - reachVersion(v1 구 기준 / v2 사이클·단계)이 다르면 도달 증가량·화살표를 만들지 않는다(reachComparable=false).
  * - clearTime 은 미래 호환용이다(실제 생성 경로 없음): 시간이 짧을수록 우수, 같으면 hpLeft 큰 쪽.
@@ -17,9 +19,12 @@ export const GROWTH_FIRST_LABEL = '최초 기록';
 export const GROWTH_FIRST_DETAIL = '비교할 이전 기록 없음';
 export const GROWTH_NEW_BEST_LABEL = '최고 기록 갱신!';
 export const GROWTH_TIE_LABEL = '이번 기록은 최고와 동률입니다.';
+export const GROWTH_UNCONFIRMED_LABEL = '이번 전투 기록';
+export const GROWTH_UNCONFIRMED_DETAIL = '기존 기록과 비교할 수 없습니다.';
 
 export type GrowthComparison =
   | { kind: 'unavailable' }
+  | { kind: 'unconfirmed'; thisRun: BestEntry }
   | { kind: 'first'; thisRun: BestEntry }
   | {
     kind: 'improved';
@@ -59,8 +64,10 @@ export function isReachImproved(previous: BestEntry, thisRun: BestEntry): boolea
 
 export function compareGrowth(outcome: GrowthOutcomeInput): GrowthComparison {
   const thisRun = outcome.thisRun;
-  // 유효하지 않은 제출·조회 불가·읽기 전용에서는 성장 비교를 표시하지 않는다.
-  if (outcome.readOnly || !outcome.previousReadable || !thisRun) return { kind: 'unavailable' };
+  // 읽기 전용·유효하지 않은 제출(thisRun=null)에서는 성장 비교를 표시하지 않는다.
+  if (outcome.readOnly || !thisRun) return { kind: 'unavailable' };
+  // 제출 전 기록을 확인할 수 없었던 경우(손상 원문·저장소 불가) — 최초 기록·최고 기록 갱신으로 오인시키지 않는다.
+  if (!outcome.previousReadable) return { kind: 'unconfirmed', thisRun };
 
   if (outcome.isNewBest) {
     const previous = outcome.previousBest;

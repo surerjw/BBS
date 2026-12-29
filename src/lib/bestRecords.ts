@@ -137,6 +137,12 @@ export interface SubmitResult {
   previousBest: BestEntry | null;
   /** 이번 판에서 실제 비교에 사용한 정규화된 결과(유효하지 않은 제출·읽기 전용이면 null). */
   thisRun: BestEntry | null;
+  /**
+   * CMD-20261225-060 P0-A — 제출 **이전** 파일 상태(readStatus 'ok' && !readOnly)로 확정한 스냅숏.
+   * 제출 과정의 손상 복구·저장 성공·reconcile(제출 후 정상화)로 바꾸지 않는다.
+   * 유효하지 않은 제출·읽기 전용은 항상 false.
+   */
+  previousReadable: boolean;
 }
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'impossible'];
@@ -1256,6 +1262,9 @@ function capRecords(records: BestEntry[]): BestEntry[] {
  */
 export function submitRun(result: RunResult): SubmitResult {
   const file = loadBestRecords();
+  // CMD-20261225-060 P0-A: '이전 기록을 확인할 수 있었는가'는 제출 전 상태로만 확정한다.
+  // (제출 과정에서 손상 원문이 복구되어 반환 파일이 정상이 되어도, 제출 이전에 확인한 것이 아니므로 불변)
+  const preSubmitReadable = file.readStatus === 'ok' && !file.readOnly;
   const mode: BestRecordMode = result.mode === 'endless' ? 'endless' : result.mode === 'impossible' ? 'impossible' : result.mode === 'normal' ? 'normal' : (null as unknown as BestRecordMode);
   const valid = isKnownBossId(result.bossId)
     && mode !== null
@@ -1264,13 +1273,13 @@ export function submitRun(result: RunResult): SubmitResult {
   // 잘못된 보스/모드/난이도/결과는 저장하지 않는다(기존 기록은 그대로). 비교에 쓸 수 있는 결과가 아니므로 thisRun=null(성장 비교 미표시).
   if (!valid) {
     const best = file.records.find((entry) => entry.bossId === result.bossId && entry.mode === result.mode && entry.difficulty === result.difficulty) ?? null;
-    return { file, best, isNewBest: false, previousBest: null, thisRun: null };
+    return { file, best, isNewBest: false, previousBest: null, thisRun: null, previousReadable: false };
   }
   const key = bestKey(result.bossId, mode, result.difficulty, 'survival');
   // 제출 직전 해당 탭이 확인한 동일 키 최고 기록 스냅숏(아래 isBetter 판정에 쓰는 값 그대로).
   const current = file.records.find((entry) => entry.key === key) ?? null;
 
-  if (file.readOnly) return { file, best: current, isNewBest: false, previousBest: current, thisRun: null };
+  if (file.readOnly) return { file, best: current, isNewBest: false, previousBest: current, thisRun: null, previousReadable: false };
 
   const achievedAt = result.achievedAt ?? new Date().toISOString();
   const survivalMs = Number.isFinite(result.survivalMs) ? Math.max(0, Math.round(result.survivalMs)) : 0;
@@ -1298,7 +1307,7 @@ export function submitRun(result: RunResult): SubmitResult {
   };
 
   if (!isBetter(candidate, current)) {
-    return { file, best: current, isNewBest: false, previousBest: current, thisRun: candidate };
+    return { file, best: current, isNewBest: false, previousBest: current, thisRun: candidate, previousReadable: preSubmitReadable };
   }
 
   // Web Locks 지원(또는 상태 불명확) 환경: 변경을 큐에 넣어 락 안에서 최신 저장소에 병합·저장한다.
@@ -1313,13 +1322,13 @@ export function submitRun(result: RunResult): SubmitResult {
     const { file: optimistic } = applyOpsToFile(file, [op]);
     memoryFile = { ...optimistic, ...pendingFields() };
     startDrainForWrite();
-    return { file: memoryFile, best: candidate, isNewBest: true, previousBest: current, thisRun: candidate };
+    return { file: memoryFile, best: candidate, isNewBest: true, previousBest: current, thisRun: candidate, previousReadable: preSubmitReadable };
   }
 
   // 미지원 환경(구형 브라우저·Node 등): 기존 동기 read-merge-write 동작을 그대로 유지한다.
   const records = capRecords([...file.records.filter((entry) => entry.key !== key), candidate]);
   const next = persist({ ...file, updatedAt: candidate.updatedAt, records, notice: null });
-  return { file: next, best: candidate, isNewBest: true, previousBest: current, thisRun: candidate };
+  return { file: next, best: candidate, isNewBest: true, previousBest: current, thisRun: candidate, previousReadable: preSubmitReadable };
 }
 
 /** 서버 업로드 완료 표시(로그인 이후 N3에서 사용). */
@@ -1383,8 +1392,8 @@ export function outcomeFromSubmit(result: SubmitResult, key: string): BestRecord
     readOnly: result.file.readOnly,
     previousBest: result.previousBest,
     thisRun: result.thisRun,
-    // 정상 조회(readStatus 'ok')였고 읽기 전용이 아니며 유효한 비교 대상(thisRun)이 있을 때만 '이전 최고를 확인함'으로 본다.
-    previousReadable: result.thisRun !== null && result.file.readStatus === 'ok' && !result.file.readOnly,
+    // CMD-20261225-060 P0-A: submitRun 이 제출 전 상태로 확정한 스냅숏을 그대로 쓴다(제출 후 파일 상태로 재계산하지 않는다).
+    previousReadable: result.previousReadable,
   };
 }
 
