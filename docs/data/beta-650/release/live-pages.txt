@@ -1,0 +1,101 @@
+PASS http200 — 200
+PASS titleHas646 — {"hasVersion":true,"hasPrev":false}
+PASS titleNo645
+PASS titleNoGlitch
+PASS normalTitleNoNotice — {"normalNoteCount":0}
+PASS bundleHas646 — {"hasVersion":true,"hasPrev":false}
+PASS patchLazyBeforeOpen0 — 0
+PASS patchChunkAfterOpen1 — 1
+PASS patchTopVersion
+PASS patchTitle
+PASS patchTag
+PASS patchDate
+PASS patchItems — [true,true,true,true,true]
+PASS patchItemCount47 — {"count":47,"mentions":48}
+PASS patchPrevDateKept
+PASS patchLazySingle — 1
+PASS roster4 — [true,true,true,true]
+PASS rosterNoGlitch
+PASS rosterPortraits — {"imgs":0,"canvases":4}
+PASS fourBossBattleEnter — {"chrono":{"entered":true,"canvasCount":1},"gearknight":{"entered":true,"canvasCount":1},"void":{"entered":true,"canvasCount":1},"mirror":{"entered":true,"canvasCount":1}}
+PASS fourBossBgmRequested — [true,true,true,true]
+PASS audio5Sizes — {"chrono.mp3":{"status":200,"bytes":1393101,"duration":87},"gearknight.mp3":{"status":200,"bytes":1393101,"duration":87},"mirror.mp3":{"status":200,"bytes":950482,"duration":59.35},"title.mp3":{"status":200,"bytes":1393101,"duration":87},"v
+PASS audio5Durations
+PASS mirrorDuration5935 — 59.35
+PASS gearDuration87 — 87
+PASS mobileTitleNoOverflow320 — {"scrollW":320,"innerW":320,"has646":true,"notes":0}
+PASS mobileTitleNoOverflow390 — {"scrollW":390,"innerW":390,"has646":true,"notes":0}
+PASS unsupportedTitleNotice — {"lockEnv":"undefined","noteCount":1}
+PASS unsupportedTitleNoKeys — []
+PASS unsupportedResultNotice_chrono — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS unsupportedResultNotice_gearknight — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS unsupportedResultNotice_void — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS unsupportedResultNotice_mirror — {"driven":{"ok":true,"overlay":"victory"},"victory":true,"noticeVisible":true,"noticeText":true}
+PASS mobileTitle320_unsupported — {"horizontalOverflow":false,"notice":{"top":1353,"bottom":1462,"left":24,"right":296,"width":272,"height":109},"challenge":{"top":900,"bottom":960,"left":57,"right":264,"width":207,"height":60}}
+PASS mobileTitle320_normal — {"horizontalOverflow":false,"notice":null,"challenge":{"top":900,"bottom":960,"left":57,"right":264,"width":207,"height":60}}
+PASS unsupportedResultMobile320 — {"chrono":{"ok":true,"horizontalOverflow":false,"noticeInViewport":true,"retry":{"top":370,"bottom":416,"left":39,"right":155,"width":116,"height":46},"titleBtn":{"top":370,"bottom":416,"left":167,"right":281,"width":114,"height":46}},"gear
+PASS mobileTitle390_unsupported — {"horizontalOverflow":false,"notice":{"top":1248,"bottom":1340,"left":24,"right":366,"width":342,"height":92},"challenge":{"top":812,"bottom":872,"left":92,"right":299,"width":207,"height":60}}
+PASS mobileTitle390_normal — {"horizontalOverflow":false,"notice":null,"challenge":{"top":812,"bottom":872,"left":92,"right":299,"width":207,"height":60}}
+PASS unsupportedResultMobile390 — {"chrono":{"ok":true,"horizontalOverflow":false,"noticeInViewport":true,"retry":{"top":499,"bottom":545,"left":74,"right":190,"width":116,"height":46},"titleBtn":{"top":499,"bottom":545,"left":202,"right":316,"width":114,"height":46}},"gear
+PASS lockRejectNoLocklessWrite — {"locks":["lock:sb-mzuqlnajrxugutqdvnoi-auth-token","lock:sb-mzuqlnajrxugutqdvnoi-auth-token","lock:sb-mzuqlnajrxugutqdvnoi-auth-token","lock:sb-mzuqlnajrxugutqdvnoi-auth-token","clocktower.achievements.v1","lock:sb-mzuqlnajrxugutqdvnoi-aut
+PASS lockRejectPendingNotice — {"achPart":true,"titlePending":true}
+PASS lockTimeoutNoLocklessWrite — {"locks":["lock:sb-mzuqlnajrxugutqdvnoi-auth-token","lock:sb-mzuqlnajrxugutqdvnoi-auth-token","lock:sb-mzuqlnajrxugutqdvnoi-auth-token","lock:sb-mzuqlnajrxugutqdvnoi-auth-token","clocktower.achievements.v1","lock:sb-mzuqlnajrxugutqdvnoi-aut
+PASS lockTimeoutPendingNotice — {"achPart":true}
+PASS corruptBackupPreserved — {"recBackup":"{broken-json","achBackup":"{bad-unlock-json"}
+PASS upperSchemaReadOnly — {"appLocksC":[],"rawSame":true}
+PASS hiddenAchievementNotExposed — {"hiddenLine":"히든 업적 1/4"}
+PASS recordRestore — {"has12":true,"hasReach":true}
+PASS restoreKeysUnchanged — ["clocktower.achievements.v1","clocktower.records.best.v1"]
+PASS practiceNoNotice — {"noteCount":0,"victory":true}
+PASS bladeBandVisible — {"center":118,"margin":59,"edge":148,"outside":1,"found":{"ok":true,"i":0,"orientation":"h","pos":193.43648739159107,"width":26,"timer":50}}
+PASS bladeFourDirections — {"h":{"pass":true,"center":120,"margin":45,"edge":104,"outside":3,"bgOk":true},"v":{"pass":true,"center":122,"margin":47,"edge":108,"outside":6,"bgOk":true},"d1":{"pass":true,"center":122,"margin":45,"edge":61,"outside":1,"bgOk":true},"d2":
+PASS bladeFire1fFade14f — {"pass":true,"visibleTotal":14,"firstInvisibleTimer":{"fired":true,"timer":-14},"hitHpAfterFire":3,"hitHpAfterFade":3,"hitInvuln":89,"missHpAfterFire":5,"vHitHp":3,"vMissHp":5}
+PASS bladeMobileBoundary320_390 — {"320":{"ok":true,"found":{"ok":true,"orientation":"h","pos":193.43648739159107,"timer":50},"overflow":{"scrollW":320,"innerW":320},"band":{"center":118,"margin":59,"edge":148,"outside":1}},"390":{"ok":true,"found":{"ok":true,"orientation":
+PASS bladeChronoScenes — {"normal":{"ok":true,"unfired":1},"practice":true,"rampage":{"patternTick":760,"blades":3,"unfired":3}}
+PASS bladeNonRegression — {"counter":{"bossHits":1,"counterConsumed":true,"overlay":"bossTurn"},"record":{"overlay":"defeat","hp":0,"hasRecord":true,"hasEndlessChrono":true},"pass":true}
+PASS labelCacheNormal — {"pass":true,"frame0":{"fill":0,"draw":1,"create":2,"shake":0},"restAllReuse":true,"total":{"fill":0,"draw":20,"create":2}}
+PASS labelRecover1f — {"pass":true,"shakeFrame":{"fill":1,"draw":0,"create":0,"shake":1},"recoverFrame0":{"fill":0,"draw":1,"create":2,"shake":0},"restAllReuse":true,"fills":1,"draws":10}
+PASS labelRecover5f — {"pass":true,"shakeFrames":[{"fill":1,"draw":0,"create":0,"shake":5},{"fill":1,"draw":0,"create":0,"shake":4},{"fill":1,"draw":0,"create":0,"shake":3},{"fill":1,"draw":0,"create":0,"shake":2},{"fill":1,"draw":0,"create":0,"shake":1}],"recov
+PASS labelShakePreserve — {"pass":true,"preCreate":2,"midCreate":2,"postCreate":2,"midFrames":[{"fill":1,"draw":0,"create":0,"shake":3},{"fill":1,"draw":0,"create":0,"shake":2},{"fill":1,"draw":0,"create":0,"shake":1}],"postFrames":[{"fill":0,"draw":1,"create":0,"sh
+PASS labelPerfectNormalSwitch — {"pass":true,"generalFirst":{"fill":0,"draw":1,"create":2,"shake":0},"perfectFirst":{"fill":0,"draw":1,"create":2,"shake":0},"totalDraw":16,"totalFill":0,"spriteWidths":[83,94]}
+PASS labelRetryReenterNoFallback — {"pass":true,"preOk":true,"overlay1":"defeat","overlay2":"defeat","retryOk":true,"retry":{"frames":[{"fill":0,"draw":1,"create":0,"shake":0},{"fill":0,"draw":1,"create":0,"shake":0},{"fill":0,"draw":1,"create":0,"shake":0},{"fill":0,"draw":
+PASS labelMobile320_390 — {"320":{"ok":true,"shake":{"fill":1,"draw":0,"create":0,"shake":1},"recover0":{"fill":0,"draw":1,"create":2,"shake":0},"restOk":true,"fill":1,"draw":8,"overflow":{"scrollW":320,"innerW":320}},"390":{"ok":true,"shake":{"fill":1,"draw":0,"cre
+PASS labelCreateFailureFallback — {"pass":true,"failFrame":{"fill":1,"draw":0,"create":1,"shake":0},"ctxNull":1,"createCallsAfterFailure":0,"fillTotal":21,"drawTotal":0,"vtErrors":[]}
+PASS liveB4a72_releaseInjectionRecovered — {"pass":true,"ov1":"defeat","ov2":"defeat","normal":{"draw":12,"fill":0},"retry":{"draw":8,"fill":0},"reenter":{"draw":8,"fill":0},"vtErrors":[]}
+PASS liveB4a68_negativeBytesZero — {"step1":{"entries":0,"maxEntries":8,"bytes":0,"peakBytes":0,"maxBytes":1000,"builds":1,"hits":0,"misses":1,"evictions":0,"failures":1,"fallbacks":1,"transientFallbacks":0},"step3":{"entries":0,"maxEntries":8,"bytes":0,"peakBytes":0,"maxByt
+PASS liveB4a69_existingPreserved — {"step":{"s69a":{"entries":1,"maxEntries":8,"bytes":16544,"peakBytes":16544,"maxBytes":30000,"builds":1,"hits":0,"misses":1,"evictions":0,"failures":0,"fallbacks":0,"transientFallbacks":0},"s69b":{"entries":1,"maxEntries":8,"bytes":16544,"p
+PASS liveB4a70_accurateRemovalNoDoubleSubtract — {"step":{"sA":{"entries":1,"maxEntries":8,"bytes":16544,"peakBytes":16544,"maxBytes":524288,"builds":1,"hits":0,"misses":1,"evictions":0,"failures":0,"fallbacks":0,"transientFallbacks":0},"sAB":{"entries":2,"maxEntries":8,"bytes":31152,"pea
+PASS liveB4a71_postFailureStoreEvictLimit — {"step":{"s71fail":{"entries":0,"maxEntries":8,"bytes":0,"peakBytes":16544,"maxBytes":524288,"builds":1,"hits":1,"misses":1,"evictions":0,"failures":1,"fallbacks":1,"transientFallbacks":0},"s71a":{"entries":4,"maxEntries":8,"bytes":58432,"p
+PASS live646_73_titleVersionPatch — {"titleHasVersion":true,"versions":47,"items":[true,true,true,true,true]}
+PASS live646_74_practiceSelect4Bosses — {"chrono":{"four":true,"bossOk":true,"patternTexts":["시곗바늘","방사형 탄막","모래시계","검격 레이저"]},"gearknight":{"four":true,"bossOk":true,"patternTexts":["기어 던지기","검격","회전기어","기어 톱니"]},"void":{"four":true,"bossOk":true,"patternTexts":["특이점 붕괴","중력 반전"
+PASS live646_75_tierNotesCorrected — {"ok75":true,"corrected":true}
+PASS live646_76_patternGuides16 — {"matched":16,"distinct":16}
+PASS live646_77_mirrorSelectionConflictResolved — []
+PASS live646_78_practiceEnterStatus4Bosses — []
+PASS live646_82_normalBattleNonRegression — {"battle":{"header":"1단계 패턴","hasStrip":false,"hasNoSave":false,"canvas":true}}
+PASS live646_80_mobilePracticeButtonsScroll — {"res320":true,"res390":true}
+PASS live646_79_practiceDefeatRetryTitle — {"overlay":"defeat","defeatText":true,"hasRetry":1,"retryOk":true,"pickOk":true,"titleOk":true}
+PASS live646_81_noRecordOnPractice — {"beforeKeys":["clocktower.achievements.v1","clocktower.records.best.v1","clocktower.achievements.v1.backup","clocktower.records.best.v1.backup"],"afterKeys":["clocktower.achievements.v1","clocktower.records.best.v1","clocktower.achievement
+PASS live647_83_practiceRestart4Bosses — [{"boss":"chrono","ok":true,"hadBtn":true,"noIntro":true,"canvasN":1},{"boss":"gearknight","ok":true,"hadBtn":true,"noIntro":true,"canvasN":1},{"boss":"void","ok":true,"hadBtn":true,"noIntro":true,"canvasN":1},{"boss":"mirror","ok":true,"ha
+PASS live647_84_pauseResume3Bosses — [{"boss":"chrono","ok":true,"pausedOk":true,"resumedOk":true},{"boss":"gearknight","ok":true,"pausedOk":true,"resumedOk":true},{"boss":"void","ok":true,"pausedOk":true,"resumedOk":true}]
+PASS live647_85_voidCompressTierLabelConsistent — {"ok":true,"noteOk":true,"oldNote":false,"introOk":true,"statusOk":true}
+PASS live647_86_mobilePracticeControls320_390 — {"r320":true,"r390":true}
+PASS live647_87_rotationVisibilityProtection — {"ok":true,"manualAfterVis":true,"rotPaused":true,"rotAutoResumed":true,"rotPaused2":true,"hiddenPortraitStillPaused":true,"visibleStillPaused":true,"manualResumeOk":true}
+PASS live647_88_practiceNoRecordRealtime — {"ok":true,"keysTheSame":true,"valuesSame":true,"keys":["clocktower.achievements.v1","clocktower.records.best.v1"]}
+PASS live647_89_mirrorAdvancedOptionRestore — {"stage2":{"ok":true,"beforeRun":{"stage":2,"cycle":1,"window":450},"inj":{"ok":true},"three":{"same":true,"pick":true,"title":true},"restored":{"summary":"추가 연습 옵션 · 미러현재: 2단계","pressed":["2단계"],"pressedCount":1,"heading":"연습 시작 · 미러 · 2단계
+PASS live650_90_counterPracticeEnter3Bosses — {"chrono":{"ok":true,"beforePress":"false","afterPress":"true","selOk":true,"introOk":true,"enterOk":true,"timer":270},"gearknight":{"ok":true,"beforePress":"false","afterPress":"true","selOk":true,"introOk":true,"enterOk":true,"timer":270}
+PASS live650_91_firstWindow270AndGauge — {"ok":true,"firstOk":true,"mirrorOk":true,"msgOk":true,"gaugeOk":true,"decreaseOk":true,"s0":{"timer":270,"cpTimer":270},"s1":{"timer":250},"canvasInfo":{"count":1,"nonEmpty":2376}}
+PASS live650_92_resultKindsPerfectNormalMiss — {"chrono":{"ok":true,"pOk":true,"nOk":true,"mOk":true,"pressedP":118,"pressedN":263},"gearknight":{"ok":true,"pOk":true,"nOk":true,"mOk":true,"pressedP":118,"pressedN":270},"void":{"ok":true,"pOk":true,"nOk":true,"mOk":true,"pressedP":118,"
+PASS live650_93_hold54TicksAndReopen — {"chrono":{"ok":true,"pHoldTicks":61,"nHoldTicks":54,"mHoldTicks":54,"winTimerOk":true},"gearknight":{"ok":true,"pHoldTicks":61,"nHoldTicks":54,"mHoldTicks":54,"winTimerOk":true},"void":{"ok":true,"pHoldTicks":61,"nHoldTicks":54,"mHoldTicks
+PASS live650_94_dupAndRepeatBlocked — {"ok":true,"dupOk":true,"repeatOk":true,"holdExtraOk":true}
+PASS live650_95_restartSingleLoopNoAudioDup — {"ok":true,"restartOk":true,"singleLoopOk":true,"tickDelta":24,"wallDelta":402,"canvasN":1,"audioBefore":1,"audioAfter":1,"stAfter":{"timer":263,"tick":7,"window":1}}
+PASS live650_96_pauseHoldTabRotationProtection — {"ok":true,"manualPauseOk":true,"visProtectOk":true,"rotPaused":true,"rotStillPaused":true,"resumeOk":true,"autoRotPaused":true,"autoRotResumed":true,"holdPauseOk":true,"holdResumeOk":true}
+PASS live650_97_practiceSelectReturnRestoresCounterOnly — {"ok":true,"togglePressed":"true","bossPressed":"true","battleCanvas":0,"summary":"패치노트 설정 타이틀로 돌아가기 PRACTICE MODE 패턴 연습 보스와 패턴을 고르면 선택한 패턴만 반복되며, 기록과 업적은 저장되지 않습니다. 크로노 기어 나이트 보이드 미러 선택한 패턴 · 크로노 · 반격 타이밍 시곗바늘 양쪽에서 날아오는 시계 탄환 방사형 탄막 크로노를 중
+PASS live650_98_mobile320_390AndKeyboardFocus — {"r320":true,"r390":true}
+PASS live650_99_noRecordAchievementAndNoBossProgress — {"ok":true,"storageOk":true,"chronoNoProgress":true,"othersNoProgress":true,"res99state":{"chrono":{"bossHits":0,"hp":5,"bullets":0,"overlay":"playerTurn","cpWindow":4},"gearknight":{"bossHits":0,"hp":5,"bullets":0,"overlay":"playerTurn","c
+PASS live650_100_mirrorCounterPracticeAndAdvancedOptions — {"ok":true,"selOk":true,"runOk":true,"btnCount":13,"pressedBefore":"false","pressedAfter":"true"}
+PASS consoleErrorsZero — []
+PASS failedRequestsZero — []
+PASS dbWritesZero — {"dbWrites":[],"blocked":0,"dbGets":60}
+PASS glitchZero
+pages {"ok":true,"failed":[],"checksPass":"100/100","dbWrites":0,"dbGets":60,"consoleErrors":[],"failedRequests":[],"shots":35}

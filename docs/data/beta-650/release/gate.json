@@ -1,0 +1,209 @@
+{
+  "cmd": "CMD-20261225-055",
+  "at": "2026-12-29T12:03:42.512168+00:00",
+  "releaseCommit": "1d2855d7028d6d6cce87f3a86e27c6833d066ef9",
+  "preReleaseMain": "32a66ac9bbb66dcf8a18d222ef6c1a1c50c3b89b",
+  "items": [
+    {
+      "id": "P0-A-1",
+      "name": "키보드 포커스 접근성 계약 — 3보스 Tab 순환·Space/Enter 버튼 활성화·공격! 키보드 click·Canvas 포커스 해제·홀드 중 소비 0·repeat 0",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/keyboard-focus-qa.json (127/127) · tests/keyboardFocusCmd055.test.ts (87) · docs/data/beta-650/precheck/virtual-qa.json (307: 301 계약 + 포커스 보완 6)"
+    },
+    {
+      "id": "P0-A-2",
+      "name": "별도 커밋 + 영구 회귀 — 0e8f593 · 비연습·미러·전역 입력 변경 0 (불변 해시 8파일)",
+      "pass": true,
+      "evidence": "0e8f593 · docs/data/beta-650/release/static.json filesUnchangedFromBase · docs/data/beta-650/precheck/keyboard-focus-qa.json"
+    },
+    {
+      "id": "P0-B-1",
+      "name": "저사양 6회 교대 — 타이틀 −0.5% · 기존 패턴 연습 진입 −0.9% · 전투 진입 −13.6% · FPS 유지 · 레이아웃 11/11",
+      "pass": true,
+      "evidence": "docs/data/beta-650/perf/lowend.json · docs/data/beta-650/perf/summary.json"
+    },
+    {
+      "id": "P0-B-2",
+      "name": "저사양 집중 12회 교대 — 타이틀 133.5→127.0ms(−4.9%) · 패턴 연습 진입 525.7→531.2ms(+1.0%/+5.5ms·paired 중앙값 +9.3ms)",
+      "pass": true,
+      "evidence": "docs/data/beta-650/perf/lowend-focus.json"
+    },
+    {
+      "id": "P0-B-3",
+      "name": "원인 분리 — 진입 중 추가 네트워크 요청 동일(양쪽 title.mp3 등) · click→첫 rAF 0.6→0.1ms · 프레임 분포 동일(over33 31=31·over50 16=16) · DOM +5노드(195→200) · longtask 6 vs 9",
+      "pass": true,
+      "evidence": "docs/data/beta-650/perf/lowend-focus.json agg · docs/data/beta-650/perf/network-assets.json"
+    },
+    {
+      "id": "P0-B-4",
+      "name": "신규 반격 전용 연습 진입 127.9ms(3회 중앙값: 인트로 84.5 + 시작 44.2) · FPS 58.8 · p95 16.8ms · >50ms 1/6s · 패턴 연습 FPS 59.0",
+      "pass": true,
+      "evidence": "docs/data/beta-650/perf/counter/counter-practice-lowend.json"
+    },
+    {
+      "id": "P0-B-5",
+      "name": "초기 JS 301,695→302,842 B(+1,147 B·+0.38%·gzip +280 B) · 공용 청크 +1,083 B(별도 회계) · 타이틀 초기 요청에 신규 모듈 별도 지연 청크(load 이후 script)로만 유입",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/static.json · docs/data/beta-650/perf/network-assets.json"
+    },
+    {
+      "id": "P0-C",
+      "name": "롤백 검증 — 릴리스·P0-A·코드 5커밋 역순 revert → 32a66ac 대비 src/public/package.json/tests/index.html 0줄",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/revert-check.json"
+    },
+    {
+      "id": "P1",
+      "name": "릴리스 편집 — Beta 6.5.0 · 확정 5항 원문 · 콘텐츠 추가 · GraduationCap · 2026.12.29 20:51 KST · 총 47항목(기존 46 보존) · 게임 로직 0(2파일)",
+      "pass": true,
+      "evidence": "commit 1d2855d · src/components/{TitleScreen,PatchNotesModal}.tsx"
+    },
+    {
+      "id": "P2-1",
+      "name": "공식 테스트 37스위트 15,985건 전부 rc=0 (기존 36스위트 15,898 + 신규 keyboard-focus-cmd055 87)",
+      "pass": true,
+      "evidence": "docs/data/beta-650/gate/tests-summary.json · docs/data/beta-650/gate/runlogs/*.txt"
+    },
+    {
+      "id": "P2-2",
+      "name": "frame-pacer 64/64",
+      "pass": true,
+      "evidence": "docs/data/beta-650/gate/runlogs/frame-pacer.txt"
+    },
+    {
+      "id": "P2-3",
+      "name": "typecheck 0 errors",
+      "pass": true,
+      "evidence": "docs/data/beta-650/gate/runlogs/typecheck.txt"
+    },
+    {
+      "id": "P2-4",
+      "name": "ESLint src 0 errors(기존 warning 1) · 전체 120 problems = 기준선 · 신규 오류·경고 0",
+      "pass": true,
+      "evidence": "docs/data/beta-650/gate/runlogs/eslint-src.txt · eslint-total.txt"
+    },
+    {
+      "id": "P2-5",
+      "name": "Vite build 성공",
+      "pass": true,
+      "evidence": "docs/data/beta-650/gate/runlogs/build.txt"
+    },
+    {
+      "id": "P2-6",
+      "name": "기존 브라우저 QA 674/674 — qa 455 · controls 115 · defeat 104 (릴리스 트리 재실행)",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/practice-ux2-cmd051-{qa,controls,defeat}.json"
+    },
+    {
+      "id": "P2-7",
+      "name": "순수 반격 계약 125/125",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/pure-contract.json"
+    },
+    {
+      "id": "P2-8",
+      "name": "가상 rAF 307 (기존 301 계약 + 포커스 보완 6) · 키보드 포커스 127/127",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/virtual-qa.json · keyboard-focus-qa.json"
+    },
+    {
+      "id": "P2-9",
+      "name": "실제 rAF 343/343 (크로노 114 · 기어 나이트 114 · 보이드 115)",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/browser-qa-{chrono,gearknight,void}.json"
+    },
+    {
+      "id": "P2-10",
+      "name": "미러 고급 옵션 복원 125/125",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/mirror-advanced-cmd055.json"
+    },
+    {
+      "id": "P2-11",
+      "name": "환경·일시정지 경계 217/217",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/pause-boundary-cmd055.json"
+    },
+    {
+      "id": "P2-12",
+      "name": "반격 소비 QA 20/20 (QA_OTHER_BOSSES=gearknight,void,mirror — Glitch N/A 유지)",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/chrono-counter-consume/result.json"
+    },
+    {
+      "id": "P2-13",
+      "name": "반격 경계 QA 5/5",
+      "pass": true,
+      "evidence": "docs/data/beta-650/precheck/chrono-counter-boundary/result.json"
+    },
+    {
+      "id": "P2-14",
+      "name": "반격 UI 캐시 계약 전부 통과 — counter-transform-cache-cmd040 40/40 · counter-cache-byte-cmd043 34/34",
+      "pass": true,
+      "evidence": "docs/data/beta-650/gate/runlogs/counter-transform-cache-cmd040.txt · counter-cache-byte-cmd043.txt"
+    },
+    {
+      "id": "P2-15",
+      "name": "공격·판정 수치 변경 0 — counter.ts·MirrorBattle·mirror 모듈·sound.ts·App.tsx 해시 불변 · 기존 테스트 기대값 수정 0",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/static.json"
+    },
+    {
+      "id": "P2-16",
+      "name": "기존 기록·업적 변경 0 — 기록/업적 경로 0줄 · 영구 회귀 301+87 · 라이브 99(기록 오지급 0)",
+      "pass": true,
+      "evidence": "docs/data/beta-650/live/live-qa.json live650_99"
+    },
+    {
+      "id": "P2-17",
+      "name": "음원 5트랙 SHA-256 불변",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/static.json audio5"
+    },
+    {
+      "id": "P2-18",
+      "name": "Glitch·Root 미포함",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/static.json glitchRootScan · live glitchZero"
+    },
+    {
+      "id": "P2-19",
+      "name": "운영 DB 요청·쓰기 0 — 로컬 QA 전부 abort · 라이브 Pages dbWrites 0(읽기 60) · Vercel dbWrites 0",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/live-summary.json"
+    },
+    {
+      "id": "P2-20",
+      "name": "전체 역순 revert 기준선 복원 검증",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/revert-check.json"
+    },
+    {
+      "id": "P3-1",
+      "name": "origin/main 일반 fast-forward push 32a66ac..1d2855d (force 0 · 태그 0)",
+      "pass": true,
+      "evidence": "20:50:13–20:50:15 KST · 1d2855d"
+    },
+    {
+      "id": "P3-2",
+      "name": "GitHub Actions 성공 — run 52514399399 (created 20:50:17 · updated 20:51:30 KST)",
+      "pass": true,
+      "evidence": "shell.globalActions"
+    },
+    {
+      "id": "P3-3",
+      "name": "Pages·Vercel 라이브 Beta 6.5.0 반영 — Pages index-C3pYXtoH.js 427,364 B · Vercel index-DEuNESwI.js 302,842 B(로컬 env-less와 바이트 동일)",
+      "pass": true,
+      "evidence": "docs/data/beta-650/release/live-summary.json details"
+    },
+    {
+      "id": "P4",
+      "name": "양쪽 라이브 스모크 100/100 — 기존 89 계약 보존 + PC-07 신규 11(90~100) · Pages 100/100 · Vercel 100/100",
+      "pass": true,
+      "evidence": "docs/data/beta-650/live/live-qa.json · docs/data/beta-650/live/vercel/live-qa.json"
+    }
+  ],
+  "passed": 33,
+  "total": 33,
+  "allPass": true
+}

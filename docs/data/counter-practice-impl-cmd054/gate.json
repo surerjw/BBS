@@ -1,0 +1,99 @@
+{
+  "cmd": "CMD-20261225-054",
+  "at": "2026-12-29",
+  "kind": "LOCAL_PRODUCT_CANDIDATE — 후보 B 구현·검증 (push/배포 0)",
+  "baseline": {
+    "live": "Beta 6.4.7 6c603ce",
+    "originMain": "32a66ac9bbb66dcf8a18d222ef6c1a1c50c3b89b",
+    "fetch": "1차 403/스킬 가드 → 재시도 1회 rc=0 · 변동 0",
+    "worktree": "/workspace/BBS_counter_practice_impl_cmd054",
+    "branch": "tmp/counter-practice-impl-cmd054"
+  },
+  "commits": [
+    "7ba5452 feat(cmd054): 보이드 반격 타이밍 전용 연습 연결(270틱 창·54틱 홀드·재시작·일시정지·연습 선택으로·중력 0)",
+    "b4b208b feat(cmd054): 기어 나이트 반격 타이밍 전용 연습 연결(270틱 창·54틱 홀드·다시 시작·일시정지·연습 선택으로)",
+    "5f7e3a3 feat(cmd054): 크로노 반격 타이밍 전용 연습 연결(270틱 창·54틱 홀드·다시 시작·일시정지·연습 선택으로)",
+    "847a370 feat(cmd054): 연습 선택 화면 3보스 '반격 타이밍만 연습' 토글·aria-pressed·'연습 선택으로' 복원",
+    "a6af99f feat(cmd054): 공통 반격 타이밍 연습 상태 기계(counterPractice) + modes.counterOnly + practiceUi 반격 전용 라벨 + 영구 회귀 301건"
+  ],
+  "tests": {
+    "suites": 36,
+    "total": 15898,
+    "expectedTotal": 15898,
+    "framePacer": {
+      "rc": 0,
+      "count": 64,
+      "expected": 64,
+      "pass": true
+    }
+  },
+  "checksList": [
+    {
+      "name": "P0 기준선·증거 고정(origin/main 32a66ac·fetch 403→재시도 rc=0·격리 worktree·Beta 6.4.7 빌드 재현)",
+      "pass": true
+    },
+    {
+      "name": "P0 CMD-053 보고서·원자료·하네스 보존(cmd053 clean c5ccfab·SHA 기록)·기준선 선별 복사·계약 재계산 일치",
+      "pass": true
+    },
+    {
+      "name": "P1 공통 모듈 counterPractice.ts 순수 상태 기계(270 창·분류·1회 소비·만료·54 홀드·일시정지·재시작·진입 조건·타이머/저장 0)",
+      "pass": true
+    },
+    {
+      "name": "P2 3보스 연결·선택 화면(허용 8파일 중 7 사용·App 불필요·미러/counter.ts/기록 모듈 0줄·독립 커밋 5)",
+      "pass": true
+    },
+    {
+      "name": "P3 순수 계약 125/125(CMD-053 79건 재계산 일치 + 모듈 계약)",
+      "pass": true
+    },
+    {
+      "name": "P3 영구 회귀 테스트 301/301(counter-practice-cmd054)",
+      "pass": true
+    },
+    {
+      "name": "P3 가상 rAF 301/301(3보스 경계·270/54·중복·repeat·포커스·일시정지·숨김·20회 재시작·복원·비회귀)",
+      "pass": true
+    },
+    {
+      "name": "P3 실제 rAF 343/343(크로노 114·기어 114·보이드 115; 완벽/정상/미스 각 5회·Δ61/54/54·미스 4.5s·320/390/768/큰글꼴·연출 OFF)",
+      "pass": true
+    },
+    {
+      "name": "P4 비회귀 674(qa 455·controls 115·defeat 104) 최종 빌드 재실행",
+      "pass": true
+    },
+    {
+      "name": "P4 미러 고급 옵션 복원 125/125·일시정지/환경 경계 217/217",
+      "pass": true
+    },
+    {
+      "name": "P4 크로노 반격 소비 QA 20/20·경계 QA 5/5(QA_OTHER_BOSSES=gearknight,void,mirror)",
+      "pass": true
+    },
+    {
+      "name": "P6 공식 36스위트 15898/15898·frame-pacer 64/64·typecheck 0·ESLint src 0 errors(기존 warning 1)/전체 120=기준선",
+      "pass": true
+    },
+    {
+      "name": "P6 build 성공·초기 index +1,147 B(+0.38%, gzip +283 B ≤ +1,200 목표)·CSS/MirrorBattle 불변·음원 5 SHA 불변·Glitch/Root 0·버전/패치노트 0",
+      "pass": true
+    },
+    {
+      "name": "P6 역순 revert → 32a66ac 대비 src public package.json tests index.html 0줄",
+      "pass": true
+    },
+    {
+      "name": "P5 Lowend 12회·집중 12회 타이틀 악화 없음·Desktop 10회·Mobile 5회·Tablet 5회 회귀 없음·반격 전용 연습 전용 측정",
+      "pass": true
+    },
+    {
+      "name": "P7 보고서·게이트·원자료·스크린숏 24장·버전 제안 Beta 6.5.0·패치노트 초안·push/배포 0",
+      "pass": true
+    }
+  ],
+  "passed": 16,
+  "total": 16,
+  "allPass": true
+}

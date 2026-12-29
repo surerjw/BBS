@@ -1,0 +1,330 @@
+{
+  "cmd": "CMD-20261225-053",
+  "at": "2026-12-29",
+  "baseline": {
+    "live": "Beta 6.4.7 6c603ce",
+    "originMain": "32a66ac9bbb66dcf8a18d222ef6c1a1c50c3b89b",
+    "branch": "tmp/counter-practice-cmd053"
+  },
+  "judgement": {
+    "source": "src/game/counter.ts",
+    "COUNTER_WINDOW": 270,
+    "PERFECT_FROM": 0.55,
+    "PERFECT_TO": 0.8,
+    "windows": {
+      "270": {
+        "window": 270,
+        "durationSec": 4.5,
+        "perfectMin": 54,
+        "perfectMax": 121,
+        "perfectCount": 68,
+        "perfectDurationSec": 1.133,
+        "perfectRangeContiguous": true,
+        "normalRanges": [
+          [
+            1,
+            53
+          ],
+          [
+            122,
+            270
+          ]
+        ],
+        "normalCount": 202,
+        "timer0": {
+          "progress": 1,
+          "perfect": false
+        },
+        "boundary": {
+          "0": {
+            "progress": 1,
+            "perfect": false
+          },
+          "1": {
+            "progress": 0.996296,
+            "perfect": false
+          },
+          "2": {
+            "progress": 0.992593,
+            "perfect": false
+          },
+          "53": {
+            "progress": 0.803704,
+            "perfect": false
+          },
+          "54": {
+            "progress": 0.8,
+            "perfect": true
+          },
+          "59": {
+            "progress": 0.781481,
+            "perfect": true
+          },
+          "60": {
+            "progress": 0.777778,
+            "perfect": true
+          },
+          "121": {
+            "progress": 0.551852,
+            "perfect": true
+          },
+          "122": {
+            "progress": 0.548148,
+            "perfect": false
+          },
+          "135": {
+            "progress": 0.5,
+            "perfect": false
+          },
+          "136": {
+            "progress": 0.496296,
+            "perfect": false
+          },
+          "270": {
+            "progress": 0,
+            "perfect": false
+          }
+        }
+      },
+      "300": {
+        "window": 300,
+        "durationSec": 5,
+        "perfectMin": 60,
+        "perfectMax": 135,
+        "perfectCount": 76,
+        "perfectDurationSec": 1.267,
+        "perfectRangeContiguous": true,
+        "normalRanges": [
+          [
+            1,
+            59
+          ],
+          [
+            136,
+            300
+          ]
+        ],
+        "normalCount": 224,
+        "timer0": {
+          "progress": 1,
+          "perfect": false
+        },
+        "boundary": {
+          "0": {
+            "progress": 1,
+            "perfect": false
+          },
+          "1": {
+            "progress": 0.996667,
+            "perfect": false
+          },
+          "2": {
+            "progress": 0.993333,
+            "perfect": false
+          },
+          "53": {
+            "progress": 0.823333,
+            "perfect": false
+          },
+          "54": {
+            "progress": 0.82,
+            "perfect": false
+          },
+          "59": {
+            "progress": 0.803333,
+            "perfect": false
+          },
+          "60": {
+            "progress": 0.8,
+            "perfect": true
+          },
+          "121": {
+            "progress": 0.596667,
+            "perfect": true
+          },
+          "122": {
+            "progress": 0.593333,
+            "perfect": true
+          },
+          "135": {
+            "progress": 0.55,
+            "perfect": true
+          },
+          "136": {
+            "progress": 0.546667,
+            "perfect": false
+          },
+          "300": {
+            "progress": 0,
+            "perfect": false
+          }
+        }
+      }
+    }
+  },
+  "modeRules": {
+    "chrono:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "chrono:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "chrono:endless": {
+      "hasCounter": true,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "chrono:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    },
+    "gearknight:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "gearknight:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "gearknight:endless": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "gearknight:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    },
+    "void:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "void:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "void:endless": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "void:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    },
+    "mirror:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "mirror:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "mirror:endless": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "mirror:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    }
+  },
+  "mirror": {
+    "MIRROR_COUNTER": {
+      "easy": 300,
+      "normal": 270,
+      "hard": 270,
+      "impossible": 270
+    },
+    "MIRROR_COUNTER_RESERVE": 90,
+    "windowByModeDifficulty": {
+      "normal:easy": 300,
+      "impossible:easy": 270,
+      "endless:easy": 270,
+      "practice:easy": 300,
+      "normal:normal": 270,
+      "impossible:normal": 270,
+      "endless:normal": 270,
+      "practice:normal": 270,
+      "normal:hard": 270,
+      "impossible:hard": 270,
+      "endless:hard": 270,
+      "practice:hard": 270,
+      "normal:impossible": 270,
+      "impossible:impossible": 270,
+      "endless:impossible": 270,
+      "practice:impossible": 270
+    },
+    "practiceKindCounter": "counter",
+    "counterLoop": {
+      "startOverlay": "bossTurn",
+      "counterHitOverlay": "transition",
+      "counterHitOutcome": "continue",
+      "counterHitHits": 0,
+      "counterMissOverlay": "transition",
+      "transitionEndOverlay": "bossTurn",
+      "pauseOverlay": "paused",
+      "resumeOverlay": "playerTurn",
+      "transitionMs": 900,
+      "transitionFrames60": 54
+    },
+    "recordPlanPractice": {
+      "local": "none",
+      "remote": false
+    },
+    "aim": {
+      "target": {
+        "x": 240,
+        "y": 120,
+        "radius": 62
+      },
+      "bodyValid": true,
+      "cloneValid": false
+    }
+  },
+  "labels": {
+    "primary": "반격 타이밍",
+    "header": "연습 · 반격 타이밍",
+    "tierAppliesBasic": false,
+    "tierStatusBasic": "기본형(강화형과 동일)",
+    "tierStatusEnhanced": "강화형 미적용(기본형과 동일)",
+    "intro": "반격 타이밍 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+    "introEnhanced": "반격 타이밍 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+  },
+  "checks": {
+    "pass": 79,
+    "fail": 0,
+    "failures": []
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "cmd": "CMD-20261225-054",
+  "at": "2026-12-29T10:53:55.899Z",
+  "baseline": {
+    "live": "Beta 6.4.7 6c603ce",
+    "originMain": "32a66ac9bbb66dcf8a18d222ef6c1a1c50c3b89b",
+    "cmd053Contract": "79/79 (docs/data/counter-practice-impl-cmd054/baseline/cmd053-p0-contract.json)"
+  },
+  "judgement": {
+    "COUNTER_WINDOW": 270,
+    "PERFECT_FROM": 0.55,
+    "PERFECT_TO": 0.8,
+    "windows": {
+      "270": {
+        "window": 270,
+        "durationSec": 4.5,
+        "perfectMin": 54,
+        "perfectMax": 121,
+        "perfectCount": 68,
+        "perfectDurationSec": 1.133,
+        "perfectRangeContiguous": true,
+        "normalRanges": [
+          [
+            1,
+            53
+          ],
+          [
+            122,
+            270
+          ]
+        ],
+        "normalCount": 202,
+        "timer0": {
+          "progress": 1,
+          "perfect": false
+        }
+      },
+      "300": {
+        "window": 300,
+        "durationSec": 5,
+        "perfectMin": 60,
+        "perfectMax": 135,
+        "perfectCount": 76,
+        "perfectDurationSec": 1.267,
+        "perfectRangeContiguous": true,
+        "normalRanges": [
+          [
+            1,
+            59
+          ],
+          [
+            136,
+            300
+          ]
+        ],
+        "normalCount": 224,
+        "timer0": {
+          "progress": 1,
+          "perfect": false
+        }
+      }
+    }
+  },
+  "modeRules": {
+    "chrono:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "chrono:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "chrono:endless": {
+      "hasCounter": true,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "chrono:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    },
+    "gearknight:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "gearknight:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "gearknight:endless": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "gearknight:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    },
+    "void:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "void:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "void:endless": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "void:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    },
+    "mirror:normal": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "mirror:impossible": {
+      "hasCounter": true,
+      "canVictory": true,
+      "measuresSurvival": false,
+      "recordTarget": "battle"
+    },
+    "mirror:endless": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": true,
+      "recordTarget": "best"
+    },
+    "mirror:practice": {
+      "hasCounter": false,
+      "canVictory": false,
+      "measuresSurvival": false,
+      "recordTarget": "none"
+    }
+  },
+  "counterPractice": {
+    "window": 270,
+    "hold": 54,
+    "perfect270": [
+      54,
+      121
+    ],
+    "normal270": [
+      [
+        1,
+        53
+      ],
+      [
+        122,
+        270
+      ]
+    ],
+    "perfect300": [
+      60,
+      135
+    ],
+    "normal300": [
+      [
+        1,
+        59
+      ],
+      [
+        136,
+        300
+      ]
+    ]
+  },
+  "baselineMatches": true,
+  "checks": {
+    "pass": 125,
+    "fail": 0,
+    "failures": []
+  }
+}

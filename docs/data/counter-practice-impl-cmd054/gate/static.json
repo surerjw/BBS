@@ -1,0 +1,223 @@
+{
+  "git": {
+    "head": "7ba545275aff8ade66dffa6f8f4d31d2c5667aaa",
+    "headShort": "7ba5452",
+    "originMain": "32a66ac9bbb66dcf8a18d222ef6c1a1c50c3b89b",
+    "branch": "tmp/counter-practice-impl-cmd054",
+    "baseline": "32a66ac",
+    "commits": [
+      "7ba5452 feat(cmd054): 보이드 반격 타이밍 전용 연습 연결(270틱 창·54틱 홀드·재시작·일시정지·연습 선택으로·중력 0)",
+      "b4b208b feat(cmd054): 기어 나이트 반격 타이밍 전용 연습 연결(270틱 창·54틱 홀드·다시 시작·일시정지·연습 선택으로)",
+      "5f7e3a3 feat(cmd054): 크로노 반격 타이밍 전용 연습 연결(270틱 창·54틱 홀드·다시 시작·일시정지·연습 선택으로)",
+      "847a370 feat(cmd054): 연습 선택 화면 3보스 '반격 타이밍만 연습' 토글·aria-pressed·'연습 선택으로' 복원",
+      "a6af99f feat(cmd054): 공통 반격 타이밍 연습 상태 기계(counterPractice) + modes.counterOnly + practiceUi 반격 전용 라벨 + 영구 회귀 301건"
+    ]
+  },
+  "productDiff": {
+    "files": [
+      "package.json                        |   5 +-",
+      " src/components/BossBattle.tsx       | 148 +++++++++++++++++++++++++++++++---",
+      " src/components/GearKnightBattle.tsx | 137 +++++++++++++++++++++++++++++--",
+      " src/components/TitleScreen.tsx      |  49 ++++++++---",
+      " src/components/VoidBattle.tsx       | 145 ++++++++++++++++++++++++++++++---",
+      " src/game/counterPractice.ts         | 156 ++++++++++++++++++++++++++++++++++++",
+      " src/game/modes.ts                   |   2 +",
+      " src/game/practiceUi.ts              |  27 ++++++-",
+      " 8 files changed, 624 insertions(+), 45 deletions(-)"
+    ],
+    "lines": 1267,
+    "srcStat": [
+      "src/components/BossBattle.tsx       | 148 +++++++++++++++++++++++++++++++---",
+      " src/components/GearKnightBattle.tsx | 137 +++++++++++++++++++++++++++++--",
+      " src/components/TitleScreen.tsx      |  49 ++++++++---",
+      " src/components/VoidBattle.tsx       | 145 ++++++++++++++++++++++++++++++---",
+      " src/game/counterPractice.ts         | 156 ++++++++++++++++++++++++++++++++++++",
+      " src/game/modes.ts                   |   2 +",
+      " src/game/practiceUi.ts              |  27 ++++++-",
+      " 7 files changed, 621 insertions(+), 43 deletions(-)"
+    ],
+    "allChangedFiles": [
+      "M\tpackage.json",
+      "M\tsrc/components/BossBattle.tsx",
+      "M\tsrc/components/GearKnightBattle.tsx",
+      "M\tsrc/components/TitleScreen.tsx",
+      "M\tsrc/components/VoidBattle.tsx",
+      "A\tsrc/game/counterPractice.ts",
+      "M\tsrc/game/modes.ts",
+      "M\tsrc/game/practiceUi.ts",
+      "A\ttests/counterPracticeCmd054.test.ts"
+    ]
+  },
+  "audio": {
+    "public/audio/chrono.mp3": {
+      "sha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "bytes": 1393101
+    },
+    "public/audio/gearknight.mp3": {
+      "sha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "bytes": 1393101
+    },
+    "public/audio/mirror.mp3": {
+      "sha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "bytes": 950482
+    },
+    "public/audio/title.mp3": {
+      "sha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "bytes": 1393101
+    },
+    "public/audio/void.mp3": {
+      "sha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+      "bytes": 2148765
+    }
+  },
+  "glitchRoot": {
+    "distGlitchFiles": 0,
+    "allGlitchFiles": 0,
+    "rootFiles": 0,
+    "distGlitchString": "0"
+  },
+  "version": {
+    "titleBeta": "Beta 6.4.7",
+    "beta65": "0",
+    "beta648": "0",
+    "patchnotesUnchanged": "0"
+  },
+  "build": {
+    "assets": [
+      {
+        "file": "BossBattle-BsxyCAaL.js",
+        "bytes": 41553,
+        "gzipBytes": 12756,
+        "sha256": "60f5b19fa0f1c967fa7647b8f70001a05208d236d1050d7241e5d72c6581410a"
+      },
+      {
+        "file": "GearKnightBattle-BLFZ4Fq-.js",
+        "bytes": 39520,
+        "gzipBytes": 12264,
+        "sha256": "ea4eff9d523a99f843ba8992ef0ac69e2d390bc4d0600982c58d3ffa4ec59530"
+      },
+      {
+        "file": "MirrorBattle-CeY6_QXx.js",
+        "bytes": 55487,
+        "gzipBytes": 17586,
+        "sha256": "31cc27e59adc988a395dccc21f01b3105d5cd6173bf421985bf3b1fcc7c71d81"
+      },
+      {
+        "file": "PatchNotesModal-B-q6wZXN.js",
+        "bytes": 52452,
+        "gzipBytes": 17081,
+        "sha256": "db8edfc2c33555c7d6680a563fea5ad12c41c93ee118b07e2ae94da818c8f7e8"
+      },
+      {
+        "file": "RotateNotice-B7qPcKRD.js",
+        "bytes": 26275,
+        "gzipBytes": 9254,
+        "sha256": "844596af85ed194e12ddc2275f7cdb7ca8a2d1f351f0067ad5ed5ad6c16bcc01"
+      },
+      {
+        "file": "VoidBattle-D2YZcKDO.js",
+        "bytes": 55328,
+        "gzipBytes": 17564,
+        "sha256": "a1366f6f4679a4ba8e23d7835b3744b5c601ef8e940030ee44d21b9b7d07e7e2"
+      },
+      {
+        "file": "counterPractice-DDSOCEI3.js",
+        "bytes": 26465,
+        "gzipBytes": 8851,
+        "sha256": "437f597efb5bb1040fe6c3a1a390274a7e88c4a4b2af68df3588c9ef466afa0a"
+      },
+      {
+        "file": "gearKnightCurve-CaP2730I.js",
+        "bytes": 4480,
+        "gzipBytes": 1170,
+        "sha256": "1b9ce927c3c199fc81fc62282eab5770b1b2b4c5663d4817ce0841baa415440a"
+      },
+      {
+        "file": "index-DaiR7ANZ.css",
+        "bytes": 41438,
+        "gzipBytes": 7476,
+        "sha256": "7428d0d04960f8f26ff54fea64104d1312bc8401584b770d908d7897a675f74a"
+      },
+      {
+        "file": "index-TGOzZiIG.js",
+        "bytes": 302842,
+        "gzipBytes": 90012,
+        "sha256": "d96c9d368efddc0300266e69ebd723ad7165a98233d52ce591835a36f3e8b09a"
+      }
+    ],
+    "baselineAssets": [
+      {
+        "file": "BossBattle-CB78PE8p.js",
+        "bytes": 39122,
+        "gzipBytes": 12323,
+        "sha256": "3d2e522a4161e4096a257bd90114af5882e3c827ee4586c2ee8064ed0b8d44c4"
+      },
+      {
+        "file": "GearKnightBattle-CTfWghXu.js",
+        "bytes": 37176,
+        "gzipBytes": 11840,
+        "sha256": "40c03bd7fbfb07d7aa10a4e6b10c30bd5d14ebc9bbca1a799c099764776bfaa3"
+      },
+      {
+        "file": "MirrorBattle-CzQZUMt7.js",
+        "bytes": 55487,
+        "gzipBytes": 17584,
+        "sha256": "dfbff7929b39c2b0976aef658f9ab2d8135efc0122ee2d8c36e2dcd28f679cb2"
+      },
+      {
+        "file": "PatchNotesModal-GBq_3lLG.js",
+        "bytes": 52452,
+        "gzipBytes": 17080,
+        "sha256": "b54a878bd92542d14298ddbc157f0f7eddd4327364b3a1d891b23dcc6aa11823"
+      },
+      {
+        "file": "RotateNotice-Dx2s4u1x.js",
+        "bytes": 26275,
+        "gzipBytes": 9255,
+        "sha256": "d2f28e405b65ad041d35556e30cd4fafbb16b38a956ef00277968f5ba5d81098"
+      },
+      {
+        "file": "VoidBattle-BzoGN66h.js",
+        "bytes": 53012,
+        "gzipBytes": 17086,
+        "sha256": "1eca25a56e03485214f498a88f6e867b06b3435a5dab2954c8535705ba213a65"
+      },
+      {
+        "file": "achievementTrackers-DPQl7f-5.js",
+        "bytes": 25475,
+        "gzipBytes": 8498,
+        "sha256": "76fb389f252ae219bb922b3468dcb3ba60d6c985a51372158943c318281c6988"
+      },
+      {
+        "file": "gearKnightCurve-CaP2730I.js",
+        "bytes": 4480,
+        "gzipBytes": 1170,
+        "sha256": "1b9ce927c3c199fc81fc62282eab5770b1b2b4c5663d4817ce0841baa415440a"
+      },
+      {
+        "file": "index-APvVfEN7.js",
+        "bytes": 301695,
+        "gzipBytes": 89729,
+        "sha256": "2bea33299e55dfdc8fe8203d68d907d2a44b576781a3d9cb38142e3fdecc27ea"
+      },
+      {
+        "file": "index-DaiR7ANZ.css",
+        "bytes": 41438,
+        "gzipBytes": 7476,
+        "sha256": "7428d0d04960f8f26ff54fea64104d1312bc8401584b770d908d7897a675f74a"
+      }
+    ]
+  },
+  "unchangedHashes": {
+    "src/game/counter.ts": "0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571",
+    "src/components/MirrorBattle.tsx": "14109b296e0991a79c915a47a75d339604c2d6224cd8a0a63bb993c0631dd2ec",
+    "src/game/mirrorBoss.ts": "72e75fb414b89da1dca0b22e20d796439f41e2ce0c5a1af27206647c32b196a3",
+    "src/game/mirrorBattleFlow.ts": "2e0e992728a71edc6d6131cb3a1dbf93550663729d1d669b8e476696caf0525f",
+    "src/game/mirrorRender.ts": "f487e61c700a458d40714c988561700626eeb2065268f9786f73e255444b6d4a",
+    "src/game/mirrorGenerator.ts": "9828cf3f79fdc5c6e830c2145dc646bc27c9aa7638f972a177da8fc30a23080b",
+    "src/game/mirrorTitleMeta.ts": "753084b2fa1cfefdd66ac79fc7fcdc43cdd86c7113bd2a846d7e0ff8086cf873",
+    "src/game/counterTextSpriteCache.ts": "0c02f97af558e1af84762fbf889497c2147c351cc2df3ed493cd3ab875c7e2d9",
+    "src/App.tsx": "6e3f29248be102251195c44e25b2232558b556c541e529de3991730ea95d228b",
+    "src/components/PatchNotesModal.tsx": "d2c5af0ee9871d0ee5476bc6e2ef650972d1ef54e949528944b28c884e45f225"
+  }
+}

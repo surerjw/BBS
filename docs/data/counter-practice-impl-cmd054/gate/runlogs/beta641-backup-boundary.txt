@@ -1,0 +1,9 @@
+$ npm run test:beta641-backup-boundary
+# rc=0 elapsed=1.7s at=2026-12-29T10:28:42.933Z
+
+
+> vite-react-typescript-starter@0.0.0 test:beta641-backup-boundary
+> esbuild scripts/commonFixesCmd024RecordsEntry.ts --bundle --platform=node --format=esm --outfile=.tmp-test/beta641BoundaryTabBase.mjs --log-level=error && esbuild tests/beta641BackupBoundary.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/beta641BackupBoundary.test.mjs --log-level=error && node .tmp-test/beta641BackupBoundary.test.mjs
+
+✓ beta641BackupBoundary 테스트 통과 41건
+[achievements] 알 수 없는 업적이 포함된 원본의 백업을 쓰지 못했습니다.

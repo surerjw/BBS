@@ -1,0 +1,11 @@
+$ npm run test:records-weblocks
+# rc=0 elapsed=13.0s at=2026-12-29T10:28:31.861Z
+
+
+> vite-react-typescript-starter@0.0.0 test:records-weblocks
+> esbuild tests/recordsWebLocks.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsWebLocks.test.mjs --log-level=error && node .tmp-test/recordsWebLocks.test.mjs
+
+✓ recordsWebLocks 테스트 197건 모두 통과
+[bestRecords] 기록 저장 잠금 대기 시간이 초과되어 저장을 보류합니다(다음에 다시 시도).
+[bestRecords] 기록을 저장하지 못했습니다(용량 초과 또는 사생활 모드).
+[bestRecords] 기록을 저장하지 못했습니다(용량 초과 또는 사생활 모드).
