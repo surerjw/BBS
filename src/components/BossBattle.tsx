@@ -49,6 +49,16 @@ import {
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import {
+  createCounterPracticeState,
+  isCounterPracticeEntry,
+  pauseCounterPractice,
+  pressCounterPractice,
+  resetCounterPracticeState,
+  resumeCounterPractice,
+  stepCounterPractice,
+  type CounterPracticeState,
+} from '../game/counterPractice';
+import {
   addFlash,
   addFreeze,
   addShake,
@@ -86,6 +96,8 @@ const INFINITE_REVERSAL_DURATION = 180;
 const RAMPAGE_WARNING_DURATION = 120; // 2 seconds to telegraph the final phase
 const RAMPAGE_DURATION = 22 * 60; // 22 seconds of escalating attack patterns
 const TAU = Math.PI * 2;
+/** CMD-20261225-054 반격 타이밍 전용 연습 창 안내 문구(크로노 완벽 구간 색에 맞춘 표현). */
+const COUNTER_WINDOW_MESSAGE = '반격 타이밍 연습 — 금빛 구간에서 공격하세요.';
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -119,10 +131,12 @@ function chronoRampageBurst(fx: FxState, x: number, y: number): void {
 export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExit: () => void; launch: BattleLaunch; onPracticeSelect?: () => void }) {
   const { mode, difficulty } = launch;
   const isPractice = mode === 'practice';
+  // CMD-20261225-054 — 3보스 반격 타이밍 전용 연습(연습 모드이고 practice.counterOnly === true일 때만 진입).
+  const practiceCounterOnly = isCounterPracticeEntry(isPractice, launch.practice);
   const practicePattern = isPractice ? (launch.practice?.pattern as AttackKind | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
   const practiceUi: PracticeUiConfig | null = isPractice
-    ? { bossId: 'chrono', pattern: practicePattern ?? 'hands', tier: practiceTier }
+    ? { bossId: 'chrono', pattern: practicePattern ?? 'hands', tier: practiceTier, counterOnly: practiceCounterOnly }
     : null;
   const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
   const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
@@ -130,7 +144,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
   const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameKey, setGameKey] = useState(0);
-  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'paused' | 'victory' | 'defeat'>('intro');
+  const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'transition' | 'paused' | 'victory' | 'defeat'>('intro');
   const [playerHp, setPlayerHp] = useState(PLAYER_MAX_HP);
   const [survivalMs, setSurvivalMs] = useState(0);
   const [bestRecord, setBestRecord] = useState<BestEntry | null>(null);
@@ -179,7 +193,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
   const pacerRef = useRef(createFramePacer());
   const chronoTrackerRef = useRef(createChronoRampageTracker());
   const cycle12ClearedRef = useRef(false);
-  const pausedFromRef = useRef<'bossTurn' | 'playerTurn'>('bossTurn');
+  const pausedFromRef = useRef<'bossTurn' | 'playerTurn' | 'transition'>('bossTurn');
   const announcedStageRef = useRef(1);
 
   // 화면 전환 예약 타이머 수명주기(CMD-20261211-011).
@@ -258,6 +272,8 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
     counterFlash: number;
     /** 반격 결과 연출 후 다음 공격 창까지의 프레임 잠금(일시정지·탭 비활성에서 자연히 멈춘다) */
     counterHold: number;
+    /** CMD-20261225-054 반격 타이밍 전용 연습 상태 기계(연습 + counterOnly일 때만 진행) */
+    cp: CounterPracticeState;
     lastAttackTick: number;
     rampageActive: boolean;
     rampageStarted: boolean;
@@ -303,6 +319,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
     counterConsumed: false,
     counterFlash: 0,
     counterHold: 0,
+    cp: createCounterPracticeState(),
     lastAttackTick: 0,
     rampageActive: false,
     rampageStarted: false,
@@ -341,8 +358,9 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
   // 탭이 백그라운드로 가면 게임 시간을 멈춘다(B-01). 복귀 후 직접 재개한다.
   const pauseIfPlaying = useCallback((reason: 'tab' | 'rotate' = 'tab') => {
     const s = stateRef.current;
-    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return false;
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn' && s.overlay !== 'transition') return false;
     pausedFromRef.current = s.overlay;
+    s.cp = pauseCounterPractice(s.cp);
     // CMD-20261222-006 P1-A: 일시정지(탭 전환·가로 잠금) 시 잔여 이동 입력을 비운다(복귀 후 새 입력부터만 이동).
     s.keys.clear();
     s.joystick = { x: 0, y: 0 };
@@ -398,6 +416,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
     clockRef.current.resume();
     // 재개 직후 즉사하지 않도록 잠깐의 무적을 준다.
     s.player.invuln = Math.max(s.player.invuln, 90);
+    s.cp = resumeCounterPractice(s.cp);
     s.overlay = pausedFromRef.current;
     setOverlay(pausedFromRef.current);
     setMessage('전투를 재개한다!');
@@ -416,12 +435,13 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
       resumeRun();
       return;
     }
-    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn' && s.overlay !== 'transition') return;
     pausedFromRef.current = s.overlay;
     s.keys.clear();
     s.joystick = { x: 0, y: 0 };
     holdNextAttack();
     clockRef.current.pause();
+    s.cp = pauseCounterPractice(s.cp);
     s.overlay = 'paused';
     setOverlay('paused');
     setMessage('일시정지 — 패턴을 멈췄습니다. 재개를 누르면 이어집니다.');
@@ -720,8 +740,22 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
       setBossHits(0);
       setProgress({ cycle: start.cycle, stageNo: start.stageNo });
     }
+    if (practiceCounterOnly) {
+      // CMD-20261225-054 반격 타이밍 전용: 공격 창 없이 첫 반격 창(270)을 연다.
+      const s = stateRef.current;
+      s.cp = createCounterPracticeState();
+      s.counterTimer = s.cp.timer;
+      s.counterFlash = 0;
+      s.turn = 'player';
+      s.overlay = 'playerTurn';
+      setTurn('player');
+      setOverlay('playerTurn');
+      setMessage(COUNTER_WINDOW_MESSAGE);
+      sfx.counterReady();
+      return;
+    }
     startBossTurnRef.current(practicePattern ?? (mode === 'endless' || mode === 'impossible' ? 'mixed' : 'hands'));
-  }, [mode, practicePattern]);
+  }, [mode, practiceCounterOnly, practicePattern]);
   const beginRunRef = useRef(beginRun);
   beginRunRef.current = beginRun;
 
@@ -824,9 +858,52 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
     }
   }, [difficulty, isPractice, mode]);
 
+  /**
+   * CMD-20261225-054 — 반격 전용 연습 결과 연출(완벽·정상).
+   * 실전 `dealDamageToBoss`의 연출·효과음만 그대로 쓰고, 보스 피해·단계·승리·업적·기록 제출 경로는 타지 않는다.
+   */
+  const playCounterPracticeHit = useCallback((perfect: boolean) => {
+    const s = stateRef.current;
+    s.hurtFlash = perfect ? 34 : 24;
+    if (perfect) {
+      s.counterFlash = 16;
+      s.counterSpin = 20;
+      addFreeze(s.fx, 7);
+      addFlash(s.fx, 7, 'rgba(254, 240, 138, 1)', 0.32);
+      addShake(s.fx, 10, 3.6);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 18, r1: 170, life: 22, color: 'rgba(253, 230, 138, 0.95)', width: 5 });
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 30, r1: 112, life: 30, color: 'rgba(99, 214, 194, 0.55)', width: 2 });
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fde68a', 46, s.particles);
+      s.floats.push({ x: s.boss.x, y: s.boss.y - 88, text: '완벽한 반격!', life: 60, color: '#fde68a' });
+    } else {
+      s.counterSpin = 10;
+      addShake(s.fx, 6, 2);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 14, r1: 98, life: 18, color: 'rgba(251, 191, 36, 0.8)', width: 3 });
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    }
+    s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
+    if (perfect) sfx.perfectCounter();
+    else sfx.counterHit();
+    s.turn = 'boss';
+    s.overlay = 'transition';
+    setTurn('boss');
+    setOverlay('transition');
+    setMessage(perfect ? '완벽한 반격! 다음 반격 창이 열립니다.' : '유효타! 다음 반격 창이 열립니다.');
+  }, []);
+
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    if (practiceCounterOnly) {
+      // CMD-20261225-054: 창당 입력 1회 소비는 공통 모듈이 관리한다(중복 입력·repeat·홀드 입력은 null).
+      const pressed = pressCounterPractice(s.cp);
+      if (!pressed) return;
+      s.cp = pressed.state;
+      s.counterTimer = s.cp.timer;
+      sound.init();
+      playCounterPracticeHit(pressed.result === 'perfect');
+      return;
+    }
     // CMD-20261222-006 P0-B: 유효성 검사를 통과한 직후 이번 반격 기회를 동기적으로 1회만 소비한다.
     // React 렌더/effect의 overlay 동기화를 기다리지 않으므로 같은 프레임의 두 번째 Space·버튼·자동 반복은
     // 여기서 막히고, 피해·효과음·전환·타이머·저장은 정확히 1회만 일어난다.
@@ -851,7 +928,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
     s.overlay = 'bossTurn';
     setOverlay('bossTurn');
     setTurn('boss');
-  }, [dealDamageToBoss, mode]);
+  }, [dealDamageToBoss, mode, playCounterPracticeHit, practiceCounterOnly]);
 
   // 반격 제한 시간을 넘기면 공격 기회를 놓치고 보스가 다시 공격해 온다.
   const missCounter = useCallback(() => {
@@ -1030,10 +1107,23 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
     s.joystick = { x: 0, y: 0 };
     s.fx = createFx();
     s.tick = 0;
+    if (practiceCounterOnly) {
+      // CMD-20261225-054: 반격 전용 다시 시작 — 상태 기계를 새 첫 창(270)으로 초기화하고 바로 연다.
+      s.cp = resetCounterPracticeState();
+      s.counterTimer = s.cp.timer;
+      s.turn = 'player';
+      s.overlay = 'playerTurn';
+      setTurn('player');
+      setOverlay('playerTurn');
+      sfx.battleStart();
+      sfx.counterReady();
+      setMessage(COUNTER_WINDOW_MESSAGE);
+      return;
+    }
     sfx.battleStart();
     startBossTurnRef.current(practicePattern);
     setMessage(`${practicePrimary} — 패턴을 처음부터 다시 시작합니다.`);
-  }, [isPractice, practicePattern, practicePrimary]);
+  }, [isPractice, practiceCounterOnly, practicePattern, practicePrimary]);
   restartPracticeRef.current = restartPractice;
 
   // main loop
@@ -1068,7 +1158,30 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
       // 게임이 실제로 한 프레임 진행된 경우에만 게임 시간을 센다(히트스톱·전환·일시정지 제외).
       clockRef.current.advance(inPlay && !frozen);
 
-      if (s.overlay === 'bossTurn' && !frozen) {
+      // CMD-20261225-054 — 반격 타이밍 전용 연습: 활성 게임 틱(히트스톱·일시정지 제외)에서만 공통 상태 기계를 진행한다.
+      if (practiceCounterOnly && !frozen && (s.overlay === 'playerTurn' || s.overlay === 'transition')) {
+        const step = stepCounterPractice(s.cp);
+        s.cp = step.state;
+        s.counterTimer = step.state.timer;
+        if (step.event === 'miss') {
+          s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
+          s.turn = 'boss';
+          s.overlay = 'transition';
+          setTurn('boss');
+          setOverlay('transition');
+          setMessage('타이밍을 놓쳤다 — 다시 시도합니다.');
+          sfx.miss();
+        } else if (step.event === 'reopen') {
+          s.turn = 'player';
+          s.overlay = 'playerTurn';
+          setTurn('player');
+          setOverlay('playerTurn');
+          setMessage(COUNTER_WINDOW_MESSAGE);
+          sfx.counterReady();
+        }
+      }
+
+      if (!practiceCounterOnly && s.overlay === 'bossTurn' && !frozen) {
         if (s.timeReverseTimer > 0) {
           s.timeReverseTimer -= 1;
           s.boss.attackTimer = s.timeReverseTimer;
@@ -1186,12 +1299,12 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
       }
 
       if (inPlay && s.timeReverseTimer <= 0 && !frozen) {
-        if (s.overlay === 'playerTurn') {
+        if (!practiceCounterOnly && s.overlay === 'playerTurn') {
           s.counterTimer -= 1;
           if (s.counterTimer <= 0) missCounterRef.current();
         }
         // 반격 결과 연출이 끝나면 다음 공격 창(4단계)을 연다. 프레임 기반이라 일시정지에서 안전하다.
-        if (s.counterHold > 0) {
+        if (!practiceCounterOnly && s.counterHold > 0) {
           s.counterHold -= 1;
           if (s.counterHold === 0) startBossTurnRef.current('mixed');
         }
@@ -1362,7 +1475,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
     pacerRef.current.reset();
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey, isPractice, practicePattern]);
+  }, [gameKey, isPractice, practiceCounterOnly, practicePattern]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   const stage = hpToStage(Math.max(BOSS_MAX_HP - bossHits * 4, 1));
@@ -1539,7 +1652,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
             onClick={restartPractice}
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-amber-500/40 px-3 text-xs font-bold text-amber-200 hover:bg-amber-500/10"
           >
-            패턴 다시
+            {practiceCounterOnly ? '다시 시작' : '패턴 다시'}
           </button>
           <button
             type="button"
@@ -1548,6 +1661,15 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
           >
             {overlay === 'paused' ? '재개' : '일시정지'}
           </button>
+          {practiceCounterOnly && (
+            <button
+              type="button"
+              onClick={() => onPracticeSelect?.()}
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-amber-500/40 px-3 text-xs font-bold text-amber-200 hover:bg-amber-500/10"
+            >
+              연습 선택으로
+            </button>
+          )}
           <span className="ml-auto shrink-0 text-[11px] text-amber-300">연습 · 기록 미저장</span>
         </div>
       )}
