@@ -56,6 +56,16 @@ import {
 import { useGameSettings } from '../lib/settings';
 import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
+import {
+  createCounterPracticeState,
+  isCounterPracticeEntry,
+  pauseCounterPractice,
+  pressCounterPractice,
+  resetCounterPracticeState,
+  resumeCounterPractice,
+  stepCounterPractice,
+  type CounterPracticeState,
+} from '../game/counterPractice';
 import { saveRecord, VOID_DB_ENABLED } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
@@ -80,6 +90,8 @@ const BOSS_HITS_TO_WIN = 4;
 const ATTACK_DURATION = 450;
 const IMPOSSIBLE_ATTACK_DURATION = 540;
 const TRANSITION_MS = 900;
+/** CMD-20261225-054 반격 타이밍 전용 연습 창 안내 문구(보이드 완벽 구간 색에 맞춘 표현). */
+const COUNTER_WINDOW_MESSAGE = '반격 타이밍 연습 — 보랏빛 구간에서 공격하세요.';
 const TAU = Math.PI * 2;
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -165,10 +177,12 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
   const isPractice = mode === 'practice';
   // 테스트 진입(?playtest=rampage): 불가능 4단계를 통과한 것으로 처리하지 않고 폭주만 바로 관찰한다.
   const isPlaytestVoid = launch.playtest?.kind === 'void-rampage';
+  // CMD-20261225-054 — 3보스 반격 타이밍 전용 연습(연습 모드이고 practice.counterOnly === true일 때만 진입).
+  const practiceCounterOnly = isCounterPracticeEntry(isPractice, launch.practice);
   const practicePattern = isPractice ? (launch.practice?.pattern as VoidPattern | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
   const practiceUi: PracticeUiConfig | null = isPractice
-    ? { bossId: 'void', pattern: practicePattern ?? 'collapse', tier: practiceTier }
+    ? { bossId: 'void', pattern: practicePattern ?? 'collapse', tier: practiceTier, counterOnly: practiceCounterOnly }
     : null;
   const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
   const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
@@ -251,6 +265,8 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     overlay: string;
     counterTimer: number;
     counterFlash: number;
+    /** CMD-20261225-054 반격 타이밍 전용 연습 상태 기계(연습 + counterOnly일 때만 진행) */
+    cp: CounterPracticeState;
     patterns: VoidPattern[];
     attackDuration: number;
     attackTimer: number;
@@ -280,6 +296,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     overlay: 'intro',
     counterTimer: 0,
     counterFlash: 0,
+    cp: createCounterPracticeState(),
     patterns: ['collapse'],
     attackDuration: ATTACK_DURATION,
     attackTimer: ATTACK_DURATION,
@@ -372,6 +389,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     const s = stateRef.current;
     if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn' && s.overlay !== 'transition') return false;
     pausedFromRef.current = s.overlay;
+    s.cp = pauseCounterPractice(s.cp);
     // CMD-20261222-006 P1-A: 일시정지(탭 전환·가로 잠금) 시 잔여 이동 입력을 비운다(복귀 후 새 입력부터만 이동).
     s.keys.clear();
     s.joystick = { x: 0, y: 0 };
@@ -426,6 +444,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     if (s.overlay !== 'paused') return;
     clockRef.current.resume();
     s.player.invuln = Math.max(s.player.invuln, 90);
+    s.cp = resumeCounterPractice(s.cp);
     s.overlay = pausedFromRef.current;
     setOverlay(pausedFromRef.current);
     setMessage('전투를 재개한다!');
@@ -449,6 +468,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     s.joystick = { x: 0, y: 0 };
     if (s.overlay === 'transition') holdTransition();
     clockRef.current.pause();
+    s.cp = pauseCounterPractice(s.cp);
     s.overlay = 'paused';
     setOverlay('paused');
     setMessage('일시정지 — 패턴을 멈췄습니다. 재개를 누르면 이어집니다.');
@@ -578,6 +598,23 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     bandTrackerRef.current = createVoidBandTracker();
     surpassShownRef.current = false;
     setSurpassFlash(false);
+    if (practiceCounterOnly) {
+      // CMD-20261225-054 반격 타이밍 전용: 공격 창 없이 첫 반격 창(270)을 연다(엔진은 빈 상태 유지).
+      const s = stateRef.current;
+      s.cp = createCounterPracticeState();
+      s.counterTimer = s.cp.timer;
+      s.counterFlash = 0;
+      s.collapseFade = null;
+      s.engine = createVoidEngine();
+      s.patterns = [];
+      s.overlay = 'playerTurn';
+      s.turn = 'player';
+      setOverlay('playerTurn');
+      setTurn('player');
+      setMessage(COUNTER_WINDOW_MESSAGE);
+      sfx.counterReady();
+      return;
+    }
     const first = isPractice
       ? [practicePattern ?? 'collapse']
       : voidStagePatterns(1, voidDifficulty);
@@ -593,7 +630,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
         soft: accent.soft,
       };
     }
-  }, [isPractice, mode, practicePattern, voidDifficulty]);
+  }, [isPractice, mode, practiceCounterOnly, practicePattern, voidDifficulty]);
   const startBattleRef = useRef(startBattle);
   startBattleRef.current = startBattle;
 
@@ -832,9 +869,50 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
   const damagePlayerRef = useRef(damagePlayer);
   damagePlayerRef.current = damagePlayer;
 
+  /**
+   * CMD-20261225-054 — 반격 전용 연습 결과 연출(완벽·정상).
+   * 실전 `dealDamageToBoss`의 연출·효과음만 그대로 쓰고, 보스 피해·단계·승리·업적·기록 제출 경로는 타지 않는다.
+   */
+  const playCounterPracticeHit = useCallback((perfect: boolean) => {
+    const s = stateRef.current;
+    const core = s.engine.core;
+    s.hurtFlash = perfect ? 34 : 24;
+    if (perfect) {
+      s.counterFlash = 16;
+      addFreeze(s.fx, 7);
+      addFlash(s.fx, 7, 'rgba(196, 181, 253, 1)', 0.3);
+      addShake(s.fx, 10, 3.6);
+      addWave(s.fx, { x: core.x, y: core.y, r0: 16, r1: 170, life: 22, color: 'rgba(196, 181, 253, 0.95)', width: 5 });
+      spawnBurst(core.x, core.y, '#c4b5fd', 46, s.particles);
+      s.floats.push({ x: core.x, y: core.y - 88, text: '완벽한 반격!', life: 60, color: '#c4b5fd' });
+    } else {
+      addShake(s.fx, 6, 2);
+      addWave(s.fx, { x: core.x, y: core.y, r0: 12, r1: 96, life: 18, color: 'rgba(226, 232, 240, 0.7)', width: 3 });
+      spawnBurst(core.x, core.y, '#fbbf24', 30, s.particles);
+    }
+    s.floats.push({ x: core.x, y: core.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
+    if (perfect) sfx.perfectCounter();
+    else sfx.counterHit();
+    s.overlay = 'transition';
+    s.turn = 'boss';
+    setOverlay('transition');
+    setTurn('boss');
+    setMessage(perfect ? '완벽한 반격! 다음 반격 창이 열립니다.' : '유효타! 다음 반격 창이 열립니다.');
+  }, []);
+
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    if (practiceCounterOnly) {
+      // CMD-20261225-054: 창당 입력 1회 소비는 공통 모듈이 관리한다(중복 입력·repeat·홀드 입력은 null).
+      const pressed = pressCounterPractice(s.cp);
+      if (!pressed) return;
+      s.cp = pressed.state;
+      s.counterTimer = s.cp.timer;
+      sound.init();
+      playCounterPracticeHit(pressed.result === 'perfect');
+      return;
+    }
     sound.init();
     dealDamageToBoss(isPerfectTiming(s.counterTimer));
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
@@ -842,7 +920,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     s.turn = 'boss';
     setOverlay('transition');
     setTurn('boss');
-  }, [dealDamageToBoss]);
+  }, [dealDamageToBoss, playCounterPracticeHit, practiceCounterOnly]);
 
   const missCounter = useCallback(() => {
     const s = stateRef.current;
@@ -999,10 +1077,26 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     s.counterFlash = 0;
     s.fx = createFx();
     s.tick = 0;
+    if (practiceCounterOnly) {
+      // CMD-20261225-054: 반격 전용 다시 시작 — 상태 기계를 새 첫 창(270)으로 초기화하고 바로 연다.
+      s.cp = resetCounterPracticeState();
+      s.counterTimer = s.cp.timer;
+      s.engine = createVoidEngine();
+      s.collapseFade = null;
+      s.patterns = [];
+      s.overlay = 'playerTurn';
+      s.turn = 'player';
+      setOverlay('playerTurn');
+      setTurn('player');
+      sfx.battleStart();
+      sfx.counterReady();
+      setMessage(COUNTER_WINDOW_MESSAGE);
+      return;
+    }
     sfx.battleStart();
     startBossTurnRef.current([practicePattern], 1, 1);
     setMessage(`${practicePrimary} — 패턴을 처음부터 다시 시작합니다.`);
-  }, [isPractice, practicePattern, practicePrimary]);
+  }, [isPractice, practiceCounterOnly, practicePattern, practicePrimary]);
   restartPracticeRef.current = restartPractice;
 
   useEffect(() => {
@@ -1093,7 +1187,30 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
       const inPlay = s.overlay === 'bossTurn' || s.overlay === 'playerTurn';
       clockRef.current.advance(inPlay && !frozen);
 
-      if (s.overlay === 'bossTurn' && !frozen) {
+      // CMD-20261225-054 — 반격 타이밍 전용 연습: 활성 게임 틱(히트스톱·일시정지 제외)에서만 공통 상태 기계를 진행한다.
+      if (practiceCounterOnly && !frozen && (s.overlay === 'playerTurn' || s.overlay === 'transition')) {
+        const step = stepCounterPractice(s.cp);
+        s.cp = step.state;
+        s.counterTimer = step.state.timer;
+        if (step.event === 'miss') {
+          s.floats.push({ x: s.engine.core.x, y: s.engine.core.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
+          s.overlay = 'transition';
+          s.turn = 'boss';
+          setOverlay('transition');
+          setTurn('boss');
+          setMessage('타이밍을 놓쳤다 — 다시 시도합니다.');
+          sfx.miss();
+        } else if (step.event === 'reopen') {
+          s.overlay = 'playerTurn';
+          s.turn = 'player';
+          setOverlay('playerTurn');
+          setTurn('player');
+          setMessage(COUNTER_WINDOW_MESSAGE);
+          sfx.counterReady();
+        }
+      }
+
+      if (!practiceCounterOnly && s.overlay === 'bossTurn' && !frozen) {
         if (s.rampageActive) {
           stepRampage();
         } else {
@@ -1110,12 +1227,13 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
       }
 
       if (inPlay && !frozen) {
-        if (s.overlay === 'playerTurn') {
+        if (!practiceCounterOnly && s.overlay === 'playerTurn') {
           s.counterTimer -= 1;
           if (s.counterTimer <= 0) missCounterRef.current();
         }
         // 중력은 프레임당 변위로 직접 더한다(속도 누적 없음). 최대치는 항상 플레이어 속도의 46% 이하.
-        const gravity = voidPlayerGravity(s.engine, s.player, voidDifficulty, s.mods);
+        // CMD-20261225-054: 반격 전용 연습에서는 중력·압축 등 실제 공격 진행 0 — 중력을 적용하지 않는다.
+        const gravity = practiceCounterOnly ? { x: 0, y: 0 } : voidPlayerGravity(s.engine, s.player, voidDifficulty, s.mods);
         const speed = s.overlay === 'playerTurn' ? 4.2 : 2.6;
         let dx = s.joystick.x;
         let dy = s.joystick.y;
@@ -1262,7 +1380,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
     pacerRef.current.reset();
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey, isPractice, mode, practicePattern, voidDifficulty, scheduleTimer]);
+  }, [gameKey, isPractice, mode, practiceCounterOnly, practicePattern, voidDifficulty, scheduleTimer]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   const bestProgress = bestRecord && bestRecord.survivalMs > 0
@@ -1476,7 +1594,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
             onClick={restartPractice}
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-violet-400/40 px-3 text-xs font-bold text-violet-100 hover:bg-violet-400/10"
           >
-            패턴 다시
+            {practiceCounterOnly ? '다시 시작' : '패턴 다시'}
           </button>
           <button
             type="button"
@@ -1485,6 +1603,15 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
           >
             {overlay === 'paused' ? '재개' : '일시정지'}
           </button>
+          {practiceCounterOnly && (
+            <button
+              type="button"
+              onClick={() => onPracticeSelect?.()}
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-violet-400/40 px-3 text-xs font-bold text-violet-100 hover:bg-violet-400/10"
+            >
+              연습 선택으로
+            </button>
+          )}
           <span className="ml-auto shrink-0 text-[11px] text-amber-300">연습 · 기록 미저장</span>
         </div>
       )}
