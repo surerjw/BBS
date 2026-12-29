@@ -1,0 +1,267 @@
+{
+  "cmd": "CMD-20261225-059",
+  "at": "2026-12-29T15:00:42.709Z",
+  "engine": "src/lib/bestRecords.ts (노드 스크립트 실행 · 맵미지원 동기 저장 경로)",
+  "scenarios": {
+    "sequence": {
+      "steps": [
+        {
+          "label": "1 최초 102000",
+          "submit": {
+            "isNewBest": true,
+            "previousBestMs": null,
+            "thisRunMs": 102000,
+            "storedMs": 102000
+          },
+          "outcome": {
+            "isNewBest": true,
+            "previousBestMs": null,
+            "thisRunMs": 102000,
+            "previousReadable": true,
+            "readOnly": false,
+            "submittedSyncIdPresent": true
+          },
+          "comparison": {
+            "kind": "first",
+            "elapsedDeltaMs": null,
+            "deltaLabel": null,
+            "reachImproved": null,
+            "timeImproved": null
+          }
+        },
+        {
+          "label": "2 갱신 133000",
+          "submit": {
+            "isNewBest": true,
+            "previousBestMs": 102000,
+            "thisRunMs": 133000,
+            "storedMs": 133000
+          },
+          "outcome": {
+            "isNewBest": true,
+            "previousBestMs": 102000,
+            "thisRunMs": 133000,
+            "previousReadable": true,
+            "readOnly": false,
+            "submittedSyncIdPresent": true
+          },
+          "comparison": {
+            "kind": "improved",
+            "elapsedDeltaMs": 31000,
+            "deltaLabel": "+31초",
+            "reachImproved": false,
+            "timeImproved": true
+          }
+        },
+        {
+          "label": "3 동률 133000",
+          "submit": {
+            "isNewBest": false,
+            "previousBestMs": 133000,
+            "thisRunMs": 133000,
+            "storedMs": 133000
+          },
+          "outcome": {
+            "isNewBest": false,
+            "previousBestMs": 133000,
+            "thisRunMs": 133000,
+            "previousReadable": true,
+            "readOnly": false,
+            "submittedSyncIdPresent": false
+          },
+          "comparison": {
+            "kind": "tie",
+            "elapsedDeltaMs": null,
+            "deltaLabel": null,
+            "reachImproved": null,
+            "timeImproved": null
+          }
+        },
+        {
+          "label": "4 미달 120000",
+          "submit": {
+            "isNewBest": false,
+            "previousBestMs": 133000,
+            "thisRunMs": 120000,
+            "storedMs": 133000
+          },
+          "outcome": {
+            "isNewBest": false,
+            "previousBestMs": 133000,
+            "thisRunMs": 120000,
+            "previousReadable": true,
+            "readOnly": false,
+            "submittedSyncIdPresent": false
+          },
+          "comparison": {
+            "kind": "missed",
+            "elapsedDeltaMs": -13000,
+            "deltaLabel": "−13초",
+            "reachImproved": null,
+            "timeImproved": null
+          }
+        },
+        {
+          "label": "5 같은 시간+도달 상승 133000 2사이클 1단계",
+          "submit": {
+            "isNewBest": true,
+            "previousBestMs": 133000,
+            "thisRunMs": 133000,
+            "storedMs": 133000
+          },
+          "outcome": {
+            "isNewBest": true,
+            "previousBestMs": 133000,
+            "thisRunMs": 133000,
+            "previousReadable": true,
+            "readOnly": false,
+            "submittedSyncIdPresent": true
+          },
+          "comparison": {
+            "kind": "improved",
+            "elapsedDeltaMs": 0,
+            "deltaLabel": null,
+            "reachImproved": true,
+            "timeImproved": false
+          }
+        },
+        {
+          "label": "6 1ms 향상 133001",
+          "submit": {
+            "isNewBest": true,
+            "previousBestMs": 133000,
+            "thisRunMs": 133001,
+            "storedMs": 133001
+          },
+          "outcome": {
+            "isNewBest": true,
+            "previousBestMs": 133000,
+            "thisRunMs": 133001,
+            "previousReadable": true,
+            "readOnly": false,
+            "submittedSyncIdPresent": true
+          },
+          "comparison": {
+            "kind": "improved",
+            "elapsedDeltaMs": 1,
+            "deltaLabel": "+0.1초 미만",
+            "reachImproved": false,
+            "timeImproved": true
+          }
+        },
+        {
+          "label": "7 유효하지 않은 제출(glitch)",
+          "submit": {
+            "isNewBest": false,
+            "previousBestMs": null,
+            "thisRunMs": null,
+            "storedMs": null
+          },
+          "outcome": {
+            "isNewBest": false,
+            "previousBestMs": null,
+            "thisRunMs": null,
+            "previousReadable": false,
+            "readOnly": false,
+            "submittedSyncIdPresent": false
+          },
+          "comparison": {
+            "kind": "unavailable",
+            "elapsedDeltaMs": null,
+            "deltaLabel": null,
+            "reachImproved": null,
+            "timeImproved": null
+          }
+        }
+      ],
+      "invalidOutcome": {
+        "previousReadable": false,
+        "kind": "unavailable"
+      }
+    },
+    "reconcile": {
+      "submitted": {
+        "isNewBest": true,
+        "previousBestMs": null,
+        "thisRunMs": 102000,
+        "storedMs": 102000
+      },
+      "otherTabHigher": {
+        "isNewBest": false,
+        "bestMs": 200000,
+        "thisRunMs": 102000,
+        "comparison": "missed",
+        "elapsedDeltaMs": -98000
+      },
+      "otherTabTie": {
+        "isNewBest": false,
+        "bestMs": 102000,
+        "bestSyncId": "other-tab-tie",
+        "comparison": "tie"
+      },
+      "normalToReadOnly": {
+        "readOnly": true,
+        "isNewBest": true,
+        "comparison": "unavailable",
+        "note": "읽기 전용 전이 시 비교 unavailable — UI 는 확정 갱신 표시 금지(ResultGrowth readOnly 가드)"
+      }
+    },
+    "readOnlyUpperSchema": {
+      "submit": {
+        "isNewBest": false,
+        "previousBestMs": 184000,
+        "thisRunMs": null,
+        "storedMs": 184000
+      },
+      "readOnly": true,
+      "previousReadable": false,
+      "comparison": "unavailable",
+      "emptyMessage": "이 버전에서 확인 가능한 기록이 없습니다.",
+      "storedSchema": 2,
+      "storedMs": 184000
+    },
+    "corruptRaw": {
+      "submit": {
+        "isNewBest": true,
+        "previousBestMs": null,
+        "thisRunMs": 100000,
+        "storedMs": 100000
+      },
+      "previousReadable": false,
+      "comparison": "unavailable",
+      "backupPreserved": true
+    },
+    "storageUnavailable": {
+      "submit": {
+        "isNewBest": true,
+        "previousBestMs": null,
+        "thisRunMs": 100000,
+        "storedMs": 100000
+      },
+      "storage": "local",
+      "previousReadable": true,
+      "comparison": "first",
+      "saveLabel": null
+    },
+    "chronoV1ToV2": {
+      "submit": {
+        "isNewBest": true,
+        "previousBestMs": 155000,
+        "thisRunMs": 192000,
+        "storedMs": 192000
+      },
+      "previousReachVersion": 1,
+      "thisReachVersion": 2,
+      "comparison": "improved",
+      "elapsedDeltaMs": 37000,
+      "reachComparable": false,
+      "reachImproved": false,
+      "storedReachVersion": 2,
+      "storedTopLevelKeys": [
+        "records",
+        "schemaVersion",
+        "updatedAt"
+      ]
+    }
+  }
+}

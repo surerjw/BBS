@@ -1,0 +1,33 @@
+{
+  "cmd": "CMD-20261225-059",
+  "at": "2026-12-29T15:11:14.293Z",
+  "source": "git worktree 임시 복제에서 git revert --no-commit 후 기준 커밋과 diff 0 확인",
+  "rc02Individual": {
+    "revertCommit": "6502fce",
+    "against": "428853c (P4 상태)",
+    "changedFilesAfterRevert": 0,
+    "diffLines": 0,
+    "revertedFiles": 11
+  },
+  "p4Individual": {
+    "revertCommit": "428853c",
+    "against": "5270869 (RC-03+RC-01 상태)",
+    "changedFilesAfterRevert": 0,
+    "diffLines": 0,
+    "revertedFiles": 3
+  },
+  "fullCandidate": {
+    "reverts": [
+      "6502fce",
+      "428853c"
+    ],
+    "against": "5270869 (RC-03+RC-01 상태)",
+    "changedFilesAfterRevert": 0,
+    "diffLines": 0
+  },
+  "mirrorHashGuard": {
+    "file": "src/components/MirrorBattle.tsx",
+    "diffStat": "5 insertions(+), 3 deletions(-) — import ResultGrowth 1줄·결과 growth 블록·Enter 버튼 양보·source-contract 해시 2개 테스트 갱신",
+    "note": "해시 가드 2개(keyboardFocusCmd055·counterPracticeCmd054)는 CMD-057 과 같은 방식으로 CMD-059 승인 계약 주석과 함께 갱신"
+  }
+}

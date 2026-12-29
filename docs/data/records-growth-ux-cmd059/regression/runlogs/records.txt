@@ -1,0 +1,13 @@
+$ npm run test:records
+# rc=0 elapsed=0.1s
+
+
+> vite-react-typescript-starter@0.0.0 test:records
+> esbuild tests/recordsIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsIntegrity.test.mjs && node .tmp-test/recordsIntegrity.test.mjs
+
+✓ recordsIntegrity 테스트 89건 모두 통과
+
+  .tmp-test/recordsIntegrity.test.mjs  58.9kb
+
+⚡ Done in 4ms
+[bestRecords] 기록을 저장하지 못했습니다(용량 초과 또는 사생활 모드).

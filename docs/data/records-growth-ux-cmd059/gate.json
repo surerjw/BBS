@@ -1,0 +1,277 @@
+{
+  "cmd": "CMD-20261225-059",
+  "at": "2026-12-29T15:11:14.307Z",
+  "candidateCommit": "6502fce",
+  "p4Commit": "428853c",
+  "liveVersion": "Beta 6.5.0 (1d2855d)",
+  "deploymentAuthorized": false,
+  "items": [
+    {
+      "id": "G01",
+      "name": "기존 공식 자동 테스트 39스위트 16,163건 보존",
+      "pass": true,
+      "detail": {
+        "priorSuites": 39,
+        "priorTotal": 16163,
+        "nowSuites": 40,
+        "nowTotal": 16261,
+        "countDiffs": []
+      }
+    },
+    {
+      "id": "G02",
+      "name": "신규 영구 회귀(비교·스냅숏·다중 탭 경계 포함)",
+      "pass": true,
+      "detail": {
+        "count": 98
+      }
+    },
+    {
+      "id": "G03",
+      "name": "Frame-pacer 64/64",
+      "pass": true,
+      "detail": {
+        "passed": 64,
+        "total": 64
+      }
+    },
+    {
+      "id": "G04",
+      "name": "Typecheck 오류 0",
+      "pass": true,
+      "detail": {
+        "errors": 0
+      }
+    },
+    {
+      "id": "G05",
+      "name": "ESLint src 오류 0·신규 경고 0",
+      "pass": true,
+      "detail": {
+        "errors": 0,
+        "warnings": 1,
+        "note": "기존 warning 1(BossBattle.tsx 1486 exhaustive-deps) 불변"
+      }
+    },
+    {
+      "id": "G06",
+      "name": "전체 ESLint 120 기준선 대비 증가 0",
+      "pass": true,
+      "detail": {
+        "problems": 120,
+        "baseline": 120
+      }
+    },
+    {
+      "id": "G07",
+      "name": "Vite build 성공",
+      "pass": true,
+      "detail": {
+        "index": "index-BtoVcBsM.js",
+        "bytes": 303990
+      }
+    },
+    {
+      "id": "G08",
+      "name": "초기 JS 303,661 B 기준 +1.5KB 이내",
+      "pass": true,
+      "detail": {
+        "liveBytes": 302842,
+        "baseBytes": 303661,
+        "p4Bytes": 303724,
+        "candBytes": 303990,
+        "p4DeltaBytes": 63,
+        "p4DeltaPct": 0.021,
+        "rc02DeltaBytes": 266,
+        "rc02DeltaPct": 0.088,
+        "rc02WithP4DeltaBytes": 329,
+        "rc02WithP4DeltaPct": 0.108,
+        "cumulativeDeltaBytes": 1148,
+        "cumulativeDeltaPct": 0.379,
+        "cumulativeDeltaGzip": 554,
+        "rc02DeltaGzip": 63,
+        "budgetBytes": 1536,
+        "withinBudget": true
+      }
+    },
+    {
+      "id": "G09",
+      "name": "지연 청크 보스별 증가량·공유 비용 별도 보고",
+      "pass": true,
+      "detail": {
+        "note": "ResultGrowth.tsx·recordsGrowth.ts 공용 코드는 4보스가 함께 쓰는 지연 공유 청크(RotateNotice 청크)에 포함되어 들어간다 — 초기 JS 아님(전투 진입 시 로드).",
+        "chunk": "RotateNotice.js",
+        "baseBytes": 26275,
+        "candBytes": 29980,
+        "deltaBytes": 3705,
+        "deltaGzip": 1151,
+        "battleChunkDeltas": {
+          "BossBattle.js": -19,
+          "GearKnightBattle.js": -137,
+          "VoidBattle.js": -190,
+          "MirrorBattle.js": -17
+        },
+        "battleChunkDeltaSum": -363
+      }
+    },
+    {
+      "id": "G10",
+      "name": "저장 데이터 기존 스키마·키·정본 유지",
+      "pass": true,
+      "detail": {
+        "storageChecks": "54/54"
+      }
+    },
+    {
+      "id": "G11",
+      "name": "신규 저장 경로 0",
+      "pass": true,
+      "detail": {
+        "note": "BEST_RECORDS_KEY/BACKUP/LOCK/SCHEMA 불변 · 신규 저장소·키 0 (recordsGrowth.ts 저장 접근 0)"
+      }
+    },
+    {
+      "id": "G12",
+      "name": "추가 구독자 0",
+      "pass": true,
+      "detail": {
+        "note": "subscribeBestRecords 4보스 각 1회 유지 · ResultGrowth 구독/상태 0"
+      }
+    },
+    {
+      "id": "G13",
+      "name": "연습 기록·업적 오지급 0",
+      "pass": true,
+      "detail": {
+        "storageRegression": "54/54"
+      }
+    },
+    {
+      "id": "G14",
+      "name": "기존 히든 정보 노출 0",
+      "pass": true,
+      "detail": {
+        "summaryRegression": "42/42"
+      }
+    },
+    {
+      "id": "G15",
+      "name": "음원 5트랙 SHA 불변",
+      "pass": true
+    },
+    {
+      "id": "G16",
+      "name": "운영 DB 요청·쓰기 0",
+      "pass": true,
+      "detail": {
+        "result": 0,
+        "multi": 0,
+        "storage": 0,
+        "summary": 0,
+        "mockRequestsOnly": 1
+      }
+    },
+    {
+      "id": "G17",
+      "name": "Glitch·Root 노출 0",
+      "pass": true
+    },
+    {
+      "id": "G18",
+      "name": "롤백 개별·전체 revert 검증",
+      "pass": true,
+      "detail": {
+        "cmd": "CMD-20261225-059",
+        "at": "2026-12-29T15:11:14.293Z",
+        "source": "git worktree 임시 복제에서 git revert --no-commit 후 기준 커밋과 diff 0 확인",
+        "rc02Individual": {
+          "revertCommit": "6502fce",
+          "against": "428853c (P4 상태)",
+          "changedFilesAfterRevert": 0,
+          "diffLines": 0,
+          "revertedFiles": 11
+        },
+        "p4Individual": {
+          "revertCommit": "428853c",
+          "against": "5270869 (RC-03+RC-01 상태)",
+          "changedFilesAfterRevert": 0,
+          "diffLines": 0,
+          "revertedFiles": 3
+        },
+        "fullCandidate": {
+          "reverts": [
+            "6502fce",
+            "428853c"
+          ],
+          "against": "5270869 (RC-03+RC-01 상태)",
+          "changedFilesAfterRevert": 0,
+          "diffLines": 0
+        },
+        "mirrorHashGuard": {
+          "file": "src/components/MirrorBattle.tsx",
+          "diffStat": "5 insertions(+), 3 deletions(-) — import ResultGrowth 1줄·결과 growth 블록·Enter 버튼 양보·source-contract 해시 2개 테스트 갱신",
+          "note": "해시 가드 2개(keyboardFocusCmd055·counterPracticeCmd054)는 CMD-057 과 같은 방식으로 CMD-059 승인 계약 주석과 함께 갱신"
+        }
+      }
+    },
+    {
+      "id": "G19",
+      "name": "브라우저 필수 검사 — 결과 4보스×4분류·상태·특수·레이아웃·키보드",
+      "pass": true,
+      "detail": {
+        "checks": 61,
+        "passed": 61,
+        "failed": [],
+        "dbRequests": 0,
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "matrixScenarios": 16,
+        "stateScenarios": 12,
+        "layoutCases": 8
+      }
+    },
+    {
+      "id": "G20",
+      "name": "실제 독립 페이지 다중 탭 경합·reconcile",
+      "pass": true,
+      "detail": {
+        "checks": 8,
+        "passed": 8,
+        "failed": [],
+        "dbRequests": 0,
+        "pageErrors": 0,
+        "consoleErrors": 0
+      }
+    },
+    {
+      "id": "G21",
+      "name": "비교 계약·스냅숏 산출물",
+      "pass": true,
+      "detail": {
+        "contractCases": 18,
+        "snapshotScenarios": 6
+      }
+    },
+    {
+      "id": "G22",
+      "name": "저사양 성능 — RC-01 기준·라이브 기준 구분 보고",
+      "pass": true,
+      "detail": {
+        "rc01VsCand": {
+          "titleDiffMs": -4.9,
+          "practiceDiffMs": -4.2,
+          "clickToRafDiffMs": 0
+        },
+        "liveVsCand": {
+          "titleDiffMs": 5.9,
+          "practiceDiffMs": -23.3,
+          "clickToRafDiffMs": 0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 22,
+    "passed": 22
+  }
+}

@@ -1,0 +1,12 @@
+$ npm run test:void
+# rc=0 elapsed=0.7s
+
+
+> vite-react-typescript-starter@0.0.0 test:void
+> esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs
+
+✓ voidBoss 테스트 545건 모두 통과
+
+  .tmp-test/voidBoss.test.mjs  157.1kb
+
+⚡ Done in 16ms

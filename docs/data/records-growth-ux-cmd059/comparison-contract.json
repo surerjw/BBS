@@ -1,0 +1,273 @@
+{
+  "cmd": "CMD-20261225-059",
+  "at": "2026-12-29T15:00:42.694Z",
+  "source": "src/lib/recordsGrowth.ts (compareGrowth·formatGrowthDelta) · src/lib/bestRecords.ts (isBetter 단일 출처) · src/game/modes.ts (formatDuration·formatReach)",
+  "labels": {
+    "first": "최초 기록",
+    "firstDetail": "비교할 이전 기록 없음",
+    "newBest": "최고 기록 갱신!",
+    "tie": "이번 기록은 최고와 동률입니다.",
+    "readOnlyNotice": "기록 읽기 전용 — 새 기록을 저장하지 않습니다",
+    "bestPrefix": "최고 기록 ",
+    "deltaPrefixImproved": "이전 최고 {A} → 이번 {B} ({Δ})",
+    "deltaPrefixMissed": "기존 최고 대비 {Δ}",
+    "reachImproved": "도달 {prevReach} → {thisReach}",
+    "reachSame": "도달 동일 · {thisReach}",
+    "reachNoCompare": "도달 비교 없음 — 이전 최고 {prevReach} · 이번 {thisReach}",
+    "sameTime": "이전 최고 {A} → 이번 {B} (생존 시간 동일)"
+  },
+  "rules": [
+    "판정 단일 출처: isBetter() — 동률 = metric 동일 && !isBetter(a,b) && !isBetter(b,a)",
+    "실제 ms 비교 — 초 단위 표시가 같아도 값이 다르면 동률 아님",
+    "1초 미만 향상: 100ms 이상 0.1초 단위 · 100ms 미만 \"+0.1초 미만\" (+0초 금지)",
+    "reachVersion(v1 구 기준 / v2)이 다르면 도달 증가량·화살표 없음(reachComparable=false), 각 기록 표기 보존",
+    "clearTime: survivalMs 짧을수록 우수 · 같으면 hpLeft 큰 쪽(미래 호환, 실제 생성 경로 0)",
+    "읽기 전용·조회 불가(previousReadable=false)·thisRun=null → unavailable(최초 기록으로 오인 금지)",
+    "reconcile 로 isNewBest=false 가 되면 스냅숏 성장 주장 철회 — 최신 best 기준 동률/미달로 재분류"
+  ],
+  "cases": [
+    {
+      "id": "first",
+      "desc": "정상 조회 + 이전 기록 없음 + 갱신",
+      "kind": "first",
+      "thisMs": 102000
+    },
+    {
+      "id": "improved-survival",
+      "desc": "생존 시간 향상 2:41 → 3:12, 도달 4사이클 3단계 → 5사이클 3단계",
+      "kind": "improved",
+      "elapsedDeltaMs": 31000,
+      "deltaLabel": "+31초",
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (+31초)",
+      "timeImproved": true,
+      "reachComparable": true,
+      "reachImproved": true,
+      "hpLeftImproved": false,
+      "previousLabel": "2:41 · 4사이클 3단계",
+      "thisLabel": "3:12 · 5사이클 3단계"
+    },
+    {
+      "id": "tie",
+      "desc": "완전 동률(같은 ms·cycle·stage)",
+      "kind": "tie",
+      "bestMs": 192000,
+      "thisMs": 192000
+    },
+    {
+      "id": "subsecond-400",
+      "desc": "1초 미만 향상 400ms(초 표시 동일 3:12)",
+      "kind": "improved",
+      "elapsedDeltaMs": 400,
+      "deltaLabel": "+0.4초",
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (+0.4초)",
+      "timeImproved": true,
+      "reachComparable": true,
+      "reachImproved": false,
+      "hpLeftImproved": false,
+      "previousLabel": "3:12 · 5사이클 3단계",
+      "thisLabel": "3:12 · 5사이클 3단계"
+    },
+    {
+      "id": "subsecond-40",
+      "desc": "1초 미만 향상 40ms — +0.1초 미만",
+      "kind": "improved",
+      "elapsedDeltaMs": 40,
+      "deltaLabel": "+0.1초 미만",
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (+0.1초 미만)",
+      "timeImproved": true,
+      "reachComparable": true,
+      "reachImproved": false,
+      "hpLeftImproved": false,
+      "previousLabel": "3:12 · 5사이클 3단계",
+      "thisLabel": "3:12 · 5사이클 3단계"
+    },
+    {
+      "id": "same-time-reach-up",
+      "desc": "같은 생존 시간 + 도달 상승(4사이클 3단계 → 5사이클 3단계)",
+      "kind": "improved",
+      "elapsedDeltaMs": 0,
+      "deltaLabel": null,
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (생존 시간 동일)",
+      "timeImproved": false,
+      "reachComparable": true,
+      "reachImproved": true,
+      "hpLeftImproved": false,
+      "previousLabel": "3:12 · 4사이클 3단계",
+      "thisLabel": "3:12 · 5사이클 3단계"
+    },
+    {
+      "id": "same-time-reach-down",
+      "desc": "같은 생존 시간 + 도달 하락 → 미달(상승 표현 금지)",
+      "kind": "missed",
+      "elapsedDeltaMs": 0,
+      "deltaLabel": null,
+      "deltaDisplay": "생존 시간은 최고와 같습니다 · 최고 도달 {bestReach}",
+      "reachComparable": true,
+      "bestMs": 192000,
+      "thisMs": 192000
+    },
+    {
+      "id": "missed",
+      "desc": "기존 최고 미달(2:41 vs 최고 3:12)",
+      "kind": "missed",
+      "elapsedDeltaMs": -31000,
+      "deltaLabel": "−31초",
+      "deltaDisplay": "기존 최고 대비 −31초",
+      "reachComparable": true,
+      "bestMs": 192000,
+      "thisMs": 161000
+    },
+    {
+      "id": "chrono-v1-to-v2",
+      "desc": "크로노 구(v1) 최고 → 신(v2) 갱신: 도달 비교 금지",
+      "kind": "improved",
+      "elapsedDeltaMs": 37000,
+      "deltaLabel": "+37초",
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (+37초)",
+      "timeImproved": true,
+      "reachComparable": false,
+      "reachImproved": false,
+      "hpLeftImproved": false,
+      "previousLabel": "2:35 · 3사이클 4단계 · 구 기준",
+      "thisLabel": "3:12 · 4사이클 1단계"
+    },
+    {
+      "id": "chrono-v2-to-v1",
+      "desc": "크로노 신(v2) 최고 → 구(v1): 도달 비교 금지",
+      "kind": "improved",
+      "elapsedDeltaMs": 8000,
+      "deltaLabel": "+8초",
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (+8초)",
+      "timeImproved": true,
+      "reachComparable": false,
+      "reachImproved": false,
+      "hpLeftImproved": false,
+      "previousLabel": "3:12 · 4사이클 1단계",
+      "thisLabel": "3:20 · 5사이클 4단계 · 구 기준"
+    },
+    {
+      "id": "cleartime-faster",
+      "desc": "clearTime(미래 호환): 짧을수록 우수 — 3:12 → 2:41",
+      "kind": "improved",
+      "elapsedDeltaMs": -31000,
+      "deltaLabel": "−31초",
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (−31초)",
+      "timeImproved": true,
+      "reachComparable": true,
+      "reachImproved": false,
+      "hpLeftImproved": false,
+      "previousLabel": "3:12 · 1사이클 1단계",
+      "thisLabel": "2:41 · 1사이클 1단계"
+    },
+    {
+      "id": "cleartime-slower",
+      "desc": "clearTime: 길어지면 미달",
+      "kind": "missed",
+      "elapsedDeltaMs": 31000,
+      "deltaLabel": "+31초",
+      "deltaDisplay": "기존 최고 대비 +31초",
+      "reachComparable": true,
+      "bestMs": 161000,
+      "thisMs": 192000
+    },
+    {
+      "id": "cleartime-hp-tiebreak",
+      "desc": "clearTime: 같은 시간 + hpLeft 높음 → 갱신",
+      "kind": "improved",
+      "elapsedDeltaMs": 0,
+      "deltaLabel": null,
+      "deltaDisplay": "이전 최고 {A} → 이번 {B} (생존 시간 동일)",
+      "timeImproved": false,
+      "reachComparable": true,
+      "reachImproved": false,
+      "hpLeftImproved": true,
+      "previousLabel": "2:41 · 1사이클 1단계",
+      "thisLabel": "2:41 · 1사이클 1단계"
+    },
+    {
+      "id": "cleartime-tie",
+      "desc": "clearTime: 같은 시간 + 같은 hpLeft → 동률",
+      "kind": "tie",
+      "bestMs": 161000,
+      "thisMs": 161000
+    },
+    {
+      "id": "readonly",
+      "desc": "읽기 전용 → 비교 불가",
+      "kind": "unavailable"
+    },
+    {
+      "id": "unreadable-not-first",
+      "desc": "조회 불가(previousReadable=false) → 최초 기록으로 분류하지 않음",
+      "kind": "unavailable"
+    },
+    {
+      "id": "withdrawn-other-tab-higher",
+      "desc": "다른 탭 더 높은 기록 → 성장 주장 철회·최신 최고 기준 미달",
+      "kind": "missed",
+      "elapsedDeltaMs": -8000,
+      "deltaLabel": "−8초",
+      "deltaDisplay": "기존 최고 대비 −8초",
+      "reachComparable": true,
+      "bestMs": 200000,
+      "thisMs": 192000
+    },
+    {
+      "id": "withdrawn-other-tab-tie",
+      "desc": "다른 탭 동률 기록 → 동률(갱신 아님)",
+      "kind": "tie",
+      "bestMs": 192000,
+      "thisMs": 192000
+    }
+  ],
+  "deltaSamples": [
+    {
+      "ms": 1,
+      "label": "+0.1초 미만"
+    },
+    {
+      "ms": 40,
+      "label": "+0.1초 미만"
+    },
+    {
+      "ms": 100,
+      "label": "+0.1초"
+    },
+    {
+      "ms": 400,
+      "label": "+0.4초"
+    },
+    {
+      "ms": 999,
+      "label": "+0.9초"
+    },
+    {
+      "ms": 1000,
+      "label": "+1초"
+    },
+    {
+      "ms": 31000,
+      "label": "+31초"
+    },
+    {
+      "ms": 60000,
+      "label": "+1분"
+    },
+    {
+      "ms": 65000,
+      "label": "+1분 5초"
+    },
+    {
+      "ms": -400,
+      "label": "−0.4초"
+    },
+    {
+      "ms": -31000,
+      "label": "−31초"
+    },
+    {
+      "ms": -67000,
+      "label": "−1분 7초"
+    }
+  ]
+}
