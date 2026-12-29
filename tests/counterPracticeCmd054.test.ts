@@ -29,7 +29,6 @@ import {
   COUNTER_WINDOW,
   PERFECT_FROM,
   PERFECT_TO,
-  counterProgress,
   isPerfectTiming,
 } from '../src/game/counter';
 import {
@@ -229,7 +228,7 @@ function sha256(text: string): string {
   // press → 정확히 54틱 홀드 → 새 창
   {
     let s2 = pressCounterPractice({ ...createCounterPracticeState(), timer: 100 })?.state as CounterPracticeState;
-    let events: string[] = [];
+    const events: string[] = [];
     for (let i = 0; i < 54; i += 1) {
       const o = stepCounterPractice(s2);
       s2 = o.state;

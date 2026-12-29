@@ -41,6 +41,28 @@ export interface CounterPracticeState {
   paused: boolean;
 }
 
+/**
+ * CMD-20261225-055 P0-A — 반격 전용 연습 키보드 포커스 접근성.
+ * 반격 전용 연습에서 Space가 포커스된 버튼(공격!·다시 시작·일시정지/재개·연습 선택으로·타이틀로 등)을
+ * 활성화하도록 전역 Space 가로채기를 양보할지 판정한다. 비연습·미러·일반 전투에서는 항상 false다.
+ */
+export function isCounterPracticeButtonSpace(
+  practiceCounterOnly: boolean,
+  code: string,
+  targetIsButton: boolean,
+): boolean {
+  return practiceCounterOnly && targetIsButton && code === 'Space';
+}
+
+/**
+ * CMD-20261225-055 P0-A — 반격 전용 연습에서 `공격!` 버튼의 키보드 활성화(Space·Enter로 발생하는
+ * click은 `detail === 0`)만 반격 입력으로 받아들인다. 포인터 클릭(`detail >= 1`)은 기존
+ * `onPointerDown` 경로가 처리하므로 여기서는 무시해 중복 소비를 막는다.
+ */
+export function isCounterPracticeKeyboardClick(practiceCounterOnly: boolean, detail: number): boolean {
+  return practiceCounterOnly && detail === 0;
+}
+
 /** 반격 타이밍 전용 연습 진입 조건(연습 모드이고 `practice.counterOnly === true`일 때만). */
 export function isCounterPracticeEntry(
   isPractice: boolean,

@@ -50,7 +50,9 @@ import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, g
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
 import {
   createCounterPracticeState,
+  isCounterPracticeButtonSpace,
   isCounterPracticeEntry,
+  isCounterPracticeKeyboardClick,
   pauseCounterPractice,
   pressCounterPractice,
   resetCounterPracticeState,
@@ -972,6 +974,11 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
         e.preventDefault();
       }
       if (e.code === 'Space') {
+        // CMD-20261225-055 P0-A: 반격 전용 연습에서 포커스된 버튼의 Space는 버튼을 활성화한다(접근성).
+        // 전투 영역·캔버스·배경(버튼 아님)의 Space만 기존처럼 반격으로 처리하고, 비연습·미러·일반 전투는 그대로다.
+        const target = e.target;
+        const targetIsButton = target instanceof HTMLElement && target.closest('button') !== null;
+        if (isCounterPracticeButtonSpace(practiceCounterOnly, e.code, targetIsButton)) return;
         e.preventDefault();
         // CMD-20261222-007 P0-B 경계 ①: OS 키 자동 반복(repeat)은 새 반격 입력이 아니다 —
         // Space를 누른 채 다음 반격 창을 맞아도 자동 소비되지 않고, 새로 누른 입력만 1회 소비한다.
@@ -1561,6 +1568,8 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
             className="rounded-lg shadow-[0_0_40px_rgba(251,191,36,0.15)]"
           onPointerDown={(event) => {
             event.preventDefault();
+            // CMD-20261225-055 P0-A: 반격 전용 연습에서 Canvas를 누르면 버튼 포커스를 해제해 다음 Space가 버튼이 아닌 전투 영역 입력이 되게 한다.
+            if (practiceCounterOnly && document.activeElement instanceof HTMLElement) document.activeElement.blur();
             sound.init();
             const s = stateRef.current;
             if (s.overlay === 'intro') {
@@ -1638,6 +1647,10 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
           <button
             type="button"
             onPointerDown={(event) => { event.preventDefault(); attackBoss(); }}
+            onClick={(event) => {
+              // CMD-20261225-055 P0-A: 반격 전용 연습에서 공격! 버튼의 키보드 활성화(Space·Enter → click detail 0)만 반격 1회.
+              if (isCounterPracticeKeyboardClick(practiceCounterOnly, event.detail)) attackBoss();
+            }}
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-amber-400 px-4 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.35)] transition-transform hover:bg-amber-300 active:scale-95"
           >
             공격!
