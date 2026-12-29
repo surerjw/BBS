@@ -2176,3 +2176,8 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **추적**: `COUNTER_UI_TRANSIENT_TRANSFORM_CACHE_FOLLOWUP_PENDING` 로컬 수정·라이브 배포 완료(GPT 최종 검수 대기 · 합격 전 `FIXED_LIVE` 표기 금지) · 기존 추적 항목 유지(LONG_RUN_POST_GC_HEAP_GROWTH_FOLLOWUP_PENDING 조사 대기 · LONG_RUN_NATURAL_SURVIVAL_PENDING 미달성 · VISUAL_FLICKER_FOLLOWUP_PENDING · BAL-06 DEFERRED · Web Locks 미지원 RISK_DISCLOSED) · Glitch·Root 미승인 유지.
 - **다음**: GPT 최종 배포 검수 및 다음 CMD(`CMD-042` 예정 — GC 이후 heap 증가 원인 분리, 기어 나이트 우선).
 
+
+### 2026-12-29 CMD-041 GPT 최종 검수 확정
+- **Beta 6.4.4 라이브 확정**: `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED` · 릴리스 커밋 `5b5ce6a` · 최종 배포 게이트 20/20 · 6,660/6,660 · Pages 67/67 · Vercel 67/67 · Actions `52419151057` success · 롤백 필요 NO(`git revert --no-commit 5b5ce6a 7980fd2 789d57e`).
+- **추적**: `COUNTER_UI_TRANSIENT_TRANSFORM_CACHE_FOLLOWUP_PENDING` → `FIXED_LIVE` · 신규 `COUNTER_UI_CACHE_BYTE_ACCOUNTING_FOLLOWUP_PENDING`(`CONFIRMED_BASELINE_EDGE · LOW · FIX_REQUIRED YES · RELEASE_BLOCKER NO` — B4a 기존 캐시 바이트 계수, `stats.bytes`는 상한·LRU 판단에도 사용) · 나머지 유지.
+- **다음 작업**: `CMD-20261225-042` GC 후 heap 증가 원인 분리 및 장시간 자원 안정성 검증(`READY_FOR_NEXT_CYCLE` · 로컬 QA 전용 · 기어 나이트 우선 · 기록·보고만).

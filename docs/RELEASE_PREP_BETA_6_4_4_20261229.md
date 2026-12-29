@@ -7,7 +7,7 @@
 - 채택 후보: **후보 A** — CMD-040 커밋 `f4133f2`(제품 코드) · `e8817b9`(영구 회귀 40건·QA 하네스). `2950c36`에서 직접 분기한 독립 cherry-pick **`789d57e`** · **`7980fd2`** (각 원본과 `git diff` 0줄 확인)
 - 작업 격리: worktree **`/workspace/BBS_beta_644_release_cmd041`** · 브랜치 **`tmp/beta-644-release-cmd041`** (기존 worktree 무수정)
 - 버전: **`Beta 6.4.4`** (PATCH) · 게시 시작 시각 **`2026.12.29 09:42 KST`** (`#8259` `YYYY.MM.DD HH:MM KST` · 패치노트 최상단 = 버전·패치노트 편집 시점)
-- 상태: **배포 완료 `5b5ce6a`** (일반 fast-forward push 09:42:58–09:43:00 KST · Actions `Deploy to GitHub Pages` **run `52419151057` success** · deploy 완료 **09:43:47 KST**) · **양쪽 라이브 스모크 67/67 × Pages·Vercel 통과** · **GPT 최종 배포 검수 대기**
+- 상태: **배포 완료 `5b5ce6a`** (일반 fast-forward push 09:42:58–09:43:00 KST · Actions `Deploy to GitHub Pages` **run `52419151057` success** · deploy 완료 **09:43:47 KST**) · **양쪽 라이브 스모크 67/67 × Pages·Vercel 통과** · **GPT 최종 배포 검수 합격 — `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED`** (2026-12-29 KST · `docs/data/beta-644/release/gpt_review_cmd041.txt`)
 
 ---
 
@@ -197,3 +197,15 @@
 2. P0-A 정상 경로 직접 비교(F_normal vs A_normal −0.83~+2.56%·>50ms 0 · A_recovered 첫 복구 90회 >33ms 0) · P0-B 7/7 동일 및 기존 기준선 경계 1건(B4a, 별도 보고·미수정) · P0-C 바이트 동일 롤백 수용.
 3. Beta 6.4.4 `5b5ce6a` Actions `52419151057`·Pages/Vercel 67/67 확인.
 4. 추적 항목 `COUNTER_UI_TRANSIENT_TRANSFORM_CACHE_FOLLOWUP_PENDING` 최종 처분(`FIXED_LIVE` 여부) 및 다음 CMD(`CMD-042` 등) — **새 CMD는 착수하지 않고 기록·보고만 한다.**
+
+---
+
+## 9. GPT 최종 검수 결과 (2026-12-29 KST · 원문 `docs/data/beta-644/release/gpt_review_cmd041.txt`)
+
+- **판정**: `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `COMPLETED` — Beta 6.4.4 `5b5ce6a` 정상 운영 버전 인정 · 최종 배포 게이트 20/20 · 공식 자동 테스트 6,660/6,660 · Pages 67/67 · Vercel 67/67(134/134) · P0 PASS · 롤백 필요 NO · Actions `52419151057` build·deploy success 독립 확인.
+- **P0**: P0-A PASS(FPS −0.83~+2.56%·지속 폴백 0·첫 복구 90회 최대 17.3ms) · P0-B F/A 7/7 동일 PASS · P0-C 제품 revert 기준선 바이트 동일·전체 롤백 0줄 PASS.
+- **B4a 기존 결함**: 신규 회귀 아님·롤백 불필요·별도 후속 수정 필요 → `COUNTER_UI_CACHE_BYTE_ACCOUNTING_FOLLOWUP_PENDING`(`CONFIRMED_BASELINE_EDGE · LOW · FIX_REQUIRED YES · RELEASE_BLOCKER NO`). `stats.bytes`는 `store()` 상한·LRU 판단에도 쓰이므로 "단순 표시 오류" 아님. `Math.max(0, bytes)` 미채택.
+- **정정**: 로컬 env-less 빌드와 SHA-256 동일한 것은 Vercel(`index-DB5VdAhq.js` 288,995 B), Pages는 Supabase 포함 별도 번들(`index-CMPwZdDt.js` 413,524 B).
+- **추적**: `COUNTER_UI_TRANSIENT_TRANSFORM_CACHE_FOLLOWUP_PENDING` → `FIXED_LIVE`(일시적 변환에 의한 영구 캐시 실패 한정). 나머지 항목 유지.
+- **다음 작업**: `CMD-20261225-042` GC 후 heap 증가 원인 분리 및 장시간 자원 안정성 검증(`READY_FOR_NEXT_CYCLE` · 로컬 QA 전용 · 기어 나이트 우선 · 기록·보고만, 착수 안 함).
+- **미검증**: 사람 플레이·청취·실기기·Firefox/WebKit·하드웨어 GPU·물리 120/144Hz 미완료 유지 · GPT 답변은 134개 라이브 체크를 별도 브라우저로 재수행하지 않음.
