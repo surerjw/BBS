@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from 'react';
 import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight, Settings as SettingsIcon } from 'lucide-react';
 import type { AttackKind, BossId } from '../game/types';
-import { fetchRecords, isServerRecordsUnavailable, SERVER_RECORDS_TRANSIENT_MESSAGE, SERVER_RECORDS_UNAVAILABLE_MESSAGE, type TowerRecord } from '../lib/records';
+import { fetchRecords, isServerRecordsUnavailable, SERVER_RECORDS_TRANSIENT_MESSAGE, SERVER_RECORDS_UNAVAILABLE_LOCAL_BLOCKED_MESSAGE, SERVER_RECORDS_UNAVAILABLE_MESSAGE, type TowerRecord } from '../lib/records';
 import { sfx, sound } from '../game/sound';
 import BossPortrait from './BossPortrait';
 import SettingsModal from './SettingsModal';
@@ -119,6 +119,8 @@ export default function TitleScreen({
   const [bestSaveHint, setBestSaveHint] = useState<string | null>(null);
   // 최고 생존 기록이 없을 때의 표시(정상 빈 기록과 손상·읽기 실패를 구분 — CMD-20261225-057 F-03)
   const [bestEmptyMessage, setBestEmptyMessage] = useState(BEST_EMPTY_RECORD_MESSAGE);
+  // 로컬 기록을 읽지 못하는 상태(손상·저장소 접근 불가) — 서버 미설정 안내의 "이 기기의 기록은 계속 확인할 수 있습니다." 문장과 모순되지 않게 구분한다(CMD-20261225-058).
+  const [recordsUnreadable, setRecordsUnreadable] = useState(false);
   // 해금된 히든 업적(획득 전에는 아무것도 노출하지 않는다)
   const [hiddenUnlocks, setHiddenUnlocks] = useState<AchievementUnlock[]>([]);
   const [achSaveHint, setAchSaveHint] = useState<string | null>(null);
@@ -233,6 +235,7 @@ export default function TitleScreen({
     setBestNotice(file.notice);
     setBestSaveHint(bestSaveStateLabel(file));
     setBestEmptyMessage(bestEmptyRecordMessage(file));
+    setRecordsUnreadable(file.readStatus !== 'ok');
   }, []);
 
   useEffect(() => {
@@ -652,7 +655,9 @@ export default function TitleScreen({
                 <History className="w-4 h-4" /> 최근 전투 기록
               </h2>
               {loadFailed ? (
-                <div className="text-xs text-rose-300 space-y-1"><p>{loadMessage}</p></div>
+                <div className="text-xs text-rose-300 space-y-1">
+                  <p>{recordsUnreadable && loadMessage === SERVER_RECORDS_UNAVAILABLE_MESSAGE ? SERVER_RECORDS_UNAVAILABLE_LOCAL_BLOCKED_MESSAGE : loadMessage}</p>
+                </div>
               ) : records.length === 0 ? (
                 <p className="text-xs text-slate-500">아직 기록이 없습니다. 첫 도전의 주인공이 되어보세요!</p>
               ) : (
@@ -675,7 +680,7 @@ export default function TitleScreen({
                   <h3 className="flex items-center gap-2 text-xs text-violet-200/80">
                     <History className="w-3.5 h-3.5" /> 보이드 개인 기록 · 이 기기
                   </h3>
-                  <p className="mt-0.5 mb-1 text-[11px] text-slate-500">
+                  <p className="mt-0.5 mb-1 text-[0.6875rem] text-slate-500">
                     개인 최고 기록은 이 기기에 저장되며, 서버의 최근 전투 기록과 별도로 표시됩니다.
                   </p>
                   <ul className="space-y-1.5">
@@ -686,7 +691,7 @@ export default function TitleScreen({
                       >
                         <span className={r.outcome === 'victory' ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
                           {r.outcome === 'victory' ? '승리' : '패배'} · 보이드
-                          <span className="ml-1.5 text-[10px] font-normal text-slate-500">
+                          <span className="ml-1.5 text-[0.625rem] font-normal text-slate-500">
                             · {r.mode === 'impossible' ? '불가능' : '일반'}
                           </span>
                         </span>
@@ -699,16 +704,18 @@ export default function TitleScreen({
             </div>
 
             <div className="w-full text-left">
+              {/* CMD-20261225-058 RC-01: 보스별 무한모드 최고 기록과 획득 업적을 통합 카드로 표시(보스 순서 통일 · 획득분만 · 기존 구독 데이터 재사용). */}
               <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
-                <Clock className="w-4 h-4" /> 최고 생존 기록 · 무한모드
+                <Clock className="w-4 h-4" /> 나의 전투 기록 · 무한모드
               </h2>
-              <p className="mb-2 text-[11px] text-slate-500">생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {(['gearknight', 'chrono', 'void', 'mirror'] as BossId[]).map((id) => {
+              <p className="mb-2 text-[0.6875rem] text-slate-500">생존 시간은 게임 진행 프레임 기준(60fps 환산)입니다.</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {(['chrono', 'gearknight', 'void', 'mirror'] as BossId[]).map((id) => {
                   const best = bestFor(id);
+                  const unlocks = hiddenUnlocks.filter((unlock) => unlock.bossId === id);
                   return (
-                    <div key={id} className="rounded-lg border border-cyan-500/20 bg-slate-900/70 px-3 py-2">
-                      <p className="text-xs font-bold text-cyan-200">{BOSSES[id].name}</p>
+                    <li key={id} className="rounded-lg border border-cyan-500/20 bg-slate-900/70 px-3 py-2">
+                      <h3 className="text-xs font-bold text-cyan-200">{BOSSES[id].name}</h3>
                       {best ? (
                         <p className="text-xs text-amber-100/70">
                           {formatDuration(best.survivalMs)} · {formatReach(id, best.cycle, best.stage, best.reachVersion)}
@@ -716,40 +723,33 @@ export default function TitleScreen({
                       ) : (
                         <p className="text-xs text-slate-500">{bestEmptyMessage}</p>
                       )}
-                    </div>
+                      {unlocks.length > 0 && (
+                        <p className="mt-1 text-xs text-amber-200/80 break-keep">
+                          획득 업적 · {unlocks.map((unlock) => achievementName(unlock.id)).join(' · ')}
+                        </p>
+                      )}
+                    </li>
                   );
                 })}
-              </div>
-              {bestNotice && <p className="mt-1 text-[11px] text-amber-300/70">{bestNotice}</p>}
-              {bestSaveHint && <p className="mt-1 text-[11px] text-amber-200/80">{bestSaveHint}</p>}
+              </ul>
+              {bestNotice && <p className="mt-1 text-[0.6875rem] text-amber-300/70">{bestNotice}</p>}
+              {bestSaveHint && <p className="mt-1 text-[0.6875rem] text-amber-200/80">{bestSaveHint}</p>}
               {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 표시(다중 탭 감지 여부 무관, 지원 환경 경고 0) */}
               <StorageLimitNotice className="mt-2" />
             </div>
 
             {(hiddenUnlocks.length > 0 || achNotice || achSaveHint || achSaveLimitHint) && (
               <div className="w-full text-left">
+                {/* CMD-20261225-058 RC-01: 획득 업적 이름은 위 통합 카드에 보스별로 한 번만 표시하고, 여기서는 기존 획득 총계와 상태 안내만 보존한다. */}
                 {hiddenUnlocks.length > 0 && (
-                  <>
-                    <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
-                      <Cog className="w-4 h-4" /> 히든 업적 {hiddenUnlocks.length}/4
-                    </h2>
-                    <ul className="flex flex-wrap gap-2">
-                      {hiddenUnlocks.map((unlock) => (
-                        <li
-                          key={unlock.id}
-                          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-200"
-                        >
-                          {achievementName(unlock.id)}
-                          <span className="ml-1 font-normal text-amber-200/50">· {BOSSES[unlock.bossId].name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+                  <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
+                    <Cog className="w-4 h-4" /> 히든 업적 {hiddenUnlocks.length}/4
+                  </h2>
                 )}
                 {/* CMD-20261225-057 F-02: 업적 상태·손상 안내는 획득 업적 수와 무관하게 표시하고, 획득하지 않은 업적 이름·조건은 노출하지 않는다. */}
-                {achNotice && <p className="mt-1 text-[11px] text-amber-300/70">{achNotice}</p>}
-                {achSaveHint && <p className="mt-1 text-[11px] text-amber-200/80">{achSaveHint}</p>}
-                {achSaveLimitHint && <p className="text-[11px] text-amber-200/60">{achSaveLimitHint}</p>}
+                {achNotice && <p className="mt-1 text-[0.6875rem] text-amber-300/70">{achNotice}</p>}
+                {achSaveHint && <p className="mt-1 text-[0.6875rem] text-amber-200/80">{achSaveHint}</p>}
+                {achSaveLimitHint && <p className="text-[0.6875rem] text-amber-200/60">{achSaveLimitHint}</p>}
               </div>
             )}
 

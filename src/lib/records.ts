@@ -33,6 +33,11 @@ export const MIRROR_DB_ENABLED = true;
  * 기술 오류 문자열은 화면에 표시하지 않고 개발자 콘솔에만 남긴다.
  */
 export const SERVER_RECORDS_UNAVAILABLE_MESSAGE = '이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다.';
+/**
+ * 서버 기록 미설정 환경이면서 이 기기의 로컬 기록도 읽을 수 없을 때(손상·저장소 접근 불가)의 안내.
+ * 로컬 기록을 확인할 수 있다고 주장하지 않는다(CMD-20261225-058 P3 경계).
+ */
+export const SERVER_RECORDS_UNAVAILABLE_LOCAL_BLOCKED_MESSAGE = '이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다.';
 export const SERVER_RECORDS_TRANSIENT_MESSAGE = '서버 전투 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
 
 /** 서버 기록 설정이 없는 배포(env-less) — 일시 오류와 구분하기 위한 표식 오류. */
