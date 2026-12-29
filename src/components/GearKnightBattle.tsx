@@ -62,6 +62,7 @@ import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievemen
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, BEST_RECORD_READ_ONLY_MESSAGE, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
+import ResultGrowth from './ResultGrowth';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -890,7 +891,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
         const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
         if (isPlaytest) {
           // 테스트 진입은 저장·비교·돌파 표시를 모두 건너뛴다(recordTarget 'none').
-          setRunOutcome({ key: '', submittedSyncId: null, best: null, isNewBest: false, pendingSave: false, storage: 'local', readOnly: false, survivalMs, cycle, stage });
+          setRunOutcome({ key: '', submittedSyncId: null, best: null, isNewBest: false, pendingSave: false, storage: 'local', readOnly: false, previousBest: null, thisRun: null, previousReadable: false, survivalMs, cycle, stage });
           setMessage(`[TEST] 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
         } else {
           const submitted = submitRun({ bossId: 'gearknight', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
@@ -1001,6 +1002,9 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
         }
       }
       if (e.code === 'Enter' && !e.repeat && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
+        // CMD-20261225-059 P5: 결과 오버레이에서 포커스된 버튼은 네이티브 Enter 활성화를 따른다(다시 도전·타이틀로).
+        const target = e.target;
+        if (target instanceof HTMLElement && target.closest('button') !== null) return;
         // 연습은 인트로 없이 같은 패턴을 곧바로 다시 시작한다(PC-04).
         if (isPractice) restartPracticeRef.current();
         else resetGameRef.current();
@@ -1790,15 +1794,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
                   <p className="font-bold text-amber-300">TEST 모드 · 기록 미저장</p>
                 ) : (
                   <>
-                    <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
-                      {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
-                    </p>
-                    {runOutcome.best && (
-                      <p className="text-xs text-cyan-200/70">
-                        최고 도달 {formatReach('gearknight', runOutcome.best.cycle, runOutcome.best.stage)}
-                        {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
-                      </p>
-                    )}
+                    <ResultGrowth bossId="gearknight" outcome={runOutcome} idleClassName="text-amber-100/70" />
                     {runOutcome.readOnly && (
                       <p className="text-xs font-normal text-amber-200/70">{BEST_RECORD_READ_ONLY_MESSAGE}</p>
                     )}

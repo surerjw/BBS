@@ -39,6 +39,7 @@ import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, BEST_RECORD_READ_ONLY_MESSAGE, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
+import ResultGrowth from './ResultGrowth';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -670,6 +671,9 @@ export default function MirrorBattle({ onExit, launch, onPracticeSelect }: { onE
         else if (current.overlay === 'playerTurn') attackBoss();
       }
       if (event.code === 'Enter' && !event.repeat && (flowRef.current.overlay === 'victory' || flowRef.current.overlay === 'defeat')) {
+        // CMD-20261225-059 P5: 결과 오버레이에서 포커스된 버튼은 네이티브 Enter 활성화를 따른다(다시 도전·타이틀로).
+        const target = event.target;
+        if (target instanceof HTMLElement && target.closest('button') !== null) return;
         resultEnterRef.current();
       }
     };
@@ -1182,9 +1186,7 @@ export default function MirrorBattle({ onExit, launch, onPracticeSelect }: { onE
             {runOutcome && (
               <div className="space-y-1 text-sm text-teal-200">
                 <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('mirror', runOutcome.cycle, runOutcome.stage)}</p>
-                <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-teal-100/70'}>
-                  {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
-                </p>
+                <ResultGrowth bossId="mirror" outcome={runOutcome} idleClassName="text-teal-100/70" />
                 {runOutcome.readOnly && (
                   <p className="text-xs font-normal text-amber-200/70">{BEST_RECORD_READ_ONLY_MESSAGE}</p>
                 )}

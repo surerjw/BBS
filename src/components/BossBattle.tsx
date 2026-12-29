@@ -79,6 +79,7 @@ import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, BEST_RECORD_READ_ONLY_MESSAGE, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
+import ResultGrowth from './ResultGrowth';
 import { useTouchControls } from '../lib/useTouchControls';
 import { useGameSettings } from '../lib/settings';
 import { sfx, sound } from '../game/sound';
@@ -991,6 +992,9 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
         }
       }
       if (e.code === 'Enter' && !e.repeat && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
+        // CMD-20261225-059 P5: 결과 오버레이에서 포커스된 버튼은 네이티브 Enter 활성화를 따른다(다시 도전·타이틀로).
+        const target = e.target;
+        if (target instanceof HTMLElement && target.closest('button') !== null) return;
         // 연습은 인트로 없이 같은 패턴을 곧바로 다시 시작한다(PC-04).
         if (isPractice) restartPracticeRef.current();
         else resetGameRef.current();
@@ -1741,9 +1745,7 @@ export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExi
             {runOutcome && (
               <div className="text-sm text-cyan-200 space-y-1">
                 <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('chrono', runOutcome.cycle, runOutcome.stage, 2)}</p>
-                <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-amber-100/70'}>
-                  {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
-                </p>
+                <ResultGrowth bossId="chrono" outcome={runOutcome} idleClassName="text-amber-100/70" />
                 {runOutcome.readOnly && (
                   <p className="text-xs font-normal text-amber-200/70">{BEST_RECORD_READ_ONLY_MESSAGE}</p>
                 )}

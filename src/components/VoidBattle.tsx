@@ -77,6 +77,7 @@ import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement,
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
 import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, BEST_RECORD_READ_ONLY_MESSAGE, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
+import ResultGrowth from './ResultGrowth';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
 import TouchJoystick from './TouchJoystick';
@@ -957,6 +958,9 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
         else if (s.overlay === 'playerTurn') attackBoss();
       }
       if (e.code === 'Enter' && !e.repeat && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
+        // CMD-20261225-059 P5: 결과 오버레이에서 포커스된 버튼은 네이티브 Enter 활성화를 따른다(다시 도전·타이틀로).
+        const target = e.target;
+        if (target instanceof HTMLElement && target.closest('button') !== null) return;
         // 연습은 인트로 없이 같은 패턴을 곧바로 다시 시작한다(PC-04).
         if (isPractice) restartPracticeRef.current();
         else resetGameRef.current();
@@ -1681,20 +1685,12 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
             {runOutcome && (
               <div className="text-sm text-violet-200 space-y-1">
                 <p>생존 {formatDuration(runOutcome.survivalMs)} · {formatReach('void', runOutcome.cycle, runOutcome.stage)}</p>
-                <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-violet-100/70'}>
-                  {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
-                </p>
+                <ResultGrowth bossId="void" outcome={runOutcome} idleClassName="text-violet-100/70" />
                 {runOutcome.readOnly && (
                   <p className="text-xs font-normal text-amber-200/70">{BEST_RECORD_READ_ONLY_MESSAGE}</p>
                 )}
                 {bestSaveStateLabel(runOutcome) && (
                   <p className="text-xs font-normal text-amber-200/70">{bestSaveStateLabel(runOutcome)}</p>
-                )}
-                {runOutcome.best && (
-                  <p className="text-xs text-violet-200/70">
-                    최고 도달 {formatReach('void', runOutcome.best.cycle, runOutcome.best.stage)}
-                    {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
-                  </p>
                 )}
               </div>
             )}

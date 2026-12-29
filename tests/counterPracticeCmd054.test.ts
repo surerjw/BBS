@@ -506,9 +506,11 @@ function sha256(text: string): string {
   // 불변 파일 해시(기준 32a66ac)
   // CMD-20261225-057 승인 계약 갱신: MirrorBattle.tsx 는 결과 오버레이 저장 상태 표시(readOnly 안내·bestSaveStateLabel 게이트)와
   // reconcile readOnly 비교·상수 import 만 변경했다 — 반경 전용 연습(270틱·54활성 틱·입력) 계약 변경 0.
+  // CMD-20261225-059 승인 계약 갱신: MirrorBattle.tsx 는 RC-02 결과 성장 비교(ResultGrowth 렌더·runOutcome outcome 필드)와
+  // 결과 오버레이 포커스 버튼 Enter 양보만 변경했다 — 반격 전용 연습(270틱·54활성 틱·입력) 계약 변경 0.
   const unchanged: [string, string][] = [
     ['src/game/counter.ts', '0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571'],
-    ['src/components/MirrorBattle.tsx', '4bb4785d1631b9b12d870ec1812126b75e9bd71bfb9aa1afb8fa061e3c8e64f5'],
+    ['src/components/MirrorBattle.tsx', '79d766b7a806a661f54d039d4d154334b142880230f8fb96f53d5a90d8b40adb'],
     ['src/game/mirrorBoss.ts', '72e75fb414b89da1dca0b22e20d796439f41e2ce0c5a1af27206647c32b196a3'],
     ['src/game/mirrorBattleFlow.ts', '2e0e992728a71edc6d6131cb3a1dbf93550663729d1d669b8e476696caf0525f'],
     ['src/game/mirrorRender.ts', 'f487e61c700a458d40714c988561700626eeb2065268f9786f73e255444b6d4a'],
