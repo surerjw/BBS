@@ -1,0 +1,32 @@
+{
+ "cmd": "CMD-20261225-041 P0-C",
+ "generatedAt": "2026-12-29T00:42:51.083Z",
+ "method": "임시 worktree /workspace/BBS_beta_644_rollback_tmp (원격 반영 없음) · git revert --no-commit · 파일 SHA-256/git blob 비교",
+ "baselineCommit": "2950c36",
+ "releaseCommit": "5b5ce6a",
+ "acceptedCodeCommit": "789d57e",
+ "acceptedTestCommit": "7980fd2",
+ "baselineFileSha256": "3080f439055d4f20b93298a8fcd1201543558b41e0de9c964c5453e79ec78f0f",
+ "candidateFileSha256": "d11d9f8fb7fefa26be03701bcda41e4e5dd0f3311bec31749da59fe1d1fd09ef",
+ "revertProductOnly": {
+  "commit": "789d57e",
+  "fileSha256After": "3080f439055d4f20b93298a8fcd1201543558b41e0de9c964c5453e79ec78f0f",
+  "byteIdenticalToBaseline": true,
+  "diffVs2950c36": "EMPTY"
+ },
+ "revertReleaseTestProduct": {
+  "commits": [
+   "5b5ce6a",
+   "7980fd2",
+   "789d57e"
+  ],
+  "diffLinesVs2950c36_over_src_tests_package_public": 0,
+  "testFileRemoved": true,
+  "harnessDirRemoved": true,
+  "packageJsonTestChainLength": 30,
+  "packageJsonHasCmd040Script": false,
+  "titleScreenVersion": "Beta 6.4.3",
+  "patchNotesCount": 42
+ },
+ "note": "제품 코드 단독 revert 시 기준선과 바이트 동일. 릴리스(버전·패치노트)+테스트+제품 코드를 함께 revert하면 release 이전 2950c36 트리와 src·tests·package.json·public 전부 0줄 차이."
+}

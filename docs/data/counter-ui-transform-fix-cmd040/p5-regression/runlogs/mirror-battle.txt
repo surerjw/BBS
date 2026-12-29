@@ -1,0 +1,9 @@
+
+> vite-react-typescript-starter@0.0.0 test:mirror-battle
+> esbuild tests/mirrorBattle.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBattle.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{"VITE_SUPABASE_URL":"https://fake.local","VITE_SUPABASE_ANON_KEY":"fake","BASE_URL":"/"}' && node .tmp-test/mirrorBattle.test.mjs
+
+
+  .tmp-test/mirrorBattle.test.mjs  66.7kb
+
+⚡ Done in 5ms
+✓ mirrorBattle 테스트 122건 모두 통과

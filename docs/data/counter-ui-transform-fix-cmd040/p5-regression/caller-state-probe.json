@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-28T22:57:45.125Z",
+  "dist": "/workspace/BBS_counter_transform_fix_cmd040/dist",
+  "bosses": {
+    "chrono": {
+      "reached": {
+        "ms": 8072,
+        "state": {
+          "boss": "chrono",
+          "tick": 458,
+          "overlay": "playerTurn",
+          "ct": 269
+        }
+      },
+      "totalCalls": 269,
+      "mainCalls": 268,
+      "offscreenBuildCalls": 1,
+      "unique": {
+        "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 200,
+        "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+      }
+    },
+    "gearknight": {
+      "reached": {
+        "ms": 7864,
+        "state": {
+          "boss": "gearknight",
+          "tick": 456,
+          "overlay": "playerTurn",
+          "ct": 269
+        }
+      },
+      "totalCalls": 269,
+      "mainCalls": 268,
+      "offscreenBuildCalls": 1,
+      "unique": {
+        "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 200,
+        "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+      }
+    },
+    "void": {
+      "reached": {
+        "ms": 7855,
+        "state": {
+          "boss": "void",
+          "tick": 456,
+          "overlay": "playerTurn",
+          "ct": 269
+        }
+      },
+      "totalCalls": 268,
+      "mainCalls": 267,
+      "offscreenBuildCalls": 1,
+      "unique": {
+        "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 199,
+        "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+      }
+    },
+    "mirror": {
+      "reached": {
+        "ms": 470,
+        "state": {
+          "boss": "mirror",
+          "tick": 10,
+          "overlay": "playerTurn",
+          "ct": 267
+        }
+      },
+      "totalCalls": 267,
+      "mainCalls": 266,
+      "offscreenBuildCalls": 1,
+      "unique": {
+        "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 198,
+        "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "chrono: 반격 창 도달(8072ms) · 메인 라벨 호출 268회 · 전부 alpha 1·source-over·항등 변환",
+      "ok": true,
+      "detail": {
+        "mainCalls": 268,
+        "unique": {
+          "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 200,
+          "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+        }
+      }
+    },
+    {
+      "name": "gearknight: 반격 창 도달(7864ms) · 메인 라벨 호출 268회 · 전부 alpha 1·source-over·항등 변환",
+      "ok": true,
+      "detail": {
+        "mainCalls": 268,
+        "unique": {
+          "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 200,
+          "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+        }
+      }
+    },
+    {
+      "name": "void: 반격 창 도달(7855ms) · 메인 라벨 호출 267회 · 전부 alpha 1·source-over·항등 변환",
+      "ok": true,
+      "detail": {
+        "mainCalls": 267,
+        "unique": {
+          "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 199,
+          "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+        }
+      }
+    },
+    {
+      "name": "mirror: 반격 창 도달(470ms) · 메인 라벨 호출 266회 · 전부 alpha 1·source-over·항등 변환",
+      "ok": true,
+      "detail": {
+        "mainCalls": 266,
+        "unique": {
+          "drawImage:94x44:a1:source-over:1,0,0,1,0,0": 198,
+          "drawImage:83x44:a1:source-over:1,0,0,1,0,0": 68
+        }
+      }
+    },
+    {
+      "name": "콘솔·페이지 오류 0",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "passed": 5,
+  "failed": 0
+}

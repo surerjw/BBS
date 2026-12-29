@@ -1,0 +1,2462 @@
+{
+ "cmd": "CMD-20261225-041 P0-B",
+ "generatedAt": "2026-12-29T00:25:34.068Z",
+ "fBundle": "/workspace/BBS_beta_644_release_cmd041/.tmp-p0b/F.mjs",
+ "aBundle": "/workspace/BBS_beta_644_release_cmd041/.tmp-p0b/A.mjs",
+ "required": [
+  {
+   "id": "B1_actual_failure_retry_limit",
+   "pass": true
+  },
+  {
+   "id": "B2_failed_key_cap_boundary",
+   "pass": true
+  },
+  {
+   "id": "B3a_getTransform_exception_on_hit",
+   "pass": true
+  },
+  {
+   "id": "B3b_getTransform_exception_on_miss",
+   "pass": true
+  },
+  {
+   "id": "B4a_oversized_unstored_sprite_drawImage_exception",
+   "pass": true
+  },
+  {
+   "id": "B4b_stored_sprite_drawImage_exception",
+   "pass": true
+  },
+  {
+   "id": "B5_failed_key_across_shake",
+   "pass": true
+  }
+ ],
+ "allRequiredPass": true,
+ "existingBaselineBoundary": {
+  "id": "B4a_oversized_unstored_sprite_drawImage_exception",
+  "finding": "maxBytes 초과로 저장되지 않은 스프라이트의 drawImage 예외 시 stats.bytes가 sprite.bytes만큼 차감되어 음수가 됨",
+  "F_identical": true,
+  "detail": [
+   {
+    "bytes": -16192,
+    "entries": 0,
+    "failures": 1,
+    "fallbacks": 1,
+    "builds": 1
+   },
+   {
+    "bytes": -16192,
+    "entries": 0,
+    "failures": 1,
+    "fallbacks": 2,
+    "builds": 1
+   },
+   {
+    "bytes": -16192,
+    "entries": 0,
+    "failures": 1,
+    "fallbacks": 2,
+    "builds": 2
+   }
+  ],
+  "classification": "EXISTING_BASELINE_F_AND_A_IDENTICAL — 신규 회귀 아님(범위 밖 수정 금지, 별도 보고)"
+ },
+ "intentionalDifferences": [
+  "B6_intentional_fix_reference",
+  "B7_intentional_transient_first_reference"
+ ],
+ "results": {
+  "B1_actual_failure_retry_limit": {
+   "pass": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 5
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 5
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 5
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 5
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 5
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 5
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3,
+       "transientFallbacks": 0
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 5,
+       "transientFallbacks": 0
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 5
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     0
+    ]
+   }
+  },
+  "B2_failed_key_cap_boundary": {
+   "pass": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 40
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 40
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 41
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 41
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 41,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 42,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 42,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 0,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 44,
+      "mainDraws": 2,
+      "drawThrows": 0,
+      "getTransformCalls": 44,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 1,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 44,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 45,
+      "fillTexts": 42
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 40
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 40
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 41
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 41
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 41,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 42,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 42,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 0,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 44,
+      "mainDraws": 2,
+      "drawThrows": 0,
+      "getTransformCalls": 44,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 1,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 44,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 45,
+      "fillTexts": 42
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 40
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 40
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 41
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 41
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 41,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 42,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 42,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 0,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 44,
+      "mainDraws": 2,
+      "drawThrows": 0,
+      "getTransformCalls": 44,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 1,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42
+      },
+      "creates": 44,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 45,
+      "fillTexts": 42
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 40,
+       "transientFallbacks": 0
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 40
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 41,
+       "transientFallbacks": 0
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 41
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 40,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42,
+       "transientFallbacks": 0
+      },
+      "creates": 40,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 40,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 41,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42,
+       "transientFallbacks": 0
+      },
+      "creates": 42,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 42,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 0,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42,
+       "transientFallbacks": 0
+      },
+      "creates": 44,
+      "mainDraws": 2,
+      "drawThrows": 0,
+      "getTransformCalls": 44,
+      "fillTexts": 42
+     },
+     {
+      "stats": {
+       "entries": 2,
+       "maxEntries": 8,
+       "bytes": 32384,
+       "peakBytes": 32384,
+       "maxBytes": 524288,
+       "builds": 2,
+       "hits": 1,
+       "misses": 42,
+       "evictions": 0,
+       "failures": 40,
+       "fallbacks": 42,
+       "transientFallbacks": 0
+      },
+      "creates": 44,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 45,
+      "fillTexts": 42
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "B3a_getTransform_exception_on_hit": {
+   "pass": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 5,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 7,
+      "fillTexts": 3
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 5,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 7,
+      "fillTexts": 3
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 5,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 7,
+      "fillTexts": 3
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 5,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 7,
+      "fillTexts": 3
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "B3b_getTransform_exception_on_miss": {
+   "pass": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2,
+       "transientFallbacks": 0
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4,
+       "transientFallbacks": 0
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     0
+    ]
+   }
+  },
+  "B4a_oversized_unstored_sprite_drawImage_exception": {
+   "pass": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 2,
+       "hits": 0,
+       "misses": 2,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 4,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 4,
+      "fillTexts": 2
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 2,
+       "hits": 0,
+       "misses": 2,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 4,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 4,
+      "fillTexts": 2
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 2,
+       "hits": 0,
+       "misses": 2,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2
+      },
+      "creates": 4,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 4,
+      "fillTexts": 2
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 1,
+      "getTransformCalls": 2,
+      "fillTexts": 2
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": -16192,
+       "peakBytes": 0,
+       "maxBytes": 1000,
+       "builds": 2,
+       "hits": 0,
+       "misses": 2,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 2,
+       "transientFallbacks": 0
+      },
+      "creates": 4,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 4,
+      "fillTexts": 2
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     0,
+     0
+    ]
+   },
+   "observation": {
+    "bytesAfterException": -16192,
+    "entriesAfterException": 0,
+    "negativeBytes": true
+   }
+  },
+  "B4b_stored_sprite_drawImage_exception": {
+   "pass": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 3
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 3
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 3
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 1,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 3,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 2,
+      "drawThrows": 1,
+      "getTransformCalls": 3,
+      "fillTexts": 3
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "B5_failed_key_across_shake": {
+   "pass": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 7
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 7
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 7
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 7
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 7
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 7
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1,
+       "transientFallbacks": 0
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4,
+       "transientFallbacks": 0
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 7,
+       "transientFallbacks": 0
+      },
+      "creates": 1,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 7
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "B6_intentional_fix_reference": {
+   "intentionalDifference": false,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 6,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 4,
+      "drawThrows": 0,
+      "getTransformCalls": 8,
+      "fillTexts": 3
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 6,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 4,
+      "drawThrows": 0,
+      "getTransformCalls": 8,
+      "fillTexts": 3
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 6,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 4,
+      "drawThrows": 0,
+      "getTransformCalls": 8,
+      "fillTexts": 3
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0,
+       "transientFallbacks": 0
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 2,
+      "fillTexts": 0
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 3,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0,
+       "transientFallbacks": 3
+      },
+      "creates": 2,
+      "mainDraws": 1,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 3
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 6,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 0,
+       "transientFallbacks": 3
+      },
+      "creates": 2,
+      "mainDraws": 4,
+      "drawThrows": 0,
+      "getTransformCalls": 8,
+      "fillTexts": 3
+     }
+    ],
+    "transientFallbacksLog": [
+     0,
+     3,
+     3
+    ]
+   }
+  },
+  "B7_intentional_transient_first_reference": {
+   "intentionalDifference": true,
+   "compare": {
+    "F": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     }
+    ],
+    "A": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 1
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 2,
+       "misses": 2,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 1
+     }
+    ]
+   },
+   "F": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 1
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 1,
+       "fallbacks": 4
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 4
+     }
+    ]
+   },
+   "A": {
+    "log": [
+     {
+      "stats": {
+       "entries": 0,
+       "maxEntries": 8,
+       "bytes": 0,
+       "peakBytes": 0,
+       "maxBytes": 524288,
+       "builds": 0,
+       "hits": 0,
+       "misses": 1,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 1,
+       "transientFallbacks": 1
+      },
+      "creates": 0,
+      "mainDraws": 0,
+      "drawThrows": 0,
+      "getTransformCalls": 1,
+      "fillTexts": 1
+     },
+     {
+      "stats": {
+       "entries": 1,
+       "maxEntries": 8,
+       "bytes": 16192,
+       "peakBytes": 16192,
+       "maxBytes": 524288,
+       "builds": 1,
+       "hits": 2,
+       "misses": 2,
+       "evictions": 0,
+       "failures": 0,
+       "fallbacks": 1,
+       "transientFallbacks": 1
+      },
+      "creates": 2,
+      "mainDraws": 3,
+      "drawThrows": 0,
+      "getTransformCalls": 5,
+      "fillTexts": 1
+     }
+    ],
+    "transientFallbacksLog": [
+     1,
+     1
+    ]
+   }
+  }
+ }
+}

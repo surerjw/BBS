@@ -1,0 +1,181 @@
+{
+ "generatedAt": "2026-12-29 KST",
+ "cmd": "CMD-20261225-040 P5 최종 로컬 후보 게이트",
+ "worktree": "/workspace/BBS_counter_transform_fix_cmd040",
+ "branch": "tmp/counter-transform-cache-fix-cmd040",
+ "baselineCommit": "2950c36",
+ "liveVersion": "Beta 6.4.3 c8e4cc4",
+ "originMain": "2950c36 (git fetch origin 첫 403 → 재시도 성공 · 변동 0)",
+ "implementationAuthorized": true,
+ "deploymentAuthorized": false,
+ "remotePush": 0,
+ "liveDeploy": false,
+ "productChangeFiles": [
+  "src/game/counterTextSpriteCache.ts"
+ ],
+ "typecheck": {
+  "ok": true,
+  "file": "p5-regression/typecheck.txt"
+ },
+ "eslintSrc": {
+  "ok": true,
+  "errors": 0,
+  "warnings": 1,
+  "detail": "기존 BossBattle.tsx:1266 경고 1 · 신규 0",
+  "file": "p5-regression/eslint-src.txt"
+ },
+ "eslintAll": {
+  "ok": true,
+  "problems": 120,
+  "errors": 110,
+  "warnings": 10,
+  "detail": "기준선 120 problems(110/10) 동일",
+  "file": "p5-regression/eslint-all.txt"
+ },
+ "officialTests": {
+  "ok": true,
+  "suites": 30,
+  "assertions": 6620,
+  "detail": "기존 30스위트 6,620건 전부 rc=0 · p5-regression/runlogs/",
+  "mirrorGeneratorSecs": 194
+ },
+ "newRegressionTest": {
+  "ok": true,
+  "suite": "test:counter-transform-cache-cmd040",
+  "assertions": 40,
+  "file": "p5-regression/runlogs/counter-transform-cache-cmd040.txt",
+  "cases": 14
+ },
+ "totalTests": {
+  "suites": 31,
+  "assertions": 6660
+ },
+ "framePacer": {
+  "ok": true,
+  "passed": 64,
+  "total": 64,
+  "file": "p5-regression/frame-pacer.txt"
+ },
+ "boundaryQa36": {
+  "ok": true,
+  "passed": 36,
+  "failed": 0,
+  "baselineKind": "PURE_FILLTEXT_PRE_CMD012",
+  "officialResult": true,
+  "baselineCommit": "ef05f05bd649095f5d24f8ad70eb7a08be2a510b",
+  "baselineCounterSha256": "b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd",
+  "file": "p5-regression/boundary-qa.json",
+  "harness": "harness/counterUiBoundaryQa013_guarded.mjs (CMD-037 가드본 · PURE_FILLTEXT_PRE_CMD012)"
+ },
+ "cacheQa19": {
+  "ok": true,
+  "passed": 19,
+  "failed": 0,
+  "file": "p5-regression/cache-qa.json"
+ },
+ "callerStateProbe5": {
+  "ok": true,
+  "passed": 5,
+  "failed": 0,
+  "file": "p5-regression/caller-state-probe.json"
+ },
+ "gearknightCacheContract": {
+  "ok": true,
+  "booleanChecks": 12,
+  "totalBooleanChecks": 12,
+  "statsKey": "A5_controlStats",
+  "file": "p5-regression/gearknight-cache-contract.json",
+  "harness": "harness/gearknightCacheContractQa.mjs"
+ },
+ "rasterCacheBoundary19": {
+  "ok": true,
+  "passed": 19,
+  "failed": 0,
+  "total": 19,
+  "file": "p5-regression/raster-cache-boundary.json"
+ },
+ "fourBossCounterEquivalence": {
+  "ok": true,
+  "passed": 218,
+  "failed": 0,
+  "scenarios": 19,
+  "file": "p3-equivalence/real-game.json",
+  "detail": "4보스 실제 컴포넌트 · 정상/흔들림 1f·5f · 이동·피격·무적·연출 OFF · 라벨 전환 · 반격 성공(완벽/일반)·실패·공격 전환 · 미러 쉬움 300f · 상태 digest 100% 일치 · 라벨 영역 외 변화 0"
+ },
+ "titleRetryReentry": {
+  "ok": true,
+  "file": "p3-equivalence/real-game.json",
+  "detail": "일시정지·계속하기(상태 digest 일치) · 재도전·타이틀 재입장(후보 A 스프라이트 복구·수정 전 지속 폴백·digest 100% 일치)"
+ },
+ "isolatedEquivalence": {
+  "ok": true,
+  "passed": 63,
+  "failed": 0,
+  "matrices": 9,
+  "file": "p3-equivalence/isolated.json",
+  "detail": "DPR 1/1.25/1.5/2/3 · 뷰포트 4종 · 흔들림 1f/5f 복귀 · 4보스 스윕+이동 · 일반↔완벽 전환 · 미러 300f · 연출 OFF · 컨텍스트 상태 14종 · AA≤8/Δ>8 0 · 라벨 영역 외 0 · cand==pre 0px"
+ },
+ "performanceP4": {
+  "ok": true,
+  "criteria": {
+   "all_24_env_scene_fps_within_5pct": true,
+   "all_24_env_scene_steps_within_5pct": true,
+   "all_24_env_scene_A_persistent_fallback_0": true,
+   "all_24_env_scene_A_drawN_ge_0.9": true,
+   "all_24_env_scene_over50_zero": true,
+   "all_24_env_scene_ui_improved_vs_Ffailed": true,
+   "first_recovery_frames_total": 125,
+   "first_recovery_frames_over33": 1,
+   "first_recovery_frames_over50": 0,
+   "min_ui_improve_pct_seg1": 84.0,
+   "max_ui_improve_pct_seg1": 91.8
+  },
+  "file": "p4-performance/analysis.json",
+  "files": [
+   "p4-performance/desktop.json",
+   "p4-performance/mobile.json",
+   "p4-performance/lowend.json"
+  ],
+  "detail": "3환경×8장면(4보스 창·최초 피격/두 번째 창·무한 후기·기어 부하·미러 300f)×3경로×5회 교대(lowend hit-first-second 10회 재확인) · A vs F_normal FPS −0.88%~+0.83%(전부 5% 미만) · A vs F_failed 반격 UI −84.0~91.8%(2번 창 −97.9~98.6%) · 지속 폴백 0 · 첫 복구 프레임 125회 중 >33ms 1회(33.8ms lowend 6×)·>50ms 0회"
+ },
+ "build": {
+  "ok": true,
+  "entry": "index-D0MKD1Co.js",
+  "entryBytes": 288995,
+  "entryDeltaBytes": 0,
+  "sharedChunk": "RotateNotice-CtfdJaZH.js",
+  "sharedChunkBytes": 26404,
+  "sharedChunkDeltaBytes": 484,
+  "glitchStrings": 0,
+  "file": "p5-regression/build-dist.txt"
+ },
+ "audioSha256": {
+  "ok": true,
+  "tracks": 5,
+  "unchanged": true,
+  "file": "p5-regression/audio-sha256.txt"
+ },
+ "productDiff": {
+  "ok": true,
+  "files": [
+   "src/game/counterTextSpriteCache.ts"
+  ],
+  "stat": "1 file changed, 61 insertions(+), 31 deletions(-)",
+  "packageJson": "테스트 스크립트 1개 추가 + test 체인 append만",
+  "testsNew": [
+   "tests/counterTransformCacheCmd040.test.ts"
+  ],
+  "file": "p5-regression/product-diff-2950c36.txt"
+ },
+ "dbRequests": 0,
+ "glitchRoot": 0,
+ "pushDeploy": 0,
+ "forcePush": 0,
+ "recordAchievementJudgeAttackStructureChanged": 0,
+ "p0Recorded": true,
+ "p1Implemented": true,
+ "p2RegressionTests": true,
+ "p3Equivalence": true,
+ "p4Performance": true,
+ "p6Docs": true
+}

@@ -1,0 +1,259 @@
+{
+ "recordedAt": "2026-12-29 KST",
+ "cmd": "CMD-20261225-040 P0 기준선 및 재현 증거 고정",
+ "originMain": "2950c367f095e16d9ff1c6a694d0b7b027c2432d (git fetch origin 첫 시도 403/스킬 가드 거부 → 재시도 성공 · 변동 0)",
+ "liveVersion": "Beta 6.4.3 c8e4cc4",
+ "baselineMain": "2950c36",
+ "sourceHashes": {
+  "src/game/counterTextSpriteCache.ts": "3080f439055d4f20b93298a8fcd1201543558b41e0de9c964c5453e79ec78f0f",
+  "src/game/counter.ts": "0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571",
+  "pureFilltextBaselineCounter.ts": "b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd"
+ },
+ "pureFilltextBaselineCommit": "ef05f05bd649095f5d24f8ad70eb7a08be2a510b",
+ "cmd039ArtifactsPreservedReadOnly": "/workspace/BBS_counter_transform_cmd039 (수정 0 · 보고서·원자료·하네스·제안 패치 그대로 보존)",
+ "rejectedRotorCandidatesIncluded": {
+  "B": false,
+  "C": false,
+  "D": false,
+  "evidence": "새 worktree = 2950c36 fresh checkout, git diff --stat 2950c36 -- src public package.json = 0줄(수정 전), 미채택 회전기어 후보 파일·이력 0"
+ },
+ "preFixRepro": {
+  "harness": "harness/p1DeterministicRepro.mjs (CMD-039 결정론 하네스 · 실 제품 소스 2950c36 대상)",
+  "file": "p0-baseline/pre-fix-p1-scenarios.json",
+  "passed": 13,
+  "failed": 0,
+  "key": "S2/S3 최초 흔들림 후 실패 키 등록 → 항등 복귀에도 builds 0·entries 0·지속 폴백(S2 5프레임, S3 10프레임)",
+  "s2": {
+   "stats": {
+    "entries": 0,
+    "maxEntries": 8,
+    "bytes": 0,
+    "peakBytes": 0,
+    "maxBytes": 524288,
+    "builds": 0,
+    "hits": 0,
+    "misses": 1,
+    "evictions": 0,
+    "failures": 1,
+    "fallbacks": 6
+   },
+   "calls": [
+    {
+     "id": false,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "failures": 1,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    }
+   ]
+  },
+  "s3": {
+   "stats": {
+    "entries": 0,
+    "maxEntries": 8,
+    "bytes": 0,
+    "peakBytes": 0,
+    "maxBytes": 524288,
+    "builds": 0,
+    "hits": 0,
+    "misses": 1,
+    "evictions": 0,
+    "failures": 1,
+    "fallbacks": 15
+   },
+   "firstFive": [
+    {
+     "id": false,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "failures": 1,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": false,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": false,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": false,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": false,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    }
+   ],
+   "nextTen": [
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    },
+    {
+     "id": true,
+     "kind": "fallback",
+     "delta": {
+      "builds": 0,
+      "hits": 0,
+      "misses": 0,
+      "failures": 0,
+      "fallbacks": 1,
+      "evictions": 0,
+      "entries": 0,
+      "bytes": 0
+     }
+    }
+   ]
+  }
+ }
+}

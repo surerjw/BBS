@@ -1,0 +1,63 @@
+{
+ "recordedAt": "2026-12-29 KST",
+ "cmd": "CMD-20261225-040 P1 후보 A 최소 구현",
+ "changedFile": "src/game/counterTextSpriteCache.ts",
+ "diffStat": "61 insertions(+), 31 deletions(-) (1 file)",
+ "postHash": "d11d9f8fb7fefa26be03701bcda41e4e5dd0f3311bec31749da59fe1d1fd09ef",
+ "design": "identity / transformed / unavailable 3상태 구분 · transformed는 현재 프레임만 벡터 fillText 폴백+실패 키 미등록(transientFallbacks 통계), unavailable·실제 생성/복사 실패는 기존 실패 키 계약 · 기존 캐시 항목은 흔들림 중에도 보존 · 호출자 변환/그리기 상태 무변경",
+ "statsSemantics": {
+  "hits": "캐시 항목이 있어 재사용 경로에 들어간 호출 수(비항등 변환으로 이번 프레임 fillText로 그려진 경우도 항목 보존으로 포함)",
+  "fallbacks": "캐시 미스/실패 경로에서 벡터 fillText로 끝난 호출 수(실패 키·일시적 비항등 미스 포함)",
+  "failures": "실제 생성·복사 실패 및 getTransform 예외(unavailable)로 실패 키가 된 횟수(일시적 비항등 변환 제외)",
+  "transientFallbacks": "일시적 비항등 변환 때문에 이번 프레임 스프라이트를 쓰지 못하고 벡터로 그린 호출 수(적중·미스 모두)"
+ },
+ "postFixOldHarnessRun": {
+  "file": "p1-implementation/post-fix-p1-scenarios.json",
+  "note": "CMD-039 하네스는 수정 전 기대값을 단언하므로 S2·S3·S5·S6·S11·S12 6건만 뒤집힘(옛 기대값=실패 키 등록). 각 시나리오 stats가 의도한 정상 복구를 보임.",
+  "passed": 7,
+  "failed": 6,
+  "s2": {
+   "ok": false,
+   "stats": {
+    "entries": 1,
+    "maxEntries": 8,
+    "bytes": 16544,
+    "peakBytes": 16544,
+    "maxBytes": 524288,
+    "builds": 1,
+    "hits": 4,
+    "misses": 2,
+    "evictions": 0,
+    "failures": 0,
+    "fallbacks": 1,
+    "transientFallbacks": 1
+   }
+  },
+  "s3": {
+   "ok": false,
+   "stats": {
+    "entries": 1,
+    "maxEntries": 8,
+    "bytes": 16544,
+    "peakBytes": 16544,
+    "maxBytes": 524288,
+    "builds": 1,
+    "hits": 9,
+    "misses": 6,
+    "evictions": 0,
+    "failures": 0,
+    "fallbacks": 5,
+    "transientFallbacks": 5
+   }
+  },
+  "unchangedPass": [
+   "S1",
+   "S4",
+   "S7",
+   "S8 getContext null",
+   "S8 getContext throw",
+   "S9",
+   "S10"
+  ]
+ }
+}
