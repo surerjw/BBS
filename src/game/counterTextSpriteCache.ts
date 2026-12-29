@@ -150,15 +150,21 @@ function touch(cache: Cache, key: string, sprite: Sprite): void {
   cache.entries.set(key, sprite);
 }
 
+function removeStoredEntry(cache: Cache, key: string): boolean {
+  // 실제로 캐시에 저장된 항목을 제거할 때만 그 항목의 바이트를 차감한다(미저장 스프라이트·이미 제거된 키는 계수 불변).
+  const stored = cache.entries.get(key);
+  if (!stored || !cache.entries.delete(key)) return false;
+  cache.stats.bytes -= stored.bytes;
+  return true;
+}
+
 function store(cache: Cache, key: string, sprite: Sprite): void {
   if (sprite.bytes > cache.stats.maxBytes) return; // 단일 스프라이트가 상한을 넘으면 캐시하지 않고 매번 그린다.
   while (cache.entries.size >= cache.stats.maxEntries || cache.stats.bytes + sprite.bytes > cache.stats.maxBytes) {
     const oldest = cache.entries.keys().next().value as string | undefined;
     if (oldest === undefined) break;
-    const evicted = cache.entries.get(oldest);
-    cache.entries.delete(oldest);
+    removeStoredEntry(cache, oldest);
     cache.stats.evictions += 1;
-    if (evicted) cache.stats.bytes -= evicted.bytes;
   }
   cache.entries.set(key, sprite);
   cache.stats.bytes += sprite.bytes;
@@ -212,8 +218,7 @@ function draw(cache: Cache, ctx: CanvasRenderingContext2D, options: CounterCache
         cache.stats.failures += 1;
         cache.stats.fallbacks += 1;
         if (cache.failedKeys.size < FAILED_KEY_CAP) cache.failedKeys.add(key);
-        cache.entries.delete(key);
-        cache.stats.bytes -= sprite.bytes;
+        removeStoredEntry(cache, key);
       }
     } else if (ts === 'transformed') {
       // 항목은 있으나 현재 프레임이 비항등 변환 — 이번 프레임만 벡터 폴백(항목·실패 키 상태 보존).
@@ -247,10 +252,8 @@ function createCounterTextCache(maxEntries: number, maxBytes: number): CounterTe
       while (cache.entries.size > max) {
         const oldest = cache.entries.keys().next().value as string | undefined;
         if (oldest === undefined) break;
-        const evicted = cache.entries.get(oldest);
-        cache.entries.delete(oldest);
+        removeStoredEntry(cache, oldest);
         cache.stats.evictions += 1;
-        if (evicted) cache.stats.bytes -= evicted.bytes;
       }
     },
     setMaxBytes: (value) => {
@@ -259,10 +262,8 @@ function createCounterTextCache(maxEntries: number, maxBytes: number): CounterTe
       while (cache.stats.bytes > max && cache.entries.size > 0) {
         const oldest = cache.entries.keys().next().value as string | undefined;
         if (oldest === undefined) break;
-        const evicted = cache.entries.get(oldest);
-        cache.entries.delete(oldest);
+        removeStoredEntry(cache, oldest);
         cache.stats.evictions += 1;
-        if (evicted) cache.stats.bytes -= evicted.bytes;
       }
     },
   };
