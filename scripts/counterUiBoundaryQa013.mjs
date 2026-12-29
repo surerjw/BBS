@@ -15,12 +15,36 @@
  *   node scripts/counterUiBoundaryQa013.mjs --cand-dir . --base-dir /workspace/_cmd012_base \
  *        --font /workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf \
  *        --out docs/data/beta-636/release/boundary-qa.json
+ *
+ * ── CMD-20261225-037 P4: QA 기준선 보호 가드 (QA 스크립트 전용 · 제품 코드 아님) ──
+ * CMD-20261225-036에서 채택된 QA 계약 정비 4건을 이 스크립트에 구현한다.
+ *  ① 기준선 사전 검증: 비교 계측(번들·브라우저 실행) 전에 기준선 디렉터리의 실제 내용을 검사한다.
+ *     - 기준선은 CMD-012 이전 순수 벡터 fillText 기준선(PURE_FILLTEXT_PRE_CMD012)만 허용한다.
+ *       (`src/game/counterTextSpriteCache.ts` 부재 · `src/game/counter.ts`에 스프라이트 캐시 참조 없음)
+ *     - 후보 A+B 스프라이트 캐시 트리(예: /workspace/BBS_counter_ui_cmd012)나 현재 Beta 6.4.3 트리를
+ *       기준선으로 지정하면 비교 실행 전에 명시적으로 거부한다(exit 3).
+ *     - 존재하지 않는 경로는 명시적 오류로 종료한다(exit 2).
+ *  ② 기준선 종류·해시 기록: 경로 이름이 아니라 실제 파일 내용(SHA-256)과 커밋을 검증·기록한다.
+ *     - 순수 기준선 `src/game/counter.ts`의 고정 SHA-256과 다르면 해시 불일치로 거부한다(exit 4).
+ *     - 결과 JSON에 candidateDir·candidateCommit·candidateFileHashes·baselineDir·baselineCommit·
+ *       baselineKind·baselineFileHashes·baselineValidation·effectiveArguments를 기록한다.
+ *  ③ 합성 E 검사 계약(기존 조건 그대로 유지 — 약화 없음):
+ *     - 실사용 경로 및 lighter 등 일반 검사: 허용 오차 8(Δ>8 0쌍).
+ *     - alpha0.5 · multiply · alpha0.6+lighter(경로 밖 비기본 합성): 호출자 Canvas 상태 보존 +
+ *       최대 채널 차 ≤64 별도 조건(E 섹션 기존 check 그대로).
+ *     - 비항등 변환: 벡터 fillText 폴백(빌드 0)·기준선과 픽셀 diff 0·호출자 상태 보존(기존 check 그대로).
+ *  ④ 실제 실행 인자 기록: argv·해석된 경로·글꼴·cwd·node/스크립트 해시·시각을 effectiveArguments에 남긴다.
+ *  - 정상 기준선 확인 전에는 번들 생성·브라우저 비교 계측을 시작하지 않는다.
+ *  - 과거 오지정 재현은 별도 진단 하네스(예: cmd034MisbaseLocalize.mjs)로만 보존하며 공식 합격 결과로 쓰지 않는다.
  */
 import { chromium } from 'playwright';
 import { build } from 'esbuild';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 1) {
@@ -34,6 +58,73 @@ const OUT = path.resolve(args.out ?? 'docs/data/beta-636/release/boundary-qa.jso
 const FONT_FILE = path.resolve(args.font ?? '/workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf');
 const OUT_DIR = path.dirname(OUT);
 fs.mkdirSync(OUT_DIR, { recursive: true });
+
+// ── CMD-037 P4 기준선 보호 가드 (비교 계측 전 사전 검증) ─────────────────────
+const SCRIPT_PATH = fileURLToPath(import.meta.url);
+const sha256File = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const gitHead = (dir) => { try { return execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
+// CMD-012 이전 순수 벡터 fillText 기준선(/workspace/_cmd012_base · commit ef05f05)의 실제 내용 해시.
+const EXPECTED_PURE_BASELINE = {
+  kind: 'PURE_FILLTEXT_PRE_CMD012',
+  commit: 'ef05f05bd649095f5d24f8ad70eb7a08be2a510b',
+  counterTsSha256: 'b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd',
+  counterTsBytes: 160,
+};
+const GUARD_PATHS = ['src/game/counter.ts', 'src/game/counterTextSpriteCache.ts'];
+const hashSet = (dir) => Object.fromEntries(GUARD_PATHS.map((rel) => { const p = path.join(dir, rel); return [rel, fs.existsSync(p) ? sha256File(p) : null]; }));
+const effectiveArguments = {
+  argv: process.argv.slice(2),
+  candDir: CAND, baseDir: BASE, out: OUT, font: FONT_FILE, cwd: process.cwd(),
+  node: process.version, script: SCRIPT_PATH, scriptSha256: fs.existsSync(SCRIPT_PATH) ? sha256File(SCRIPT_PATH) : null,
+  invokedAt: new Date().toISOString(),
+};
+function guardFail(exitCode, reason, baselineKind, extra = {}) {
+  const validation = { ok: false, reason, exitCode, expectedPureBaseline: EXPECTED_PURE_BASELINE, ...extra };
+  const out = {
+    generatedAt: new Date().toISOString(), cmd: 'CMD-20261225-013/037 boundary QA (guarded)',
+    candidateDir: CAND, candidateCommit: gitHead(CAND), candidateFileHashes: fs.existsSync(CAND) ? hashSet(CAND) : null,
+    baselineDir: BASE, baselineCommit: fs.existsSync(BASE) ? gitHead(BASE) : null, baselineKind, baselineFileHashes: fs.existsSync(BASE) ? hashSet(BASE) : null,
+    baselineValidation: validation, effectiveArguments: effectiveArguments,
+    officialResult: false, passed: 0, failed: 0, checks: [], notes: ['기준선 사전 검증 실패 — 비교 계측을 시작하지 않았다. 이 JSON은 공식 합격 결과로 사용할 수 없다.'], sections: {},
+  };
+  fs.writeFileSync(OUT, `${JSON.stringify(out, null, 2)}\n`);
+  console.error(`✗ [baseline-guard] 기준선 거부 (exit ${exitCode}): ${reason}`);
+  console.error(`  baselineDir=${BASE} kind=${baselineKind} commit=${out.baselineCommit} files=${JSON.stringify(out.baselineFileHashes)}`);
+  process.exit(exitCode);
+}
+function validateBaseline() {
+  const checks = [];
+  const candC = path.join(CAND, 'src/game/counter.ts');
+  const candCache = path.join(CAND, 'src/game/counterTextSpriteCache.ts');
+  if (!fs.existsSync(candC) || !fs.existsSync(candCache)) guardFail(3, `후보 트리에 반격 라벨 스프라이트 캐시가 없다(후보 A 이상 스프라이트 캐시 트리여야 함): ${CAND}`, 'CANDIDATE_INVALID');
+  if (!fs.existsSync(BASE)) guardFail(2, `기준선 경로가 존재하지 않는다: ${BASE}`, 'MISSING_PATH');
+  if (!fs.statSync(BASE).isDirectory()) guardFail(2, `기준선 경로가 디렉터리가 아니다: ${BASE}`, 'INVALID_PATH');
+  const baseCounter = path.join(BASE, 'src/game/counter.ts');
+  const baseCache = path.join(BASE, 'src/game/counterTextSpriteCache.ts');
+  if (!fs.existsSync(baseCounter)) guardFail(2, `기준선에 src/game/counter.ts가 없다: ${BASE}`, 'INVALID_BASELINE');
+  if (path.resolve(CAND) === path.resolve(BASE)) guardFail(3, `후보 트리 자체를 기준선으로 지정했다(현재 Beta 6.4.3 트리 오지정 해당): ${BASE}`, 'CANDIDATE_TREE_AS_BASELINE');
+  const baseSrc = fs.readFileSync(baseCounter, 'utf8');
+  const hasCacheFile = fs.existsSync(baseCache);
+  const refsSprite = /counterTextSpriteCache|counterLabelTextCache|counterTimeTextCache/.test(baseSrc);
+  if (hasCacheFile || refsSprite) guardFail(3, `기준선이 순수 fillText가 아니라 스프라이트 캐시 후보(A+B) 트리다(counterTextSpriteCache.ts 존재=${hasCacheFile} · counter.ts 참조=${refsSprite}): ${BASE}`, 'CANDIDATE_SPRITE_CACHE_BASELINE');
+  const baseHash = sha256File(baseCounter);
+  if (baseHash !== EXPECTED_PURE_BASELINE.counterTsSha256) guardFail(4, `기준선 해시 불일치 — 같은 경로라도 src/game/counter.ts 내용이 순수 fillText 기준선과 다르다: got ${baseHash} expected ${EXPECTED_PURE_BASELINE.counterTsSha256}`, 'PURE_FILLTEXT_HASH_MISMATCH', { actualSha256: baseHash });
+  const candHash = sha256File(candC);
+  if (candHash === baseHash) guardFail(3, `후보가 기준선과 동일한 순수 fillText counter.ts다(스프라이트 캐시 후보가 아님): ${CAND}`, 'CANDIDATE_SAME_AS_BASELINE');
+  checks.push('baseline_dir_exists', 'counter_ts_exists', 'not_sprite_cache_candidate', 'not_candidate_tree', 'counter_ts_sha256_matches_pinned_pure_baseline', 'candidate_is_sprite_cache_tree');
+  const baseCommit = gitHead(BASE);
+  return {
+    ok: true,
+    checks,
+    baselineKind: EXPECTED_PURE_BASELINE.kind,
+    baselineCommit: baseCommit,
+    baselineCommitMatchesPinned: baseCommit === EXPECTED_PURE_BASELINE.commit,
+    baselineCounterTsSha256: baseHash,
+    expectedPureBaseline: EXPECTED_PURE_BASELINE,
+    validatedAt: new Date().toISOString(),
+  };
+}
+const BASELINE_GUARD = validateBaseline();
 
 async function bundle(srcDir, globalName, tag, includeCaches) {
   const outfile = path.join(OUT_DIR, `.boundary-qa-${tag}.js`);
@@ -60,7 +151,21 @@ const qaServer = http.createServer((req, res) => {
 await new Promise((r) => qaServer.listen(0, '127.0.0.1', r));
 const qaUrl = `http://127.0.0.1:${qaServer.address().port}/`;
 
-const report = { generatedAt: new Date().toISOString(), candDir: CAND, baseDir: BASE, checks: [], notes: [], sections: {} };
+const report = {
+  generatedAt: new Date().toISOString(),
+  cmd: 'CMD-20261225-013/037 boundary QA (guarded)',
+  officialResult: true,
+  candidateDir: CAND,
+  candidateCommit: gitHead(CAND),
+  candidateFileHashes: hashSet(CAND),
+  baselineDir: BASE,
+  baselineCommit: BASELINE_GUARD.baselineCommit,
+  baselineKind: BASELINE_GUARD.baselineKind,
+  baselineFileHashes: hashSet(BASE),
+  baselineValidation: BASELINE_GUARD,
+  effectiveArguments,
+  candDir: CAND, baseDir: BASE, checks: [], notes: [], sections: {},
+};
 let passed = 0; let failed = 0;
 function check(name, ok, detail) {
   if (ok) passed += 1; else failed += 1;
