@@ -26,6 +26,19 @@ function renderEmphasis(text: string) {
 
 const PATCHES: PatchEntry[] = [
   {
+    version: 'Beta 6.4.5',
+    date: '2026.12.29 12:17 KST',
+    title: '반격 UI 캐시 관리 안정성 개선',
+    tag: '안정성',
+    icon: ShieldCheck,
+    changes: [
+      '반격 타이밍 UI에서 사용하는 캐시의 메모리 용량 계산을 개선했습니다.',
+      '캐시에 저장하지 않은 이미지의 그리기에 실패했을 때, 기존 캐시의 용량 계산이 잘못되던 문제를 수정했습니다.',
+      '캐시 사용량이 설정된 상한에 맞게 관리되도록 개선했습니다.',
+      '기존 보스의 공격 패턴, 난이도, 판정, 음원 및 저장된 최고 기록은 변경되지 않았습니다.',
+    ],
+  },
+  {
     version: 'Beta 6.4.4',
     date: '2026.12.29 09:42 KST',
     title: '반격 UI 렌더링 안정성 개선',
