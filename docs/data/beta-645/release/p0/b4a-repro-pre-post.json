@@ -1,0 +1,1432 @@
+{
+ "cmd": "CMD-20261225-043 P0",
+ "generatedAt": "2026-12-29T02:55:40.764Z",
+ "preSrc": "/workspace/BBS_beta_645_release_cmd044/.tmp-cmd043/counterTextSpriteCache.pre.ts",
+ "postSrc": "/workspace/BBS_beta_645_release_cmd044/src/game/counterTextSpriteCache.ts",
+ "preBundle": "/workspace/BBS_beta_645_release_cmd044/.tmp-cmd043/bundles/pre.mjs",
+ "postBundle": "/workspace/BBS_beta_645_release_cmd044/.tmp-cmd043/bundles/post.mjs",
+ "p0Required": {
+  "R1": {
+   "preNegativeBytes": true,
+   "postNegativeBytes": false,
+   "preBytes": -16192,
+   "postBytes": 0
+  },
+  "R2": {
+   "preNegativeBytes": true,
+   "postNegativeBytes": false,
+   "preBytes": -17856,
+   "postBytes": 16192,
+   "postPreservedExistingBytes": true
+  },
+  "R3_preEqualsPost": true,
+  "R4_preEqualsPost": true,
+  "R5": {
+   "preBytesAfterTwo": -1664,
+   "postBytesAfterTwo": 16192,
+   "preExceedsMaxBytesAfterTwo": true,
+   "postWithinMaxBytesAfterTwo": true
+  },
+  "R6_preEqualsPost": true,
+  "R6_defaultAnyNegativeBytes": false,
+  "R6_reachableWithNormalLabelAtDefaults": false
+ },
+ "boundaryAllIdentical": true,
+ "boundaryIds": {
+  "B1_actual_failure_retry_limit": true,
+  "B2_failed_key_cap_boundary": true,
+  "B3a_getTransform_exception_on_hit": true,
+  "B3b_getTransform_exception_on_miss": true,
+  "B4b_stored_sprite_copy_failure": true,
+  "B5_failed_key_across_shake": true
+ },
+ "scenarios": {
+  "R1_empty_cache_oversized_copy_failure": {
+   "title": "빈 캐시에서 미저장 과대 스프라이트 복사 실패",
+   "pre": {
+    "first": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": -16192,
+      "peakBytes": 0,
+      "maxBytes": 1000,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "afterRetries": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": -16192,
+      "peakBytes": 0,
+      "maxBytes": 1000,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 4,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 4
+    }
+   },
+   "post": {
+    "first": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 1000,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "afterRetries": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 1000,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 4,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 4
+    }
+   },
+   "preNegativeBytes": true,
+   "postNegativeBytes": false
+  },
+  "R2_existing_entry_oversized_copy_failure": {
+   "title": "기존 정상 스프라이트 보관 중 과대 스프라이트 복사 실패",
+   "pre": {
+    "stored": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    "after": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": -17856,
+      "peakBytes": 16192,
+      "maxBytes": 30000,
+      "builds": 2,
+      "hits": 0,
+      "misses": 2,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 4,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    }
+   },
+   "post": {
+    "stored": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    "after": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 30000,
+      "builds": 2,
+      "hits": 0,
+      "misses": 2,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 4,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    }
+   },
+   "preNegativeBytes": true,
+   "postNegativeBytes": false,
+   "postPreservedExistingBytes": true
+  },
+  "R3_stored_new_sprite_copy_failure": {
+   "title": "실제 저장된 신규 스프라이트 복사 실패",
+   "pre": {
+    "after": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "end": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 3,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 3
+    }
+   },
+   "post": {
+    "after": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "end": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 3,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 3
+    }
+   },
+   "preEqualsPost": true
+  },
+  "R4_cached_hit_copy_failure": {
+   "title": "기존 캐시 적중 항목 복사 실패",
+   "pre": {
+    "built": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    "after": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "end": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 2,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 2
+    }
+   },
+   "post": {
+    "built": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    "after": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "end": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 2,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 2
+    }
+   },
+   "preEqualsPost": true
+  },
+  "R5_negative_counter_affects_store_eviction": {
+   "title": "음수 계수가 이후 캐시 삽입·퇴출 판단에 미치는 영향",
+   "pre": {
+    "afterFailure": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": -34048,
+      "peakBytes": 0,
+      "maxBytes": 30000,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "afterOne": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": -17856,
+      "peakBytes": 0,
+      "maxBytes": 30000,
+      "builds": 2,
+      "hits": 0,
+      "misses": 2,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 4,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "afterTwo": {
+     "stats": {
+      "entries": 2,
+      "maxEntries": 8,
+      "bytes": -1664,
+      "peakBytes": 0,
+      "maxBytes": 30000,
+      "builds": 3,
+      "hits": 0,
+      "misses": 3,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 6,
+     "mainDraws": 3,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "actualStoredBytesAfterTwo": 32384
+   },
+   "post": {
+    "afterFailure": {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 30000,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "afterOne": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 30000,
+      "builds": 2,
+      "hits": 0,
+      "misses": 2,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 4,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "afterTwo": {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 30000,
+      "builds": 3,
+      "hits": 0,
+      "misses": 3,
+      "evictions": 1,
+      "failures": 1,
+      "fallbacks": 1,
+      "transientFallbacks": 0
+     },
+     "creates": 6,
+     "mainDraws": 3,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    "actualStoredBytesAfterTwo": 16192
+   },
+   "preExceedsMaxBytesAfterTwo": true,
+   "postWithinMaxBytesAfterTwo": true
+  },
+  "R6_default_vs_forced_environment": {
+   "title": "실제 기본 설정(8개·512 KiB)과 강제 축소 QA 상한(1,000 B) 재현 조건 구분",
+   "pre": {
+    "defaults": {
+     "maxEntries": 8,
+     "maxBytes": 524288
+    },
+    "normalLabelBytes": 16192,
+    "labelToMaxBytesPct": 3.09,
+    "oversizedThresholdAreaPx2": 131072,
+    "normalLabelAreaPx2": 4048,
+    "reachableWithNormalLabelAtDefaults": false,
+    "final": {
+     "stats": {
+      "entries": 8,
+      "maxEntries": 8,
+      "bytes": 129536,
+      "peakBytes": 129536,
+      "maxBytes": 524288,
+      "builds": 10,
+      "hits": 0,
+      "misses": 10,
+      "evictions": 2,
+      "failures": 0,
+      "fallbacks": 0,
+      "transientFallbacks": 0
+     },
+     "creates": 20,
+     "mainDraws": 10,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    "anyNegativeBytes": false,
+    "first": {
+     "entries": 1,
+     "maxEntries": 8,
+     "bytes": 16192,
+     "peakBytes": 16192,
+     "maxBytes": 524288,
+     "builds": 1,
+     "hits": 0,
+     "misses": 1,
+     "evictions": 0,
+     "failures": 0,
+     "fallbacks": 0
+    }
+   },
+   "post": {
+    "defaults": {
+     "maxEntries": 8,
+     "maxBytes": 524288
+    },
+    "normalLabelBytes": 16192,
+    "labelToMaxBytesPct": 3.09,
+    "oversizedThresholdAreaPx2": 131072,
+    "normalLabelAreaPx2": 4048,
+    "reachableWithNormalLabelAtDefaults": false,
+    "final": {
+     "stats": {
+      "entries": 8,
+      "maxEntries": 8,
+      "bytes": 129536,
+      "peakBytes": 129536,
+      "maxBytes": 524288,
+      "builds": 10,
+      "hits": 0,
+      "misses": 10,
+      "evictions": 2,
+      "failures": 0,
+      "fallbacks": 0,
+      "transientFallbacks": 0
+     },
+     "creates": 20,
+     "mainDraws": 10,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    "anyNegativeBytes": false,
+    "first": {
+     "entries": 1,
+     "maxEntries": 8,
+     "bytes": 16192,
+     "peakBytes": 16192,
+     "maxBytes": 524288,
+     "builds": 1,
+     "hits": 0,
+     "misses": 1,
+     "evictions": 0,
+     "failures": 0,
+     "fallbacks": 0
+    }
+   },
+   "preEqualsPost": true,
+   "note": "기본 8개·512 KiB에서 정상 라벨 스프라이트(16,192 B, 3.09%)는 항상 저장되어 store() 미저장 경로 자체가 성립하지 않는다. B4a는 maxBytes 1,000 B로 강제 축소하거나 단일 스프라이트 >512 KiB(픽셀 면적 131,072 px² 초과)인 시험 조건에서만 재현된다."
+  }
+ },
+ "boundary": {
+  "B1_actual_failure_retry_limit": {
+   "pre": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 3
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 3
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 5
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 5
+    }
+   ],
+   "post": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 3
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 3
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 5
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 5
+    }
+   ],
+   "identical": true
+  },
+  "B2_failed_key_cap_boundary": {
+   "pre": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 40,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 40
+     },
+     "creates": 40,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 40
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 40,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 41
+     },
+     "creates": 40,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 41
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 40,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 40,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 42
+    },
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 41,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 42,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 42
+    },
+    {
+     "stats": {
+      "entries": 2,
+      "maxEntries": 8,
+      "bytes": 32384,
+      "peakBytes": 32384,
+      "maxBytes": 524288,
+      "builds": 2,
+      "hits": 0,
+      "misses": 42,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 44,
+     "mainDraws": 2,
+     "drawThrows": 0,
+     "fills": 42
+    },
+    {
+     "stats": {
+      "entries": 2,
+      "maxEntries": 8,
+      "bytes": 32384,
+      "peakBytes": 32384,
+      "maxBytes": 524288,
+      "builds": 2,
+      "hits": 1,
+      "misses": 42,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 44,
+     "mainDraws": 3,
+     "drawThrows": 0,
+     "fills": 42
+    }
+   ],
+   "post": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 40,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 40
+     },
+     "creates": 40,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 40
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 40,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 41
+     },
+     "creates": 40,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 41
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 40,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 40,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 42
+    },
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 41,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 42,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 42
+    },
+    {
+     "stats": {
+      "entries": 2,
+      "maxEntries": 8,
+      "bytes": 32384,
+      "peakBytes": 32384,
+      "maxBytes": 524288,
+      "builds": 2,
+      "hits": 0,
+      "misses": 42,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 44,
+     "mainDraws": 2,
+     "drawThrows": 0,
+     "fills": 42
+    },
+    {
+     "stats": {
+      "entries": 2,
+      "maxEntries": 8,
+      "bytes": 32384,
+      "peakBytes": 32384,
+      "maxBytes": 524288,
+      "builds": 2,
+      "hits": 1,
+      "misses": 42,
+      "evictions": 0,
+      "failures": 40,
+      "fallbacks": 42
+     },
+     "creates": 44,
+     "mainDraws": 3,
+     "drawThrows": 0,
+     "fills": 42
+    }
+   ],
+   "identical": true
+  },
+  "B3a_getTransform_exception_on_hit": {
+   "pre": [
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 3,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 3
+    },
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 5,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 3,
+     "drawThrows": 0,
+     "fills": 3
+    }
+   ],
+   "post": [
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 3,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 3
+    },
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 5,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 3,
+     "drawThrows": 0,
+     "fills": 3
+    }
+   ],
+   "identical": true
+  },
+  "B3b_getTransform_exception_on_miss": {
+   "pre": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 2
+     },
+     "creates": 0,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 2
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 4
+     },
+     "creates": 0,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 4
+    }
+   ],
+   "post": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 2
+     },
+     "creates": 0,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 2
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 4
+     },
+     "creates": 0,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 4
+    }
+   ],
+   "identical": true
+  },
+  "B4b_stored_sprite_copy_failure": {
+   "pre": [
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 3
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 3
+    }
+   ],
+   "post": [
+    {
+     "stats": {
+      "entries": 1,
+      "maxEntries": 8,
+      "bytes": 16192,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 0,
+      "fallbacks": 0
+     },
+     "creates": 2,
+     "mainDraws": 1,
+     "drawThrows": 0,
+     "fills": 0
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 1
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 16192,
+      "maxBytes": 524288,
+      "builds": 1,
+      "hits": 1,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 3
+     },
+     "creates": 2,
+     "mainDraws": 2,
+     "drawThrows": 1,
+     "fills": 3
+    }
+   ],
+   "identical": true
+  },
+  "B5_failed_key_across_shake": {
+   "pre": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 1
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 4
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 4
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 7
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 7
+    }
+   ],
+   "post": [
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 1
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 1
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 4
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 4
+    },
+    {
+     "stats": {
+      "entries": 0,
+      "maxEntries": 8,
+      "bytes": 0,
+      "peakBytes": 0,
+      "maxBytes": 524288,
+      "builds": 0,
+      "hits": 0,
+      "misses": 1,
+      "evictions": 0,
+      "failures": 1,
+      "fallbacks": 7
+     },
+     "creates": 1,
+     "mainDraws": 0,
+     "drawThrows": 0,
+     "fills": 7
+    }
+   ],
+   "identical": true
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "cmd": "CMD-20261225-044 P0-C 롤백 검증",
+  "generatedAt": "2026-12-29T03:17:15.212279Z",
+  "releaseCommit": "44132bb86183d18cb4f0669f8e7db3c49b1dc758",
+  "baselineMain": "96f96d64f2f38340e5c6231744dae2092e0d247c",
+  "tempWorktree": "/workspace/BBS_beta_645_rollback_tmp (원격 반영 없음)",
+  "productCommitOnlyRevert": {
+    "revertedCommit": "7429c6a (cherry-pick of dd526b7)",
+    "counterTextSpriteCacheSha256": "d11d9f8fb7fefa26be03701bcda41e4e5dd0f3311bec31749da59fe1d1fd09ef",
+    "baseline96f96d6Sha256": "d11d9f8fb7fefa26be03701bcda41e4e5dd0f3311bec31749da59fe1d1fd09ef",
+    "byteIdenticalToBaseline": true,
+    "gitDiff96f96d6Lines": 0,
+    "note": "제품 코드만 되돌리면 신규 회귀 테스트 tests/counterCacheByteAccountingCmd043.test.ts 가 B4a 수정 완료를 기대하므로 실패한다(실행 확인: rc=1, 3,000회 혼합 연산 음수 420·불일치 563·위반 983). 제품 코드와 신규 테스트·package.json 체인을 함께 되돌려야 한다.",
+    "productOnlyRevertNewTestRc": 1,
+    "productOnlyRevertNewTestLog": "docs/data/beta-645/release/p0/rollback-product-only-test.log"
+  },
+  "fullRevert": {
+    "revertedCommits": [
+      "44132bb (release Beta 6.4.5)",
+      "e328789 (test/chain, cherry-pick of e1daf7f)",
+      "7429c6a (product, cherry-pick of dd526b7)"
+    ],
+    "diffVs96f96d6SrcTestsPackageJsonPublicLines": 0,
+    "testFileRemoved": true,
+    "packageJsonTestChainHasCmd043": false,
+    "titleVersion": "Beta 6.4.4",
+    "patchNotesEntries": 43,
+    "note": "역순 revert(릴리스 → 테스트 → 제품 코드) 후 src·tests·package.json·public 이 96f96d6 과 0줄 차이. 역사 QA 문서·원자료(docs/data/*)는 보존(삭제·수정 없음). 일반 revert만 사용."
+  }
+}

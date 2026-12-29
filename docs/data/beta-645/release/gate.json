@@ -1,0 +1,330 @@
+{
+  "generatedAt": "2026-12-29T03:45:00.000Z",
+  "cmd": "CMD-20261225-044",
+  "worktree": "/workspace/BBS_beta_645_release_cmd044",
+  "branch": "tmp/beta-645-release-cmd044",
+  "baselineCommit": "96f96d64f2f38340e5c6231744dae2092e0d247c",
+  "baselineLive": "Beta 6.4.4 5b5ce6a",
+  "originMain": "96f96d6 (착수 시 · git fetch 첫 403/스킬 가드 → 재시도 1회 rc=0 · 변동 0 · push 직전 재확인 동일)",
+  "acceptedProductCommit": "dd526b7 → 독립 cherry-pick 7429c6a (diff 0)",
+  "acceptedTestCommit": "e1daf7f → 독립 cherry-pick e328789 (diff 0)",
+  "docsCommits": [
+    "cf26b8a → b62068b",
+    "637c073 → 351fa81"
+  ],
+  "releaseCommit": "44132bb86183d18cb4f0669f8e7db3c49b1dc758",
+  "releaseVersion": "Beta 6.4.5",
+  "releaseTitle": "반격 UI 캐시 관리 안정성 개선",
+  "releaseDate": "2026.12.29 12:17 KST",
+  "p0": {
+    "p0a": {
+      "repro": "docs/data/beta-645/release/p0/b4a-repro-pre-post.json",
+      "R1_empty_cache_oversized_copy_failure": {
+        "preBytes": -16192,
+        "postBytes": 0
+      },
+      "R2_existing_entry_oversized_copy_failure": {
+        "preBytes": -17856,
+        "postBytes": 16192,
+        "postPreservedExistingBytes": true
+      },
+      "R5_negative_counter_affects_store": {
+        "preBytesAfterTwo": -1664,
+        "postBytesAfterTwo": 16192,
+        "preExceedsMaxBytesAfterTwo": true,
+        "postWithinMaxBytesAfterTwo": true
+      },
+      "R3_R4_R6_preEqualsPost": true,
+      "otherBoundaryAllIdentical": true,
+      "regressionTests": "34/34 (tests/counterCacheByteAccountingCmd043.test.ts · 16항 + 혼합 3,000회)",
+      "mixedInvariants": {
+        "artifact": "docs/data/beta-645/release/p0/cache-ops-invariants.json",
+        "steps": 20000,
+        "preNegativeBytes": 4416,
+        "preMismatches": 5906,
+        "postNegativeBytes": 0,
+        "postMismatches": 0,
+        "postLimitViolations": 0,
+        "postInvariantsPass": true,
+        "copyFailureInjections": 3145,
+        "attemptedCopyFailureInjections": 3089,
+        "skippedOnFailedKeyInjections": 56,
+        "oversizedCopyFailureInjections": 733,
+        "storedCopyFailureInjections": 2356,
+        "injectionClassificationExplained": true,
+        "note": "3,145 = 3,089(실제 drawImage 주입) + 56(failedKeys 기등록으로 drawImage 미시도) · 3,089 = 733(과대 미저장) + 2,356(저장 항목). CMD-043 보완 56회 분류 재현 확인."
+      }
+    },
+    "p0b": {
+      "artifact": "docs/data/beta-645/release/p0/perf/analysis.json",
+      "envs": [
+        "desktop 1280×800 CPU 1×",
+        "mobile 390×844 CPU 4×",
+        "lowend 320×568 CPU 6×"
+      ],
+      "scenes": [
+        "boss-chrono (우선)",
+        "boss-gearknight"
+      ],
+      "paths": [
+        "F_normal (96f96d6 Beta 6.4.4 dist)",
+        "A_normal (Beta 6.4.5 dist)",
+        "A_recovered (1f 흔들림 복구)"
+      ],
+      "runsPerEnvScenePath": {
+        "desktop": 5,
+        "mobile": 5,
+        "lowend": 6
+      },
+      "measureMs": 2000,
+      "normalPathFpsDropUnder5Pct": true,
+      "worstFpsPct": -0.42,
+      "perEnv": {
+        "desktop": {
+          "chrono": {
+            "fpsPct": 0.0,
+            "p95": "16.8→16.7",
+            "over33Delta": 0,
+            "over50Delta": 0
+          },
+          "gearknight": {
+            "fpsPct": 0.0,
+            "p95": "16.7→16.7",
+            "over33Delta": 0,
+            "over50Delta": 0
+          }
+        },
+        "mobile": {
+          "chrono": {
+            "fpsPct": 0.0,
+            "p95": "16.7→16.8",
+            "over33Delta": 0,
+            "over50Delta": 0
+          },
+          "gearknight": {
+            "fpsPct": 0.0,
+            "p95": "16.7→16.8",
+            "over33Delta": 0,
+            "over50Delta": 0
+          }
+        },
+        "lowend": {
+          "chrono": {
+            "fpsPct": -0.42,
+            "F_fps": 59.75,
+            "A_fps": 59.5,
+            "p95": "16.8→16.8",
+            "p99": "25.1→33.3",
+            "over33Total": "11→7",
+            "over50Total": "2→0",
+            "counterUiMsPerFrame": "0.058→0.067"
+          },
+          "gearknight": {
+            "fpsPct": 0.41,
+            "p95": "16.75→16.8",
+            "over33Delta": 0,
+            "over50Delta": 0
+          }
+        }
+      },
+      "normalPathOver50Total": 0,
+      "persistentFallback": 0,
+      "labelFillIdTotalAllNormalRuns": 0,
+      "labelDrawNPerFrame": 1,
+      "recovery": {
+        "n": 32,
+        "over33": 0,
+        "over50": 0,
+        "maxMs": 13.5
+      },
+      "note": "Lowend chrono p99 +8.2ms 는 A 6회 중 단일 33.3ms 프레임 영향이며 over33Total 은 11→7·over50Total 2→0 로 후보가 적음. Desktop·Mobile·Lowend gear FPS Δ 0~+0.41%. 정상 경로 지속 폴백 0(모든 정상 실행 labelFillId/NonId 0·labelDrawNPerFrame 1)."
+    },
+    "p0c": {
+      "artifact": "docs/data/beta-645/release/p0/rollback.json",
+      "productOnlyRevert": {
+        "counterTextSpriteCacheSha256": "d11d9f8fb7fefa26be03701bcda41e4e5dd0f3311bec31749da59fe1d1fd09ef",
+        "byteIdenticalTo96f96d6": true,
+        "gitDiffLines": 0,
+        "newTestOnRevertedProduct": "rc=1 (음수 420·불일치 563·위반 983 — 제품 코드와 회귀 테스트 의존 관계)"
+      },
+      "fullRevert": {
+        "reverted": [
+          "44132bb release",
+          "e328789 test/chain",
+          "7429c6a product"
+        ],
+        "diffVs96f96d6SrcTestsPackageJsonPublicLines": 0,
+        "testFileRemoved": true,
+        "packageJsonTestChainHasCmd043": false,
+        "titleVersion": "Beta 6.4.4",
+        "patchNotesEntries": 43
+      }
+    }
+  },
+  "p1Release": {
+    "cherryPickDiffZero": true,
+    "releaseCommitFiles": [
+      "src/components/TitleScreen.tsx (Beta 6.4.4→Beta 6.4.5)",
+      "src/components/PatchNotesModal.tsx (+13: Beta 6.4.5 최상단 4항·안정성·ShieldCheck·2026.12.29 12:17 KST)"
+    ],
+    "patchNotes": {
+      "entries": 44,
+      "topVersion": "Beta 6.4.5",
+      "prevVersion": "Beta 6.4.4",
+      "tag": "안정성",
+      "icon": "ShieldCheck",
+      "date": "2026.12.29 12:17 KST",
+      "itemsConfirmedVerbatim": true
+    },
+    "existing43Preserved": true,
+    "excludedCandidatesAbsent": [
+      "BAL-06",
+      "SettingsModal 경량화",
+      "남은 시간 문자열 캐시 후보 B",
+      "기어 Path2D 1차"
+    ],
+    "productDiff96f96d6ToRelease": {
+      "src/game/counterTextSpriteCache.ts": "+12/−11",
+      "src/components/TitleScreen.tsx": "+1/−1",
+      "src/components/PatchNotesModal.tsx": "+13",
+      "tests/counterCacheByteAccountingCmd043.test.ts": "+592",
+      "package.json": "+4/−1",
+      "otherProductFiles": 0
+    }
+  },
+  "p2Gates": {
+    "1_latestMainFF": true,
+    "2_scopeAndExcluded": true,
+    "3_b4aR1R6": true,
+    "4_mixed20000": true,
+    "5_typecheck": {
+      "rc": 0,
+      "errors": 0
+    },
+    "6_eslintSrc": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 1,
+      "warningNote": "기존 BossBattle.tsx:1266 · 신규 0",
+      "fullRepoNote": "전체 eslint 121 problems(110 기존 errors + CMD-043 채택 테스트 unused const 1, 10 warnings) — 기준선 120 대비 +1 은 src 밖 채택 테스트 파일 "
+    },
+    "7_officialTests": {
+      "suites": 32,
+      "tests": 6694,
+      "allPass": true,
+      "mirrorGenerator": "255/255"
+    },
+    "8_framePacer": {
+      "passed": 64,
+      "failed": 0
+    },
+    "9_boundary_cache_caller": {
+      "boundary": "36/36 (guarded PURE_FILLTEXT_PRE_CMD012 · officialResult true)",
+      "cache": "19/19",
+      "caller": "5/5"
+    },
+    "10_cmd040Regression": {
+      "passed": 40,
+      "failed": 0
+    },
+    "11_isolatedEquivalence": {
+      "passed": 63,
+      "failed": 0
+    },
+    "12_realGame": {
+      "passed": 219,
+      "failed": 0,
+      "scenarios": 19,
+      "digest": "19/19",
+      "pngComparisons": 123,
+      "pngDiffZero": true
+    },
+    "13_gearContract_raster": {
+      "gearknightCacheContract": "12/12 (+A5 stats) ok",
+      "rasterBoundary": "19/19"
+    },
+    "14_mirrorG1Sfx": {
+      "G1": "278/278",
+      "delayed": 0,
+      "missed": 0,
+      "maxLag": 0,
+      "allPass": true
+    },
+    "15_storageNoticeQa": {
+      "passed": 64,
+      "failed": 0
+    },
+    "16_performance": "P0-B PASS (worst FPS -0.42% · persistent fallback 0)",
+    "17_viteBuild": {
+      "rc": 0,
+      "entry": "index-CdMpLPqR.js",
+      "entryBytes": 288995,
+      "entrySha256": "9f31a1779ae4ebad84612e2a329c283cea5d0e303e24184d1417bd6de61b058c",
+      "patchNotesModal": "PatchNotesModal-mPyZBy73.js 50815 B (+590)",
+      "rotateNotice": "RotateNotice-Cyp1mdFc.js 26270 B (-134, carried CMD-043)",
+      "battle": "BossBattle-DsEmhQpM.js 35766 B (±0)",
+      "glitchStrings": 0
+    },
+    "18_audioSha256": {
+      "tracks": 5,
+      "publicEqualsDistEqualsBaseline": true
+    },
+    "19_dbExternal": {
+      "dbWrites": 0,
+      "externalConfigChanges": 0,
+      "envChanges": 0
+    },
+    "20_rollbackVerified": true
+  },
+  "pushDeploy": {
+    "pushType": "일반 fast-forward push (force 0 · 태그 조작 0)",
+    "pushRange": "96f96d6..44132bb HEAD -> main",
+    "pushTimeKst": "2026-12-29 12:21:16–12:21:19 KST",
+    "actionsRunId": 52440265034,
+    "actionsRun": "build 12:21:28–12:21:55 KST · deploy 12:22:02–12:22:12 KST → completed success",
+    "pages": {
+      "index": "/BBS/assets/index-C6s_3Dhl.js 413524 B sha 10b90b8ef02f27073a798adead46c09a282a9090e8f6754afbfa5c79c28a004c (Beta 6.4.5 · 6.4.4 0)",
+      "patchChunk": "/BBS/assets/PatchNotesModal-BtOIJRDE.js 50815 B · 44 entries · 2026.12.29 12:17 KST",
+      "cacheChunk": "/BBS/assets/RotateNotice-bYjgV9rS.js 26270 B"
+    },
+    "vercel": {
+      "index": "/BBS/assets/index-CdMpLPqR.js 288995 B sha 9f31a177... = 로컬 env-less 빌드와 바이트 동일",
+      "patchChunk": "/BBS/assets/PatchNotesModal-mPyZBy73.js 50815 B = 로컬 빌드와 바이트 동일",
+      "cacheChunk": "/BBS/assets/RotateNotice-Cyp1mdFc.js 26270 B"
+    }
+  },
+  "liveSmoke": {
+    "script": "scripts/beta645LiveQa.mjs (기존 67 + B4a 5 = 72)",
+    "pages": {
+      "ok": true,
+      "checks": "72/72",
+      "dbWrites": 0,
+      "dbGets": 7,
+      "consoleErrors": 0,
+      "failedRequests": 0,
+      "shots": 19,
+      "artifact": "docs/data/beta-645/live/live-qa.json"
+    },
+    "vercel": {
+      "ok": true,
+      "checks": "72/72",
+      "dbWrites": 0,
+      "dbGets": 0,
+      "consoleErrors": 0,
+      "failedRequests": 0,
+      "shots": 19,
+      "artifact": "docs/data/beta-645/live/vercel/live-qa.json"
+    },
+    "b4aMethod": "68~71: 서빙 중인 라이브 청크(RotateNotice-*.js)에서 반격 라벨 캐시 모듈(snippet 3703 B)을 추출해 격리 브라우저 페이지에서 실 Canvas·강제 drawImage 실패로 stats.bytes 무결성 직접 검증 · 라이브 QA 훅 신설 0 · 앱 인스턴스·사용자 저장소·운영 DB 무접촉. 72: 주입 없이 실제 라이브 앱 페이지에서 정상 반격 UI·재도전·재입장·복구 검증.",
+    "b4aResults": {
+      "68_negativeBytesZero": "상한 1,000 B 강제 축소 → 정상 라벨(16,544 B) 미저장 → drawImage 1회 실패 후 stats.bytes 0 (음수 0) · failures 1 · 3회 호출 후 fallbacks 3 [Pages·Vercel 동일]",
+      "69_existingPreserved": "상한 30,000 B · 저장 항목 16,544 B 보유 중 과대 스프라이트(84,480 B) 복사 실패 → bytes 16,544 보존·entries 1 · 이후 적중 히트 +1·재빌드 0 [동일]",
+      "70_accurateRemovalNoDoubleSubtract": "저장 항목 16,544 B + 14,608 B → 첫 항목 drawImage 실패 후 entries 1·bytes 14,608(정확히 차감) · 추가 5회 호출에도 bytes 14,608 유지·failures 1(중복 차감 0) · 남은 항목 계속 히트 [동일]",
+      "71_postFailureStoreEvictLimit": "실패 후 신규 4항목 저장 58,432 B(entries 4) → setMaxBytes(2개분) 퇴출 entries 2·29,216 B → setMaxBytes(0) entries 0·bytes 0 → 상한 3개분 4항목 저장 시 퇴출 후 entries 3·43,824 B → setMaxEntries(2) entries 2·29,216 B [동일]",
+      "72_releaseInjectionRecovered": "주입 없는 실제 앱: 정상 반격 창 12프레임 전부 스프라이트(draw 12·fill 0, 첫 프레임 빌드) → 패배→다시 도전 8프레임 draw 8·fill 0 → 패배→타이틀→재입장 8프레임 draw 8·fill 0 · vtErrors 0 [동일]"
+    }
+  },
+  "forcePush": false,
+  "gptReview": null,
+  "nextCommand": null
+}
