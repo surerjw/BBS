@@ -69,7 +69,6 @@ function spriteBytesForMetrics(scale: number, x = 240, y = 432): number {
   return (ex - sx) * (ey - sy) * 4;
 }
 const SPRITE_BYTES = spriteBytesForMetrics(1); // 92×44×4 = 16,192 B
-const OVERSIZED_BYTES = spriteBytesForMetrics(2); // 152×56×4 = 34,048 B
 
 class World {
   createCanvasCalls = 0;
