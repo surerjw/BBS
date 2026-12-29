@@ -9,13 +9,14 @@ import PatchNotesModalLoader from './PatchNotesModalLoader';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
 import type { MirrorAttackId } from '../game/mirrorTitleMeta';
-import { PRACTICE_PATTERNS, MIRROR_PRACTICE_SELECTION_NONE, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, mirrorPracticeOptionPressed, nextMirrorPracticeSelection, practiceGuideText, practicePrimaryLabel, practiceTierNote, type MirrorPracticeSelection, type MirrorPracticeSelectionAction, type PracticeUiConfig } from '../game/practiceUi';
+import { PRACTICE_PATTERNS, MIRROR_PRACTICE_SELECTION_NONE, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, mirrorPracticeOptionPressed, mirrorPracticeSelectionFrom, nextMirrorPracticeSelection, practiceGuideText, practicePrimaryLabel, practiceTierNote, type MirrorPracticeSelection, type MirrorPracticeSelectionAction, type PracticeTier, type PracticeUiConfig } from '../game/practiceUi';
 import {
   formatDuration,
   formatReach,
   toLaunch,
   type BattleLaunch,
   type DifficultyOption,
+  type PracticeConfig,
 } from '../game/modes';
 import { bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, loadAchievements, subscribeAchievements, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
@@ -82,15 +83,21 @@ const BOSSES: Record<BossId, { title: string; name: string; en: string; descript
   },
 };
 
+const DEFAULT_PRACTICE_PATTERN = (id: BossId): GearAttackKind | AttackKind | VoidPattern | MirrorAttackId =>
+  id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'C1' : 'throw';
+
 export default function TitleScreen({
   initialBoss = 'chrono',
   initialOption = 'normal',
+  initialPractice = null,
   onStart,
   onBossSelect,
   onStartIntent,
 }: {
   initialBoss?: BossId;
   initialOption?: DifficultyOption;
+  /** CMD-20261225-051 PC-04 — 연습 패배 후 '패턴 선택으로' 돌아올 때 유지할 보스·패턴·티어·미러 옵션. */
+  initialPractice?: { bossId: BossId; practice: PracticeConfig } | null;
   onStart: (launch: BattleLaunch) => void;
   /** 현재 선택된 보스가 바뀔 때 알려 준다(선택 보스 사전 로딩용, CMD-20261224-004). */
   onBossSelect?: (boss: BossId) => void;
@@ -134,8 +141,16 @@ export default function TitleScreen({
     setPatchNotesAttempt((n) => n + 1);
   }, []);
   const markPatchNotesFailed = useCallback(() => setPatchNotesFailed(true), []);
-  const [showPracticeSelect, setShowPracticeSelect] = useState(false);
-  const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind | VoidPattern | MirrorAttackId>('throw');
+  const [showPracticeSelect, setShowPracticeSelect] = useState(Boolean(initialPractice));
+  const initialPracticeBoss = initialPractice?.bossId;
+  const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind | VoidPattern | MirrorAttackId>(() => {
+    if (initialPractice && PRACTICE_PATTERNS[initialPractice.bossId].some((option) => option.value === initialPractice.practice.pattern)) {
+      return initialPractice.practice.pattern;
+    }
+    return DEFAULT_PRACTICE_PATTERN(initialPracticeBoss ?? 'gearknight');
+  });
+  // CMD-20261225-051 PC-04: '패턴 선택으로' 복귀 시 직전 티어를 표시한다.
+  const [returnedPracticeTier, setReturnedPracticeTier] = useState<PracticeTier | null>(initialPractice?.practice.tier ?? null);
   // Mirror 연습 전용 진입 선택(단계·무한 사이클·반격 타이밍·최종 폭주).
   // CMD-20261225-049 DEF-01: 선택값은 하나의 실행 모드만 표현한다(practiceUi의 순수 전이 함수 사용).
   const [mirrorSelection, setMirrorSelection] = useState<MirrorPracticeSelection>(MIRROR_PRACTICE_SELECTION_NONE);
@@ -145,10 +160,18 @@ export default function TitleScreen({
   const mirrorRampagePractice = mirrorSelection.rampage;
   const updateMirrorSelection = (action: MirrorPracticeSelectionAction) =>
     setMirrorSelection((prev) => nextMirrorPracticeSelection(prev, action));
-  const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
+  // CMD-20261225-051 PC-04 — '패턴 선택으로' 복귀 시 미러 옵션을 단일 전이 함수로 한 번만 복원한다.
+  const initialPracticeAppliedRef = useRef(false);
+  useEffect(() => {
+    if (initialPracticeAppliedRef.current) return;
+    initialPracticeAppliedRef.current = true;
+    if (!initialPractice || initialPractice.bossId !== 'mirror') return;
+    updateMirrorSelection({ kind: 'restore', selection: mirrorPracticeSelectionFrom(initialPractice.practice) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>(initialPracticeBoss ?? 'gearknight');
   const practicePatterns = PRACTICE_PATTERNS[selectedPracticeBoss];
-  const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern | MirrorAttackId =>
-    id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'C1' : 'throw';
+  const defaultPracticePattern = DEFAULT_PRACTICE_PATTERN;
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
   const boss = BOSSES[selectedBoss];
 
@@ -305,7 +328,7 @@ export default function TitleScreen({
             <div className="w-full flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setShowPracticeSelect(false)}
+                onClick={() => { setShowPracticeSelect(false); setReturnedPracticeTier(null); }}
                 className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-sm text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" /> 타이틀로 돌아가기
@@ -433,7 +456,9 @@ export default function TitleScreen({
                     onClick={() => startPractice('basic')}
                     className="min-h-[48px] rounded-lg border border-slate-600 bg-slate-950/70 px-2.5 py-2 text-left transition-colors hover:border-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
-                    <span className="text-sm font-bold text-slate-200">기본형</span>
+                    <span className="text-sm font-bold text-slate-200">기본형{returnedPracticeTier === 'basic' && (
+                      <span className="ml-1.5 rounded bg-cyan-400/20 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">최근 선택</span>
+                    )}</span>
                     <p className="mt-0.5 text-[11px] text-slate-400">기본형으로 바로 시작</p>
                   </button>
                   <button
@@ -441,7 +466,9 @@ export default function TitleScreen({
                     onClick={() => startPractice('enhanced')}
                     className="min-h-[48px] rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 py-2 text-left transition-colors hover:border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
-                    <span className="text-sm font-bold text-amber-200">강화형</span>
+                    <span className="text-sm font-bold text-amber-200">강화형{returnedPracticeTier === 'enhanced' && (
+                      <span className="ml-1.5 rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">최근 선택</span>
+                    )}</span>
                     <p className="mt-0.5 text-[11px] text-slate-400">강화형으로 바로 시작</p>
                   </button>
                 </div>
@@ -566,7 +593,7 @@ export default function TitleScreen({
                 ))}
               </div>
             </div>
-            <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(defaultPracticePattern(selectedBoss)); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
+            <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(defaultPracticePattern(selectedBoss)); setReturnedPracticeTier(null); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
               <Cog className="w-5 h-5" /> 패턴 연습
             </button>
             <button

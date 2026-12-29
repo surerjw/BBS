@@ -1,0 +1,641 @@
+{
+  "cmd": "CMD-20261225-051",
+  "at": "2026-12-29",
+  "baselineLive": "Beta 6.4.6 b845b5e",
+  "originMainBefore": "a9a9c93",
+  "originMainAfterP0": "477e5e3",
+  "worktree": "/workspace/BBS_practice_ux_phase2_cmd051",
+  "branch": "tmp/practice-ux-phase2-cmd051",
+  "passed": 22,
+  "total": 22,
+  "checks": [
+    {
+      "name": "P0 origin/main ff push 반영(477e5e3)",
+      "pass": true,
+      "detail": {
+        "originMain": "477e5e3818fe00601d6b3ae5a8add1d52169ecdc"
+      }
+    },
+    {
+      "name": "P0 Actions success(run 52474317220)",
+      "pass": true,
+      "detail": {
+        "run": "52474317220",
+        "conclusion": "success",
+        "updatedAt": "2026-12-29T07:38:11Z"
+      }
+    },
+    {
+      "name": "P0 라이브 Pages/Vercel Beta 6.4.6 유지",
+      "pass": true,
+      "detail": {
+        "pages": "index-nsATOgKH.js 425008 B sha256 0d51c32b…",
+        "vercel": "index-CRBaFjHa.js 300484 B sha256 c0e990a2…"
+      }
+    },
+    {
+      "name": "P0 push 범위 제품/public/package diff 0",
+      "pass": true,
+      "detail": {
+        "files": 0
+      }
+    },
+    {
+      "name": "P0 비밀값 스캔 0·과거 문서 삭제 줄 0",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "P0 QA_ASSET_REGISTRY 7자산 IN_MAIN 갱신",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "P4 32조합(4보스×4패턴×기본/강화) 진입·표시·레이아웃",
+      "pass": true,
+      "detail": {
+        "pass": 455,
+        "fail": 0,
+        "combos": 32,
+        "layouts": 8,
+        "dbRequests": 0,
+        "storageUnchanged": true
+      }
+    },
+    {
+      "name": "P1 PC-03 패턴 다시·일시정지/재개·회전/숨김·20회 연속 재시작",
+      "pass": true,
+      "detail": {
+        "pass": 115,
+        "fail": 0,
+        "bosses": [
+          "chrono",
+          "gearknight",
+          "void"
+        ],
+        "mirror": {
+          "st1Overlay": "bossTurn",
+          "st2Overlay": "paused",
+          "clock1": 53,
+          "st4clock": 54
+        }
+      }
+    },
+    {
+      "name": "P2 PC-04 패배 후 연습 동선 3버튼·선택 복귀·타이틀 + 비연습 불변",
+      "pass": true,
+      "detail": {
+        "pass": 104,
+        "fail": 0,
+        "bosses": [
+          "chrono",
+          "gearknight",
+          "void",
+          "mirror"
+        ],
+        "nonPractice": [
+          {
+            "boss": "chrono",
+            "diff": "불가능",
+            "card": "불가능",
+            "layout": [
+              "다시 도전",
+              "타이틀로"
+            ]
+          },
+          {
+            "boss": "gearknight",
+            "diff": "일반",
+            "card": "보통",
+            "layout": [
+              "다시 도전",
+              "타이틀로"
+            ]
+          },
+          {
+            "boss": "gearknight",
+            "diff": "무한",
+            "card": "무한",
+            "layout": [
+              "다시 도전",
+              "타이틀로"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "P3 보이드 공간 압축 전 주기 동일 시드 비교(기본=강화) + 미적용 표시",
+      "pass": true,
+      "detail": {
+        "reactivationFramesBasic": [
+          0,
+          450,
+          900,
+          1350
+        ],
+        "reactivationFramesEnhanced": [
+          0,
+          450,
+          900,
+          1350
+        ],
+        "reactivationInterval": 450,
+        "patternFrames": 414,
+        "restFrames": 36,
+        "everyFrameDigestIdentical": true,
+        "eventSequenceIdentical": true,
+        "totalDamageBasic": 0,
+        "totalDamageEnhanced": 0,
+        "bulletsEndBasic": 0,
+        "bulletsEndEnhanced": 0,
+        "depthBasic": 0.3914,
+        "depthEnhanced": 0.3914,
+        "depthExpected": 0.3914,
+        "halfWBasic": 230.215,
+        "halfWEnhanced": 230.215
+      }
+    },
+    {
+      "name": "P5 공식 테스트 35스위트 전부 통과",
+      "pass": true,
+      "detail": {
+        "suites": 35,
+        "total": 15597,
+        "baseline34": "15,446",
+        "delta": "practice-ux-cmd048 533→534(+1 계약 정정) + practice-ux2-cmd051 150"
+      }
+    },
+    {
+      "name": "P5 frame-pacer 64/64",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "P5 typecheck 0 errors",
+      "pass": true,
+      "detail": {
+        "log": "gate/runlogs/typecheck.txt"
+      }
+    },
+    {
+      "name": "P5 ESLint src 0 errors·신규 경고 0",
+      "pass": true,
+      "detail": {
+        "src": "0 errors, 1 warning(기존 BossBattle exhaustive-deps)",
+        "total": "120 problems (110 errors, 10 warnings) = CMD-050 기준 120과 동일"
+      }
+    },
+    {
+      "name": "P5 Vite build 성공",
+      "pass": true,
+      "detail": {
+        "index": "index-DtwSN8sR.js",
+        "bytes": 301695,
+        "sha256": "9cf6616a510a7399fb37db8877fc7a3773f3f98449e2492ae70069c38bc22a88"
+      }
+    },
+    {
+      "name": "P5 타이틀·전투 진입 성능 비회귀(5환경·레이아웃 54/54)",
+      "pass": true,
+      "detail": {
+        "summary": {
+          "desktop": {
+            "title": {
+              "base": {
+                "runs": [
+                  34.5,
+                  41.9,
+                  42.1
+                ],
+                "median": 41.9,
+                "min": 34.5,
+                "max": 42.1
+              },
+              "cand": {
+                "runs": [
+                  39.8,
+                  33.4,
+                  46
+                ],
+                "median": 39.8,
+                "min": 33.4,
+                "max": 46
+              },
+              "deltaPct": -5,
+              "worse5Pct": false
+            },
+            "practice": {
+              "base": {
+                "runs": [
+                  107,
+                  53.4,
+                  47.7
+                ],
+                "median": 53.4,
+                "min": 47.7,
+                "max": 107
+              },
+              "cand": {
+                "runs": [
+                  46.9,
+                  48.2,
+                  57.9
+                ],
+                "median": 48.2,
+                "min": 46.9,
+                "max": 57.9
+              },
+              "deltaPct": -9.7,
+              "worse5Pct": false
+            },
+            "battle": {
+              "base": {
+                "runs": [
+                  81.3,
+                  82.4,
+                  81.7
+                ],
+                "median": 81.7,
+                "min": 81.3,
+                "max": 82.4
+              },
+              "cand": {
+                "runs": [
+                  80.1,
+                  80.2,
+                  80.6
+                ],
+                "median": 80.2,
+                "min": 80.1,
+                "max": 80.6
+              },
+              "deltaPct": -1.8,
+              "worse5Pct": false
+            },
+            "flags": []
+          },
+          "mobile": {
+            "title": {
+              "base": {
+                "runs": [
+                  101.9,
+                  78.4,
+                  85.2,
+                  67.5,
+                  86.3
+                ],
+                "median": 85.2,
+                "min": 67.5,
+                "max": 101.9
+              },
+              "cand": {
+                "runs": [
+                  82.1,
+                  77.1,
+                  71.3,
+                  84,
+                  84.5
+                ],
+                "median": 82.1,
+                "min": 71.3,
+                "max": 84.5
+              },
+              "deltaPct": -3.6,
+              "worse5Pct": false
+            },
+            "practice": {
+              "base": {
+                "runs": [
+                  335.4,
+                  253.9,
+                  260.9,
+                  251.4,
+                  238.4
+                ],
+                "median": 253.9,
+                "min": 238.4,
+                "max": 335.4
+              },
+              "cand": {
+                "runs": [
+                  321.2,
+                  235.6,
+                  235.5,
+                  243.9,
+                  246.1
+                ],
+                "median": 243.9,
+                "min": 235.5,
+                "max": 321.2
+              },
+              "deltaPct": -3.9,
+              "worse5Pct": false
+            },
+            "battle": {
+              "base": {
+                "runs": [
+                  152.8,
+                  128.8,
+                  126.3,
+                  128.4,
+                  126.7
+                ],
+                "median": 128.4,
+                "min": 126.3,
+                "max": 152.8
+              },
+              "cand": {
+                "runs": [
+                  152.4,
+                  128.1,
+                  128.9,
+                  129.7,
+                  130.9
+                ],
+                "median": 129.7,
+                "min": 128.1,
+                "max": 152.4
+              },
+              "deltaPct": 1,
+              "worse5Pct": false
+            },
+            "flags": []
+          },
+          "lowend": {
+            "title": {
+              "base": {
+                "runs": [
+                  125.4,
+                  121.9,
+                  128.5
+                ],
+                "median": 125.4,
+                "min": 121.9,
+                "max": 128.5
+              },
+              "cand": {
+                "runs": [
+                  135.3,
+                  134.5,
+                  127.7
+                ],
+                "median": 134.5,
+                "min": 127.7,
+                "max": 135.3
+              },
+              "deltaPct": 7.3,
+              "worse5Pct": true
+            },
+            "practice": {
+              "base": {
+                "runs": [
+                  537.2,
+                  497,
+                  477.7
+                ],
+                "median": 497,
+                "min": 477.7,
+                "max": 537.2
+              },
+              "cand": {
+                "runs": [
+                  511.6,
+                  599,
+                  509.4
+                ],
+                "median": 511.6,
+                "min": 509.4,
+                "max": 599
+              },
+              "deltaPct": 2.9,
+              "worse5Pct": false
+            },
+            "battle": {
+              "base": {
+                "runs": [
+                  155.9,
+                  144.6,
+                  172.2
+                ],
+                "median": 155.9,
+                "min": 144.6,
+                "max": 172.2
+              },
+              "cand": {
+                "runs": [
+                  181.4,
+                  170.1,
+                  153.4
+                ],
+                "median": 170.1,
+                "min": 153.4,
+                "max": 181.4
+              },
+              "deltaPct": 9.1,
+              "worse5Pct": true
+            },
+            "flags": [
+              "titleInteractiveMs 중앙값 +7.3% (125.4→134.5ms)",
+              "battleEntryMs 중앙값 +9.1% (155.9→170.1ms)",
+              "dclMs 중앙값 +5.5% (54.8→57.8ms)",
+              "loadMs 중앙값 +7.8% (56.5→60.9ms)"
+            ]
+          },
+          "tablet": {
+            "title": {
+              "base": {
+                "runs": [
+                  46.9,
+                  41.3,
+                  41.8
+                ],
+                "median": 41.8,
+                "min": 41.3,
+                "max": 46.9
+              },
+              "cand": {
+                "runs": [
+                  42.1,
+                  44,
+                  45.2
+                ],
+                "median": 44,
+                "min": 42.1,
+                "max": 45.2
+              },
+              "deltaPct": 5.3,
+              "worse5Pct": true
+            },
+            "practice": {
+              "base": {
+                "runs": [
+                  174.2,
+                  118.2,
+                  121.6
+                ],
+                "median": 121.6,
+                "min": 118.2,
+                "max": 174.2
+              },
+              "cand": {
+                "runs": [
+                  115.3,
+                  125.8,
+                  127.3
+                ],
+                "median": 125.8,
+                "min": 115.3,
+                "max": 127.3
+              },
+              "deltaPct": 3.5,
+              "worse5Pct": false
+            },
+            "battle": {
+              "base": {
+                "runs": [
+                  97.9,
+                  97.3,
+                  97.6
+                ],
+                "median": 97.6,
+                "min": 97.3,
+                "max": 97.9
+              },
+              "cand": {
+                "runs": [
+                  97.5,
+                  97.9,
+                  97.9
+                ],
+                "median": 97.9,
+                "min": 97.5,
+                "max": 97.9
+              },
+              "deltaPct": 0.3,
+              "worse5Pct": false
+            },
+            "flags": [
+              "titleInteractiveMs 중앙값 +5.3% (41.8→44ms)",
+              "dclMs 중앙값 +5.5% (16.5→17.4ms)"
+            ]
+          },
+          "largefont": {
+            "title": {
+              "base": {
+                "runs": [
+                  41.2,
+                  47.7,
+                  35.9
+                ],
+                "median": 41.2,
+                "min": 35.9,
+                "max": 47.7
+              },
+              "cand": {
+                "runs": [
+                  42.8,
+                  45.5,
+                  42.5
+                ],
+                "median": 42.8,
+                "min": 42.5,
+                "max": 45.5
+              },
+              "deltaPct": 3.9,
+              "worse5Pct": false
+            },
+            "practice": {
+              "base": {
+                "runs": [
+                  129.3,
+                  122.6,
+                  126.8
+                ],
+                "median": 126.8,
+                "min": 122.6,
+                "max": 129.3
+              },
+              "cand": {
+                "runs": [
+                  117.3,
+                  120,
+                  129
+                ],
+                "median": 120,
+                "min": 117.3,
+                "max": 129
+              },
+              "deltaPct": -5.4,
+              "worse5Pct": false
+            },
+            "battle": {
+              "base": {
+                "runs": [
+                  97.2,
+                  97.5,
+                  97.8
+                ],
+                "median": 97.5,
+                "min": 97.2,
+                "max": 97.8
+              },
+              "cand": {
+                "runs": [
+                  98,
+                  97.4,
+                  97.9
+                ],
+                "median": 97.9,
+                "min": 97.4,
+                "max": 98
+              },
+              "deltaPct": 0.4,
+              "worse5Pct": false
+            },
+            "flags": []
+          }
+        }
+      }
+    },
+    {
+      "name": "P5 음원 5트랙 SHA-256 불변",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "P5 Glitch/Root 변경 0·dist glitch 0",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "P5 일반 전투 공격 로직·판정 수치 변경 0(src/game 엔진 파일 0)",
+      "pass": true,
+      "detail": {
+        "changed": "src/game/practiceUi.ts only"
+      }
+    },
+    {
+      "name": "P5 버전·패치노트 변경 0(Beta 6.4.6, 6.4.7 표기 0)",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "P5 운영 DB 쓰기 0",
+      "pass": true,
+      "detail": {
+        "qa": 0,
+        "controls": 0,
+        "defeat": 0
+      }
+    },
+    {
+      "name": "P5 제품 후보 push·배포 0(로컬 브랜치만)",
+      "pass": true,
+      "detail": {
+        "branch": "tmp/practice-ux-phase2-cmd051",
+        "originMain": "477e5e3818fe00601d6b3ae5a8add1d52169ecdc"
+      }
+    }
+  ]
+}

@@ -185,13 +185,16 @@ export function practicePrimaryLabel(config: PracticeUiConfig): string {
  * - 크로노: 강화형 = hard 수치. 단 검격 레이저(blades)는 현재 연습 난이도(1단계 고정)에서
  *   normal·hard 산출이 동일하다(실측: `practiceUxCmd048Engine.mjs` digest).
  * - 기어 나이트: 강화 플래그가 throw·slash에만 적용된다(rotor·chain은 차이 없음).
- * - 보이드: 강화형 수치(bulletBonus 4·speedScale 1.06·cadenceScale 0.88)가 네 패턴 모두에 적용된다.
+ * - 보이드: 강화형 수치(bulletBonus 4·speedScale 1.06·cadenceScale 0.88)가 붕괴·반전·궤도에 적용된다.
+ *   단 공간 압축(compress)은 탄환을 쓰지 않고, 재발동 게이트가 phase=idle일 때만 통과해 실제
+ *   재발동 간격이 쿨다운(cadenceScale)과 무관하게 450f로 같다(수축 깊이·판정·중력도 동일 ·
+ *   CMD-20261225-051 P3 동일 시드 전 주기 실측).
  * - 미러: 패턴·단계 연습에만 적용된다(무한 사이클·반격 타이밍·최종 폭주는 미적용).
  */
 export function practiceTierApplies(config: PracticeUiConfig): boolean {
   if (config.bossId === 'chrono') return config.pattern !== 'blades';
   if (config.bossId === 'gearknight') return config.pattern === 'throw' || config.pattern === 'slash';
-  if (config.bossId === 'void') return true;
+  if (config.bossId === 'void') return config.pattern !== 'compress';
   const kind = mirrorPracticeKindFrom(config);
   return kind === 'pattern' || kind === 'stage';
 }
@@ -227,7 +230,7 @@ export function practiceTierNote(config: PracticeUiConfig): string {
     if (config.pattern === 'orbit') {
       return '공통 강화 설정은 탄환 수 +4 · 속도 ×1.06 · 주기 ×0.88이며, 궤도 탄막에는 궤도탄 +4 · 궤도 2바퀴 회전 뒤 방출(기본형 1바퀴) · 방출 속도 ×1.06 · 재발동 주기 ×0.88이 적용됩니다.';
     }
-    return '공통 강화 설정은 탄환 수 +4 · 속도 ×1.06 · 주기 ×0.88이지만, 공간 압축은 수축 깊이와 실제 재발동 간격(450f)이 기본형과 같아 차이가 없습니다.';
+    return '공간 압축은 기본형과 강화형의 실제 차이가 없습니다. 공통 강화 설정(탄환 +4·속도 ×1.06·주기 ×0.88) 중 이 패턴에 쓰이는 값이 없고, 수축 깊이·예고·수축·유지·확장·재발동 간격(450f)·중력·판정이 모두 같습니다.';
   }
   const kind = mirrorPracticeKindFrom(config);
   if (kind === 'pattern') {
@@ -262,7 +265,22 @@ export type MirrorPracticeSelectionAction =
   | { kind: 'stage'; stage: 0 | 1 | 2 | 3 | 4 }
   | { kind: 'cycle'; cycle: number }
   | { kind: 'counter' }
-  | { kind: 'rampage' };
+  | { kind: 'rampage' }
+  /** CMD-20261225-051 PC-04 — '패턴 선택으로' 복귀 시 직전 미러 선택값 복원(단일 전이 경로 유지). */
+  | { kind: 'restore'; selection: MirrorPracticeSelection };
+
+/** 미러 연습 설정값(진입 launch·복귀 상태)을 단일 선택 상태로 변환한다(순수 함수). */
+export function mirrorPracticeSelectionFrom(
+  config: Pick<PracticeUiConfig, 'mirrorStage' | 'mirrorCycle' | 'mirrorCounterOnly' | 'mirrorRampage'>,
+): MirrorPracticeSelection {
+  const stage = Math.min(4, Math.max(0, Math.floor(config.mirrorStage ?? 0)));
+  return {
+    stage: stage as 0 | 1 | 2 | 3 | 4,
+    cycle: Math.max(0, Math.floor(config.mirrorCycle ?? 0)),
+    counterOnly: Boolean(config.mirrorCounterOnly),
+    rampage: Boolean(config.mirrorRampage),
+  };
+}
 
 /**
  * 미러 연습 선택 전이(순수 함수).
@@ -276,6 +294,7 @@ export function nextMirrorPracticeSelection(
   current: MirrorPracticeSelection,
   action: MirrorPracticeSelectionAction,
 ): MirrorPracticeSelection {
+  if (action.kind === 'restore') return { ...action.selection };
   if (action.kind === 'stage') {
     if (action.stage === 0) return { ...MIRROR_PRACTICE_SELECTION_NONE };
     return { stage: action.stage, cycle: 0, counterOnly: false, rampage: false };

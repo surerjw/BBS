@@ -152,7 +152,7 @@ interface MirrorSceneState {
   fx: FxState;
 }
 
-export default function MirrorBattle({ onExit, launch }: { onExit: () => void; launch: BattleLaunch }) {
+export default function MirrorBattle({ onExit, launch, onPracticeSelect }: { onExit: () => void; launch: BattleLaunch; onPracticeSelect?: () => void }) {
   const { mode, difficulty } = launch;
   const isPractice = mode === 'practice';
   const isEndless = mode === 'endless';
@@ -558,11 +558,15 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
       if (pauseIfPlaying()) rotatedPauseRef.current = true;
       return;
     }
-    if (rotatedPauseRef.current) {
-      rotatedPauseRef.current = false;
-      resumeRun();
-      setMessage('세로 화면으로 돌아왔습니다. 전투를 이어갑니다.');
+    if (!rotatedPauseRef.current) return;
+    rotatedPauseRef.current = false;
+    if (document.visibilityState === 'hidden') {
+      // CMD-20261225-051: 탭이 숨겨진 채 회전이 풀렸다 — 보이지 않는 동안 자동 재개하지 않는다.
+      setMessage('세로 화면으로 돌아왔습니다. 계속하려면 아래 버튼을 누르세요.');
+      return;
     }
+    resumeRun();
+    setMessage('세로 화면으로 돌아왔습니다. 전투를 이어갑니다.');
   }, [landscapeGate, pauseIfPlaying, resumeRun]);
 
   const resetGame = useCallback(() => {
@@ -648,6 +652,9 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
     landCounter(isPerfectTiming(stateRef.current.counterTimer, mirrorCounterWindow(current)));
   }, [landCounter]);
 
+  const resultEnterRef = useRef<() => void>(() => {});
+  resultEnterRef.current = isPractice ? restartPattern : resetGame;
+
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (KEYS[event.code]) {
@@ -663,7 +670,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
         else if (current.overlay === 'playerTurn') attackBoss();
       }
       if (event.code === 'Enter' && !event.repeat && (flowRef.current.overlay === 'victory' || flowRef.current.overlay === 'defeat')) {
-        resetGameRef.current();
+        resultEnterRef.current();
       }
     };
     const up = (event: KeyboardEvent) => stateRef.current.keys.delete(event.code);
@@ -1186,20 +1193,43 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
             {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
             {!isPractice && <StorageLimitNotice className="mx-auto max-w-sm" />}
-            <div className="flex justify-center gap-3">
-              <button
-                onClick={resetGame}
-                className="rounded-full bg-teal-300 px-6 py-2.5 font-bold text-slate-950 transition-colors hover:bg-white"
-              >
-                다시 도전
-              </button>
-              <button
-                onClick={onExit}
-                className="rounded-full border border-teal-500/40 px-6 py-2.5 text-teal-200 transition-colors hover:bg-teal-500/10"
-              >
-                타이틀로
-              </button>
-            </div>
+            {isPractice ? (
+              <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+                <button
+                  onClick={restartPattern}
+                  className="min-h-[44px] rounded-full bg-teal-300 px-5 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-white"
+                >
+                  같은 패턴 다시
+                </button>
+                <button
+                  onClick={() => onPracticeSelect?.()}
+                  className="min-h-[44px] rounded-full border border-teal-400/60 bg-teal-400/10 px-5 py-2.5 text-sm font-bold text-teal-100 transition-colors hover:bg-teal-400/20"
+                >
+                  패턴 선택으로
+                </button>
+                <button
+                  onClick={onExit}
+                  className="min-h-[44px] rounded-full border border-teal-500/40 px-5 py-2.5 text-sm text-teal-200 transition-colors hover:bg-teal-500/10"
+                >
+                  타이틀로
+                </button>
+              </div>
+            ) : (
+              <div className="flex justify-center gap-3">
+                <button
+                  onClick={resetGame}
+                  className="rounded-full bg-teal-300 px-6 py-2.5 font-bold text-slate-950 transition-colors hover:bg-white"
+                >
+                  다시 도전
+                </button>
+                <button
+                  onClick={onExit}
+                  className="rounded-full border border-teal-500/40 px-6 py-2.5 text-teal-200 transition-colors hover:bg-teal-500/10"
+                >
+                  타이틀로
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

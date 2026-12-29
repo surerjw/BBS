@@ -14,7 +14,7 @@ import {
 import TitleScreen from './components/TitleScreen';
 import { sound } from './game/sound';
 import type { BossId } from './game/types';
-import { toOption, type BattleLaunch, type DifficultyOption } from './game/modes';
+import { toOption, type BattleLaunch, type DifficultyOption, type PracticeConfig } from './game/modes';
 import { parsePlaytestLaunch } from './game/playtest';
 
 const BOSS_CHUNK_PREFIX: Record<BossId, string> = {
@@ -50,7 +50,7 @@ function extractChunkUrl(error: unknown, boss: BossId): string | null {
   return null;
 }
 
-type BattleProps = { onExit: () => void; launch: BattleLaunch };
+type BattleProps = { onExit: () => void; launch: BattleLaunch; onPracticeSelect?: () => void };
 type BattleComponent = ComponentType<BattleProps>;
 type BattleModule = { default: BattleComponent };
 
@@ -225,6 +225,8 @@ function App() {
   );
   // 타이틀로 돌아왔을 때 직전 선택(난이도 카드)을 그대로 복원한다(B-04).
   const [option, setOption] = useState<DifficultyOption>('normal');
+  // CMD-20261225-051 PC-04 — 연습 패배 화면의 '패턴 선택으로' 복귀 시 보스·패턴·티어·미러 옵션을 유지한다.
+  const [practiceReturn, setPracticeReturn] = useState<{ bossId: BossId; practice: PracticeConfig } | null>(null);
   // 로딩 실패 후 "다시 시도" 횟수. 값이 바뀌면 새 lazy 컴포넌트와 새 에러 바운더리를 만든다.
   const [loadAttempt, setLoadAttempt] = useState(0);
   // 보스별 누적 실패 횟수 — 같은 보스가 다시 실패하면(타이틀 복귀 후 포함) 새로고침 안내를 보여 준다.
@@ -278,8 +280,22 @@ function App() {
     screenRef.current = 'title';
     lazyCacheRef.current = null;
     setLoadAttempt(0);
+    setPracticeReturn(null);
     setScreen('title');
   }, []);
+
+  /** CMD-20261225-051 PC-04 — 연습 패배 후 '패턴 선택으로': 같은 보스·패턴·티어로 연습 선택 화면을 다시 연다. */
+  const returnToPracticeSelect = useCallback(() => {
+    if (!launch.practice) {
+      goTitle();
+      return;
+    }
+    screenRef.current = 'title';
+    lazyCacheRef.current = null;
+    setLoadAttempt(0);
+    setPracticeReturn({ bossId: launch.bossId, practice: { ...launch.practice } });
+    setScreen('title');
+  }, [goTitle, launch]);
 
   // 선택 보스 1종 사전 로딩. 타이틀이 조작 가능해진 뒤(첫 진입은 유휴 시점, 이후는 디바운스) 동적 import만 한다.
   // 전투 컴포넌트를 마운트하지 않으므로 공격·기록·DB 요청·BGM 전환은 일어나지 않는다.
@@ -336,6 +352,7 @@ function App() {
     screenRef.current = next.bossId;
     lazyCacheRef.current = null;
     setLoadAttempt(0);
+    setPracticeReturn(null);
     setLaunch(next);
     setOption(toOption(next));
     setScreen(next.bossId);
@@ -386,6 +403,7 @@ function App() {
     <TitleScreen
       initialBoss={launch.bossId}
       initialOption={option}
+      initialPractice={practiceReturn}
       onStart={start}
       onBossSelect={handleBossSelect}
       onStartIntent={preloadOnEntryIntent}
@@ -400,7 +418,7 @@ function App() {
       onFailure={noteFailure}
     >
       <Suspense fallback={<BattleLoading boss={activeBoss} onCancel={goTitle} />}>
-        <LazyBattle onExit={goTitle} launch={launch} />
+        <LazyBattle onExit={goTitle} launch={launch} onPracticeSelect={returnToPracticeSelect} />
       </Suspense>
     </BattleErrorBoundary>
   );

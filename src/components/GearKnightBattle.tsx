@@ -217,7 +217,7 @@ function attackDurationFor(mode: RunMode, cycle: number): number {
   return ATTACK_DURATION;
 }
 
-export default function GearKnightBattle({ onExit, launch }: { onExit: () => void; launch: BattleLaunch }) {
+export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: { onExit: () => void; launch: BattleLaunch; onPracticeSelect?: () => void }) {
   const { mode, difficulty } = launch;
   const isPractice = mode === 'practice';
   const practicePattern = isPractice ? (launch.practice?.pattern as GearAttackKind | undefined) : undefined;
@@ -508,6 +508,27 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     if (pausedFromRef.current === 'transition') resumeTransition();
   }, [resumeTransition]);
 
+  /**
+   * CMD-20261225-051 PC-03 — 연습 전용 수동 일시정지/재개.
+   * 수동 일시정지는 rotatedPauseRef를 세우지 않는다 — 탭 가시성 회복·회전 복귀로 자동 재개되지 않는다.
+   */
+  const togglePracticePause = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay === 'paused') {
+      resumeRun();
+      return;
+    }
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn' && s.overlay !== 'transition') return;
+    pausedFromRef.current = s.overlay;
+    s.keys.clear();
+    s.joystick = { x: 0, y: 0 };
+    if (s.overlay === 'transition') holdTransition();
+    clockRef.current.pause();
+    s.overlay = 'paused';
+    setOverlay('paused');
+    setMessage('일시정지 — 패턴을 멈췄습니다. 재개를 누르면 이어집니다.');
+  }, [holdTransition, resumeRun]);
+
   // MH-01: 가로·저높이 화면에서는 전투를 멈추고 세로 전환 안내만 보여 준다.
   // 세로로 돌아오면 같은 판을 그대로 이어 간다(재개 시 무적 90f).
   const landscapeGate = useLandscapeGate();
@@ -517,11 +538,15 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
       if (pauseIfPlaying('rotate')) rotatedPauseRef.current = true;
       return;
     }
-    if (rotatedPauseRef.current) {
-      rotatedPauseRef.current = false;
-      resumeRun();
-      setMessage('세로 화면으로 돌아왔습니다. 전투를 이어갑니다.');
+    if (!rotatedPauseRef.current) return;
+    rotatedPauseRef.current = false;
+    if (document.visibilityState === 'hidden') {
+      // CMD-20261225-051: 탭이 숨겨진 채 회전이 풀렸다 — 보이지 않는 동안 자동 재개하지 않는다.
+      setMessage('세로 화면으로 돌아왔습니다. 계속하려면 아래 버튼을 누르세요.');
+      return;
     }
+    resumeRun();
+    setMessage('세로 화면으로 돌아왔습니다. 전투를 이어갑니다.');
   }, [landscapeGate, pauseIfPlaying, resumeRun]);
 
   // 무한모드 진행 중 이탈은 기록되지 않는다(R8). 한 번 더 눌러야 나간다.
@@ -893,7 +918,9 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         }
       }
       if (e.code === 'Enter' && !e.repeat && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
-        resetGameRef.current();
+        // 연습은 인트로 없이 같은 패턴을 곧바로 다시 시작한다(PC-04).
+        if (isPractice) restartPracticeRef.current();
+        else resetGameRef.current();
       }
     };
     const up = (e: KeyboardEvent) => stateRef.current.keys.delete(e.code);
@@ -907,6 +934,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
   }, []);
 
   const resetGameRef = useRef<() => void>(() => {});
+  const restartPracticeRef = useRef<() => void>(() => {});
 
   const resetGame = () => {
     sound.init();
@@ -965,6 +993,73 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
     setGameKey((k) => k + 1);
   };
   resetGameRef.current = resetGame;
+
+  /**
+   * CMD-20261225-051 PC-03 — 연습 전용 '패턴 다시'.
+   * 같은 보스·패턴·티어 유지 · HP/위치/무적 복구 · 구조물·탄환·예약 타이머 초기화 · 인트로 생략 즉시 시작 ·
+   * gameKey 유지(rAF 재생성 0) · 기록·업적 경로 없음(미러 restartPattern 계약).
+   */
+  const restartPractice = useCallback(() => {
+    if (!isPractice || !practicePattern) return;
+    const s = stateRef.current;
+    for (const id of pendingTimersRef.current) window.clearTimeout(id);
+    pendingTimersRef.current = [];
+    transitionRef.current = null;
+    sound.init();
+    savedRef.current = false;
+    announcedStageRef.current = 1;
+    rotorTrackerRef.current = createRotorTracker();
+    setUnlockedHidden([]);
+    hiddenGrantedRef.current = false;
+    setHiddenSaveHint(null);
+    setHiddenSaveLimitHint(null);
+    setPlayerHp(PLAYER_MAX_HP);
+    setBossHits(0);
+    setStageNo(1);
+    setCycle(1);
+    setRampageOn(false);
+    setSurvivalMs(0);
+    setRunOutcome(null);
+    surpassShownRef.current = false;
+    setSurpassFlash(false);
+    clockRef.current.reset();
+    clockRef.current.start();
+    s.player = { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 };
+    s.boss.hp = BOSS_MAX_HP;
+    s.boss.attackTimer = undefined;
+    s.boss.patternTick = 0;
+    s.bossHits = 0;
+    s.playerHp = PLAYER_MAX_HP;
+    s.turn = 'boss';
+    s.gk = createGearKnightState();
+    s.particles = [];
+    s.floats = [];
+    s.keys.clear();
+    s.joystick = { x: 0, y: 0 };
+    s.attackSequence = [];
+    s.segmentTick = 0;
+    s.mods = {};
+    s.stageNo = 1;
+    s.cycle = 1;
+    s.enhancedThrow = false;
+    s.enhancedSlash = false;
+    s.enhancedSlashSecondWaveStarted = false;
+    s.slashStartTick = 0;
+    s.rampageActive = false;
+    s.rampageStarted = false;
+    s.rampagePhase = -1;
+    s.rampageTick = 0;
+    s.cycleBanner = null;
+    s.hurtFlash = 0;
+    s.counterTimer = 0;
+    s.counterFlash = 0;
+    s.fx = createFx();
+    s.tick = 0;
+    sfx.battleStart();
+    startBossTurnRef.current([practicePattern], 1, 1);
+    setMessage(`${practicePrimary} — 패턴을 처음부터 다시 시작합니다.`);
+  }, [isPractice, practicePattern, practicePrimary]);
+  restartPracticeRef.current = restartPractice;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1486,6 +1581,26 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         )}
       </div>
 
+      {isPractice && overlay !== 'intro' && (
+        <div className="flex w-full max-w-[520px] flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={restartPractice}
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-cyan-400/40 px-3 text-xs font-bold text-cyan-100 hover:bg-cyan-400/10"
+          >
+            패턴 다시
+          </button>
+          <button
+            type="button"
+            onClick={togglePracticePause}
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-cyan-400/40 px-3 text-xs font-bold text-cyan-100 hover:bg-cyan-400/10"
+          >
+            {overlay === 'paused' ? '재개' : '일시정지'}
+          </button>
+          <span className="ml-auto shrink-0 text-[11px] text-amber-300">연습 · 기록 미저장</span>
+        </div>
+      )}
+
       {overlay === 'intro' && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
           <div className="text-center space-y-4 p-6">
@@ -1508,7 +1623,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
           <div className="text-center space-y-4 p-6">
             <h2 className="text-3xl font-black text-cyan-200">일시정지</h2>
-            <p className="text-xs text-amber-100/70 max-w-xs mx-auto leading-relaxed">탭을 떠난 동안 게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.</p>
+            <p className="text-xs text-amber-100/70 max-w-xs mx-auto leading-relaxed">게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.</p>
             <div className="flex gap-3 justify-center">
               <button
                 onClick={resumeRun}
@@ -1573,20 +1688,43 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
             {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
             {!isPractice && !isPlaytest && <StorageLimitNotice className="mx-auto max-w-sm" />}
-            <div className="flex gap-3 justify-center">
-              <button
-                onClick={resetGame}
-                className="px-6 py-2.5 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
-              >
-                다시 도전
-              </button>
-              <button
-                onClick={onExit}
-                className="px-6 py-2.5 rounded-full border border-amber-500/40 text-amber-200 hover:bg-amber-500/10 transition-colors"
-              >
-                타이틀로
-              </button>
-            </div>
+            {isPractice ? (
+              <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+                <button
+                  onClick={restartPractice}
+                  className="min-h-[44px] rounded-full bg-slate-200 px-5 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-white"
+                >
+                  같은 패턴 다시
+                </button>
+                <button
+                  onClick={() => onPracticeSelect?.()}
+                  className="min-h-[44px] rounded-full border border-cyan-400/60 bg-cyan-400/10 px-5 py-2.5 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-400/20"
+                >
+                  패턴 선택으로
+                </button>
+                <button
+                  onClick={onExit}
+                  className="min-h-[44px] rounded-full border border-amber-500/40 px-5 py-2.5 text-sm text-amber-200 transition-colors hover:bg-amber-500/10"
+                >
+                  타이틀로
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={resetGame}
+                  className="px-6 py-2.5 rounded-full bg-slate-300 text-slate-950 font-bold hover:bg-white transition-colors"
+                >
+                  다시 도전
+                </button>
+                <button
+                  onClick={onExit}
+                  className="px-6 py-2.5 rounded-full border border-amber-500/40 text-amber-200 hover:bg-amber-500/10 transition-colors"
+                >
+                  타이틀로
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

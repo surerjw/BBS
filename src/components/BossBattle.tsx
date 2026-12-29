@@ -116,7 +116,7 @@ function chronoRampageBurst(fx: FxState, x: number, y: number): void {
   addWave(fx, { x, y, r0: 60, r1: 220, life: 38, color: 'rgba(251, 191, 36, 0.65)', width: 3 });
 }
 
-export default function BossBattle({ onExit, launch }: { onExit: () => void; launch: BattleLaunch }) {
+export default function BossBattle({ onExit, launch, onPracticeSelect }: { onExit: () => void; launch: BattleLaunch; onPracticeSelect?: () => void }) {
   const { mode, difficulty } = launch;
   const isPractice = mode === 'practice';
   const practicePattern = isPractice ? (launch.practice?.pattern as AttackKind | undefined) : undefined;
@@ -405,6 +405,28 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     resumeNextAttack();
   }, [resumeNextAttack]);
 
+  /**
+   * CMD-20261225-051 PC-03 — 연습 전용 수동 일시정지/재개.
+   * 탭 숨김·회전 자동 일시정지와 같은 paused 상태를 쓰되, 수동 일시정지는 rotatedPauseRef를
+   * 세우지 않으므로 탭 가시성 회복·회전 복귀로 자동 재개되지 않는다(재개는 버튼으로만).
+   */
+  const togglePracticePause = useCallback(() => {
+    const s = stateRef.current;
+    if (s.overlay === 'paused') {
+      resumeRun();
+      return;
+    }
+    if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn') return;
+    pausedFromRef.current = s.overlay;
+    s.keys.clear();
+    s.joystick = { x: 0, y: 0 };
+    holdNextAttack();
+    clockRef.current.pause();
+    s.overlay = 'paused';
+    setOverlay('paused');
+    setMessage('일시정지 — 패턴을 멈췄습니다. 재개를 누르면 이어집니다.');
+  }, [holdNextAttack, resumeRun]);
+
   // MH-01: 가로·저높이 화면에서는 전투를 멈추고 세로 전환 안내만 보여 준다.
   // 세로로 돌아오면 같은 판을 그대로 이어 간다(재개 시 무적 90f).
   const landscapeGate = useLandscapeGate();
@@ -414,11 +436,15 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
       if (pauseIfPlaying('rotate')) rotatedPauseRef.current = true;
       return;
     }
-    if (rotatedPauseRef.current) {
-      rotatedPauseRef.current = false;
-      resumeRun();
-      setMessage('세로 화면으로 돌아왔습니다. 전투를 이어갑니다.');
+    if (!rotatedPauseRef.current) return;
+    rotatedPauseRef.current = false;
+    if (document.visibilityState === 'hidden') {
+      // CMD-20261225-051: 탭이 숨겨진 채 회전이 풀렸다 — 보이지 않는 동안 자동 재개하지 않는다.
+      setMessage('세로 화면으로 돌아왔습니다. 계속하려면 아래 버튼을 누르세요.');
+      return;
     }
+    resumeRun();
+    setMessage('세로 화면으로 돌아왔습니다. 전투를 이어갑니다.');
   }, [landscapeGate, pauseIfPlaying, resumeRun]);
 
   // 무한모드 진행 중 이탈은 기록되지 않는다(R8). 한 번 더 눌러야 나간다.
@@ -881,7 +907,9 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         }
       }
       if (e.code === 'Enter' && !e.repeat && (stateRef.current.overlay === 'victory' || stateRef.current.overlay === 'defeat')) {
-        resetGameRef.current();
+        // 연습은 인트로 없이 같은 패턴을 곧바로 다시 시작한다(PC-04).
+        if (isPractice) restartPracticeRef.current();
+        else resetGameRef.current();
       }
     };
     const up = (e: KeyboardEvent) => stateRef.current.keys.delete(e.code);
@@ -895,6 +923,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
   }, []);
 
   const resetGameRef = useRef<() => void>(() => {});
+  const restartPracticeRef = useRef<() => void>(() => {});
 
   const resetGame = () => {
     sound.init();
@@ -944,6 +973,68 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
     setGameKey((k) => k + 1);
   };
   resetGameRef.current = resetGame;
+
+  /**
+   * CMD-20261225-051 PC-03 — 연습 전용 '패턴 다시'.
+   * 미러 `restartPattern` 계약을 따른다: 같은 보스·패턴·티어를 유지하고, 플레이어 HP·위치·무적·
+   * 탄환·예고선·연출·예약 타이머를 모두 초기화한 뒤 인트로 없이 같은 패턴을 즉시 시작한다.
+   * rAF 루프는 새로 만들지 않는다(gameKey 유지) — 중복 루프 0. 기록·업적 저장 경로 없음.
+   */
+  const restartPractice = useCallback(() => {
+    if (!isPractice || !practicePattern) return;
+    const s = stateRef.current;
+    for (const id of pendingTimersRef.current) window.clearTimeout(id);
+    pendingTimersRef.current = [];
+    nextAttackRef.current = null;
+    sound.init();
+    savedRef.current = false;
+    setPlayerHp(PLAYER_MAX_HP);
+    setBossHits(0);
+    setTurn('boss');
+    setSurvivalMs(0);
+    setRunOutcome(null);
+    setUnlockedHidden([]);
+    hiddenGrantedRef.current = false;
+    setHiddenSaveHint(null);
+    setHiddenSaveLimitHint(null);
+    setProgress({ cycle: 1, stageNo: 1 });
+    chronoTrackerRef.current = createChronoRampageTracker();
+    cycle12ClearedRef.current = false;
+    announcedStageRef.current = 1;
+    clockRef.current.reset();
+    clockRef.current.start();
+    s.player = { x: ARENA.w / 2, y: ARENA.h - 70, hp: PLAYER_MAX_HP, invuln: 0 };
+    s.boss.hp = BOSS_MAX_HP;
+    s.boss.phase = 'intro';
+    s.bullets = [];
+    s.boss.blades = [];
+    s.particles = [];
+    s.floats = [];
+    s.bossHits = 0;
+    s.playerHp = PLAYER_MAX_HP;
+    s.rampageActive = false;
+    s.rampageStarted = false;
+    s.attackDuration = ATTACK_DURATION;
+    s.cycle = 1;
+    s.stageNo = 1;
+    s.reversalArmed = false;
+    s.cycleBanner = null;
+    s.timeReverseTimer = 0;
+    s.counterTimer = 0;
+    s.counterConsumed = false;
+    s.counterFlash = 0;
+    s.counterHold = 0;
+    s.counterSpin = 0;
+    s.hurtFlash = 0;
+    s.keys.clear();
+    s.joystick = { x: 0, y: 0 };
+    s.fx = createFx();
+    s.tick = 0;
+    sfx.battleStart();
+    startBossTurnRef.current(practicePattern);
+    setMessage(`${practicePrimary} — 패턴을 처음부터 다시 시작합니다.`);
+  }, [isPractice, practicePattern, practicePrimary]);
+  restartPracticeRef.current = restartPractice;
 
   // main loop
   useEffect(() => {
@@ -1441,6 +1532,26 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         )}
       </div>
 
+      {isPractice && overlay !== 'intro' && (
+        <div className="flex w-full max-w-[520px] flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={restartPractice}
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-amber-500/40 px-3 text-xs font-bold text-amber-200 hover:bg-amber-500/10"
+          >
+            패턴 다시
+          </button>
+          <button
+            type="button"
+            onClick={togglePracticePause}
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-amber-500/40 px-3 text-xs font-bold text-amber-200 hover:bg-amber-500/10"
+          >
+            {overlay === 'paused' ? '재개' : '일시정지'}
+          </button>
+          <span className="ml-auto shrink-0 text-[11px] text-amber-300">연습 · 기록 미저장</span>
+        </div>
+      )}
+
       {/* overlays */}
       {overlay === 'intro' && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
@@ -1466,7 +1577,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
           <div className="text-center space-y-4 p-6">
             <h2 className="text-3xl font-black text-cyan-200">일시정지</h2>
-            <p className="text-xs text-amber-100/70 max-w-xs mx-auto leading-relaxed">탭을 떠난 동안 게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.</p>
+            <p className="text-xs text-amber-100/70 max-w-xs mx-auto leading-relaxed">게임 시간과 공격 타이머가 멈췄습니다. 계속하면 잠깐의 무적이 주어집니다.</p>
             <div className="flex gap-3 justify-center">
               <button
                 onClick={resumeRun}
@@ -1519,20 +1630,43 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
             {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
             {!isPractice && <StorageLimitNotice className="mx-auto max-w-sm" />}
-            <div className="flex gap-3 justify-center">
-              <button
-                onClick={resetGame}
-                className="px-6 py-2.5 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"
-              >
-                다시 도전
-              </button>
-              <button
-                onClick={onExit}
-                className="px-6 py-2.5 rounded-full border border-amber-500/40 text-amber-200 hover:bg-amber-500/10 transition-colors"
-              >
-                타이틀로
-              </button>
-            </div>
+            {isPractice ? (
+              <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+                <button
+                  onClick={restartPractice}
+                  className="min-h-[44px] rounded-full bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-400"
+                >
+                  같은 패턴 다시
+                </button>
+                <button
+                  onClick={() => onPracticeSelect?.()}
+                  className="min-h-[44px] rounded-full border border-amber-400/60 bg-amber-500/10 px-5 py-2.5 text-sm font-bold text-amber-100 transition-colors hover:bg-amber-500/20"
+                >
+                  패턴 선택으로
+                </button>
+                <button
+                  onClick={onExit}
+                  className="min-h-[44px] rounded-full border border-amber-500/40 px-5 py-2.5 text-sm text-amber-200 transition-colors hover:bg-amber-500/10"
+                >
+                  타이틀로
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={resetGame}
+                  className="px-6 py-2.5 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"
+                >
+                  다시 도전
+                </button>
+                <button
+                  onClick={onExit}
+                  className="px-6 py-2.5 rounded-full border border-amber-500/40 text-amber-200 hover:bg-amber-500/10 transition-colors"
+                >
+                  타이틀로
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

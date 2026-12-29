@@ -209,8 +209,15 @@ function mulberry32(seed: number): () => number {
     voidEqual[pattern] = run({}) === run({ bulletBonus: 4, speedScale: 1.06, cadenceScale: 0.88 });
   }
   for (const pattern of PATTERN_KEYS.void) {
-    equal(`B 보이드 ${pattern} 강화 차이`, voidEqual[pattern], false);
     const cfg: PracticeUiConfig = { bossId: 'void', pattern: pattern as never, tier: 'enhanced' };
+    if (pattern === 'compress') {
+      // CMD-20261225-051 P3 정정(근거: docs/PRACTICE_MODE_UX_PHASE2_CMD051_20261229.md §P3):
+      // 위 460f 비교는 시작 직후 내부 쿨다운 타이머 값(기본 420 / 강화 370)만 다르다.
+      // 실제 재발동은 phase=idle 게이트로 450f로 같고 깊이·중력·판정도 동일 — 따라서 tier 미적용이 정답이다.
+      equal('B 보이드 compress tier 적용 표시(CMD-051 정정)', practiceTierApplies(cfg), false);
+      continue;
+    }
+    equal(`B 보이드 ${pattern} 강화 차이`, voidEqual[pattern], false);
     equal(`B 보이드 ${pattern} tier 적용 표시`, practiceTierApplies(cfg), true);
   }
 
