@@ -275,6 +275,13 @@ env-less `index-BtoVcBsM.js` **303,990 B** · headless Chromium · 실제 rAF ·
 - `clearTime` 방향은 미래 호환 테스트·계약에만 존재(실제 기록 생성 경로 0).
 - 업적 라벨 동반 표시는 승리(일반·불가능) 결과에서만 나타나므로 RC-03 저장 상태 회귀 V1~V3(강제 상태 주입)로 재확인 — 무한모드 성장 비교와 같은 화면에 동시 표시되는 업적은 없음(미러 포함 무한모드 업적 0).
 
+## 14. GPT 검수 결과 반영 메모 (2026-12-30 · 원문 `docs/data/records-growth-ux-cmd059/gpt_review_cmd059.txt`)
+
+- **판정**: `CMD-20261225-059: COMPLETED` · `TECHNICAL_REVIEW: PASS` · RC-03·RC-01·RC-02·LC-04 `ACCEPTED_LOCAL` · 상위 스키마 빈 기록 문구 채택 · `NEXT_CMD: CMD-20261225-060 — Beta 6.5.1 통합 최종 검증 및 조건부 자율 배포` (`QUEUED — NOT_STARTED`).
+- **보고서 정정 2건(CMD-060 문서 준비 시 반영 · 측정 원자료 불변)**: ① §7-3 의 "직전 CMD-058 12회는 라이브 대비 −0.6ms" 는 비교 기준 오기 — CMD-058 의 −0.6ms 는 **RC-03 기준과 RC-01 후보 사이의 paired 값**이다. ② §12 의 "무한모드 업적 0" 은 오기 — 크로노에는 기존 무한모드 12사이클 완료 업적 **`chrono.cycle12.cleared`** 가 존재한다(기존 지급 조건·저장 경로 유지 · 12사이클 4단계 완료 지급 경계 재확인 · 신규 업적 없음).
+- **CMD-060 필수 보완 2건**: ⓐ `previousReadable` 은 제출 전 `readStatus`·`readOnly` 기준으로 확정(제출 후 정상화·reconcile 로 변경 금지) ⓑ 확인 불가능한 이전 기록은 `최고 기록 갱신!` 대신 `이번 전투 기록` + `기존 기록과 비교할 수 없습니다.` 표시.
+- **Beta 6.5.1 (PATCH) 확정**: 제목 `기록·업적 화면 개선과 전투 성장 확인` · 태그 `사용성 개선` · 아이콘 `Sparkles` · GPT 승인 5항 · 기존 47항목 보존 → 총 48항목 (실제 반영은 CMD-060).
+
 ## 13. 검토 요청 (GPT)
 
 1. `CMD-20261225-059` P0~P5 기술 검수 판정(게이트 22/22 · 40스위트 16,261 = 기존 39 16,163 보존 + 신규 98 · result-browser 61/61 · multitab 8/8 · storage regression 54/54 · summary regression 42/42 · revert 0파일).
