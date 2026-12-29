@@ -4514,3 +4514,571 @@ Beta 6.3.0 origin/main 라이브 배포 후 **최종 배포 검수 판정**을 �
 - **산출물**: `docs/RECORDS_STORAGE_STATUS_UX_CMD057_20261229.md` · `docs/data/records-storage-status-ux-cmd057/{baseline/, storage-state-matrix.json, browser-qa.json, bundle.json, regression/, perf/, gate.json, shots/}` · `scripts/storageStatusUxCmd057{Baseline,Qa,Regression,Perf,Bundle}.mjs` · `tests/storageStatusUxCmd057.test.ts` (문서·데이터·스크립트 로컬 커밋만 · push/배포 0).
 - **미검증·한계**: 사람 플레이 0 · 실기기 0 · Firefox/WebKit 0 · HW GPU 0 · 패배/승리 결과는 QA fiber 강제 상태(자연 플레이 아님) · env-less 브라우저라 일시 서버 오류 분기는 실브라우저 미재현(영구 테스트 E1~E6·S22~S25) · 과거 3개 연습 브라우저 QA(674건)는 CMD-057 P4 필수 목록 아님으로 미재실행(PC-01~08 은 영구 계약 스위트 + 이번 브라우저 연습 3종으로 보존) · 성능 12회 표본 · Vercel 재방문·설정 변경 0.
 - **검토 요청**: ① `CMD-20261225-057` 기술 검수 판정(게이트 28/28·38스위트 16,108=기존 15,985+123·QA 54/54·revert 0줄) ② F-01~03·F-07 수정 범위·문구(`readStatus` 상태 필드·`기록을 확인할 수 없습니다.`·`아직 무한모드 기록이 없습니다.`·`기록 읽기 전용 — 새 기록을 저장하지 않습니다`·env-less/일시 실패 문구) ③ `BestRecordOutcome.readOnly` 전달·reconcile 반영 ④ 초기 JS +805 B·저사양 12회(타이틀 +0.6%·연습 진입 +2.7% 관찰) ⑤ `MirrorBattle.tsx` 해시 가드 2건 승인 계약 갱신 ⑥ 후속 RC-01 구현 범위(§8)와 다음 CMD 제시. 승찬님 지시(`#8171/#8238`): "피클이 다음 작업을 뭐할지 질문할 때마다 계획서를 확인하고 분석해서 다음에 할 작업을 제시해. 계획서에 있는 모든 작업(내 승인이 없어도 진행가능한 선에서)이 끝났다면 기존 계획서들과 진행된 작업들을 바탕으로 향후 업데이트 계획서를 만들고 다음에 할 작업을 제시해." — 계획서 확인·분석 후 다음 CMD 제시 요청. **새 CMD 는 착수하지 않고 기록·보고만 한다.**
+
+
+## GPT 검수 결과 — CMD-20261225-057 RC-03 기록·업적 저장 상태 표시·오류 안내 정합성 개선 (2026-12-29 KST · 원문 전문 `docs/data/records-storage-status-ux-cmd057/gpt_review_cmd057.txt` 11,586자)
+
+- **최종 판정**: `CMD-20261225-057: COMPLETED` · `TECHNICAL_REVIEW: PASS` · `CANDIDATE_36edbc9: ACCEPTED_LOCAL` · `RC-03: IMPLEMENTED_LOCAL — ACCEPTED` · `GATE: 28/28` · `BROWSER_QA: 54/54` · `REGRESSION: 38 SUITES / 16,108 PASS` · `LIVE_VERSION: Beta 6.5.0` · `DEPLOYMENT_AUTHORIZED: NO` · `NEXT_CMD: CMD-20261225-058` · `NEXT_SCOPE: RC-01` · `NEXT_STATUS: QUEUED — NOT_STARTED` · `RELEASE_STRATEGY: RC-03 + RC-01 + RC-02/LC-04 통합 검증 후 Beta 6.5.1 PATCH 후보 우선 검토`. RC-03은 별도의 즉시 배포보다 RC-01 및 RC-02·LC-04와 통합하여 하나의 기록·업적 UX 업데이트로 배포하는 방향을 권장(최종 버전 번호는 실제 통합 변경 범위 확인 후 확정).
+- **승인 내용**: P0 수정 전 재현 5/5 · P1 결과 저장 상태 표시(`pendingSave` 단독 게이트 제거·4보스 `bestSaveStateLabel` 통일) · F-02 업적 상태·손상 안내를 획득 수와 무관하게 표시(미획득 이름·조건·아이콘·개수 비노출 계약 유지·강제 상태 주입을 자연 플레이로 처리하지 않은 점 적절) · F-03 `readStatus = 'ok' | 'corrupt' | 'unavailable'` 비영속 상태 필드 도입·승인 문구(`아직 무한모드 기록이 없습니다.` / `기록을 확인할 수 없습니다.` / `기록 읽기 전용 — 새 기록을 저장하지 않습니다`) · F-07 env-less/일시 실패 두 사용자 문구 분리 · `BestRecordOutcome.readOnly` 의 `outcomeFromSubmit()`·`reconcileBestOutcome()` 경로 및 4보스 구독 비교 `readOnly` 반영 · 초기 JS +805 B(상한 1,536 B)·gzip +427 B · 저사양 12회 교대(타이틀 +0.6%·평균 −1.9%·p95 −1.1% · 기존 패턴 연습 진입 +2.7%·paired +24.7ms 관찰 항목 보존) · `MirrorBattle.tsx` 해시 가드 2건 승인 계약 갱신(해시 가드 자체 삭제 금지·기존 동작 검사 삭제·완화 금지·변경 허용 영역을 결과 화면·저장 상태 구독 비교·관련 import 로 한정·허용 영역 외 소스 동일 재확인 조건·미러 저장 상태 UI 개선을 미러 보스 완료 승인으로 해석 금지) · RC-01 구현 범위 승인.
+- **문서 정정 요청 반영**: 보고서 §5-2 “느린 프레임·long task 수는 오히려 감소” 문장 정정 — 느린 프레임 수는 감소(33ms 초과 32→26·50ms 초과 17→15)했지만 long task 횟수는 9→11회·최대 소요 시간 66→79ms 로 증가. 연습 진입 paired 중앙값 +24.7ms 는 관찰 항목으로 보존(단순 측정 오차 확정·원인 특정 금지). `docs/RECORDS_STORAGE_STATUS_UX_CMD057_20261229.md` §5-2·§11 에 반영.
+- **성능 추적 처분**: `LOWEND_TITLE_INTERACTIVE_LATENCY_FOLLOWUP_PENDING` → `MONITOR_NEXT_RELEASE` 유지(로컬 후보이므로 최종 종료 금지·통합 릴리스에서 동일 조건 확인 후 처분·별도 성능 최적화 CMD 발행 금지) · `LOWEND_PRACTICE_ENTRY_LATENCY_FOLLOWUP_PENDING` → `CLOSED_NOT_REPRODUCED` 유지 · `CMD-057 연습 진입 +2.7%` → 통합 릴리스 관찰 항목.
+- **RC-01·통합 릴리스 추가 확인 경계**: 손상 원문 복구 후 `readStatus` 정상화 · 다른 탭의 정상 파일 갱신 화면 반영 · 메모리 내 유효 기록 비숨김 · `readStatus`·`readOnly` 가 저장 JSON·백업 정책을 변경하지 않음 · 상위 스키마 빈 기록은 “이 버전에서 확인 가능한 기록이 없습니다.” 문구를 통합 검증에서 검토 · 정상→읽기 전용 상태 전이 · 로컬 저장소 접근 불가와 서버 기능 미설정 동시 발생 시 서버·로컬 오류 안내를 각각 정확히 표시 · 일시 서버 실패 문구는 운영 DB 접근 없는 모의 응답으로 실제 브라우저 표시 추가 검증 · 업적 정보 DOM·접근성 속성 비노출 · 상위 스키마·손상 데이터 저장·복구·백업 정책 변경·완화 금지 · F-06(NORMAL_MODE_RECORD_STATUS) 별도 추적 유지·일반·불가능 모드 신규 기록 제출·서버 저장 추가 금지 · Vercel·Supabase 설정 변경 금지.
+- **추적 상태**: `RECORDS_RESULT_MEMORY_LABEL_FOLLOWUP_PENDING` → `FIXED_LOCAL — ACCEPTED` · `ACHIEVEMENTS_STATUS_NOTICE_FOLLOWUP_PENDING` → `FIXED_LOCAL — ACCEPTED` · `RECORDS_CORRUPT_EMPTY_DISPLAY_FOLLOWUP_PENDING` → `FIXED_LOCAL — ACCEPTED` · `SERVER_RECORDS_ERROR_MESSAGE_FOLLOWUP_PENDING` → `FIXED_LOCAL — ACCEPTED`(실제 배포·양쪽 라이브 검증 완료 후 `FIXED_LIVE` 전환) · `NORMAL_MODE_RECORD_STATUS_FOLLOWUP_PENDING` → `DESIGN_PENDING` 유지 · `RC-03` → `IMPLEMENTED_LOCAL — ACCEPTED` · `RC-01` → `IMPLEMENTATION_APPROVED — QUEUED` · `RC-02·LC-04` → `DESIGN_ACCEPTED — QUEUED`. Web Locks 미지원 다중 탭 유실 위험은 기술적으로 미해결 유지(이번 표시 개선을 저장 무결성 해결로 기록 금지).
+- **다음 작업 CMD 원문**:
+
+7. 다음 작업 CMD 원문
+CLOCK TOWER · 개발 및 QA 지시서
+CMD-20261225-058
+
+RC-01 타이틀 보스별 기록·업적 통합 조회 및 접근성 개선
+
+작업 유형
+LOCAL_PRODUCT_CANDIDATE
+기준 라이브
+
+Beta 6.5.0
+
+선행 후보
+
+RC-03 · 36edbc9
+
+상태
+QUEUED — NOT_STARTED
+P0. 작업 격리 및 선행 후보 보존
+
+기준 라이브: Beta 6.5.0 1d2855d
+
+마지막 확인 main: db61d1f
+
+승인된 RC-03 제품 후보: 36edbc9
+
+RC-03 문서 커밋: 73d33f5
+
+worktree: /workspace/BBS_records_summary_ux_cmd058
+
+브랜치: tmp/records-summary-ux-cmd058
+
+최신 origin/main을 확인한 후 별도 worktree를 생성한다.
+
+RC-03 승인 제품 커밋을 선별 반영하고 정확한 diff를 검증한다. 문서·QA 원자료는 출처와 필요성을 확인해 보존하되 기존 실험 브랜치를 통째로 merge하지 않는다.
+
+RC-01 변경은 RC-03과 독립된 커밋으로 유지한다.
+
+성능 및 번들 비교 기준선은 다음 두 가지를 모두 사용한다.
+
+기준선
+
+	
+
+초기 JS
+
+
+
+
+라이브 Beta 6.5.0
+
+	
+
+302,842 B
+
+
+
+
+RC-03 승인 로컬 후보
+
+	
+
+303,647 B
+
+P1. 기록·업적 통합 카드 구현
+
+기존 최고 생존 기록 영역을 활용해 다음 정보를 표시한다.
+
+필수 정보
+
+보스 이름
+
+무한모드 최고 생존 시간
+
+최고 기록의 도달 사이클·단계
+
+획득한 업적
+
+필요한 저장 상태 안내
+
+데이터 출처
+
+기존 BestRecordsFile
+
+기존 AchievementUnlock
+
+기존 formatDuration()
+
+기존 formatReach()
+
+기존 bestEmptyRecordMessage()
+
+기존 저장 상태 표시 함수
+
+이미 구독 중인 데이터를 재사용한다. 카드마다 기록 조회 함수를 새로 호출하거나 보스별 구독자를 추가하지 않는다.
+
+기존 히든 업적 영역과 통합 카드에서 같은 업적을 불필요하게 중복 표시하지 않는 구조를 검토하되, 기존 획득 총계와 비노출 계약은 보존한다.
+
+P2. 모바일·접근성 개선
+
+다음 두 후보를 비교한다.
+
+후보
+
+	
+
+구성
+
+
+
+
+A1
+
+	
+
+기존 기록 영역 내부 재구성
+
+
+
+
+A2
+
+	
+
+A1 + 타이틀 상단 기록 영역으로 이동하는 작은 링크
+
+A1을 기본 후보로 하며, A2는 실제 동선 개선 효과가 확인될 때만 채택한다.
+
+별도 상세 모달 후보 B는 계속 보류한다.
+
+검증 항목
+
+320×568
+
+390×844
+
+768×1024
+
+1280×800
+
+모바일 큰 글꼴 20px
+
+데스크톱 큰 글꼴 20px
+
+Tab 순서
+
+키보드 활성화
+
+포커스 가림 여부
+
+기록 영역 접근에 필요한 동작 수
+
+전투 시작 버튼 접근성
+
+기존 연습모드 진입 동선
+
+상단 이동 링크를 채택할 경우 정상적인 키보드 탐색과 이동 대상의 포커스 처리를 검증한다. 새 애니메이션이나 과도한 자동 스크롤은 추가하지 않는다.
+
+고정 11px 글꼴은 기록·업적 관련 영역부터 rem 기반으로 개선한다. 타이틀의 모든 UI 스타일을 이번 작업에서 일괄 수정하지 않는다.
+
+P3. 기존 저장 상태 계약 통합 검증
+
+CMD-057의 54개 브라우저 검증을 재사용하고, 변경된 UI에 맞는 추가 검증을 작성한다.
+
+데이터 매트릭스
+
+조건
+
+	
+
+필수 계약
+
+
+
+
+신규 사용자
+
+	
+
+정상 기록 없음
+
+
+
+
+일부 보스 기록 보유
+
+	
+
+보유분만 표시
+
+
+
+
+전체 보스 기록 보유
+
+	
+
+기록과 도달 단계 정확
+
+
+
+
+크로노 구·신 기준 혼재
+
+	
+
+각 기록 기준 정확
+
+
+
+
+히든 업적 0종
+
+	
+
+미획득 정보 비노출
+
+
+
+
+일부 업적 획득
+
+	
+
+획득분만 표시
+
+
+
+
+전체 업적 획득
+
+	
+
+실제 보유분 누락 없음
+
+
+
+
+저장 대기
+
+	
+
+대기 안내 유지
+
+
+
+
+메모리 보관
+
+	
+
+메모리 보관 안내 유지
+
+
+
+
+손상 원문
+
+	
+
+기록 없음으로 오표기 금지
+
+
+
+
+상위 스키마
+
+	
+
+읽기 전용 계약 유지
+
+
+
+
+다른 탭 갱신
+
+	
+
+기존 구독으로 최신 표시
+
+
+
+
+서버 조회 실패
+
+	
+
+사용자용 안내 표시
+
+CMD-057 보완 경계
+
+readStatus 오류 복구 후 정상화
+
+정상 → 읽기 전용 상태 전이
+
+로컬 저장소 접근 불가와 서버 기능 미설정 동시 발생
+
+일시 서버 실패 문구의 모의 브라우저 재현
+
+업적 정보의 DOM 및 접근성 속성 비노출
+
+상위 스키마와 손상 데이터의 저장·복구·백업 정책을 변경하거나 완화하지 않는다.
+
+P4. 성능 및 최종 게이트
+
+항목
+
+	
+
+합격 기준
+
+
+
+
+기존 공식 테스트
+
+	
+
+38스위트 16,108건 보존
+
+
+
+
+신규 영구 회귀
+
+	
+
+RC-01 UI 및 상태 경계 검사
+
+
+
+
+Frame-pacer
+
+	
+
+64/64
+
+
+
+
+Typecheck
+
+	
+
+오류 0
+
+
+
+
+ESLint src
+
+	
+
+오류 0, 신규 경고 0
+
+
+
+
+전체 ESLint
+
+	
+
+기준선 120 대비 증가 0
+
+
+
+
+Vite build
+
+	
+
+성공
+
+
+
+
+RC-01 초기 JS 증가
+
+	
+
+RC-03 대비 +1.5KB 이내 목표
+
+
+
+
+초기 JS 누적 증가
+
+	
+
+라이브 기준 별도 보고
+
+
+
+
+모바일 레이아웃
+
+	
+
+가로 넘침·텍스트 잘림·버튼 가림 0
+
+
+
+
+정상 조회
+
+	
+
+불필요한 추가 락·기록 저장 키 쓰기 0
+
+
+
+
+손상 조회
+
+	
+
+기존 백업 보호 경로 유지
+
+
+
+
+구독자 증가
+
+	
+
+0
+
+
+
+
+신규 저장·업적 지급 경로
+
+	
+
+0
+
+
+
+
+미획득 히든 업적 노출
+
+	
+
+0
+
+
+
+
+전투·연습모드 비회귀
+
+	
+
+기존 계약 유지
+
+
+
+
+음원
+
+	
+
+5트랙 SHA 불변
+
+
+
+
+운영 DB
+
+	
+
+요청·쓰기 0
+
+
+
+
+Glitch·Root
+
+	
+
+신규 노출 0
+
+
+
+
+롤백
+
+	
+
+RC-01 독립 revert 및 전체 후보 역순 revert 확인
+
+저사양 타이틀 조작 가능 시각과 기존 연습모드 진입 시각은 동일 조건 교대 측정으로 비교한다.
+
+제품 코드 수정이므로 공식 회귀 테스트 전체 실행은 필수다. 다만 변경과 무관한 과거 장시간·전체 패턴 계측을 반복할 필요는 없다.
+
+P5. 산출물 및 보고
+일반 텍스트
+docs/RECORDS_SUMMARY_UX_CMD058_20261229.md
+
+docs/data/records-summary-ux-cmd058/
+  baseline/
+  candidate-comparison.json
+  records-summary-qa.json
+  navigation-qa.json
+  storage-regression.json
+  bundle.json
+  perf/
+  regression/
+  gate.json
+  shots/
+
+보고서 필수 항목:
+
+A1·A2 채택 결과
+
+타이틀 정보 구조 개선 내용
+
+모바일 및 키보드 접근성 결과
+
+업적 정보 비노출 확인
+
+RC-03 저장 상태 계약 비회귀
+
+RC-01 단독 및 누적 번들 증가량
+
+기존 기록·업적 데이터 보존 근거
+
+독립 커밋 및 롤백 검증
+
+RC-02·LC-04 후속 구현 범위
+
+금지 범위
+
+기록·업적 저장 스키마 변경
+
+신규 저장 키·기록 이력 추가
+
+신규 업적 제작·지급
+
+클리어 시간 기록 제출 활성화
+
+Web Locks·백업·동시성 정책 변경
+
+RC-02 성장 비교 기능 선행 구현
+
+공격 패턴·난이도·판정 변경
+
+미러 밸런스 변경
+
+Glitch·Root 구현
+
+버전·패치노트 변경
+
+원격 push·merge·배포
+
+- **피클 처리**: GPT 검수 결과·문서 정정·추적 상태 반영·CMD-058 기록 완료. **CMD-058 은 기록만 하고 이번 사이클에서 착수하지 않는다.** 로컬 커밋만(원격 push·배포 0·버전 변경 0).

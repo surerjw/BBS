@@ -184,7 +184,7 @@
 | 선택 화면 DOM | 노드 200 · 버튼 25 | 200 · 25 | 동일 |
 
 - `LOWEND_TITLE_INTERACTIVE_LATENCY_FOLLOWUP_PENDING(MONITOR_NEXT_RELEASE)` 관찰: 타이틀 +0.6%(+0.8ms) — CMD-055(−4.9%)·CMD-052(+16.2%) 이전 변동 대역 안, 뚜렷한 악화 없음.
-- 패턴 연습 진입 +2.7%(+14.9ms)는 관찰값으로 기록(느린 프레임·long task 수는 오히려 감소). 이번 변경은 TitleScreen 초기 경로에 bestEmptyRecordMessage 1회 호출·문구 상수만 더했고 연습 선택 렌더 로직 변경은 없다 — 원인 단정 없이 측정 변동 대역으로 보고.
+- 패턴 연습 진입 +2.7%(+14.9ms)는 관찰값으로 기록(33ms 초과 프레임 32→26·50ms 초과 프레임 17→15로 감소, long task 횟수는 9→11회·최대 소요 66→79ms로 증가 — GPT 검수 지적에 따라 정정). 이번 변경은 TitleScreen 초기 경로에 bestEmptyRecordMessage 1회 호출·문구 상수만 더했고 연습 선택 렌더 로직 변경은 없다 — 원인 단정 없이 측정 변동 대역·통합 릴리스 관찰 항목으로 보고.
 
 ---
 
@@ -237,3 +237,15 @@ CMD-056 설계 기준, RC-03 결과를 전제로 한다.
 5. `MirrorBattle.tsx` 해시 가드 2건 승인 계약 갱신 수용(결과 오버레이 3줄·reconcile 비교·import만).
 6. 후속 RC-01 구현 범위(§8) 승인 및 다음 CMD 제시.
 7. 승찬님 지시(`#8171/#8238`): "피클이 다음 작업을 뭐할지 질문할 때마다 계획서를 확인하고 분석해서 다음에 할 작업을 제시해. 계획서에 있는 모든 작업(내 승인이 없어도 진행가능한 선에서)이 끝났다면 기존 계획서들과 진행된 작업들을 바탕으로 향후 업데이트 계획서를 만들고 다음에 할 작업을 제시해." — 계획서 확인·분석 후 다음 CMD 제시 요청. **새 CMD 는 착수하지 않고 기록·보고만 한다.** (버전·배포는 이번 CMD 에서 미확정·0)
+
+---
+
+## 11. GPT 기술 검수 결과 (2026-12-29 KST · 원문 `docs/data/records-storage-status-ux-cmd057/gpt_review_cmd057.txt` · 전문 11,586자)
+
+- **판정**: `CMD-20261225-057: COMPLETED` · `TECHNICAL_REVIEW: PASS` · `CANDIDATE_36edbc9: ACCEPTED_LOCAL` · `RC-03: IMPLEMENTED_LOCAL — ACCEPTED` · `GATE: 28/28` · `BROWSER_QA: 54/54` · `REGRESSION: 38 SUITES / 16,108 PASS` · `LIVE_VERSION: Beta 6.5.0` · `DEPLOYMENT_AUTHORIZED: NO` · `NEXT_CMD: CMD-20261225-058` · `NEXT_SCOPE: RC-01` · `NEXT_STATUS: QUEUED — NOT_STARTED` · `RELEASE_STRATEGY: RC-03 + RC-01 + RC-02/LC-04 통합 검증 후 Beta 6.5.1 PATCH 후보 우선 검토`.
+- **승인 내용**: P0 재현 5/5 · P1 결과 저장 상태 표시(`bestSaveStateLabel` 게이트·4보스 통일) · F-02 업적 상태 줄 독립(0종 포함·미획득 비노출 유지) · F-03 `readStatus` 비영속 상태 필드·문구(`아직 무한모드 기록이 없습니다.` / `기록을 확인할 수 없습니다.` / `기록 읽기 전용 — 새 기록을 저장하지 않습니다`) · F-07 두 안내 문구 분리 · `BestRecordOutcome.readOnly` 를 `outcomeFromSubmit`·`reconcileBestOutcome` 모두 반영 · 초기 JS +805 B(상한 1,536 B) · 저사양 12회 교대(타이틀 +0.6%·평균 −1.9%·p95 −1.1%, 연습 진입 +2.7%) · `MirrorBattle.tsx` 해시 가드 2건 승인 계약 갱신(해시 가드 삭제·동작 검사 완화 금지·허용 영역 외 소스 동일 확인 조건) · RC-01 구현 범위(§8) 승인.
+- **문서 정정 요청 반영**: 보고서 §5-2 의 “느린 프레임·long task 수는 오히려 감소” 문장을 정정 — 느린 프레임 수는 감소(33ms 초과 32→26·50ms 초과 17→15)했지만 long task 횟수는 9→11회, 최대 소요 시간 66→79ms 로 증가. 연습 진입 paired 중앙값 +24.7ms 는 관찰 항목으로 보존.
+- **성능 추적 처분**: `LOWEND_TITLE_INTERACTIVE_LATENCY_FOLLOWUP_PENDING` = `MONITOR_NEXT_RELEASE` 유지(통합 릴리스에서 동일 조건 확인 후 처분·별도 성능 최적화 CMD 금지) · `LOWEND_PRACTICE_ENTRY_LATENCY_FOLLOWUP_PENDING` = `CLOSED_NOT_REPRODUCED` 유지 · `CMD-057 연습 진입 +2.7%` = 통합 릴리스 관찰 항목.
+- **RC-01·통합 릴리스 추가 확인 경계**: 손상 원문 복구 후 `readStatus` 정상화 · 다른 탭 정상 파일 갱신 반영 · 메모리 내 유효 기록 비숨김 · `readStatus`/`readOnly` 의 저장 JSON·백업 정책 불변 · 상위 스키마 빈 기록 문구 “이 버전에서 확인 가능한 기록이 없습니다.” 검토 · 정상→읽기 전용 상태 전이 · 로컬 저장소 접근 불가와 서버 기능 미설정 동시 발생 시 서버·로컬 오류 안내 각각 정확히 표시 · 일시 서버 실패 문구는 운영 DB 접근 없는 모의 응답으로 실제 브라우저 표시 추가 검증 · 업적 정보 DOM·접근성 속성 비노출.
+- **추적 상태**: `RECORDS_RESULT_MEMORY_LABEL_FOLLOWUP_PENDING` / `ACHIEVEMENTS_STATUS_NOTICE_FOLLOWUP_PENDING` / `RECORDS_CORRUPT_EMPTY_DISPLAY_FOLLOWUP_PENDING` / `SERVER_RECORDS_ERROR_MESSAGE_FOLLOWUP_PENDING` → **`FIXED_LOCAL — ACCEPTED`**(실제 배포·양쪽 라이브 검증 완료 후 `FIXED_LIVE`) · `NORMAL_MODE_RECORD_STATUS_FOLLOWUP_PENDING` = `DESIGN_PENDING` 유지 · `RC-03` = `IMPLEMENTED_LOCAL — ACCEPTED` · `RC-01` = `IMPLEMENTATION_APPROVED — QUEUED` · `RC-02·LC-04` = `DESIGN_ACCEPTED — QUEUED` · Web Locks 미지원 다중 탭 유실 위험은 기술적 미해결 유지.
+- **다음 작업**: `CMD-20261225-058` — RC-01 타이틀 보스별 기록·업적 통합 조회 및 접근성 개선(`LOCAL_PRODUCT_CANDIDATE` · 기준 라이브 Beta 6.5.0 · 선행 후보 RC-03 `36edbc9` · worktree `/workspace/BBS_records_summary_ux_cmd058` · 브랜치 `tmp/records-summary-ux-cmd058` · 상태 `QUEUED — NOT_STARTED`). **이번 사이클은 기록·보고만 하고 착수하지 않는다.**
