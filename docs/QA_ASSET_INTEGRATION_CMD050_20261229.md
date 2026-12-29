@@ -5,7 +5,7 @@
 - 기준 라이브: **Beta 6.4.6 `b845b5e`** · 기준 `origin/main`: **`a9a9c93`** (`git fetch origin` 첫 시도 403/스킬 가드 → 재시도 1회 rc=0 · 변동 0)
 - worktree: `/workspace/BBS_qa_assets_integration_cmd050` · 브랜치: `tmp/qa-assets-integration-cmd050` (`a9a9c93`에서 분기)
 - 지시 원문: `docs/data/beta-646/release/gpt_review_cmd049.txt` §6 (`CMD-20261225-050`) · 배경 `docs/NEXT_UPDATE_PLAN_20261229.md` §3-1 · `docs/data/next-update-planning-cmd047/qa-asset-inventory.json`
-- 산출물: 본 문서 · `docs/QA_ASSET_REGISTRY.md` · `docs/data/qa-assets-integration-cmd050/{gate.json,runlogs/,p3/,p4/baseline-guard/}`
+- 산출물: 본 문서 · `docs/QA_ASSET_REGISTRY.md` · `docs/data/qa-assets-integration-cmd050/{gate.json,runlogs/*.txt,p3/,p4/baseline-guard/}` ※ CMD-052 P0-A 정정: 원본 `runlogs/*.log` 5개는 `*.log` gitignore로 커밋에 없었으므로, 내용 그대로의 `.txt` 사본을 추가(원본 해시·비밀값 스캔 0은 `runlogs/provenance.json`). 원본 `.log`는 `LOCAL_ONLY — 원격 미보존`.
 
 ## 0. 결론 요약
 
@@ -85,7 +85,7 @@
 
 - **제품 불변성**: `git diff a9a9c93..HEAD -- src public package.json` **0줄** · 버전 표기·패치노트 변경 0(`Beta 6.4.6`·45항목 그대로) · `dist/assets/index-CRBaFjHa.js` SHA-256 `c0e990a2…` = CMD-049에 기록된 Beta 6.4.6 Vercel 번들(`300,484 B`)과 동일 · 음원 5트랙 SHA-256 public=dist=기준 불변(title `280d1dba…` · chrono `244c7506…` · gearknight `26bad07e…` · void `649d5956…` · mirror `dac87311…`) · dist `glitch` 0건 · 운영 DB 요청·쓰기 0 · 원격 push·머지·배포 0.
 - **공식 테스트 기준선**: `package.json`의 `test` 체인은 **34개 스위트(15,446건)** 그대로(변경 0). GPT 지시(변경 대상 검증만, 과거 전체 검사 재실행 금지)에 따라 전체 재실행은 하지 않았고, 변경 파일이 닿는 `test:counter-cache-byte-cmd043`(34건)만 실행했다. **신규 124건은 공식 체인에 편입하지 않았다**(원 CMD-045도 체인 미편입 · 별도 스크립트 실행). 편입이 필요하면 다음 CMD에서 `package.json` 스크립트 1개 추가로 가능하며, 그 경우 전체 검사 수는 35스위트 15,570건으로 기록해야 한다.
-- **증거**: `docs/data/qa-assets-integration-cmd050/{gate.json, runlogs/{cmd043-test.log, typecheck.log, eslint-src.log, eslint-total.log, build.log}, p3/stats-test-rerun.json, p4/baseline-guard/}`. `gate.json`의 18개 체크 전부 `pass:true`.
+- **증거**: `docs/data/qa-assets-integration-cmd050/{gate.json, runlogs/{cmd043-test.txt, typecheck.txt, eslint-src.txt, eslint-total.txt, build.txt}, runlogs/provenance.json, p3/stats-test-rerun.json, p4/baseline-guard/}`. `gate.json`의 18개 체크 전부 `pass:true`. ※ CMD-052 P0-A 정정: `*.log`는 `.gitignore`로 원격 미보존 → 같은 내용의 `.txt` 사본(원본 SHA-256·비밀값 0은 `provenance.json`). 원본 `.log`는 로컬에만 보존.
 
 ## 6. P5 — QA 자산 등록부·재사용 방법
 

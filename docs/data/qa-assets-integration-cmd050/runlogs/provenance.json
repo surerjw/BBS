@@ -1,0 +1,19 @@
+{
+  "cmd": "CMD-20261225-052 P0-A",
+  "purpose": "CMD-050 보고서가 증거로 인용한 runlogs/*.log 5개는 .gitignore(*.log)로 커밋 13b07c8·477e5e3에 포함되지 않았음(로컬 파일만 존재). 원본 .log를 내용 그대로 .txt 사본으로 보존하고 증거 경로를 정정한다.",
+  "collectedAt": "2026-12-29T17:30:00+09:00",
+  "localOriginDir": "/workspace/BBS_qa_assets_integration_cmd050/docs/data/qa-assets-integration-cmd050/runlogs",
+  "secretScan": {
+    "pattern": "token|secret|password|passwd|apikey|api_key|bearer|eyJ|@gmail|010-####|hex32+",
+    "matches": 0
+  },
+  "files": [
+    { "txt": "build.txt", "sourceLog": "build.log", "bytes": 1155, "sha256": "c897ee51abc3560b314da387cd83a930de516f15e0dee62e3834ea2416ae21f7" },
+    { "txt": "cmd043-test.txt", "sourceLog": "cmd043-test.log", "bytes": 373, "sha256": "25906fd38ac4924bf88f7bcae0643e4c021c625020b6590aa06ddb9a3c4ee74d" },
+    { "txt": "eslint-src.txt", "sourceLog": "eslint-src.log", "bytes": 301, "sha256": "d920b3a1279f05bfbb2d6ba8fd296e574315bbeb4378a09c9e8b49c9dc98f591" },
+    { "txt": "eslint-total.txt", "sourceLog": "eslint-total.log", "bytes": 15691, "sha256": "62b2130236b57e2bc6da35a759eb14d476803b69f2224068220917779c1b9166" },
+    { "txt": "typecheck.txt", "sourceLog": "typecheck.log", "bytes": 86, "sha256": "859c4cc422c2c1e17f29e0b04205936fb1bcd8547564b0d78b3fe3e0ced5a9cd" }
+  ],
+  "integrity": "원본 .log와 .txt 사본은 동일 내용(복사본)이며 SHA-256은 위와 같다. 원본 .log는 로컬 전용(LOCAL_ONLY — 원격 미보존), 원격 증거는 이 .txt 사본이다.",
+  "note": ".gitignore 정책 전체 변경 없음·전체 테스트 재실행 없음. CMD-051부터 gate/runlogs/*.txt 방식을 유지한다."
+}

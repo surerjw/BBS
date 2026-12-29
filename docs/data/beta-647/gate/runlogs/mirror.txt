@@ -1,0 +1,12 @@
+$ npm run test:mirror
+# rc=0 elapsed=0.2s at=2026-12-29T08:53:17.496Z
+
+
+> vite-react-typescript-starter@0.0.0 test:mirror
+> esbuild tests/mirrorBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBoss.test.mjs && node .tmp-test/mirrorBoss.test.mjs
+
+✓ mirrorBoss 테스트 984건 모두 통과
+
+  .tmp-test/mirrorBoss.test.mjs  130.7kb
+
+⚡ Done in 9ms

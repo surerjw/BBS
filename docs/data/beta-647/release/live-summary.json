@@ -1,0 +1,62 @@
+{
+  "cmd": "CMD-20261225-052",
+  "at": "2026-12-29T18:14:00+09:00",
+  "releaseStartKst": "2026.12.29 18:08 KST",
+  "sites": {
+    "pages": {
+      "url": "https://surerjw.github.io/BBS/",
+      "ok": true,
+      "required": 89,
+      "checksPass": 89,
+      "failed": [],
+      "dbWrites": 0,
+      "blockedWrites": 0,
+      "dbGets": 44,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "shots": 30,
+      "index": {
+        "path": "/BBS/assets/index-ZWuOT9pj.js",
+        "bytes": 426217,
+        "sha256": "0efc7ad7367d40a8bb6f229374d4e99a2d342678d89b6f69c9f33d911ccd5c22",
+        "hasVersion": true,
+        "hasPrev": false
+      },
+      "shotDir": "docs/data/beta-647/live/"
+    },
+    "vercel": {
+      "url": "https://bbs-chrono.vercel.app/",
+      "ok": true,
+      "required": 89,
+      "checksPass": 89,
+      "failed": [],
+      "dbWrites": 0,
+      "blockedWrites": 0,
+      "dbGets": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "shots": 19,
+      "index": {
+        "path": "/BBS/assets/index-APvVfEN7.js",
+        "bytes": 301695,
+        "sha256": "2bea33299e55dfdc8fe8203d68d907d2a44b576781a3d9cb38142e3fdecc27ea",
+        "hasVersion": true,
+        "hasPrev": false
+      },
+      "shotDir": "docs/data/beta-647/live/vercel/"
+    }
+  },
+  "newChecks": [
+    "live647_83_practiceRestart4Bosses",
+    "live647_84_pauseResume3Bosses",
+    "live647_85_voidCompressTierLabelConsistent",
+    "live647_86_mobilePracticeControls320_390",
+    "live647_87_rotationVisibilityProtection",
+    "live647_88_practiceNoRecordRealtime",
+    "live647_89_mirrorAdvancedOptionRestore"
+  ],
+  "updatedLegacyContract": {
+    "live646_79_practiceDefeatRetryTitle": "Beta 6.4.7 PC-04 3버튼 계약(같은 패턴 다시 → 즉시 재시작, 패턴 선택으로 → 보스·패턴·티어 복원)으로 갱신 · 가상 rAF(QA 상태 주입 패배)"
+  },
+  "realVsInjected": "실시간(실제 rAF): 83·84·85·86·87·88 + 기존 1~78(주입 0 항목 포함). 가상 rAF·QA 상태 주입: 기존 68~72·77 가상 항목·79(연습 패배 주입)·81·89(미러 고급 옵션 패배 주입)."
+}

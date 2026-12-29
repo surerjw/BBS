@@ -2231,3 +2231,13 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **판정**: CMD-20261225-046 **기술 검수 합격 `COMPLETED`** — 16/16 · 6,694/6,694 · frame-pacer 64/64 · 체크리스트 19항목 채택 · 신규 제품 결함 0건 · Beta 6.4.5 유지 · P1 환경 제한 보류 · BAL-05 `ANALYZED_PENDING_USER_FEEDBACK`(A1 1순위·A4 추가 설계 후보)·보고서 §4-1 시간 열 정정 완료 · 19항목 중 우선 핵심 질문 5개(미러 최우선) · MR-3 G1 통과 폭 문구는 CMD-022 원자료 재대조 후 확정.
 - **기존 계획 종료**: `docs/NEXT_UPDATE_PLAN_20261228.md` 자율 실행 가능 항목 사실상 소진 → 역사 기록으로 유지(신규 계획서 `docs/NEXT_UPDATE_PLAN_20261229.md`는 CMD-047에서 작성).
 - **다음 작업 `CMD-20261225-047` — 차기 업데이트 계획서 수립 및 기존 보스 플레이 경험 개선 과제 발굴**(`READY_FOR_NEXT_CYCLE` · `PLANNING / QA_ONLY` · 기준 Beta 6.4.5 · 제품 코드 변경·push·배포 금지 · worktree `/workspace/BBS_next_update_plan_cmd047` · branch `tmp/next-update-plan-cmd047` · P0 CMD-001~046 상태 정리·QA 자산 통합 · P1 `NEXT_UPDATE_PLAN_20261229.md` 8개 축 · P2 4보스 연습모드 사용성 감사 · P3 BAL-08/09 장기 콘텐츠 후보 · P4 대기·중단 방지 규칙 · P5 산출물·합격 기준 12항). **이번 사이클은 기록·보고만, CMD-047 미착수.**
+
+## 2026-12-29 — Beta 6.4.7 릴리스 완료(CMD-20261225-052): 패턴 반복 연습 및 재도전 편의성 개선 라이브
+
+- **릴리스**: Beta 6.4.7(`6c603ce`) 라이브 — CMD-051 채택 후보(`3f288fa`: PC-03 `패턴 다시`·`일시정지/재개`(크로노·기어 나이트·보이드) · PC-04 연습 패배 3버튼 `같은 패턴 다시`·`패턴 선택으로`·`타이틀로` + 보스·패턴·티어·미러 옵션 복원 · 보이드 공간 압축 강화형 미적용 표시 정정) + 릴리스 커밋 `6c603ce`(타이틀 `Beta 6.4.7`·패치노트 5항·`편의성 개선`·`Sparkles`·`2026.12.29 18:08 KST`·총 46항목). 공격·판정·난이도·음원·저장 0줄.
+- **P0**: 미러 고급 옵션 실제 브라우저 복원 6종 **125/125**(2·4단계·무한 4·10사이클·반격·폭주, aria-pressed 중복 0·실제 실행 불일치 0) · 일시정지·환경 경계 + 비연습 4보스×3모드 **217/217** · CMD-050 `.log`→`.txt` 보존·`provenance.json` · 보이드 `halfW` 실제 최소 **146.064px**(수축 종료 f=221) 정정.
+- **P1**: Lowend 6회·Tablet 5회 교대 — Tablet 비회귀(−8.5%~+0.1%·FPS 60) · Lowend 연습 진입 +0.7%·전투 인트로 +2.9%·일반 전투 진입 0.0%·FPS Δ≤+0.6%·>50ms 6=6·레이아웃 11/11 · 타이틀 조작 가능만 +16.2%(+18.3ms·6회)/+5.4%(+6.6ms·집중 12회)/+6.7%(18회 합산) 공개 → 1프레임 경계·중대 회귀 아님 판단.
+- **P2 게이트 22/22**: 35스위트 **15,597건 전부 rc=0** · frame-pacer 64/64 · typecheck 0 · ESLint src 0 errors(기존 warning 1)/전체 120=기준 · build `index-APvVfEN7.js` 301,695 B(+0.40%) · 기존 브라우저 QA 674 재실행 PASS · 음원 5 SHA 불변 · Glitch/Root 0 · DB 0 · 전체 역순 revert → `477e5e3`과 0줄.
+- **배포**: ff push `477e5e3..6c603ce`(18:08:45–18:08:47 KST) · Actions `52488092778` success(18:09:46 KST) · Pages `index-ZWuOT9pj.js` 426,217 B / Vercel `index-APvVfEN7.js` 301,695 B(=로컬 빌드) · 양쪽 라이브 스모크 **89/89 ×2** (`scripts/beta647LiveQa.mjs` = 기존 82 계약 + 신규 7항 83~89 · 79번 3버튼 계약 갱신).
+- **추적**: `PRACTICE_VOID_COMPRESS_TIER_LABEL_FOLLOWUP_PENDING → RESOLVED_LOCAL_CANDIDATE → FIXED_LIVE`(라이브 `live647_85` 양쪽 통과 · GPT 확인 대기) · 미러 밸런스 동결·BAL-06 보류·Web Locks `RISK_DISCLOSED` — Glitch/Root 보류 유지.
+- **다음**: GPT 최종 배포 검수(`docs/data/beta-647/release/gpt_review_cmd052.txt`) 후 다음 CMD(대기열: PC-07 반격 타이밍 전용 연습 → 기록·업적 UX·LC-04 → LC-01~06)는 기록만·미착수.

@@ -1,0 +1,175 @@
+{
+  "cmd": "CMD-20261225-052",
+  "section": "P0-A halfW 수치 기록 보완",
+  "at": "2026-12-29T08:31:07.989Z",
+  "difficulty": "normal",
+  "stage": 1,
+  "frames": 1400,
+  "seed": 4242,
+  "constants": {
+    "warn": 30,
+    "shrink": 192,
+    "hold": 120,
+    "expand": 72,
+    "rest": 36,
+    "pattern": 414,
+    "cycle": 450
+  },
+  "formula": {
+    "baseHalfW": 240,
+    "depth1Stage": 0.3914,
+    "shrinkEndHalfW": 146.064,
+    "note": "halfW = baseHalfW × (1 − depth × p), p=1(수축 종료·유지 구간)에서 최소 146.064px. 230.215px는 프레임 1399(재발동 후 warn 30f 뒤 shrink 진행 중) 표본이다."
+  },
+  "basic": {
+    "starts": [
+      0,
+      450,
+      900,
+      1350
+    ],
+    "transitions": [
+      {
+        "f": 0,
+        "from": "idle",
+        "to": "warn",
+        "t": 1,
+        "halfW": 240,
+        "depth": 0.3914
+      },
+      {
+        "f": 29,
+        "from": "warn",
+        "to": "shrink",
+        "t": 0,
+        "halfW": 240,
+        "depth": 0.3914
+      },
+      {
+        "f": 221,
+        "from": "shrink",
+        "to": "hold",
+        "t": 0,
+        "halfW": 146.064,
+        "depth": 0.3914
+      },
+      {
+        "f": 341,
+        "from": "hold",
+        "to": "expand",
+        "t": 0,
+        "halfW": 146.064,
+        "depth": 0.3914
+      },
+      {
+        "f": 413,
+        "from": "expand",
+        "to": "idle",
+        "t": 72,
+        "halfW": 240,
+        "depth": 0.3914
+      },
+      {
+        "f": 450,
+        "from": "idle",
+        "to": "warn",
+        "t": 1,
+        "halfW": 240,
+        "depth": 0.3914
+      }
+    ],
+    "minHalfW": 146.064,
+    "minHalfWExact": 146.06400000000002,
+    "minHalfWFirstFrame": 221,
+    "minHalfWLastFrame": 1241,
+    "minHalfWFrames": 363,
+    "minDepth": 0.3914,
+    "holdStartF": 221,
+    "holdEndF": null,
+    "expandStartF": 341,
+    "expandEndF": 413,
+    "frame1399": {
+      "f": 1399,
+      "phase": "shrink",
+      "t": 20,
+      "depth": 0.3914,
+      "halfW": 230.215
+    }
+  },
+  "enhanced": {
+    "starts": [
+      0,
+      450,
+      900,
+      1350
+    ],
+    "transitions": [
+      {
+        "f": 0,
+        "from": "idle",
+        "to": "warn",
+        "t": 1,
+        "halfW": 240,
+        "depth": 0.3914
+      },
+      {
+        "f": 29,
+        "from": "warn",
+        "to": "shrink",
+        "t": 0,
+        "halfW": 240,
+        "depth": 0.3914
+      },
+      {
+        "f": 221,
+        "from": "shrink",
+        "to": "hold",
+        "t": 0,
+        "halfW": 146.064,
+        "depth": 0.3914
+      },
+      {
+        "f": 341,
+        "from": "hold",
+        "to": "expand",
+        "t": 0,
+        "halfW": 146.064,
+        "depth": 0.3914
+      },
+      {
+        "f": 413,
+        "from": "expand",
+        "to": "idle",
+        "t": 72,
+        "halfW": 240,
+        "depth": 0.3914
+      },
+      {
+        "f": 450,
+        "from": "idle",
+        "to": "warn",
+        "t": 1,
+        "halfW": 240,
+        "depth": 0.3914
+      }
+    ],
+    "minHalfW": 146.064,
+    "minHalfWExact": 146.06400000000002,
+    "minHalfWFirstFrame": 221,
+    "minHalfWLastFrame": 1241,
+    "minHalfWFrames": 363,
+    "minDepth": 0.3914,
+    "holdStartF": 221,
+    "holdEndF": null,
+    "expandStartF": 341,
+    "expandEndF": 413,
+    "frame1399": {
+      "f": 1399,
+      "phase": "shrink",
+      "t": 20,
+      "depth": 0.3914,
+      "halfW": 230.215
+    }
+  },
+  "identical": true
+}

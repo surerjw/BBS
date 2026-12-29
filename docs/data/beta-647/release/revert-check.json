@@ -1,0 +1,14 @@
+{
+  "cmd": "CMD-20261225-052",
+  "at": "2026-12-29T17:58:00+09:00",
+  "worktree": "/workspace/BBS_beta_647_revert_tmp",
+  "baseTree": "6c603ce13af69332bc2322a2b7ab7f7028197246 (Beta 6.4.7 release commit)",
+  "command": "git revert --no-commit 6c603ce 3f288fa",
+  "conflict": "docs/PRACTICE_MODE_UX_PHASE2_CMD051_20261229.md modify/delete — 58457aa(GPT 검수 문서 append, QA 보존 대상)가 수정했으므로 HEAD 문서 버전 유지로 해결(git add)",
+  "afterRevert": {
+    "productDiffVsPreReleaseMain": "git diff --cached 477e5e3 -- src public package.json tests index.html → 0 lines",
+    "interpretation": "Beta 6.4.7 제품 변경(버전·패치노트 6c603ce + CMD-051 후보 3f288fa)만 Beta 6.4.6 상태(477e5e3 = Beta 6.4.6 제품 + CMD-050 QA_ONLY 자산)로 복원. QA_ONLY 자산·문서는 보존.",
+    "note": "CMd-050 QA_ONLY 커밋(e7350be 등)이 tests/practiceUxCmd048.test.ts(800→960 문구)·tests/counterCacheByteAccountingCmd043.test.ts(미사용 상수 제거)를 수정했으므로 비교 기준은 b845b5e가 아니라 477e5e3(배포 직전 origin/main)가 정확하다."
+  },
+  "rollbackProcedure": "Beta 6.4.7 롤백: git revert --no-commit 6c603ce 3f288fa(역순) → 문서 충돌은 HEAD 유지 → git diff --cached 477e5e3 -- src public package.json tests index.html 0줄 확인 → 일반 ff push(force 금지). QA_ONLY 문서·자산 보존."
+}

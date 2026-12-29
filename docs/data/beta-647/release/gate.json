@@ -1,0 +1,143 @@
+{
+  "cmd": "CMD-20261225-052",
+  "at": "2026-12-29T18:12:00+09:00",
+  "releaseCommit": "6c603ce13af69332bc2322a2b7ab7f7028197246",
+  "preReleaseMain": "477e5e3818fe00601d6b3ae5a8add1d52169ecdc",
+  "items": [
+    {
+      "id": "P0-A-1",
+      "name": "QA 자산·기록 정합성 — CMD-050 runlogs .log→.txt 보존·정정",
+      "pass": true,
+      "evidence": "docs/data/qa-assets-integration-cmd050/runlogs/{build,cmd043-test,eslint-src,eslint-total,typecheck}.txt + provenance.json · docs/QA_ASSET_INTEGRATION_CMD050_20261229.md 정정(원본 .log LOCAL_ONLY)"
+    },
+    {
+      "id": "P0-A-2",
+      "name": "보이드 halfW 표기 정정 — 실제 최소 halfW 146.064px·수축 종료 f=221",
+      "pass": true,
+      "evidence": "docs/data/beta-647/precheck/void-compress-halfw.json (230.215=프레임 1399 shrink t=20 표본 · 식 240×(1−0.3914)=146.064)"
+    },
+    {
+      "id": "P0-A-3",
+      "name": "공식 집계 15,446 + 1 + 150 = 15,597 확인·계측 124 별도",
+      "pass": true,
+      "evidence": "tests-summary.json total 15597 · practiceUxCmd048 534(533+1) · practiceUx2Cmd051 150 · QA 계측기 124(공식 체인 미편입 유지)"
+    },
+    {
+      "id": "P0-B",
+      "name": "미러 고급 연습 실제 브라우저 복원 (2·4단계·4·10사이클·반격·폭주)",
+      "pass": true,
+      "evidence": "docs/data/beta-647/precheck/mirror-advanced.json 125/125 · aria-pressed 중복 0 · 실제 실행 불일치 0 · 최근 티어 오류 0"
+    },
+    {
+      "id": "P0-C",
+      "name": "일시정지·환경 전환 경계 + 비연습 4보스×3모드 재검증",
+      "pass": true,
+      "evidence": "docs/data/beta-647/precheck/pause-boundary.json 217/217"
+    },
+    {
+      "id": "P1",
+      "name": "Lowend 6×·Tablet 5회+ 교대 성능 최종 측정",
+      "pass": true,
+      "evidence": "docs/data/beta-647/perf/{lowend,tablet,lowend-extra,tablet-extra,lowend-title-focus,summary}.json · 저사양 타이틀 +16.2%(+18.3ms·6회)·집중 12회 +5.4%(+6.6ms)·중대 회귀 아님(아래 perf-summary)"
+    },
+    {
+      "id": "P2-1",
+      "name": "공식 35스위트 15,597건 전부 rc=0",
+      "pass": true,
+      "evidence": "tests-summary.json suites=35 total=15597/15597 · gate/runlogs/*.txt (릴리스 커밋 코드)"
+    },
+    {
+      "id": "P2-2",
+      "name": "frame-pacer 64/64",
+      "pass": true,
+      "evidence": "gate/runlogs/frame-pacer.txt"
+    },
+    {
+      "id": "P2-3",
+      "name": "typecheck 0 errors",
+      "pass": true,
+      "evidence": "gate/runlogs/typecheck.txt rc=0"
+    },
+    {
+      "id": "P2-4",
+      "name": "ESLint 신규 오류·경고 0 (src 0 errors·기존 warning 1 · 전체 120 problems 기준선 동일)",
+      "pass": true,
+      "evidence": "gate/runlogs/eslint-src.txt · eslint-total.txt"
+    },
+    {
+      "id": "P2-5",
+      "name": "Vite build 성공",
+      "pass": true,
+      "evidence": "gate/runlogs/build.txt · dist/assets/index-APvVfEN7.js 301,695 B (+1,211 B/+0.40% vs Beta 6.4.6) · PatchNotesModal-GBq_3lLG.js 52,452 B · CSS 41,438 B"
+    },
+    {
+      "id": "P2-6",
+      "name": "기존 브라우저 QA 674 체크 유지 (릴리스 트리 재실행)",
+      "pass": true,
+      "evidence": "gate/runlogs/browser-qa-674-rerun.txt · qa 455/455 · controls 115/115 · defeat 104/104 · P3 digestIdentical"
+    },
+    {
+      "id": "P2-7",
+      "name": "4보스 공격·판정·난이도 비회귀",
+      "pass": true,
+      "evidence": "git diff 477e5e3..6c603ce -- src/game: practiceUi.ts(표시 순수 함수)만 · src/components 4보스는 연습 분기만(공격 로직 0) · 35스위트 15,597"
+    },
+    {
+      "id": "P2-8",
+      "name": "연습 기록·업적 오지급 0",
+      "pass": true,
+      "evidence": "precheck/mirror-advanced.json 저장 불변 · pause-boundary.json 저장 불변 · live647_88_practiceNoRecordRealtime · live646_81_noRecordOnPractice"
+    },
+    {
+      "id": "P2-9",
+      "name": "음원 5트랙 SHA-256 불변",
+      "pass": true,
+      "evidence": "public=dist=6.4.6 baseline: title 280d1dba…·chrono 244c7506…·gearknight 26bad07e…·void 649d5956…·mirror dac87311…"
+    },
+    {
+      "id": "P2-10",
+      "name": "Glitch/Root 미포함",
+      "pass": true,
+      "evidence": "dist glitch 파일 0 · dist 내 glitch 문자열 0 · diff 0"
+    },
+    {
+      "id": "P2-11",
+      "name": "운영 DB 쓰기 0",
+      "pass": true,
+      "evidence": "P0 QA 스크립트 dbRequests=0 · live dbWrites 0(Pages GET 44 읽기만 / Vercel 0) · src/lib 변경 0"
+    },
+    {
+      "id": "P2-12",
+      "name": "전체 릴리스 역순 revert 복원 검증",
+      "pass": true,
+      "evidence": "release/revert-check.json — revert 6c603ce + 3f288fa → git diff 477e5e3 -- src public package.json tests index.html 0줄 (QA_ONLY 자산·문서 보존)"
+    },
+    {
+      "id": "P3-1",
+      "name": "origin/main fast-forward 일반 push (force 0)",
+      "pass": true,
+      "evidence": "477e5e3..6c603ce HEAD -> main · 18:08:45–18:08:47 KST"
+    },
+    {
+      "id": "P3-2",
+      "name": "GitHub Actions 성공",
+      "pass": true,
+      "evidence": "Deploy to GitHub Pages run 52488092778 — build success · deploy success · completed 2026-12-29T09:09:46Z (18:09:46 KST)"
+    },
+    {
+      "id": "P3-3",
+      "name": "Pages·Vercel 라이브 Beta 6.4.7 반영",
+      "pass": true,
+      "evidence": "Pages index-ZWuOT9pj.js 426,217 B sha256 0efc7ad7… / Vercel index-APvVfEN7.js 301,695 B sha256 2bea3329…(=로컬 env-less 빌드와 바이트 동일) · 타이틀 Beta 6.4.7 · 패치노트 46항목"
+    },
+    {
+      "id": "P4",
+      "name": "양쪽 라이브 스모크 89/89 (기존 82 계약 보존 + 신규 7)",
+      "pass": true,
+      "evidence": "Pages True 89/89 · Vercel True 89/89 · live/live-qa.json · live/vercel/live-qa.json · 스크린숏 Pages 30장·Vercel 19장"
+    }
+  ],
+  "allPass": true,
+  "passed": 22,
+  "total": 22
+}
