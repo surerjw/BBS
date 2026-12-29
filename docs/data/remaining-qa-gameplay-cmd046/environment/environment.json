@@ -1,0 +1,216 @@
+{
+  "command": "CMD-20261225-046 P0",
+  "title": "잔여 실행 환경 확인 (읽기 전용)",
+  "generatedAt": "2026-12-29T04:37:54.453Z",
+  "baseline": {
+    "live": "Beta 6.4.5 44132bb",
+    "originMain": "21c7c73",
+    "worktree": "/workspace/BBS_remaining_qa_gameplay_cmd046",
+    "branch": "tmp/remaining-qa-gameplay-cmd046"
+  },
+  "host": {
+    "platform": "linux",
+    "release": "6.12.123-guest-1.2",
+    "arch": "x64",
+    "cpus": 4,
+    "cpuModel": "AMD EPYC 9R45 96-Core Processor",
+    "memTotalBytes": 4120363008,
+    "memFreeBytes": 2880217088,
+    "kernel": "6.12.123-guest-1.2",
+    "meminfo": {
+      "MemTotal": "4023792 kB",
+      "MemAvailable": "2812712 kB",
+      "SwapTotal": "0 kB"
+    }
+  },
+  "software": {
+    "node": "v20.18.1",
+    "npm": "10.8.2",
+    "playwrightPackage": "1.49.1",
+    "playwrightPackageCore": "1.49.1",
+    "browsersPath": "/workspace/.pw-browsers",
+    "browsersDir": {
+      "exists": true,
+      "path": "/workspace/.pw-browsers",
+      "entries": [
+        "chromium-1148",
+        "chromium_headless_shell-1148",
+        "ffmpeg-1010"
+      ]
+    },
+    "playwrightBrowsersJson": [
+      {
+        "name": "chromium",
+        "revision": "1148",
+        "installByDefault": true
+      },
+      {
+        "name": "chromium-headless-shell",
+        "revision": "1148",
+        "installByDefault": true
+      },
+      {
+        "name": "chromium-tip-of-tree",
+        "revision": "1277",
+        "installByDefault": false
+      },
+      {
+        "name": "firefox",
+        "revision": "1466",
+        "installByDefault": true
+      },
+      {
+        "name": "firefox-beta",
+        "revision": "1465",
+        "installByDefault": false
+      },
+      {
+        "name": "webkit",
+        "revision": "2104",
+        "installByDefault": true
+      },
+      {
+        "name": "ffmpeg",
+        "revision": "1010",
+        "installByDefault": true
+      },
+      {
+        "name": "android",
+        "revision": "1001",
+        "installByDefault": false
+      }
+    ],
+    "browserBinariesFound": [
+      "/workspace/.pw-browsers/chromium-1148/chrome-linux/chrome",
+      "/workspace/.pw-browsers/chromium_headless_shell-1148/chrome-linux/headless_shell"
+    ],
+    "distIndex": null
+  },
+  "engines": {
+    "chromium": {
+      "status": "AVAILABLE",
+      "version": "131.0.6778.33",
+      "probe": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.33 Safari/537.36",
+        "hardwareConcurrency": 4,
+        "maxTouchPoints": 0,
+        "webLocks": false,
+        "screen": {
+          "width": 1280,
+          "height": 800,
+          "colorDepth": 24
+        },
+        "devicePixelRatio": 1,
+        "raf": {
+          "samples": 120,
+          "medianMs": 16.7,
+          "minMs": 16.6,
+          "maxMs": 33.4,
+          "approxHz": 59.9
+        },
+        "webgl": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "unmaskedVendor": "Google Inc. (Google)",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      }
+    },
+    "firefox": {
+      "status": "ENVIRONMENT_UNAVAILABLE",
+      "executableExists": false,
+      "reason": "Playwright 브라우저 바이너리 미설치(.pw-browsers 에 chromium 전용만 존재). 외부 다운로드·시스템 패키지 설치는 경계상 수행하지 않음. UA 변경 대체 금지."
+    },
+    "webkit": {
+      "status": "ENVIRONMENT_UNAVAILABLE",
+      "executableExists": false,
+      "reason": "Playwright 브라우저 바이너리 미설치(.pw-browsers 에 chromium 전용만 존재). 외부 다운로드·시스템 패키지 설치는 경계상 수행하지 않음. UA 변경 대체 금지."
+    }
+  },
+  "devices": {
+    "androidChrome": {
+      "status": "ENVIRONMENT_UNAVAILABLE",
+      "adb": null,
+      "usbBusEntries": 0,
+      "reason": "연결된 Android 실기기·adb 없음. Playwright 모바일 에뮬레이션은 모사이며 실기기 검증이 아니다."
+    },
+    "iosSafari": {
+      "status": "ENVIRONMENT_UNAVAILABLE",
+      "reason": "iOS 실기기·시뮬레이터 없음(Linux 호스트·WebKit 바이너리 미설치)."
+    },
+    "hardwareGpu": {
+      "status": "ENVIRONMENT_UNAVAILABLE",
+      "dri": false,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "reason": "headless Chromium 소프트웨어 래스터(SwiftShader) — 실제 하드웨어 GPU 가속 아님."
+    }
+  },
+  "display": {
+    "displayEnv": null,
+    "headless": true,
+    "nominalRaf": {
+      "samples": 120,
+      "medianMs": 16.7,
+      "minMs": 16.6,
+      "maxMs": 33.4,
+      "approxHz": 59.9
+    },
+    "physical120Hz": {
+      "status": "ENVIRONMENT_UNAVAILABLE",
+      "reason": "물리 120Hz 디스플레이 없음(headless 가상 디스플레이)."
+    },
+    "physical144Hz": {
+      "status": "ENVIRONMENT_UNAVAILABLE",
+      "reason": "물리 144Hz 디스플레이 없음(headless 가상 디스플레이)."
+    },
+    "virtualPacing": "가상 120/144Hz 페이서는 단위 테스트(frame-pacer 64/64)와 프레임 페이서 계약으로 별도 검증하며, 물리 디스플레이 프레임률 검증으로 표기하지 않는다."
+  },
+  "longRun": {
+    "shellPerCallCapSec": 300,
+    "single600sActualRaf": {
+      "status": "INCOMPLETE_ENVIRONMENT_LIMIT",
+      "reason": "셸 1회 호출 상한 300초 → 단일 연속 실제 rAF 실행은 최대 약 240~285초. 600초 단일 연속 불가(우회·detach 금지).",
+      "priorEvidence": "CMD-037 P0 · CMD-042 · CMD-045 P4(최장 235초)"
+    },
+    "repeated235sMeasurement": "PROHIBITED_BY_CMD046 (동일 300초 상한으로 이미 완료한 235초 계측 재반복 금지)",
+    "naturalSurvival10min": {
+      "status": "PENDING_UNMEASURED",
+      "note": "10분 단일 자연 생존 4보스 미달(봇 최장 183.9/201.5/336.3/92.0초) — 이번 CMD 재측정 0"
+    }
+  },
+  "priorRecords": {
+    "cmd033": "/workspace/BBS_cross_platform_qa_cmd033/docs/data/cross-platform-qa-cmd033/environment/environment.json",
+    "cmd037": "docs/LONG_RUN_CONTINUOUS_QA_CMD037_20261229.md (P0 INCOMPLETE_ENVIRONMENT_LIMIT — 300초 상한)",
+    "cmd042": "docs/data/long-run-heap-growth-cmd042 (235초 세션 · BOUNDED_WARMUP)",
+    "cmd045": "docs/LONG_RUN_QA_INSTRUMENTATION_CMD045_20261229.md (P4 235초 · 300초 상한 유지)"
+  },
+  "comparisonWithCmd033": {
+    "available": true,
+    "source": "/workspace/BBS_cross_platform_qa_cmd033/docs/data/cross-platform-qa-cmd033/environment/environment.json",
+    "previousGeneratedAt": "2026-12-28T08:35:11.477Z",
+    "diffCount": 0,
+    "diffs": [],
+    "identicalOnAvailabilityFields": true
+  },
+  "newAvailable": [],
+  "summary": {
+    "executableEngines": [
+      "chromium"
+    ],
+    "unavailableEngines": [
+      "firefox",
+      "webkit"
+    ],
+    "unavailableEnvironments": [
+      "androidChrome",
+      "iosSafari",
+      "hardwareGpu",
+      "physical120Hz",
+      "physical144Hz"
+    ],
+    "longRun600s": "INCOMPLETE_ENVIRONMENT_LIMIT",
+    "changedSinceCmd033": false,
+    "newApprovedEnvironmentFound": false,
+    "decision": "NO_NEW_ENVIRONMENT — P1 보류(P0 유지: ENVIRONMENT_UNAVAILABLE / INCOMPLETE_ENVIRONMENT_LIMIT), P2 진행"
+  }
+}

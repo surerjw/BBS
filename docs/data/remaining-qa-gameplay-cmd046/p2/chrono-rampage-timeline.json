@@ -1,0 +1,1306 @@
+{
+  "command": "CMD-20261225-046 P2",
+  "title": "BAL-05 크로노 불가능 최종 폭주 시간표 — 구조 분석 및 설계안 비교(분석 전용)",
+  "generatedAt": "2026-12-29T04:38:34.134Z",
+  "basis": {
+    "live": "Beta 6.4.5 44132bb",
+    "originMain": "21c7c73",
+    "sourceUnchanged": true,
+    "note": "게임 코드 0줄 변경 · 설계·타당성 분석만 수행. 수치는 소스 규칙 재현 + CMD-015 원자료 대조."
+  },
+  "source": {
+    "bossBattle": {
+      "path": "src/components/BossBattle.tsx",
+      "sha256": "151050649f40711dc09c88f761cf47c8517207c449f3cc2eca2705cb3da01346",
+      "bytes": 67762
+    },
+    "bullets": {
+      "path": "src/game/bullets.ts",
+      "sha256": "d4583e2f287a1b9f7f0aff2304d71d86b5afdd9d3e32456ad186dabe7af0ba10",
+      "bytes": 14604
+    },
+    "achievementTrackers": {
+      "path": "src/game/achievementTrackers.ts",
+      "sha256": "e3894a8f146b4bb3a997723a0990edb6948248717daf924a1ad7fdcfd26c45fc",
+      "bytes": 7477
+    }
+  },
+  "sourceChecks": {
+    "warning120": true,
+    "duration1320": true,
+    "total1440": true,
+    "threshold300": true,
+    "threshold600": true,
+    "threshold1080": true,
+    "interval105_110": true,
+    "modulusSpawn": true,
+    "shouldSpawnGate": true,
+    "collapseMessageAt1080": true,
+    "warningRingUntil120": true,
+    "hp1Threshold1": true,
+    "hp1Eval": true
+  },
+  "sourceChecksAllPass": true,
+  "codeRefs": {
+    "warningConst": 85,
+    "durationConst": 86,
+    "startRampage": 442,
+    "rampageEntryCapture": 448,
+    "elapsedCalc": 986,
+    "collapseMessage": 987,
+    "intervalExpr": 991,
+    "shouldSpawn": 995,
+    "spawnModulus": 996,
+    "rampageSpawnSfx": 1016,
+    "warningRing": 1148,
+    "rageLevel": 1132,
+    "rampageCombo": 234,
+    "comboBoundaries": 239,
+    "hp1Threshold": 20,
+    "hp1Evaluator": 181
+  },
+  "model": {
+    "window": "RAMPAGE_WARNING_DURATION 120f(2.0s) + RAMPAGE_DURATION 1320f(22.0s) = 1440f(+시작 히트스톱 7f = 1447f)",
+    "spawnRule": "elapsed = patternTick - 120; interval = elapsed >= 1020 ? 110 : 105; elapsed >= 0 && patternTick % interval === 1 일 때 발사",
+    "comboRule": "elapsed<300 hands+radial / <600 hourglass / <1080 blades / 이후 4종 전부",
+    "rootCauseOfGap": "스폰 모듈러스가 patternTick(1부터) 기준이라 유효 스폰 지점은 patternTick 106,211,316… 이다. 106은 예고 중(elapsed -14)이라 제외되고, 예고 종료(elapsed 0, patternTick 120) 뒤 첫 그리드 지점은 211 → 91f 공백. 의도된 준비 시간 상수·주석은 코드에 없음(주석은 \"2s warning, then 22s rampage\")."
+  },
+  "baseline": {
+    "spawnCount": 12,
+    "firstSpawn": {
+      "pt": 211,
+      "elapsed": 91,
+      "sec": 1.517,
+      "interval": 105,
+      "combo": "hands+radial",
+      "patterns": 2
+    },
+    "lastSpawn": {
+      "pt": 1431,
+      "elapsed": 1311,
+      "sec": 21.85,
+      "interval": 110,
+      "combo": "hands+radial+hourglass+blades",
+      "patterns": 4
+    },
+    "gapAfterWarningFrames": 91,
+    "gapAfterWarningSec": 1.517,
+    "startToFirstAttackSec": 3.517,
+    "maxGapFrames": 160,
+    "compositionByKind": {
+      "hands+radial": 2,
+      "hourglass": 3,
+      "blades": 4,
+      "hands+radial+hourglass+blades": 3
+    },
+    "waves": [
+      {
+        "pt": 211,
+        "elapsed": 91,
+        "sec": 1.517,
+        "interval": 105,
+        "combo": "hands+radial",
+        "patterns": 2
+      },
+      {
+        "pt": 316,
+        "elapsed": 196,
+        "sec": 3.267,
+        "interval": 105,
+        "combo": "hands+radial",
+        "patterns": 2
+      },
+      {
+        "pt": 421,
+        "elapsed": 301,
+        "sec": 5.017,
+        "interval": 105,
+        "combo": "hourglass",
+        "patterns": 1
+      },
+      {
+        "pt": 526,
+        "elapsed": 406,
+        "sec": 6.767,
+        "interval": 105,
+        "combo": "hourglass",
+        "patterns": 1
+      },
+      {
+        "pt": 631,
+        "elapsed": 511,
+        "sec": 8.517,
+        "interval": 105,
+        "combo": "hourglass",
+        "patterns": 1
+      },
+      {
+        "pt": 736,
+        "elapsed": 616,
+        "sec": 10.267,
+        "interval": 105,
+        "combo": "blades",
+        "patterns": 1
+      },
+      {
+        "pt": 841,
+        "elapsed": 721,
+        "sec": 12.017,
+        "interval": 105,
+        "combo": "blades",
+        "patterns": 1
+      },
+      {
+        "pt": 946,
+        "elapsed": 826,
+        "sec": 13.767,
+        "interval": 105,
+        "combo": "blades",
+        "patterns": 1
+      },
+      {
+        "pt": 1051,
+        "elapsed": 931,
+        "sec": 15.517,
+        "interval": 105,
+        "combo": "blades",
+        "patterns": 1
+      },
+      {
+        "pt": 1211,
+        "elapsed": 1091,
+        "sec": 18.183,
+        "interval": 110,
+        "combo": "hands+radial+hourglass+blades",
+        "patterns": 4
+      },
+      {
+        "pt": 1321,
+        "elapsed": 1201,
+        "sec": 20.017,
+        "interval": 110,
+        "combo": "hands+radial+hourglass+blades",
+        "patterns": 4
+      },
+      {
+        "pt": 1431,
+        "elapsed": 1311,
+        "sec": 21.85,
+        "interval": 110,
+        "combo": "hands+radial+hourglass+blades",
+        "patterns": 4
+      }
+    ]
+  },
+  "baselineTimelineFacts": {
+    "warningEndTick": 120,
+    "firstSpawnTick": 211,
+    "gapFrames": 91,
+    "gapSec": 1.517,
+    "startToFirstAttackSec": 3.517,
+    "lastSpawnTick": 1431,
+    "windowEndTick": 1440,
+    "lateWaves": [
+      {
+        "pt": 1211,
+        "elapsed": 1091,
+        "sec": 18.183
+      },
+      {
+        "pt": 1321,
+        "elapsed": 1201,
+        "sec": 20.017
+      },
+      {
+        "pt": 1431,
+        "elapsed": 1311,
+        "sec": 21.85
+      }
+    ],
+    "lateWaveCount": 3,
+    "collapseMessageTick": 1200,
+    "collapseMessageToFirstAll4Frames": 11,
+    "firstAll4": {
+      "pt": 1211,
+      "elapsed": 1091,
+      "sec": 18.183,
+      "interval": 110,
+      "combo": "hands+radial+hourglass+blades",
+      "patterns": 4
+    },
+    "gapBetweenWarningEndAndFirstSpawnIsWithinLateGrid": false,
+    "note": "마지막 복합 구간(18~22s)은 elapsed 1091·1201·1311(간격 110f) 3웨이브. \"시간 붕괴!\" 메시지는 elapsed 1080(patternTick 1200)에 표시되고 첫 4종 웨이브는 11f 뒤(1211)에 나온다."
+  },
+  "cmd015Verification": {
+    "available": true,
+    "source": "/workspace/BBS_chrono_e2e_cmd015/docs/data/chrono-e2e-cmd015/p3/rampage.json",
+    "seedShown": 5101,
+    "seedCount": 2,
+    "spawnTicksAllSeedsIdentical": true,
+    "spawnCount": 12,
+    "firstSpawnPatternTick": 211,
+    "firstSpawnElapsed": 91,
+    "lastSpawnPatternTick": 1431,
+    "lastSpawnElapsed": 1311,
+    "spawnsBeforeWarningEnd": 0,
+    "matchesSimulatedBaseline": true,
+    "phaseStats": {
+      "warning": {
+        "frames": 119,
+        "maxBullets": 0,
+        "threatMax": 0,
+        "corridorMin": 960,
+        "meanThreat": 0,
+        "fixedSafe": 3249
+      },
+      "early(0-5s)": {
+        "frames": 300,
+        "maxBullets": 85,
+        "threatMax": 0.177,
+        "corridorMin": 123.888,
+        "meanThreat": 0.081,
+        "fixedSafe": 409
+      },
+      "mid1(5-10s)": {
+        "frames": 300,
+        "maxBullets": 50,
+        "threatMax": 0.099,
+        "corridorMin": 190.779,
+        "meanThreat": 0.047,
+        "fixedSafe": 609
+      },
+      "mid2(10-18s)": {
+        "frames": 480,
+        "maxBullets": 15,
+        "threatMax": 0.194,
+        "corridorMin": 311.656,
+        "meanThreat": 0.046,
+        "fixedSafe": 444
+      },
+      "late(18-22s)": {
+        "frames": 241,
+        "maxBullets": 120,
+        "threatMax": 0.306,
+        "corridorMin": 102.751,
+        "meanThreat": 0.17,
+        "fixedSafe": 34
+      }
+    },
+    "botRampageSummary": {
+      "hp5": {
+        "hp5_r0": {
+          "runs": 4,
+          "survived": 4,
+          "hitsMean": 1.5,
+          "hitsMax": 2
+        },
+        "hp5_r6": {
+          "runs": 4,
+          "survived": 4,
+          "hitsMean": 1.5,
+          "hitsMax": 2
+        },
+        "hp5_r12": {
+          "runs": 4,
+          "survived": 4,
+          "hitsMean": 1.5,
+          "hitsMax": 2
+        },
+        "hp5_r18": {
+          "runs": 4,
+          "survived": 4,
+          "hitsMean": 1.5,
+          "hitsMax": 2
+        },
+        "hp5_r24": {
+          "runs": 4,
+          "survived": 4,
+          "hitsMean": 1.5,
+          "hitsMax": 2
+        },
+        "hp5_r30": {
+          "runs": 4,
+          "survived": 4,
+          "hitsMean": 1.5,
+          "hitsMax": 2
+        }
+      },
+      "hp1": {
+        "hp1_r0": {
+          "runs": 6,
+          "survived": 0
+        },
+        "hp1_r12": {
+          "runs": 6,
+          "survived": 0
+        },
+        "hp1_r24": {
+          "runs": 6,
+          "survived": 0
+        }
+      }
+    },
+    "fullNatural": [
+      {
+        "seed": 5301,
+        "outcome": "victory",
+        "hpLeft": 3,
+        "hitsInRampage": [],
+        "rampageEntryHp": 3,
+        "rampageSpawnCount": 12
+      },
+      {
+        "seed": 5302,
+        "outcome": "victory",
+        "hpLeft": 5,
+        "hitsInRampage": [],
+        "rampageEntryHp": 5,
+        "rampageSpawnCount": 12
+      },
+      {
+        "seed": 5303,
+        "outcome": "victory",
+        "hpLeft": 3,
+        "hitsInRampage": [],
+        "rampageEntryHp": 3,
+        "rampageSpawnCount": 12
+      },
+      {
+        "seed": 5304,
+        "outcome": "victory",
+        "hpLeft": 2,
+        "hitsInRampage": [],
+        "rampageEntryHp": 2,
+        "rampageSpawnCount": 12
+      },
+      {
+        "seed": 5305,
+        "outcome": "victory",
+        "hpLeft": 1,
+        "hitsInRampage": [
+          "bullet:sand@pt571"
+        ],
+        "rampageEntryHp": 2,
+        "rampageSpawnCount": 12
+      },
+      {
+        "seed": 5306,
+        "outcome": "defeat",
+        "hpLeft": 0,
+        "hitsInRampage": [
+          "bullet:sand@pt1329"
+        ],
+        "rampageEntryHp": 1,
+        "rampageSpawnCount": 11
+      }
+    ],
+    "fullForcedHp1Summary": {
+      "attempts": 8,
+      "victories": 2,
+      "victoriesWithHp1Eligible": 2,
+      "victoriesWithHp2PlusEligible": 0,
+      "note": "forceHpAtRampageEntry=1: 폭주 직전 프레임에 player.hp를 1로 강제한 조건 시험. 자연 진행 결과와 분리한다."
+    }
+  },
+  "designOptions": {
+    "maintain": {
+      "id": "C",
+      "label": "C — 현행 유지",
+      "summary": {
+        "spawnCount": 12,
+        "firstSpawn": {
+          "pt": 211,
+          "elapsed": 91,
+          "sec": 1.517,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        "lastSpawn": {
+          "pt": 1431,
+          "elapsed": 1311,
+          "sec": 21.85,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        "gapAfterWarningFrames": 91,
+        "gapAfterWarningSec": 1.517,
+        "startToFirstAttackSec": 3.517,
+        "maxGapFrames": 160,
+        "compositionByKind": {
+          "hands+radial": 2,
+          "hourglass": 3,
+          "blades": 4,
+          "hands+radial+hourglass+blades": 3
+        },
+        "waves": [
+          {
+            "pt": 211,
+            "elapsed": 91,
+            "sec": 1.517,
+            "interval": 105,
+            "combo": "hands+radial",
+            "patterns": 2
+          },
+          {
+            "pt": 316,
+            "elapsed": 196,
+            "sec": 3.267,
+            "interval": 105,
+            "combo": "hands+radial",
+            "patterns": 2
+          },
+          {
+            "pt": 421,
+            "elapsed": 301,
+            "sec": 5.017,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 526,
+            "elapsed": 406,
+            "sec": 6.767,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 631,
+            "elapsed": 511,
+            "sec": 8.517,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 736,
+            "elapsed": 616,
+            "sec": 10.267,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 841,
+            "elapsed": 721,
+            "sec": 12.017,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 946,
+            "elapsed": 826,
+            "sec": 13.767,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 1051,
+            "elapsed": 931,
+            "sec": 15.517,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 1211,
+            "elapsed": 1091,
+            "sec": 18.183,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          },
+          {
+            "pt": 1321,
+            "elapsed": 1201,
+            "sec": 20.017,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          },
+          {
+            "pt": 1431,
+            "elapsed": 1311,
+            "sec": 21.85,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          }
+        ]
+      },
+      "pros": [
+        "변경 0줄 — 시간표·공격 수·구간 구성·기존 QA 원자료(CMD-015)·HP1 업적 난이도 그대로",
+        "예고 2초 + 공백 1.52초가 심리적 준비 시간으로 기능할 가능성(체감 확인 필요)",
+        "후반 3웨이브(4종) 압박과 22초 총 시간 완전 보존"
+      ],
+      "cons": [
+        "예고 링이 끝난 뒤 1.52초 동안 공격·예고·스폰음이 없어 \"예고 → 공격\" 연결이 끊겨 보일 수 있음",
+        "폭주 시작 후 첫 위협까지 총 3.52초 — 폭주 진입의 긴장감이 늦게 시작",
+        "early(0–5s) 위협 17.7% 중 실제 첫 위협은 elapsed 91부터 — 구간 초반 1.5초는 위협 0"
+      ],
+      "risks": "없음(변경 없음)",
+      "recommendation": "체감 피드백 전까지 유지 가능. 다만 공백이 구조적 부산물이라는 점은 기록."
+    },
+    "A1": {
+      "id": "A1",
+      "label": "A1 — 오프닝 웨이브 1개 추가(patternTick 121), 기존 그리드·구간 경계·후반 3웨이브 불변",
+      "changes": [
+        "스폰 조건에 patternTick === 121 (elapsed 1) 1회 추가 — 조건 1곳"
+      ],
+      "spawnCount": 13,
+      "firstSpawn": {
+        "pt": 121,
+        "elapsed": 1,
+        "sec": 0.017,
+        "interval": 105,
+        "combo": "hands+radial",
+        "patterns": 2
+      },
+      "lastSpawn": {
+        "pt": 1431,
+        "elapsed": 1311,
+        "sec": 21.85,
+        "interval": 110,
+        "combo": "hands+radial+hourglass+blades",
+        "patterns": 4
+      },
+      "gapAfterWarningFrames": 1,
+      "gapAfterWarningSec": 0.017,
+      "startToFirstAttackSec": 2.017,
+      "maxGapFrames": 160,
+      "compositionByKind": {
+        "hands+radial": 3,
+        "hourglass": 3,
+        "blades": 4,
+        "hands+radial+hourglass+blades": 3
+      },
+      "waves": [
+        {
+          "pt": 121,
+          "elapsed": 1,
+          "sec": 0.017,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 211,
+          "elapsed": 91,
+          "sec": 1.517,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 316,
+          "elapsed": 196,
+          "sec": 3.267,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 421,
+          "elapsed": 301,
+          "sec": 5.017,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 526,
+          "elapsed": 406,
+          "sec": 6.767,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 631,
+          "elapsed": 511,
+          "sec": 8.517,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 736,
+          "elapsed": 616,
+          "sec": 10.267,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 841,
+          "elapsed": 721,
+          "sec": 12.017,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 946,
+          "elapsed": 826,
+          "sec": 13.767,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 1051,
+          "elapsed": 931,
+          "sec": 15.517,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 1211,
+          "elapsed": 1091,
+          "sec": 18.183,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        {
+          "pt": 1321,
+          "elapsed": 1201,
+          "sec": 20.017,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        {
+          "pt": 1431,
+          "elapsed": 1311,
+          "sec": 21.85,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        }
+      ],
+      "pros": [
+        "첫 위협까지 2.02초로 단축(공백 91f→1f) — 예고 직후 바로 공격이 이어짐",
+        "기존 그리드·구간 경계·후반 3웨이브(1091/1201/1311) 완전 불변 → 후반 압박 보존",
+        "22초 총 시간(1440f) 불변 · 변경 범위 최소(스폰 조건 1곳)"
+      ],
+      "cons": [
+        "총 스폰 12→13 (+1 hands+radial 웨이브, elapsed 1) — \"공격 수 유지\" 조건과 충돌",
+        "초반 hands+radial 웨이브 2→3 — early 난이도·탄 수 소폭 상승, HP1 업적(무피격 요구) 난이도 소폭 상승",
+        "기존 CMD-015 원자료·폭주 봇/HP1 시험·브라우저 타임라인(첫 폭주 탄 tick) 재계측 필요"
+      ],
+      "risks": "낮음~중간(스폰 1회 추가로 초반 탄막·봇 피해·HP1 난이도 변화)"
+    },
+    "A2": {
+      "id": "A2",
+      "label": "A2 — 105 그리드를 elapsed 기준으로 재정렬(elapsed 1부터), 110 그리드는 patternTick 기준 유지",
+      "changes": [
+        "105 그리드 스폰 조건 patternTick%105 → elapsed%105 (조건 1곳)"
+      ],
+      "spawnCount": 13,
+      "firstSpawn": {
+        "pt": 121,
+        "elapsed": 1,
+        "sec": 0.017,
+        "interval": 105,
+        "combo": "hands+radial",
+        "patterns": 2
+      },
+      "lastSpawn": {
+        "pt": 1431,
+        "elapsed": 1311,
+        "sec": 21.85,
+        "interval": 110,
+        "combo": "hands+radial+hourglass+blades",
+        "patterns": 4
+      },
+      "gapAfterWarningFrames": 1,
+      "gapAfterWarningSec": 0.017,
+      "startToFirstAttackSec": 2.017,
+      "maxGapFrames": 145,
+      "compositionByKind": {
+        "hands+radial": 3,
+        "hourglass": 3,
+        "blades": 4,
+        "hands+radial+hourglass+blades": 3
+      },
+      "waves": [
+        {
+          "pt": 121,
+          "elapsed": 1,
+          "sec": 0.017,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 226,
+          "elapsed": 106,
+          "sec": 1.767,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 331,
+          "elapsed": 211,
+          "sec": 3.517,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 436,
+          "elapsed": 316,
+          "sec": 5.267,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 541,
+          "elapsed": 421,
+          "sec": 7.017,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 646,
+          "elapsed": 526,
+          "sec": 8.767,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 751,
+          "elapsed": 631,
+          "sec": 10.517,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 856,
+          "elapsed": 736,
+          "sec": 12.267,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 961,
+          "elapsed": 841,
+          "sec": 14.017,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 1066,
+          "elapsed": 946,
+          "sec": 15.767,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 1211,
+          "elapsed": 1091,
+          "sec": 18.183,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        {
+          "pt": 1321,
+          "elapsed": 1201,
+          "sec": 20.017,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        {
+          "pt": 1431,
+          "elapsed": 1311,
+          "sec": 21.85,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        }
+      ],
+      "pros": [
+        "첫 위협까지 2.02초 · 공백 1f",
+        "105 그리드를 elapsed 기준으로 정렬해 논리 일관성(예고 종료=공격 시작)",
+        "후반 3웨이브(4종, 1091/1201/1311) 불변"
+      ],
+      "cons": [
+        "총 스폰 12→13 — blades 구간 4→5 웨이브(elapsed 526~946), mid2 난이도 상승",
+        "22초 총 시간 불변, 그러나 구간별 웨이브 수·탄 수 변화 → CMD-015 계측 재실행 필요"
+      ],
+      "risks": "중간(blades 구간 +1 웨이브)"
+    },
+    "A3": {
+      "id": "A3",
+      "label": "A3 — 12웨이브·후반 3웨이브 유지 설계 스케치(공백 1f)",
+      "changes": [
+        "105 그리드: elapsed 기준 + elapsed<=841까지만(9웨이브)",
+        "구간 경계 hands+radial 300→205 · hourglass 600→500 (2/3/4/3 구성 유지)"
+      ],
+      "retunedThresholds": {
+        "spawnCount": 12,
+        "firstSpawn": {
+          "pt": 121,
+          "elapsed": 1,
+          "sec": 0.017,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        "lastSpawn": {
+          "pt": 1431,
+          "elapsed": 1311,
+          "sec": 21.85,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        "gapAfterWarningFrames": 1,
+        "gapAfterWarningSec": 0.017,
+        "startToFirstAttackSec": 2.017,
+        "maxGapFrames": 250,
+        "compositionByKind": {
+          "hands+radial": 2,
+          "hourglass": 3,
+          "blades": 4,
+          "hands+radial+hourglass+blades": 3
+        },
+        "waves": [
+          {
+            "pt": 121,
+            "elapsed": 1,
+            "sec": 0.017,
+            "interval": 105,
+            "combo": "hands+radial",
+            "patterns": 2
+          },
+          {
+            "pt": 226,
+            "elapsed": 106,
+            "sec": 1.767,
+            "interval": 105,
+            "combo": "hands+radial",
+            "patterns": 2
+          },
+          {
+            "pt": 331,
+            "elapsed": 211,
+            "sec": 3.517,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 436,
+            "elapsed": 316,
+            "sec": 5.267,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 541,
+            "elapsed": 421,
+            "sec": 7.017,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 646,
+            "elapsed": 526,
+            "sec": 8.767,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 751,
+            "elapsed": 631,
+            "sec": 10.517,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 856,
+            "elapsed": 736,
+            "sec": 12.267,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 961,
+            "elapsed": 841,
+            "sec": 14.017,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 1211,
+            "elapsed": 1091,
+            "sec": 18.183,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          },
+          {
+            "pt": 1321,
+            "elapsed": 1201,
+            "sec": 20.017,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          },
+          {
+            "pt": 1431,
+            "elapsed": 1311,
+            "sec": 21.85,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          }
+        ]
+      },
+      "originalThresholds": {
+        "spawnCount": 12,
+        "firstSpawn": {
+          "pt": 121,
+          "elapsed": 1,
+          "sec": 0.017,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        "lastSpawn": {
+          "pt": 1431,
+          "elapsed": 1311,
+          "sec": 21.85,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        "gapAfterWarningFrames": 1,
+        "gapAfterWarningSec": 0.017,
+        "startToFirstAttackSec": 2.017,
+        "maxGapFrames": 250,
+        "compositionByKind": {
+          "hands+radial": 3,
+          "hourglass": 3,
+          "blades": 3,
+          "hands+radial+hourglass+blades": 3
+        },
+        "waves": [
+          {
+            "pt": 121,
+            "elapsed": 1,
+            "sec": 0.017,
+            "interval": 105,
+            "combo": "hands+radial",
+            "patterns": 2
+          },
+          {
+            "pt": 226,
+            "elapsed": 106,
+            "sec": 1.767,
+            "interval": 105,
+            "combo": "hands+radial",
+            "patterns": 2
+          },
+          {
+            "pt": 331,
+            "elapsed": 211,
+            "sec": 3.517,
+            "interval": 105,
+            "combo": "hands+radial",
+            "patterns": 2
+          },
+          {
+            "pt": 436,
+            "elapsed": 316,
+            "sec": 5.267,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 541,
+            "elapsed": 421,
+            "sec": 7.017,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 646,
+            "elapsed": 526,
+            "sec": 8.767,
+            "interval": 105,
+            "combo": "hourglass",
+            "patterns": 1
+          },
+          {
+            "pt": 751,
+            "elapsed": 631,
+            "sec": 10.517,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 856,
+            "elapsed": 736,
+            "sec": 12.267,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 961,
+            "elapsed": 841,
+            "sec": 14.017,
+            "interval": 105,
+            "combo": "blades",
+            "patterns": 1
+          },
+          {
+            "pt": 1211,
+            "elapsed": 1091,
+            "sec": 18.183,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          },
+          {
+            "pt": 1321,
+            "elapsed": 1201,
+            "sec": 20.017,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          },
+          {
+            "pt": 1431,
+            "elapsed": 1311,
+            "sec": 21.85,
+            "interval": 110,
+            "combo": "hands+radial+hourglass+blades",
+            "patterns": 4
+          }
+        ]
+      },
+      "pros": [
+        "총 스폰 12 유지 · 구성 2/3/4/3 유지 · 후반 3웨이브 불변 · 22초 총 시간 불변",
+        "첫 위협 2.02초(공백 1f)"
+      ],
+      "cons": [
+        "구현 변경이 1~2 상수가 아니라 3~4곳(그리드 기준·상한 + 구간 경계 2개)",
+        "구간 경계 변경으로 각 웨이브 시각이 전반적으로 이동 → 봇·HP1·브라우저 타임라인 전면 재계측"
+      ],
+      "risks": "중간(시간표 재배치)"
+    },
+    "B": {
+      "id": "B",
+      "label": "B — 오프닝 1개 추가 + 마지막 4종 웨이브(1431) 1개 제거(총 12 유지 · 후반 3→2)",
+      "changes": [
+        "스폰 조건 2곳(121 추가, 1431 제외)"
+      ],
+      "spawnCount": 12,
+      "firstSpawn": {
+        "pt": 121,
+        "elapsed": 1,
+        "sec": 0.017,
+        "interval": 105,
+        "combo": "hands+radial",
+        "patterns": 2
+      },
+      "lastSpawn": {
+        "pt": 1321,
+        "elapsed": 1201,
+        "sec": 20.017,
+        "interval": 110,
+        "combo": "hands+radial+hourglass+blades",
+        "patterns": 4
+      },
+      "gapAfterWarningFrames": 1,
+      "gapAfterWarningSec": 0.017,
+      "startToFirstAttackSec": 2.017,
+      "maxGapFrames": 160,
+      "compositionByKind": {
+        "hands+radial": 3,
+        "hourglass": 3,
+        "blades": 4,
+        "hands+radial+hourglass+blades": 2
+      },
+      "waves": [
+        {
+          "pt": 121,
+          "elapsed": 1,
+          "sec": 0.017,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 211,
+          "elapsed": 91,
+          "sec": 1.517,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 316,
+          "elapsed": 196,
+          "sec": 3.267,
+          "interval": 105,
+          "combo": "hands+radial",
+          "patterns": 2
+        },
+        {
+          "pt": 421,
+          "elapsed": 301,
+          "sec": 5.017,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 526,
+          "elapsed": 406,
+          "sec": 6.767,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 631,
+          "elapsed": 511,
+          "sec": 8.517,
+          "interval": 105,
+          "combo": "hourglass",
+          "patterns": 1
+        },
+        {
+          "pt": 736,
+          "elapsed": 616,
+          "sec": 10.267,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 841,
+          "elapsed": 721,
+          "sec": 12.017,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 946,
+          "elapsed": 826,
+          "sec": 13.767,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 1051,
+          "elapsed": 931,
+          "sec": 15.517,
+          "interval": 105,
+          "combo": "blades",
+          "patterns": 1
+        },
+        {
+          "pt": 1211,
+          "elapsed": 1091,
+          "sec": 18.183,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        },
+        {
+          "pt": 1321,
+          "elapsed": 1201,
+          "sec": 20.017,
+          "interval": 110,
+          "combo": "hands+radial+hourglass+blades",
+          "patterns": 4
+        }
+      ],
+      "pros": [
+        "공백 91f→1f + 후반 4종 웨이브 3→2로 late 편중 완화, 총 스폰 12 유지",
+        "22초 총 시간 불변"
+      ],
+      "cons": [
+        "\"마지막 복합 공격 구간의 압박 보존\" 조건과 상충(후반 1웨이브 감소)",
+        "초반 3웨이브 + 후반 2웨이브로 난이도 분포가 바뀜 — 체감 확인 필요"
+      ],
+      "risks": "중간~높음(late 압박 감소)"
+    }
+  },
+  "impacts": {
+    "totalRampageDurationPreserved": true,
+    "attackCount12Preserved": {
+      "maintain": true,
+      "A1": false,
+      "A2": false,
+      "A3retuned": true,
+      "B": true
+    },
+    "lateComplexPressurePreserved": {
+      "maintain": true,
+      "A1": true,
+      "A2": true,
+      "A3retuned": true,
+      "B": false
+    },
+    "hp1HiddenAchievement": {
+      "id": "chrono.hp1RampageClear",
+      "name": "시간의 틈새",
+      "condition": "불가능 · 연습 아님 · 승리 · 폭주 진입 시점 HP === 1 (threshold 1)",
+      "conditionChangedByOptions": false,
+      "baselineEvidence": {
+        "natural": "CMD-015 자연 자동 6판 중 5승 1패(패배 1판은 폭주 진입 HP1 상태에서 late 피격)",
+        "forcedHp1": "CMD-015 강제 HP1 8시드: 승리 2/8 (2판 모두 hp1Eligible) · 봇 HP1 0/18(반응 0/12/24×6시드)"
+      },
+      "effectOfOptions": "A1/A2는 초반(약 2.0~2.1초) hands+radial 웨이브 1개가 늘어 무피격 요구 난이도가 소폭 상승. A3는 구성·총 웨이브 수 유지로 영향 최소. B는 후반 1웨이브 감소로 후반 부담이 줄어 HP1 클리어는 오히려 약간 쉬워질 수 있음. 어느 안도 업적 조건 코드는 변경 없음."
+    },
+    "timingMessageConnection": {
+      "start": "startRampage(): 메시지 \"시계탑이 한계에 도달했다… 폭주를 견뎌라!\" · chronoRampageBurst 파티클 · sfx.chronoRampage() (patternTick 0)",
+      "warning": "patternTick 1~120: 붉은 테두리 맥동 + 수축 시계 링 + 눈금 24개 순차 점등(rampageWarning)",
+      "afterWarning": "patternTick 121~210: 경고 링 사라짐 · 스폰 0 · 스폰음 0 · 붉은 테두리 맥동만 계속(rageLevel은 patternTick 60에서 이미 포화)",
+      "firstWave": "patternTick 211: sfx.chronoRadial()과 함께 46발(불능 기준) hands+radial 웨이브",
+      "lateMessage": "patternTick 1200(elapsed 1080): \"시간 붕괴! 모든 패턴이 동시에 몰아친다!\" → 첫 4종 웨이브는 1211(elapsed 1091), 11f 뒤",
+      "finding": "예고 2초(링·눈금) 종료 → 91f(1.52초)의 공백 → 첫 공격. 공백 구간에는 스폰·예고·소리 변화가 없어 연출 연결이 끊겨 보일 수 있음. 코드 주석·상수에 \"준비 시간\" 의도 표기는 없고, 모듈러스 그리드의 부산물이다."
+    }
+  },
+  "conclusion": {
+    "isBugConfirmed": false,
+    "classification": "DESIGN_REVIEW_CANDIDATE — 리듬·연출 연결성 개선 후보 (결함 확정 아님)",
+    "analysisResult": "91f 공백은 오류로 확정되지 않았지만 코드상 의도된 준비 시간 상수가 아니라 patternTick 모듈러스 그리드(105/110f)와 예고 120f의 정렬 부산물이다. 첫 공격만 앞당기는 최소 변경(A1)은 총 공격 수 12→13이 되어 \"공격 수 유지\" 조건과 충돌하며, 12웨이브·2/3/4/3 구성을 유지하려면 A3처럼 그리드 기준·구간 경계를 함께 조정해야 한다. 모든 안에서 22초 총 시간과 후반 4종 3웨이브(1091/1201/1311) 압박은 보존 가능하다.",
+    "recommendedTreatment": "이번 CMD에서는 변경 0(제품 코드 금지). 승찬님 직접 플레이에서 \"폭주 초반 1.52초 공백이 답답한지 / 오히려 준비 시간으로 괜찮은지\"를 체크리스트로 확인한 뒤, 필요하면 A1(최소 변경·총 13웨이브 수용) 또는 A3(12웨이브 유지·경계 2개 조정)를 독립 후보 CMD로 검증 제안.",
+    "independentCandidateProposal": "조건부 독립 후보: \"CMD-xxx BAL-05 폭주 초반 공백 개선 후보 검증\" — A1 vs A3 비교 계측(첫 스폰 시각·구간 위협·봇 HP5/HP1·브라우저 타임라인·업적 영향) + 기존 QA 회귀. 채택 전 제품 변경·배포 금지."
+  }
+}

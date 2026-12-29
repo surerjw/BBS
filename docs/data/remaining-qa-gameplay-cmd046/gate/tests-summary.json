@@ -1,0 +1,265 @@
+{
+  "generatedAt": "2026-12-29T04:44:08.291Z",
+  "expectedSuites": 32,
+  "executedSuites": 32,
+  "allRcZero": true,
+  "totalCount": 6694,
+  "suites": [
+    {
+      "name": "nickname",
+      "rc": 0,
+      "count": 76,
+      "seconds": 0.4,
+      "part": "1",
+      "script": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs"
+    },
+    {
+      "name": "auth",
+      "rc": 0,
+      "count": 67,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\"}' && node .tmp-test/auth.test.mjs"
+    },
+    {
+      "name": "chrono",
+      "rc": 0,
+      "count": 404,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs"
+    },
+    {
+      "name": "achievements",
+      "rc": 0,
+      "count": 51,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/achievements.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievements.test.mjs && node .tmp-test/achievements.test.mjs"
+    },
+    {
+      "name": "void",
+      "rc": 0,
+      "count": 545,
+      "seconds": 0.7,
+      "part": "1",
+      "script": "esbuild tests/voidBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidBoss.test.mjs && node .tmp-test/voidBoss.test.mjs"
+    },
+    {
+      "name": "void-fade",
+      "rc": 0,
+      "count": 37,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/voidCollapseFade.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidCollapseFade.test.mjs && node .tmp-test/voidCollapseFade.test.mjs"
+    },
+    {
+      "name": "gear",
+      "rc": 0,
+      "count": 81,
+      "seconds": 0.2,
+      "part": "1",
+      "script": "esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs"
+    },
+    {
+      "name": "playtest",
+      "rc": 0,
+      "count": 91,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/playtest.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/playtest.test.mjs && node .tmp-test/playtest.test.mjs"
+    },
+    {
+      "name": "gear-twin-room",
+      "rc": 0,
+      "count": 1398,
+      "seconds": 9.2,
+      "part": "1",
+      "script": "esbuild tests/gearTwinThrowRoom.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearTwinThrowRoom.test.mjs && node .tmp-test/gearTwinThrowRoom.test.mjs"
+    },
+    {
+      "name": "gear-endless",
+      "rc": 0,
+      "count": 205,
+      "seconds": 23.5,
+      "part": "1",
+      "script": "esbuild tests/gearEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless.test.mjs && node .tmp-test/gearEndless.test.mjs"
+    },
+    {
+      "name": "gear-endless-812",
+      "rc": 0,
+      "count": 485,
+      "seconds": 26.3,
+      "part": "1",
+      "script": "esbuild tests/gearEndless812.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearEndless812.test.mjs && node .tmp-test/gearEndless812.test.mjs"
+    },
+    {
+      "name": "void-dodge",
+      "rc": 0,
+      "count": 51,
+      "seconds": 14.2,
+      "part": "1",
+      "script": "esbuild tests/voidDodge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidDodge.test.mjs && node .tmp-test/voidDodge.test.mjs"
+    },
+    {
+      "name": "void-endless",
+      "rc": 0,
+      "count": 104,
+      "seconds": 6.4,
+      "part": "1",
+      "script": "esbuild tests/voidEndless.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/voidEndless.test.mjs && node .tmp-test/voidEndless.test.mjs"
+    },
+    {
+      "name": "mirror",
+      "rc": 0,
+      "count": 984,
+      "seconds": 0.2,
+      "part": "1",
+      "script": "esbuild tests/mirrorBoss.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBoss.test.mjs && node .tmp-test/mirrorBoss.test.mjs"
+    },
+    {
+      "name": "mirror-generator",
+      "rc": 0,
+      "count": 255,
+      "seconds": 192.2,
+      "part": "2",
+      "script": "esbuild tests/mirrorGenerator.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorGenerator.test.mjs && node .tmp-test/mirrorGenerator.test.mjs"
+    },
+    {
+      "name": "mirror-render",
+      "rc": 0,
+      "count": 56,
+      "seconds": 0.2,
+      "part": "1",
+      "script": "esbuild tests/mirrorRender.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRender.test.mjs && node .tmp-test/mirrorRender.test.mjs"
+    },
+    {
+      "name": "mirror-battle",
+      "rc": 0,
+      "count": 122,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/mirrorBattle.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorBattle.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\",\"BASE_URL\":\"/\"}' && node .tmp-test/mirrorBattle.test.mjs"
+    },
+    {
+      "name": "mirror-rampage",
+      "rc": 0,
+      "count": 31,
+      "seconds": 1.2,
+      "part": "1",
+      "script": "esbuild tests/mirrorRampage.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorRampage.test.mjs && node .tmp-test/mirrorRampage.test.mjs"
+    },
+    {
+      "name": "sound",
+      "rc": 0,
+      "count": 139,
+      "seconds": 1.1,
+      "part": "1",
+      "script": "esbuild tests/soundBgm.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/soundBgm.test.mjs --define:import.meta.env='{\"BASE_URL\":\"/BBS/\"}' && node .tmp-test/soundBgm.test.mjs"
+    },
+    {
+      "name": "records",
+      "rc": 0,
+      "count": 89,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/recordsIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsIntegrity.test.mjs && node .tmp-test/recordsIntegrity.test.mjs"
+    },
+    {
+      "name": "records-weblocks",
+      "rc": 0,
+      "count": 197,
+      "seconds": 13,
+      "part": "1",
+      "script": "esbuild tests/recordsWebLocks.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsWebLocks.test.mjs --log-level=error && node .tmp-test/recordsWebLocks.test.mjs"
+    },
+    {
+      "name": "mirror-edge",
+      "rc": 0,
+      "count": 490,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/mirrorEdge.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorEdge.test.mjs && node .tmp-test/mirrorEdge.test.mjs"
+    },
+    {
+      "name": "gear-balance-640",
+      "rc": 0,
+      "count": 55,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/gearBalance640.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearBalance640.test.mjs && node .tmp-test/gearBalance640.test.mjs"
+    },
+    {
+      "name": "mirror-sfx-timing",
+      "rc": 0,
+      "count": 37,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/mirrorSfxTiming.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/mirrorSfxTiming.test.mjs --log-level=error && node .tmp-test/mirrorSfxTiming.test.mjs"
+    },
+    {
+      "name": "records-backup-cmd024",
+      "rc": 0,
+      "count": 41,
+      "seconds": 4.5,
+      "part": "1",
+      "script": "esbuild scripts/commonFixesCmd024RecordsEntry.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsBackupTabBase.mjs --log-level=error && esbuild tests/recordsBackupIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/recordsBackupIntegrity.test.mjs --log-level=error && node .tmp-test/recordsBackupIntegrity.test.mjs"
+    },
+    {
+      "name": "achievement-integrity-cmd025",
+      "rc": 0,
+      "count": 121,
+      "seconds": 4.6,
+      "part": "1",
+      "script": "esbuild scripts/commonFixesCmd024RecordsEntry.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achIntegrityTabBase.mjs --log-level=error && esbuild tests/achievementIntegrity.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/achievementIntegrity.test.mjs --log-level=error && node .tmp-test/achievementIntegrity.test.mjs"
+    },
+    {
+      "name": "beta641-backup-boundary",
+      "rc": 0,
+      "count": 41,
+      "seconds": 1.7,
+      "part": "1",
+      "script": "esbuild scripts/commonFixesCmd024RecordsEntry.ts --bundle --platform=node --format=esm --outfile=.tmp-test/beta641BoundaryTabBase.mjs --log-level=error && esbuild tests/beta641BackupBoundary.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/beta641BackupBoundary.test.mjs --log-level=error && node .tmp-test/beta641BackupBoundary.test.mjs"
+    },
+    {
+      "name": "storage-notice-cmd028",
+      "rc": 0,
+      "count": 50,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/storageNoticeCmd028.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/storageNoticeCmd028.test.mjs --log-level=error && node .tmp-test/storageNoticeCmd028.test.mjs"
+    },
+    {
+      "name": "storage-lock-boundary-cmd029",
+      "rc": 0,
+      "count": 40,
+      "seconds": 0.2,
+      "part": "1",
+      "script": "esbuild tests/storageLockBoundaryCmd029.test.ts --bundle --platform=node --format=esm --jsx=automatic --outfile=.tmp-test/storageLockBoundaryCmd029.test.mjs --log-level=error --banner:js=\"import{createRequire as __cr}from 'module';const require=__cr(import.meta.url);\" && node .tmp-test/storageLockBoundaryCmd029.test.mjs"
+    },
+    {
+      "name": "chrono-blade-cmd031",
+      "rc": 0,
+      "count": 277,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/chronoBladeVisibilityCmd031.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoBladeVisibilityCmd031.test.mjs --log-level=error && node .tmp-test/chronoBladeVisibilityCmd031.test.mjs"
+    },
+    {
+      "name": "counter-transform-cache-cmd040",
+      "rc": 0,
+      "count": 40,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/counterTransformCacheCmd040.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/counterTransformCacheCmd040.test.mjs --log-level=error && node .tmp-test/counterTransformCacheCmd040.test.mjs"
+    },
+    {
+      "name": "counter-cache-byte-cmd043",
+      "rc": 0,
+      "count": 34,
+      "seconds": 0.1,
+      "part": "1",
+      "script": "esbuild tests/counterCacheByteAccountingCmd043.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/counterCacheByteAccountingCmd043.test.mjs --log-level=error && node .tmp-test/counterCacheByteAccountingCmd043.test.mjs"
+    }
+  ]
+}

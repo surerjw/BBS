@@ -1,0 +1,199 @@
+{
+  "command": "CMD-20261225-046",
+  "title": "잔여 환경·장시간 안정성 QA 정리 및 기존 보스 플레이 경험 개선 검토",
+  "type": "QA / DESIGN_ONLY",
+  "generatedAt": "2026-12-29T04:45:33.347Z",
+  "baseline": {
+    "live": "Beta 6.4.5 44132bb",
+    "originMain": "21c7c73",
+    "originMainFull": "21c7c738625935c3750dc55af7b2a461325ef3a7",
+    "fetch": "git fetch origin 첫 시도 403(스킬 가드)·재시도 1회 성공 rc=0 · 변동 0",
+    "worktree": "/workspace/BBS_remaining_qa_gameplay_cmd046",
+    "branch": "tmp/remaining-qa-gameplay-cmd046",
+    "baseCommit": "21c7c73",
+    "testBaseline": "32스위트 6,694건 · frame-pacer 64/64"
+  },
+  "p0": {
+    "environment": "environment/environment.json",
+    "changedSinceCmd033": false,
+    "newAvailable": [],
+    "newApprovedEnvironmentFound": false,
+    "decision": "NO_NEW_ENVIRONMENT — P1 보류(P0 유지: ENVIRONMENT_UNAVAILABLE / INCOMPLETE_ENVIRONMENT_LIMIT), P2 진행",
+    "firefox": "ENVIRONMENT_UNAVAILABLE",
+    "webkit": "ENVIRONMENT_UNAVAILABLE",
+    "androidChrome": "ENVIRONMENT_UNAVAILABLE",
+    "iosSafari": "ENVIRONMENT_UNAVAILABLE",
+    "hardwareGpu": "ENVIRONMENT_UNAVAILABLE",
+    "physical120Hz": "ENVIRONMENT_UNAVAILABLE",
+    "physical144Hz": "ENVIRONMENT_UNAVAILABLE",
+    "single600s": "INCOMPLETE_ENVIRONMENT_LIMIT"
+  },
+  "p1": {
+    "status": "DEFERRED — P0 새 환경 없음 · 235초 계측 재반복 0 · CMD-045 하네스 적용 0"
+  },
+  "p2": {
+    "balRevaluation": "p2/bal-revaluation.json",
+    "bal05Timeline": "p2/chrono-rampage-timeline.json",
+    "bal01": "FIXED_LIVE",
+    "bal05Status": "ANALYZED_PENDING_USER_FEEDBACK",
+    "bal05BaselineMatchesCmd015": true,
+    "bal05SourceChecksAllPass": true,
+    "bal05BaselineSpawnCount": 12,
+    "bal05GapFrames": 91,
+    "bal05Options": {
+      "maintain": 12,
+      "A1": 13,
+      "A2": 13,
+      "A3": 12,
+      "B": 12
+    },
+    "productChangeRequiredNow": false
+  },
+  "p3": {
+    "checklist": "p3/play-checklist.json",
+    "bosses": 4,
+    "items": 19
+  },
+  "checks": {
+    "typecheckRc": 0,
+    "eslintSrcErrors": 0,
+    "eslintSrcWarnings": 1,
+    "eslintTotalProblems": 121,
+    "eslintTotalNote": "main 21c7c73 기준선 120 + CMD-043 테스트 1(OVERSIZED_BYTES) = 121 — CMD-045 로컬 ccd012e로만 제거(main 미반영)",
+    "framePacer": "64/64",
+    "tests": {
+      "suites": 32,
+      "count": 6694,
+      "allRcZero": true
+    },
+    "build": {
+      "file": "dist/assets/index-CdMpLPqR.js",
+      "rel": "assets/index-CdMpLPqR.js",
+      "bytes": 288995,
+      "sha256": "9f31a1779ae4ebad84612e2a329c283cea5d0e303e24184d1417bd6de61b058c"
+    },
+    "buildMatchesBeta645Baseline": true,
+    "audioSha256Unchanged": true,
+    "productDiffLines": 0,
+    "versionCheck": {
+      "titleHasBeta645": true,
+      "titleHasBeta646": false,
+      "patchHasBeta645": true,
+      "patchBeta646Count": 0,
+      "patchVersionEntries": 44,
+      "patchTopVersion": "Beta 6.4.5",
+      "packageJsonVersion": "0.0.0"
+    },
+    "distGlitchHits": 0,
+    "dbRequests": 0,
+    "push": 0,
+    "deploy": 0,
+    "glitchRootChanges": 0
+  },
+  "cmd045HarnessTracking": "gate/cmd045-harness-tracking.json",
+  "criteria": {
+    "total": 16,
+    "passed": 16,
+    "allPass": true,
+    "items": [
+      {
+        "n": 1,
+        "name": "최신 정상 origin/main 기준 확인",
+        "pass": true,
+        "evidence": "git fetch origin 재시도 1회 성공 rc=0 · origin/main 21c7c73 · worktree base 21c7c73"
+      },
+      {
+        "n": 2,
+        "name": "잔여 환경 목록 및 가용성 정직하게 기록",
+        "pass": true,
+        "evidence": "environment/environment.json — chromium만 AVAILABLE, firefox·webkit·android·ios·HW GPU·120/144Hz ENVIRONMENT_UNAVAILABLE, 600초 INCOMPLETE_ENVIRONMENT_LIMIT"
+      },
+      {
+        "n": 3,
+        "name": "불가능한 환경을 다른 모사 시험으로 대체해 합격 처리하지 않음",
+        "pass": true,
+        "evidence": "P1 미실시 · 모사/UA 변경 대체 0 · 235초 계측 재반복 0 · 브라우저 설치 0"
+      },
+      {
+        "n": 4,
+        "name": "CMD-045 신규 계측 방식 적용 여부 기록",
+        "pass": true,
+        "evidence": "gate/cmd045-harness-tracking.json — 채택 커밋 0031b58·39f804c·ccd012e(worktree /workspace/BBS_long_run_qa_instrumentation_cmd045, branch tmp/long-run-qa-instrumentation-cmd045, head f5752b3) · 이번 worktree 적용 false(P1 보류)"
+      },
+      {
+        "n": 5,
+        "name": "기존 보스 게임성 후보 재평가 완료",
+        "pass": true,
+        "evidence": "p2/bal-revaluation.json — BAL-01~09 상태·근거·처분·우선순위 갱신"
+      },
+      {
+        "n": 6,
+        "name": "BAL-05 유지안·개선안 비교 완료",
+        "pass": true,
+        "evidence": "p2/chrono-rampage-timeline.json — baseline CMD-015 일치 · maintain/A1/A2/A3/B 비교 · 소스 검증 true"
+      },
+      {
+        "n": 7,
+        "name": "4보스 직접 플레이 체크리스트 작성",
+        "pass": true,
+        "evidence": "p3/play-checklist.json — 크로노 5·기어 4·보이드 4·미러 5·공통 1항목"
+      },
+      {
+        "n": 8,
+        "name": "공식 테스트 32스위트 6,694건 유지",
+        "pass": true,
+        "evidence": "32스위트 6694건 allRcZero=true (part1 31스위트 6,439 + mirror-generator 255)"
+      },
+      {
+        "n": 9,
+        "name": "frame-pacer 64/64",
+        "pass": true,
+        "evidence": "64/64"
+      },
+      {
+        "n": 10,
+        "name": "typecheck 오류 0",
+        "pass": true,
+        "evidence": "npm run typecheck rc=0"
+      },
+      {
+        "n": 11,
+        "name": "ESLint src 신규 오류·경고 0",
+        "pass": true,
+        "evidence": "eslint src 0 errors 1 warning(기존 BossBattle.tsx:1266) · 전체 121 problems(main 기준선 120 + CMD-043 테스트 OVERSIZED_BYTES 1 — CMD-045 로컬 ccd012e로만 제거, main 미반영)"
+      },
+      {
+        "n": 12,
+        "name": "Beta 6.4.5 기준 빌드 재현",
+        "pass": true,
+        "evidence": "env-less build assets/index-CdMpLPqR.js 288995 B sha256 9f31a1779ae4ebad84612e2a329c283cea5d0e303e24184d1417bd6de61b058c"
+      },
+      {
+        "n": 13,
+        "name": "제품 코드·버전·패치노트 변경 0",
+        "pass": true,
+        "evidence": "git diff 21c7c73 -- src public package.json 0줄 · TitleScreen Beta 6.4.5 · Beta 6.4.6 표기 0 · 패치노트 44항목 최상단 Beta 6.4.5"
+      },
+      {
+        "n": 14,
+        "name": "기존 음원 5트랙 SHA-256 불변",
+        "pass": true,
+        "evidence": "public=dist=기준선 5/5 일치"
+      },
+      {
+        "n": 15,
+        "name": "Glitch/Root 변경 0",
+        "pass": true,
+        "evidence": "제품 diff 0줄 · dist glitch 문자열 0"
+      },
+      {
+        "n": 16,
+        "name": "운영 DB 요청·쓰기, push 및 배포 0",
+        "pass": true,
+        "evidence": "이번 사이클 운영 DB 요청·쓰기 0(정적·단위 테스트·로컬 build·환경 표본 Chromium about:blank만) · 로컬 브랜치 tmp/remaining-qa-gameplay-cmd046 커밋만 · origin/main 무변경 · push/배포 0"
+      }
+    ]
+  },
+  "gptReview": null,
+  "nextCommand": null
+}
