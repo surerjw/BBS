@@ -41,6 +41,16 @@ import {
 import { useGameSettings } from '../lib/settings';
 import { spawnBurst, stepParticles, stepFloats } from '../game/bullets';
 import { COUNTER_WINDOW, drawCounterTiming, isPerfectTiming } from '../game/counter';
+import {
+  createCounterPracticeState,
+  isCounterPracticeEntry,
+  pauseCounterPractice,
+  pressCounterPractice,
+  resetCounterPracticeState,
+  resumeCounterPractice,
+  stepCounterPractice,
+  type CounterPracticeState,
+} from '../game/counterPractice';
 import { saveRecord } from '../lib/records';
 import { createGameClock } from '../lib/gameClock';
 import { createFramePacer } from '../lib/framePacer';
@@ -68,6 +78,8 @@ const RAMPAGE_WARNING_DURATION = 120; // 2초 예열
 const RAMPAGE_DURATION = 22 * 60; // 22초 폭주
 const IMPOSSIBLE_STAGE3_PHASE_TICK = 270; // 불가능 3단계 제한적 2부 시간표 전환(4.5초): 회전기어+투척 → 투척+검격+톱니
 const TRANSITION_MS = 900;
+/** CMD-20261225-054 반격 타이밍 전용 연습 창 안내 문구(기어 나이트 완벽 구간 색에 맞춘 표현). */
+const COUNTER_WINDOW_MESSAGE = '반격 타이밍 연습 — 청록 구간에서 공격하세요.';
 const TAU = Math.PI * 2;
 const KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -220,10 +232,12 @@ function attackDurationFor(mode: RunMode, cycle: number): number {
 export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: { onExit: () => void; launch: BattleLaunch; onPracticeSelect?: () => void }) {
   const { mode, difficulty } = launch;
   const isPractice = mode === 'practice';
+  // CMD-20261225-054 — 3보스 반격 타이밍 전용 연습(연습 모드이고 practice.counterOnly === true일 때만 진입).
+  const practiceCounterOnly = isCounterPracticeEntry(isPractice, launch.practice);
   const practicePattern = isPractice ? (launch.practice?.pattern as GearAttackKind | undefined) : undefined;
   const practiceTier = launch.practice?.tier ?? 'basic';
   const practiceUi: PracticeUiConfig | null = isPractice
-    ? { bossId: 'gearknight', pattern: practicePattern ?? 'throw', tier: practiceTier }
+    ? { bossId: 'gearknight', pattern: practicePattern ?? 'throw', tier: practiceTier, counterOnly: practiceCounterOnly }
     : null;
   const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
   const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
@@ -312,6 +326,8 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     overlay: string;
     counterTimer: number;
     counterFlash: number;
+    /** CMD-20261225-054 반격 타이밍 전용 연습 상태 기계(연습 + counterOnly일 때만 진행) */
+    cp: CounterPracticeState;
     gk: ReturnType<typeof createGearKnightState>;
     currentKind: GearAttackKind;
     attackSequence: GearAttackKind[];
@@ -349,6 +365,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     overlay: 'intro',
     counterTimer: 0,
     counterFlash: 0,
+    cp: createCounterPracticeState(),
     gk: createGearKnightState(),
     currentKind: 'throw',
     attackSequence: ['throw'],
@@ -447,6 +464,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     const s = stateRef.current;
     if (s.overlay !== 'bossTurn' && s.overlay !== 'playerTurn' && s.overlay !== 'transition') return false;
     pausedFromRef.current = s.overlay;
+    s.cp = pauseCounterPractice(s.cp);
     // CMD-20261222-006 P1-A: 일시정지(탭 전환·가로 잠금) 시 잔여 이동 입력을 비운다(복귀 후 새 입력부터만 이동).
     s.keys.clear();
     s.joystick = { x: 0, y: 0 };
@@ -501,6 +519,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     if (s.overlay !== 'paused') return;
     clockRef.current.resume();
     s.player.invuln = Math.max(s.player.invuln, 90);
+    s.cp = resumeCounterPractice(s.cp);
     s.overlay = pausedFromRef.current;
     setOverlay(pausedFromRef.current);
     setMessage('전투를 재개한다!');
@@ -524,6 +543,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     s.joystick = { x: 0, y: 0 };
     if (s.overlay === 'transition') holdTransition();
     clockRef.current.pause();
+    s.cp = pauseCounterPractice(s.cp);
     s.overlay = 'paused';
     setOverlay('paused');
     setMessage('일시정지 — 패턴을 멈췄습니다. 재개를 누르면 이어집니다.');
@@ -658,6 +678,21 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     rotorTrackerRef.current = createRotorTracker();
     surpassShownRef.current = false;
     setSurpassFlash(false);
+    if (practiceCounterOnly) {
+      // CMD-20261225-054 반격 타이밍 전용: 공격 창 없이 첫 반격 창(270)을 연다.
+      const s = stateRef.current;
+      s.cp = createCounterPracticeState();
+      s.counterTimer = s.cp.timer;
+      s.counterFlash = 0;
+      s.gk = createGearKnightState();
+      s.overlay = 'playerTurn';
+      s.turn = 'player';
+      setOverlay('playerTurn');
+      setTurn('player');
+      setMessage(COUNTER_WINDOW_MESSAGE);
+      sfx.counterReady();
+      return;
+    }
     const first = isPractice
       ? [practicePattern ?? 'throw']
       : mode === 'endless'
@@ -676,7 +711,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
         soft: accent.soft,
       };
     }
-  }, [gearDifficulty, isPractice, mode, practicePattern, playtestStartCycle]);
+  }, [gearDifficulty, isPractice, mode, practiceCounterOnly, practicePattern, playtestStartCycle]);
   const startBattleRef = useRef(startBattle);
   startBattleRef.current = startBattle;
 
@@ -873,9 +908,50 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
   const damagePlayerRef = useRef(damagePlayer);
   damagePlayerRef.current = damagePlayer;
 
+  /**
+   * CMD-20261225-054 — 반격 전용 연습 결과 연출(완벽·정상).
+   * 실전 `dealDamageToBoss`의 연출·효과음만 그대로 쓰고, 보스 피해·단계·승리·업적·기록 제출 경로는 타지 않는다.
+   */
+  const playCounterPracticeHit = useCallback((perfect: boolean) => {
+    const s = stateRef.current;
+    s.hurtFlash = perfect ? 34 : 24;
+    if (perfect) {
+      s.counterFlash = 16;
+      addFreeze(s.fx, 7);
+      addFlash(s.fx, 7, 'rgba(165, 243, 252, 1)', 0.3);
+      addShake(s.fx, 10, 3.6);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 18, r1: 170, life: 22, color: 'rgba(165, 243, 252, 0.95)', width: 5 });
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 30, r1: 110, life: 30, color: 'rgba(226, 232, 240, 0.5)', width: 2 });
+      spawnBurst(s.boss.x, s.boss.y - 12, '#a5f3fc', 46, s.particles);
+      s.floats.push({ x: s.boss.x, y: s.boss.y - 88, text: '완벽한 반격!', life: 60, color: '#a5f3fc' });
+    } else {
+      addShake(s.fx, 6, 2);
+      addWave(s.fx, { x: s.boss.x, y: s.boss.y, r0: 14, r1: 96, life: 18, color: 'rgba(226, 232, 240, 0.7)', width: 3 });
+      spawnBurst(s.boss.x, s.boss.y - 12, '#fbbf24', 30, s.particles);
+    }
+    s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '강타!', life: 50, color: '#fbbf24' });
+    if (perfect) sfx.perfectCounter();
+    else sfx.counterHit();
+    s.overlay = 'transition';
+    s.turn = 'boss';
+    setOverlay('transition');
+    setTurn('boss');
+    setMessage(perfect ? '완벽한 반격! 다음 반격 창이 열립니다.' : '유효타! 다음 반격 창이 열립니다.');
+  }, []);
+
   const attackBoss = useCallback(() => {
     const s = stateRef.current;
     if (s.overlay !== 'playerTurn' || s.turn !== 'player') return;
+    if (practiceCounterOnly) {
+      // CMD-20261225-054: 창당 입력 1회 소비는 공통 모듈이 관리한다(중복 입력·repeat·홀드 입력은 null).
+      const pressed = pressCounterPractice(s.cp);
+      if (!pressed) return;
+      s.cp = pressed.state;
+      s.counterTimer = s.cp.timer;
+      sound.init();
+      playCounterPracticeHit(pressed.result === 'perfect');
+      return;
+    }
     sound.init();
     dealDamageToBoss(isPerfectTiming(s.counterTimer));
     if (s.bossHits >= BOSS_HITS_TO_WIN) return;
@@ -884,7 +960,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     s.turn = 'boss';
     setOverlay('transition');
     setTurn('boss');
-  }, [dealDamageToBoss]);
+  }, [dealDamageToBoss, playCounterPracticeHit, practiceCounterOnly]);
 
   // 반격 제한 시간을 넘기면 공격 기회를 놓치고 보스가 다시 공격해 온다.
   const missCounter = useCallback(() => {
@@ -1055,10 +1131,23 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     s.counterFlash = 0;
     s.fx = createFx();
     s.tick = 0;
+    if (practiceCounterOnly) {
+      // CMD-20261225-054: 반격 전용 다시 시작 — 상태 기계를 새 첫 창(270)으로 초기화하고 바로 연다.
+      s.cp = resetCounterPracticeState();
+      s.counterTimer = s.cp.timer;
+      s.overlay = 'playerTurn';
+      s.turn = 'player';
+      setOverlay('playerTurn');
+      setTurn('player');
+      sfx.battleStart();
+      sfx.counterReady();
+      setMessage(COUNTER_WINDOW_MESSAGE);
+      return;
+    }
     sfx.battleStart();
     startBossTurnRef.current([practicePattern], 1, 1);
     setMessage(`${practicePrimary} — 패턴을 처음부터 다시 시작합니다.`);
-  }, [isPractice, practicePattern, practicePrimary]);
+  }, [isPractice, practiceCounterOnly, practicePattern, practicePrimary]);
   restartPracticeRef.current = restartPractice;
 
   useEffect(() => {
@@ -1225,7 +1314,30 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
       // 게임이 실제로 한 프레임 진행된 경우에만 게임 시간을 센다(히트스톱·전환·일시정지 제외).
       clockRef.current.advance(inPlay && !frozen);
 
-      if (s.overlay === 'bossTurn' && !frozen) {
+      // CMD-20261225-054 — 반격 타이밍 전용 연습: 활성 게임 틱(히트스톱·일시정지 제외)에서만 공통 상태 기계를 진행한다.
+      if (practiceCounterOnly && !frozen && (s.overlay === 'playerTurn' || s.overlay === 'transition')) {
+        const step = stepCounterPractice(s.cp);
+        s.cp = step.state;
+        s.counterTimer = step.state.timer;
+        if (step.event === 'miss') {
+          s.floats.push({ x: s.boss.x, y: s.boss.y - 60, text: '타이밍 놓침', life: 45, color: '#94a3b8' });
+          s.overlay = 'transition';
+          s.turn = 'boss';
+          setOverlay('transition');
+          setTurn('boss');
+          setMessage('타이밍을 놓쳤다 — 다시 시도합니다.');
+          sfx.miss();
+        } else if (step.event === 'reopen') {
+          s.overlay = 'playerTurn';
+          s.turn = 'player';
+          setOverlay('playerTurn');
+          setTurn('player');
+          setMessage(COUNTER_WINDOW_MESSAGE);
+          sfx.counterReady();
+        }
+      }
+
+      if (!practiceCounterOnly && s.overlay === 'bossTurn' && !frozen) {
         if (s.rampageActive) {
           stepRampage();
         } else {
@@ -1246,7 +1358,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
       }
 
       if (inPlay && !frozen) {
-        if (s.overlay === 'playerTurn') {
+        if (!practiceCounterOnly && s.overlay === 'playerTurn') {
           s.counterTimer -= 1;
           if (s.counterTimer <= 0) missCounterRef.current();
         }
@@ -1388,7 +1500,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
     pacerRef.current.reset();
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gameKey, gearDifficulty, isPractice, mode, practicePattern, scheduleTimer]);
+  }, [gameKey, gearDifficulty, isPractice, mode, practiceCounterOnly, practicePattern, scheduleTimer]);
 
   const bossHpPercent = Math.max(0, 100 - (bossHits / BOSS_HITS_TO_WIN) * 100);
   // G1-06: 현재 생존 시간이 최고 기록의 어디쯤인지 같은 숫자 규칙으로 보여 준다.
@@ -1588,7 +1700,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
             onClick={restartPractice}
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-cyan-400/40 px-3 text-xs font-bold text-cyan-100 hover:bg-cyan-400/10"
           >
-            패턴 다시
+            {practiceCounterOnly ? '다시 시작' : '패턴 다시'}
           </button>
           <button
             type="button"
@@ -1597,6 +1709,15 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
           >
             {overlay === 'paused' ? '재개' : '일시정지'}
           </button>
+          {practiceCounterOnly && (
+            <button
+              type="button"
+              onClick={() => onPracticeSelect?.()}
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-cyan-400/40 px-3 text-xs font-bold text-cyan-100 hover:bg-cyan-400/10"
+            >
+              연습 선택으로
+            </button>
+          )}
           <span className="ml-auto shrink-0 text-[11px] text-amber-300">연습 · 기록 미저장</span>
         </div>
       )}
