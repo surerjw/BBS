@@ -1,0 +1,935 @@
+diff --git a/package.json b/package.json
+index bff3f67..3b53941 100644
+--- a/package.json
++++ b/package.json
+@@ -9,7 +9,7 @@
+     "lint": "eslint .",
+     "preview": "vite preview",
+     "typecheck": "tsc --noEmit -p tsconfig.app.json",
+-    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render && npm run test:mirror-battle && npm run test:mirror-rampage && npm run test:sound && npm run test:records && npm run test:records-weblocks && npm run test:mirror-edge && npm run test:gear-balance-640 && npm run test:mirror-sfx-timing && npm run test:records-backup-cmd024 && npm run test:achievement-integrity-cmd025 && npm run test:beta641-backup-boundary && npm run test:storage-notice-cmd028 && npm run test:storage-lock-boundary-cmd029 && npm run test:chrono-blade-cmd031 && npm run test:counter-transform-cache-cmd040 && npm run test:counter-cache-byte-cmd043",
++    "test": "npm run test:nickname && npm run test:auth && npm run test:chrono && npm run test:achievements && npm run test:void && npm run test:void-fade && npm run test:gear && npm run test:playtest && npm run test:gear-twin-room && npm run test:gear-endless && npm run test:gear-endless-812 && npm run test:void-dodge && npm run test:void-endless && npm run test:mirror && npm run test:mirror-generator && npm run test:mirror-render && npm run test:mirror-battle && npm run test:mirror-rampage && npm run test:sound && npm run test:records && npm run test:records-weblocks && npm run test:mirror-edge && npm run test:gear-balance-640 && npm run test:mirror-sfx-timing && npm run test:records-backup-cmd024 && npm run test:achievement-integrity-cmd025 && npm run test:beta641-backup-boundary && npm run test:storage-notice-cmd028 && npm run test:storage-lock-boundary-cmd029 && npm run test:chrono-blade-cmd031 && npm run test:counter-transform-cache-cmd040 && npm run test:counter-cache-byte-cmd043 && npm run test:practice-ux-cmd048",
+     "test:nickname": "esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs",
+     "test:auth": "esbuild tests/auth.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/auth.test.mjs --alias:@supabase/supabase-js=./tests/fakeSupabase.ts --define:import.meta.env='{\"VITE_SUPABASE_URL\":\"https://fake.local\",\"VITE_SUPABASE_ANON_KEY\":\"fake\"}' && node .tmp-test/auth.test.mjs",
+     "test:chrono": "esbuild tests/chronoCurve.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoCurve.test.mjs && node .tmp-test/chronoCurve.test.mjs",
+@@ -83,7 +83,8 @@
+     "test:storage-lock-boundary-cmd029": "esbuild tests/storageLockBoundaryCmd029.test.ts --bundle --platform=node --format=esm --jsx=automatic --outfile=.tmp-test/storageLockBoundaryCmd029.test.mjs --log-level=error --banner:js=\"import{createRequire as __cr}from 'module';const require=__cr(import.meta.url);\" && node .tmp-test/storageLockBoundaryCmd029.test.mjs",
+     "test:chrono-blade-cmd031": "esbuild tests/chronoBladeVisibilityCmd031.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/chronoBladeVisibilityCmd031.test.mjs --log-level=error && node .tmp-test/chronoBladeVisibilityCmd031.test.mjs",
+     "test:counter-transform-cache-cmd040": "esbuild tests/counterTransformCacheCmd040.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/counterTransformCacheCmd040.test.mjs --log-level=error && node .tmp-test/counterTransformCacheCmd040.test.mjs",
+-    "test:counter-cache-byte-cmd043": "esbuild tests/counterCacheByteAccountingCmd043.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/counterCacheByteAccountingCmd043.test.mjs --log-level=error && node .tmp-test/counterCacheByteAccountingCmd043.test.mjs"
++    "test:counter-cache-byte-cmd043": "esbuild tests/counterCacheByteAccountingCmd043.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/counterCacheByteAccountingCmd043.test.mjs --log-level=error && node .tmp-test/counterCacheByteAccountingCmd043.test.mjs",
++    "test:practice-ux-cmd048": "esbuild tests/practiceUxCmd048.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/practiceUxCmd048.test.mjs --log-level=error && node .tmp-test/practiceUxCmd048.test.mjs"
+   },
+   "dependencies": {
+     "@supabase/supabase-js": "^2.57.4",
+diff --git a/src/components/BossBattle.tsx b/src/components/BossBattle.tsx
+index ad6636c..3352059 100644
+--- a/src/components/BossBattle.tsx
++++ b/src/components/BossBattle.tsx
+@@ -64,6 +64,7 @@ import { saveRecord } from '../lib/records';
+ import { createGameClock } from '../lib/gameClock';
+ import { createFramePacer } from '../lib/framePacer';
+ import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
++import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
+ import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+ import StorageLimitNotice from './StorageLimitNotice';
+ import { useTouchControls } from '../lib/useTouchControls';
+@@ -120,6 +121,13 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
+   const isPractice = mode === 'practice';
+   const practicePattern = isPractice ? (launch.practice?.pattern as AttackKind | undefined) : undefined;
+   const practiceTier = launch.practice?.tier ?? 'basic';
++  const practiceUi: PracticeUiConfig | null = isPractice
++    ? { bossId: 'chrono', pattern: practicePattern ?? 'hands', tier: practiceTier }
++    : null;
++  const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
++  const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
++  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
++  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
+   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+   const [gameKey, setGameKey] = useState(0);
+   const [overlay, setOverlay] = useState<'intro' | 'bossTurn' | 'playerTurn' | 'paused' | 'victory' | 'defeat'>('intro');
+@@ -1312,10 +1320,22 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
+         </div>
+         <div className="flex items-baseline justify-between gap-2">
+           <h1 className="min-w-0 flex-1 truncate font-bold tracking-wide text-amber-200">시계탑의 관리자 크로노</h1>
+-          <span className="shrink-0 whitespace-nowrap text-xs text-amber-200/60">{isPractice ? '연습모드' : infiniteStageLabel}</span>
++          <span className="shrink-0 whitespace-nowrap text-xs text-amber-200/60">{isPractice ? practiceHeader : infiniteStageLabel}</span>
+         </div>
+       </div>
+ 
++      {isPractice && practiceUi && (
++        <div
++          role="status"
++          aria-label="연습 상태"
++          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-amber-500/30 bg-slate-900/80 px-3 py-1 text-[11px] leading-snug text-amber-100/75"
++        >
++          <span className="font-bold text-amber-200">{practicePrimary}</span>
++          <span>{practiceTierStatus}</span>
++          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
++        </div>
++      )}
++
+       {mode !== 'endless' && !isPractice && (
+         <div className="w-full max-w-[520px]">
+           <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
+@@ -1428,7 +1448,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
+             <p className="text-3xl font-bold text-amber-200">시계탑의 마지막 관리자</p>
+             <h2 className="text-5xl font-black text-amber-400 tracking-widest">크로노</h2>
+             <p className="text-sm text-amber-100/70 max-w-xs mx-auto leading-relaxed">
+-              {isPractice ? `연습모드 · ${practicePattern === 'hands' ? '시곗바늘' : practicePattern === 'radial' ? '방사형 탄막' : practicePattern === 'hourglass' ? '모래시계' : '검격 레이저'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.` : mode === 'endless' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계를 버티고 반격한 뒤, 4단계를 넘기면 시간이 역행해 다음 사이클로 갑니다. 승리 없이 생존 시간만 겨룹니다.' : '방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!'}
++              {isPractice ? practiceIntro : mode === 'endless' ? '방향키로 하트를 움직여 탄막을 피하세요. 1~3단계를 버티고 반격한 뒤, 4단계를 넘기면 시간이 역행해 다음 사이클로 갑니다. 승리 없이 생존 시간만 겨룹니다.' : '방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!'}
+             </p>
+             <button
+               onClick={() => {
+@@ -1436,7 +1456,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
+               }}
+               className="px-8 py-3 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors"
+             >
+-              전투 시작
++              {isPractice ? '연습 시작' : '전투 시작'}
+             </button>
+           </div>
+         </div>
+@@ -1496,6 +1516,7 @@ export default function BossBattle({ onExit, launch }: { onExit: () => void; lau
+                 )}
+               </>
+             )}
++            {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
+             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
+             {!isPractice && <StorageLimitNotice className="mx-auto max-w-sm" />}
+             <div className="flex gap-3 justify-center">
+diff --git a/src/components/GearKnightBattle.tsx b/src/components/GearKnightBattle.tsx
+index cd7565b..aba0270 100644
+--- a/src/components/GearKnightBattle.tsx
++++ b/src/components/GearKnightBattle.tsx
+@@ -45,6 +45,7 @@ import { saveRecord } from '../lib/records';
+ import { createGameClock } from '../lib/gameClock';
+ import { createFramePacer } from '../lib/framePacer';
+ import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '../game/modes';
++import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
+ import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
+ import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
+ import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+@@ -221,6 +222,13 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
+   const isPractice = mode === 'practice';
+   const practicePattern = isPractice ? (launch.practice?.pattern as GearAttackKind | undefined) : undefined;
+   const practiceTier = launch.practice?.tier ?? 'basic';
++  const practiceUi: PracticeUiConfig | null = isPractice
++    ? { bossId: 'gearknight', pattern: practicePattern ?? 'throw', tier: practiceTier }
++    : null;
++  const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
++  const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
++  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
++  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
+   // 테스트 진입(?playtest=8|10|12): 기록·업적·통계에 반영하지 않는 관찰 전용 실행.
+   // 무한모드와 같은 엔진 경로를 쓰되 시작 사이클만 8·10·12로 올린다.
+   const isPlaytest = launch.playtest?.kind === 'gearknight-cycle';
+@@ -1295,7 +1303,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
+   const headerLabel = isPlaytest
+     ? `[TEST] 사이클 ${cycle} · ${stageNo}단계`
+     : isPractice
+-      ? '연습모드'
++      ? practiceHeader
+       : mode === 'endless'
+         ? `사이클 ${cycle} · ${stageNo}단계`
+         : mode === 'impossible'
+@@ -1304,7 +1312,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
+   const introText = isPlaytest
+     ? `[TEST] ${playtestStartCycle}사이클부터 시작하는 관찰 전용 모드입니다. 기록·최고 기록·업적·통계에 반영되지 않습니다.`
+     : isPractice
+-    ? `연습모드 · ${practicePattern === 'throw' ? '기어 던지기' : practicePattern === 'slash' ? '검격' : practicePattern === 'rotor' ? '회전기어' : '기어 톱니'} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
++    ? practiceIntro
+     : mode === 'endless'
+       ? '반격 없이 이어지는 공격을 버티며 생존 시간을 기록합니다. 승리는 없고, 4단계를 마치면 사이클이 오르며 기어가 거세집니다.'
+       : mode === 'impossible'
+@@ -1352,6 +1360,18 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
+         </div>
+       </div>
+ 
++      {isPractice && practiceUi && (
++        <div
++          role="status"
++          aria-label="연습 상태"
++          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-cyan-400/25 bg-slate-900/80 px-3 py-1 text-[11px] leading-snug text-slate-200/75"
++        >
++          <span className="font-bold text-cyan-200">{practicePrimary}</span>
++          <span>{practiceTierStatus}</span>
++          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
++        </div>
++      )}
++
+       {!isPractice && mode !== 'endless' && <div className="w-full max-w-[520px]">
+         <div className="h-4 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
+           <div
+@@ -1550,6 +1570,7 @@ export default function GearKnightBattle({ onExit, launch }: { onExit: () => voi
+                 )}
+               </>
+             )}
++            {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
+             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
+             {!isPractice && !isPlaytest && <StorageLimitNotice className="mx-auto max-w-sm" />}
+             <div className="flex gap-3 justify-center">
+diff --git a/src/components/MirrorBattle.tsx b/src/components/MirrorBattle.tsx
+index 31936dd..6b08c6b 100644
+--- a/src/components/MirrorBattle.tsx
++++ b/src/components/MirrorBattle.tsx
+@@ -36,6 +36,7 @@ import { supabase } from '../lib/supabaseClient';
+ import { createGameClock } from '../lib/gameClock';
+ import { createFramePacer } from '../lib/framePacer';
+ import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
++import { practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
+ import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+ import StorageLimitNotice from './StorageLimitNotice';
+ import { useTouchControls } from '../lib/useTouchControls';
+@@ -61,7 +62,6 @@ import {
+   mirrorFlowStart,
+   mirrorFlowTransitionEnd,
+   mirrorFlowWindowEnd,
+-  MIRROR_ATTACK_LABEL,
+   mirrorPracticeProgramFor,
+   mirrorProgramFor,
+   mirrorReach,
+@@ -173,17 +173,20 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
+       : null),
+     [isPractice, launch.practice],
+   );
+-  const practiceLabel = practiceConfig
+-    ? practiceConfig.counterOnly
+-      ? '반격 타이밍'
+-      : practiceConfig.rampage
+-        ? '최종 폭주'
+-        : practiceConfig.cycle
+-        ? `무한 ${practiceConfig.cycle}사이클`
+-        : practiceConfig.stage
+-          ? `${practiceConfig.stage}단계`
+-          : MIRROR_ATTACK_LABEL[practiceConfig.pattern].name
+-    : '';
++  const practiceUi: PracticeUiConfig | null = isPractice && practiceConfig
++    ? {
++      bossId: 'mirror',
++      pattern: practiceConfig.pattern,
++      tier: practiceConfig.tier,
++      mirrorStage: practiceConfig.stage,
++      mirrorCycle: practiceConfig.cycle,
++      mirrorCounterOnly: practiceConfig.counterOnly,
++      mirrorRampage: practiceConfig.rampage,
++    }
++    : null;
++  const practiceLabel = practiceUi ? practicePrimaryLabel(practiceUi) : '';
++  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
++  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
+ 
+   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+   const [gameKey, setGameKey] = useState(0);
+@@ -902,7 +905,7 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
+   const introText = isPlaytestRampage
+     ? '불가능 4단계를 통과한 것으로 처리하지 않고 최종 폭주만 바로 시작합니다. 2초 예열 뒤 22초 폭주가 이어지고, 끝나면 마지막 반격 1회가 열립니다. 기록·업적·통계에 반영되지 않습니다.'
+     : isPractice
+-    ? `${practiceLabel} 연습 — 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.`
++    ? practiceIntro
+     : isEndless
+       ? '반격 없이 이어지는 복제 공격을 버티며 생존 시간을 기록합니다. 한 사이클을 넘기면 거울이 더 겹칩니다.'
+       : '분신의 공격도 아프다. 순서를 봐 — 먼저 움직인 쪽이 본체다. 반격 창에는 본체만 유효하다.';
+@@ -952,6 +955,18 @@ export default function MirrorBattle({ onExit, launch }: { onExit: () => void; l
+         </div>
+       </div>
+ 
++      {isPractice && practiceUi && (
++        <div
++          role="status"
++          aria-label="연습 상태"
++          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-teal-400/30 bg-slate-950/80 px-3 py-1 text-[11px] leading-snug text-teal-100/75"
++        >
++          <span className="font-bold text-teal-200">{practiceLabel}</span>
++          <span>{practiceTierStatus}</span>
++          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
++        </div>
++      )}
++
+       {!isPractice && !isEndless && (
+         <div className="w-full max-w-[520px]">
+           <div className="h-4 overflow-hidden rounded-full border border-teal-500/30 bg-slate-900">
+diff --git a/src/components/TitleScreen.tsx b/src/components/TitleScreen.tsx
+index 7b90240..8fc5e8d 100644
+--- a/src/components/TitleScreen.tsx
++++ b/src/components/TitleScreen.tsx
+@@ -1,4 +1,4 @@
+-import { useCallback, useEffect, useRef, useState } from 'react';
++import { useCallback, useEffect, useRef, useState, type FocusEvent } from 'react';
+ import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight, Settings as SettingsIcon } from 'lucide-react';
+ import type { AttackKind, BossId } from '../game/types';
+ import { fetchRecords, type TowerRecord } from '../lib/records';
+@@ -8,7 +8,8 @@ import SettingsModal from './SettingsModal';
+ import PatchNotesModalLoader from './PatchNotesModalLoader';
+ import type { GearAttackKind } from '../game/gearKnight';
+ import type { VoidPattern } from '../game/voidBoss';
+-import { MIRROR_ATTACK_LABEL, MIRROR_PRACTICE_PATTERNS, type MirrorAttackId } from '../game/mirrorTitleMeta';
++import type { MirrorAttackId } from '../game/mirrorTitleMeta';
++import { PRACTICE_PATTERNS, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, practiceGuideText, practicePrimaryLabel, practiceTierNote, type PracticeUiConfig } from '../game/practiceUi';
+ import {
+   formatDuration,
+   formatReach,
+@@ -20,33 +21,6 @@ import { bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecord
+ import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, loadAchievements, subscribeAchievements, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
+ import StorageLimitNotice from './StorageLimitNotice';
+ 
+-const GEAR_PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
+-  { value: 'throw', label: '기어 던지기', desc: '던지고 되돌아오는 기어' },
+-  { value: 'slash', label: '검격', desc: '순서대로 이어지는 검격' },
+-  { value: 'rotor', label: '회전기어', desc: '회전하며 이동하는 거대 기어' },
+-  { value: 'chain', label: '기어 톱니', desc: '연쇄적으로 발동하는 기어' },
+-];
+-
+-const CHRONO_PRACTICE_PATTERNS: { value: AttackKind; label: string; desc: string }[] = [
+-  { value: 'hands', label: '시곗바늘', desc: '양쪽에서 날아오는 시계 탄환' },
+-  { value: 'radial', label: '방사형 탄막', desc: '크로노를 중심으로 퍼지는 탄환' },
+-  { value: 'hourglass', label: '모래시계', desc: '방향이 바뀌는 모래 탄환' },
+-  { value: 'blades', label: '검격 레이저', desc: '경고선 이후 이어지는 레이저' },
+-];
+-
+-const VOID_PRACTICE_PATTERNS: { value: VoidPattern; label: string; desc: string }[] = [
+-  { value: 'collapse', label: '특이점 붕괴', desc: '수축하는 링과 4방향 충격파' },
+-  { value: 'flip', label: '중력 반전', desc: '방향이 뒤집히는 중력장' },
+-  { value: 'orbit', label: '궤도 탄막', desc: '특이점을 돌다 풀려나는 탄환' },
+-  { value: 'compress', label: '공간 압축', desc: '좁아지는 안전 영역' },
+-];
+-
+-const MIRROR_PRACTICE: { value: MirrorAttackId; label: string; desc: string }[] = MIRROR_PRACTICE_PATTERNS.map((id) => ({
+-  value: id,
+-  label: MIRROR_ATTACK_LABEL[id].name,
+-  desc: MIRROR_ATTACK_LABEL[id].desc,
+-}));
+-
+ const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
+   { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
+   { value: 'normal', label: '보통', desc: '4단계 · 기본 패턴', icon: Swords },
+@@ -168,11 +142,7 @@ export default function TitleScreen({
+   const [mirrorCounterOnly, setMirrorCounterOnly] = useState(false);
+   const [mirrorRampagePractice, setMirrorRampagePractice] = useState(false);
+   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
+-  const practicePatterns = selectedPracticeBoss === 'chrono'
+-    ? CHRONO_PRACTICE_PATTERNS
+-    : selectedPracticeBoss === 'void'
+-      ? VOID_PRACTICE_PATTERNS
+-      : selectedPracticeBoss === 'mirror' ? MIRROR_PRACTICE : GEAR_PRACTICE_PATTERNS;
++  const practicePatterns = PRACTICE_PATTERNS[selectedPracticeBoss];
+   const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern | MirrorAttackId =>
+     id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'C1' : 'throw';
+   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
+@@ -183,6 +153,11 @@ export default function TitleScreen({
+     onBossSelect?.(selectedBoss);
+   }, [onBossSelect, selectedBoss]);
+ 
++  // PC-05: 연습/보스 선택 화면을 열 때 이전 타이틀의 긴 스크롤 위치가 남지 않게 맨 위에서 시작한다.
++  useEffect(() => {
++    if (showPracticeSelect || showBossSelect) window.scrollTo(0, 0);
++  }, [showPracticeSelect, showBossSelect]);
++
+   useEffect(() => {
+     fetchRecords()
+       .then(setRecords)
+@@ -233,6 +208,35 @@ export default function TitleScreen({
+   const bestFor = (id: BossId) =>
+     id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : id === 'mirror' ? bestMirror : bestGear;
+ 
++  const practiceUiConfig: PracticeUiConfig = {
++    bossId: selectedPracticeBoss,
++    pattern: selectedPracticePattern,
++    tier: 'basic',
++    mirrorStage: selectedPracticeBoss === 'mirror' && mirrorStage !== 0 ? mirrorStage : undefined,
++    mirrorCycle: selectedPracticeBoss === 'mirror' && mirrorCycle !== 0 ? mirrorCycle : undefined,
++    mirrorCounterOnly: selectedPracticeBoss === 'mirror' && mirrorCounterOnly ? true : undefined,
++    mirrorRampage: selectedPracticeBoss === 'mirror' && mirrorRampagePractice ? true : undefined,
++  };
++  const selectedPracticeLabel = practicePrimaryLabel(practiceUiConfig);
++  const mirrorEffectiveLabel = selectedPracticeBoss === 'mirror' ? mirrorPracticeModeLabelFrom(practiceUiConfig) : '';
++  // PC-01: 선택한 패턴 1개의 회피 안내만 표시한다(미러 단계·사이클·특수 모드에서는 단일 패턴 안내를 대신하지 않는다).
++  const showPatternGuide = selectedPracticeBoss !== 'mirror' || mirrorPracticeKindFrom(practiceUiConfig) === 'pattern';
++  const selectedPracticeGuide = showPatternGuide ? practiceGuideText(selectedPracticeBoss, selectedPracticePattern) : '';
++  const selectedTierNote = practiceTierNote(practiceUiConfig);
++
++  // PC-05: 하단 고정 시작 바가 키보드 포커스된 요소를 가리지 않도록 포커스 시 바 위로 스크롤한다.
++  const keepFocusAboveStartBar = (event: FocusEvent<HTMLDivElement>) => {
++    const target = event.target as HTMLElement | null;
++    const bar = event.currentTarget.querySelector<HTMLElement>('[data-practice-start-bar]');
++    if (!target || !bar || bar.contains(target)) return;
++    window.requestAnimationFrame(() => {
++      const targetRect = target.getBoundingClientRect();
++      const barRect = bar.getBoundingClientRect();
++      const overlap = targetRect.bottom - (barRect.top - 8);
++      if (overlap > 0) window.scrollBy(0, overlap);
++    });
++  };
++
+   const startPractice = (tier: 'basic' | 'enhanced') => {
+     sound.init();
+     onStart({
+@@ -254,15 +258,17 @@ export default function TitleScreen({
+ 
+   return (
+     <div
+-      className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-6 relative overflow-hidden"
++      className={`min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center relative ${showPracticeSelect ? 'p-4 sm:p-6' : 'p-6'}`}
+       onPointerDownCapture={(event) => {
+         if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
+       }}
+     >
+-      <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full border-[24px] border-amber-500/10 pointer-events-none" />
+-      <div className="absolute -bottom-52 -left-52 w-[560px] h-[560px] rounded-full border-[20px] border-teal-500/10 pointer-events-none" />
++      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
++        <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full border-[24px] border-amber-500/10" />
++        <div className="absolute -bottom-52 -left-52 w-[560px] h-[560px] rounded-full border-[20px] border-teal-500/10" />
++      </div>
+ 
+-      <div className="relative z-10 flex flex-col items-center gap-6 max-w-2xl w-full text-center">
++      <div className={`relative z-10 flex flex-col items-center max-w-2xl w-full text-center ${showPracticeSelect ? 'gap-2.5 sm:gap-4' : 'gap-6'}`}>
+         {/* MH-06: 화면에 고정해 초상 일부를 가리던 버튼을 본문 첫 줄로 옮겨 겹침을 없앴다(터치 영역 44px). */}
+         <div className="flex w-full items-center justify-end gap-2">
+           <button
+@@ -288,97 +294,156 @@ export default function TitleScreen({
+           </button>
+         </div>
+         {showPracticeSelect ? (
+-          <>
+-            <div className="w-full flex items-center justify-between">
+-              <button onClick={() => setShowPracticeSelect(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-sm text-slate-300 hover:border-amber-500/50 hover:text-amber-200 transition-colors">
+-                <ArrowLeft className="w-4 h-4" /> 타이틀로 돌아가기
++          <div
++            className="flex w-full flex-col items-center gap-2.5 sm:gap-4 [&_button]:scroll-mb-[13rem] [&_summary]:scroll-mb-[13rem]"
++            onFocus={keepFocusAboveStartBar}
++          >
++            <div className="w-full flex flex-wrap items-center justify-between gap-2">
++              <button
++                type="button"
++                onClick={() => setShowPracticeSelect(false)}
++                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-sm text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
++              >
++                <ArrowLeft className="w-4 h-4 shrink-0" /> 타이틀로 돌아가기
+               </button>
+-              <span className="text-xs tracking-[0.2em] text-amber-200/50">PRACTICE MODE</span>
++              <span className="shrink-0 text-[10px] tracking-[0.18em] text-amber-200/50 sm:text-xs sm:tracking-[0.2em]">PRACTICE MODE</span>
+             </div>
+-            <div className="flex flex-col items-center gap-2">
+-              <div className="w-14 h-14 rounded-full bg-slate-800 border border-amber-500/40 flex items-center justify-center"><Cog className="w-7 h-7 text-amber-300" /></div>
+-              <h1 className="text-3xl font-black">패턴 연습</h1>
+-              <p className="text-sm text-amber-100/60">보스와 패턴을 선택하세요. 선택한 패턴만 반복됩니다.</p>
++            <div className="flex flex-col items-center gap-1">
++              <h1 className="text-2xl font-black sm:text-3xl">패턴 연습</h1>
++              <p className="text-xs leading-relaxed text-amber-100/60 break-keep sm:text-sm">
++                보스와 패턴을 고르면 선택한 패턴만 반복되며, 기록과 업적은 저장되지 않습니다.
++              </p>
+             </div>
+-            <div className="grid grid-cols-2 gap-3 w-full">
++            <div className="grid w-full grid-cols-4 gap-1.5" role="group" aria-label="연습할 보스 선택">
+               {(['chrono', 'gearknight', 'void', 'mirror'] as BossId[]).map((id) => (
+-                <button key={id} onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(defaultPracticePattern(id)); }} className={`rounded-xl border p-3 font-bold transition-colors ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}>
++                <button
++                  key={id}
++                  type="button"
++                  aria-pressed={selectedPracticeBoss === id}
++                  onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(defaultPracticePattern(id)); }}
++                  className={`min-h-[44px] min-w-0 rounded-lg border px-1 py-2 text-[11px] font-bold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:text-sm ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}
++                >
+                   {BOSSES[id].name}
+                 </button>
+               ))}
+             </div>
+-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
++            <div className="w-full rounded-xl border border-amber-400/30 bg-amber-500/5 px-3 py-2 text-left" aria-live="polite">
++              <p className="text-[11px] font-bold text-amber-300/90 break-keep">
++                선택한 패턴 · {BOSSES[selectedPracticeBoss].name} · <span className="text-amber-100">{selectedPracticeLabel}</span>
++              </p>
++              {showPatternGuide ? (
++                <p className="mt-0.5 text-xs leading-relaxed text-amber-50/85 break-keep">{selectedPracticeGuide}</p>
++              ) : (
++                <p className="mt-0.5 text-xs leading-relaxed text-amber-50/70 break-keep">
++                  선택한 단계·사이클의 실제 전투 흐름을 불러옵니다. 패턴 하나만 연습하려면 추가 연습 옵션에서 ‘패턴만’을 선택하세요.
++                </p>
++              )}
++            </div>
++            <div className="grid w-full grid-cols-2 gap-1.5 text-left sm:gap-2" role="group" aria-label="연습할 패턴 선택">
+               {practicePatterns.map(({ value, label, desc }) => (
+-                <button key={value} onClick={() => setSelectedPracticePattern(value)} className={`rounded-xl border p-4 text-left transition-colors ${selectedPracticePattern === value ? 'border-amber-400 bg-amber-500/10' : 'border-slate-700 bg-slate-900/80 hover:border-amber-400'}`}>
+-                  <span className="font-bold text-amber-200">{label}</span>
+-                  <p className="mt-1 text-xs text-slate-400">{desc}</p>
++                <button
++                  key={value}
++                  type="button"
++                  aria-pressed={selectedPracticePattern === value}
++                  onClick={() => setSelectedPracticePattern(value)}
++                  className={`min-h-[56px] min-w-0 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${selectedPracticePattern === value ? 'border-amber-400 bg-amber-500/10' : 'border-slate-700 bg-slate-900/80 hover:border-amber-400'}`}
++                >
++                  <span className="text-sm font-bold text-amber-200">{label}</span>
++                  <p className="mt-0.5 text-[11px] leading-snug text-slate-400 break-keep">{desc}</p>
+                 </button>
+               ))}
+             </div>
+             {selectedPracticeBoss === 'mirror' && (
+-              <div className="w-full rounded-xl border border-teal-500/30 bg-teal-950/30 p-4 text-left">
+-                <p className="mb-2 text-sm font-bold text-teal-100">진입 방식 · 미러</p>
+-                <p className="mb-3 text-[11px] leading-relaxed text-teal-100/60">
+-                  패턴 하나만 반복하거나, 난이도별 단계·무한 사이클을 그대로 불러 연습합니다. 판정은 실제 전투와 같은 엔진을 씁니다. 기록은 저장되지 않습니다.
+-                </p>
+-                <div className="mb-3">
+-                  <span className="mr-2 text-[11px] font-bold text-teal-200/80">단계</span>
+-                  <div className="mt-1 flex flex-wrap gap-1.5">
+-                    {([0, 1, 2, 3, 4] as const).map((stage) => (
+-                      <button
+-                        key={stage}
+-                        onClick={() => { setMirrorStage(stage); if (stage !== 0) setMirrorCycle(0); }}
+-                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${mirrorStage === stage ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+-                      >
+-                        {stage === 0 ? '패턴만' : `${stage}단계`}
+-                      </button>
+-                    ))}
++              <details className="w-full rounded-xl border border-teal-500/30 bg-teal-950/30 text-left">
++                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-bold text-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 [&::-webkit-details-marker]:hidden">
++                  <span className="shrink-0">추가 연습 옵션 · 미러</span>
++                  <span className="min-w-0 truncate text-[11px] font-normal text-teal-100/70">현재: {mirrorEffectiveLabel}</span>
++                </summary>
++                <div className="space-y-3 px-3 pb-3">
++                  <p className="text-[11px] leading-relaxed text-teal-100/60">
++                    패턴 하나만 반복하거나, 난이도별 단계·무한 사이클을 그대로 불러 연습합니다. 판정은 실제 전투와 같은 엔진을 씁니다. 기록은 저장되지 않습니다. 기본형/강화형은 패턴·단계 연습에만 적용됩니다.
++                  </p>
++                  <div>
++                    <span className="mr-2 text-[11px] font-bold text-teal-200/80">단계</span>
++                    <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="미러 단계 선택">
++                      {([0, 1, 2, 3, 4] as const).map((stage) => (
++                        <button
++                          key={stage}
++                          type="button"
++                          aria-pressed={mirrorStage === stage}
++                          onClick={() => { setMirrorStage(stage); if (stage !== 0) setMirrorCycle(0); }}
++                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorStage === stage ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
++                        >
++                          {stage === 0 ? '패턴만' : `${stage}단계`}
++                        </button>
++                      ))}
++                    </div>
+                   </div>
+-                </div>
+-                <div className="mb-3">
+-                  <span className="mr-2 text-[11px] font-bold text-teal-200/80">무한 사이클</span>
+-                  <div className="mt-1 flex flex-wrap gap-1.5">
+-                    {[0, 1, 4, 6, 8, 10].map((cycle) => (
+-                      <button
+-                        key={cycle}
+-                        onClick={() => { setMirrorCycle(cycle); if (cycle !== 0) { setMirrorStage(0); setMirrorCounterOnly(false); } }}
+-                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${mirrorCycle === cycle ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+-                      >
+-                        {cycle === 0 ? '없음' : `${cycle}사이클`}
+-                      </button>
+-                    ))}
++                  <div>
++                    <span className="mr-2 text-[11px] font-bold text-teal-200/80">무한 사이클</span>
++                    <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="미러 무한 사이클 선택">
++                      {[0, 1, 4, 6, 8, 10].map((cycle) => (
++                        <button
++                          key={cycle}
++                          type="button"
++                          aria-pressed={mirrorCycle === cycle}
++                          onClick={() => { setMirrorCycle(cycle); if (cycle !== 0) { setMirrorStage(0); setMirrorCounterOnly(false); } }}
++                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorCycle === cycle ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
++                        >
++                          {cycle === 0 ? '없음' : `${cycle}사이클`}
++                        </button>
++                      ))}
++                    </div>
++                  </div>
++                  <div className="flex flex-wrap gap-2">
++                    <button
++                      type="button"
++                      aria-pressed={mirrorCounterOnly}
++                      onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); setMirrorRampagePractice(false); } }}
++                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
++                    >
++                      반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
++                    </button>
++                    <button
++                      type="button"
++                      aria-pressed={mirrorRampagePractice}
++                      onClick={() => { setMirrorRampagePractice((prev) => !prev); if (!mirrorRampagePractice) { setMirrorStage(0); setMirrorCycle(0); setMirrorCounterOnly(false); } }}
++                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorRampagePractice ? 'border-rose-300 bg-rose-400/20 text-rose-100' : 'border-slate-600 text-slate-400'}`}
++                    >
++                      최종 폭주 연습 {mirrorRampagePractice ? '· 켜짐' : ''}
++                    </button>
+                   </div>
+                 </div>
+-                <div className="flex flex-wrap gap-1.5">
++              </details>
++            )}
++            <div
++              data-practice-start-bar
++              className="sticky bottom-0 z-20 -mx-4 w-[calc(100%+2rem)] border-t border-amber-500/25 bg-slate-950/95 px-4 pb-3 pt-2 backdrop-blur sm:-mx-6 sm:w-[calc(100%+3rem)]"
++            >
++              <div className="mx-auto flex max-w-2xl flex-col gap-1.5">
++                <p className="text-xs font-bold leading-snug text-amber-100 break-keep">연습 시작 · {BOSSES[selectedPracticeBoss].name} · {selectedPracticeLabel}</p>
++                <p className="text-[11px] leading-snug text-amber-100/65 break-keep">{selectedTierNote}</p>
++                <div className="grid grid-cols-2 gap-2">
+                   <button
+-                    onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); setMirrorRampagePractice(false); } }}
+-                    className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
++                    type="button"
++                    onClick={() => startPractice('basic')}
++                    className="min-h-[48px] rounded-lg border border-slate-600 bg-slate-950/70 px-2.5 py-2 text-left transition-colors hover:border-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                   >
+-                    반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
++                    <span className="text-sm font-bold text-slate-200">기본형</span>
++                    <p className="mt-0.5 text-[11px] text-slate-400">기본형으로 바로 시작</p>
+                   </button>
+                   <button
+-                    onClick={() => { setMirrorRampagePractice((prev) => !prev); if (!mirrorRampagePractice) { setMirrorStage(0); setMirrorCycle(0); setMirrorCounterOnly(false); } }}
+-                    className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorRampagePractice ? 'border-rose-300 bg-rose-400/20 text-rose-100' : 'border-slate-600 text-slate-400'}`}
++                    type="button"
++                    onClick={() => startPractice('enhanced')}
++                    className="min-h-[48px] rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 py-2 text-left transition-colors hover:border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                   >
+-                    최종 폭주 연습 {mirrorRampagePractice ? '· 켜짐' : ''}
++                    <span className="text-sm font-bold text-amber-200">강화형</span>
++                    <p className="mt-0.5 text-[11px] text-slate-400">강화형으로 바로 시작</p>
+                   </button>
+                 </div>
+               </div>
+-            )}
+-            <div className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-left">
+-              <p className="text-sm font-bold text-amber-100 mb-3">연습 단계 · {practicePatterns.find((p) => p.value === selectedPracticePattern)?.label}</p>
+-              <div className="grid grid-cols-2 gap-3">
+-                <button onClick={() => startPractice('basic')} className="rounded-lg border border-slate-600 bg-slate-950/70 p-3 text-left hover:border-cyan-400 transition-colors">
+-                  <span className="font-bold text-slate-200">기본형</span>
+-                  <p className="mt-1 text-xs text-slate-400">기본 패턴 연습</p>
+-                </button>
+-                <button onClick={() => startPractice('enhanced')} className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-left hover:border-amber-300 transition-colors">
+-                  <span className="font-bold text-amber-200">강화형</span>
+-                  <p className="mt-1 text-xs text-slate-400">패턴 속도와 구성이 강화된 연습</p>
+-                </button>
+-              </div>
+             </div>
+-          </>
++          </div>
+         ) : showBossSelect ? (
+           <>
+             <div className="w-full flex items-center justify-between">
+diff --git a/src/components/VoidBattle.tsx b/src/components/VoidBattle.tsx
+index dcee7bb..e2fad69 100644
+--- a/src/components/VoidBattle.tsx
++++ b/src/components/VoidBattle.tsx
+@@ -60,6 +60,7 @@ import { saveRecord, VOID_DB_ENABLED } from '../lib/records';
+ import { createGameClock } from '../lib/gameClock';
+ import { createFramePacer } from '../lib/framePacer';
+ import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
++import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
+ import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
+ import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
+ import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+@@ -166,6 +167,13 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
+   const isPlaytestVoid = launch.playtest?.kind === 'void-rampage';
+   const practicePattern = isPractice ? (launch.practice?.pattern as VoidPattern | undefined) : undefined;
+   const practiceTier = launch.practice?.tier ?? 'basic';
++  const practiceUi: PracticeUiConfig | null = isPractice
++    ? { bossId: 'void', pattern: practicePattern ?? 'collapse', tier: practiceTier }
++    : null;
++  const practiceHeader = practiceUi ? practiceHeaderLabel(practiceUi) : '';
++  const practicePrimary = practiceUi ? practicePrimaryLabel(practiceUi) : '';
++  const practiceTierStatus = practiceUi ? practiceTierStatusLabel(practiceUi) : '';
++  const practiceIntro = practiceUi ? practiceIntroText(practiceUi) : '';
+   // 무한·불가능은 불가능 기본 수치에서 시작한다(넓은 안전 영역·느린 중력).
+   const voidDifficulty: Difficulty = mode === 'normal' || mode === 'practice' ? difficulty : 'impossible';
+ 
+@@ -1173,7 +1181,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
+   const headerLabel = isPlaytestVoid
+     ? '[TEST] 최종 폭주'
+     : isPractice
+-      ? '연습모드'
++      ? practiceHeader
+       : mode === 'endless'
+         ? `사이클 ${cycle} · ${stageNo}단계`
+         : mode === 'impossible'
+@@ -1182,7 +1190,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
+   const introText = isPlaytestVoid
+     ? `[TEST] 불가능 4단계를 통과한 것으로 처리하지 않고 최종 폭주만 바로 시작합니다. 예고 ${(VOID_RAMPAGE_WARNING / 60).toFixed(1)}초 뒤 ${(VOID_RAMPAGE_DURATION / 60).toFixed(1)}초 폭주가 시작되며, 기록·업적·통계에 반영되지 않습니다.`
+     : isPractice
+-    ? `연습모드 · ${PATTERN_LABEL[practicePattern ?? 'collapse']} ${practiceTier === 'enhanced' ? '강화형' : '기본형'}만 반복합니다.`
++    ? practiceIntro
+     : mode === 'endless'
+       ? '반격 없이 이어지는 중력·공간 공격을 버티며 생존 시간을 기록합니다. 4단계를 마치면 사이클이 오르며 공허가 거세집니다.'
+       : mode === 'impossible'
+@@ -1239,6 +1247,18 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
+         </div>
+       </div>
+ 
++      {isPractice && practiceUi && (
++        <div
++          role="status"
++          aria-label="연습 상태"
++          className="flex w-full max-w-[520px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-violet-400/30 bg-slate-950/80 px-3 py-1 text-[11px] leading-snug text-violet-100/75"
++        >
++          <span className="font-bold text-violet-200">{practicePrimary}</span>
++          <span>{practiceTierStatus}</span>
++          <span className="ml-auto shrink-0 font-bold text-amber-300">기록 미저장</span>
++        </div>
++      )}
++
+       {!isPractice && mode !== 'endless' && (
+         <div className="w-full max-w-[520px]">
+           <div className="h-4 bg-slate-900 rounded-full overflow-hidden border border-violet-500/30">
+@@ -1438,6 +1458,7 @@ export default function VoidBattle({ onExit, launch }: { onExit: () => void; lau
+                 )}
+               </>
+             )}
++            {isPractice && <p className="text-sm font-bold text-amber-300">연습 모드 · 기록 미저장</p>}
+             {/* CMD-20261225-028: Web Locks 명확히 미지원 환경에서만 결과 화면에 저장 한계 안내 */}
+             {!isPractice && !isPlaytestVoid && <StorageLimitNotice className="mx-auto max-w-sm" />}
+             <div className="flex gap-3 justify-center">
+diff --git a/src/game/practiceUi.ts b/src/game/practiceUi.ts
+new file mode 100644
+index 0000000..d305e0b
+--- /dev/null
++++ b/src/game/practiceUi.ts
+@@ -0,0 +1,248 @@
++/**
++ * CMD-20261225-048 — 연습모드 UI·문구 공용 모듈(PC-01·02·06).
++ *
++ * 타이틀 연습 선택 화면과 4보스 전투 화면이 같은 라벨·회피 안내·적용 기본형/강화형 정보를
++ * 쓰도록 한 곳에 모은다. 전투 엔진(공격 수치·시간표·판정·기록)에는 의존하지 않는다 —
++ * 타이틀 번들에 전투 모듈이 딸려오지 않도록 가벼운 메타데이터(`mirrorTitleMeta`)와 타입만 쓴다.
++ *
++ * 각 함수가 반환하는 문구는 실제 최신 소스의 동작을 근거로 한다(요약·상세는
++ * `docs/PRACTICE_MODE_UX_CMD048_20261229.md`·`scripts/practiceUxCmd048Qa.mjs` 참고).
++ */
++import type { BossId, AttackKind } from './types';
++import type { GearAttackKind } from './gearKnight';
++import type { VoidPattern } from './voidBoss';
++import { MIRROR_ATTACK_LABEL, MIRROR_PRACTICE_PATTERNS, type MirrorAttackId } from './mirrorTitleMeta';
++
++export type PracticeTier = 'basic' | 'enhanced';
++export type PracticePatternId = GearAttackKind | AttackKind | VoidPattern | MirrorAttackId;
++
++export interface PracticePatternOption {
++  value: PracticePatternId;
++  label: string;
++  desc: string;
++  /** 선택한 패턴의 짧은 회피 안내(PC-01). 한 화면에서 선택한 패턴 1개만 표시한다. */
++  guide: string;
++}
++
++const MIRROR_GUIDE: Record<MirrorAttackId, string> = {
++  C1: '본체가 먼저 원형 탄막을 퍼뜨리고 분신이 시간차를 두고 같은 공격을 쏘니, 두 링의 빈 각도를 함께 보고 빠지세요.',
++  G1: '본체의 가로·세로 검격 띠를 분신이 같은 자리에서 뒤따라 발사하니, 예고선이 사라진 뒤에도 한 번 더 들어오는 띠를 피하세요.',
++  V1: '본체 특이점이 대각선 네 통로를 남기고 터진 뒤 분신 특이점이 뒤이어 폭발하니, 두 통로를 함께 확인해 빠져나가세요.',
++  M1: '화면이 위아래로 나뉘고 반대편 균열이 위아래 반전되어 내 쪽에 예고되니, 점선 예고를 피해 균열이 없는 곳으로 이동하세요.',
++};
++
++/**
++ * 연습 선택 화면의 보스별 패턴 목록 — 라벨·설명·회피 안내의 단일 출처.
++ * 라벨·설명은 기존 타이틀 문구를 그대로 보존하고, 회피 안내만 이번 CMD에서 추가했다.
++ */
++export const PRACTICE_PATTERNS: Record<BossId, PracticePatternOption[]> = {
++  chrono: [
++    {
++      value: 'hands',
++      label: '시곗바늘',
++      desc: '양쪽에서 날아오는 시계 탄환',
++      guide: '좌우 양옆에서 수평으로 날아오니, 화면 가장자리보다 안쪽에서 탄환이 비어 보이는 높이를 찾아 위아래로 피하세요.',
++    },
++    {
++      value: 'radial',
++      label: '방사형 탄막',
++      desc: '크로노를 중심으로 퍼지는 탄환',
++      guide: '보스 위쪽에서 사방으로 곧게 퍼지니, 보스와 거리를 두고 탄환 사이의 빈 각도로 빠져나가세요.',
++    },
++    {
++      value: 'hourglass',
++      label: '모래시계',
++      desc: '방향이 바뀌는 모래 탄환',
++      guide: '위·아래에서 날아든 모래 탄환이 반대편 끝에서 한 번 되돌아오니, 반사된 경로까지 보고 빈 세로 줄을 고르세요.',
++    },
++    {
++      value: 'blades',
++      label: '검격 레이저',
++      desc: '경고선 이후 이어지는 레이저',
++      guide: '가로 또는 세로 경고선이 뜬 띠로 레이저가 지나가니, 선과 수직인 방향으로 띠 밖까지 빠져나가세요.',
++    },
++  ],
++  gearknight: [
++    {
++      value: 'throw',
++      label: '기어 던지기',
++      desc: '던지고 되돌아오는 기어',
++      guide: '보스가 조준해 던진 기어는 화면 끝까지 갔다가 같은 길로 되돌아오니, 나아가고 돌아오는 궤적 모두에서 옆으로 빠지세요.',
++    },
++    {
++      value: 'slash',
++      label: '검격',
++      desc: '순서대로 이어지는 검격',
++      guide: '가로 또는 세로로 경고선이 순서대로 켜지고 그 자리에 검격이 들어오니, 띠 사이의 빈 공간으로 미리 이동하세요.',
++    },
++    {
++      value: 'rotor',
++      label: '회전기어',
++      desc: '회전하며 이동하는 거대 기어',
++      guide: '회전하며 가로질러 오는 기어는 이빨 없는 통로가 지나갈 때를 노려 통과하거나, 기어 안쪽 빈 공간으로 들어가 피하세요.',
++    },
++    {
++      value: 'chain',
++      label: '기어 톱니',
++      desc: '연쇄적으로 발동하는 기어',
++      guide: '톱니 기어가 순서대로 움직이며 그 자리에서 사방으로 탄환을 뿌리니, 다음에 발동할 기어와 탄환 사이 빈 곳으로 피하세요.',
++    },
++  ],
++  void: [
++    {
++      value: 'collapse',
++      label: '특이점 붕괴',
++      desc: '수축하는 링과 4방향 충격파',
++      guide: '중심이 오므라든 뒤 대각선 네 방향 통로만 남기고 폭발하니, 수축하는 동안 통로 방향으로 빠져나가세요.',
++    },
++    {
++      value: 'flip',
++      label: '중력 반전',
++      desc: '방향이 뒤집히는 중력장',
++      guide: '화살표로 예고된 방향으로 강하게 밀려나니, 반대 방향으로 이동해 자리를 버티세요.',
++    },
++    {
++      value: 'orbit',
++      label: '궤도 탄막',
++      desc: '특이점을 돌다 풀려나는 탄환',
++      guide: '움직이는 특이점 둘레를 돌던 탄환이 접선 방향으로 풀려나가니, 궤도 바깥으로 빠져나가 빈 곳을 찾으세요.',
++    },
++    {
++      value: 'compress',
++      label: '공간 압축',
++      desc: '좁아지는 안전 영역',
++      guide: '화면 중앙의 안전 영역이 좁아지니, 벽이 다가오기 전에 중앙 안쪽으로 모여 머무르세요.',
++    },
++  ],
++  mirror: MIRROR_PRACTICE_PATTERNS.map((id) => ({
++    value: id,
++    label: MIRROR_ATTACK_LABEL[id].name,
++    desc: MIRROR_ATTACK_LABEL[id].desc,
++    guide: MIRROR_GUIDE[id],
++  })),
++};
++
++export function practicePatternOption(
++  boss: BossId,
++  pattern: PracticePatternId | undefined | null,
++): PracticePatternOption | undefined {
++  if (!pattern) return undefined;
++  return PRACTICE_PATTERNS[boss].find((option) => option.value === pattern);
++}
++
++export function practicePatternLabel(boss: BossId, pattern: PracticePatternId | undefined | null): string {
++  return practicePatternOption(boss, pattern)?.label ?? '';
++}
++
++export function practiceGuideText(boss: BossId, pattern: PracticePatternId | undefined | null): string {
++  return practicePatternOption(boss, pattern)?.guide ?? '';
++}
++
++/**
++ * 연습 선택·전투 화면이 함께 쓰는 설정 요약.
++ * `mirror*` 값은 미러 전용이며, 미러가 아니면 비워 둔다.
++ */
++export interface PracticeUiConfig {
++  bossId: BossId;
++  pattern: PracticePatternId;
++  tier: PracticeTier;
++  mirrorStage?: number;
++  mirrorCycle?: number;
++  mirrorCounterOnly?: boolean;
++  mirrorRampage?: boolean;
++}
++
++/** 미러 연습 진입 종류 — `mirrorBattleFlow.mirrorPracticeKind`와 같은 우선순위(반격 > 폭주 > 사이클 > 단계 > 패턴). */
++export type MirrorPracticeKind = 'counter' | 'rampage' | 'cycle' | 'stage' | 'pattern';
++
++export function mirrorPracticeKindFrom(
++  config: Pick<PracticeUiConfig, 'mirrorStage' | 'mirrorCycle' | 'mirrorCounterOnly' | 'mirrorRampage'>,
++): MirrorPracticeKind {
++  if (config.mirrorCounterOnly) return 'counter';
++  if (config.mirrorRampage) return 'rampage';
++  if (config.mirrorCycle) return 'cycle';
++  if (config.mirrorStage) return 'stage';
++  return 'pattern';
++}
++
++export function mirrorPracticeModeLabelFrom(config: PracticeUiConfig): string {
++  const kind = mirrorPracticeKindFrom(config);
++  if (kind === 'counter') return '반격 타이밍';
++  if (kind === 'rampage') return '최종 폭주';
++  if (kind === 'cycle') return `무한 ${config.mirrorCycle}사이클`;
++  if (kind === 'stage') return `${config.mirrorStage}단계`;
++  return MIRROR_ATTACK_LABEL[config.pattern as MirrorAttackId]?.name ?? '';
++}
++
++/** 화면에서 실행 중인 연습을 한눈에 나타내는 짧은 이름(패턴 이름 또는 미러 단계·사이클·특수 모드). */
++export function practicePrimaryLabel(config: PracticeUiConfig): string {
++  if (config.bossId === 'mirror') return mirrorPracticeModeLabelFrom(config);
++  return practicePatternLabel(config.bossId, config.pattern);
++}
++
++/**
++ * 선택한 기본형/강화형이 실제 실행에 영향을 주는지(소스·엔진 실측 근거).
++ * - 크로노: 강화형 = hard 수치. 단 검격 레이저(blades)는 현재 연습 난이도(1단계 고정)에서
++ *   normal·hard 산출이 동일하다(실측: `practiceUxCmd048Engine.mjs` digest).
++ * - 기어 나이트: 강화 플래그가 throw·slash에만 적용된다(rotor·chain은 차이 없음).
++ * - 보이드: 강화형 수치(bulletBonus 4·speedScale 1.06·cadenceScale 0.88)가 네 패턴 모두에 적용된다.
++ * - 미러: 패턴·단계 연습에만 적용된다(무한 사이클·반격 타이밍·최종 폭주는 미적용).
++ */
++export function practiceTierApplies(config: PracticeUiConfig): boolean {
++  if (config.bossId === 'chrono') return config.pattern !== 'blades';
++  if (config.bossId === 'gearknight') return config.pattern === 'throw' || config.pattern === 'slash';
++  if (config.bossId === 'void') return true;
++  const kind = mirrorPracticeKindFrom(config);
++  return kind === 'pattern' || kind === 'stage';
++}
++
++/** 전투 HUD·선택 화면에 표시할 실제 적용 기본형/강화형 문구. 미적용 경로는 적용되지 않는다고 적는다. */
++export function practiceTierStatusLabel(config: PracticeUiConfig): string {
++  if (practiceTierApplies(config)) return config.tier === 'enhanced' ? '강화형' : '기본형';
++  return config.tier === 'enhanced' ? '강화형 미적용(기본형과 동일)' : '기본형(강화형과 동일)';
++}
++
++/** 선택 화면의 강화형 실제 차이 안내(PC-06) — 새로운 강화 공격 없이 현재 소스 기준 사실만 적는다. */
++export function practiceTierNote(config: PracticeUiConfig): string {
++  if (config.bossId === 'chrono') {
++    if (config.pattern === 'blades') return '검격 레이저는 기본형과 강화형의 실제 차이가 없습니다.';
++    return '강화형은 어려움 난이도 수치(속도·탄 구성)로 연습합니다.';
++  }
++  if (config.bossId === 'gearknight') {
++    if (config.pattern === 'throw') return '강화형은 기어를 두 방향으로 0.8초 간격 번갈아 던집니다.';
++    if (config.pattern === 'slash') return '강화형은 3연격 뒤 방향을 바꿔 3연격을 한 번 더 발사합니다.';
++    if (config.pattern === 'rotor') return '회전기어는 기본형과 강화형의 실제 차이가 없습니다.';
++    return '기어 톱니는 기본형과 강화형의 실제 차이가 없습니다.';
++  }
++  if (config.bossId === 'void') {
++    return '강화형은 탄환 수 +4 · 속도 ×1.06 · 공격 주기 ×0.88 수치가 적용됩니다.';
++  }
++  const kind = mirrorPracticeKindFrom(config);
++  if (kind === 'pattern') {
++    return '강화형은 어려움 수치 · 분신 2 · 복제 간격 30f로 연습합니다. 무한 사이클·반격 타이밍·최종 폭주 연습에는 적용되지 않습니다.';
++  }
++  if (kind === 'stage') {
++    return '강화형은 어려움 난이도 수치로 해당 단계를 연습합니다. 무한 사이클·반격 타이밍·최종 폭주 연습에는 적용되지 않습니다.';
++  }
++  return '무한 사이클·반격 타이밍·최종 폭주 연습에는 기본형/강화형 선택이 적용되지 않습니다.';
++}
++
++/** 전투 헤더 우측 표기(연습 전용). 일반·불가능·무한 헤더는 각 컴포넌트의 기존 분기를 그대로 쓴다. */
++export function practiceHeaderLabel(config: PracticeUiConfig): string {
++  const primary = practicePrimaryLabel(config);
++  return primary ? `연습 · ${primary}` : '연습';
++}
++
++/** 인트로 문구(연습 전용) — 실제 적용되지 않는 강화형을 적용된 것처럼 적지 않는다. */
++export function practiceIntroText(config: PracticeUiConfig): string {
++  const primary = practicePrimaryLabel(config);
++  const tierStatus = practiceTierStatusLabel(config);
++  if (config.bossId === 'mirror') {
++    return `${primary} 연습 — ${tierStatus} · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.`;
++  }
++  if (practiceTierApplies(config)) {
++    const tierWord = config.tier === 'enhanced' ? '강화형' : '기본형';
++    return `연습모드 · ${primary} ${tierWord}만 반복합니다.`;
++  }
++  return `연습모드 · ${primary}만 반복합니다. 기본형과 강화형의 차이가 없습니다.`;
++}

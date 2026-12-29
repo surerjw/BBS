@@ -1,0 +1,226 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-048",
+    "status": "LOCAL_PRODUCT_CANDIDATE",
+    "base": "21c7c73 (Beta 6.4.5)",
+    "live": "Beta 6.4.5 44132bb (unchanged)",
+    "branch": "tmp/practice-ux-cmd048",
+    "head": "82460a14feeedd915b5737617fd7c180f7646502",
+    "worktree": "/workspace/BBS_practice_ux_cmd048",
+    "candidateCommits": [
+      {
+        "sha": "672511f",
+        "subject": "feat(practice-ux): CMD-048 PC-05 모바일 연습 선택 화면 개선 — 44px 터치·스크롤 초기화·하단 시작 바·미러 옵션 접기"
+      },
+      {
+        "sha": "330b304",
+        "subject": "feat(practice-ux): CMD-048 PC-01 패턴별 회피 안내 — 4보스×4패턴 16개, 선택한 패턴 1개만 표시"
+      },
+      {
+        "sha": "eec659e",
+        "subject": "feat(practice-ux): CMD-048 PC-06 기본형·강화형 실제 차이 안내 — 새 강화 공격 0, 문구만"
+      },
+      {
+        "sha": "6edfac2",
+        "subject": "feat(practice-ux): CMD-048 PC-02 연습 중 현재 패턴·적용 강화형·기록 미저장 상태 표시"
+      },
+      {
+        "sha": "82460a1",
+        "subject": "feat(practice-ux): CMD-048 PC-08 크로노 연습 시작 버튼 문구 통일"
+      }
+    ],
+    "note": "로컬 구현·검증 전용 후보. origin/main push·배포·버전·패치노트 변경 0."
+  },
+  "finalGate": [
+    {
+      "id": 1,
+      "item": "PC-01·02·05·06·08 범위 준수",
+      "status": "PASS",
+      "evidence": "변경 파일: TitleScreen(PC-05/01/06), 4보스 전투 컴포넌트 연습 분기(PC-02·08), 신규 src/game/practiceUi.ts, tests/practiceUxCmd048.test.ts, scripts/practiceUxCmd048*.mjs, package.json(테스트 스크립트 1줄), docs. PC-03/04/07 구현 0 — scope-check.txt 추가 줄 검사 공백. 미러 기존 연습 조작 보존."
+    },
+    {
+      "id": 2,
+      "item": "공격 패턴·속도·피해량·판정 변경 0",
+      "status": "PASS",
+      "evidence": "기존 엔진 파일(src/game/*, src/lib/*, public/*) 변경 0(engine.json) · 기준 21c7c73 대비 54/54 결정론 digest 동일(54/54) · 기존 32스위트 6,694건 전부 통과."
+    },
+    {
+      "id": 3,
+      "item": "연습 전용 전투 상태 전이 신규 변경 0",
+      "status": "PASS",
+      "evidence": "전투 컴포넌트 추가 줄에 useState/useEffect/useRef/useCallback/useMemo·상태 전이·공격 시작 호출 0(scope-check.txt). 연습 상태 바·헤더·인트로·버튼 문구의 조건부 렌더링/문구만 변경."
+    },
+    {
+      "id": 4,
+      "item": "일반·불가능·무한 비회귀",
+      "status": "PASS",
+      "evidence": "비연습 4보스×3모드=12세션 HUD·인트로·'전투 시작'·연습 상태 바 미표시 일치(sessions.json nonPractice 12건) · 소스 가드(기존 비연습 분기 문자열 보존) · 기존 테스트 통과."
+    },
+    {
+      "id": 5,
+      "item": "4보스 기존 연습 옵션 유지",
+      "status": "PASS",
+      "evidence": "4보스×4패턴×2티어=32세션 + 미러 고급 15세션(2/4단계·무한 4/10사이클·반격 타이밍·최종 폭주 × 기본/강화) · 미러 옵션 13버튼 전수 존재·44px 이상(qa.json mirrorOptions)."
+    },
+    {
+      "id": 6,
+      "item": "모바일 접근성 개선 실측",
+      "status": "PASS",
+      "evidence": "320×568·390×844·768×1024: 가로 넘침 0, 모든 버튼 44px+, 뒤로가기 줄바꿈 0, 스크롤 초기화, 기본형/강화형 첫 화면 고정 노출, Tab 순회 포커스 가림 0·화면 밖 0·포커스 링 전부, Enter/Space 동작, 큰 글꼴(20px) 가로 넘침 0·세로 스크롤(qa.json 체크 462건 통과) · 미러 26px→44px."
+    },
+    {
+      "id": 7,
+      "item": "기록·업적 오지급 0",
+      "status": "PASS",
+      "evidence": "시드 기록 1개·업적 1개가 든 localStorage로 32세션+미러 고급 15세션+연습 패배 1회 전후 값 완전 불변(storage.unchanged=true) · DB 요청 0 · 연습 결과 오버레이 '연습 모드 · 기록 미저장'."
+    },
+    {
+      "id": 8,
+      "item": "공식 기존 테스트 32스위트 6,694건 유지",
+      "status": "PASS",
+      "evidence": "기존 32스위트 6694건 전부 rc=0 (mirror-generator 255/255 포함) — gate/runlogs/*.log. 신규 practice-ux-cmd048 533건 별도 추가(총 33스위트 7227건)."
+    },
+    {
+      "id": 9,
+      "item": "필요한 신규 영구 회귀 테스트 추가",
+      "status": "PASS",
+      "evidence": "tests/practiceUxCmd048.test.ts 533건 — 16개 회피 안내·엔진 실측 tier 적용 대조·미러 800조합 우선순위·문구 계약·구조 가드. npm run test:practice-ux-cmd048."
+    },
+    {
+      "id": 10,
+      "item": "Frame-pacer 64/64",
+      "status": "PASS",
+      "evidence": "gate/runlogs/frame-pacer.log — 64건 모두 통과."
+    },
+    {
+      "id": 11,
+      "item": "Typecheck 오류 0",
+      "status": "PASS",
+      "evidence": "gate/runlogs/typecheck.log rc=0."
+    },
+    {
+      "id": 12,
+      "item": "ESLint src 신규 오류·경고 0",
+      "status": "PASS",
+      "evidence": "gate/runlogs/eslint-src.log — 0 errors, 1 warning(기준선과 동일한 BossBattle.tsx react-hooks/exhaustive-deps 1건, 줄 번호만 이동), 신규 0."
+    },
+    {
+      "id": 13,
+      "item": "Vite build 성공",
+      "status": "PASS",
+      "evidence": "gate/runlogs/vite-build.log rc=0 · env-less build index-CUlxGtoA.js 298,607 B(기준 288,995 B, +9,612 B는 16개 회피 안내·상태 문구) · PatchNotesModal 50.82 kB · CSS 40.55 kB."
+    },
+    {
+      "id": 14,
+      "item": "음원 5트랙 SHA-256 불변",
+      "status": "PASS",
+      "evidence": "engine.json audio.allEqual=true (chrono/gearknight/mirror/title/void)."
+    },
+    {
+      "id": 15,
+      "item": "Glitch/Root 변경 0",
+      "status": "PASS",
+      "evidence": "git diff 21c7c73 -- src public 중 glitch/root 파일 0 · glitch.mp3 부재 · engine.json glitchRootZero=true."
+    },
+    {
+      "id": 16,
+      "item": "운영 DB 요청·쓰기 0",
+      "status": "PASS",
+      "evidence": "브라우저 QA·세션 QA /rest/v1 차단 요청 수 0/0 · Supabase 클라이언트/저장 코드 변경 0 · 라이브 DB 0."
+    },
+    {
+      "id": 17,
+      "item": "버전·패치노트 변경 0",
+      "status": "PASS",
+      "evidence": "TitleScreen Beta 6.4.5 유지, src/public에 6.4.6 표기 0, docs/CHANGELOG.md diff 0 (engine.json version)."
+    },
+    {
+      "id": 18,
+      "item": "원격 push·배포 0",
+      "status": "PASS",
+      "evidence": "origin/main 21c7c73 유지 · 로컬 커밋만 · push/merge/deploy 0 · 라이브 Beta 6.4.5 유지."
+    },
+    {
+      "id": 19,
+      "item": "후보별 독립 롤백 가능",
+      "status": "PASS",
+      "evidence": "후보별 커밋: PC-05 672511f · PC-01 330b304 · PC-06 eec659e · PC-02 6edfac2 · PC-08 82460a1. 역순 revert(PC-08→02→06→01→05)로 기준 21c7c73 완전 복원 확인(diff 0). PC-06·PC-02·PC-08 단독 revert clean; PC-01·PC-05은 같은 TitleScreen 연속 수정으로 단독 revert 시 문맥 충돌(뒤 후보부터 역순 revert 권장)."
+    }
+  ],
+  "summary": {
+    "total": 19,
+    "pass": 19
+  },
+  "qa": {
+    "pass": 462,
+    "fail": 0,
+    "viewports": [
+      "320x568",
+      "390x844",
+      "768x1024"
+    ]
+  },
+  "sessions": {
+    "pass": 752,
+    "fail": 0,
+    "practiceSessions": 32,
+    "mirrorAdvanced": 15,
+    "nonPractice": 12,
+    "layoutBattles": 8,
+    "storageUnchanged": true,
+    "defeatObserved": true
+  },
+  "engine": {
+    "digestEqual": "54/54",
+    "engineFilesUnchanged": true,
+    "audioUnchanged": true,
+    "versionUnchanged": true,
+    "glitchRootZero": true
+  },
+  "testSummary": {
+    "existingSuites": 32,
+    "existingCases": 6694,
+    "mirrorGenerator": 255,
+    "newSuite": {
+      "name": "practice-ux-cmd048",
+      "cases": 533
+    },
+    "totalSuites": 33,
+    "totalCases": 7227,
+    "framePacer": 64,
+    "suiteCounts": {
+      "achievement-integrity-cmd025": 121,
+      "achievements": 51,
+      "auth": 67,
+      "beta641-backup-boundary": 41,
+      "chrono-blade-cmd031": 277,
+      "chrono": 404,
+      "counter-cache-byte-cmd043": 34,
+      "counter-transform-cache-cmd040": 40,
+      "gear-balance-640": 55,
+      "gear-endless-812": 485,
+      "gear-endless": 205,
+      "gear-twin-room": 1398,
+      "gear": 81,
+      "mirror-battle": 122,
+      "mirror-edge": 490,
+      "mirror-generator": 255,
+      "mirror-rampage": 31,
+      "mirror-render": 56,
+      "mirror-sfx-timing": 37,
+      "mirror": 984,
+      "nickname": 76,
+      "playtest": 91,
+      "records-backup-cmd024": 41,
+      "records-weblocks": 197,
+      "records": 89,
+      "sound": 139,
+      "storage-lock-boundary-cmd029": 40,
+      "storage-notice-cmd028": 50,
+      "void-dodge": 51,
+      "void-endless": 104,
+      "void-fade": 37,
+      "void": 545
+    }
+  }
+}
