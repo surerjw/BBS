@@ -9,7 +9,7 @@ import PatchNotesModalLoader from './PatchNotesModalLoader';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
 import type { MirrorAttackId } from '../game/mirrorTitleMeta';
-import { PRACTICE_PATTERNS, MIRROR_PRACTICE_SELECTION_NONE, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, mirrorPracticeOptionPressed, mirrorPracticeSelectionFrom, nextMirrorPracticeSelection, practiceGuideText, practicePrimaryLabel, practiceTierNote, type MirrorPracticeSelection, type MirrorPracticeSelectionAction, type PracticeTier, type PracticeUiConfig } from '../game/practiceUi';
+import { PRACTICE_PATTERNS, MIRROR_PRACTICE_SELECTION_NONE, COUNTER_PRACTICE_TOGGLE_LABEL, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, mirrorPracticeOptionPressed, mirrorPracticeSelectionFrom, nextMirrorPracticeSelection, practiceGuideText, practicePrimaryLabel, practiceTierNote, type MirrorPracticeSelection, type MirrorPracticeSelectionAction, type PracticeTier, type PracticeUiConfig } from '../game/practiceUi';
 import {
   formatDuration,
   formatReach,
@@ -151,6 +151,11 @@ export default function TitleScreen({
   });
   // CMD-20261225-051 PC-04: '패턴 선택으로' 복귀 시 직전 티어를 표시한다.
   const [returnedPracticeTier, setReturnedPracticeTier] = useState<PracticeTier | null>(initialPractice?.practice.tier ?? null);
+  // CMD-20261225-054 — 크로노·기어 나이트·보이드 반격 타이밍만 연습 토글(단일 상태·aria-pressed 단일 출처).
+  // '연습 선택으로' 복귀(initialPractice)에서는 직전 counterOnly 값을 그대로 복원한다(미러는 아래 mirrorSelection).
+  const [counterOnlyPractice, setCounterOnlyPractice] = useState(() =>
+    Boolean(initialPractice && initialPractice.bossId !== 'mirror' && initialPractice.practice.counterOnly),
+  );
   // Mirror 연습 전용 진입 선택(단계·무한 사이클·반격 타이밍·최종 폭주).
   // CMD-20261225-049 DEF-01: 선택값은 하나의 실행 모드만 표현한다(practiceUi의 순수 전이 함수 사용).
   const [mirrorSelection, setMirrorSelection] = useState<MirrorPracticeSelection>(MIRROR_PRACTICE_SELECTION_NONE);
@@ -239,15 +244,19 @@ export default function TitleScreen({
     bossId: selectedPracticeBoss,
     pattern: selectedPracticePattern,
     tier: 'basic',
+    counterOnly: selectedPracticeBoss !== 'mirror' && counterOnlyPractice ? true : undefined,
     mirrorStage: selectedPracticeBoss === 'mirror' && mirrorStage !== 0 ? mirrorStage : undefined,
     mirrorCycle: selectedPracticeBoss === 'mirror' && mirrorCycle !== 0 ? mirrorCycle : undefined,
     mirrorCounterOnly: selectedPracticeBoss === 'mirror' && mirrorCounterOnly ? true : undefined,
     mirrorRampage: selectedPracticeBoss === 'mirror' && mirrorRampagePractice ? true : undefined,
   };
+  const counterOnlyActive = selectedPracticeBoss !== 'mirror' && counterOnlyPractice;
   const selectedPracticeLabel = practicePrimaryLabel(practiceUiConfig);
   const mirrorEffectiveLabel = selectedPracticeBoss === 'mirror' ? mirrorPracticeModeLabelFrom(practiceUiConfig) : '';
-  // PC-01: 선택한 패턴 1개의 회피 안내만 표시한다(미러 단계·사이클·특수 모드에서는 단일 패턴 안내를 대신하지 않는다).
-  const showPatternGuide = selectedPracticeBoss !== 'mirror' || mirrorPracticeKindFrom(practiceUiConfig) === 'pattern';
+  // PC-01: 선택한 패턴 1개의 회피 안내만 표시한다(미러 단계·사이클·특수 모드·반격 타이밍에서는 단일 패턴 안내를 대신하지 않는다).
+  const showPatternGuide = selectedPracticeBoss === 'mirror'
+    ? mirrorPracticeKindFrom(practiceUiConfig) === 'pattern'
+    : !counterOnlyActive;
   const selectedPracticeGuide = showPatternGuide ? practiceGuideText(selectedPracticeBoss, selectedPracticePattern) : '';
   const selectedTierNote = practiceTierNote(practiceUiConfig);
 
@@ -269,7 +278,8 @@ export default function TitleScreen({
     onStart({
       bossId: selectedPracticeBoss,
       mode: 'practice',
-      difficulty: selectedPracticeBoss === 'chrono' && tier === 'enhanced' ? 'hard' : 'normal',
+      // CMD-20261225-054: 반격 타이밍 전용 연습은 기본형/강화형이 적용되지 않으므로 항상 normal로 시작한다.
+      difficulty: selectedPracticeBoss === 'chrono' && tier === 'enhanced' && !counterOnlyActive ? 'hard' : 'normal',
       practice: selectedPracticeBoss === 'mirror'
         ? {
           pattern: selectedPracticePattern as MirrorAttackId,
@@ -279,7 +289,7 @@ export default function TitleScreen({
           mirrorCounterOnly: mirrorCounterOnly || undefined,
           mirrorRampage: mirrorRampagePractice || undefined,
         }
-        : { pattern: selectedPracticePattern, tier },
+        : { pattern: selectedPracticePattern, tier, counterOnly: counterOnlyPractice || undefined },
     });
   };
 
@@ -328,7 +338,7 @@ export default function TitleScreen({
             <div className="w-full flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => { setShowPracticeSelect(false); setReturnedPracticeTier(null); }}
+                onClick={() => { setShowPracticeSelect(false); setReturnedPracticeTier(null); setCounterOnlyPractice(false); }}
                 className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-sm text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" /> 타이틀로 돌아가기
@@ -347,7 +357,11 @@ export default function TitleScreen({
                   key={id}
                   type="button"
                   aria-pressed={selectedPracticeBoss === id}
-                  onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(defaultPracticePattern(id)); }}
+                  onClick={() => {
+                    if (id !== selectedPracticeBoss) setCounterOnlyPractice(false);
+                    setSelectedPracticeBoss(id);
+                    setSelectedPracticePattern(defaultPracticePattern(id));
+                  }}
                   className={`min-h-[44px] min-w-0 rounded-lg border px-1 py-2 text-[11px] font-bold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:text-sm ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}
                 >
                   {BOSSES[id].name}
@@ -360,7 +374,7 @@ export default function TitleScreen({
               </p>
               {showPatternGuide ? (
                 <p className="mt-0.5 text-xs leading-relaxed text-amber-50/85 break-keep">{selectedPracticeGuide}</p>
-              ) : (
+              ) : counterOnlyActive ? null : (
                 <p className="mt-0.5 text-xs leading-relaxed text-amber-50/70 break-keep">
                   선택한 단계·사이클의 실제 전투 흐름을 불러옵니다. 패턴 하나만 연습하려면 추가 연습 옵션에서 ‘패턴만’을 선택하세요.
                 </p>
@@ -440,6 +454,23 @@ export default function TitleScreen({
                       최종 폭주 연습 {mirrorPracticeOptionPressed(mirrorSelection, { group: 'rampage' }) ? '· 켜짐' : ''}
                     </button>
                   </div>
+                </div>
+              </details>
+            )}
+            {selectedPracticeBoss !== 'mirror' && (
+              <details className="w-full rounded-xl border border-amber-500/25">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-bold text-amber-100 [&::-webkit-details-marker]:hidden">
+                  <span>추가 연습 옵션 · {BOSSES[selectedPracticeBoss].name}</span>
+                </summary>
+                <div className="px-3 pb-3">
+                  <button
+                    type="button"
+                    aria-pressed={counterOnlyPractice}
+                    onClick={() => setCounterOnlyPractice((v) => !v)}
+                    className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold ${counterOnlyPractice ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
+                  >
+                    {COUNTER_PRACTICE_TOGGLE_LABEL}
+                  </button>
                 </div>
               </details>
             )}
@@ -593,7 +624,7 @@ export default function TitleScreen({
                 ))}
               </div>
             </div>
-            <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(defaultPracticePattern(selectedBoss)); setReturnedPracticeTier(null); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
+            <button onClick={() => { setSelectedPracticeBoss(selectedBoss); setSelectedPracticePattern(defaultPracticePattern(selectedBoss)); setReturnedPracticeTier(null); setCounterOnlyPractice(false); setShowPracticeSelect(true); }} className="group flex items-center gap-3 px-8 py-3 rounded-full border border-cyan-400/40 bg-slate-900 text-cyan-200 font-bold hover:bg-cyan-400/10 transition-all">
               <Cog className="w-5 h-5" /> 패턴 연습
             </button>
             <button
