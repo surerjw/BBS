@@ -219,7 +219,8 @@ async function main(): Promise<void> {
   // ── F. 경계 — Glitch/Root·버전 문구 불변 ────────────────────────────────────
   {
     check('F1 타이틀: Glitch/Root 문자열 0', !/glitch|root/i.test(title));
-    check('F2 타이틀: 버전 표기 Beta 6.5.0 유지(버전 상승 0)', title.includes('Beta 6.5.0'));
+    // CMD-20261225-060 릴리스 편집 승인 계약: Beta 6.5.0 → Beta 6.5.1 (PATCH).
+    check('F2 타이틀: 버전 표기 Beta 6.5.1 릴리스(CMD-060 버전 편집)', title.includes('Beta 6.5.1') && !title.includes('Beta 6.5.0'));
     check('F3 타이틀: 업적 섹션 아이콘 Cog·Clock 등 기존 import 유지', title.includes('Cog') && title.includes('Clock'));
   }
 }
