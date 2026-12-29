@@ -150,6 +150,16 @@ export interface PracticeUiConfig {
   mirrorCycle?: number;
   mirrorCounterOnly?: boolean;
   mirrorRampage?: boolean;
+  /** CMD-20261225-054 — 크로노·기어 나이트·보이드 전용 반격 타이밍만 연습(미러는 `mirrorCounterOnly`를 쓴다). */
+  counterOnly?: boolean;
+}
+
+/** CMD-20261225-054 — 3보스 반격 타이밍만 연습 선택 토글 문구(선택 화면·QA 단일 출처). */
+export const COUNTER_PRACTICE_TOGGLE_LABEL = '반격 타이밍만 연습';
+
+/** 3보스 반격 타이밍 전용 연습인가(미러는 기존 `mirrorCounterOnly` 경로를 그대로 쓴다). */
+export function isCounterOnlyPracticeUi(config: PracticeUiConfig): boolean {
+  return config.bossId !== 'mirror' && config.counterOnly === true;
 }
 
 /** 미러 연습 진입 종류 — `mirrorBattleFlow.mirrorPracticeKind`와 같은 우선순위(반격 > 폭주 > 사이클 > 단계 > 패턴). */
@@ -174,9 +184,10 @@ export function mirrorPracticeModeLabelFrom(config: PracticeUiConfig): string {
   return MIRROR_ATTACK_LABEL[config.pattern as MirrorAttackId]?.name ?? '';
 }
 
-/** 화면에서 실행 중인 연습을 한눈에 나타내는 짧은 이름(패턴 이름 또는 미러 단계·사이클·특수 모드). */
+/** 화면에서 실행 중인 연습을 한눈에 나타내는 짧은 이름(패턴 이름 또는 미러 단계·사이클·특수 모드·반격 타이밍). */
 export function practicePrimaryLabel(config: PracticeUiConfig): string {
   if (config.bossId === 'mirror') return mirrorPracticeModeLabelFrom(config);
+  if (isCounterOnlyPracticeUi(config)) return '반격 타이밍';
   return practicePatternLabel(config.bossId, config.pattern);
 }
 
@@ -192,11 +203,15 @@ export function practicePrimaryLabel(config: PracticeUiConfig): string {
  * - 미러: 패턴·단계 연습에만 적용된다(무한 사이클·반격 타이밍·최종 폭주는 미적용).
  */
 export function practiceTierApplies(config: PracticeUiConfig): boolean {
+  if (config.bossId === 'mirror') {
+    const kind = mirrorPracticeKindFrom(config);
+    return kind === 'pattern' || kind === 'stage';
+  }
+  // CMD-20261225-054: 반격 타이밍 전용 연습은 공격 패턴을 쓰지 않으므로 기본형/강화형이 적용되지 않는다.
+  if (config.counterOnly) return false;
   if (config.bossId === 'chrono') return config.pattern !== 'blades';
   if (config.bossId === 'gearknight') return config.pattern === 'throw' || config.pattern === 'slash';
-  if (config.bossId === 'void') return config.pattern !== 'compress';
-  const kind = mirrorPracticeKindFrom(config);
-  return kind === 'pattern' || kind === 'stage';
+  return config.pattern !== 'compress';
 }
 
 /** 전투 HUD·선택 화면에 표시할 실제 적용 기본형/강화형 문구. 미적용 경로는 적용되지 않는다고 적는다. */
@@ -207,6 +222,7 @@ export function practiceTierStatusLabel(config: PracticeUiConfig): string {
 
 /** 선택 화면의 강화형 실제 차이 안내(PC-06) — 새로운 강화 공격 없이 현재 소스 기준 사실만 적는다. */
 export function practiceTierNote(config: PracticeUiConfig): string {
+  if (isCounterOnlyPracticeUi(config)) return '기본형/강화형 미적용';
   if (config.bossId === 'chrono') {
     if (config.pattern === 'blades') return '검격 레이저는 기본형과 강화형의 실제 차이가 없습니다.';
     return '강화형은 어려움 난이도 수치(속도·탄 구성)로 연습합니다.';
@@ -355,6 +371,9 @@ export function practiceHeaderLabel(config: PracticeUiConfig): string {
 export function practiceIntroText(config: PracticeUiConfig): string {
   const primary = practicePrimaryLabel(config);
   const tierStatus = practiceTierStatusLabel(config);
+  if (isCounterOnlyPracticeUi(config)) {
+    return '반격 타이밍 연습 — 270틱(4.5초) 창이 반복됩니다. 완벽 구간에서 공격하면 완벽한 반격!';
+  }
   if (config.bossId === 'mirror') {
     return `${primary} 연습 — ${tierStatus} · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.`;
   }

@@ -22,6 +22,8 @@ export interface PracticeConfig {
   mirrorCycle?: number;
   mirrorCounterOnly?: boolean;
   mirrorRampage?: boolean;
+  /** CMD-20261225-054 — 크로노·기어 나이트·보이드 전용 반격 타이밍만 연습(270틱 창 반복). 연습 모드에서만 유효하다. */
+  counterOnly?: boolean;
 }
 
 /**
