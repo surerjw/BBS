@@ -239,6 +239,93 @@ export function practiceTierNote(config: PracticeUiConfig): string {
   return '무한 사이클·반격 타이밍·최종 폭주 연습에는 기본형/강화형 선택이 적용되지 않습니다.';
 }
 
+/**
+ * 미러 연습 선택 상태 — 화면의 13개 버튼(단계 5 · 무한 사이클 6 · 반격 타이밍 · 최종 폭주)과
+ * 실제 실행 모드의 단일 출처. CMD-20261225-049 DEF-01: 한 번에 하나의 실행 모드만 활성화한다.
+ */
+export interface MirrorPracticeSelection {
+  stage: 0 | 1 | 2 | 3 | 4;
+  cycle: number;
+  counterOnly: boolean;
+  rampage: boolean;
+}
+
+/** 아무 추가 모드도 고르지 않은 단일 패턴 모드. */
+export const MIRROR_PRACTICE_SELECTION_NONE: MirrorPracticeSelection = Object.freeze({
+  stage: 0,
+  cycle: 0,
+  counterOnly: false,
+  rampage: false,
+});
+
+export type MirrorPracticeSelectionAction =
+  | { kind: 'stage'; stage: 0 | 1 | 2 | 3 | 4 }
+  | { kind: 'cycle'; cycle: number }
+  | { kind: 'counter' }
+  | { kind: 'rampage' };
+
+/**
+ * 미러 연습 선택 전이(순수 함수).
+ * - 단계 N(1~4): 단계 연습만 활성화(다른 선택 해제).
+ * - 패턴만(0): 단일 패턴 모드로 복귀(모든 추가 선택 해제).
+ * - N사이클(N>0): 무한 사이클 연습만 활성화(다른 선택 해제).
+ * - 없음(0): 무한 사이클 해제 — 사이클이 켜져 있으면 단일 패턴으로 복귀, 아니면 다른 선택을 건드리지 않는다.
+ * - 반격 타이밍/최종 폭주: 토글 — 켜면 다른 선택 해제, 다시 누르면 단일 패턴으로 복귀.
+ */
+export function nextMirrorPracticeSelection(
+  current: MirrorPracticeSelection,
+  action: MirrorPracticeSelectionAction,
+): MirrorPracticeSelection {
+  if (action.kind === 'stage') {
+    if (action.stage === 0) return { ...MIRROR_PRACTICE_SELECTION_NONE };
+    return { stage: action.stage, cycle: 0, counterOnly: false, rampage: false };
+  }
+  if (action.kind === 'cycle') {
+    if (action.cycle === 0) return current.cycle !== 0 ? { ...MIRROR_PRACTICE_SELECTION_NONE } : current;
+    return { stage: 0, cycle: action.cycle, counterOnly: false, rampage: false };
+  }
+  if (action.kind === 'counter') {
+    return current.counterOnly
+      ? { ...MIRROR_PRACTICE_SELECTION_NONE }
+      : { stage: 0, cycle: 0, counterOnly: true, rampage: false };
+  }
+  return current.rampage
+    ? { ...MIRROR_PRACTICE_SELECTION_NONE }
+    : { stage: 0, cycle: 0, counterOnly: false, rampage: true };
+}
+
+export type MirrorPracticeOption =
+  | { group: 'stage'; stage: 0 | 1 | 2 | 3 | 4 }
+  | { group: 'cycle'; cycle: number }
+  | { group: 'counter' }
+  | { group: 'rampage' };
+
+function mirrorSelectionKind(state: MirrorPracticeSelection): MirrorPracticeKind {
+  return mirrorPracticeKindFrom({
+    mirrorStage: state.stage !== 0 ? state.stage : undefined,
+    mirrorCycle: state.cycle !== 0 ? state.cycle : undefined,
+    mirrorCounterOnly: state.counterOnly || undefined,
+    mirrorRampage: state.rampage || undefined,
+  });
+}
+
+/**
+ * 미러 연습 옵션 버튼의 aria-pressed 값(단일 출처).
+ * 현재 실행 모드를 나타내는 버튼 정확히 하나만 true 가 된다(없음 버튼은 해제 동작이라 항상 false).
+ */
+export function mirrorPracticeOptionPressed(state: MirrorPracticeSelection, option: MirrorPracticeOption): boolean {
+  const kind = mirrorSelectionKind(state);
+  if (option.group === 'stage') {
+    if (option.stage === 0) return kind === 'pattern';
+    return kind === 'stage' && state.stage === option.stage;
+  }
+  if (option.group === 'cycle') {
+    return option.cycle > 0 && kind === 'cycle' && state.cycle === option.cycle;
+  }
+  if (option.group === 'counter') return kind === 'counter';
+  return kind === 'rampage';
+}
+
 /** 전투 헤더 우측 표기(연습 전용). 일반·불가능·무한 헤더는 각 컴포넌트의 기존 분기를 그대로 쓴다. */
 export function practiceHeaderLabel(config: PracticeUiConfig): string {
   const primary = practicePrimaryLabel(config);

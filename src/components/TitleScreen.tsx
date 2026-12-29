@@ -9,7 +9,7 @@ import PatchNotesModalLoader from './PatchNotesModalLoader';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
 import type { MirrorAttackId } from '../game/mirrorTitleMeta';
-import { PRACTICE_PATTERNS, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, practiceGuideText, practicePrimaryLabel, practiceTierNote, type PracticeUiConfig } from '../game/practiceUi';
+import { PRACTICE_PATTERNS, MIRROR_PRACTICE_SELECTION_NONE, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, mirrorPracticeOptionPressed, nextMirrorPracticeSelection, practiceGuideText, practicePrimaryLabel, practiceTierNote, type MirrorPracticeSelection, type MirrorPracticeSelectionAction, type PracticeUiConfig } from '../game/practiceUi';
 import {
   formatDuration,
   formatReach,
@@ -136,11 +136,15 @@ export default function TitleScreen({
   const markPatchNotesFailed = useCallback(() => setPatchNotesFailed(true), []);
   const [showPracticeSelect, setShowPracticeSelect] = useState(false);
   const [selectedPracticePattern, setSelectedPracticePattern] = useState<GearAttackKind | AttackKind | VoidPattern | MirrorAttackId>('throw');
-  // Mirror 연습 전용 진입 선택(단계·무한 사이클·반격 타이밍).
-  const [mirrorStage, setMirrorStage] = useState<0 | 1 | 2 | 3 | 4>(0);
-  const [mirrorCycle, setMirrorCycle] = useState(0);
-  const [mirrorCounterOnly, setMirrorCounterOnly] = useState(false);
-  const [mirrorRampagePractice, setMirrorRampagePractice] = useState(false);
+  // Mirror 연습 전용 진입 선택(단계·무한 사이클·반격 타이밍·최종 폭주).
+  // CMD-20261225-049 DEF-01: 선택값은 하나의 실행 모드만 표현한다(practiceUi의 순수 전이 함수 사용).
+  const [mirrorSelection, setMirrorSelection] = useState<MirrorPracticeSelection>(MIRROR_PRACTICE_SELECTION_NONE);
+  const mirrorStage = mirrorSelection.stage;
+  const mirrorCycle = mirrorSelection.cycle;
+  const mirrorCounterOnly = mirrorSelection.counterOnly;
+  const mirrorRampagePractice = mirrorSelection.rampage;
+  const updateMirrorSelection = (action: MirrorPracticeSelectionAction) =>
+    setMirrorSelection((prev) => nextMirrorPracticeSelection(prev, action));
   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
   const practicePatterns = PRACTICE_PATTERNS[selectedPracticeBoss];
   const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern | MirrorAttackId =>
@@ -370,9 +374,9 @@ export default function TitleScreen({
                         <button
                           key={stage}
                           type="button"
-                          aria-pressed={mirrorStage === stage}
-                          onClick={() => { setMirrorStage(stage); if (stage !== 0) setMirrorCycle(0); }}
-                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorStage === stage ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+                          aria-pressed={mirrorPracticeOptionPressed(mirrorSelection, { group: 'stage', stage })}
+                          onClick={() => updateMirrorSelection({ kind: 'stage', stage })}
+                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorPracticeOptionPressed(mirrorSelection, { group: 'stage', stage }) ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
                         >
                           {stage === 0 ? '패턴만' : `${stage}단계`}
                         </button>
@@ -386,9 +390,9 @@ export default function TitleScreen({
                         <button
                           key={cycle}
                           type="button"
-                          aria-pressed={mirrorCycle === cycle}
-                          onClick={() => { setMirrorCycle(cycle); if (cycle !== 0) { setMirrorStage(0); setMirrorCounterOnly(false); } }}
-                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorCycle === cycle ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+                          aria-pressed={mirrorPracticeOptionPressed(mirrorSelection, { group: 'cycle', cycle })}
+                          onClick={() => updateMirrorSelection({ kind: 'cycle', cycle })}
+                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorPracticeOptionPressed(mirrorSelection, { group: 'cycle', cycle }) ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
                         >
                           {cycle === 0 ? '없음' : `${cycle}사이클`}
                         </button>
@@ -398,19 +402,19 @@ export default function TitleScreen({
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      aria-pressed={mirrorCounterOnly}
-                      onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); setMirrorRampagePractice(false); } }}
-                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
+                      aria-pressed={mirrorPracticeOptionPressed(mirrorSelection, { group: 'counter' })}
+                      onClick={() => updateMirrorSelection({ kind: 'counter' })}
+                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorPracticeOptionPressed(mirrorSelection, { group: 'counter' }) ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
                     >
-                      반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
+                      반격 타이밍만 연습 {mirrorPracticeOptionPressed(mirrorSelection, { group: 'counter' }) ? '· 켜짐' : ''}
                     </button>
                     <button
                       type="button"
-                      aria-pressed={mirrorRampagePractice}
-                      onClick={() => { setMirrorRampagePractice((prev) => !prev); if (!mirrorRampagePractice) { setMirrorStage(0); setMirrorCycle(0); setMirrorCounterOnly(false); } }}
-                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorRampagePractice ? 'border-rose-300 bg-rose-400/20 text-rose-100' : 'border-slate-600 text-slate-400'}`}
+                      aria-pressed={mirrorPracticeOptionPressed(mirrorSelection, { group: 'rampage' })}
+                      onClick={() => updateMirrorSelection({ kind: 'rampage' })}
+                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorPracticeOptionPressed(mirrorSelection, { group: 'rampage' }) ? 'border-rose-300 bg-rose-400/20 text-rose-100' : 'border-slate-600 text-slate-400'}`}
                     >
-                      최종 폭주 연습 {mirrorRampagePractice ? '· 켜짐' : ''}
+                      최종 폭주 연습 {mirrorPracticeOptionPressed(mirrorSelection, { group: 'rampage' }) ? '· 켜짐' : ''}
                     </button>
                   </div>
                 </div>
