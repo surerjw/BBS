@@ -20,7 +20,7 @@
 | **P1 릴리스 편집** | `Beta 6.5.1` (PATCH) · 제목 `기록·업적 화면 개선과 전투 성장 확인` · 태그 `사용성 개선` · 아이콘 `Sparkles` · GPT 승인 5항 원문 · 게시 시작 **`2026.12.30 01:15 KST`** · 기존 47항목 보존 **총 48항목** · 변경 3파일(게임 로직 0). |
 | **P2 최종 게이트 24/24** | 공식 **41스위트 16,299건 전부 rc=0**(기존 40스위트 16,261건 스위트별 보존 + 신규 `records-growth-release-cmd060` 38건 · `mirror-generator` 255/197.0s) · frame-pacer 64/64 · typecheck 0 · ESLint src 0 errors(기존 warning 1)/전체 120=기준선 · build `index-DU0MFv0r.js` **304,080 B** · 음원 5 SHA 불변 · Glitch/Root 0 · DB 쓰기 0 · 역순 revert 0줄. |
 | **P3 자율 배포** | `git push origin HEAD:main` **`db61d1f..c0cd587` 일반 fast-forward**(01:13:56–01:14:02 KST · force 0 · 태그 0) → Actions `Deploy to GitHub Pages` **run `52561203943` success**(created 01:14:05 · updated **01:14:52 KST**) → **Pages `index-B2z8xK_C.js` 428,602 B(`54ac214f…`) / Vercel `index-DU0MFv0r.js` 304,080 B(`06ac5ff3…` = 로컬 env-less 빌드와 바이트 동일)** · 게시 시작 **`2026.12.30 01:15 KST`**(Pages 완료 01:14:52 · Vercel 반영 확인 01:15:16 KST). |
-| **P4 양쪽 라이브 스모크** | `scripts/beta651LiveQa.mjs` = 기존 Beta 6.5.0 **100체크 계약 보존** + Beta 6.5.1 신규 **17항(101~117)** = **117체크**. **Pages 117/117 · Vercel 117/117 `ok:true`** · DB 쓰기 0(Pages GET 60 읽기만 / Vercel 0) · 콘솔·페이지 오류 0 · 실패 요청 0 · 스크린숏 Pages 40장·Vercel 20장 → `docs/data/beta-651/live[/vercel]/` · **Vercel F-07**: 내부 `Supabase environment variables are not configured` 문구 0, 새 안내 `이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다.` 표시를 실제 스크린숏으로 확인. |
+| **P4 양쪽 라이브 스모크** | `scripts/beta651LiveQa.mjs` = 기존 Beta 6.5.0 **100체크 계약 보존** + Beta 6.5.1 신규 **17항(101~117)** = **117체크**. **Pages 117/117 · Vercel 117/117 `ok:true`** · DB 쓰기 0(Pages GET 60 읽기만 / Vercel 0) · 예기치 않은 콘솔·페이지 오류 0(Vercel 예상 환경 오류 5건 `expectedEnvlessDbErrors: 5` 별도 유지) · 실패 요청 0 · 스크린숏 자동 QA Pages 38장·Vercel 20장 + 대표 추가 촬영 Pages 3장·Vercel 1장(총 Pages 41장·Vercel 21장) → `docs/data/beta-651/live[/vercel]/` · **Vercel F-07**: 내부 `Supabase environment variables are not configured` 문구 0, 새 안내 `이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다.` 표시를 실제 스크린숏으로 확인. |
 | **미검증 유지** | 사람 직접 플레이·청취 · 실기기 · Firefox/WebKit · HW GPU · 120/144Hz · 600초 단일 실제 rAF·10분 자연 생존 · 실제 Supabase 쓰기 · Web Locks 미지원(`RISK_DISCLOSED — TECHNICAL_FIX_PENDING`) · 미러 밸런스 동결·BAL-06 성능 보류 · Glitch/Root 보류. |
 
 ---
@@ -110,7 +110,7 @@
 - **초기 JS(항상 전송)**: `302,842 → 304,080 B` **+1,238 B (+0.41%)** · gzip(level 9) 90,371→90,930 B **+559 B** — 목표 +1.5 KB 이내(+1,536 B). CSS 41,438→41,381 B(**−57 B**).
 - **지연 공유 청크(첫 전투 진입 시 1회, 4보스 공용)**: `RotateNotice.js` 26,275→**30,217 B (+3,942 B · gzip +1,151 B)** — RC-02(+3,705) + CMD-060 P0-A(+237). 초기 index 미포함.
 - **보스별 지연 청크**: BossBattle 41,680→41,773(+93) · GearKnightBattle 39,740→39,727(−13) · VoidBattle 55,548→55,470(−78) · MirrorBattle 55,487→55,582(+95) — 합 +97 B.
-- **단계별 실제 로드 자산(전송 비용)**: 타이틀→첫 보스 진입 총합 = base `344,280 + 99,086 = 443,366 B` vs cand `444,102 + 4,480 = 448,582 B` (**+5,216 B** = 초기 JS +1,238 + 지연 공유 청크 +3,942 + BossBattle +93 − CSS −57, 검산 일치). 지연 청크 요청 시점이 load 직후라 title/첫 진입 중 어느 단계에 잡히는지는 회차에 따라 달라(§비교) 단계 합산으로 보고.
+- **단계별 실제 로드 자산(비압축 자산 바이트 합계 — 네트워크 압축 전송량과 동일하지 않음)**: 타이틀→첫 보스 진입 총합 = base `344,280 + 99,086 = 443,366 B` vs cand `444,102 + 4,480 = 448,582 B` (**+5,216 B** = 초기 JS +1,238 + 지연 공유 청크 +3,942 + BossBattle +93 − CSS −57, 검산 일치). 지연 청크 요청 시점이 load 직후라 title/첫 진입 중 어느 단계에 잡히는지는 회차에 따라 달라(§비교) 단계 합산으로 보고.
 - **재입장·결과 화면 진입·연습 화면 전환**: 신규 로드 자산 **0 B**(모듈 캐시 재사용 — 4보스 전부). gearKnightCurve 4,480 B 불변.
 - 요청 시점: 타이틀 load 직후 공유·보스 지연 청크 요청(양쪽 동일) · 패턴 연습 클릭 시 `title.mp3`만.
 
@@ -179,7 +179,7 @@
 
 ## 8. P4 — 양쪽 라이브 스모크 (`scripts/beta651LiveQa.mjs` = 기존 100 계약 보존 + 신규 17항 = **117**)
 
-- **Pages 117/117 `ok:true`** · **Vercel 117/117 `ok:true`** · DB 쓰기 0(Pages GET 60 읽기만 / Vercel 0) · 콘솔 오류 0 · 페이지 오류 0 · 실패 요청 0 · 스크린숏 Pages 40장·Vercel 20장 → `docs/data/beta-651/live[/vercel]/live-qa.json`.
+- **Pages 117/117 `ok:true`** · **Vercel 117/117 `ok:true`** · DB 쓰기 0(Pages GET 60 읽기만 / Vercel 0) · 예기치 않은 콘솔 오류 0(Vercel은 env-less 빌드의 예상 환경 오류 5건이 `expectedEnvlessDbErrors: 5`로 별도 계수됨) · 페이지 오류 0 · 실패 요청 0 · 스크린숏: `live-qa.json` 자동 촬영 Pages 38장·Vercel 20장, 대표 추가 촬영(beta651LiveShots.mjs) Pages 3장(`40-title-records-card-beta651-full.png`·`42-result-growth-improved-beta651.png`·`44-mobile-390-title-records-card-beta651.png`)·Vercel 1장(`41-vercel-env-notice-beta651-full.png`) → 디렉터리 총 Pages 41장·Vercel 21장 → `docs/data/beta-651/live[/vercel]/live-qa.json`.
 - **기존 100 계약(90~100 포함)**: 버전·패치노트 기대값만 Beta 6.5.1·확정 5항·48항목·`2026.12.30 01:15 KST`로 갱신해 전부 PASS(섹션 11의 47→48 항목 수 계약 포함). 패치노트 지연 로딩 0→1→재열기 1 · 4보스 로스터·전투·BGM·음원 5트랙 크기/길이 · 미지원 안내 · 락 거부/타임아웃 · 손상/상위 스키마 · 히든 비노출 · 검격 위험 범위 · 반격 라벨 캐시 · 연습 CX·PC-07(90~100) 전부 유지.
 - **신규 101~117**:
 
@@ -241,3 +241,18 @@
 5. **P0-D/P1/P2**: 문서 정정 2건(CMD-058 paired 기준·`chrono.cycle12.cleared`) · 전체 역순 revert 0줄 · Beta 6.5.1 확정 5항·Sparkles·48항목·`2026.12.30 01:15 KST` · 게이트 24/24.
 6. **P4 라이브 117/117 ×양쪽**: 기존 100 계약 보존 + 신규 17항(101~117) 수용 · Vercel F-07 새 안내 문구 실제 스크린숏 확인(내부 env 문구 0).
 7. **승찬님 지시(`#8171/#8238`)**: "피클이 다음 작업을 뭐할지 질문할 때마다 계획서를 확인하고 분석해서 다음에 할 작업을 제시해. 계획서에 있는 모든 작업(내 승인이 없어도 진행가능한 선에서)이 끝났다면 기존 계획서들과 진행된 작업들을 바탕으로 향후 업데이트 계획서를 만들고 다음에 할 작업을 제시해." — 계획서(`docs/NEXT_UPDATE_PLAN_20261229.md`) 확인·분석 후 다음 CMD(`LC-01` 등) 제시 요청. **새 CMD는 착수하지 않고 기록·보고만 한다.**
+
+---
+
+## 12. GPT 최종 검수 결과 (2026-12-30 KST · 원문 `docs/data/beta-651/release/gpt_review_cmd060.txt` 전문 12,210자)
+
+- **판정**: **최종 검수 합격 — `LIVE_VERIFIED` / `RELEASE_ACCEPTED` / `CMD-20261225-060: COMPLETED`** · Beta 6.5.1 `c0cd587` **라이브 유지 승인** · 롤백 필요성 없음 · `RC-01·02·03` `IMPLEMENTED_LIVE` · `LC-04` `IMPLEMENTED_LIVE` · `P0-A 필수 보완` `FIXED_LIVE` · 기록·업적 UX 개선 단계 종료·라이브 유지.
+- **검수 범위**: 첨부 보고서 전문 + GitHub의 최종 게이트 JSON·Pages/Vercel 라이브 QA 원자료·두 Actions 실행(`52561203943`·`52564886097`) success·`NEXT_UPDATE_PLAN_20261229.md` 직접 대조. `LIVE_VERIFIED`는 배포 성공 기록과 제출된 라이브 QA 원자료 확인을 뜻하며 전체 자동 테스트 독립 재실행·사람 직접 플레이는 아니다.
+- **P0-A(`9d1ba0f`) 전체 승인**: ① `previousReadable` 제출 전 스냅숏 확정(제출 후 저장소 정상화에도 false 유지) · `SubmitResult` 5경로·reconcile 보존 채택 ② unconfirmed(`이번 전투 기록` + `기존 기록과 비교할 수 없습니다.`)·unavailable 분리 승인 · 영구 회귀 38/38·CMD-059 계약 갱신 수용.
+- **P0-B 전 항목 합격**: 경쟁 9/9 · 보완 36/36 · 결과 61/61 · 다중 탭 8/8 · 저장 54/54 · 요약 42/42 · 동선 24/24 · 연습 674/674 · 미러 125/125 · 경계 217/217 · 반격 343/343. 다중 탭 경쟁은 **Web Locks 지원 환경 한정** 검증으로 기록(미지원 환경·구/신버전 탭 혼합 위험의 기술적 해결 아님). `chrono.cycle12.cleared`는 기존 지급 조건 회귀·획득 데이터 주입 표시 검증으로 수용(신규 업적·자연 플레이 클리어 아님). MirrorBattle 변경 범위(결과 표시·읽기 전용 reconcile·Enter 양보)와 해시 가드 갱신 승인.
+- **P0-C**: **중대한 신규 성능 회귀 없음 · 배포 유지 승인** — Lowend 12회 타이틀 +1.7%·연습 진입 0.0% (paired +10.3ms·p95 +30.2ms 존재는 인정, 완전 동등하다고 주장하지 않음) · 초기 JS +1,238 B·gzip +559 B·공용 지연 청크 +3,942 B·CSS −57 B·타이틀→최초 전투 누적 +5,216 B(비압축 자산 바이트 기준, 네트워크 압축 전송량과 동일하게 표현하지 않음)·재입장/결과 추가 자산 0 B 수용. 성능 추적 `LOWEND_TITLE_INTERACTIVE_LATENCY_FOLLOWUP_PENDING → MONITOR_NEXT_RELEASE` · `LOWEND_PRACTICE_ENTRY_LATENCY_FOLLOWUP_PENDING → CLOSED_NOT_REPRODUCED` 유지 · 독립 성능 재검증 CMD 발행 안 함.
+- **P0-D·P1·P2 승인**: 문서 정정 2건 승인 · 전체 롤백 순서 `git revert --no-commit c0cd587 9d1ba0f 6502fce 428853c 0227dba 24393d9` → `git diff --cached db61d1f -- src public package.json tests index.html` 0줄 수용(실행 중인 롤백 없음) · 릴리스 편집 3파일 수용 · 게이트 24/24 · 41스위트 16,299건 집계 일치 · 사전 amend 브라우저 QA와 최종 커밋 라이브 QA 구분 수용.
+- **경미한 보고서 보완 사항(배포 철회 사유 아님 · 문서상 범위만 명확히 — 본 문서 §0·§3-3·§8에 반영 완료)**: ① Pages `live-qa.json` 등록 스크린숏은 38장 — 보고서 수치를 자동 촬영과 대표 추가 촬영으로 구분 기록(자동 38 + 대표 추가 3 = 디렉터리 41장, Vercel 자동 20 + 대표 추가 1 = 21장) ② Vercel 원자료 `expectedEnvlessDbErrors: 5` 별도 유지(예기치 않은 콘솔 오류 0은 맞음).
+- **계획서 재확인**: 상단 현행 상태(Beta 6.5.1·기록·업적 UX 라이브) 확인 · 자율적으로 설계 가능한 LC-01·02·05가 남아 있으므로 신규 업데이트 계획서는 작성하지 않고 현행 계획서 유지.
+- **다음 작업**: **`CMD-20261225-061` — LC-01 4보스 무한모드 12사이클 숙련 목표 및 업적 지급 계약 상세 설계** (`PLANNING / QA_ONLY / DESIGN_ONLY` · **`QUEUED — NOT_STARTED`** · 기준 라이브 Beta 6.5.1 `c0cd587` · 보고된 최신 문서 커밋 `0d42ef5` · worktree `/workspace/BBS_endless_mastery_design_cmd061` · branch `tmp/endless-mastery-design-cmd061` · 산출물 `docs/ENDLESS_MASTERY_DESIGN_CMD061_20261230.md` 외 `docs/data/endless-mastery-cmd061/{boss-cycle-comparison,achievement-contract,compatibility-risk,candidate-comparison,gate}.json` · P0 기존 업적 계약 조사 · P1 4보스 12사이클 숙련 목표 비교 · P2 후보 A(공통 12사이클 완료 업적)·B(보스별 단계적 도입)·F(현행 유지) 비교 · P3 지급 경계 14항목 계약표 · P4 저장 무결성·호환성·업적 UX · P5 합격 기준 16항 · P6 산출물 · 신규 업적 지급 코드·조건 변경·난이도 변경·버전/패치노트·push/배포 금지). **이번 사이클은 기록·보고만, CMD-061 착수 안 함.**
+- **이어지는 대기열**: LC-01(다음) → LC-02(사이클 마일스톤 연출 설계) → LC-05(보스별 차별화 성취 콘텐츠 설계) → 남은 자율 작업 재평가·차기 계획서. LC-03은 사람 체감 피드백 대기, LC-06 보이드 후기 통로는 관찰 항목 유지. 미러 밸런스 `FROZEN_PENDING_USER_FEEDBACK` · Glitch/Root 보류 · Web Locks 미지원 위험 `기술적 미해결 유지` · 장시간·실기기 QA 미검증 유지.
