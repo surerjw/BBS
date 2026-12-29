@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { X, ScrollText, Sparkles, Wrench, ShieldCheck } from 'lucide-react';
+import { X, ScrollText, Sparkles, Wrench, ShieldCheck, GraduationCap } from 'lucide-react';
 
 type PatchEntry = {
   version: string;
@@ -25,6 +25,20 @@ function renderEmphasis(text: string) {
 }
 
 const PATCHES: PatchEntry[] = [
+  {
+    version: 'Beta 6.5.0',
+    date: '2026.12.29 20:51 KST',
+    title: '반격 타이밍 전용 연습',
+    tag: '콘텐츠 추가',
+    icon: GraduationCap,
+    changes: [
+      '크로노, 기어 나이트, 보이드의 패턴 연습에 **반격 타이밍만 연습** 기능을 추가했습니다. 추가 연습 옵션에서 선택할 수 있습니다.',
+      '보스의 공격을 기다리지 않고 실제 전투와 동일한 판정 기준으로 정상 반격과 완벽한 반격을 반복해서 연습할 수 있습니다.',
+      '연습 중 다시 시작, 일시정지 및 재개, 연습 선택 화면 복귀 기능을 사용할 수 있습니다. 반격 결과가 표시된 후에는 새로운 반격 기회가 열립니다.',
+      '반격 전용 연습에는 기본형과 강화형의 차이가 없으며, 연습 결과는 최고 기록과 업적에 반영되지 않습니다.',
+      '기존 패턴 연습, 미러의 반격 연습, 일반·불가능·무한모드의 공격 패턴과 판정, 기존 음원 및 저장된 최고 기록은 그대로 유지됩니다.',
+    ],
+  },
   {
     version: 'Beta 6.4.7',
     date: '2026.12.29 18:08 KST',
