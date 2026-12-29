@@ -9,7 +9,7 @@ import PatchNotesModalLoader from './PatchNotesModalLoader';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
 import type { MirrorAttackId } from '../game/mirrorTitleMeta';
-import { PRACTICE_PATTERNS, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, practiceGuideText, practicePrimaryLabel, type PracticeUiConfig } from '../game/practiceUi';
+import { PRACTICE_PATTERNS, mirrorPracticeKindFrom, mirrorPracticeModeLabelFrom, practiceGuideText, practicePrimaryLabel, practiceTierNote, type PracticeUiConfig } from '../game/practiceUi';
 import {
   formatDuration,
   formatReach,
@@ -222,6 +222,7 @@ export default function TitleScreen({
   // PC-01: 선택한 패턴 1개의 회피 안내만 표시한다(미러 단계·사이클·특수 모드에서는 단일 패턴 안내를 대신하지 않는다).
   const showPatternGuide = selectedPracticeBoss !== 'mirror' || mirrorPracticeKindFrom(practiceUiConfig) === 'pattern';
   const selectedPracticeGuide = showPatternGuide ? practiceGuideText(selectedPracticeBoss, selectedPracticePattern) : '';
+  const selectedTierNote = practiceTierNote(practiceUiConfig);
 
   // PC-05: 하단 고정 시작 바가 키보드 포커스된 요소를 가리지 않도록 포커스 시 바 위로 스크롤한다.
   const keepFocusAboveStartBar = (event: FocusEvent<HTMLDivElement>) => {
@@ -360,7 +361,7 @@ export default function TitleScreen({
                 </summary>
                 <div className="space-y-3 px-3 pb-3">
                   <p className="text-[11px] leading-relaxed text-teal-100/60">
-                    패턴 하나만 반복하거나, 난이도별 단계·무한 사이클을 그대로 불러 연습합니다. 판정은 실제 전투와 같은 엔진을 씁니다. 기록은 저장되지 않습니다.
+                    패턴 하나만 반복하거나, 난이도별 단계·무한 사이클을 그대로 불러 연습합니다. 판정은 실제 전투와 같은 엔진을 씁니다. 기록은 저장되지 않습니다. 기본형/강화형은 패턴·단계 연습에만 적용됩니다.
                   </p>
                   <div>
                     <span className="mr-2 text-[11px] font-bold text-teal-200/80">단계</span>
@@ -421,6 +422,7 @@ export default function TitleScreen({
             >
               <div className="mx-auto flex max-w-2xl flex-col gap-1.5">
                 <p className="text-xs font-bold leading-snug text-amber-100 break-keep">연습 시작 · {BOSSES[selectedPracticeBoss].name} · {selectedPracticeLabel}</p>
+                <p className="text-[11px] leading-snug text-amber-100/65 break-keep">{selectedTierNote}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
