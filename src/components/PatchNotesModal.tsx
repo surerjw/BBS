@@ -26,6 +26,19 @@ function renderEmphasis(text: string) {
 
 const PATCHES: PatchEntry[] = [
   {
+    version: 'Beta 6.4.4',
+    date: '2026.12.29 09:42 KST',
+    title: '반격 UI 렌더링 안정성 개선',
+    tag: '안정성',
+    icon: ShieldCheck,
+    changes: [
+      '화면이 흔들리는 동안 반격 안내 문구의 렌더링 최적화가 해제된 뒤 다시 적용되지 않던 문제를 수정했습니다.',
+      '화면 흔들림이 끝나면 반격 안내 문구의 렌더링 최적화가 정상적으로 다시 적용되도록 개선했습니다.',
+      '기존 반격 타이밍, 공격 패턴, 난이도 및 판정은 변경되지 않았습니다.',
+      '기존 음원과 저장된 최고 기록은 그대로 유지됩니다.',
+    ],
+  },
+  {
     version: 'Beta 6.4.3',
     date: '2026.12.28 16:35 KST',
     title: '크로노 검격 위험 범위 표시 개선',

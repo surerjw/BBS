@@ -630,7 +630,7 @@ export default function TitleScreen({
       />
 
       <span className="absolute bottom-3 right-4 z-10 text-[11px] tracking-wider text-slate-400">
-        Beta 6.4.3
+        Beta 6.4.4
       </span>
     </div>
   );
