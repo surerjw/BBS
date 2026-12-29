@@ -1,0 +1,461 @@
+{
+  "command": "CMD-20261225-050",
+  "title": "승인된 QA 자산 선별 통합 및 회귀 검사 체계 정비",
+  "type": "QA_ONLY",
+  "generatedAt": "2026-12-29T07:27:10.292Z",
+  "base": {
+    "live": "Beta 6.4.6 b845b5e",
+    "main": "a9a9c93",
+    "branch": "tmp/qa-assets-integration-cmd050",
+    "worktree": "/workspace/BBS_qa_assets_integration_cmd050"
+  },
+  "fetch": {
+    "firstAttempt": "403 (skill gate + GitHub 403)",
+    "retry": "rc=0, origin/main a9a9c93 unchanged"
+  },
+  "integration": {
+    "0031b58": {
+      "integrated": "3bad91b",
+      "scope": "5 scripts CMD-045 harness (file diff 0)"
+    },
+    "39f804c": {
+      "integrated": "f766fe0",
+      "scope": "StatsTest 124 + stats-test.json (file diff 0)"
+    },
+    "ccd012e": {
+      "integrated": "fc3ec2b",
+      "scope": "tests/counterCacheByteAccountingCmd043.test.ts -1 line (file diff 0)"
+    },
+    "d32a60e(cmd037 guard, file-only)": {
+      "integrated": "f6ff2f8",
+      "scope": "scripts/counterUiBoundaryQa013.mjs +106/-1 (matches 05669a0 file)"
+    },
+    "9cd6fb9": {
+      "integrated": "e7350be",
+      "scope": "21 files CMD-046 scripts/data (diff 0)"
+    },
+    "739fee1": {
+      "integrated": "ca51fa2",
+      "scope": "report + data; shared docs append-only conflict resolution keeping Beta 6.4.6"
+    },
+    "2d7253f": {
+      "integrated": "eb8271e",
+      "scope": "gpt_review_cmd046.txt + report/gate update; shared docs append-only"
+    },
+    "excluded": [
+      "CMD-034 6b3fc88/7b62dff",
+      "CMD-038 512937e/6436a31",
+      "CMD-035 Glitch candidates",
+      "CMD-047 duplicate docs (already in main, 39/39 files)"
+    ]
+  },
+  "checks": [
+    {
+      "n": 1,
+      "name": "최신 origin/main 재확인(a9a9c93)",
+      "pass": true,
+      "evidence": "git fetch 403→재시도 1회 성공, 변동 0"
+    },
+    {
+      "n": 2,
+      "name": "CMD-045 3커밋 지정 순서 통합(0031b58→39f804c→ccd012e)",
+      "pass": true,
+      "evidence": "3bad91b→f766fe0→fc3ec2b, 파일 diff 0"
+    },
+    {
+      "n": 3,
+      "name": "CMD-037 기준선 보호 가드 반영",
+      "pass": true,
+      "evidence": "f6ff2f8 (05669a0 파일과 diff 0)"
+    },
+    {
+      "n": 4,
+      "name": "CMD-046 9cd6fb9·739fee1·2d7253f 선별 통합",
+      "pass": true,
+      "evidence": "e7350be·ca51fa2·eb8271e, 보고서·gpt_review_cmd046.txt 포함, 미채택 후보 배제"
+    },
+    {
+      "n": 5,
+      "name": "CMD-047 기존 반영 확인·중복 추가 0",
+      "pass": true,
+      "evidence": "CMD-047 커밋 39개 파일 모두 main 존재, 추가 0"
+    },
+    {
+      "n": 6,
+      "name": "CMD-045 통계·참조 수거 124/124",
+      "pass": true,
+      "evidence": "124/124 (원본 stats-test.json과 checks 동일)"
+    },
+    {
+      "n": 7,
+      "name": "CMD-043 바이트 계수 테스트 34/34",
+      "pass": true,
+      "evidence": "test:counter-cache-byte-cmd043 ✓ 34건 모두 통과"
+    },
+    {
+      "n": 8,
+      "name": "반격 UI 기준선 보호 가드 정상 실행",
+      "pass": true,
+      "evidence": "36/36 officialResult=true kind=PURE_FILLTEXT_PRE_CMD012 commit=ef05f05bd649095f5d24f8ad70eb7a08be2a510b"
+    },
+    {
+      "n": 9,
+      "name": "반격 UI 기준선 보호 가드 오지정 거부",
+      "pass": true,
+      "evidence": "{\"self\":\"3/CANDIDATE_TREE_AS_BASELINE\",\"candidateAB\":\"3/CANDIDATE_SPRITE_CACHE_BASELINE\",\"missing\":\"2/MISSING_PATH\",\"hashMismatch\":\"4/PURE_FILLTEXT_HASH_MISMATCH\"}"
+    },
+    {
+      "n": 10,
+      "name": "CMD-046 자산 정적 확인·건식 검증",
+      "pass": true,
+      "evidence": "node --check 11 scripts OK · JSON 파싱 OK · gate.json 16/16(역사 기록) · 고정 기준 21c7c73/Beta 6.4.5 보존"
+    },
+    {
+      "n": 11,
+      "name": "OVERSIZED_BYTES 제거·ESLint 121→120",
+      "pass": true,
+      "evidence": "120 problems (110 errors, 10 warnings); OVERSIZED_BYTES grep=0"
+    },
+    {
+      "n": 12,
+      "name": "ESLint src 0 errors·신규 경고 0",
+      "pass": true,
+      "evidence": "0 errors, 1 warning (기존 BossBattle.tsx react-hooks/exhaustive-deps)"
+    },
+    {
+      "n": 13,
+      "name": "typecheck 0 errors",
+      "pass": true,
+      "evidence": "npm run typecheck rc=0"
+    },
+    {
+      "n": 14,
+      "name": "Vite env-less build 성공·Beta 6.4.6 번들 유지",
+      "pass": true,
+      "evidence": "dist/assets/index-CRBaFjHa.js 300484 B sha256 c0e990a20a0d4790b8257075730f7c745fd3807205d5a906d2fd3531e898b290"
+    },
+    {
+      "n": 15,
+      "name": "제품 불변(src/public/package.json 0줄·버전·패치노트 0)",
+      "pass": true,
+      "evidence": "git diff a9a9c93..HEAD -- src public package.json = 0줄; tests 변경은 OVERSIZED_BYTES 1줄 제거뿐"
+    },
+    {
+      "n": 16,
+      "name": "음원 5트랙 SHA 불변(public=dist=기준)",
+      "pass": true,
+      "evidence": "{\"title\":\"280d1dba31dd\",\"chrono\":\"244c7506dcec\",\"gearknight\":\"26bad07eebf0\",\"void\":\"649d59566076\",\"mirror\":\"dac87311560b\"}"
+    },
+    {
+      "n": 17,
+      "name": "dist Glitch 문자열 0·Root 보스 0",
+      "pass": true,
+      "evidence": "glitch 0건, Root는 React/root 컨테이너만"
+    },
+    {
+      "n": 18,
+      "name": "운영 DB 요청·쓰기 0·원격 push·배포 0",
+      "pass": true,
+      "evidence": "로컬 QA만 수행(push/배포/DB 없음), force push 0, 다른 worktree 무수정"
+    }
+  ],
+  "stats": {
+    "total": 124,
+    "passed": 124,
+    "failed": 0
+  },
+  "guardNormal": {
+    "passed": 36,
+    "failed": 0,
+    "officialResult": true,
+    "baselineKind": "PURE_FILLTEXT_PRE_CMD012",
+    "baselineCommit": "ef05f05bd649095f5d24f8ad70eb7a08be2a510b"
+  },
+  "guardRejects": {
+    "self": {
+      "officialResult": false,
+      "passed": 0,
+      "failed": 0,
+      "ok": false,
+      "exitCode": 3,
+      "kind": "CANDIDATE_TREE_AS_BASELINE",
+      "reason": "후보 트리 자체를 기준선으로 지정했다(현재 Beta 6.4.3 트리 오지정 해당): /workspace/BBS_qa_assets_integration_cmd050"
+    },
+    "candidateAB": {
+      "officialResult": false,
+      "passed": 0,
+      "failed": 0,
+      "ok": false,
+      "exitCode": 3,
+      "kind": "CANDIDATE_SPRITE_CACHE_BASELINE",
+      "reason": "기준선이 순수 fillText가 아니라 스프라이트 캐시 후보(A+B) 트리다(counterTextSpriteCache.ts 존재=true · counter.ts 참조=true): /workspace/BBS_counter_ui_cmd012"
+    },
+    "missing": {
+      "officialResult": false,
+      "passed": 0,
+      "failed": 0,
+      "ok": false,
+      "exitCode": 2,
+      "kind": "MISSING_PATH",
+      "reason": "기준선 경로가 존재하지 않는다: /workspace/nonexistent_cmd050_base"
+    },
+    "hashMismatch": {
+      "officialResult": false,
+      "passed": 0,
+      "failed": 0,
+      "ok": false,
+      "exitCode": 4,
+      "kind": "PURE_FILLTEXT_HASH_MISMATCH",
+      "reason": "기준선 해시 불일치 — 같은 경로라도 src/game/counter.ts 내용이 순수 fillText 기준선과 다르다: got 7b5777a9a23c25e0816215194a94756a2a93e8ef657c32c4b5786ef63a2312cb expected b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd"
+    }
+  },
+  "build": {
+    "entry": "dist/assets/index-CRBaFjHa.js",
+    "bytes": 300484,
+    "sha256": "c0e990a20a0d4790b8257075730f7c745fd3807205d5a906d2fd3531e898b290",
+    "equalsBeta646VercelRecorded": true,
+    "assets": [
+      {
+        "file": "assets/BossBattle-CHSX-MOC.js",
+        "bytes": 36299,
+        "sha256": "ffa8af81c9defd9972bd0c7d64e7b9a58277ca36391360de35b36fc86144160f"
+      },
+      {
+        "file": "assets/GearKnightBattle-Dkpds4RJ.js",
+        "bytes": 34232,
+        "sha256": "bbca8364fea116910bf9828db23d64bd69b864754d526709e5b0b4add3076a77"
+      },
+      {
+        "file": "assets/MirrorBattle-CJBZ22CQ.js",
+        "bytes": 54588,
+        "sha256": "091fa338037349de0d8994f85551675eea3860ef43b6a7fd50851ef2da69446b"
+      },
+      {
+        "file": "assets/PatchNotesModal-CIhZdDHJ.js",
+        "bytes": 51607,
+        "sha256": "32c6f3d61c5ddc73b7c97b8df5d34a807b088f58298bea0075c50cd719276ad7"
+      },
+      {
+        "file": "assets/RotateNotice-C7KqRqUQ.js",
+        "bytes": 26275,
+        "sha256": "2f57a8a243ca935ddd16824a08a438c5064ab7597ba27760b3dba2c7468fb599"
+      },
+      {
+        "file": "assets/VoidBattle-C-W0EEPT.js",
+        "bytes": 50167,
+        "sha256": "22a4f09592fed1a1a2f63478eca0fe0b7b28d5c5a93b1360ba8f20b9cb8149e0"
+      },
+      {
+        "file": "assets/achievementTrackers-ByiGYCq-.js",
+        "bytes": 25475,
+        "sha256": "9cca6f1ea64b828ffbaac85571c785130ee8804b8dc695c98dd4e839b2ac6873"
+      },
+      {
+        "file": "assets/gearKnightCurve-CaP2730I.js",
+        "bytes": 4480,
+        "sha256": "1b9ce927c3c199fc81fc62282eab5770b1b2b4c5663d4817ce0841baa415440a"
+      },
+      {
+        "file": "assets/index-CRBaFjHa.js",
+        "bytes": 300484,
+        "sha256": "c0e990a20a0d4790b8257075730f7c745fd3807205d5a906d2fd3531e898b290"
+      },
+      {
+        "file": "assets/index-amuzthqN.css",
+        "bytes": 40554,
+        "sha256": "b8038efcd4eac6d7707abec4de952c97d74b4ad68cb1210d0cd0a8e5b65d76d4"
+      }
+    ]
+  },
+  "audio": {
+    "title": {
+      "public": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "dist": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+      "equal": true,
+      "bytes": 1393101
+    },
+    "chrono": {
+      "public": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "dist": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+      "equal": true,
+      "bytes": 1393101
+    },
+    "gearknight": {
+      "public": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "dist": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+      "equal": true,
+      "bytes": 1393101
+    },
+    "void": {
+      "public": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+      "dist": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+      "equal": true,
+      "bytes": 2148765
+    },
+    "mirror": {
+      "public": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "dist": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+      "equal": true,
+      "bytes": 950482
+    }
+  },
+  "files": {
+    "docs/AUTONOMOUS_EXECUTION_MASTER_PLAN_20261225.md": {
+      "sha256": "86438caf3bb83b974178774abce3d3fcd359eeaa17fa27455bb88fc917308126",
+      "bytes": 135045
+    },
+    "docs/DEVELOPMENT_ROADMAP.md": {
+      "sha256": "b910ac01a8d69669a54e849f18803df415befc12f4963a0d6b03ef167355cceb",
+      "bytes": 344627
+    },
+    "docs/GPT_TO_PICKLE.md": {
+      "sha256": "a3977ce33e9ac724ba281e22b3096c6c281be8910334aacb9f2812e86579f1f0",
+      "bytes": 1096036
+    },
+    "docs/NEXT_UPDATE_PLAN_20261228.md": {
+      "sha256": "d0b8b7d809bd325b114560081e0a132b3f539931c12e98e4e78ca81eb72b2673",
+      "bytes": 69252
+    },
+    "docs/REMAINING_QA_GAMEPLAY_REVIEW_CMD046_20261229.md": {
+      "sha256": "ba194e759fcf71369d6b06c711449b99f9d68f0963942d28d47b3a17f4a8d12c",
+      "bytes": 47579
+    },
+    "docs/data/long-run-qa-instrumentation-cmd045/p3/stats-test.json": {
+      "sha256": "b1584aa720932f22b80ca847790b00bbef7239134c53e0eb64d3ec0f3e7cbac4",
+      "bytes": 31270
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/environment/environment.json": {
+      "sha256": "45e3d4b4206265b6f22ef465477b936673164ca98473e9c27ec8dbac1ab424ed",
+      "bytes": 7359
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate.json": {
+      "sha256": "ad317d8fbe19f5f8ab523043d46d8464bd338fd0d5bc13bb7dd41884d07fe81f",
+      "bytes": 9971
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/audio-sha256.txt": {
+      "sha256": "0038c7f30ea2fecf299f80e62c7bb1f3eb33e530fe50a57a87e13f499f6206e4",
+      "bytes": 1222
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/build.txt": {
+      "sha256": "d0b4ad70ca8740d435aa07ae6caf9580e82ccc857c9ec90a4a825853b089659f",
+      "bytes": 1097
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/cmd045-harness-tracking.json": {
+      "sha256": "16ef916428c04e9ae938d97b13a67907f781774b127ee5d2233c80438822cab1",
+      "bytes": 2478
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/dist-checks.txt": {
+      "sha256": "de659b53ee1f44604309a7b6389f2397501adb1bbeae912b0bb5c4504eac3239",
+      "bytes": 1774
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/eslint-src.txt": {
+      "sha256": "6fa3573971aef09b74ff8cb13702034a0998812dcf83a6635b208101a1f4dfb3",
+      "bytes": 301
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/eslint-total.txt": {
+      "sha256": "b12e9a153cdbef3f31b885200cb3ae7061c9f7368a18a84374e345835814ed29",
+      "bytes": 15886
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/frame-pacer.txt": {
+      "sha256": "5a58356278efbd4440135de35e83f8e08288d29ee4e5156424312070d1997e70",
+      "bytes": 261
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/product-diff.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/static-gate.json": {
+      "sha256": "899ce35084c5da55e4cda11dc53b10aaa21901a06094b296c6979c196099fa25",
+      "bytes": 5413
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/tests-summary.json": {
+      "sha256": "719a3a72fa57241eef2dc958bfc668a8b723e95c432a02f79341be967af6b6fc",
+      "bytes": 10966
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/typecheck.txt": {
+      "sha256": "859c4cc422c2c1e17f29e0b04205936fb1bcd8547564b0d78b3fe3e0ced5a9cd",
+      "bytes": 86
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gate/version-check.json": {
+      "sha256": "a9236151c2f6b1d1b50f4e0aa2b2b6c6528ae76b01ac0e732cd919bb622958fc",
+      "bytes": 207
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/gpt_review_cmd046.txt": {
+      "sha256": "acab90f782899c10b518bd3ee23392aa34b4bb64ff8da200a2586ab6a06bc9cf",
+      "bytes": 17238
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/p2/bal-revaluation.json": {
+      "sha256": "6dfca5b1f454f1dee6280935f4aca4e50314ca2aef2df9d975d710ce944cf168",
+      "bytes": 12536
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/p2/chrono-rampage-timeline.json": {
+      "sha256": "cdd107631ab8bdce671375ff9e5a78afbcfa3f86eb9ccee41dcb71bd9b62f18c",
+      "bytes": 37001
+    },
+    "docs/data/remaining-qa-gameplay-cmd046/p3/play-checklist.json": {
+      "sha256": "6a2461c5c8afa4c98d08f60809c6b5c239f573fc06cc2f075be78cbc27898dc6",
+      "bytes": 13316
+    },
+    "scripts/chronoRampageCmd046Analysis.mjs": {
+      "sha256": "bd70a49ce9e5bc0c18eac44b4936b74826e8e01d652099bd27ba0d6a3a41f98a",
+      "bytes": 23652
+    },
+    "scripts/counterUiBoundaryQa013.mjs": {
+      "sha256": "53540546e93c94c69df8f83c32c6cb1e6c16f8f99f92ccc97e0109bb6faef87c",
+      "bytes": 40709
+    },
+    "scripts/longRunQaInstrumentationCmd045Gate.mjs": {
+      "sha256": "cb56ee00bcec32fa96ed9a3c0d7c65e1ded9003513f6b8474e070e6aa81252e7",
+      "bytes": 3344
+    },
+    "scripts/longRunQaInstrumentationCmd045Lifecycle.mjs": {
+      "sha256": "6531ec5172d76c51f023b95fa532e8386d3edd76c23f351dbc63dd9e510621cc",
+      "bytes": 14377
+    },
+    "scripts/longRunQaInstrumentationCmd045P4Compare.mjs": {
+      "sha256": "b5066e5d30cdbccf20bff3e0b043fdfaca6d067d5671bc0e7ce65c965dc681bf",
+      "bytes": 17113
+    },
+    "scripts/longRunQaInstrumentationCmd045Session.mjs": {
+      "sha256": "e49590bc6aa10d270713cbe9b2589c26072de90c6de7671d89031af44aa3cf53",
+      "bytes": 47880
+    },
+    "scripts/longRunQaInstrumentationCmd045Stats.mjs": {
+      "sha256": "feb5348f18ce80a488abeb614f56d9c22c11b3dd84e0d9c541f98708bc83bf7e",
+      "bytes": 14094
+    },
+    "scripts/longRunQaInstrumentationCmd045StatsTest.mjs": {
+      "sha256": "62a6f060002a38ea0522a01de710d5a801cc162159cd82b56d7d6be23255448f",
+      "bytes": 26673
+    },
+    "scripts/remainingQaGameplayCmd046Env.mjs": {
+      "sha256": "50c5faf6ef693ab03a191eb6b8863c7258db97b028158920aef3884119dd3999",
+      "bytes": 15136
+    },
+    "scripts/remainingQaGameplayCmd046Gate.mjs": {
+      "sha256": "d4108df7bb8e98f490d98f127d36de5c1da1005cf97c0bca490337ff12063f74",
+      "bytes": 3349
+    },
+    "scripts/remainingQaGameplayCmd046GateStatic.mjs": {
+      "sha256": "7fc3c5e757473e68a147b1ed3b342e605041bd762657a954c7003a2a5b61051f",
+      "bytes": 10377
+    },
+    "tests/counterCacheByteAccountingCmd043.test.ts": {
+      "sha256": "a3b6d19ec892bdfed4d7249337c1ed5f110e387b59e267ab1c212218c95934dc",
+      "bytes": 37816
+    }
+  },
+  "officialTestChain": {
+    "suites": 34,
+    "tests": 15446,
+    "note": "34스위트 15,446건 기준선 유지(전체 재실행은 GPT CMD-050 P4 범위에 따라 미수행, 변경 대상 CMD-043 34/34만 실행)",
+    "statsTestIncorporatedIntoChain": false
+  },
+  "notVerified": [
+    "전체 34스위트 15,446건 재실행(변경 대상 검증만 수행)",
+    "600초 실제 rAF·235초 재반복(환경 제한, 불필요)",
+    "사람 플레이·실기기·Firefox/WebKit·HW GPU",
+    "CMD-046 게이트 스크립트 재실행(역사 기준 21c7c73/Beta 6.4.5 고정)"
+  ],
+  "finalRecord": "CMD-20261225-050: LOCAL_QA_CANDIDATE · PRODUCT_CHANGE 0 · PUSH 0 · NEXT: GPT REVIEW"
+}

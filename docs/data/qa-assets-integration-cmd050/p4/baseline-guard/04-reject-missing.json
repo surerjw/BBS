@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-29T07:25:56.627Z",
+  "cmd": "CMD-20261225-013/037 boundary QA (guarded)",
+  "candidateDir": "/workspace/BBS_qa_assets_integration_cmd050",
+  "candidateCommit": "eb8271e0c0c4baa3b18e4bd05e9387e282a2df12",
+  "candidateFileHashes": {
+    "src/game/counter.ts": "0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571",
+    "src/game/counterTextSpriteCache.ts": "0c02f97af558e1af84762fbf889497c2147c351cc2df3ed493cd3ab875c7e2d9"
+  },
+  "baselineDir": "/workspace/nonexistent_cmd050_base",
+  "baselineCommit": null,
+  "baselineKind": "MISSING_PATH",
+  "baselineFileHashes": null,
+  "baselineValidation": {
+    "ok": false,
+    "reason": "기준선 경로가 존재하지 않는다: /workspace/nonexistent_cmd050_base",
+    "exitCode": 2,
+    "expectedPureBaseline": {
+      "kind": "PURE_FILLTEXT_PRE_CMD012",
+      "commit": "ef05f05bd649095f5d24f8ad70eb7a08be2a510b",
+      "counterTsSha256": "b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd",
+      "counterTsBytes": 160
+    }
+  },
+  "effectiveArguments": {
+    "argv": [
+      "--cand-dir",
+      ".",
+      "--base-dir",
+      "/workspace/nonexistent_cmd050_base",
+      "--font",
+      "/workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+      "--out",
+      "docs/data/qa-assets-integration-cmd050/p4/baseline-guard/04-reject-missing.json"
+    ],
+    "candDir": "/workspace/BBS_qa_assets_integration_cmd050",
+    "baseDir": "/workspace/nonexistent_cmd050_base",
+    "out": "/workspace/BBS_qa_assets_integration_cmd050/docs/data/qa-assets-integration-cmd050/p4/baseline-guard/04-reject-missing.json",
+    "font": "/workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "cwd": "/workspace/BBS_qa_assets_integration_cmd050",
+    "node": "v20.18.1",
+    "script": "/workspace/BBS_qa_assets_integration_cmd050/scripts/counterUiBoundaryQa013.mjs",
+    "scriptSha256": "53540546e93c94c69df8f83c32c6cb1e6c16f8f99f92ccc97e0109bb6faef87c",
+    "invokedAt": "2026-12-29T07:25:56.627Z"
+  },
+  "officialResult": false,
+  "passed": 0,
+  "failed": 0,
+  "checks": [],
+  "notes": [
+    "기준선 사전 검증 실패 — 비교 계측을 시작하지 않았다. 이 JSON은 공식 합격 결과로 사용할 수 없다."
+  ],
+  "sections": {}
+}

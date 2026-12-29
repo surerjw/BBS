@@ -1,0 +1,1451 @@
+{
+  "generatedAt": "2026-12-29T07:25:06.122Z",
+  "command": "CMD-20261225-045 P3 결정론적 통계 검증",
+  "algorithm": "candidate A (online totals + fixed ring 3600 + fixed histogram 1101 bins)",
+  "spec": {
+    "ringSize": 3600,
+    "ringNominalFps": 60,
+    "ringNominalSeconds": 60,
+    "ringBytes": 28800,
+    "histBins": 1101,
+    "histBytes": 4404,
+    "histRegions": [
+      {
+        "from": 0,
+        "to": 100,
+        "width": 0.25,
+        "bins": 400
+      },
+      {
+        "from": 100,
+        "to": 500,
+        "width": 1,
+        "bins": 400
+      },
+      {
+        "from": 500,
+        "to": 2000,
+        "width": 5,
+        "bins": 300
+      },
+      {
+        "from": 2000,
+        "to": null,
+        "width": null,
+        "bins": 1
+      }
+    ],
+    "thresholds": {
+      "over33": 33.4,
+      "over50": 50,
+      "over100": 100
+    },
+    "quantileIndexRule": "arr[min(n-1, floor(n*p))]",
+    "maxQuantileAbsErrorMs": 0.25,
+    "maxEvents": 64
+  },
+  "cases": {
+    "T0_spec": {
+      "memoryBytes": 33204,
+      "spec": {
+        "ringSize": 3600,
+        "ringNominalSecondsAt60Fps": 60,
+        "histBins": 1101,
+        "thresholds": {
+          "over33": 33.4,
+          "over50": 50,
+          "over100": 100
+        },
+        "histRegions": [
+          {
+            "from": 0,
+            "to": 100,
+            "width": 0.25,
+            "bins": 400
+          },
+          {
+            "from": 100,
+            "to": 500,
+            "width": 1,
+            "bins": 400
+          },
+          {
+            "from": 500,
+            "to": 2000,
+            "width": 5,
+            "bins": 300
+          },
+          {
+            "from": 2000,
+            "to": null,
+            "width": null,
+            "bins": 1
+          }
+        ],
+        "quantileIndexRule": "arr[min(n-1, floor(n*p))]",
+        "maxQuantileAbsErrorMs": 0.25
+      }
+    },
+    "T1_fixed60": {
+      "fpsTotal": 60,
+      "elapsedMs": 59983.333,
+      "p95": {
+        "p": 0.95,
+        "index": 3419,
+        "bin": 66,
+        "lo": 16.5,
+        "hi": 16.75,
+        "mid": 16.625,
+        "widthMs": 0.25
+      },
+      "p99": {
+        "p": 0.99,
+        "index": 3563,
+        "bin": 66,
+        "lo": 16.5,
+        "hi": 16.75,
+        "mid": 16.625,
+        "widthMs": 0.25
+      },
+      "recent": {
+        "count": 3599,
+        "capacity": 3600,
+        "spanMs": 59983.333,
+        "fps": 60,
+        "p50": 16.67,
+        "p95": 16.67,
+        "p99": 16.67,
+        "maxMs": 16.67,
+        "minMs": 16.67,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0,
+        "longestRunOver33": 0,
+        "nominalSecondsAt60Fps": 59.98
+      }
+    },
+    "T2_120_144Hz": {
+      "checked": [
+        120,
+        144
+      ]
+    },
+    "T3_irregular": {
+      "n": 20000,
+      "stats": {
+        "over33": 5094,
+        "over50": 3159,
+        "over100": 1569,
+        "maxMs": 797.966,
+        "fpsTotal": 24.75,
+        "p50": {
+          "p": 0.5,
+          "index": 10000,
+          "bin": 81,
+          "lo": 20.25,
+          "hi": 20.5,
+          "mid": 20.375,
+          "widthMs": 0.25
+        },
+        "p95": {
+          "p": 0.95,
+          "index": 19000,
+          "bin": 446,
+          "lo": 146,
+          "hi": 147,
+          "mid": 146.5,
+          "widthMs": 1
+        },
+        "p99": {
+          "p": 0.99,
+          "index": 19800,
+          "bin": 779,
+          "lo": 479,
+          "hi": 480,
+          "mid": 479.5,
+          "widthMs": 1
+        },
+        "recent": {
+          "count": 3600,
+          "capacity": 3600,
+          "spanMs": 134046.933,
+          "fps": 26.86,
+          "p50": 20.24,
+          "p95": 134.37,
+          "p99": 358.63,
+          "maxMs": 780,
+          "minMs": 8.01,
+          "over33": 898,
+          "over50": 543,
+          "over100": 256,
+          "longestRunOver33": 7,
+          "nominalSecondsAt60Fps": 60
+        }
+      },
+      "reference": {
+        "over33": 5094,
+        "over50": 3159,
+        "over100": 1569,
+        "maxMs": 797.9663260746747,
+        "fps": 24.7457,
+        "p50": 20.276699716690928,
+        "p95": 146.34594549424946,
+        "p99": 479.05401666648686
+      }
+    },
+    "T4_boundary": {
+      "equals33": {
+        "v": 33.4,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      "above33": {
+        "v": 33.4000000001,
+        "over33": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      "below33": {
+        "v": 33.3999999,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      "equals50": {
+        "v": 50,
+        "over33": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      "above50": {
+        "v": 50.000000001,
+        "over33": 1,
+        "over50": 1,
+        "over100": 0
+      },
+      "equals100": {
+        "v": 100,
+        "over33": 1,
+        "over50": 1,
+        "over100": 0
+      },
+      "above100": {
+        "v": 100.000000001,
+        "over33": 1,
+        "over50": 1,
+        "over100": 1
+      },
+      "mixed": {
+        "over33": 8,
+        "over50": 3,
+        "over100": 1,
+        "ref": {
+          "over33": 8,
+          "over50": 3,
+          "over100": 1
+        }
+      }
+    },
+    "T5_single_long": {
+      "maxMs": 250,
+      "over33": 1,
+      "intervalCount": 6701,
+      "recentMaxMs": 16.67,
+      "totalP99": {
+        "p": 0.99,
+        "index": 6633,
+        "bin": 66,
+        "lo": 16.5,
+        "hi": 16.75,
+        "mid": 16.625,
+        "widthMs": 0.25
+      }
+    },
+    "T6_ring_one_pass": {
+      "ring": {
+        "capacity": 3600,
+        "count": 3600,
+        "writeIndex": 500
+      },
+      "intervalCount": 4100
+    },
+    "T7_multiple_passes": {
+      "ring": {
+        "capacity": 3600,
+        "count": 3600,
+        "writeIndex": 3400
+      },
+      "intervalCount": 25000,
+      "recent": {
+        "count": 3600,
+        "capacity": 3600,
+        "spanMs": 78712.738,
+        "fps": 45.74,
+        "p50": 15.4,
+        "p95": 43.2,
+        "p99": 272.23,
+        "maxMs": 483.56,
+        "minMs": 10,
+        "over33": 271,
+        "over50": 117,
+        "over100": 63,
+        "longestRunOver33": 3,
+        "nominalSecondsAt60Fps": 60
+      },
+      "refRecent": {
+        "p50": 15.395811600610614,
+        "p95": 43.20463970536366,
+        "p99": 272.23304368555546,
+        "maxMs": 483.55673163197935,
+        "fps": 45.7359,
+        "count": 3600
+      },
+      "totalP95": {
+        "p": 0.95,
+        "index": 23750,
+        "bin": 176,
+        "lo": 44,
+        "hi": 44.25,
+        "mid": 44.125,
+        "widthMs": 0.25
+      },
+      "totalP99": {
+        "p": 0.99,
+        "index": 24750,
+        "bin": 589,
+        "lo": 289,
+        "hi": 290,
+        "mid": 289.5,
+        "widthMs": 1
+      }
+    },
+    "T8_over_30000": {
+      "frameCount": 100001,
+      "intervalCount": 100000,
+      "over33": 1722,
+      "over50": 465,
+      "over100": 102,
+      "maxMs": 199.924,
+      "memory": {
+        "ringBytes": 28800,
+        "histBytes": 4404,
+        "totalBytes": 33204,
+        "fixed": true,
+        "framesArrayLength": null
+      },
+      "p95": {
+        "p": 0.95,
+        "index": 95000,
+        "bin": 73,
+        "lo": 18.25,
+        "hi": 18.5,
+        "mid": 18.375,
+        "widthMs": 0.25
+      },
+      "p99": {
+        "p": 0.99,
+        "index": 99000,
+        "bin": 170,
+        "lo": 42.5,
+        "hi": 42.75,
+        "mid": 42.625,
+        "widthMs": 0.25
+      },
+      "ref": {
+        "p95": 18.38942714012228,
+        "p99": 42.72885769139975,
+        "over33": 1722,
+        "over50": 465,
+        "over100": 102
+      }
+    },
+    "T11_total_quantile_accuracy": {
+      "irregular20000": {
+        "p50": {
+          "p": 0.5,
+          "index": 10000,
+          "bin": 81,
+          "lo": 20.25,
+          "hi": 20.5,
+          "mid": 20.375,
+          "widthMs": 0.25
+        },
+        "p95": {
+          "p": 0.95,
+          "index": 19000,
+          "bin": 446,
+          "lo": 146,
+          "hi": 147,
+          "mid": 146.5,
+          "widthMs": 1
+        },
+        "p99": {
+          "p": 0.99,
+          "index": 19800,
+          "bin": 779,
+          "lo": 479,
+          "hi": 480,
+          "mid": 479.5,
+          "widthMs": 1
+        }
+      },
+      "heavyTail25000": {
+        "p50": {
+          "p": 0.5,
+          "index": 12500,
+          "bin": 67,
+          "lo": 16.75,
+          "hi": 17,
+          "mid": 16.875,
+          "widthMs": 0.25
+        },
+        "p95": {
+          "p": 0.95,
+          "index": 23750,
+          "bin": 69,
+          "lo": 17.25,
+          "hi": 17.5,
+          "mid": 17.375,
+          "widthMs": 0.25
+        },
+        "p99": {
+          "p": 0.99,
+          "index": 24750,
+          "bin": 440,
+          "lo": 140,
+          "hi": 141,
+          "mid": 140.5,
+          "widthMs": 1
+        }
+      }
+    },
+    "T9_session_restart": {
+      "sessionIdBefore": 0,
+      "sessionIdAfter": 1,
+      "newIntervalCount": 120,
+      "newFps": 60
+    },
+    "T10_pause_hidden": {
+      "visibility": {
+        "pauseCount": 1,
+        "pausedMs": 5000,
+        "intervalCount": 178,
+        "frameCount": 180,
+        "elapsedMs": 7975,
+        "activeElapsedMs": 2966.667,
+        "fpsTotal": 60,
+        "events": [
+          {
+            "kind": "visibility",
+            "startMs": 1991.667,
+            "endMs": 6991.667,
+            "durationMs": 5000
+          }
+        ]
+      },
+      "gamePause": {
+        "pausedFrames": 60,
+        "intervalCount": 207,
+        "pauseCount": 2
+      }
+    },
+    "R1_weakref_not_retaining": {
+      "aliveWhileStrong": true,
+      "aliveAfterDrop": false,
+      "id1": 1
+    },
+    "R4_legacy_strong_instanceRef_retains": {
+      "aliveWithLegacyInstanceRef": true,
+      "aliveAfterRelease": false
+    },
+    "R2_record_holds_no_state": {
+      "retainsState": false
+    },
+    "R3_instance_identity": {
+      "sameObjectSameId": true,
+      "distinctIds": true
+    }
+  },
+  "checks": [
+    {
+      "case": "T0_spec",
+      "name": "ringSize 3600",
+      "pass": true,
+      "detail": 3600
+    },
+    {
+      "case": "T0_spec",
+      "name": "histBins 1101",
+      "pass": true,
+      "detail": 1101
+    },
+    {
+      "case": "T0_spec",
+      "name": "thresholds match legacy > contract",
+      "pass": true,
+      "detail": {
+        "over33": 33.4,
+        "over50": 50,
+        "over100": 100
+      }
+    },
+    {
+      "case": "T0_spec",
+      "name": "memoryBytes = ring 28800 + hist 4404 = 33204",
+      "pass": true,
+      "detail": 33204
+    },
+    {
+      "case": "T0_spec",
+      "name": "ring nominal 60s at 60FPS",
+      "pass": true,
+      "detail": 60
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "frameCount 3600",
+      "pass": true,
+      "detail": 3600
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "intervalCount 3599",
+      "pass": true,
+      "detail": 3599
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "fpsTotal 60 (±0.01)",
+      "pass": true,
+      "detail": 60
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "elapsedMs = 3599*dt",
+      "pass": true,
+      "detail": 59983.333
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "over33/50/100 = 0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "maxMs = dt",
+      "pass": true,
+      "detail": 16.667
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "p95 exact in bounds",
+      "pass": true,
+      "detail": {
+        "exact": 16.666666666666668,
+        "q": {
+          "p": 0.95,
+          "index": 3419,
+          "bin": 66,
+          "lo": 16.5,
+          "hi": 16.75,
+          "mid": 16.625,
+          "widthMs": 0.25
+        }
+      }
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "p99 exact in bounds",
+      "pass": true,
+      "detail": {
+        "exact": 16.666666666666668,
+        "q": {
+          "p": 0.99,
+          "index": 3563,
+          "bin": 66,
+          "lo": 16.5,
+          "hi": 16.75,
+          "mid": 16.625,
+          "widthMs": 0.25
+        }
+      }
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "p95 bound width <= 0.25ms",
+      "pass": true,
+      "detail": 0.25
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "recent p95 == dt",
+      "pass": true,
+      "detail": 16.67
+    },
+    {
+      "case": "T1_fixed60",
+      "name": "hist sum == intervalCount",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "120Hz fpsTotal ≈ 120",
+      "pass": true,
+      "detail": 120
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "120Hz over = 0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "120Hz p99 exact in bounds",
+      "pass": true,
+      "detail": {
+        "exact": 8.333333333333334,
+        "q": {
+          "p": 0.99,
+          "index": 4275,
+          "bin": 33,
+          "lo": 8.25,
+          "hi": 8.5,
+          "mid": 8.375,
+          "widthMs": 0.25
+        }
+      }
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "120Hz recent count 3600",
+      "pass": true,
+      "detail": 3600
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "120Hz recent p95 ≈ dt",
+      "pass": true,
+      "detail": 8.33
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "144Hz fpsTotal ≈ 144",
+      "pass": true,
+      "detail": 144
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "144Hz over = 0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "144Hz p99 exact in bounds",
+      "pass": true,
+      "detail": {
+        "exact": 6.944444444444445,
+        "q": {
+          "p": 0.99,
+          "index": 4275,
+          "bin": 27,
+          "lo": 6.75,
+          "hi": 7,
+          "mid": 6.875,
+          "widthMs": 0.25
+        }
+      }
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "144Hz recent count 3600",
+      "pass": true,
+      "detail": 3600
+    },
+    {
+      "case": "T2_120_144Hz",
+      "name": "144Hz recent p95 ≈ dt",
+      "pass": true,
+      "detail": 6.94
+    },
+    {
+      "case": "T3_irregular",
+      "name": "frameCount = 20001",
+      "pass": true,
+      "detail": 20001
+    },
+    {
+      "case": "T3_irregular",
+      "name": "intervalCount = 20000",
+      "pass": true,
+      "detail": 20000
+    },
+    {
+      "case": "T3_irregular",
+      "name": "over33 exact",
+      "pass": true,
+      "detail": {
+        "got": 5094,
+        "ref": 5094
+      }
+    },
+    {
+      "case": "T3_irregular",
+      "name": "over50 exact",
+      "pass": true,
+      "detail": {
+        "got": 3159,
+        "ref": 3159
+      }
+    },
+    {
+      "case": "T3_irregular",
+      "name": "over100 exact",
+      "pass": true,
+      "detail": {
+        "got": 1569,
+        "ref": 1569
+      }
+    },
+    {
+      "case": "T3_irregular",
+      "name": "maxMs exact (0.001ms 반올림)",
+      "pass": true,
+      "detail": {
+        "got": 797.966,
+        "ref": 797.9663260746747
+      }
+    },
+    {
+      "case": "T3_irregular",
+      "name": "minMs exact (0.001ms 반올림)",
+      "pass": true,
+      "detail": {
+        "got": 8.001,
+        "ref": 8.00060288910754
+      }
+    },
+    {
+      "case": "T3_irregular",
+      "name": "sumMs exact (0.001ms 반올림)",
+      "pass": true,
+      "detail": {
+        "got": 808221.096,
+        "ref": 808221.0957781584
+      }
+    },
+    {
+      "case": "T3_irregular",
+      "name": "fpsTotal exact",
+      "pass": true,
+      "detail": {
+        "got": 24.75,
+        "ref": 24.7457
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "33.4 는 초과 아님(> 계약)",
+      "pass": true,
+      "detail": {
+        "v": 33.4,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "33.4 초과(33.4+1e-10)는 1회",
+      "pass": true,
+      "detail": {
+        "v": 33.4000000001,
+        "over33": 1,
+        "over50": 0,
+        "over100": 0
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "33.4 미만은 0회",
+      "pass": true,
+      "detail": {
+        "v": 33.3999999,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "50 은 초과 아님",
+      "pass": true,
+      "detail": {
+        "v": 50,
+        "over33": 1,
+        "over50": 0,
+        "over100": 0
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "50 초과는 1회",
+      "pass": true,
+      "detail": {
+        "v": 50.000000001,
+        "over33": 1,
+        "over50": 1,
+        "over100": 0
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "100 은 초과 아님",
+      "pass": true,
+      "detail": {
+        "v": 100,
+        "over33": 1,
+        "over50": 1,
+        "over100": 0
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "100 초과는 1회",
+      "pass": true,
+      "detail": {
+        "v": 100.000000001,
+        "over33": 1,
+        "over50": 1,
+        "over100": 1
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "혼합 스트림 over33 == 실제 간격 참조",
+      "pass": true,
+      "detail": {
+        "got": 8,
+        "ref": 8
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "혼합 스트림 over50 == 실제 간격 참조",
+      "pass": true,
+      "detail": {
+        "got": 3,
+        "ref": 3
+      }
+    },
+    {
+      "case": "T4_boundary",
+      "name": "혼합 스트림 over100 == 실제 간격 참조",
+      "pass": true,
+      "detail": {
+        "got": 1,
+        "ref": 1
+      }
+    },
+    {
+      "case": "T5_single_long",
+      "name": "total maxMs = 250 유지",
+      "pass": true,
+      "detail": 250
+    },
+    {
+      "case": "T5_single_long",
+      "name": "total over33/50/100 = 1",
+      "pass": true,
+      "detail": {
+        "o33": 1,
+        "o50": 1,
+        "o100": 1
+      }
+    },
+    {
+      "case": "T5_single_long",
+      "name": "total intervalCount = raw",
+      "pass": true,
+      "detail": {
+        "got": 6701,
+        "ref": 6701
+      }
+    },
+    {
+      "case": "T5_single_long",
+      "name": "recent maxMs ≈ dt (긴 프레임은 최근 구간 밖)",
+      "pass": true,
+      "detail": 16.67
+    },
+    {
+      "case": "T5_single_long",
+      "name": "recent over33 = 0",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "case": "T5_single_long",
+      "name": "total p99 exact in bounds",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T6_ring_one_pass",
+      "name": "ring count = 3600 = capacity",
+      "pass": true,
+      "detail": {
+        "capacity": 3600,
+        "count": 3600,
+        "writeIndex": 500
+      }
+    },
+    {
+      "case": "T6_ring_one_pass",
+      "name": "ring writeIndex = 4100 % 3600 = 500",
+      "pass": true,
+      "detail": 500
+    },
+    {
+      "case": "T6_ring_one_pass",
+      "name": "ring count <= capacity",
+      "pass": true,
+      "detail": {
+        "ringCount": 3600
+      }
+    },
+    {
+      "case": "T6_ring_one_pass",
+      "name": "total intervalCount = 4100 유지",
+      "pass": true,
+      "detail": 4100
+    },
+    {
+      "case": "T6_ring_one_pass",
+      "name": "memoryBytes 고정",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "ring 3600 유지",
+      "pass": true,
+      "detail": 3600
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "total intervalCount 25000",
+      "pass": true,
+      "detail": 25000
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "total over33/50/100 정확",
+      "pass": true,
+      "detail": {
+        "got": [
+          2013,
+          849,
+          469
+        ],
+        "ref": [
+          2013,
+          849,
+          469
+        ]
+      }
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "total max 정확",
+      "pass": true,
+      "detail": {
+        "got": 499.391,
+        "ref": 499.39099604729563
+      }
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "recent p50 == raw last3600 exact",
+      "pass": true,
+      "detail": {
+        "got": 15.4,
+        "ref": 15.395811600610614
+      }
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "recent p95 == raw last3600 exact",
+      "pass": true,
+      "detail": {
+        "got": 43.2,
+        "ref": 43.20463970536366
+      }
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "recent p99 == raw last3600 exact",
+      "pass": true,
+      "detail": {
+        "got": 272.23,
+        "ref": 272.23304368555546
+      }
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "recent max == raw last3600 max",
+      "pass": true,
+      "detail": {
+        "got": 483.56,
+        "ref": 483.55673163197935
+      }
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "recent over counts == raw last3600",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "recent fps == raw last3600",
+      "pass": true,
+      "detail": {
+        "got": 45.74,
+        "ref": 45.7359
+      }
+    },
+    {
+      "case": "T7_multiple_passes",
+      "name": "recent span == sum last3600",
+      "pass": true,
+      "detail": {
+        "got": 78712.738,
+        "ref": 78712.73766547209
+      }
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "frameCount 100001",
+      "pass": true,
+      "detail": 100001
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "intervalCount 100000",
+      "pass": true,
+      "detail": 100000
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "over33 정확",
+      "pass": true,
+      "detail": {
+        "got": 1722,
+        "ref": 1722
+      }
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "over50 정확",
+      "pass": true,
+      "detail": {
+        "got": 465,
+        "ref": 465
+      }
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "over100 정확",
+      "pass": true,
+      "detail": {
+        "got": 102,
+        "ref": 102
+      }
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "max 정확",
+      "pass": true,
+      "detail": {
+        "got": 199.924,
+        "ref": 199.9239561520517
+      }
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "sum 정확",
+      "pass": true,
+      "detail": {
+        "got": 1736810.296,
+        "ref": 1736810.2962665851
+      }
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "fpsTotal 정확",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "hist 합 == intervalCount",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "memoryBytes 고정 33204",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T8_over_30000",
+      "name": "고정 배열만 보관(framesArrayLength null)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "irregular20000 p50 exact 20.277 ∈ [20.25, 20.5]",
+      "pass": true,
+      "detail": {
+        "exact": 20.276699716690928,
+        "lo": 20.25,
+        "hi": 20.5
+      }
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "irregular20000 p50 오차 한계 문서값(폭<=0.25 또는 1 또는 5ms)",
+      "pass": true,
+      "detail": 0.25
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "irregular20000 p95 exact 146.346 ∈ [146, 147]",
+      "pass": true,
+      "detail": {
+        "exact": 146.34594549424946,
+        "lo": 146,
+        "hi": 147
+      }
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "irregular20000 p95 오차 한계 문서값(폭<=0.25 또는 1 또는 5ms)",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "irregular20000 p99 exact 479.054 ∈ [479, 480]",
+      "pass": true,
+      "detail": {
+        "exact": 479.05401666648686,
+        "lo": 479,
+        "hi": 480
+      }
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "irregular20000 p99 오차 한계 문서값(폭<=0.25 또는 1 또는 5ms)",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "heavyTail25000 p50 exact 16.757 ∈ [16.75, 17]",
+      "pass": true,
+      "detail": {
+        "exact": 16.75685812276788,
+        "lo": 16.75,
+        "hi": 17
+      }
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "heavyTail25000 p50 오차 한계 문서값(폭<=0.25 또는 1 또는 5ms)",
+      "pass": true,
+      "detail": 0.25
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "heavyTail25000 p95 exact 17.439 ∈ [17.25, 17.5]",
+      "pass": true,
+      "detail": {
+        "exact": 17.43933028448373,
+        "lo": 17.25,
+        "hi": 17.5
+      }
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "heavyTail25000 p95 오차 한계 문서값(폭<=0.25 또는 1 또는 5ms)",
+      "pass": true,
+      "detail": 0.25
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "heavyTail25000 p99 exact 140.675 ∈ [140, 141]",
+      "pass": true,
+      "detail": {
+        "exact": 140.67520218435675,
+        "lo": 140,
+        "hi": 141
+      }
+    },
+    {
+      "case": "T11_total_quantile_accuracy",
+      "name": "heavyTail25000 p99 오차 한계 문서값(폭<=0.25 또는 1 또는 5ms)",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "reset 후 frameCount/intervalCount 0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "reset 후 ring/hist 0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "reset 후 over/max null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "sessionId 증가",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "새 세션만 반영(intervalCount 120)",
+      "pass": true,
+      "detail": {
+        "i": 120,
+        "f": 121
+      }
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "새 세션 over 0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "새 세션 fps ≈ 60",
+      "pass": true,
+      "detail": 60
+    },
+    {
+      "case": "T9_session_restart",
+      "name": "새 세션 p95 in bounds",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "pause/resume 반환",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "pauseCount 1 · kind visibility",
+      "pass": true,
+      "detail": {
+        "kind": "visibility",
+        "startMs": 1991.667,
+        "endMs": 6991.667,
+        "durationMs": 5000
+      }
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "pausedMs 5000",
+      "pass": true,
+      "detail": 5000
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "정지 간격은 초과로 세지 않음(over33/50/100 0)",
+      "pass": true,
+      "detail": {
+        "o33": 0,
+        "o50": 0,
+        "o100": 0
+      }
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "intervalCount = 59 + 119 = 178",
+      "pass": true,
+      "detail": 178
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "frameCount = 60 + 120 = 180",
+      "pass": true,
+      "detail": 180
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "elapsedMs 에는 정지 시간 포함",
+      "pass": true,
+      "detail": 7975
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "activeElapsedMs 에서는 정지 시간 제외",
+      "pass": true,
+      "detail": {
+        "active": 2966.667,
+        "expect": 2966.666666666667
+      }
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "fpsTotal ≈ 60 (정지 제외)",
+      "pass": true,
+      "detail": 60
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "게임 일시정지 pause/resume",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "정지 중 프레임은 pausedFrames 로 분리(60)",
+      "pass": true,
+      "detail": 60
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "정지 중 프레임은 간격 통계에 미포함(intervalCount +29)",
+      "pass": true,
+      "detail": {
+        "got": 207,
+        "before": 178
+      }
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "pauseCount 2",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "pause gap 은 초과 아님",
+      "pass": true,
+      "detail": {
+        "o33": 0,
+        "o50": 0,
+        "o100": 0
+      }
+    },
+    {
+      "case": "T10_pause_hidden",
+      "name": "게임 정지 프레임은 hist 에도 없음(hist 합 == intervalCount)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R0_weakref_gc_env",
+      "name": "expose gc 사용 가능",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R1_weakref_not_retaining",
+      "name": "강한 참조가 있으면 살아 있음",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R1_weakref_not_retaining",
+      "name": "강한 참조 0 + GC 후 WeakRef 수거(deref undefined)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R1_weakref_not_retaining",
+      "name": "인스턴스 id 발급",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "case": "R4_legacy_strong_instanceRef_retains",
+      "name": "레거시 instanceRef(강한 훅 보관)는 전투 상태를 붙잡는다",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R4_legacy_strong_instanceRef_retains",
+      "name": "참조 해제 후 수거",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R2_record_holds_no_state",
+      "name": "하네스 기록 객체는 전투 상태를 참조하지 않음",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R2_record_holds_no_state",
+      "name": "스냅샷은 스칼라·구간만(JSON 직렬화 가능)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "R3_instance_identity",
+      "name": "같은 객체는 같은 id",
+      "pass": true,
+      "detail": {
+        "a": 1,
+        "a2": 1
+      }
+    },
+    {
+      "case": "R3_instance_identity",
+      "name": "다른 객체는 다른 id",
+      "pass": true,
+      "detail": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    {
+      "case": "R3_instance_identity",
+      "name": "WeakRef 로 현재 동일성 판단",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "summary": {
+    "total": 124,
+    "passed": 124,
+    "failed": 0,
+    "allPass": true,
+    "note": "합성 타임스탬프 스트림 기반 통계 알고리즘 검증 — 600초 실제 rAF 연속 시험 완료 아님"
+  }
+}

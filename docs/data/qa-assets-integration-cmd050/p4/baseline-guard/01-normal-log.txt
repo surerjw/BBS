@@ -1,0 +1,38 @@
+✓ A1 4보스×10 tick 기준선 대비 최대 채널 차 ≤8 · Δ>8 0쌍 · Δ>16 0쌍
+✓ A2 B 인스턴스(counterTimeTextCache) 미사용: builds 0 · hits 0 · misses 0
+✓ A3 A 라벨 캐시: 4보스 8조합 빌드(entries 8) · hits > 0
+✓ B1 최초 캐시 생성 오프스크린 fillText가 기준선 라벨과 같은 글꼴·정렬·그림자·색·좌표·480×480
+✓ B1b 스프라이트 drawImage 시 ctx.font가 canonical 글꼴·center·라벨 색과 일치(그림자 0으로 이미지 그림자만 사용)
+✓ B2 그리기 후 상태 14종(글꼴 포함) 기준선과 동일 — save/restore가 호출자 ctx.font(10px sans-serif)를 그대로 복원
+✓ B3 최초 생성 프레임 기준선 대비 ≤8/255 · Δ>8 0
+✓ B4 생성 프레임(build)과 재사용 프레임(hit) 픽셀 완전 동일
+✓ B5 document.fonts.ready 전후 상태 동일(loaded·size 0·check true) · ready 후 같은 보스 재그리기 재빌드 0 · 4보스 40쌍 ≤8/Δ>8 0
+✓ C-dpr1 fresh context DPR 1: 40쌍 최대 ≤8/255 · Δ>8 0
+✓ C-dpr1.25 fresh context DPR 1.25: 40쌍 최대 ≤8/255 · Δ>8 0
+✓ C-dpr1.5 fresh context DPR 1.5: 40쌍 최대 ≤8/255 · Δ>8 0
+✓ C-dpr2 fresh context DPR 2: 40쌍 최대 ≤8/255 · Δ>8 0
+✓ C-dpr3 fresh context DPR 3: 40쌍 최대 ≤8/255 · Δ>8 0
+✓ D-DPR1.25 세션 중 DPR 변경 → runtime DPR 1.25 · 워밍 캐시 재사용 40쌍 max 3/Δ>8 0 · 같은 DPR 재빌드 max 3/Δ>8 0
+✓ D-DPR1.5 세션 중 DPR 변경 → runtime DPR 1.5 · 워밍 캐시 재사용 40쌍 max 3/Δ>8 0 · 같은 DPR 재빌드 max 3/Δ>8 0
+✓ D-DPR2 세션 중 DPR 변경 → runtime DPR 2 · 워밍 캐시 재사용 40쌍 max 3/Δ>8 0 · 같은 DPR 재빌드 max 3/Δ>8 0
+✓ D-DPR3 세션 중 DPR 변경 → runtime DPR 3 · 워밍 캐시 재사용 40쌍 max 3/Δ>8 0 · 같은 DPR 재빌드 max 3/Δ>8 0
+✓ D-DPR1 세션 중 DPR 변경 → runtime DPR 1 · 워밍 캐시 재사용 40쌍 max 3/Δ>8 0 · 같은 DPR 재빌드 max 3/Δ>8 0
+✓ E-alpha0.5 호출자 alpha/composite 설정 유지(상태 14종 기준선 동일) · 적용됨 — 16쌍 max 16/255 (경로 외: 기록)
+✓ E-composite-lighter 호출자 alpha/composite 유지 · 상태 14종 기준선 동일 · 16쌍 max ≤8/Δ>8 0
+✓ E-composite-multiply 호출자 alpha/composite 설정 유지(상태 14종 기준선 동일) · 적용됨 — 16쌍 max 59/255 (경로 외: 기록)
+✓ E-composite-destination-over 호출자 alpha/composite 유지 · 상태 14종 기준선 동일 · 16쌍 max ≤8/Δ>8 0
+✓ E-alpha0.6+lighter 호출자 alpha/composite 설정 유지(상태 14종 기준선 동일) · 적용됨 — 16쌍 max 4/255 (경로 외: 기록)
+✓ E-translate7-3 비항등 변환: 상태 유지 · fillText 폴백(빌드 0) · 기준선과 diff 0px
+✓ E-scale1.5 비항등 변환: 상태 유지 · fillText 폴백(빌드 0) · 기준선과 diff 0px
+✓ E-rotate-around-center 비항등 변환: 상태 유지 · fillText 폴백(빌드 0) · 기준선과 diff 0px
+✓ E-alpha0.5+translate 비항등 변환: 상태 유지 · fillText 폴백(빌드 0) · 기준선과 diff 0px
+✓ F1 다른 글꼴 옵션은 새 키로 재생성(빌드 2)·옵션 글꼴로 ctx.font 복원·기준 fillText와 ≤8/Δ>8 0
+✓ F2 서로 다른 글꼴 스프라이트를 섞어 쓰지 않음(렌더 차이 존재)·호출자 ctx.font 오염 무시하고 재사용
+✓ G1 범위 외 한계 기록: 캐시 워밍 후 늦은 웹폰트 로드 시 재사용 스프라이트는 이전 래스터 유지(빌드 불변) · reset 후 새 글꼴로 재생성 일치
+✓ H-1280x800 뷰포트/CSS 표시 480×480 · 백킹 480×480 · 40쌍 max 3/Δ>8 0 · 빌드 8
+✓ H-800x600 뷰포트/CSS 표시 480×480 · 백킹 480×480 · 40쌍 max 3/Δ>8 0 · 빌드 8
+✓ H-390x844 뷰포트/CSS 표시 390×390 · 백킹 480×480 · 40쌍 max 3/Δ>8 0 · 빌드 8
+✓ H-320x568 뷰포트/CSS 표시 320×320 · 백킹 480×480 · 40쌍 max 3/Δ>8 0 · 빌드 8
+✓ H-1280x800 뷰포트/CSS 표시 480×480 · 백킹 480×480 · 40쌍 max 3/Δ>8 0 · 빌드 8
+
+✓ boundary QA 013 36 / 0

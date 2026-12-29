@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-29T07:25:56.482Z",
+  "cmd": "CMD-20261225-013/037 boundary QA (guarded)",
+  "candidateDir": "/workspace/BBS_qa_assets_integration_cmd050",
+  "candidateCommit": "eb8271e0c0c4baa3b18e4bd05e9387e282a2df12",
+  "candidateFileHashes": {
+    "src/game/counter.ts": "0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571",
+    "src/game/counterTextSpriteCache.ts": "0c02f97af558e1af84762fbf889497c2147c351cc2df3ed493cd3ab875c7e2d9"
+  },
+  "baselineDir": "/workspace/BBS_qa_assets_integration_cmd050",
+  "baselineCommit": "eb8271e0c0c4baa3b18e4bd05e9387e282a2df12",
+  "baselineKind": "CANDIDATE_TREE_AS_BASELINE",
+  "baselineFileHashes": {
+    "src/game/counter.ts": "0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571",
+    "src/game/counterTextSpriteCache.ts": "0c02f97af558e1af84762fbf889497c2147c351cc2df3ed493cd3ab875c7e2d9"
+  },
+  "baselineValidation": {
+    "ok": false,
+    "reason": "후보 트리 자체를 기준선으로 지정했다(현재 Beta 6.4.3 트리 오지정 해당): /workspace/BBS_qa_assets_integration_cmd050",
+    "exitCode": 3,
+    "expectedPureBaseline": {
+      "kind": "PURE_FILLTEXT_PRE_CMD012",
+      "commit": "ef05f05bd649095f5d24f8ad70eb7a08be2a510b",
+      "counterTsSha256": "b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd",
+      "counterTsBytes": 160
+    }
+  },
+  "effectiveArguments": {
+    "argv": [
+      "--cand-dir",
+      ".",
+      "--base-dir",
+      ".",
+      "--font",
+      "/workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+      "--out",
+      "docs/data/qa-assets-integration-cmd050/p4/baseline-guard/02-reject-self.json"
+    ],
+    "candDir": "/workspace/BBS_qa_assets_integration_cmd050",
+    "baseDir": "/workspace/BBS_qa_assets_integration_cmd050",
+    "out": "/workspace/BBS_qa_assets_integration_cmd050/docs/data/qa-assets-integration-cmd050/p4/baseline-guard/02-reject-self.json",
+    "font": "/workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "cwd": "/workspace/BBS_qa_assets_integration_cmd050",
+    "node": "v20.18.1",
+    "script": "/workspace/BBS_qa_assets_integration_cmd050/scripts/counterUiBoundaryQa013.mjs",
+    "scriptSha256": "53540546e93c94c69df8f83c32c6cb1e6c16f8f99f92ccc97e0109bb6faef87c",
+    "invokedAt": "2026-12-29T07:25:56.463Z"
+  },
+  "officialResult": false,
+  "passed": 0,
+  "failed": 0,
+  "checks": [],
+  "notes": [
+    "기준선 사전 검증 실패 — 비교 계측을 시작하지 않았다. 이 JSON은 공식 합격 결과로 사용할 수 없다."
+  ],
+  "sections": {}
+}

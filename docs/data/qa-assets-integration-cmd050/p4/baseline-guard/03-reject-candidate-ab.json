@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-29T07:25:56.760Z",
+  "cmd": "CMD-20261225-013/037 boundary QA (guarded)",
+  "candidateDir": "/workspace/BBS_qa_assets_integration_cmd050",
+  "candidateCommit": "eb8271e0c0c4baa3b18e4bd05e9387e282a2df12",
+  "candidateFileHashes": {
+    "src/game/counter.ts": "0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571",
+    "src/game/counterTextSpriteCache.ts": "0c02f97af558e1af84762fbf889497c2147c351cc2df3ed493cd3ab875c7e2d9"
+  },
+  "baselineDir": "/workspace/BBS_counter_ui_cmd012",
+  "baselineCommit": "3c67403db377fc6384ee4e738caaf7cef013fff3",
+  "baselineKind": "CANDIDATE_SPRITE_CACHE_BASELINE",
+  "baselineFileHashes": {
+    "src/game/counter.ts": "6966cd99d50db0d8e45eb2c9b0681188263907b18f5dc71bb93bc6a7ecd35296",
+    "src/game/counterTextSpriteCache.ts": "3080f439055d4f20b93298a8fcd1201543558b41e0de9c964c5453e79ec78f0f"
+  },
+  "baselineValidation": {
+    "ok": false,
+    "reason": "기준선이 순수 fillText가 아니라 스프라이트 캐시 후보(A+B) 트리다(counterTextSpriteCache.ts 존재=true · counter.ts 참조=true): /workspace/BBS_counter_ui_cmd012",
+    "exitCode": 3,
+    "expectedPureBaseline": {
+      "kind": "PURE_FILLTEXT_PRE_CMD012",
+      "commit": "ef05f05bd649095f5d24f8ad70eb7a08be2a510b",
+      "counterTsSha256": "b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd",
+      "counterTsBytes": 160
+    }
+  },
+  "effectiveArguments": {
+    "argv": [
+      "--cand-dir",
+      ".",
+      "--base-dir",
+      "/workspace/BBS_counter_ui_cmd012",
+      "--font",
+      "/workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+      "--out",
+      "docs/data/qa-assets-integration-cmd050/p4/baseline-guard/03-reject-candidate-ab.json"
+    ],
+    "candDir": "/workspace/BBS_qa_assets_integration_cmd050",
+    "baseDir": "/workspace/BBS_counter_ui_cmd012",
+    "out": "/workspace/BBS_qa_assets_integration_cmd050/docs/data/qa-assets-integration-cmd050/p4/baseline-guard/03-reject-candidate-ab.json",
+    "font": "/workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "cwd": "/workspace/BBS_qa_assets_integration_cmd050",
+    "node": "v20.18.1",
+    "script": "/workspace/BBS_qa_assets_integration_cmd050/scripts/counterUiBoundaryQa013.mjs",
+    "scriptSha256": "53540546e93c94c69df8f83c32c6cb1e6c16f8f99f92ccc97e0109bb6faef87c",
+    "invokedAt": "2026-12-29T07:25:56.755Z"
+  },
+  "officialResult": false,
+  "passed": 0,
+  "failed": 0,
+  "checks": [],
+  "notes": [
+    "기준선 사전 검증 실패 — 비교 계측을 시작하지 않았다. 이 JSON은 공식 합격 결과로 사용할 수 없다."
+  ],
+  "sections": {}
+}
