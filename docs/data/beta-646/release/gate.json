@@ -1,0 +1,356 @@
+{
+  "generatedAt": "2026-12-29T16:20:00+09:00",
+  "cmd": "CMD-20261225-049",
+  "worktree": "/workspace/BBS_beta_646_release_cmd049",
+  "branch": "tmp/beta-646-release-cmd049",
+  "baselineCommit": "21c7c738625935c3750dc55af7b2a461325ef3a7",
+  "baselineLive": "Beta 6.4.5 44132bb",
+  "originMain": "21c7c73 (착수 시 · git fetch 첫 403 → 재시도 1회 rc=0 · 변동 0 · push 직전 재확인 동일)",
+  "cmd048CherryPicks": [
+    {
+      "new": "7561779",
+      "orig": "672511f",
+      "name": "PC-05",
+      "diffLines": 0
+    },
+    {
+      "new": "c25ba07",
+      "orig": "330b304",
+      "name": "PC-01",
+      "diffLines": 0
+    },
+    {
+      "new": "8e2f915",
+      "orig": "eec659e",
+      "name": "PC-06",
+      "diffLines": 0
+    },
+    {
+      "new": "2617d43",
+      "orig": "6edfac2",
+      "name": "PC-02",
+      "diffLines": 0
+    },
+    {
+      "new": "0296b2b",
+      "orig": "82460a1",
+      "name": "PC-08",
+      "diffLines": 0
+    },
+    {
+      "new": "8067ead",
+      "orig": "000fde0",
+      "name": "CMD-048 테스트·문서·원자료",
+      "diffLines": 0
+    },
+    {
+      "new": "b8af758",
+      "orig": "85372b5",
+      "name": "CMD-048 GPT 검수 기록",
+      "diffLines": 0
+    }
+  ],
+  "cmd049Commits": {
+    "p0TextFix": "2af30a0",
+    "def01Fix": "d61ba4b",
+    "def01Test": "373ffd8",
+    "release": "b845b5ebe93c008b88cfdf9a4609625d43408f65"
+  },
+  "releaseVersion": "Beta 6.4.6",
+  "releaseTitle": "패턴 연습 화면 및 이용 편의성 개선",
+  "releaseDate": "2026.12.29 15:48 KST",
+  "p0": {
+    "textFix": {
+      "gearThrow": "강화형은 첫 투척 0.8초 후 교차 방향으로 기어를 한 번 더 던지며, 이 공격을 3초 주기로 반복합니다.",
+      "voidPerPattern": "공통 강화 설정(탄환 수 +4·속도 ×1.06·주기 ×0.88)과 패턴별 실제 효과 분리 — collapse(폭발탄 +4·폭발 속도 ×1.06·재발동 주기 ×0.88) · flip(재발동 주기 ×0.88만) · orbit(궤도탄 +4·궤도 2바퀴 회전 뒤 방출·방출 속도 ×1.06·재발동 주기 ×0.88) · compress(수축 깊이·실제 재발동 간격 450f 기본형과 동일 → 차이 없음 문구)",
+      "attackCodeChanges": 0
+    },
+    "def01": {
+      "fix": "d61ba4b — 단일 선택 상태(mirrorSelection) + 순수 전이 nextMirrorPracticeSelection + aria-pressed 단일 출처 mirrorPracticeOptionPressed · 방어적 우선순위 mirrorPracticeKindFrom 보존",
+      "regressionTest": "tests/mirrorPracticeSelectionDef01.test.ts 8,219건 (156 전이 · 2,379 시퀀스 · DEF-01 재현 10종 · 구조 가드)",
+      "selectionBrowserQa": {
+        "pass": 612,
+        "fail": 0,
+        "dbRequests": 0,
+        "pageErrors": 0,
+        "pairs": {
+          "total": 169,
+          "fails": 0
+        },
+        "triples": {
+          "total": 60,
+          "fails": 0
+        },
+        "startScenarioChecks": 8,
+        "viewports": [
+          "390x844",
+          "320x568",
+          "768x1024"
+        ],
+        "note": "실제 Chromium 클릭으로 13버튼 전이 쌍 169 전수·트리플 표본 60·시작 헤더/상태 바 일치·보이드 4패턴 강화 안내 320/390/768 레이아웃·기어 투척 정정 문구"
+      }
+    },
+    "reportNumberCorrection": {
+      "old": "800조합",
+      "corrected": "960조합 (4패턴×2티어×5단계×6사이클×2반격×2폭주) — 루프 전수 실행·불일치 0"
+    },
+    "rollbackContract": "후보별 커밋 분리 완료 · 전체 후보 역순 revert 기준선 복원 완료 · 모든 후보의 무조건적 독립 revert는 보장되지 않음(PC-01·PC-05 동일 TitleScreen 연속 수정)"
+  },
+  "p1InitialLoad": {
+    "script": "scripts/beta646InitialLoadQa.mjs · beta646InitialLoadAnalyze.mjs",
+    "method": "Beta 6.4.5(21c7c73 빌드) vs Beta 6.4.6 후보 dist — 같은 브라우저 세션 5회 교대(순서 회전) · 워밍업 1회 제외 · Desktop/Mobile CPU4×/Lowend CPU6×·Tablet(touch)/LargeFont(html 20px)",
+    "baselineDist": {
+      "file": "assets/index-CdMpLPqR.js",
+      "bytes": 288995
+    },
+    "candidateDist": {
+      "file": "assets/index-CRBaFjHa.js",
+      "bytes": 300484,
+      "deltaBytes": 11489,
+      "deltaPct": 3.98
+    },
+    "summary": {
+      "desktop": {
+        "titleDeltaPct": 0.7,
+        "practiceDeltaPct": -9.7,
+        "battleDeltaPct": -0.1,
+        "practiceFpsDeltaPct": 0,
+        "battleFpsDeltaPct": 0,
+        "layoutOk": true,
+        "layout": {
+          "pass": 10,
+          "total": 10,
+          "failed": []
+        },
+        "flags": [
+          "dclMs 중앙값 +6% (15.1→16ms)",
+          "loadMs 중앙값 +6% (15.1→16ms)"
+        ]
+      },
+      "mobile": {
+        "titleDeltaPct": -2,
+        "practiceDeltaPct": -11.4,
+        "battleDeltaPct": -4.9,
+        "practiceFpsDeltaPct": 0,
+        "battleFpsDeltaPct": 0,
+        "layoutOk": true,
+        "layout": {
+          "pass": 11,
+          "total": 11,
+          "failed": []
+        },
+        "flags": []
+      },
+      "lowend": {
+        "titleDeltaPct": -11.7,
+        "practiceDeltaPct": -19,
+        "battleDeltaPct": -3.9,
+        "practiceFpsDeltaPct": 0,
+        "battleFpsDeltaPct": 0,
+        "layoutOk": true,
+        "layout": {
+          "pass": 11,
+          "total": 11,
+          "failed": []
+        },
+        "flags": []
+      },
+      "tablet": {
+        "titleDeltaPct": 6.6,
+        "practiceDeltaPct": -2.1,
+        "battleDeltaPct": -0.2,
+        "practiceFpsDeltaPct": 0,
+        "battleFpsDeltaPct": 0,
+        "layoutOk": true,
+        "layout": {
+          "pass": 11,
+          "total": 11,
+          "failed": []
+        },
+        "flags": [
+          "titleInteractiveMs 중앙값 +6.6% (41.1→43.8ms)"
+        ]
+      },
+      "largefont": {
+        "titleDeltaPct": -0.7,
+        "practiceDeltaPct": 0.8,
+        "battleDeltaPct": -0.3,
+        "practiceFpsDeltaPct": 0,
+        "battleFpsDeltaPct": 0,
+        "layoutOk": true,
+        "layout": {
+          "pass": 11,
+          "total": 11,
+          "failed": []
+        },
+        "flags": []
+      }
+    },
+    "flaggedExamined": "desktop dclMs/loadMs +6%(+0.9ms, 15.1→16.0ms) · tablet titleInteractiveMs +6.6%(+2.7ms, 41.1→43.8ms) — 분포 겹침(desktop base 14.7~19.7 vs cand 15.1~18.0 · tablet base 33.4~47.9 vs cand 36.9~47.0), 절대량 ≤2.7ms, 다른 환경 title은 개선(lowend −11.7%·mobile −2.0%·largefont −0.7%) → 반복 가능한 중대 회귀 아님(배포 보류 사유 아님)",
+    "layoutAllPass": true,
+    "note": "초기 JS +11,489 B(+3.98%) — 16개 회피 안내·연습 상태 UI·DEF-01 선택 상태/전이. 기능 제거로 번들 축소 안 함."
+  },
+  "p2FinalGate": {
+    "suites": 34,
+    "totalChecks": 15446,
+    "pre": {
+      "rcZero": true,
+      "parsed": 15303
+    },
+    "post": {
+      "rcZero": true,
+      "parsed": 15303
+    },
+    "suiteCounts": {
+      "test:nickname": 76,
+      "test:auth": 67,
+      "test:chrono": 404,
+      "test:achievements": 51,
+      "test:void": 545,
+      "test:void-fade": 37,
+      "test:gear": 81,
+      "test:playtest": 91,
+      "test:gear-twin-room": 1398,
+      "test:gear-endless": 205,
+      "test:gear-endless-812": 485,
+      "test:void-dodge": 51,
+      "test:void-endless": 104,
+      "test:mirror": 984,
+      "test:mirror-generator": 255,
+      "test:mirror-render": 56,
+      "test:mirror-battle": 122,
+      "test:mirror-rampage": 31,
+      "test:sound": 139,
+      "test:records": 89,
+      "test:records-weblocks": 197,
+      "test:mirror-edge": 490,
+      "test:gear-balance-640": 55,
+      "test:mirror-sfx-timing": 37,
+      "test:records-backup-cmd024": 41,
+      "test:achievement-integrity-cmd025": 121,
+      "test:beta641-backup-boundary": 41,
+      "test:storage-notice-cmd028": 50,
+      "test:storage-lock-boundary-cmd029": 40,
+      "test:chrono-blade-cmd031": 277,
+      "test:counter-transform-cache-cmd040": 40,
+      "test:counter-cache-byte-cmd043": 34,
+      "test:practice-ux-cmd048": 533,
+      "test:mirror-selection-cmd049": 8219
+    },
+    "framePacer": {
+      "pass": 64,
+      "total": 64
+    },
+    "typecheck": "rc=0 (0 errors)",
+    "eslintSrc": "0 errors · 기존 warning 1(BossBattle.tsx:1274 exhaustive-deps) · 신규 0",
+    "eslintAll": "121 problems (111 errors, 10 warnings) = 기준선 121과 동일 · 신규 파일 기여 0",
+    "build": {
+      "index": "assets/index-CRBaFjHa.js",
+      "bytes": 300484,
+      "gzipBytes": 89870,
+      "patchNotes": "assets/PatchNotesModal-CIhZdDHJ.js 51,607 B",
+      "rotateNotice": "assets/RotateNotice-C7KqRqUQ.js 26,275 B",
+      "bossBattle": "assets/BossBattle-CHSX-MOC.js 36,299 B",
+      "gearKnightBattle": "assets/GearKnightBattle-Dkpds4RJ.js 34,232 B",
+      "voidBattle": "assets/VoidBattle-C-W0EEPT.js 50,167 B",
+      "mirrorBattle": "assets/MirrorBattle-CJBZ22CQ.js 54,588 B"
+    },
+    "audio5": "5/5 public=dist=21c7c73 불변",
+    "engineDigest": {
+      "equal": 54,
+      "total": 54,
+      "mismatches": [],
+      "engineFilesUnchanged": true,
+      "versionFinal": true,
+      "glitchRootZero": true
+    },
+    "practiceSessionsQa": {
+      "pass": 752,
+      "fail": 0,
+      "sessions": 32,
+      "mirrorAdvanced": 15,
+      "nonPractice": 12,
+      "dbRequests": 0,
+      "pageErrors": 0,
+      "storageUnchanged": true
+    },
+    "revertVerification": {
+      "method": "임시 worktree /workspace/BBS_beta_646_revert_tmp 에서 b845b5e·373ffd8·d61ba4b·2af30a0·b8af758·8067ead·0296b2b·2617d43·8e2f915·c25ba07·7561779 역순 git revert --no-commit",
+      "diffLinesVs21c7c73": 0,
+      "paths": [
+        "src",
+        "public",
+        "package.json",
+        "tests"
+      ]
+    },
+    "dbWrites": 0,
+    "glitchRoot": 0
+  },
+  "p3Deploy": {
+    "push": "21c7c73..b845b5e 일반 fast-forward push · 2026-12-29 15:59:31–15:59:34 KST · force 0 · 태그 조작 0",
+    "actions": {
+      "workflow": "Deploy to GitHub Pages",
+      "runId": 52468900402,
+      "status": "completed",
+      "conclusion": "success",
+      "createdAtKST": "15:59:36",
+      "buildKST": "15:59:43–16:00:06",
+      "deployKST": "16:00:13–16:00:22"
+    },
+    "pages": {
+      "index": "assets/index-nsATOgKH.js",
+      "bytes": 425008,
+      "sha256": "0d51c32b279bfbd9f8e0b6ad5b342381355a08bf0f53ce2f67d5746e37955ba6",
+      "has646": true,
+      "has645": false,
+      "note": "Supabase env 포함 빌드"
+    },
+    "vercel": {
+      "index": "assets/index-CRBaFjHa.js",
+      "bytes": 300484,
+      "sha256": "c0e990a20a0d4790b8257075730f7c745fd3807205d5a906d2fd3531e898b290",
+      "matchesLocalEnvlessBuild": true
+    }
+  },
+  "p4LiveSmoke": {
+    "script": "scripts/beta646LiveQa.mjs = 기존 Beta 6.4.5 72계약 + CMD-049 신규 10항(73~82) = 82",
+    "pages": {
+      "ok": true,
+      "pass": 82,
+      "required": 82,
+      "failed": [],
+      "dbGets": 20,
+      "dbWrites": 0,
+      "shots": 24,
+      "startedAt": "2026-12-29T07:06:04.688Z",
+      "finishedAt": "2026-12-29T07:07:10.847Z"
+    },
+    "vercel": {
+      "ok": true,
+      "pass": 82,
+      "required": 82,
+      "failed": [],
+      "dbGets": 0,
+      "dbWrites": 0,
+      "shots": 19,
+      "startedAt": "2026-12-29T07:07:14.726Z",
+      "finishedAt": "2026-12-29T07:08:22.049Z"
+    },
+    "newChecks": [
+      "live646_73_titleVersionPatch",
+      "live646_74_practiceSelect4Bosses",
+      "live646_75_tierNotesCorrected",
+      "live646_76_patternGuides16",
+      "live646_77_mirrorSelectionConflictResolved",
+      "live646_78_practiceEnterStatus4Bosses",
+      "live646_79_practiceDefeatRetryTitle",
+      "live646_80_mobilePracticeButtonsScroll",
+      "live646_81_noRecordOnPractice",
+      "live646_82_normalBattleNonRegression"
+    ]
+  },
+  "forcePush": false,
+  "gptReview": "PENDING",
+  "nextCommand": "PENDING"
+}

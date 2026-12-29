@@ -9,7 +9,7 @@
  *     - 기어 나이트: throw/slash만 강화 플래그가 작용, rotor/chain은 동일.
  *     - 보이드: 네 패턴 모두 강화 모디파이어가 적용(타이밍 포함).
  *     - 미러: 패턴·단계만 tier 적용, 무한 사이클·최종 폭주는 프로그램 동일, 반격 타이밍은 프로그램 미사용.
- *  C. 미러 선택값 우선순위(반격 > 폭주 > 사이클 > 단계 > 패턴)가 `mirrorPracticeKind`와 800조합 전부 일치하고
+ *  C. 미러 선택값 우선순위(반격 > 폭주 > 사이클 > 단계 > 패턴)가 `mirrorPracticeKind`와 960조합 전부 일치하고
  *     화면 라벨·강화형 적용 표시가 실제 실행과 어긋나지 않는다.
  *  D. PC-02/06/08 문구: 실제 적용 기본형/강화형·기록 미저장·미적용 사실 표시, 크로노 연습 시작 문구,
  *     회피 안내가 인트로/전투 상태에 중복 표시되지 않음.
@@ -293,7 +293,7 @@ function mulberry32(seed: number): () => number {
       }
     }
   }
-  equal('C 미러 800조합 화면 표시 = 실행 우선순위', mismatches, 0);
+  equal('C 미러 960조합 화면 표시 = 실행 우선순위', mismatches, 0);
   // 대표 충돌 조합(기존 선택값 경합 — 별도 결함 보고 대상, 동작은 바꾸지 않음):
   // 반격 타이밍을 켠 뒤 2단계를 누르면 값은 둘 다 남지만 실행/표시는 반격 타이밍이 우선한다.
   const conflict: PracticeUiConfig = { bossId: 'mirror', pattern: 'C1', tier: 'basic', mirrorStage: 2, mirrorCounterOnly: true };

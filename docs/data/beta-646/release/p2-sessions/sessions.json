@@ -1,0 +1,3601 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-049",
+    "kind": "practice-sessions-browser-qa(beta646)",
+    "note": "Chromium headless·실제 rAF·소리 없음. 시드 기록 1개·업적 1개가 든 localStorage에서 연습 세션 전후 불변 확인. /rest/v1 차단."
+  },
+  "storage": {
+    "before": {
+      "__qa_seeded__": "1",
+      "clocktower.achievements.v1": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"unlocks\":[{\"id\":\"chrono.cycle12.cleared\",\"bossId\":\"chrono\",\"difficulty\":\"impossible\",\"unlockedAt\":\"2026-12-28T00:00:00.000Z\",\"firstUnlockedAt\":\"2026-12-28T00:00:00.000Z\",\"metric\":{\"key\":\"cycle12SurvivalMs\",\"value\":12,\"threshold\":12},\"run\":{\"survivalMs\":600000,\"cycle\":12,\"stage\":4,\"outcome\":\"victory\"},\"schemaVersion\":1}],\"storage\":\"local\",\"notice\":null,\"pendingSave\":false,\"pendingReason\":null}",
+      "clocktower.records.best.v1": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"records\":[{\"key\":\"chrono:endless:impossible:survival\",\"bossId\":\"chrono\",\"mode\":\"endless\",\"difficulty\":\"impossible\",\"metric\":\"survival\",\"survivalMs\":123456,\"survivalSeconds\":123,\"cycle\":3,\"stage\":2,\"reachVersion\":2,\"hpLeft\":0,\"outcome\":\"defeat\",\"achievedAt\":\"2026-12-28T00:00:00.000Z\",\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"schemaVersion\":1,\"synced\":true,\"syncId\":\"seed-best-1\",\"syncedAt\":\"2026-12-28T00:00:00.000Z\"}],\"readOnly\":false,\"storage\":\"local\",\"pendingSave\":false,\"pendingReason\":null,\"notice\":null}"
+    },
+    "after": {
+      "__qa_seeded__": "1",
+      "clocktower.achievements.v1": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"unlocks\":[{\"id\":\"chrono.cycle12.cleared\",\"bossId\":\"chrono\",\"difficulty\":\"impossible\",\"unlockedAt\":\"2026-12-28T00:00:00.000Z\",\"firstUnlockedAt\":\"2026-12-28T00:00:00.000Z\",\"metric\":{\"key\":\"cycle12SurvivalMs\",\"value\":12,\"threshold\":12},\"run\":{\"survivalMs\":600000,\"cycle\":12,\"stage\":4,\"outcome\":\"victory\"},\"schemaVersion\":1}],\"storage\":\"local\",\"notice\":null,\"pendingSave\":false,\"pendingReason\":null}",
+      "clocktower.records.best.v1": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"records\":[{\"key\":\"chrono:endless:impossible:survival\",\"bossId\":\"chrono\",\"mode\":\"endless\",\"difficulty\":\"impossible\",\"metric\":\"survival\",\"survivalMs\":123456,\"survivalSeconds\":123,\"cycle\":3,\"stage\":2,\"reachVersion\":2,\"hpLeft\":0,\"outcome\":\"defeat\",\"achievedAt\":\"2026-12-28T00:00:00.000Z\",\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"schemaVersion\":1,\"synced\":true,\"syncId\":\"seed-best-1\",\"syncedAt\":\"2026-12-28T00:00:00.000Z\"}],\"readOnly\":false,\"storage\":\"local\",\"pendingSave\":false,\"pendingReason\":null,\"notice\":null}"
+    },
+    "unchanged": true,
+    "keys": [
+      "__qa_seeded__",
+      "clocktower.achievements.v1",
+      "clocktower.records.best.v1"
+    ]
+  },
+  "sessions": [
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "hands",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 시곗바늘",
+        "primary": "시곗바늘",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 시곗바늘 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 시곗바늘 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "시곗바늘 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 시곗바늘 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시곗바늘 탄환이 양쪽에서 날아온다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "시곗바늘 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시곗바늘 탄환이 양쪽에서 날아온다! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "hands",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 시곗바늘",
+        "primary": "시곗바늘",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 시곗바늘 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 시곗바늘 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "시곗바늘 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 시곗바늘 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시곗바늘 탄환이 양쪽에서 날아온다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "시곗바늘 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시곗바늘 탄환이 양쪽에서 날아온다! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "radial",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 방사형 탄막",
+        "primary": "방사형 탄막",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 방사형 탄막 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 방사형 탄막",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 방사형 탄막 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "방사형 탄막 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 방사형 탄막 방사형 탄막 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 방사형 탄막 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 방사형 탄막",
+        "paragraphs": [
+          "크로노가 사방으로 탄환을 쏜다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "방사형 탄막 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 방사형 탄막 방사형 탄막 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 크로노가 사방으로 탄환을 쏜다! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "radial",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 방사형 탄막",
+        "primary": "방사형 탄막",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 방사형 탄막 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 방사형 탄막",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 방사형 탄막 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "방사형 탄막 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 방사형 탄막 방사형 탄막 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 방사형 탄막 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 방사형 탄막",
+        "paragraphs": [
+          "크로노가 사방으로 탄환을 쏜다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "방사형 탄막 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 방사형 탄막 방사형 탄막 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 크로노가 사방으로 탄환을 쏜다! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "hourglass",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 모래시계",
+        "primary": "모래시계",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 모래시계 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 모래시계",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 모래시계 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "모래시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 모래시계 모래시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 모래시계 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 모래시계",
+        "paragraphs": [
+          "모래시계 탄환의 방향이 바뀐다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "모래시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 모래시계 모래시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 모래시계 탄환의 방향이 바뀐다! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "hourglass",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 모래시계",
+        "primary": "모래시계",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 모래시계 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 모래시계",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 모래시계 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "모래시계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 모래시계 모래시계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 모래시계 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 모래시계",
+        "paragraphs": [
+          "모래시계 탄환의 방향이 바뀐다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "모래시계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 모래시계 모래시계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 모래시계 탄환의 방향이 바뀐다! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "blades",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 검격 레이저",
+        "primary": "검격 레이저",
+        "tierStatus": "기본형(강화형과 동일)",
+        "intro": "연습모드 · 검격 레이저만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 검격 레이저",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 검격 레이저만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "검격 레이저 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 검격 레이저 검격 레이저 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 검격 레이저만 반복합니다. 기본형과 강화형의 차이가 없습니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 검격 레이저",
+        "paragraphs": [
+          "경고선을 피하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "검격 레이저 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 검격 레이저 검격 레이저 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 경고선을 피하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "blades",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 검격 레이저",
+        "primary": "검격 레이저",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "연습모드 · 검격 레이저만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 검격 레이저",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 검격 레이저만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "검격 레이저 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 검격 레이저 검격 레이저 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 검격 레이저만 반복합니다. 기본형과 강화형의 차이가 없습니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 검격 레이저",
+        "paragraphs": [
+          "경고선을 피하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "검격 레이저 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 검격 레이저 검격 레이저 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 경고선을 피하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "throw",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 기어 던지기",
+        "primary": "기어 던지기",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 기어 던지기 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 기어 던지기 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "기어 던지기 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 기어 던지기 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "기어 던지기 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 157,
+          "bottom": 445
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "throw",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 기어 던지기",
+        "primary": "기어 던지기",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 기어 던지기 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 기어 던지기 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "기어 던지기 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 기어 던지기 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "기어 던지기 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 157,
+          "bottom": 445
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "slash",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 검격",
+        "primary": "검격",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 검격 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 검격",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 검격 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "검격 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 검격 검격 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 검격 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 검격",
+        "paragraphs": [
+          "기어 검을 들어 올린다… 검격의 준비 동작을 보고 피하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "검격 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 157,
+          "bottom": 445
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 검격 검격 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어 검을 들어 올린다… 검격의 준비 동작을 보고 피하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "slash",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 검격",
+        "primary": "검격",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 검격 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 검격",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 검격 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "검격 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 검격 검격 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 검격 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 검격",
+        "paragraphs": [
+          "기어 검을 들어 올린다… 검격의 준비 동작을 보고 피하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "검격 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 157,
+          "bottom": 445
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 검격 검격 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어 검을 들어 올린다… 검격의 준비 동작을 보고 피하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "rotor",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 회전기어",
+        "primary": "회전기어",
+        "tierStatus": "기본형(강화형과 동일)",
+        "intro": "연습모드 · 회전기어만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 회전기어",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 회전기어만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "회전기어 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 회전기어 회전기어 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 회전기어만 반복합니다. 기본형과 강화형의 차이가 없습니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 회전기어",
+        "paragraphs": [
+          "거대 기어가 회전하기 시작한다! 이빨 사이의 통로를 찾아라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "회전기어 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 157,
+          "bottom": 445
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 회전기어 회전기어 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거대 기어가 회전하기 시작한다! 이빨 사이의 통로를 찾아라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "rotor",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 회전기어",
+        "primary": "회전기어",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "연습모드 · 회전기어만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 회전기어",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 회전기어만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "회전기어 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 175,
+          "bottom": 463
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 회전기어 회전기어 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 회전기어만 반복합니다. 기본형과 강화형의 차이가 없습니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 회전기어",
+        "paragraphs": [
+          "거대 기어가 회전하기 시작한다! 이빨 사이의 통로를 찾아라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "회전기어 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 165,
+          "bottom": 453
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 회전기어 회전기어 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거대 기어가 회전하기 시작한다! 이빨 사이의 통로를 찾아라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "chain",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 기어 톱니",
+        "primary": "기어 톱니",
+        "tierStatus": "기본형(강화형과 동일)",
+        "intro": "연습모드 · 기어 톱니만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 톱니",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 기어 톱니만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "기어 톱니 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 톱니 기어 톱니 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 기어 톱니만 반복합니다. 기본형과 강화형의 차이가 없습니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 톱니",
+        "paragraphs": [
+          "기어가 하나하나 맞물린다… 다음 공격을 예측하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "기어 톱니 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 톱니 기어 톱니 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어가 하나하나 맞물린다… 다음 공격을 예측하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "chain",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 기어 톱니",
+        "primary": "기어 톱니",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "연습모드 · 기어 톱니만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 톱니",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 기어 톱니만 반복합니다. 기본형과 강화형의 차이가 없습니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "기어 톱니 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 175,
+          "bottom": 463
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 톱니 기어 톱니 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 기어 톱니만 반복합니다. 기본형과 강화형의 차이가 없습니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 톱니",
+        "paragraphs": [
+          "기어가 하나하나 맞물린다… 다음 공격을 예측하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "기어 톱니 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 175,
+          "bottom": 463
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 톱니 기어 톱니 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어가 하나하나 맞물린다… 다음 공격을 예측하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "collapse",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 특이점 붕괴",
+        "primary": "특이점 붕괴",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 특이점 붕괴 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 특이점 붕괴 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "특이점 붕괴 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 특이점 붕괴 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "특이점이 수축한다! 파란 통로로 빠져나가라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "특이점 붕괴 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 특이점이 수축한다! 파란 통로로 빠져나가라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "collapse",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 특이점 붕괴",
+        "primary": "특이점 붕괴",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 특이점 붕괴 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 특이점 붕괴 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "특이점 붕괴 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 특이점 붕괴 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "특이점이 수축한다! 파란 통로로 빠져나가라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "특이점 붕괴 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 특이점이 수축한다! 파란 통로로 빠져나가라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "flip",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 중력 반전",
+        "primary": "중력 반전",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 중력 반전 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 중력 반전",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 중력 반전 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "중력 반전 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 중력 반전 중력 반전 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 중력 반전 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 중력 반전",
+        "paragraphs": [
+          "중력 방향이 뒤집힌다! 화살표를 보고 버텨라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "중력 반전 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 중력 반전 중력 반전 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 중력 방향이 뒤집힌다! 화살표를 보고 버텨라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "flip",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 중력 반전",
+        "primary": "중력 반전",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 중력 반전 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 중력 반전",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 중력 반전 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "중력 반전 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 중력 반전 중력 반전 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 중력 반전 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 중력 반전",
+        "paragraphs": [
+          "중력 방향이 뒤집힌다! 화살표를 보고 버텨라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "중력 반전 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 중력 반전 중력 반전 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 중력 방향이 뒤집힌다! 화살표를 보고 버텨라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "orbit",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 궤도 탄막",
+        "primary": "궤도 탄막",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 궤도 탄막 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 궤도 탄막",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 궤도 탄막 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "궤도 탄막 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 궤도 탄막 궤도 탄막 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 궤도 탄막 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 궤도 탄막",
+        "paragraphs": [
+          "궤도 탄막이 돌기 시작한다! 풀려나기 전에 자리를 잡아라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "궤도 탄막 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 궤도 탄막 궤도 탄막 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 궤도 탄막이 돌기 시작한다! 풀려나기 전에 자리를 잡아라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "orbit",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 궤도 탄막",
+        "primary": "궤도 탄막",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 궤도 탄막 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 궤도 탄막",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 궤도 탄막 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "궤도 탄막 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 궤도 탄막 궤도 탄막 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 궤도 탄막 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 궤도 탄막",
+        "paragraphs": [
+          "궤도 탄막이 돌기 시작한다! 풀려나기 전에 자리를 잡아라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "궤도 탄막 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 궤도 탄막 궤도 탄막 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 궤도 탄막이 돌기 시작한다! 풀려나기 전에 자리를 잡아라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "compress",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 공간 압축",
+        "primary": "공간 압축",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 공간 압축 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 공간 압축",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 공간 압축 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "공간 압축 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 공간 압축 공간 압축 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 공간 압축 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 공간 압축",
+        "paragraphs": [
+          "공간이 안쪽으로 눌린다! 안전 영역으로 이동하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "공간 압축 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 공간 압축 공간 압축 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공간이 안쪽으로 눌린다! 안전 영역으로 이동하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "void",
+        "pattern": "compress",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 공간 압축",
+        "primary": "공간 압축",
+        "tierStatus": "강화형",
+        "intro": "연습모드 · 공간 압축 강화형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 공간 압축",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 공간 압축 강화형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "공간 압축 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 공간 압축 공간 압축 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 공간 압축 강화형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 공간 압축",
+        "paragraphs": [
+          "공간이 안쪽으로 눌린다! 안전 영역으로 이동하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "공간 압축 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 166,
+          "bottom": 454
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 공간 압축 공간 압축 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공간이 안쪽으로 눌린다! 안전 영역으로 이동하라! 회피 중... 8s"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되감긴 시계",
+        "primary": "되감긴 시계",
+        "tierStatus": "기본형",
+        "intro": "되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되감긴 시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "1단계 — 되감긴 시계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되감긴 시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되감긴 시계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되감긴 시계",
+        "primary": "되감긴 시계",
+        "tierStatus": "강화형",
+        "intro": "되감긴 시계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되감긴 시계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되감긴 시계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되감긴 시계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "1단계 — 되감긴 시계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되감긴 시계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되감긴 시계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "G1",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되받은 검격",
+        "primary": "되받은 검격",
+        "tierStatus": "기본형",
+        "intro": "되받은 검격 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되받은 검격",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되받은 검격 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되받은 검격 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되받은 검격 되받은 검격 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되받은 검격 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되받은 검격",
+        "paragraphs": [
+          "1단계 — 되받은 검격 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되받은 검격 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되받은 검격 되받은 검격 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되받은 검격 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "G1",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되받은 검격",
+        "primary": "되받은 검격",
+        "tierStatus": "강화형",
+        "intro": "되받은 검격 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되받은 검격",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되받은 검격 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되받은 검격 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되받은 검격 되받은 검격 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되받은 검격 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되받은 검격",
+        "paragraphs": [
+          "1단계 — 되받은 검격 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되받은 검격 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되받은 검격 되받은 검격 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되받은 검격 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "V1",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되삼킨 특이점",
+        "primary": "되삼킨 특이점",
+        "tierStatus": "기본형",
+        "intro": "되삼킨 특이점 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되삼킨 특이점",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되삼킨 특이점 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되삼킨 특이점 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되삼킨 특이점 되삼킨 특이점 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되삼킨 특이점 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되삼킨 특이점",
+        "paragraphs": [
+          "1단계 — 되삼킨 특이점 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되삼킨 특이점 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되삼킨 특이점 되삼킨 특이점 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되삼킨 특이점 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "V1",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되삼킨 특이점",
+        "primary": "되삼킨 특이점",
+        "tierStatus": "강화형",
+        "intro": "되삼킨 특이점 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되삼킨 특이점",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되삼킨 특이점 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되삼킨 특이점 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되삼킨 특이점 되삼킨 특이점 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되삼킨 특이점 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되삼킨 특이점",
+        "paragraphs": [
+          "1단계 — 되삼킨 특이점 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되삼킨 특이점 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되삼킨 특이점 되삼킨 특이점 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되삼킨 특이점 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "M1",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 깨진 거울",
+        "primary": "깨진 거울",
+        "tierStatus": "기본형",
+        "intro": "깨진 거울 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 깨진 거울",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "깨진 거울 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "깨진 거울 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 깨진 거울 깨진 거울 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 깨진 거울 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 깨진 거울",
+        "paragraphs": [
+          "1단계 — 깨진 거울 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "깨진 거울 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 깨진 거울 깨진 거울 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 깨진 거울 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "M1",
+        "tier": "enhanced",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 깨진 거울",
+        "primary": "깨진 거울",
+        "tierStatus": "강화형",
+        "intro": "깨진 거울 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 깨진 거울",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "깨진 거울 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "깨진 거울 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 깨진 거울 깨진 거울 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 깨진 거울 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 깨진 거울",
+        "paragraphs": [
+          "1단계 — 깨진 거울 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "깨진 거울 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 깨진 거울 깨진 거울 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 깨진 거울 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    }
+  ],
+  "mirrorAdvanced": [
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": "2단계"
+      },
+      "expected": {
+        "header": "연습 · 2단계",
+        "primary": "2단계",
+        "tierStatus": "기본형",
+        "intro": "2단계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 2단계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "2단계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "2단계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 2단계 2단계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 2단계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 2단계",
+        "paragraphs": [
+          "1단계 — 2단계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "2단계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 2단계 2단계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 2단계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "2단계"
+      },
+      "expected": {
+        "header": "연습 · 2단계",
+        "primary": "2단계",
+        "tierStatus": "강화형",
+        "intro": "2단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 2단계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "2단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "2단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 2단계 2단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 2단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 2단계",
+        "paragraphs": [
+          "1단계 — 2단계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "2단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 2단계 2단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 2단계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "2단계"
+      },
+      "expected": {
+        "header": "연습 · 2단계",
+        "primary": "2단계",
+        "tierStatus": "강화형",
+        "intro": "2단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 2단계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "2단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "2단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 2단계 2단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 2단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 2단계",
+        "paragraphs": [
+          "1단계 — 2단계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "2단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 2단계 2단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 2단계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": "4단계"
+      },
+      "expected": {
+        "header": "연습 · 4단계",
+        "primary": "4단계",
+        "tierStatus": "기본형",
+        "intro": "4단계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 4단계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "4단계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "4단계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 4단계 4단계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 4단계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 4단계",
+        "paragraphs": [
+          "1단계 — 4단계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "4단계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 4단계 4단계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 4단계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "4단계"
+      },
+      "expected": {
+        "header": "연습 · 4단계",
+        "primary": "4단계",
+        "tierStatus": "강화형",
+        "intro": "4단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 4단계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "4단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "4단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 4단계 4단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 4단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 4단계",
+        "paragraphs": [
+          "1단계 — 4단계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "4단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 4단계 4단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 4단계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "4단계"
+      },
+      "expected": {
+        "header": "연습 · 4단계",
+        "primary": "4단계",
+        "tierStatus": "강화형",
+        "intro": "4단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 4단계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "4단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "4단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 4단계 4단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 4단계 연습 — 강화형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 4단계",
+        "paragraphs": [
+          "1단계 — 4단계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "4단계 강화형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 4단계 4단계 강화형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 4단계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": "4사이클"
+      },
+      "expected": {
+        "header": "연습 · 무한 4사이클",
+        "primary": "무한 4사이클",
+        "tierStatus": "기본형(강화형과 동일)",
+        "intro": "무한 4사이클 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 무한 4사이클",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "무한 4사이클 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "무한 4사이클 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 무한 4사이클 무한 4사이클 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 무한 4사이클 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 무한 4사이클",
+        "paragraphs": [
+          "1단계 — 무한 4사이클 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "무한 4사이클 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 무한 4사이클 무한 4사이클 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 무한 4사이클 반복 회피 중... 10s 패턴 다시 일시정지 +1f 프레임 30/600 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "4사이클"
+      },
+      "expected": {
+        "header": "연습 · 무한 4사이클",
+        "primary": "무한 4사이클",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "무한 4사이클 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 무한 4사이클",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "무한 4사이클 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "무한 4사이클 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 무한 4사이클 무한 4사이클 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 무한 4사이클 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 무한 4사이클",
+        "paragraphs": [
+          "1단계 — 무한 4사이클 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "무한 4사이클 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 140,
+          "bottom": 428
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 무한 4사이클 무한 4사이클 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 무한 4사이클 반복 회피 중... 10s 패턴 다시 일시정지 +1f 프레임 30/600 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "10사이클"
+      },
+      "expected": {
+        "header": "연습 · 무한 10사이클",
+        "primary": "무한 10사이클",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "무한 10사이클 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 무한 10사이클",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "무한 10사이클 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "무한 10사이클 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 무한 10사이클 무한 10사이클 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 무한 10사이클 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 무한 10사이클",
+        "paragraphs": [
+          "1단계 — 무한 10사이클 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "무한 10사이클 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 140,
+          "bottom": 428
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 무한 10사이클 무한 10사이클 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 무한 10사이클 반복 회피 중... 10s 패턴 다시 일시정지 +1f 프레임 30/600 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": "반격 타이밍만 연습"
+      },
+      "expected": {
+        "header": "연습 · 반격 타이밍",
+        "primary": "반격 타이밍",
+        "tierStatus": "기본형(강화형과 동일)",
+        "intro": "반격 타이밍 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 반격 타이밍",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "반격 타이밍 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "반격 타이밍 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 반격 타이밍 반격 타이밍 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 반격 타이밍 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 반격 타이밍",
+        "paragraphs": [
+          "반격 타이밍 연습 — 금빛 구간에서 공격하세요."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "공격!",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "반격 타이밍 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 126,
+          "bottom": 414
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 반격 타이밍 반격 타이밍 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 반격 타이밍 연습 — 금빛 구간에서 공격하세요. 공격! 패턴 다시 일시정지 +1f 프레임 0/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "반격 타이밍만 연습"
+      },
+      "expected": {
+        "header": "연습 · 반격 타이밍",
+        "primary": "반격 타이밍",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "반격 타이밍 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 반격 타이밍",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "반격 타이밍 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 반격 타이밍 반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 반격 타이밍 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 반격 타이밍",
+        "paragraphs": [
+          "반격 타이밍 연습 — 금빛 구간에서 공격하세요."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "공격!",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 135,
+          "bottom": 423
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 반격 타이밍 반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 반격 타이밍 연습 — 금빛 구간에서 공격하세요. 공격! 패턴 다시 일시정지 +1f 프레임 0/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "반격 타이밍만 연습"
+      },
+      "expected": {
+        "header": "연습 · 반격 타이밍",
+        "primary": "반격 타이밍",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "반격 타이밍 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 반격 타이밍",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "반격 타이밍 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 반격 타이밍 반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 반격 타이밍 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 반격 타이밍",
+        "paragraphs": [
+          "반격 타이밍 연습 — 금빛 구간에서 공격하세요."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "공격!",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 135,
+          "bottom": 423
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 반격 타이밍 반격 타이밍 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 반격 타이밍 연습 — 금빛 구간에서 공격하세요. 공격! 패턴 다시 일시정지 +1f 프레임 0/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": "최종 폭주 연습"
+      },
+      "expected": {
+        "header": "연습 · 최종 폭주",
+        "primary": "최종 폭주",
+        "tierStatus": "기본형(강화형과 동일)",
+        "intro": "최종 폭주 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 최종 폭주",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "최종 폭주 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "최종 폭주 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 169,
+          "bottom": 457
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 최종 폭주 최종 폭주 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 최종 폭주 연습 — 기본형(강화형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 최종 폭주",
+        "paragraphs": [
+          "1단계 — 최종 폭주 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "최종 폭주 기본형(강화형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 131,
+          "bottom": 419
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 최종 폭주 최종 폭주 기본형(강화형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 최종 폭주 반복 회피 중... 24s 패턴 다시 일시정지 +1f 프레임 30/1440 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "최종 폭주 연습"
+      },
+      "expected": {
+        "header": "연습 · 최종 폭주",
+        "primary": "최종 폭주",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "최종 폭주 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 최종 폭주",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "최종 폭주 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 최종 폭주 최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 최종 폭주 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 최종 폭주",
+        "paragraphs": [
+          "1단계 — 최종 폭주 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 140,
+          "bottom": 428
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 최종 폭주 최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 최종 폭주 반복 회피 중... 24s 패턴 다시 일시정지 +1f 프레임 30/1440 연습 · 기록 미저장"
+      }
+    },
+    {
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "enhanced",
+        "mirrorAction": "최종 폭주 연습"
+      },
+      "expected": {
+        "header": "연습 · 최종 폭주",
+        "primary": "최종 폭주",
+        "tierStatus": "강화형 미적용(기본형과 동일)",
+        "intro": "최종 폭주 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 최종 폭주",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "최종 폭주 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 177,
+          "bottom": 465
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 최종 폭주 최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 최종 폭주 연습 — 강화형 미적용(기본형과 동일) · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 최종 폭주",
+        "paragraphs": [
+          "1단계 — 최종 폭주 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 288,
+          "h": 288,
+          "top": 140,
+          "bottom": 428
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 최종 폭주 최종 폭주 강화형 미적용(기본형과 동일) 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 최종 폭주 반복 회피 중... 24s 패턴 다시 일시정지 +1f 프레임 30/1440 연습 · 기록 미저장"
+      }
+    }
+  ],
+  "nonPractice": [
+    {
+      "boss": "chrono",
+      "mode": "normal",
+      "header": "1단계 패턴",
+      "paragraphs": [
+        "시계탑의 관리자 크로노가 나타났다!",
+        "시계탑의 마지막 관리자",
+        "방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!"
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "chrono",
+      "mode": "impossible",
+      "header": "1단계 패턴",
+      "paragraphs": [
+        "시계탑의 관리자 크로노가 나타났다!",
+        "시계탑의 마지막 관리자",
+        "방향키로 하트를 움직여 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 크로노를 4번 맞히면 승리!"
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "chrono",
+      "mode": "endless",
+      "header": "1사이클 · 1단계",
+      "paragraphs": [
+        "시계탑의 관리자 크로노가 나타났다!",
+        "시계탑의 마지막 관리자",
+        "방향키로 하트를 움직여 탄막을 피하세요. 1~3단계를 버티고 반격한 뒤, 4단계를 넘기면 시간이 역행해 다음 사이클로 갑니다. 승리 없이 생존 시간만 겨룹니다."
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "gearknight",
+      "mode": "normal",
+      "header": "1단계 패턴",
+      "paragraphs": [
+        "기계 탑의 수호자 기어 나이트가 나타났다!",
+        "기계 탑의 수호자",
+        "방향키로 하트를 움직여 기어 공격을 피하세요. 반격 기회에 금빛 구간을 노려 기어 나이트를 4번 맞히면 승리!"
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "gearknight",
+      "mode": "impossible",
+      "header": "1단계 · 불가능",
+      "paragraphs": [
+        "기계 탑의 수호자 기어 나이트가 나타났다!",
+        "기계 탑의 수호자",
+        "4단계를 모두 넘기면 기어의 심장이 폭주합니다. 최종 폭주 22초를 버티면 마지막 반격 기회가 열립니다."
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "gearknight",
+      "mode": "endless",
+      "header": "사이클 1 · 1단계",
+      "paragraphs": [
+        "기계 탑의 수호자 기어 나이트가 나타났다!",
+        "기계 탑의 수호자",
+        "반격 없이 이어지는 공격을 버티며 생존 시간을 기록합니다. 승리는 없고, 4단계를 마치면 사이클이 오르며 기어가 거세집니다."
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "void",
+      "mode": "normal",
+      "header": "1단계 패턴",
+      "paragraphs": [
+        "공허의 지배자 보이드가 모습을 드러냈다!",
+        "공허의 지배자",
+        "방향키로 하트를 움직여 중력과 탄막을 피하세요. 반격 기회에 금빛 구간을 노려 보이드를 4번 맞히면 승리!"
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "void",
+      "mode": "impossible",
+      "header": "1단계 · 불가능",
+      "paragraphs": [
+        "공허의 지배자 보이드가 모습을 드러냈다!",
+        "공허의 지배자",
+        "4단계를 모두 넘기면 특이점이 폭주합니다. 2초 예고 뒤 22.9초 공격을 버티면 마지막 반격 기회가 열립니다."
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "void",
+      "mode": "endless",
+      "header": "사이클 1 · 1단계",
+      "paragraphs": [
+        "공허의 지배자 보이드가 모습을 드러냈다!",
+        "공허의 지배자",
+        "반격 없이 이어지는 중력·공간 공격을 버티며 생존 시간을 기록합니다. 4단계를 마치면 사이클이 오르며 공허가 거세집니다."
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "mirror",
+      "mode": "normal",
+      "header": "1단계 패턴",
+      "paragraphs": [
+        "거울의 수호자 미러가 모습을 드러냈다!",
+        "거울의 수호자",
+        "분신의 공격도 아프다. 순서를 봐 — 먼저 움직인 쪽이 본체다. 반격 창에는 본체만 유효하다.",
+        "다음: 1단계 · 이번 판 0/4 반격"
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "mirror",
+      "mode": "impossible",
+      "header": "1단계 · 불가능",
+      "paragraphs": [
+        "거울의 수호자 미러가 모습을 드러냈다!",
+        "거울의 수호자",
+        "분신의 공격도 아프다. 순서를 봐 — 먼저 움직인 쪽이 본체다. 반격 창에는 본체만 유효하다.",
+        "다음: 1단계 · 이번 판 0/4 반격"
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    },
+    {
+      "boss": "mirror",
+      "mode": "endless",
+      "header": "사이클 1 · 1단계",
+      "paragraphs": [
+        "거울의 수호자 미러가 모습을 드러냈다!",
+        "거울의 수호자",
+        "반격 없이 이어지는 복제 공격을 버티며 생존 시간을 기록합니다. 한 사이클을 넘기면 거울이 더 겹칩니다.",
+        "다음: 1단계 · 이번 판 0/4 반격"
+      ],
+      "buttons": [
+        "타이틀로",
+        "",
+        "전투 시작"
+      ],
+      "stripText": null
+    }
+  ],
+  "layoutBattles": [
+    {
+      "vp": "390x844",
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "hands",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 시곗바늘",
+        "primary": "시곗바늘",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 시곗바늘 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 시곗바늘 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "시곗바늘 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 272,
+          "bottom": 630
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 시곗바늘 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시곗바늘 탄환이 양쪽에서 날아온다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "시곗바늘 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 272,
+          "bottom": 630
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시곗바늘 탄환이 양쪽에서 날아온다! 회피 중... 8s"
+      }
+    },
+    {
+      "vp": "390x844",
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "throw",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 기어 던지기",
+        "primary": "기어 던지기",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 기어 던지기 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 기어 던지기 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "기어 던지기 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 272,
+          "bottom": 630
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 기어 던지기 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "기어 던지기 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 269,
+          "bottom": 627
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라! 회피 중... 8s"
+      }
+    },
+    {
+      "vp": "390x844",
+      "cfg": {
+        "boss": "void",
+        "pattern": "collapse",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 특이점 붕괴",
+        "primary": "특이점 붕괴",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 특이점 붕괴 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 특이점 붕괴 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "특이점 붕괴 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 272,
+          "bottom": 630
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 특이점 붕괴 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "특이점이 수축한다! 파란 통로로 빠져나가라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "특이점 붕괴 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 269,
+          "bottom": 627
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 특이점이 수축한다! 파란 통로로 빠져나가라! 회피 중... 8s"
+      }
+    },
+    {
+      "vp": "390x844",
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되감긴 시계",
+        "primary": "되감긴 시계",
+        "tierStatus": "기본형",
+        "intro": "되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되감긴 시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 272,
+          "bottom": 630
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "1단계 — 되감긴 시계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되감긴 시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 358,
+          "h": 358,
+          "top": 234,
+          "bottom": 592
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되감긴 시계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    },
+    {
+      "vp": "768x1024",
+      "cfg": {
+        "boss": "chrono",
+        "pattern": "hands",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 시곗바늘",
+        "primary": "시곗바늘",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 시곗바늘 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시계탑의 관리자 크로노가 나타났다!",
+          "시계탑의 마지막 관리자",
+          "연습모드 · 시곗바늘 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "시곗바늘 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 301,
+          "bottom": 781
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시계탑의 관리자 크로노가 나타났다! 시계탑의 마지막 관리자 크로노 연습모드 · 시곗바늘 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "시계탑의 관리자 크로노",
+        "headerLabel": "연습 · 시곗바늘",
+        "paragraphs": [
+          "시곗바늘 탄환이 양쪽에서 날아온다!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "시곗바늘 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 301,
+          "bottom": 781
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 시계탑의 관리자 크로노 연습 · 시곗바늘 시곗바늘 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 시곗바늘 탄환이 양쪽에서 날아온다! 회피 중... 8s"
+      }
+    },
+    {
+      "vp": "768x1024",
+      "cfg": {
+        "boss": "gearknight",
+        "pattern": "throw",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 기어 던지기",
+        "primary": "기어 던지기",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 기어 던지기 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기계 탑의 수호자 기어 나이트가 나타났다!",
+          "기계 탑의 수호자",
+          "연습모드 · 기어 던지기 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "기어 던지기 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 301,
+          "bottom": 781
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기계 탑의 수호자 기어 나이트가 나타났다! 기계 탑의 수호자 기어 나이트 연습모드 · 기어 던지기 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "기계 탑의 수호자 기어 나이트",
+        "headerLabel": "연습 · 기어 던지기",
+        "paragraphs": [
+          "기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "기어 던지기 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 301,
+          "bottom": 781
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어 나이트가 톱니바퀴를 던진다! 되돌아오는 궤적까지 조심하라! 회피 중... 8s"
+      }
+    },
+    {
+      "vp": "768x1024",
+      "cfg": {
+        "boss": "void",
+        "pattern": "collapse",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 특이점 붕괴",
+        "primary": "특이점 붕괴",
+        "tierStatus": "기본형",
+        "intro": "연습모드 · 특이점 붕괴 기본형만 반복합니다."
+      },
+      "introDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "공허의 지배자 보이드가 모습을 드러냈다!",
+          "공허의 지배자",
+          "연습모드 · 특이점 붕괴 기본형만 반복합니다."
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "특이점 붕괴 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 301,
+          "bottom": 781
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 공허의 지배자 보이드가 모습을 드러냈다! 공허의 지배자 보이드 연습모드 · 특이점 붕괴 기본형만 반복합니다. 연습 시작"
+      },
+      "battleDom": {
+        "h1": "공허의 지배자 보이드",
+        "headerLabel": "연습 · 특이점 붕괴",
+        "paragraphs": [
+          "특이점이 수축한다! 파란 통로로 빠져나가라!"
+        ],
+        "buttons": [
+          "타이틀로",
+          ""
+        ],
+        "stripText": "특이점 붕괴 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 301,
+          "bottom": 781
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 공허의 지배자 보이드 연습 · 특이점 붕괴 특이점 붕괴 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 특이점이 수축한다! 파란 통로로 빠져나가라! 회피 중... 8s"
+      }
+    },
+    {
+      "vp": "768x1024",
+      "cfg": {
+        "boss": "mirror",
+        "pattern": "C1",
+        "tier": "basic",
+        "mirrorAction": null
+      },
+      "expected": {
+        "header": "연습 · 되감긴 시계",
+        "primary": "되감긴 시계",
+        "tierStatus": "기본형",
+        "intro": "되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다."
+      },
+      "introDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "거울의 수호자 미러가 모습을 드러냈다!",
+          "거울의 수호자",
+          "되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다.",
+          "다음: 1단계 · 이번 판 0/4 반격"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "연습 시작"
+        ],
+        "stripText": "되감긴 시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 301,
+          "bottom": 781
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 거울의 수호자 미러가 모습을 드러냈다! 거울의 수호자 미러 되감긴 시계 연습 — 기본형 · 기록·업적·통계에 반영되지 않습니다. 패턴 다시·일시정지·+1f(프레임 관찰)를 쓸 수 있습니다. 다음: 1단계 · 이번 판 0/4 반격 연습 시작"
+      },
+      "battleDom": {
+        "h1": "거울의 수호자 미러",
+        "headerLabel": "연습 · 되감긴 시계",
+        "paragraphs": [
+          "1단계 — 되감긴 시계 반복"
+        ],
+        "buttons": [
+          "타이틀로",
+          "",
+          "패턴 다시",
+          "일시정지",
+          "+1f"
+        ],
+        "stripText": "되감긴 시계 기본형 기록 미저장",
+        "stripVisible": true,
+        "canvas": {
+          "w": 480,
+          "h": 480,
+          "top": 276,
+          "bottom": 756
+        },
+        "horizontalOverflow": false,
+        "bodyText": "타이틀로 거울의 수호자 미러 연습 · 되감긴 시계 되감긴 시계 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 1단계 — 되감긴 시계 반복 회피 중... 7s 패턴 다시 일시정지 +1f 프레임 30/450 연습 · 기록 미저장"
+      }
+    }
+  ],
+  "defeat": {
+    "defeated": true,
+    "elapsedMs": 9028,
+    "bodyText": "타이틀로 기계 탑의 수호자 기어 나이트 연습 · 기어 던지기 기어 던지기 기본형 기록 미저장 ♥ ♥ ♥ ♥ ♥ 기어의 톱니 사이에 갇혔다... 다시 도전하자. 패배... 기어의 톱니 사이에 갇혔다... 다시 도전하자. 연습 모드 · 기록 미저장 다시 도전 타이틀로",
+    "storageDuring": {
+      "__qa_seeded__": "1",
+      "clocktower.achievements.v1": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"unlocks\":[{\"id\":\"chrono.cycle12.cleared\",\"bossId\":\"chrono\",\"difficulty\":\"impossible\",\"unlockedAt\":\"2026-12-28T00:00:00.000Z\",\"firstUnlockedAt\":\"2026-12-28T00:00:00.000Z\",\"metric\":{\"key\":\"cycle12SurvivalMs\",\"value\":12,\"threshold\":12},\"run\":{\"survivalMs\":600000,\"cycle\":12,\"stage\":4,\"outcome\":\"victory\"},\"schemaVersion\":1}],\"storage\":\"local\",\"notice\":null,\"pendingSave\":false,\"pendingReason\":null}",
+      "clocktower.records.best.v1": "{\"schemaVersion\":1,\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"records\":[{\"key\":\"chrono:endless:impossible:survival\",\"bossId\":\"chrono\",\"mode\":\"endless\",\"difficulty\":\"impossible\",\"metric\":\"survival\",\"survivalMs\":123456,\"survivalSeconds\":123,\"cycle\":3,\"stage\":2,\"reachVersion\":2,\"hpLeft\":0,\"outcome\":\"defeat\",\"achievedAt\":\"2026-12-28T00:00:00.000Z\",\"updatedAt\":\"2026-12-28T00:00:00.000Z\",\"schemaVersion\":1,\"synced\":true,\"syncId\":\"seed-best-1\",\"syncedAt\":\"2026-12-28T00:00:00.000Z\"}],\"readOnly\":false,\"storage\":\"local\",\"pendingSave\":false,\"pendingReason\":null,\"notice\":null}"
+    }
+  },
+  "dbRequests": 0,
+  "pageErrors": [],
+  "checks": {
+    "pass": 752,
+    "fail": 0,
+    "failures": []
+  }
+}

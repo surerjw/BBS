@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-047",
+    "kind": "PLANNING / QA_ONLY",
+    "base": "origin/main 21c7c73 (Beta 6.4.5 44132bb)",
+    "worktree": "/workspace/BBS_next_update_plan_cmd047",
+    "branch": "tmp/next-update-plan-cmd047",
+    "date": "2026-12-29 KST"
+  },
+  "criteria": [
+    {
+      "id": 1,
+      "name": "기존 계획서 및 역사 기록 보존",
+      "pass": true,
+      "evidence": "docs/NEXT_UPDATE_PLAN_20261228.md·NEXT_UPDATE_PLAN_20261213.md·CHANGELOG.md·과거 원자료 무수정(`git diff 21c7c73 -- docs/NEXT_UPDATE_PLAN_20261228.md docs/NEXT_UPDATE_PLAN_20261213.md docs/CHANGELOG.md` 0줄). 신규 NEXT_UPDATE_PLAN_20261229.md 추가만."
+    },
+    {
+      "id": 2,
+      "name": "CMD-001~046 진행 상태 정리",
+      "pass": true,
+      "evidence": "docs/data/next-update-planning-cmd047/cmd-status-registry.json (46건: LIVE_PRODUCT 26 · LOCAL_ONLY_QA 16 · NOT_ADOPTED 3 · ANALYSIS_ONLY 1) · 보고서 §1"
+    },
+    {
+      "id": 3,
+      "name": "로컬 전용 QA 자산과 라이브 제품 변경 구분",
+      "pass": true,
+      "evidence": "docs/data/next-update-planning-cmd047/qa-asset-inventory.json (adoptedQaAssets·historicalQaBranches·alreadyLiveViaRelease) · 보고서 §1-2"
+    },
+    {
+      "id": 4,
+      "name": "신규 업데이트 계획서 작성",
+      "pass": true,
+      "evidence": "docs/NEXT_UPDATE_PLAN_20261229.md (8개 축 · 축별 기대 효과·실행 비용·영향 범위·필요 승인·검증 및 롤백 기준)"
+    },
+    {
+      "id": 5,
+      "name": "실행 가능·승인 필요·환경 의존 작업 분리",
+      "pass": true,
+      "evidence": "NEXT_UPDATE_PLAN_20261229.md §0 분류 범례·한 장 요약 · §1 지금/기다림 · §4 경계"
+    },
+    {
+      "id": 6,
+      "name": "4보스 연습모드 사용성 조사 완료",
+      "pass": true,
+      "evidence": "docs/data/next-update-planning-cmd047/practice-audit.json (10항목 · 4보스 × 320×568/390×844 · dbRequests 0 · pageErrors 0 · localStorage before/during/after {}) · shots 26장 · 보고서 §2"
+    },
+    {
+      "id": 7,
+      "name": "구체적인 개선 후보 및 검증 기준 작성",
+      "pass": true,
+      "evidence": "NEXT_UPDATE_PLAN_20261229.md 축 2 PC-01~08 (기대 효과·비용·영향 범위·검증 기준·롤백 기준) · 보고서 §2-2"
+    },
+    {
+      "id": 8,
+      "name": "무한모드 장기 콘텐츠 개선 후보 정리",
+      "pass": true,
+      "evidence": "NEXT_UPDATE_PLAN_20261229.md 축 5 LC-01~06 (BAL-08·09 근거 · 수치 상향 금지 · 설계 문서 한정) · 보고서 §3"
+    },
+    {
+      "id": 9,
+      "name": "미러 콘텐츠 완료 판정 대기 유지",
+      "pass": true,
+      "evidence": "NEXT_UPDATE_PLAN_20261229.md 축 1·2·3·7·§2 — FROZEN_PENDING_USER_FEEDBACK·완료 판정 없음·미러 밸런스 동결 유지 · 완료 판정 0"
+    },
+    {
+      "id": 10,
+      "name": "Glitch·Root 신규 구현 0",
+      "pass": true,
+      "evidence": "제품 diff 0줄(gate/product-diff.txt 0 B) · Glitch/Root 관련 코드·문서 구현 0 · NEXT_UPDATE_PLAN 축 7 보류 유지"
+    },
+    {
+      "id": 11,
+      "name": "제품 코드·버전·패치노트 변경 0",
+      "pass": true,
+      "evidence": "git diff 21c7c73 -- src public package.json 0줄 · TitleScreen Beta 6.4.5 · Beta 6.4.6 표기 0 · 패치노트 무수정 · package.json version 0.0.0 (gate/version-check.txt)"
+    },
+    {
+      "id": 12,
+      "name": "음원 변경·운영 DB 요청·push·배포 0",
+      "pass": true,
+      "evidence": "gate/audio-sha256.txt 5트랙 기준선 동일(title 280d1dba…·chrono 244c7506…·gearknight 26bad07e…·void 649d5956…·mirror dac87311…) · practice-audit dbRequests 0(/rest/v1 차단) · 원격 push/배포 0(로컬 커밋만)"
+    }
+  ],
+  "passed": 12,
+  "total": 12,
+  "extra": {
+    "practiceAudit": {
+      "dbRequests": 0,
+      "pageErrors": 0,
+      "viewports": [
+        "320x568",
+        "390x844"
+      ],
+      "bosses": [
+        "chrono",
+        "gearknight",
+        "void",
+        "mirror"
+      ],
+      "screenshots": 26
+    },
+    "build": {
+      "type": "env-less vite build (감사용 로컬 dist · gitignored)",
+      "entry": "index-CdMpLPqR.js",
+      "bytes": 288995,
+      "matchesBeta645Baseline": true
+    },
+    "historicalTestsRerun": false,
+    "note": "과거 검사 전체 재실행 없음. 연습모드 감사는 신규 P2 조사(실브라우저 정적 감사)이며 기존 테스트 스위트를 재실행하지 않았다."
+  },
+  "review": {
+    "cmd": "CMD-20261225-047",
+    "verdict": "COMPLETED",
+    "gate": "12/12 PASS",
+    "plan": "APPROVED — GPT REVIEW COMPLETED",
+    "nextCmd": "CMD-20261225-048",
+    "nextCmdStatus": "READY_FOR_NEXT_CYCLE",
+    "reviewFile": "docs/data/next-update-planning-cmd047/gpt_review_cmd047.txt",
+    "reviewChars": 9078,
+    "processSeconds": 49,
+    "correctionsApplied": [
+      "cmd-status-registry 5-state fields",
+      "QA asset management section",
+      "axis4 verification wording",
+      "axis6 rollback wording",
+      "no-rerun scope wording"
+    ],
+    "decisions": {
+      "firstBatch": [
+        "PC-05",
+        "PC-02",
+        "PC-01",
+        "PC-06(copy only)",
+        "PC-08"
+      ],
+      "separateCmd": [
+        "PC-04",
+        "PC-03",
+        "PC-07"
+      ],
+      "lcPriority": [
+        "LC-04",
+        "LC-01",
+        "LC-02",
+        "LC-05",
+        "LC-03",
+        "LC-06"
+      ]
+    }
+  }
+}
