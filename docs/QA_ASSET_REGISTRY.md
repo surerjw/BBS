@@ -12,7 +12,7 @@
 | QA-CMD045-HARNESS | CMD-20261225-045 | `0031b58` | `3bad91b` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(5파일, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
 | QA-CMD045-STATS-TEST | CMD-20261225-045 | `39f804c` | `f766fe0` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(2파일, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
 | QA-CMD045-UNUSED-CONST | CMD-20261225-045 | `ccd012e` | `fc3ec2b` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(1파일 −1줄, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
-| QA-CMD037-BASELINE-GUARD | CMD-20261225-037 | `d32a60e`(파일 1개 선별) | `f6ff2f8` | Beta 6.4.3 `2950c36` / main `2950c36` | 통합(`counterUiBoundaryQa013.mjs` +106/−1) | `INTEGRATED_LOCAL_CANDIDATE` |
+| QA-CMD037-BASELINE-GUARD | CMD-20261225-037 | `d32a60e`(파일 1개 선별) | `f6ff2f8` | Beta 6.4.3 릴리스 `c8e4cc4` / CMD-037 당시 main `2950c36` | 통합(`counterUiBoundaryQa013.mjs` +106/−1) | `INTEGRATED_LOCAL_CANDIDATE` |
 | QA-CMD046-ENV-GAMEPLAY | CMD-20261225-046 | `9cd6fb9` | `e7350be` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(21파일, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
 | QA-CMD046-REPORT | CMD-20261225-046 | `739fee1` | `ca51fa2` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(보고서 + 계획서 append) | `INTEGRATED_LOCAL_CANDIDATE` |
 | QA-CMD046-REVIEW | CMD-20261225-046 | `2d7253f` | `eb8271e` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(`gpt_review_cmd046.txt`·보고서 §4-1 정정·gate) | `INTEGRATED_LOCAL_CANDIDATE` |
@@ -42,7 +42,7 @@
 ### 2-2. QA-CMD045-STATS-TEST — 결정론적 통계·참조 수거 검증 124건
 
 - 최초 CMD: CMD-20261225-045 · 원본 `39f804c` → 통합 `f766fe0` · 기준 버전 Beta 6.4.5 `44132bb`
-- 실제 검증 결과: **124/124 PASS**(failed 0) · 커밋된 `p3/stats-test.json`과 재실행 `docs/data/qa-assets-integration-cmd050/p3/stats-test-rerun.json`의 `checks` 배열 완전 동일. 시험군 T0~T11(합성 타임스탬프 108건) + R0~R4(WeakRef GC·참조 16건).
+- 실제 검증 결과: **124/124 PASS**(failed 0) · 커밋된 `p3/stats-test.json`과 재실행 `docs/data/qa-assets-integration-cmd050/p3/stats-test-rerun.json`의 `checks` 배열 완전 동일. 시험군 **T0~T11 113건**(합성 타임스탬프: T0_spec 5 · T1 11 · T2 10 · T3 9 · T4 10 · T5 6 · T6 5 · T7 11 · T8 11 · T9 8 · T10 15 · T11 12) + **R0~R4 11건**(WeakRef GC·참조: R0 1 · R1 3 · R2 2 · R3 3 · R4 2) = **124건**(원본 `stats-test.json` 기준).
 - 재사용 방법: `node scripts/longRunQaInstrumentationCmd045StatsTest.mjs --out <출력.json>` — 외부 의존 없음. **공식 `npm test` 체인에는 미편입**(원 CMD-045도 미편입). 편입하려면 다음 CMD에서 `package.json` 스크립트 1개 추가(총 35스위트 15,570건으로 기록).
 - 이전 환경 제한·미검증: 합성 타임스탬프 기반 통계 알고리즘 검증이며 600초 실제 rAF 연속 시험 완료를 의미하지 않는다.
 
@@ -65,7 +65,7 @@
 
 ### 2-4. QA-CMD037-BASELINE-GUARD — 반격 UI 기준선 보호 가드
 
-- 최초 CMD: CMD-20261225-037(P4 채택 계약) · 원본 `d32a60e`의 `scripts/counterUiBoundaryQa013.mjs` 1파일만 선별 → 통합 `f6ff2f8` · 기준 버전 Beta 6.4.3 `2950c36`(main `2950c36`; main의 스크립트와 원본 부모가 동일해 diff 0 · CMD-037 head `05669a0` 파일과 동일).
+- 최초 CMD: CMD-20261225-037(P4 채택 계약) · 원본 `d32a60e`의 `scripts/counterUiBoundaryQa013.mjs` 1파일만 선별 → 통합 `f6ff2f8` · 기준 버전 Beta 6.4.3 릴리스 `c8e4cc4` / CMD-037 당시 main `2950c36`(main의 스크립트와 원본 부모가 동일해 diff 0 · CMD-037 head `05669a0` 파일과 동일).
 - 계약: ① 기준선 사전 검증(비교 계측 전) — 순수 벡터 fillText 기준선 `PURE_FILLTEXT_PRE_CMD012`(`ef05f05` · `counter.ts` SHA-256 `b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd` · 160 B)만 허용, 후보 A+B 스프라이트 캐시 트리·자기 자신 지정은 exit 3, 없는 경로 exit 2, 해시 불일치 exit 4 ② 기준선 종류·해시·커밋 기록 ③ 합성 E 검사 계약 유지(일반 허용 오차 8, 비기본 합성 ≤64 별도 조건, 비항등 변환 벡터 폴백) ④ 실제 실행 인자 기록(`effectiveArguments`) · 거부 JSON은 `officialResult:false`.
 - 실제 검증 결과: 정상 `/workspace/_cmd012_base` → **36/36 PASS · `officialResult:true` · `baselineCommitMatchesPinned:true`** · 거부 4종 **exit 3(self) · exit 3(candidate A+B) · exit 2(missing) · exit 4(hash mismatch)** 모두 통과. 증거 `docs/data/qa-assets-integration-cmd050/p4/baseline-guard/`.
 - 재사용 방법: `node scripts/counterUiBoundaryQa013.mjs --cand-dir . --base-dir /workspace/_cmd012_base --font /workspace/syslibs/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf --out <출력.json>` — 기준선은 반드시 `/workspace/_cmd012_base`만 사용.
@@ -162,7 +162,7 @@
 |---|---|---|---|
 | CMD-012 이전 | 기준선 커밋 `ef05f05bd649095f5d24f8ad70eb7a08be2a510b` | `/workspace/_cmd012_base` · `src/game/counter.ts` SHA-256 `b81b38589fff75892630d3e768b73c2f8542d61f7fe05b0ab8f8a2672dce14dd` · 160 B | 반격 UI 기준선 보호 가드가 유일하게 허용하는 기준선 |
 | CMD-013 | Beta 6.3.6 | `scripts/counterUiBoundaryQa013.mjs`(허용 오차 8 · 합성 E ≤64) | CMD-037 가드로 사전 검증 추가 |
-| CMD-037 | Beta 6.4.3 `2950c36` | 기준선 보호 가드(exit 2/3/4) · `BBS_long_run_continuous_cmd037` | CMD-050에서 스크립트 1개만 통합 |
+| CMD-037 | Beta 6.4.3 릴리스 `c8e4cc4` / 당시 main `2950c36` | 기준선 보호 가드(exit 2/3/4) · `BBS_long_run_continuous_cmd037` | CMD-050에서 스크립트 1개만 통합 |
 | CMD-042 | Beta 6.4.4 `5b5ce6a` | `BBS_heap_growth_cmd042`(`7733d35`) | 역사 보존(CMD-045가 결함 이어 개선) |
 | CMD-043 | Beta 6.4.5 `44132bb` | `tests/counterCacheByteAccountingCmd043.test.ts` 34건 | CMD-050에서 `OVERSIZED_BYTES` 1줄 제거 |
 | CMD-045 | Beta 6.4.5 `44132bb` / main `21c7c73` | `RQ_BOUNDED_SPEC`(링 3,600 · 1,101구간 · 33,204 B) · 시험 124건 | CMD-050에서 3커밋 통합 |
@@ -179,4 +179,5 @@
 
 ## 7. 변경 이력
 
-- **2026-12-29 · CMD-20261225-050**: 최초 작성. CMD-045 3커밋 + CMD-037 가드 1파일 + CMD-046 3커밋을 `tmp/qa-assets-integration-cmd050`에 통합(`INTEGRATED_LOCAL_CANDIDATE`). CMD-047은 `IN_MAIN` 확인·중복 0.
+- **2026-12-29 · CMD-20261225-050**: 최초 작성. CMD-045 3커밋 + CMD-037 가드 1파일 + CMD-046 3커밋을 `tmp/qa-assets-integration-cmd050`에 통합(`INTEGRATED_LOCAL_CANDIDATE`). CMD-047은 `IN_MAIN` 확인·중복 0. 보고서·등록부·gate.json은 별도 문서 커밋 `13b07c8`으로 기록.
+- **2026-12-29 · CMD-050 GPT 검수 결과 반영**(원문 `docs/data/qa-assets-integration-cmd050/gpt_review_cmd050.txt`): **기술 검수 합격 `COMPLETED`** · 18/18 · 통합 커밋 7개 채택 · 원격 main 통합 `APPROVED_FOR_NEXT_CYCLE`(실제 push는 CMD-051 P0 — 이번 사이클 push 0). 검수 지적 3건 반영: ① 시험군 세부 수치 정정(T0~T11 113 + R0~R4 11 = 124) ② CMD-037 기준 버전 표기 구분(Beta 6.4.3 릴리스 `c8e4cc4` / CMD-037 당시 main `2950c36`) ③ 문서·증거 커밋 `13b07c8` 확인(검수 기록은 별도 커밋). `IN_MAIN` 전환은 CMD-051 P0의 원격 반영 후에만 한다. 124건은 공식 체인과 분리 유지(34스위트 15,446건 그대로) — 변경 시·새 환경 장시간 QA 전에 필수 실행. 장시간 계약의 0.25ms 폭은 [0,100)ms 히스토그램 구간 한정(다른 구간·초과 버킷에 동일 오차 주장 금지).

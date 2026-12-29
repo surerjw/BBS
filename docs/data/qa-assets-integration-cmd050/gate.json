@@ -457,5 +457,51 @@
     "사람 플레이·실기기·Firefox/WebKit·HW GPU",
     "CMD-046 게이트 스크립트 재실행(역사 기준 21c7c73/Beta 6.4.5 고정)"
   ],
-  "finalRecord": "CMD-20261225-050: LOCAL_QA_CANDIDATE · PRODUCT_CHANGE 0 · PUSH 0 · NEXT: GPT REVIEW"
+  "finalRecord": "CMD-20261225-050: COMPLETED · TECHNICAL_REVIEW: PASS · QA_ASSET_CANDIDATE: ACCEPTED · MAIN_INTEGRATION: APPROVED_FOR_NEXT_CYCLE · OFFICIAL_TEST_CHAIN: 34 suites / 15,446 checks · QA_INSTRUMENTATION_TEST: 124/124 SEPARATE · CURRENT_LIVE: Beta 6.4.6 · VERSION_CHANGE: NO · NEXT_CMD: CMD-20261225-051 · NEXT_TASK: PRACTICE_MODE_UX_PHASE2 · SCOPE: PC-03 + PC-04 + VOID_COMPRESS_TIER_LABEL · NEXT_STATUS: QUEUED · QA_ASSET_PUSH: P0_ONLY · PRODUCT_CANDIDATE_PUSH: NOT_AUTHORIZED · PRODUCT_DEPLOYMENT: NOT_AUTHORIZED",
+  "gptReview": {
+    "reviewedAt": "2026-12-29 KST",
+    "source": "docs/data/qa-assets-integration-cmd050/gpt_review_cmd050.txt",
+    "verdict": "CMD-20261225-050: COMPLETED",
+    "technicalReview": "PASS",
+    "finalGate": "18/18 PASS",
+    "integrationCommitsAccepted": [
+      "3bad91b",
+      "f766fe0",
+      "fc3ec2b",
+      "f6ff2f8",
+      "e7350be",
+      "ca51fa2",
+      "eb8271e"
+    ],
+    "qaAssetCandidate": "ACCEPTED",
+    "mainIntegration": "APPROVED_FOR_NEXT_CYCLE",
+    "qaAssetPush": "P0_ONLY (CMD-051 P0)",
+    "officialTestChain": "34 suites / 15,446 checks (unchanged, not re-run in full)",
+    "qaInstrumentationTest": "124/124 SEPARATE (not in official chain)",
+    "correctionsApplied": [
+      "T0~T11 113 + R0~R4 11 = 124 test-case breakdown fixed in registry",
+      "CMD-037 baseline split: Beta 6.4.3 release c8e4cc4 / CMD-037 main 2950c36",
+      "document/evidence commit 13b07c8 + review record commit recorded separately"
+    ],
+    "trackingTransitions": {
+      "LONG_RUN_QA_INSTRUMENTATION_RETENTION_FOLLOWUP_PENDING": "RESOLVED_QA_ONLY -> RESOLVED_QA_ONLY — IN_MAIN after push",
+      "COUNTER_CACHE_TEST_UNUSED_CONST_FOLLOWUP_PENDING": "RESOLVED_QA_ONLY -> RESOLVED_QA_ONLY — IN_MAIN after push",
+      "COUNTER_UI_QA_BASELINE_GUARD_PENDING": "RESOLVED_QA_ONLY -> RESOLVED_QA_ONLY — IN_MAIN after push",
+      "PRACTICE_VOID_COMPRESS_TIER_LABEL_FOLLOWUP_PENDING": "CONFIRMED_FOLLOWUP -> CMD-051"
+    },
+    "currentLive": "Beta 6.4.6 b845b5e",
+    "versionChange": "NO"
+  },
+  "nextCommand": {
+    "cmd": "CMD-20261225-051",
+    "title": "연습모드 UX 개선 2차 — 반복 연습·일시정지·재도전 동선 개선",
+    "scope": "PC-03 + PC-04 + VOID_COMPRESS_TIER_LABEL",
+    "status": "QUEUED",
+    "type": "LOCAL_PRODUCT_CANDIDATE",
+    "baseline": "Beta 6.4.6 b845b5e",
+    "worktree": "/workspace/BBS_practice_ux_phase2_cmd051",
+    "branch": "tmp/practice-ux-phase2-cmd051",
+    "pushPolicy": "QA asset push P0 only; product candidate push/deployment NOT_AUTHORIZED",
+    "thisCycle": "RECORD_AND_REPORT_ONLY"
+  }
 }
