@@ -1,0 +1,542 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-060 P0-A/P0-B release fix browser QA",
+    "at": "2026-12-29T15:44:45.923Z",
+    "dist": {
+      "file": "index-CiHbnoPl.js",
+      "bytes": 304080
+    },
+    "browser": "chromium headless (playwright) · real rAF · env-less build served at /BBS/",
+    "injection": "QA fiber __qaForceDefeat · 결정적 생존 시간 __qaPatchClock (강제, 자연 플레이 아님)",
+    "db": "/rest/v1/** aborted · dbRequests counted"
+  },
+  "corrupt": {
+    "chrono": {
+      "earlyText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "lateText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "storedMs": 133000,
+      "backup": "{broken json"
+    },
+    "gearknight": {
+      "earlyText": "패배... 기어의 톱니에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "lateText": "패배... 기어의 톱니에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "storedMs": 133000,
+      "backup": "{broken json"
+    },
+    "void": {
+      "earlyText": "패배... 공허에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "lateText": "패배... 공허에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "storedMs": 133000,
+      "backup": "{broken json"
+    },
+    "mirror": {
+      "earlyText": "패배... 거울에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "lateText": "패배... 거울에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+      "storedMs": 133000,
+      "backup": "{broken json"
+    }
+  },
+  "storageUnavailable": {
+    "text": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 이 탭에만 보관 중 다시 도전 타이틀로"
+  },
+  "enterRegression": {
+    "chrono": {
+      "normal": {
+        "defeated": true,
+        "ov0Buttons": [
+          "다시 도전",
+          "타이틀로"
+        ],
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "second": {
+          "intro": true,
+          "canvas": 1,
+          "audioCtx": 1
+        }
+      },
+      "impossible": {
+        "defeated": true,
+        "focused": true,
+        "onTitle": true
+      },
+      "practice": {
+        "defeated": true,
+        "focused": true,
+        "restarted": {
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "toTitle": true
+      }
+    },
+    "gearknight": {
+      "normal": {
+        "defeated": true,
+        "ov0Buttons": [
+          "다시 도전",
+          "타이틀로"
+        ],
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "second": {
+          "intro": true,
+          "canvas": 1,
+          "audioCtx": 1
+        }
+      },
+      "impossible": {
+        "defeated": true,
+        "focused": true,
+        "onTitle": true
+      },
+      "practice": {
+        "defeated": true,
+        "focused": true,
+        "restarted": {
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "toTitle": true
+      }
+    },
+    "void": {
+      "normal": {
+        "defeated": true,
+        "ov0Buttons": [
+          "다시 도전",
+          "타이틀로"
+        ],
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "second": {
+          "intro": true,
+          "canvas": 1,
+          "audioCtx": 1
+        }
+      },
+      "impossible": {
+        "defeated": true,
+        "focused": true,
+        "onTitle": true
+      },
+      "practice": {
+        "defeated": true,
+        "focused": true,
+        "restarted": {
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "toTitle": true
+      }
+    },
+    "mirror": {
+      "normal": {
+        "defeated": true,
+        "ov0Buttons": [
+          "다시 도전",
+          "타이틀로"
+        ],
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "second": {
+          "intro": true,
+          "canvas": 1,
+          "audioCtx": 1
+        }
+      },
+      "impossible": {
+        "defeated": true,
+        "focused": true,
+        "onTitle": true
+      },
+      "practice": {
+        "defeated": true,
+        "focused": true,
+        "restarted": {
+          "defeatOverlay": false,
+          "canvas": 1
+        },
+        "toTitle": true
+      }
+    }
+  },
+  "keyboardExtra": {
+    "spaceRestart": {
+      "defeated": true,
+      "afterSpace": {
+        "intro": false,
+        "defeatOverlay": true,
+        "canvas": 1
+      }
+    }
+  },
+  "cycle12": {
+    "titleHasEarned": true,
+    "hiddenLeak": false
+  },
+  "checks": [
+    {
+      "name": "F1 chrono 손상 원문: '이번 전투 기록' + '기존 기록과 비교할 수 없습니다.' · '최고 기록 갱신!' 0 · '최초 기록' 0",
+      "ok": true,
+      "detail": {
+        "text": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "F2 chrono 제출 후 정상화(저장 133000·백업 보존) 후에도 unconfirmed 유지(reconcile 로 갱신 문구 전환 0)",
+      "ok": true,
+      "detail": {
+        "late": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+        "rec": {
+          "key": "chrono:endless:impossible:survival",
+          "bossId": "chrono",
+          "mode": "endless",
+          "difficulty": "impossible",
+          "metric": "survival",
+          "survivalMs": 133000,
+          "survivalSeconds": 133,
+          "cycle": 1,
+          "stage": 1,
+          "reachVersion": 2,
+          "hpLeft": 0,
+          "outcome": "defeat",
+          "achievedAt": "2026-12-29T15:44:47.708Z",
+          "updatedAt": "2026-12-29T15:44:47.708Z",
+          "schemaVersion": 1,
+          "synced": false,
+          "syncId": "007210ef-dbc2-429e-a700-506350b288da",
+          "syncedAt": null
+        },
+        "backup": "{broken json"
+      }
+    },
+    {
+      "name": "F3 chrono 손상 원문 결과 화면: '저장 완료' 거짓 성공 0 · 읽기 전용 안내 0",
+      "ok": true
+    },
+    {
+      "name": "F1 gearknight 손상 원문: '이번 전투 기록' + '기존 기록과 비교할 수 없습니다.' · '최고 기록 갱신!' 0 · '최초 기록' 0",
+      "ok": true,
+      "detail": {
+        "text": "패배... 기어의 톱니에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "F2 gearknight 제출 후 정상화(저장 133000·백업 보존) 후에도 unconfirmed 유지(reconcile 로 갱신 문구 전환 0)",
+      "ok": true,
+      "detail": {
+        "late": "패배... 기어의 톱니에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+        "rec": {
+          "key": "gearknight:endless:impossible:survival",
+          "bossId": "gearknight",
+          "mode": "endless",
+          "difficulty": "impossible",
+          "metric": "survival",
+          "survivalMs": 133000,
+          "survivalSeconds": 133,
+          "cycle": 1,
+          "stage": 1,
+          "reachVersion": 1,
+          "hpLeft": 0,
+          "outcome": "defeat",
+          "achievedAt": "2026-12-29T15:44:50.107Z",
+          "updatedAt": "2026-12-29T15:44:50.107Z",
+          "schemaVersion": 1,
+          "synced": false,
+          "syncId": "bf32d4bd-f496-48ce-bd8b-39d972f3473d",
+          "syncedAt": null
+        },
+        "backup": "{broken json"
+      }
+    },
+    {
+      "name": "F3 gearknight 손상 원문 결과 화면: '저장 완료' 거짓 성공 0 · 읽기 전용 안내 0",
+      "ok": true
+    },
+    {
+      "name": "F1 void 손상 원문: '이번 전투 기록' + '기존 기록과 비교할 수 없습니다.' · '최고 기록 갱신!' 0 · '최초 기록' 0",
+      "ok": true,
+      "detail": {
+        "text": "패배... 공허에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "F2 void 제출 후 정상화(저장 133000·백업 보존) 후에도 unconfirmed 유지(reconcile 로 갱신 문구 전환 0)",
+      "ok": true,
+      "detail": {
+        "late": "패배... 공허에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+        "rec": {
+          "key": "void:endless:impossible:survival",
+          "bossId": "void",
+          "mode": "endless",
+          "difficulty": "impossible",
+          "metric": "survival",
+          "survivalMs": 133000,
+          "survivalSeconds": 133,
+          "cycle": 1,
+          "stage": 1,
+          "reachVersion": 1,
+          "hpLeft": 0,
+          "outcome": "defeat",
+          "achievedAt": "2026-12-29T15:44:52.408Z",
+          "updatedAt": "2026-12-29T15:44:52.408Z",
+          "schemaVersion": 1,
+          "synced": false,
+          "syncId": "095ecd69-a71f-487e-889b-0237c7e3cb3b",
+          "syncedAt": null
+        },
+        "backup": "{broken json"
+      }
+    },
+    {
+      "name": "F3 void 손상 원문 결과 화면: '저장 완료' 거짓 성공 0 · 읽기 전용 안내 0",
+      "ok": true
+    },
+    {
+      "name": "F1 mirror 손상 원문: '이번 전투 기록' + '기존 기록과 비교할 수 없습니다.' · '최고 기록 갱신!' 0 · '최초 기록' 0",
+      "ok": true,
+      "detail": {
+        "text": "패배... 거울에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "F2 mirror 제출 후 정상화(저장 133000·백업 보존) 후에도 unconfirmed 유지(reconcile 로 갱신 문구 전환 0)",
+      "ok": true,
+      "detail": {
+        "late": "패배... 거울에 삼켜졌다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 다시 도전 타이틀로",
+        "rec": {
+          "key": "mirror:endless:impossible:survival",
+          "bossId": "mirror",
+          "mode": "endless",
+          "difficulty": "impossible",
+          "metric": "survival",
+          "survivalMs": 133000,
+          "survivalSeconds": 133,
+          "cycle": 1,
+          "stage": 1,
+          "reachVersion": 1,
+          "hpLeft": 0,
+          "outcome": "defeat",
+          "achievedAt": "2026-12-29T15:44:56.724Z",
+          "updatedAt": "2026-12-29T15:44:56.724Z",
+          "schemaVersion": 1,
+          "synced": false,
+          "syncId": "44f9b451-0300-4e80-9333-015e4f961b90",
+          "syncedAt": null
+        },
+        "backup": "{broken json"
+      }
+    },
+    {
+      "name": "F3 mirror 손상 원문 결과 화면: '저장 완료' 거짓 성공 0 · 읽기 전용 안내 0",
+      "ok": true
+    },
+    {
+      "name": "F4 저장소 불가(메모리 보관): unconfirmed 표시 · '최고 기록 갱신!' 0 · '이 탭에만 보관 중' 라벨 동반 · 거짓 성공 0",
+      "ok": true,
+      "detail": {
+        "text": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 이번 전투 기록 기존 기록과 비교할 수 없습니다. 이 탭에만 보관 중 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "K1 chrono 일반 결과: '다시 도전' 포커스+Enter → 해당 버튼 활성화(재시작 인트로)·canvas 1",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        }
+      }
+    },
+    {
+      "name": "K2 chrono 일반 결과: 포커스 없음 Enter(2회 반복) → 기존 재도전 1회·중복 전투 시작 0·canvas 1",
+      "ok": true,
+      "detail": {
+        "intro": true,
+        "canvas": 1,
+        "audioCtx": 1
+      }
+    },
+    {
+      "name": "K3 chrono 불가능 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K4 chrono 연습 결과: '같은 패턴 다시' 포커스+Enter → 같은 패턴 재시작·canvas 1",
+      "ok": true,
+      "detail": {
+        "defeatOverlay": false,
+        "canvas": 1
+      }
+    },
+    {
+      "name": "K5 chrono 연습 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K1 gearknight 일반 결과: '다시 도전' 포커스+Enter → 해당 버튼 활성화(재시작 인트로)·canvas 1",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        }
+      }
+    },
+    {
+      "name": "K2 gearknight 일반 결과: 포커스 없음 Enter(2회 반복) → 기존 재도전 1회·중복 전투 시작 0·canvas 1",
+      "ok": true,
+      "detail": {
+        "intro": true,
+        "canvas": 1,
+        "audioCtx": 1
+      }
+    },
+    {
+      "name": "K3 gearknight 불가능 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K4 gearknight 연습 결과: '같은 패턴 다시' 포커스+Enter → 같은 패턴 재시작·canvas 1",
+      "ok": true,
+      "detail": {
+        "defeatOverlay": false,
+        "canvas": 1
+      }
+    },
+    {
+      "name": "K5 gearknight 연습 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K1 void 일반 결과: '다시 도전' 포커스+Enter → 해당 버튼 활성화(재시작 인트로)·canvas 1",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        }
+      }
+    },
+    {
+      "name": "K2 void 일반 결과: 포커스 없음 Enter(2회 반복) → 기존 재도전 1회·중복 전투 시작 0·canvas 1",
+      "ok": true,
+      "detail": {
+        "intro": true,
+        "canvas": 1,
+        "audioCtx": 1
+      }
+    },
+    {
+      "name": "K3 void 불가능 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K4 void 연습 결과: '같은 패턴 다시' 포커스+Enter → 같은 패턴 재시작·canvas 1",
+      "ok": true,
+      "detail": {
+        "defeatOverlay": false,
+        "canvas": 1
+      }
+    },
+    {
+      "name": "K5 void 연습 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K1 mirror 일반 결과: '다시 도전' 포커스+Enter → 해당 버튼 활성화(재시작 인트로)·canvas 1",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "afterFocusedEnter": {
+          "intro": true,
+          "defeatOverlay": false,
+          "canvas": 1
+        }
+      }
+    },
+    {
+      "name": "K2 mirror 일반 결과: 포커스 없음 Enter(2회 반복) → 기존 재도전 1회·중복 전투 시작 0·canvas 1",
+      "ok": true,
+      "detail": {
+        "intro": true,
+        "canvas": 1,
+        "audioCtx": 1
+      }
+    },
+    {
+      "name": "K3 mirror 불가능 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K4 mirror 연습 결과: '같은 패턴 다시' 포커스+Enter → 같은 패턴 재시작·canvas 1",
+      "ok": true,
+      "detail": {
+        "defeatOverlay": false,
+        "canvas": 1
+      }
+    },
+    {
+      "name": "K5 mirror 연습 결과: '타이틀로' 포커스+Enter → 타이틀 복귀",
+      "ok": true
+    },
+    {
+      "name": "K6 크로노 일반 결과: Space 기존 계약 유지(포커스 버튼 네이티브 활성화 없음·중복 전투 시작 0·canvas 1)",
+      "ok": true,
+      "detail": {
+        "intro": false,
+        "defeatOverlay": true,
+        "canvas": 1
+      }
+    },
+    {
+      "name": "C1 chrono.cycle12.cleared 획득 업적: 타이틀 통합 카드에 '영원의 지배자' 표시(기존 지급 데이터 그대로)",
+      "ok": true
+    },
+    {
+      "name": "C2 미획득 히든 업적 이름·조건 비노출 유지",
+      "ok": true
+    }
+  ],
+  "dbRequests": 0,
+  "pageErrors": [],
+  "consoleErrors": [
+    "[Void DB] 패배 기록 저장 실패: ServerRecordsUnavailableError: Supabase environment variables are not configured.\n    at Yg (http://127.0.0.1:4890/BBS/assets/index-CiHbnoPl.js:9:64942)\n    at Object.current (http://127.0.0.1:4890/BBS/assets/VoidBattle-COnzirzh.js:1:32803)\n    at Q (http://127.0.0.1:4890/BBS/",
+    "[Void DB] 패배 기록 저장 실패: ServerRecordsUnavailableError: Supabase environment variables are not configured.\n    at Yg (http://127.0.0.1:4890/BBS/assets/index-CiHbnoPl.js:9:64942)\n    at Object.current (http://127.0.0.1:4890/BBS/assets/VoidBattle-COnzirzh.js:1:32803)\n    at Q (http://127.0.0.1:4890/BBS/",
+    "[Void DB] 패배 기록 저장 실패: ServerRecordsUnavailableError: Supabase environment variables are not configured.\n    at Yg (http://127.0.0.1:4890/BBS/assets/index-CiHbnoPl.js:9:64942)\n    at Object.current (http://127.0.0.1:4890/BBS/assets/VoidBattle-COnzirzh.js:1:32803)\n    at Q (http://127.0.0.1:4890/BBS/"
+  ],
+  "summary": {
+    "total": 36,
+    "passed": 36,
+    "failed": [],
+    "dbRequests": 0,
+    "pageErrors": 0,
+    "consoleErrors": 3,
+    "expectedEnvlessConsole": 3,
+    "unexpectedConsole": [],
+    "ok": true
+  }
+}

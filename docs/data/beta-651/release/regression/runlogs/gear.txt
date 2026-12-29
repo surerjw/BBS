@@ -1,0 +1,12 @@
+$ npm run test:gear
+# rc=0 elapsed=0.2s
+
+
+> vite-react-typescript-starter@0.0.0 test:gear
+> esbuild tests/gearKnight.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/gearKnight.test.mjs && node .tmp-test/gearKnight.test.mjs
+
+✓ gearKnight 테스트 81건 모두 통과
+
+  .tmp-test/gearKnight.test.mjs  25.3kb
+
+⚡ Done in 3ms

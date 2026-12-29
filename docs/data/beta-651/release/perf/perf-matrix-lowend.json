@@ -1,0 +1,3138 @@
+{
+  "env": "lowend",
+  "envLabel": "Lowend 320×568 dpr2 CPU 6×",
+  "runs": 5,
+  "at": "2026-12-29T16:08:33.779Z",
+  "baseline": {
+    "dist": "/workspace/BBS_beta_650_release_cmd055/dist"
+  },
+  "candidate": {
+    "dist": "/workspace/BBS_beta_651_release_cmd060/dist"
+  },
+  "agg": {
+    "base": {
+      "titleInteractiveMs": {
+        "median": 131.9,
+        "min": 117.4,
+        "max": 384.6,
+        "p95": 140.3,
+        "values": [
+          384.6,
+          130.6,
+          131.9,
+          140.3,
+          117.4
+        ]
+      },
+      "dclMs": {
+        "median": 62.3,
+        "min": 54.9,
+        "max": 293.2,
+        "p95": 71.9,
+        "values": [
+          293.2,
+          54.9,
+          61.4,
+          62.3,
+          71.9
+        ]
+      },
+      "loadMs": {
+        "median": 65.9,
+        "min": 58.2,
+        "max": 293.3,
+        "p95": 72.1,
+        "values": [
+          293.3,
+          58.2,
+          61.7,
+          65.9,
+          72.1
+        ]
+      },
+      "practiceEntryMs": {
+        "median": 282,
+        "min": 222,
+        "max": 317,
+        "p95": 299,
+        "values": [
+          236,
+          282,
+          222,
+          317,
+          299
+        ]
+      },
+      "firstEntry:chrono": {
+        "median": 464,
+        "min": 429,
+        "max": 464,
+        "p95": 464,
+        "values": [
+          464,
+          464,
+          429,
+          464,
+          434
+        ]
+      },
+      "reentry:chrono": {
+        "median": 373,
+        "min": 342,
+        "max": 394,
+        "p95": 378,
+        "values": [
+          364,
+          378,
+          373,
+          394,
+          342
+        ]
+      },
+      "result:chrono": {
+        "median": 236,
+        "min": 217,
+        "max": 284,
+        "p95": 239,
+        "values": [
+          284,
+          236,
+          239,
+          217,
+          230
+        ]
+      },
+      "firstEntry:gearknight": {
+        "median": 202,
+        "min": 186,
+        "max": 248,
+        "p95": 214,
+        "values": [
+          186,
+          214,
+          195,
+          202,
+          248
+        ]
+      },
+      "reentry:gearknight": {
+        "median": 309,
+        "min": 272,
+        "max": 329,
+        "p95": 315,
+        "values": [
+          309,
+          315,
+          308,
+          272,
+          329
+        ]
+      },
+      "result:gearknight": {
+        "median": 182,
+        "min": 175,
+        "max": 255,
+        "p95": 211,
+        "values": [
+          176,
+          211,
+          175,
+          182,
+          255
+        ]
+      },
+      "firstEntry:void": {
+        "median": 308,
+        "min": 295,
+        "max": 330,
+        "p95": 328,
+        "values": [
+          304,
+          308,
+          295,
+          328,
+          330
+        ]
+      },
+      "reentry:void": {
+        "median": 301,
+        "min": 269,
+        "max": 322,
+        "p95": 311,
+        "values": [
+          301,
+          311,
+          283,
+          269,
+          322
+        ]
+      },
+      "result:void": {
+        "median": 197,
+        "min": 172,
+        "max": 201,
+        "p95": 201,
+        "values": [
+          197,
+          175,
+          172,
+          201,
+          201
+        ]
+      },
+      "firstEntry:mirror": {
+        "median": 178,
+        "min": 170,
+        "max": 187,
+        "p95": 185,
+        "values": [
+          170,
+          187,
+          178,
+          185,
+          173
+        ]
+      },
+      "reentry:mirror": {
+        "median": 198,
+        "min": 181,
+        "max": 219,
+        "p95": 215,
+        "values": [
+          215,
+          198,
+          219,
+          191,
+          181
+        ]
+      },
+      "result:mirror": {
+        "median": 2104,
+        "min": 2063,
+        "max": 2133,
+        "p95": 2104,
+        "values": [
+          2104,
+          2091,
+          2104,
+          2133,
+          2063
+        ]
+      },
+      "longtasks": {
+        "perRun": [
+          {
+            "count": 10,
+            "totalMs": 806,
+            "maxMs": 167
+          },
+          {
+            "count": 3,
+            "totalMs": 193,
+            "maxMs": 88
+          },
+          {
+            "count": 3,
+            "totalMs": 183,
+            "maxMs": 77
+          },
+          {
+            "count": 4,
+            "totalMs": 276,
+            "maxMs": 104
+          },
+          {
+            "count": 3,
+            "totalMs": 226,
+            "maxMs": 112
+          }
+        ],
+        "totalCount": 23,
+        "maxMs": 167
+      }
+    },
+    "cand": {
+      "titleInteractiveMs": {
+        "median": 132.1,
+        "min": 127.6,
+        "max": 137.2,
+        "p95": 134.9,
+        "values": [
+          137.2,
+          130.5,
+          132.1,
+          134.9,
+          127.6
+        ]
+      },
+      "dclMs": {
+        "median": 55.1,
+        "min": 52.8,
+        "max": 56.6,
+        "p95": 55.5,
+        "values": [
+          56.6,
+          54.8,
+          55.5,
+          55.1,
+          52.8
+        ]
+      },
+      "loadMs": {
+        "median": 58.9,
+        "min": 55.2,
+        "max": 59.6,
+        "p95": 59.2,
+        "values": [
+          59.6,
+          58,
+          58.9,
+          59.2,
+          55.2
+        ]
+      },
+      "practiceEntryMs": {
+        "median": 235,
+        "min": 226,
+        "max": 252,
+        "p95": 249,
+        "values": [
+          226,
+          235,
+          249,
+          252,
+          229
+        ]
+      },
+      "firstEntry:chrono": {
+        "median": 419,
+        "min": 406,
+        "max": 452,
+        "p95": 429,
+        "values": [
+          429,
+          406,
+          452,
+          419,
+          411
+        ]
+      },
+      "reentry:chrono": {
+        "median": 376,
+        "min": 325,
+        "max": 409,
+        "p95": 389,
+        "values": [
+          409,
+          355,
+          325,
+          389,
+          376
+        ]
+      },
+      "result:chrono": {
+        "median": 222,
+        "min": 203,
+        "max": 242,
+        "p95": 235,
+        "values": [
+          222,
+          203,
+          207,
+          242,
+          235
+        ]
+      },
+      "firstEntry:gearknight": {
+        "median": 194,
+        "min": 183,
+        "max": 226,
+        "p95": 198,
+        "values": [
+          194,
+          183,
+          185,
+          226,
+          198
+        ]
+      },
+      "reentry:gearknight": {
+        "median": 297,
+        "min": 283,
+        "max": 321,
+        "p95": 300,
+        "values": [
+          300,
+          296,
+          297,
+          321,
+          283
+        ]
+      },
+      "result:gearknight": {
+        "median": 190,
+        "min": 162,
+        "max": 229,
+        "p95": 190,
+        "values": [
+          162,
+          190,
+          187,
+          190,
+          229
+        ]
+      },
+      "firstEntry:void": {
+        "median": 330,
+        "min": 287,
+        "max": 346,
+        "p95": 331,
+        "values": [
+          287,
+          346,
+          306,
+          330,
+          331
+        ]
+      },
+      "reentry:void": {
+        "median": 290,
+        "min": 259,
+        "max": 311,
+        "p95": 297,
+        "values": [
+          259,
+          288,
+          290,
+          311,
+          297
+        ]
+      },
+      "result:void": {
+        "median": 201,
+        "min": 189,
+        "max": 203,
+        "p95": 201,
+        "values": [
+          189,
+          201,
+          201,
+          199,
+          203
+        ]
+      },
+      "firstEntry:mirror": {
+        "median": 190,
+        "min": 170,
+        "max": 204,
+        "p95": 195,
+        "values": [
+          190,
+          195,
+          170,
+          185,
+          204
+        ]
+      },
+      "reentry:mirror": {
+        "median": 204,
+        "min": 183,
+        "max": 226,
+        "p95": 223,
+        "values": [
+          204,
+          196,
+          183,
+          226,
+          223
+        ]
+      },
+      "result:mirror": {
+        "median": 2109,
+        "min": 2052,
+        "max": 2128,
+        "p95": 2121,
+        "values": [
+          2052,
+          2128,
+          2109,
+          2074,
+          2121
+        ]
+      },
+      "longtasks": {
+        "perRun": [
+          {
+            "count": 3,
+            "totalMs": 229,
+            "maxMs": 107
+          },
+          {
+            "count": 3,
+            "totalMs": 186,
+            "maxMs": 81
+          },
+          {
+            "count": 2,
+            "totalMs": 141,
+            "maxMs": 88
+          },
+          {
+            "count": 4,
+            "totalMs": 282,
+            "maxMs": 82
+          },
+          {
+            "count": 2,
+            "totalMs": 149,
+            "maxMs": 82
+          }
+        ],
+        "totalCount": 14,
+        "maxMs": 107
+      }
+    }
+  },
+  "paired": [
+    {
+      "round": 1,
+      "titleInteractiveMs": -247.4,
+      "dclMs": -236.6,
+      "loadMs": -233.7,
+      "practiceEntryMs": -10,
+      "firstEntry:chrono": -35,
+      "reentry:chrono": 45,
+      "result:chrono": -62,
+      "firstEntry:gearknight": 8,
+      "reentry:gearknight": -9,
+      "result:gearknight": -14,
+      "firstEntry:void": -17,
+      "reentry:void": -42,
+      "result:void": -8,
+      "firstEntry:mirror": 20,
+      "reentry:mirror": -11,
+      "result:mirror": -52
+    },
+    {
+      "round": 2,
+      "titleInteractiveMs": -0.1,
+      "dclMs": -0.1,
+      "loadMs": -0.2,
+      "practiceEntryMs": -47,
+      "firstEntry:chrono": -58,
+      "reentry:chrono": -23,
+      "result:chrono": -33,
+      "firstEntry:gearknight": -31,
+      "reentry:gearknight": -19,
+      "result:gearknight": -21,
+      "firstEntry:void": 38,
+      "reentry:void": -23,
+      "result:void": 26,
+      "firstEntry:mirror": 8,
+      "reentry:mirror": -2,
+      "result:mirror": 37
+    },
+    {
+      "round": 3,
+      "titleInteractiveMs": 0.2,
+      "dclMs": -5.9,
+      "loadMs": -2.8,
+      "practiceEntryMs": 27,
+      "firstEntry:chrono": 23,
+      "reentry:chrono": -48,
+      "result:chrono": -32,
+      "firstEntry:gearknight": -10,
+      "reentry:gearknight": -11,
+      "result:gearknight": 12,
+      "firstEntry:void": 11,
+      "reentry:void": 7,
+      "result:void": 29,
+      "firstEntry:mirror": -8,
+      "reentry:mirror": -36,
+      "result:mirror": 5
+    },
+    {
+      "round": 4,
+      "titleInteractiveMs": -5.4,
+      "dclMs": -7.2,
+      "loadMs": -6.7,
+      "practiceEntryMs": -65,
+      "firstEntry:chrono": -45,
+      "reentry:chrono": -5,
+      "result:chrono": 25,
+      "firstEntry:gearknight": 24,
+      "reentry:gearknight": 49,
+      "result:gearknight": 8,
+      "firstEntry:void": 2,
+      "reentry:void": 42,
+      "result:void": -2,
+      "firstEntry:mirror": 0,
+      "reentry:mirror": 35,
+      "result:mirror": -59
+    },
+    {
+      "round": 5,
+      "titleInteractiveMs": 10.2,
+      "dclMs": -19.1,
+      "loadMs": -16.9,
+      "practiceEntryMs": -70,
+      "firstEntry:chrono": -23,
+      "reentry:chrono": 34,
+      "result:chrono": 5,
+      "firstEntry:gearknight": -50,
+      "reentry:gearknight": -46,
+      "result:gearknight": -26,
+      "firstEntry:void": 1,
+      "reentry:void": -25,
+      "result:void": 2,
+      "firstEntry:mirror": 31,
+      "reentry:mirror": 42,
+      "result:mirror": 58
+    }
+  ],
+  "pairedMedians": {
+    "titleInteractiveMs": -0.1,
+    "dclMs": -7.2,
+    "loadMs": -6.7,
+    "practiceEntryMs": -47,
+    "firstEntry:chrono": -35,
+    "reentry:chrono": -5,
+    "result:chrono": -32,
+    "firstEntry:gearknight": -10,
+    "reentry:gearknight": -11,
+    "result:gearknight": -14,
+    "firstEntry:void": 2,
+    "reentry:void": -23,
+    "result:void": 2,
+    "firstEntry:mirror": 8,
+    "reentry:mirror": -2,
+    "result:mirror": 5
+  },
+  "changes": {
+    "titleInteractiveMs": {
+      "baseMedian": 131.9,
+      "candMedian": 132.1,
+      "deltaMs": 0.2,
+      "pct": 0.15,
+      "pairedMedianMs": -0.1
+    },
+    "dclMs": {
+      "baseMedian": 62.3,
+      "candMedian": 55.1,
+      "deltaMs": -7.2,
+      "pct": -11.56,
+      "pairedMedianMs": -7.2
+    },
+    "loadMs": {
+      "baseMedian": 65.9,
+      "candMedian": 58.9,
+      "deltaMs": -7,
+      "pct": -10.62,
+      "pairedMedianMs": -6.7
+    },
+    "practiceEntryMs": {
+      "baseMedian": 282,
+      "candMedian": 235,
+      "deltaMs": -47,
+      "pct": -16.67,
+      "pairedMedianMs": -47
+    },
+    "firstEntry:chrono": {
+      "baseMedian": 464,
+      "candMedian": 419,
+      "deltaMs": -45,
+      "pct": -9.7,
+      "pairedMedianMs": -35
+    },
+    "reentry:chrono": {
+      "baseMedian": 373,
+      "candMedian": 376,
+      "deltaMs": 3,
+      "pct": 0.8,
+      "pairedMedianMs": -5
+    },
+    "result:chrono": {
+      "baseMedian": 236,
+      "candMedian": 222,
+      "deltaMs": -14,
+      "pct": -5.93,
+      "pairedMedianMs": -32
+    },
+    "firstEntry:gearknight": {
+      "baseMedian": 202,
+      "candMedian": 194,
+      "deltaMs": -8,
+      "pct": -3.96,
+      "pairedMedianMs": -10
+    },
+    "reentry:gearknight": {
+      "baseMedian": 309,
+      "candMedian": 297,
+      "deltaMs": -12,
+      "pct": -3.88,
+      "pairedMedianMs": -11
+    },
+    "result:gearknight": {
+      "baseMedian": 182,
+      "candMedian": 190,
+      "deltaMs": 8,
+      "pct": 4.4,
+      "pairedMedianMs": -14
+    },
+    "firstEntry:void": {
+      "baseMedian": 308,
+      "candMedian": 330,
+      "deltaMs": 22,
+      "pct": 7.14,
+      "pairedMedianMs": 2
+    },
+    "reentry:void": {
+      "baseMedian": 301,
+      "candMedian": 290,
+      "deltaMs": -11,
+      "pct": -3.65,
+      "pairedMedianMs": -23
+    },
+    "result:void": {
+      "baseMedian": 197,
+      "candMedian": 201,
+      "deltaMs": 4,
+      "pct": 2.03,
+      "pairedMedianMs": 2
+    },
+    "firstEntry:mirror": {
+      "baseMedian": 178,
+      "candMedian": 190,
+      "deltaMs": 12,
+      "pct": 6.74,
+      "pairedMedianMs": 8
+    },
+    "reentry:mirror": {
+      "baseMedian": 198,
+      "candMedian": 204,
+      "deltaMs": 6,
+      "pct": 3.03,
+      "pairedMedianMs": -2
+    },
+    "result:mirror": {
+      "baseMedian": 2104,
+      "candMedian": 2109,
+      "deltaMs": 5,
+      "pct": 0.24,
+      "pairedMedianMs": 5
+    }
+  },
+  "costByStage": {
+    "title": {
+      "base": {
+        "files": [
+          {
+            "file": "index-DEuNESwI.js",
+            "bytes": 302842,
+            "gzip": 90371
+          },
+          {
+            "file": "index-DaiR7ANZ.css",
+            "bytes": 41438,
+            "gzip": 7492
+          }
+        ],
+        "bytes": 344280,
+        "gzip": 97863
+      },
+      "cand": {
+        "files": [
+          {
+            "file": "index-CiHbnoPl.js",
+            "bytes": 304080,
+            "gzip": 90930
+          },
+          {
+            "file": "index-DvGzmn2J.css",
+            "bytes": 41381,
+            "gzip": 7486
+          },
+          {
+            "file": "BossBattle-CBYwR6Pf.js",
+            "bytes": 41866,
+            "gzip": 12973
+          },
+          {
+            "file": "RotateNotice-CmuVjRsu.js",
+            "bytes": 30217,
+            "gzip": 10524
+          },
+          {
+            "file": "counterPractice-Cn003xqy.js",
+            "bytes": 26558,
+            "gzip": 8909
+          }
+        ],
+        "bytes": 444102,
+        "gzip": 130822
+      },
+      "deltaBytes": 99822,
+      "deltaGzip": 32959
+    },
+    "firstEntry:chrono": {
+      "base": {
+        "files": [
+          {
+            "file": "BossBattle-D15z-e-A.js",
+            "bytes": 41773,
+            "gzip": 12969
+          },
+          {
+            "file": "RotateNotice-BVytX9YG.js",
+            "bytes": 26275,
+            "gzip": 9339
+          },
+          {
+            "file": "counterPractice-BJbHtQXv.js",
+            "bytes": 26558,
+            "gzip": 8911
+          },
+          {
+            "file": "gearKnightCurve-CaP2730I.js",
+            "bytes": 4480,
+            "gzip": 1170
+          }
+        ],
+        "bytes": 99086,
+        "gzip": 32389
+      },
+      "cand": {
+        "files": [
+          {
+            "file": "gearKnightCurve-CaP2730I.js",
+            "bytes": 4480,
+            "gzip": 1170
+          }
+        ],
+        "bytes": 4480,
+        "gzip": 1170
+      },
+      "deltaBytes": -94606,
+      "deltaGzip": -31219
+    },
+    "result:chrono": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "reentry:chrono": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "toTitle:chrono": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "firstEntry:gearknight": {
+      "base": {
+        "files": [
+          {
+            "file": "GearKnightBattle-B9Zg3LJY.js",
+            "bytes": 39740,
+            "gzip": 12464
+          }
+        ],
+        "bytes": 39740,
+        "gzip": 12464
+      },
+      "cand": {
+        "files": [
+          {
+            "file": "GearKnightBattle-mieJKnM_.js",
+            "bytes": 39727,
+            "gzip": 12456
+          }
+        ],
+        "bytes": 39727,
+        "gzip": 12456
+      },
+      "deltaBytes": -13,
+      "deltaGzip": -8
+    },
+    "result:gearknight": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "reentry:gearknight": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "toTitle:gearknight": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "firstEntry:void": {
+      "base": {
+        "files": [
+          {
+            "file": "VoidBattle-CxbKh7b_.js",
+            "bytes": 55548,
+            "gzip": 17796
+          }
+        ],
+        "bytes": 55548,
+        "gzip": 17796
+      },
+      "cand": {
+        "files": [
+          {
+            "file": "VoidBattle-COnzirzh.js",
+            "bytes": 55470,
+            "gzip": 17755
+          }
+        ],
+        "bytes": 55470,
+        "gzip": 17755
+      },
+      "deltaBytes": -78,
+      "deltaGzip": -41
+    },
+    "result:void": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "reentry:void": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "toTitle:void": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "firstEntry:mirror": {
+      "base": {
+        "files": [
+          {
+            "file": "MirrorBattle-dmbsTbrh.js",
+            "bytes": 55487,
+            "gzip": 17797
+          }
+        ],
+        "bytes": 55487,
+        "gzip": 17797
+      },
+      "cand": {
+        "files": [
+          {
+            "file": "MirrorBattle-Bwxm0MI8.js",
+            "bytes": 55582,
+            "gzip": 17842
+          }
+        ],
+        "bytes": 55582,
+        "gzip": 17842
+      },
+      "deltaBytes": 95,
+      "deltaGzip": 45
+    },
+    "result:mirror": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "reentry:mirror": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "toTitle:mirror": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    },
+    "practice": {
+      "base": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "cand": {
+        "files": [],
+        "bytes": 0,
+        "gzip": 0
+      },
+      "deltaBytes": 0,
+      "deltaGzip": 0
+    }
+  },
+  "measurements": [
+    {
+      "round": 1,
+      "build": "base",
+      "titleInteractiveMs": 384.6,
+      "dclMs": 293.2,
+      "loadMs": 293.3,
+      "firstEntry:chrono": 464,
+      "result:chrono": 284,
+      "reentry:chrono": 364,
+      "firstEntry:gearknight": 186,
+      "result:gearknight": 176,
+      "reentry:gearknight": 309,
+      "firstEntry:void": 304,
+      "result:void": 197,
+      "reentry:void": 301,
+      "firstEntry:mirror": 170,
+      "result:mirror": 2104,
+      "reentry:mirror": 215,
+      "practiceEntryMs": 236,
+      "longtasks": {
+        "count": 10,
+        "totalMs": 806,
+        "maxMs": 167
+      },
+      "stages": {
+        "title": [
+          "index-DEuNESwI.js",
+          "index-DaiR7ANZ.css"
+        ],
+        "firstEntry:chrono": [
+          "title.mp3",
+          "BossBattle-D15z-e-A.js",
+          "RotateNotice-BVytX9YG.js",
+          "counterPractice-BJbHtQXv.js",
+          "gearKnightCurve-CaP2730I.js",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-B9Zg3LJY.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-CxbKh7b_.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-dmbsTbrh.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-DEuNESwI.js",
+              "bytes": 302842,
+              "gzip": 90371
+            },
+            {
+              "file": "index-DaiR7ANZ.css",
+              "bytes": 41438,
+              "gzip": 7492
+            }
+          ],
+          "bytes": 344280,
+          "gzip": 97863
+        },
+        "firstEntry:chrono": {
+          "files": [
+            {
+              "file": "BossBattle-D15z-e-A.js",
+              "bytes": 41773,
+              "gzip": 12969
+            },
+            {
+              "file": "RotateNotice-BVytX9YG.js",
+              "bytes": 26275,
+              "gzip": 9339
+            },
+            {
+              "file": "counterPractice-BJbHtQXv.js",
+              "bytes": 26558,
+              "gzip": 8911
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 99086,
+          "gzip": 32389
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-B9Zg3LJY.js",
+              "bytes": 39740,
+              "gzip": 12464
+            }
+          ],
+          "bytes": 39740,
+          "gzip": 12464
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-CxbKh7b_.js",
+              "bytes": 55548,
+              "gzip": 17796
+            }
+          ],
+          "bytes": 55548,
+          "gzip": 17796
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-dmbsTbrh.js",
+              "bytes": 55487,
+              "gzip": 17797
+            }
+          ],
+          "bytes": 55487,
+          "gzip": 17797
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "build": "cand",
+      "titleInteractiveMs": 137.2,
+      "dclMs": 56.6,
+      "loadMs": 59.6,
+      "firstEntry:chrono": 429,
+      "result:chrono": 222,
+      "reentry:chrono": 409,
+      "firstEntry:gearknight": 194,
+      "result:gearknight": 162,
+      "reentry:gearknight": 300,
+      "firstEntry:void": 287,
+      "result:void": 189,
+      "reentry:void": 259,
+      "firstEntry:mirror": 190,
+      "result:mirror": 2052,
+      "reentry:mirror": 204,
+      "practiceEntryMs": 226,
+      "longtasks": {
+        "count": 3,
+        "totalMs": 229,
+        "maxMs": 107
+      },
+      "stages": {
+        "title": [
+          "index-CiHbnoPl.js",
+          "index-DvGzmn2J.css",
+          "BossBattle-CBYwR6Pf.js",
+          "RotateNotice-CmuVjRsu.js",
+          "counterPractice-Cn003xqy.js"
+        ],
+        "firstEntry:chrono": [
+          "gearKnightCurve-CaP2730I.js",
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-mieJKnM_.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-COnzirzh.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-Bwxm0MI8.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-CiHbnoPl.js",
+              "bytes": 304080,
+              "gzip": 90930
+            },
+            {
+              "file": "index-DvGzmn2J.css",
+              "bytes": 41381,
+              "gzip": 7486
+            },
+            {
+              "file": "BossBattle-CBYwR6Pf.js",
+              "bytes": 41866,
+              "gzip": 12973
+            },
+            {
+              "file": "RotateNotice-CmuVjRsu.js",
+              "bytes": 30217,
+              "gzip": 10524
+            },
+            {
+              "file": "counterPractice-Cn003xqy.js",
+              "bytes": 26558,
+              "gzip": 8909
+            }
+          ],
+          "bytes": 444102,
+          "gzip": 130822
+        },
+        "firstEntry:chrono": {
+          "files": [
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 4480,
+          "gzip": 1170
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-mieJKnM_.js",
+              "bytes": 39727,
+              "gzip": 12456
+            }
+          ],
+          "bytes": 39727,
+          "gzip": 12456
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-COnzirzh.js",
+              "bytes": 55470,
+              "gzip": 17755
+            }
+          ],
+          "bytes": 55470,
+          "gzip": 17755
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-Bwxm0MI8.js",
+              "bytes": 55582,
+              "gzip": 17842
+            }
+          ],
+          "bytes": 55582,
+          "gzip": 17842
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "build": "cand",
+      "titleInteractiveMs": 130.5,
+      "dclMs": 54.8,
+      "loadMs": 58,
+      "firstEntry:chrono": 406,
+      "result:chrono": 203,
+      "reentry:chrono": 355,
+      "firstEntry:gearknight": 183,
+      "result:gearknight": 190,
+      "reentry:gearknight": 296,
+      "firstEntry:void": 346,
+      "result:void": 201,
+      "reentry:void": 288,
+      "firstEntry:mirror": 195,
+      "result:mirror": 2128,
+      "reentry:mirror": 196,
+      "practiceEntryMs": 235,
+      "longtasks": {
+        "count": 3,
+        "totalMs": 186,
+        "maxMs": 81
+      },
+      "stages": {
+        "title": [
+          "index-CiHbnoPl.js",
+          "index-DvGzmn2J.css",
+          "BossBattle-CBYwR6Pf.js",
+          "RotateNotice-CmuVjRsu.js",
+          "counterPractice-Cn003xqy.js",
+          "gearKnightCurve-CaP2730I.js"
+        ],
+        "firstEntry:chrono": [
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-mieJKnM_.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-COnzirzh.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-Bwxm0MI8.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-CiHbnoPl.js",
+              "bytes": 304080,
+              "gzip": 90930
+            },
+            {
+              "file": "index-DvGzmn2J.css",
+              "bytes": 41381,
+              "gzip": 7486
+            },
+            {
+              "file": "BossBattle-CBYwR6Pf.js",
+              "bytes": 41866,
+              "gzip": 12973
+            },
+            {
+              "file": "RotateNotice-CmuVjRsu.js",
+              "bytes": 30217,
+              "gzip": 10524
+            },
+            {
+              "file": "counterPractice-Cn003xqy.js",
+              "bytes": 26558,
+              "gzip": 8909
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 448582,
+          "gzip": 131992
+        },
+        "firstEntry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-mieJKnM_.js",
+              "bytes": 39727,
+              "gzip": 12456
+            }
+          ],
+          "bytes": 39727,
+          "gzip": 12456
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-COnzirzh.js",
+              "bytes": 55470,
+              "gzip": 17755
+            }
+          ],
+          "bytes": 55470,
+          "gzip": 17755
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-Bwxm0MI8.js",
+              "bytes": 55582,
+              "gzip": 17842
+            }
+          ],
+          "bytes": 55582,
+          "gzip": 17842
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "build": "base",
+      "titleInteractiveMs": 130.6,
+      "dclMs": 54.9,
+      "loadMs": 58.2,
+      "firstEntry:chrono": 464,
+      "result:chrono": 236,
+      "reentry:chrono": 378,
+      "firstEntry:gearknight": 214,
+      "result:gearknight": 211,
+      "reentry:gearknight": 315,
+      "firstEntry:void": 308,
+      "result:void": 175,
+      "reentry:void": 311,
+      "firstEntry:mirror": 187,
+      "result:mirror": 2091,
+      "reentry:mirror": 198,
+      "practiceEntryMs": 282,
+      "longtasks": {
+        "count": 3,
+        "totalMs": 193,
+        "maxMs": 88
+      },
+      "stages": {
+        "title": [
+          "index-DEuNESwI.js",
+          "index-DaiR7ANZ.css"
+        ],
+        "firstEntry:chrono": [
+          "BossBattle-D15z-e-A.js",
+          "RotateNotice-BVytX9YG.js",
+          "gearKnightCurve-CaP2730I.js",
+          "counterPractice-BJbHtQXv.js",
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-B9Zg3LJY.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-CxbKh7b_.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-dmbsTbrh.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-DEuNESwI.js",
+              "bytes": 302842,
+              "gzip": 90371
+            },
+            {
+              "file": "index-DaiR7ANZ.css",
+              "bytes": 41438,
+              "gzip": 7492
+            }
+          ],
+          "bytes": 344280,
+          "gzip": 97863
+        },
+        "firstEntry:chrono": {
+          "files": [
+            {
+              "file": "BossBattle-D15z-e-A.js",
+              "bytes": 41773,
+              "gzip": 12969
+            },
+            {
+              "file": "RotateNotice-BVytX9YG.js",
+              "bytes": 26275,
+              "gzip": 9339
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            },
+            {
+              "file": "counterPractice-BJbHtQXv.js",
+              "bytes": 26558,
+              "gzip": 8911
+            }
+          ],
+          "bytes": 99086,
+          "gzip": 32389
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-B9Zg3LJY.js",
+              "bytes": 39740,
+              "gzip": 12464
+            }
+          ],
+          "bytes": 39740,
+          "gzip": 12464
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-CxbKh7b_.js",
+              "bytes": 55548,
+              "gzip": 17796
+            }
+          ],
+          "bytes": 55548,
+          "gzip": 17796
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-dmbsTbrh.js",
+              "bytes": 55487,
+              "gzip": 17797
+            }
+          ],
+          "bytes": 55487,
+          "gzip": 17797
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 3,
+      "build": "base",
+      "titleInteractiveMs": 131.9,
+      "dclMs": 61.4,
+      "loadMs": 61.7,
+      "firstEntry:chrono": 429,
+      "result:chrono": 239,
+      "reentry:chrono": 373,
+      "firstEntry:gearknight": 195,
+      "result:gearknight": 175,
+      "reentry:gearknight": 308,
+      "firstEntry:void": 295,
+      "result:void": 172,
+      "reentry:void": 283,
+      "firstEntry:mirror": 178,
+      "result:mirror": 2104,
+      "reentry:mirror": 219,
+      "practiceEntryMs": 222,
+      "longtasks": {
+        "count": 3,
+        "totalMs": 183,
+        "maxMs": 77
+      },
+      "stages": {
+        "title": [
+          "index-DEuNESwI.js",
+          "index-DaiR7ANZ.css",
+          "BossBattle-D15z-e-A.js",
+          "RotateNotice-BVytX9YG.js",
+          "counterPractice-BJbHtQXv.js",
+          "gearKnightCurve-CaP2730I.js"
+        ],
+        "firstEntry:chrono": [
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-B9Zg3LJY.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-CxbKh7b_.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-dmbsTbrh.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-DEuNESwI.js",
+              "bytes": 302842,
+              "gzip": 90371
+            },
+            {
+              "file": "index-DaiR7ANZ.css",
+              "bytes": 41438,
+              "gzip": 7492
+            },
+            {
+              "file": "BossBattle-D15z-e-A.js",
+              "bytes": 41773,
+              "gzip": 12969
+            },
+            {
+              "file": "RotateNotice-BVytX9YG.js",
+              "bytes": 26275,
+              "gzip": 9339
+            },
+            {
+              "file": "counterPractice-BJbHtQXv.js",
+              "bytes": 26558,
+              "gzip": 8911
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 443366,
+          "gzip": 130252
+        },
+        "firstEntry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-B9Zg3LJY.js",
+              "bytes": 39740,
+              "gzip": 12464
+            }
+          ],
+          "bytes": 39740,
+          "gzip": 12464
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-CxbKh7b_.js",
+              "bytes": 55548,
+              "gzip": 17796
+            }
+          ],
+          "bytes": 55548,
+          "gzip": 17796
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-dmbsTbrh.js",
+              "bytes": 55487,
+              "gzip": 17797
+            }
+          ],
+          "bytes": 55487,
+          "gzip": 17797
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 3,
+      "build": "cand",
+      "titleInteractiveMs": 132.1,
+      "dclMs": 55.5,
+      "loadMs": 58.9,
+      "firstEntry:chrono": 452,
+      "result:chrono": 207,
+      "reentry:chrono": 325,
+      "firstEntry:gearknight": 185,
+      "result:gearknight": 187,
+      "reentry:gearknight": 297,
+      "firstEntry:void": 306,
+      "result:void": 201,
+      "reentry:void": 290,
+      "firstEntry:mirror": 170,
+      "result:mirror": 2109,
+      "reentry:mirror": 183,
+      "practiceEntryMs": 249,
+      "longtasks": {
+        "count": 2,
+        "totalMs": 141,
+        "maxMs": 88
+      },
+      "stages": {
+        "title": [
+          "index-CiHbnoPl.js",
+          "index-DvGzmn2J.css"
+        ],
+        "firstEntry:chrono": [
+          "title.mp3",
+          "BossBattle-CBYwR6Pf.js",
+          "RotateNotice-CmuVjRsu.js",
+          "gearKnightCurve-CaP2730I.js",
+          "counterPractice-Cn003xqy.js",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-mieJKnM_.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-COnzirzh.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-Bwxm0MI8.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-CiHbnoPl.js",
+              "bytes": 304080,
+              "gzip": 90930
+            },
+            {
+              "file": "index-DvGzmn2J.css",
+              "bytes": 41381,
+              "gzip": 7486
+            }
+          ],
+          "bytes": 345461,
+          "gzip": 98416
+        },
+        "firstEntry:chrono": {
+          "files": [
+            {
+              "file": "BossBattle-CBYwR6Pf.js",
+              "bytes": 41866,
+              "gzip": 12973
+            },
+            {
+              "file": "RotateNotice-CmuVjRsu.js",
+              "bytes": 30217,
+              "gzip": 10524
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            },
+            {
+              "file": "counterPractice-Cn003xqy.js",
+              "bytes": 26558,
+              "gzip": 8909
+            }
+          ],
+          "bytes": 103121,
+          "gzip": 33576
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-mieJKnM_.js",
+              "bytes": 39727,
+              "gzip": 12456
+            }
+          ],
+          "bytes": 39727,
+          "gzip": 12456
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-COnzirzh.js",
+              "bytes": 55470,
+              "gzip": 17755
+            }
+          ],
+          "bytes": 55470,
+          "gzip": 17755
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-Bwxm0MI8.js",
+              "bytes": 55582,
+              "gzip": 17842
+            }
+          ],
+          "bytes": 55582,
+          "gzip": 17842
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 4,
+      "build": "cand",
+      "titleInteractiveMs": 134.9,
+      "dclMs": 55.1,
+      "loadMs": 59.2,
+      "firstEntry:chrono": 419,
+      "result:chrono": 242,
+      "reentry:chrono": 389,
+      "firstEntry:gearknight": 226,
+      "result:gearknight": 190,
+      "reentry:gearknight": 321,
+      "firstEntry:void": 330,
+      "result:void": 199,
+      "reentry:void": 311,
+      "firstEntry:mirror": 185,
+      "result:mirror": 2074,
+      "reentry:mirror": 226,
+      "practiceEntryMs": 252,
+      "longtasks": {
+        "count": 4,
+        "totalMs": 282,
+        "maxMs": 82
+      },
+      "stages": {
+        "title": [
+          "index-CiHbnoPl.js",
+          "index-DvGzmn2J.css",
+          "BossBattle-CBYwR6Pf.js",
+          "counterPractice-Cn003xqy.js",
+          "gearKnightCurve-CaP2730I.js"
+        ],
+        "firstEntry:chrono": [
+          "RotateNotice-CmuVjRsu.js",
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-mieJKnM_.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-COnzirzh.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-Bwxm0MI8.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-CiHbnoPl.js",
+              "bytes": 304080,
+              "gzip": 90930
+            },
+            {
+              "file": "index-DvGzmn2J.css",
+              "bytes": 41381,
+              "gzip": 7486
+            },
+            {
+              "file": "BossBattle-CBYwR6Pf.js",
+              "bytes": 41866,
+              "gzip": 12973
+            },
+            {
+              "file": "counterPractice-Cn003xqy.js",
+              "bytes": 26558,
+              "gzip": 8909
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 418365,
+          "gzip": 121468
+        },
+        "firstEntry:chrono": {
+          "files": [
+            {
+              "file": "RotateNotice-CmuVjRsu.js",
+              "bytes": 30217,
+              "gzip": 10524
+            }
+          ],
+          "bytes": 30217,
+          "gzip": 10524
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-mieJKnM_.js",
+              "bytes": 39727,
+              "gzip": 12456
+            }
+          ],
+          "bytes": 39727,
+          "gzip": 12456
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-COnzirzh.js",
+              "bytes": 55470,
+              "gzip": 17755
+            }
+          ],
+          "bytes": 55470,
+          "gzip": 17755
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-Bwxm0MI8.js",
+              "bytes": 55582,
+              "gzip": 17842
+            }
+          ],
+          "bytes": 55582,
+          "gzip": 17842
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 4,
+      "build": "base",
+      "titleInteractiveMs": 140.3,
+      "dclMs": 62.3,
+      "loadMs": 65.9,
+      "firstEntry:chrono": 464,
+      "result:chrono": 217,
+      "reentry:chrono": 394,
+      "firstEntry:gearknight": 202,
+      "result:gearknight": 182,
+      "reentry:gearknight": 272,
+      "firstEntry:void": 328,
+      "result:void": 201,
+      "reentry:void": 269,
+      "firstEntry:mirror": 185,
+      "result:mirror": 2133,
+      "reentry:mirror": 191,
+      "practiceEntryMs": 317,
+      "longtasks": {
+        "count": 4,
+        "totalMs": 276,
+        "maxMs": 104
+      },
+      "stages": {
+        "title": [
+          "index-DEuNESwI.js",
+          "index-DaiR7ANZ.css",
+          "BossBattle-D15z-e-A.js",
+          "RotateNotice-BVytX9YG.js",
+          "counterPractice-BJbHtQXv.js",
+          "gearKnightCurve-CaP2730I.js"
+        ],
+        "firstEntry:chrono": [
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-B9Zg3LJY.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-CxbKh7b_.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-dmbsTbrh.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-DEuNESwI.js",
+              "bytes": 302842,
+              "gzip": 90371
+            },
+            {
+              "file": "index-DaiR7ANZ.css",
+              "bytes": 41438,
+              "gzip": 7492
+            },
+            {
+              "file": "BossBattle-D15z-e-A.js",
+              "bytes": 41773,
+              "gzip": 12969
+            },
+            {
+              "file": "RotateNotice-BVytX9YG.js",
+              "bytes": 26275,
+              "gzip": 9339
+            },
+            {
+              "file": "counterPractice-BJbHtQXv.js",
+              "bytes": 26558,
+              "gzip": 8911
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 443366,
+          "gzip": 130252
+        },
+        "firstEntry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-B9Zg3LJY.js",
+              "bytes": 39740,
+              "gzip": 12464
+            }
+          ],
+          "bytes": 39740,
+          "gzip": 12464
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-CxbKh7b_.js",
+              "bytes": 55548,
+              "gzip": 17796
+            }
+          ],
+          "bytes": 55548,
+          "gzip": 17796
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-dmbsTbrh.js",
+              "bytes": 55487,
+              "gzip": 17797
+            }
+          ],
+          "bytes": 55487,
+          "gzip": 17797
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 5,
+      "build": "base",
+      "titleInteractiveMs": 117.4,
+      "dclMs": 71.9,
+      "loadMs": 72.1,
+      "firstEntry:chrono": 434,
+      "result:chrono": 230,
+      "reentry:chrono": 342,
+      "firstEntry:gearknight": 248,
+      "result:gearknight": 255,
+      "reentry:gearknight": 329,
+      "firstEntry:void": 330,
+      "result:void": 201,
+      "reentry:void": 322,
+      "firstEntry:mirror": 173,
+      "result:mirror": 2063,
+      "reentry:mirror": 181,
+      "practiceEntryMs": 299,
+      "longtasks": {
+        "count": 3,
+        "totalMs": 226,
+        "maxMs": 112
+      },
+      "stages": {
+        "title": [
+          "index-DEuNESwI.js",
+          "index-DaiR7ANZ.css"
+        ],
+        "firstEntry:chrono": [
+          "BossBattle-D15z-e-A.js",
+          "RotateNotice-BVytX9YG.js",
+          "counterPractice-BJbHtQXv.js",
+          "gearKnightCurve-CaP2730I.js",
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-B9Zg3LJY.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-CxbKh7b_.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-dmbsTbrh.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-DEuNESwI.js",
+              "bytes": 302842,
+              "gzip": 90371
+            },
+            {
+              "file": "index-DaiR7ANZ.css",
+              "bytes": 41438,
+              "gzip": 7492
+            }
+          ],
+          "bytes": 344280,
+          "gzip": 97863
+        },
+        "firstEntry:chrono": {
+          "files": [
+            {
+              "file": "BossBattle-D15z-e-A.js",
+              "bytes": 41773,
+              "gzip": 12969
+            },
+            {
+              "file": "RotateNotice-BVytX9YG.js",
+              "bytes": 26275,
+              "gzip": 9339
+            },
+            {
+              "file": "counterPractice-BJbHtQXv.js",
+              "bytes": 26558,
+              "gzip": 8911
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 99086,
+          "gzip": 32389
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-B9Zg3LJY.js",
+              "bytes": 39740,
+              "gzip": 12464
+            }
+          ],
+          "bytes": 39740,
+          "gzip": 12464
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-CxbKh7b_.js",
+              "bytes": 55548,
+              "gzip": 17796
+            }
+          ],
+          "bytes": 55548,
+          "gzip": 17796
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-dmbsTbrh.js",
+              "bytes": 55487,
+              "gzip": 17797
+            }
+          ],
+          "bytes": 55487,
+          "gzip": 17797
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    },
+    {
+      "round": 5,
+      "build": "cand",
+      "titleInteractiveMs": 127.6,
+      "dclMs": 52.8,
+      "loadMs": 55.2,
+      "firstEntry:chrono": 411,
+      "result:chrono": 235,
+      "reentry:chrono": 376,
+      "firstEntry:gearknight": 198,
+      "result:gearknight": 229,
+      "reentry:gearknight": 283,
+      "firstEntry:void": 331,
+      "result:void": 203,
+      "reentry:void": 297,
+      "firstEntry:mirror": 204,
+      "result:mirror": 2121,
+      "reentry:mirror": 223,
+      "practiceEntryMs": 229,
+      "longtasks": {
+        "count": 2,
+        "totalMs": 149,
+        "maxMs": 82
+      },
+      "stages": {
+        "title": [
+          "index-CiHbnoPl.js",
+          "index-DvGzmn2J.css"
+        ],
+        "firstEntry:chrono": [
+          "BossBattle-CBYwR6Pf.js",
+          "RotateNotice-CmuVjRsu.js",
+          "counterPractice-Cn003xqy.js",
+          "gearKnightCurve-CaP2730I.js",
+          "title.mp3",
+          "chrono.mp3"
+        ],
+        "result:chrono": [],
+        "reentry:chrono": [],
+        "toTitle:chrono": [],
+        "firstEntry:gearknight": [
+          "GearKnightBattle-mieJKnM_.js",
+          "gearknight.mp3"
+        ],
+        "result:gearknight": [],
+        "reentry:gearknight": [],
+        "toTitle:gearknight": [],
+        "firstEntry:void": [
+          "VoidBattle-COnzirzh.js",
+          "void.mp3"
+        ],
+        "result:void": [],
+        "reentry:void": [],
+        "toTitle:void": [],
+        "firstEntry:mirror": [
+          "MirrorBattle-Bwxm0MI8.js",
+          "mirror.mp3"
+        ],
+        "result:mirror": [],
+        "reentry:mirror": [],
+        "toTitle:mirror": [],
+        "practice": []
+      },
+      "costs": {
+        "title": {
+          "files": [
+            {
+              "file": "index-CiHbnoPl.js",
+              "bytes": 304080,
+              "gzip": 90930
+            },
+            {
+              "file": "index-DvGzmn2J.css",
+              "bytes": 41381,
+              "gzip": 7486
+            }
+          ],
+          "bytes": 345461,
+          "gzip": 98416
+        },
+        "firstEntry:chrono": {
+          "files": [
+            {
+              "file": "BossBattle-CBYwR6Pf.js",
+              "bytes": 41866,
+              "gzip": 12973
+            },
+            {
+              "file": "RotateNotice-CmuVjRsu.js",
+              "bytes": 30217,
+              "gzip": 10524
+            },
+            {
+              "file": "counterPractice-Cn003xqy.js",
+              "bytes": 26558,
+              "gzip": 8909
+            },
+            {
+              "file": "gearKnightCurve-CaP2730I.js",
+              "bytes": 4480,
+              "gzip": 1170
+            }
+          ],
+          "bytes": 103121,
+          "gzip": 33576
+        },
+        "result:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:chrono": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:gearknight": {
+          "files": [
+            {
+              "file": "GearKnightBattle-mieJKnM_.js",
+              "bytes": 39727,
+              "gzip": 12456
+            }
+          ],
+          "bytes": 39727,
+          "gzip": 12456
+        },
+        "result:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:gearknight": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:void": {
+          "files": [
+            {
+              "file": "VoidBattle-COnzirzh.js",
+              "bytes": 55470,
+              "gzip": 17755
+            }
+          ],
+          "bytes": 55470,
+          "gzip": 17755
+        },
+        "result:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:void": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "firstEntry:mirror": {
+          "files": [
+            {
+              "file": "MirrorBattle-Bwxm0MI8.js",
+              "bytes": 55582,
+              "gzip": 17842
+            }
+          ],
+          "bytes": 55582,
+          "gzip": 17842
+        },
+        "result:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "reentry:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "toTitle:mirror": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        },
+        "practice": {
+          "files": [],
+          "bytes": 0,
+          "gzip": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,624 @@
+{
+  "cmd": "CMD-20261225-060",
+  "at": "2026-12-29T16:31:09.158523Z",
+  "releaseCommit": "c0cd587",
+  "baseCommit": "db61d1f",
+  "summary": {
+    "total": 24,
+    "passed": 24,
+    "failed": []
+  },
+  "items": [
+    {
+      "id": "G01",
+      "name": "P0-A ① previousReadable 제출 전 스냅숏 확정(제출 후 정상화·reconcile 불변)",
+      "pass": true,
+      "detail": "tests/recordsGrowthReleaseCmd060.test.ts A1~A15 · submitRun preSubmitReadable · outcomeFromSubmit 전달 · reconcile 스프레드 보존"
+    },
+    {
+      "id": "G02",
+      "name": "P0-A ② 확인 불가 이전 기록 unconfirmed 표시(이번 전투 기록 / 기존 기록과 비교할 수 없습니다.)",
+      "pass": true,
+      "detail": {
+        "releaseFixQa": "36/36",
+        "total": 36,
+        "passed": 36,
+        "failed": [],
+        "dbRequests": 0,
+        "pageErrors": 0,
+        "unexpectedConsole": []
+      }
+    },
+    {
+      "id": "G03",
+      "name": "기존 40스위트 16,261건 보존 + 신규 영구 회귀 38건 = 41스위트 16,299건 rc=0",
+      "pass": true,
+      "detail": {
+        "suites": 41,
+        "total": 16299,
+        "failed": []
+      }
+    },
+    {
+      "id": "G04",
+      "name": "Frame-pacer 64/64",
+      "pass": true,
+      "detail": "frame-pacer 64건 통과"
+    },
+    {
+      "id": "G05",
+      "name": "Typecheck 오류 0",
+      "pass": true,
+      "detail": "tsc rc=0"
+    },
+    {
+      "id": "G06",
+      "name": "ESLint src 0 errors(기존 warning 1)·전체 120=기준선",
+      "pass": true,
+      "detail": {
+        "src": "0 errors, 1 warning",
+        "total": "120 problems (110 errors, 10 warnings) = 기준선"
+      }
+    },
+    {
+      "id": "G07",
+      "name": "Vite build 성공 · index-DU0MFv0r.js 304,080 B",
+      "pass": true,
+      "detail": {
+        "file": "index-DU0MFv0r.js",
+        "bytes": 304080,
+        "gzip": 90930,
+        "sha256": "06ac5ff33011d053b36d7f2bd37a2f8d4361016a0f3e67489757cb5885fb23e7"
+      }
+    },
+    {
+      "id": "G08",
+      "name": "초기 JS 라이브 대비 +1,238 B(+0.41%) — +1.5KB 목표 이내",
+      "pass": true,
+      "detail": {
+        "live": 302842,
+        "cand": 304080,
+        "deltaBytes": 1238,
+        "deltaPct": 0.409,
+        "deltaGzip": 559
+      }
+    },
+    {
+      "id": "G09",
+      "name": "지연 청크 실제 전송 비용 분리(4보스 최초 진입·재입장·결과 화면·연습)",
+      "pass": true,
+      "detail": {
+        "sharedLazy": {
+          "chunk": "RotateNotice-DjcKYU7g.js",
+          "liveBytes": 26275,
+          "candBytes": 30217,
+          "deltaBytes": 3942,
+          "deltaGzip": 1185,
+          "note": "ResultGrowth·recordsGrowth 공용 코드는 4보스가 함께 쓰는 지연 공유 청크(RotateNotice 청크)에 포함 — 초기 JS 아님(전투 진입 시 로드). RC-02 대비 CMD-060 P0-A 보완 +237 B."
+        },
+        "bossChunks": {
+          "BossBattle.js": {
+            "deltaBytes": 93,
+            "live": 41773,
+            "cand": 41866
+          },
+          "GearKnightBattle.js": {
+            "deltaBytes": -13,
+            "live": 39740,
+            "cand": 39727
+          },
+          "VoidBattle.js": {
+            "deltaBytes": -78,
+            "live": 55548,
+            "cand": 55470
+          },
+          "MirrorBattle.js": {
+            "deltaBytes": 95,
+            "live": 55487,
+            "cand": 55582
+          }
+        },
+        "costByStage": {
+          "desktop": {
+            "title": {
+              "baseBytes": 443366,
+              "candBytes": 448582,
+              "deltaBytes": 5216,
+              "deltaGzip": 1740
+            },
+            "firstEntry:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "result:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "reentry:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "firstEntry:gearknight": {
+              "baseBytes": 39740,
+              "candBytes": 39727,
+              "deltaBytes": -13,
+              "deltaGzip": -8
+            },
+            "firstEntry:void": {
+              "baseBytes": 55548,
+              "candBytes": 55470,
+              "deltaBytes": -78,
+              "deltaGzip": -41
+            },
+            "firstEntry:mirror": {
+              "baseBytes": 55487,
+              "candBytes": 55582,
+              "deltaBytes": 95,
+              "deltaGzip": 45
+            },
+            "practice": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            }
+          },
+          "mobile": {
+            "title": {
+              "baseBytes": 443366,
+              "candBytes": 448582,
+              "deltaBytes": 5216,
+              "deltaGzip": 1740
+            },
+            "firstEntry:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "result:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "reentry:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "firstEntry:gearknight": {
+              "baseBytes": 39740,
+              "candBytes": 39727,
+              "deltaBytes": -13,
+              "deltaGzip": -8
+            },
+            "firstEntry:void": {
+              "baseBytes": 55548,
+              "candBytes": 55470,
+              "deltaBytes": -78,
+              "deltaGzip": -41
+            },
+            "firstEntry:mirror": {
+              "baseBytes": 55487,
+              "candBytes": 55582,
+              "deltaBytes": 95,
+              "deltaGzip": 45
+            },
+            "practice": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            }
+          },
+          "lowend": {
+            "title": {
+              "baseBytes": 344280,
+              "candBytes": 444102,
+              "deltaBytes": 99822,
+              "deltaGzip": 32959
+            },
+            "firstEntry:chrono": {
+              "baseBytes": 99086,
+              "candBytes": 4480,
+              "deltaBytes": -94606,
+              "deltaGzip": -31219
+            },
+            "result:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "reentry:chrono": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            },
+            "firstEntry:gearknight": {
+              "baseBytes": 39740,
+              "candBytes": 39727,
+              "deltaBytes": -13,
+              "deltaGzip": -8
+            },
+            "firstEntry:void": {
+              "baseBytes": 55548,
+              "candBytes": 55470,
+              "deltaBytes": -78,
+              "deltaGzip": -41
+            },
+            "firstEntry:mirror": {
+              "baseBytes": 55487,
+              "candBytes": 55582,
+              "deltaBytes": 95,
+              "deltaGzip": 45
+            },
+            "practice": {
+              "baseBytes": 0,
+              "candBytes": 0,
+              "deltaBytes": 0,
+              "deltaGzip": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "G10",
+      "name": "음원 5트랙 SHA-256 불변(db61d1f 대비)",
+      "pass": true,
+      "detail": {
+        "chrono": "244c7506dcecbdba",
+        "gearknight": "26bad07eebf03fa1",
+        "mirror": "dac87311560b0376",
+        "title": "280d1dba31dd433e",
+        "void": "649d59566076ba9b"
+      }
+    },
+    {
+      "id": "G11",
+      "name": "Glitch/Root 미출시 계약 유지(누적 diff 추가 줄 0·dist 히트 0)",
+      "pass": true,
+      "detail": {
+        "cumulativeAddedLines": 0,
+        "cumulativeAdded": [],
+        "distScan": [],
+        "distGlitchHits": 0
+      }
+    },
+    {
+      "id": "G12",
+      "name": "저장 키·스키마·락·백업 정책 불변 · 신규 저장 경로 0",
+      "pass": true,
+      "detail": {
+        "storageRegression": "54/54",
+        "note": "BEST_RECORDS_KEY/BACKUP/LOCK/SCHEMA 불변 · recordsGrowth/ResultGrowth 저장·구독 0 · 스냅숏 영구 저장 0"
+      }
+    },
+    {
+      "id": "G13",
+      "name": "결과 QA 61/61 · RC-03 54/54 · RC-01 42/42 · 접근성·동선 24/24 계약 보존",
+      "pass": true,
+      "detail": {
+        "resultQa": "61/61",
+        "storage": "54/54",
+        "summary": "42/42",
+        "nav": "24/24",
+        "resultDbRequests": 0,
+        "resultPageErrors": 0,
+        "resultConsoleErrors": 0
+      }
+    },
+    {
+      "id": "G14",
+      "name": "다중 탭 8/8 + 두 독립 페이지 실제 submitRun 경쟁 9/9",
+      "pass": true,
+      "detail": {
+        "multitab": "8/8",
+        "submitRace": {
+          "total": 9,
+          "passed": 9,
+          "failed": [],
+          "dbRequests": 0,
+          "pageErrors": 0,
+          "consoleErrors": 0,
+          "unexpectedConsole": [],
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "G15",
+      "name": "릴리스 보완 QA 36/36 — 4보스 손상 unconfirmed·저장소 불가·결과 버튼 Enter/Space(일반·불가능·연습)·chrono.cycle12.cleared 표시",
+      "pass": true,
+      "detail": {
+        "total": 36,
+        "passed": 36,
+        "dbRequests": 0,
+        "expectedEnvlessConsole": 3,
+        "unexpectedConsole": []
+      }
+    },
+    {
+      "id": "G16",
+      "name": "연습 QA 674/674 · 미러 고급 옵션 복원 125/125 · 일시정지·환경 경계 217/217 · 반격 전용 연습 실제 rAF 343/343",
+      "pass": true,
+      "detail": {
+        "practice": "455+115+104=674",
+        "mirrorAdvanced": "125/125",
+        "pauseBoundary": "217/217",
+        "counterBrowser": [
+          114,
+          114,
+          115
+        ]
+      }
+    },
+    {
+      "id": "G17",
+      "name": "P0-C 누적 성능 — Lowend 12회 교대(타이틀·연습)·Desktop·Mobile 4×·Lowend 6× 3~5회 교대 — 반복되는 중대 회귀 없음",
+      "pass": true,
+      "detail": {
+        "lowendFocus12": {
+          "titleBase": 129.9,
+          "titleCand": 132.1,
+          "titlePct": 1.69,
+          "titlePairedMs": 3.5,
+          "practiceBase": 544.5,
+          "practiceCand": 544.5,
+          "practicePct": 0.0,
+          "practicePairedMs": 10.3
+        },
+        "matrix": {
+          "desktop": {
+            "titleInteractiveMs": {
+              "base": 40.7,
+              "cand": 39.6,
+              "pct": -2.7,
+              "pairedMs": -1.1
+            },
+            "loadMs": {
+              "base": 16.5,
+              "cand": 17.6,
+              "pct": 6.67,
+              "pairedMs": -0.7
+            },
+            "practiceEntryMs": {
+              "base": 179,
+              "cand": 179,
+              "pct": 0,
+              "pairedMs": 2
+            },
+            "firstEntry:chrono": {
+              "base": 75,
+              "cand": 73,
+              "pct": -2.67,
+              "pairedMs": -2
+            },
+            "reentry:chrono": {
+              "base": 51,
+              "cand": 48,
+              "pct": -5.88,
+              "pairedMs": -3
+            },
+            "result:chrono": {
+              "base": 49,
+              "cand": 48,
+              "pct": -2.04,
+              "pairedMs": -1
+            }
+          },
+          "mobile": {
+            "titleInteractiveMs": {
+              "base": 94.4,
+              "cand": 79.2,
+              "pct": -16.1,
+              "pairedMs": -23.3
+            },
+            "loadMs": {
+              "base": 43.7,
+              "cand": 42.6,
+              "pct": -2.52,
+              "pairedMs": -1.1
+            },
+            "practiceEntryMs": {
+              "base": 211,
+              "cand": 209,
+              "pct": -0.95,
+              "pairedMs": 0
+            },
+            "firstEntry:chrono": {
+              "base": 304,
+              "cand": 272,
+              "pct": -10.53,
+              "pairedMs": -24
+            },
+            "reentry:chrono": {
+              "base": 238,
+              "cand": 248,
+              "pct": 4.2,
+              "pairedMs": 10
+            },
+            "result:chrono": {
+              "base": 159,
+              "cand": 160,
+              "pct": 0.63,
+              "pairedMs": -13
+            }
+          },
+          "lowend": {
+            "titleInteractiveMs": {
+              "base": 131.9,
+              "cand": 132.1,
+              "pct": 0.15,
+              "pairedMs": -0.1
+            },
+            "loadMs": {
+              "base": 65.9,
+              "cand": 58.9,
+              "pct": -10.62,
+              "pairedMs": -6.7
+            },
+            "practiceEntryMs": {
+              "base": 282,
+              "cand": 235,
+              "pct": -16.67,
+              "pairedMs": -47
+            },
+            "firstEntry:chrono": {
+              "base": 464,
+              "cand": 419,
+              "pct": -9.7,
+              "pairedMs": -35
+            },
+            "reentry:chrono": {
+              "base": 373,
+              "cand": 376,
+              "pct": 0.8,
+              "pairedMs": -5
+            },
+            "result:chrono": {
+              "base": 236,
+              "cand": 222,
+              "pct": -5.93,
+              "pairedMs": -32
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "G18",
+      "name": "P0-D 문서 정정 2건(CMD-058 paired 기준·chrono.cycle12.cleared 존재) + NEXT_UPDATE_PLAN 현행 상태 갱신",
+      "pass": true,
+      "detail": "docs/RELEASE_PREP_BETA_6_5_1_20261230.md §4 · NEXT_UPDATE_PLAN_20261229.md 갱신(과거 보고서는 역사 기록 보존)"
+    },
+    {
+      "id": "G19",
+      "name": "전체 역순 revert → db61d1f 대비 src public package.json tests index.html 0줄",
+      "pass": true,
+      "detail": {
+        "cmd": "CMD-20261225-060",
+        "at": "2026-12-30T01:13:00+09:00",
+        "releaseCommit": "c0cd587",
+        "baseCommit": "db61d1f (Beta 6.5.0 1d2855d)",
+        "method": "git worktree add --detach HEAD → git revert --no-commit c0cd587 9d1ba0f 6502fce 428853c 0227dba 24393d9 (릴리스·P0-A·CMD-059 RC-02/P4·CMD-058 RC-01·CMD-057 RC-03 역순)",
+        "reverts": [
+          "c0cd587",
+          "9d1ba0f",
+          "6502fce",
+          "428853c",
+          "0227dba",
+          "24393d9"
+        ],
+        "scope": [
+          "src",
+          "public",
+          "package.json",
+          "tests",
+          "index.html"
+        ],
+        "against": "db61d1f",
+        "diffLines": 0,
+        "changedFiles": 0,
+        "cleanApply": true,
+        "note": "CMD-057·058·059 전체 통합 + CMD-060 P0-A·릴리스 편집 역순 revert 로 배포 직전 정상 main 과 제품·테스트 경로 0줄 차이. 문서·QA 원자료·스크립트는 제품 커밋 밖이라 보존."
+      }
+    },
+    {
+      "id": "G20",
+      "name": "P1 릴리스 편집 — Beta 6.5.1(PATCH)·확정 5항·48항목·사용성 개선·Sparkles·2026.12.30 01:15 KST",
+      "pass": true,
+      "detail": {
+        "version": "Beta 6.5.1",
+        "prev": "Beta 6.5.0",
+        "title": "기록·업적 화면 개선과 전투 성장 확인",
+        "tag": "사용성 개선",
+        "icon": "Sparkles",
+        "items": "기존 47항목 보존 + 신규 5항 = 총 48항목",
+        "publishStart": "2026.12.30 01:15 KST",
+        "changedFiles": [
+          "src/components/TitleScreen.tsx",
+          "src/components/PatchNotesModal.tsx",
+          "tests/recordsSummaryUxCmd058.test.ts(F2 버전 계약 갱신)"
+        ]
+      }
+    },
+    {
+      "id": "G21",
+      "name": "P3 자율 배포 — 일반 fast-forward db61d1f..c0cd587 · Actions 52561203943 success · Pages/Vercel Beta 6.5.1 반영",
+      "pass": true,
+      "detail": {
+        "push": "db61d1f..c0cd587 (01:13:56–01:14:02 KST, force 0, 태그 0)",
+        "actionsRun": "52561203943",
+        "actionsCompleted": "2026-12-30T01:14:52+09:00 success",
+        "pagesBundle": {
+          "file": "index-B2z8xK_C.js",
+          "bytes": 428602,
+          "sha256": "54ac214f5d91b45b68d6320d4d55e4ff6b0ad92cf796e6013ec23dba23f91878"
+        },
+        "vercelBundle": {
+          "file": "index-DU0MFv0r.js",
+          "bytes": 304080,
+          "sha256": "06ac5ff33011d053b36d7f2bd37a2f8d4361016a0f3e67489757cb5885fb23e7",
+          "equalsLocalEnvlessBuild": true
+        },
+        "publishStart": "2026.12.30 01:15 KST"
+      }
+    },
+    {
+      "id": "G22",
+      "name": "P4 Pages 라이브 스모크 117/117(기존 100 계약 보존 + 신규 17)",
+      "pass": true,
+      "detail": {
+        "pass": 117,
+        "total": 117,
+        "dbWrites": 0,
+        "dbGets": 60,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "shots": 38
+      }
+    },
+    {
+      "id": "G23",
+      "name": "P4 Vercel 라이브 스모크 117/117 + F-07 내부 env 문구 제거·새 안내 문구 확인",
+      "pass": true,
+      "detail": {
+        "pass": 117,
+        "total": 117,
+        "dbWrites": 0,
+        "dbGets": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "shots": 20,
+        "f07": {
+          "site": "vercel",
+          "internalLeak": false,
+          "vercelMsgShown": true,
+          "excerpt": "패치노트 설정 CLOCK TOWER 시계탑의 관리자 크로노 시계탑 꼭대기에서 시간을 지배하는 관리자, 크로노. 탄막을 피하고 반격으로 탑의 주인을 쓰러뜨리세요. 보스 변경 난이도 선택 · 크로노 쉬움 4단계 · 느린 탄막 보통 4단계 · 기본 패턴 어려움 4단계 · 복합 패턴 불가능 4단계 후 · 최종 폭주 무한 생존 시간 기록 패턴 연습 보스전 도전 최근 전투 기록 이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있"
+        }
+      }
+    },
+    {
+      "id": "G24",
+      "name": "운영 DB 쓰기 0 — 로컬 QA 전부 차단/모의 · Pages GET 60 읽기만 · Vercel 0",
+      "pass": true,
+      "detail": {
+        "pagesWrites": 0,
+        "pagesGets": 60,
+        "vercelWrites": 0,
+        "vercelGets": 0
+      }
+    }
+  ]
+}

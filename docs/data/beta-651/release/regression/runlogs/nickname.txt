@@ -1,0 +1,12 @@
+$ npm run test:nickname
+# rc=0 elapsed=0.1s
+
+
+> vite-react-typescript-starter@0.0.0 test:nickname
+> esbuild tests/nickname.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/nickname.test.mjs && node .tmp-test/nickname.test.mjs
+
+닉네임 테스트 통과: 76건
+
+  .tmp-test/nickname.test.mjs  8.4kb
+
+⚡ Done in 3ms

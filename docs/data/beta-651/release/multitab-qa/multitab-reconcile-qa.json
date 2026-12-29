@@ -1,0 +1,200 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-059 P3 multitab-reconcile QA",
+    "at": "2026-12-29T15:48:30.266Z",
+    "dist": {
+      "file": "index-CiHbnoPl.js",
+      "bytes": 304080
+    },
+    "mode": "같은 브라우저 컨텍스트의 독립 페이지 2개(실제 localStorage·storage 이벤트·실제 Web Locks)",
+    "injection": "QA fiber __qaForceDefeat + __qaPatchClock (강제, 자연 플레이 아님)"
+  },
+  "scenarios": {
+    "R1": {
+      "held": true,
+      "pendingSeen": true,
+      "duringText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 갱신! 이전 최고 1:40 → 이번 2:13 (+33초) 도달 동일 · 1사이클 1단계 저장 대기 중 다시 도전 타이틀로",
+      "withdrew": true,
+      "afterOtherText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 3:20 · 6사이클 1단계 기존 최고 대비 −1분 7초 저장 대기 중 다시 도전 타이틀로",
+      "cleared": true,
+      "finalText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 3:20 · 6사이클 1단계 기존 최고 대비 −1분 7초 다시 도전 타이틀로",
+      "storedA": [
+        {
+          "ms": 200000,
+          "syncId": "tab-b-higher"
+        }
+      ],
+      "storedB": [
+        {
+          "ms": 200000,
+          "syncId": "tab-b-higher"
+        }
+      ]
+    },
+    "R2": {
+      "committed": true,
+      "beforeText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 갱신! 이전 최고 1:40 → 이번 2:13 (+33초) 도달 동일 · 1사이클 1단계 다시 도전 타이틀로",
+      "updated": true,
+      "afterText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 2:30 · 3사이클 2단계 기존 최고 대비 −17초 다시 도전 타이틀로"
+    },
+    "R3": {
+      "committed": true,
+      "syncA": "68ddb239-eb10-4362-8004-3cc76b651b0c",
+      "bText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 2사이클 1단계 생존 2:13 · 2사이클 1단계 최고 기록 2:13 · 2사이클 1단계 이번 기록은 최고와 동률입니다. 다시 도전 타이틀로",
+      "aText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 2사이클 1단계 생존 2:13 · 2사이클 1단계 최고 기록 갱신! 이전 최고 1:40 → 이번 2:13 (+33초) 도달 1사이클 1단계 → 2사이클 1단계 다시 도전 타이틀로",
+      "storedFinal": [
+        {
+          "ms": 133000,
+          "cycle": 2,
+          "stage": 1,
+          "syncId": "68ddb239-eb10-4362-8004-3cc76b651b0c"
+        }
+      ]
+    },
+    "R4": {
+      "committed": true,
+      "beforeText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 2사이클 1단계 생존 2:13 · 2사이클 1단계 최고 기록 갱신! 이전 최고 1:40 → 이번 2:13 (+33초) 도달 1사이클 1단계 → 2사이클 1단계 다시 도전 타이틀로",
+      "switched": true,
+      "afterText": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 2사이클 1단계 생존 2:13 · 2사이클 1단계 최고 기록 2:13 · 2사이클 1단계 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로",
+      "schemaAfter": 2,
+      "msAfter": 133000
+    }
+  },
+  "checks": [
+    {
+      "name": "R1a 락 점유 중 제출: 낙관 갱신+성장 비교(+33초)+\"저장 대기 중\"·\"저장 완료\" 0",
+      "ok": true,
+      "detail": {
+        "during": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 갱신! 이전 최고 1:40 → 이번 2:13 (+33초) 도달 동일 · 1사이클 1단계 저장 대기 중 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "R1b 다른 탭 더 높은 기록(200000) 수신: 갱신 주장 철회·\"최고 기록 3:20 · 6사이클 1단계\"·\"기존 최고 대비 −1분 7초\"·이전 스냅숏(+33초) 문구 제거",
+      "ok": true,
+      "detail": {
+        "text": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 3:20 · 6사이클 1단계 기존 최고 대비 −1분 7초 저장 대기 중 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "R1c 락 해제 후 커밋: \"저장 대기 중\" 해소·갱신 아님 유지·저장 기록은 다른 탭 200000 유지(A 후보로 덮지 않음)",
+      "ok": true,
+      "detail": {
+        "final": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 3:20 · 6사이클 1단계 기존 최고 대비 −1분 7초 다시 도전 타이틀로",
+        "storedA": [
+          {
+            "key": "chrono:endless:impossible:survival",
+            "bossId": "chrono",
+            "mode": "endless",
+            "difficulty": "impossible",
+            "metric": "survival",
+            "survivalMs": 200000,
+            "survivalSeconds": 200,
+            "cycle": 6,
+            "stage": 1,
+            "reachVersion": 2,
+            "hpLeft": 0,
+            "outcome": "defeat",
+            "achievedAt": "2026-12-29T00:00:00.000Z",
+            "updatedAt": "2026-12-29T00:00:00.000Z",
+            "schemaVersion": 1,
+            "synced": true,
+            "syncId": "tab-b-higher",
+            "syncedAt": "2026-12-29T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "R2a A 커밋 결과: 갱신·+33초·라벨 없음",
+      "ok": true
+    },
+    {
+      "name": "R2b B 더 높은 기록(150000) 수신 즉시: 갱신 아님·\"최고 기록 2:30 · 3사이클 2단계\"·\"기존 최고 대비 −17초\"·이전 최고/동률 문구 0·저장 완료 0",
+      "ok": true,
+      "detail": {
+        "text": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 1사이클 1단계 생존 2:13 · 1사이클 1단계 최고 기록 2:30 · 3사이클 2단계 기존 최고 대비 −17초 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "R3a A 커밋(133000·2사이클 1단계) 후 B 가 같은 기록 제출: 동률 표시·갱신 아님·\"최고 기록 2:13 · 2사이클 1단계\"",
+      "ok": true,
+      "detail": {
+        "b": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 2사이클 1단계 생존 2:13 · 2사이클 1단계 최고 기록 2:13 · 2사이클 1단계 이번 기록은 최고와 동률입니다. 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "R3b 저장 기록 불변(A syncId 유지·133000·1건) · A 결과 화면 갱신 유지(동률 제출로 뺏기지 않음)",
+      "ok": true,
+      "detail": {
+        "storedFinal": [
+          {
+            "key": "chrono:endless:impossible:survival",
+            "bossId": "chrono",
+            "mode": "endless",
+            "difficulty": "impossible",
+            "metric": "survival",
+            "survivalMs": 133000,
+            "survivalSeconds": 133,
+            "cycle": 2,
+            "stage": 1,
+            "reachVersion": 2,
+            "hpLeft": 0,
+            "outcome": "defeat",
+            "achievedAt": "2026-12-29T15:48:36.532Z",
+            "updatedAt": "2026-12-29T15:48:36.532Z",
+            "schemaVersion": 1,
+            "synced": false,
+            "syncId": "68ddb239-eb10-4362-8004-3cc76b651b0c",
+            "syncedAt": null
+          }
+        ],
+        "syncA": "68ddb239-eb10-4362-8004-3cc76b651b0c",
+        "a": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 2사이클 1단계 생존 2:13 · 2사이클 1단계 최고 기록 갱신! 이전 최고 1:40 → 이번 2:13 (+33초) 도달 1사이클 1단계 → 2사이클 1단계 다시 도전 타이틀로"
+      }
+    },
+    {
+      "name": "R4 정상→읽기 전용 전이: \"기록 읽기 전용\" 안내 등장·\"최고 기록 갱신!\" 0·성장 비교(이전 최고/대비) 0·확인 가능한 최고 기록만·원본 schema 2·133000 불변",
+      "ok": true,
+      "detail": {
+        "after": "패배... 크로노의 시간 속에 갇혔다... 생존 2:13 · 2사이클 1단계 생존 2:13 · 2사이클 1단계 최고 기록 2:13 · 2사이클 1단계 기록 읽기 전용 — 새 기록을 저장하지 않습니다 다시 도전 타이틀로",
+        "stored": {
+          "schemaVersion": 2,
+          "updatedAt": "2026-12-29T00:00:00.000Z",
+          "records": [
+            {
+              "key": "chrono:endless:impossible:survival",
+              "bossId": "chrono",
+              "mode": "endless",
+              "difficulty": "impossible",
+              "metric": "survival",
+              "survivalMs": 133000,
+              "survivalSeconds": 133,
+              "cycle": 2,
+              "stage": 1,
+              "reachVersion": 2,
+              "hpLeft": 0,
+              "outcome": "defeat",
+              "achievedAt": "2026-12-29T15:48:39.598Z",
+              "updatedAt": "2026-12-29T15:48:39.598Z",
+              "schemaVersion": 1,
+              "synced": false,
+              "syncId": "ab75a547-dbb1-466f-ade6-98856d8d8bd8",
+              "syncedAt": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "dbRequests": 0,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "summary": {
+    "checks": 8,
+    "passed": 8,
+    "failed": [],
+    "dbRequests": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0
+  }
+}

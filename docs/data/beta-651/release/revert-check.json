@@ -1,0 +1,14 @@
+{
+  "cmd": "CMD-20261225-060",
+  "at": "2026-12-30T01:13:00+09:00",
+  "releaseCommit": "c0cd587",
+  "baseCommit": "db61d1f (Beta 6.5.0 1d2855d)",
+  "method": "git worktree add --detach HEAD → git revert --no-commit c0cd587 9d1ba0f 6502fce 428853c 0227dba 24393d9 (릴리스·P0-A·CMD-059 RC-02/P4·CMD-058 RC-01·CMD-057 RC-03 역순)",
+  "reverts": ["c0cd587", "9d1ba0f", "6502fce", "428853c", "0227dba", "24393d9"],
+  "scope": ["src", "public", "package.json", "tests", "index.html"],
+  "against": "db61d1f",
+  "diffLines": 0,
+  "changedFiles": 0,
+  "cleanApply": true,
+  "note": "CMD-057·058·059 전체 통합 + CMD-060 P0-A·릴리스 편집 역순 revert 로 배포 직전 정상 main 과 제품·테스트 경로 0줄 차이. 문서·QA 원자료·스크립트는 제품 커밋 밖이라 보존."
+}

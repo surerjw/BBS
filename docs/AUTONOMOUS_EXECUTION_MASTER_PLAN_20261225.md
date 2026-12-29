@@ -548,3 +548,12 @@ GPT `CMD-20261225-002 P0` 검수에서 계획서 구성 합격·후속 개발 �
 - **판정**: CMD-20261225-046 **기술 검수 합격 `COMPLETED`** — 16/16 · 6,694/6,694 · frame-pacer 64/64 · 체크리스트 19항목 채택 · 신규 제품 결함 0건 · Beta 6.4.5 유지 · P1 환경 제한 보류 · BAL-05 `ANALYZED_PENDING_USER_FEEDBACK`(A1 1순위·A4 추가 설계 후보)·보고서 §4-1 시간 열 정정 완료 · 19항목 중 우선 핵심 질문 5개(미러 최우선) · MR-3 G1 통과 폭 문구는 CMD-022 원자료 재대조 후 확정.
 - **기존 계획 종료**: `docs/NEXT_UPDATE_PLAN_20261228.md` 자율 실행 가능 항목 사실상 소진 → 역사 기록으로 유지(신규 계획서 `docs/NEXT_UPDATE_PLAN_20261229.md`는 CMD-047에서 작성).
 - **다음 작업 `CMD-20261225-047` — 차기 업데이트 계획서 수립 및 기존 보스 플레이 경험 개선 과제 발굴**(`READY_FOR_NEXT_CYCLE` · `PLANNING / QA_ONLY` · 기준 Beta 6.4.5 · 제품 코드 변경·push·배포 금지 · worktree `/workspace/BBS_next_update_plan_cmd047` · branch `tmp/next-update-plan-cmd047` · P0 CMD-001~046 상태 정리·QA 자산 통합 · P1 `NEXT_UPDATE_PLAN_20261229.md` 8개 축 · P2 4보스 연습모드 사용성 감사 · P3 BAL-08/09 장기 콘텐츠 후보 · P4 대기·중단 방지 규칙 · P5 산출물·합격 기준 12항). **이번 사이클은 기록·보고만, CMD-047 미착수.**
+
+### CMD-20261225-060 Beta 6.5.1 통합 릴리스·자율 배포 (2026-12-30 KST · `docs/RELEASE_PREP_BETA_6_5_1_20261230.md`)
+
+- **릴리스**: `origin/main` `db61d1f` → **`c0cd587`** 일반 fast-forward(01:13:56–01:14:02 KST · force 0 · 태그 0). 통합 후보 체인(`24393d9`·`0227dba`·`428853c`·`6502fce` + 문서) → **`9d1ba0f`**(P0-A 필수 보완 2건 + 영구 회귀 38) → 릴리스 **`c0cd587`**(Beta 6.5.1 PATCH · 확정 5항 · 48항목 · `2026.12.30 01:15 KST`).
+- **P0-A**: ① `previousReadable` 제출 전 스냅숏 확정(submitRun 5경로·outcomeFromSubmit 전달·reconcile 보존) ② 확인 불가 이전 기록 unconfirmed(`이번 전투 기록` + `기존 기록과 비교할 수 없습니다.`) · unavailable(읽기 전용·유효하지 않은 제출)와 분리.
+- **검증**: 게이트 **24/24** · 41스위트 **16,299건** rc=0(기존 40 16,261 보존 + 38) · frame-pacer 64/64 · typecheck 0 · ESLint src 0 errors/전체 120=기준 · build `index-DU0MFv0r.js` 304,080 B(+1,238 B +0.41%) · 결과 61/61 · 다중 탭 8/8 · 실제 submitRun 경쟁 9/9 · 릴리스 보완 36/36 · 저장 54/54 · 요약 42/42 · 동선 24/24 · 연습 674/674 · 미러 125/125 · 경계 217/217 · 반격 343/343 · Lowend 12회 교대 타이틀 +1.7%·연습 0% · 3환경 3~5회 교대 반복 중대 회귀 없음 · 음원 5 SHA 불변 · DB 쓰기 0 · 역순 revert 0줄.
+- **배포·라이브**: Actions `52561203943` success(01:14:52 KST) → Pages `index-B2z8xK_C.js` 428,602 B / Vercel `index-DU0MFv0r.js` 304,080 B(로컬 env-less 빌드와 바이트 동일) · **Pages·Vercel 라이브 스모크 117/117 ×양쪽**(기존 100 계약 + 신규 17항 · Vercel F-07 새 안내 문구 확인) · 게시 시작 `2026.12.30 01:15 KST` · 롤백 기준 `db61d1f`.
+- **문서 정정**: CMD-058 paired −0.6 ms 비교 기준(RC-03 vs RC-01) · `chrono.cycle12.cleared`(「영원의 지배자」) 존재 · `NEXT_UPDATE_PLAN_20261229.md` 현행 상태 갱신 · 과거 보고서 역사 기록 보존.
+- **다음**: GPT 최종 검수 후 다음 CMD(`LC-01` 등) — **새 CMD 착수 없이 기록·보고만**.
