@@ -16,7 +16,7 @@
 | **P0 격리·선별 반영** | `origin/main` `db61d1f` 변동 0 · RC-03 제품 `36edbc9` 를 새 브랜치에 cherry-pick(`24393d9`, 트리 동일) · CMD-057 문서 2건도 cherry-pick(`2f0ef97`·`b2e7c16`, 트리 동일) · **RC-01 은 독립 커밋 `0227dba`** (RC-03 과 분리) |
 | **P1 통합 카드** | 타이틀 `최고 생존 기록 · 무한모드` → **`나의 전투 기록 · 무한모드`** · 4보스 통합 카드(보스 순서 **크로노→기어 나이트→보이드→미러** 통일) · 보스명(h3)·무한모드 최고 생존(`formatDuration`)·도달(`formatReach`, 크로노 구 기준 유지)·**획득 업적(획득분만)**·저장 상태 안내 유지 · 기존 구독 데이터 재사용(신규 조회·구독·저장 0) |
 | **중복 제거·비노출** | 기존 히든 업적 칩 목록 제거(통합 카드와 중복 표시 0) · **기존 획득 총계 `히든 업적 N/4` 보존** · 미획득 업적 이름·ID·조건·분모 DOM/접근성 속성 **0**(0종·1종·4종 실측) |
-| **P2 모바일·접근성** | **후보 A1 채택 · A2 미채택**(실측 비교: A2 링크 2동작 vs A1 PageDown 1~2회, 320·20px 줄바꿈으로 기록 영역 +52/+54px·320 PageDown 2→3 악화, 도전 Tab 10→11·초기 JS +764 B) · 시맨틱 `ul/li/h3` · 기록·업적 영역 고정 11px/10px **7+1곳 rem 전환**(20px root: 11→13.75px·업적 줄 15px) · Tab 순서·포커스 가림 0 · 키보드 보스전 도전/패턴 연습 정상 |
+| **P2 모바일·접근성** | **후보 A1 채택 · A2 미채택**(실측 비교: A2 링크 2동작 vs A1 PageDown 1~2회, 320·20px 줄바꿈으로 기록 영역 +52/+54px·320 PageDown 2→3 악화, 도전 Tab 10→11·초기 JS +763 B) · 시맨틱 `ul/li/h3` · 기록·업적 영역 고정 11px/10px **7+1곳 rem 전환**(20px root: 11→13.75px·업적 줄 15px) · Tab 순서·포커스 가림 0 · 키보드 보스전 도전/패턴 연습 정상 |
 | **P3 통합 검증** | CMD-057 54검증 재사용 **54/54 PASS**(헤딩 선택자·출력 경로만 변경) · RC-01 신규 **42/42 PASS**(매트릭스 15·보완 경계 6+모의 서버·레이아웃 6 화면 조건·글꼴) · 접근성·동선 **24/24 PASS** · `dbRequests 0`·`pageErrors 0`·`consoleErrors 0`(모의 503 기대 로그 1 분리) |
 | **P4 게이트** | **20/20 PASS** — 공식 **39스위트 16,163건**(기존 38스위트 16,108건 스위트별 동일 + 신규 55건) · frame-pacer 64/64 · typecheck 0 · ESLint src 0 errors(기존 warning 1)·전체 120 = 기준선 120 · build 성공 · **RC-01 초기 JS +14 B(303,647→303,661 B · 목표 +1.5KB 이내)** · **누적 +819 B(+0.27%)** · 음원 5 SHA 불변 · Glitch/Root 0 · DB 0 · revert 0파일 |
 | **성능** | 저사양 12회 교대(RC-03 대비): 타이틀 128.1→124.5ms(paired −0.6ms) · 패턴 연습 진입 506.4→510.1ms(paired −3.2ms) — 회귀 없음 |
@@ -97,7 +97,7 @@
 | 큰 글꼴 20px 390×844 | **2 / 3 / 없음** | 2 / 2 / 3 / **+54px** | 10→11 · 9→10 |
 | 큰 글꼴 20px 1280×800 | **1 / 2 / 없음** | 2 / 1 / 2 / 0 | 10→11 · 9→10 |
 
-- **A1 채택 근거**: 기록 영역이 첫 화면 아래(카드 top 997~1,353)이지만 PageDown 1~2회(휠 300px 1~3회)면 도달하고, 기록은 정적 텍스트라 Tab 포커스 대상이 없는 것이 현행 구조 그대로(스크린리더는 h2/h3 제목으로 접근). **A2 는 링크까지 첫 Tab 1회+Enter=2동작으로 A1 과 같거나 더 많고**, 320×568·큰 글꼴 20px 390×844 에서 상단 바 3버튼 줄바꿈으로 기록 영역이 **+52px·+54px 아래로 밀려** 320 PageDown 이 2→3회로 악화, 도전·연습 버튼까지 Tab 이 +1씩 증가, 초기 JS **+764 B**(303,661→304,424)·CSS +344 B(41,453→41,797) — **실제 동선 개선 효과 미확인 → 미채택**(실험 원자료·패치 보존).
+- **A1 채택 근거**: 기록 영역이 첫 화면 아래(카드 top 997~1,353)이지만 PageDown 1~2회(휠 300px 1~3회)면 도달하고, 기록은 정적 텍스트라 Tab 포커스 대상이 없는 것이 현행 구조 그대로(스크린리더는 h2/h3 제목으로 접근). **A2 는 링크까지 첫 Tab 1회+Enter=2동작으로 A1 과 같거나 더 많고**, 320×568·큰 글꼴 20px 390×844 에서 상단 바 3버튼 줄바꿈으로 기록 영역이 **+52px·+54px 아래로 밀려** 320 PageDown 이 2→3회로 악화, 도전·연습 버튼까지 Tab 이 +1씩 증가, 초기 JS **+763 B**(304,424−303,661; 초안 표기 +764 B 를 GPT 검수 지적대로 정정)·CSS +344 B(41,453→41,797) — **실제 동선 개선 효과 미확인 → 미채택**(실험 원자료·패치 보존).
 - **모바일 레이아웃(6 화면 조건 × full/fresh + corrupt)**: 가로 넘침 0 · 카드 텍스트 가로 잘림 0 · 44px 미만 버튼 0. 320×568 full 문서 높이 1,541px(카드 1,121~1,405) · 390×844 1,452px(1,032~1,316) · 768×1024 1,263px(997~1,145) · 1280×800 1,263px · 20px 390 1,866px(1,353~1,706) · 20px 1280 1,507px(1,180~1,364).
 - **글꼴 rem 전환(기록·업적 관련 영역만)**: 고정 `text-[11px]` 7곳 → `text-[0.6875rem]`, `text-[10px]` 1곳 → `text-[0.625rem]` (보이드 개인 기록 안내·프레임 기준 안내·bestNotice·bestSaveHint·achNotice·achSaveHint·achSaveLimitHint·보이드 모드 표기). root 16px: 11px/12px 유지, **root 20px: 안내 11→13.75px · 업적 줄 12→15px · 카드 값·보스명 12→15px**. 타이틀 전체 일괄 수정 0(잔존 `text-[11px]` 13곳·`text-[10px]` 4곳은 연습·난이도·하단 안내 등 기록 외 영역 그대로).
 - **키보드·Tab 검증(A1 24/24)**: Tab 순서 포커스 가림/화면 밖 **0** · Tab 으로 `보스전 도전`(10번째) Enter → 전투 시작 · `패턴 연습`(9번째) Enter → 연습 선택 화면 + 첫 Tab `타이틀로 돌아가기`(기존 PC-05 동선 유지) · 신규 포커스 요소·`tabIndex`·`<a>` 0(기존 버튼 18개 그대로) · 새 애니메이션·자동 스크롤 0(`scrollIntoView`·`scroll-behavior:smooth` 0).
@@ -168,7 +168,8 @@
 | CSS | 41,438 B | 41,400 B | 41,453 B | +53 B | +15 B |
 
 - RC-01 초기 JS 증가 **+14 B — 목표(+1.5KB = 1,536 B) 이내**.
-- 청크: BossBattle·GearKnightBattle·VoidBattle·MirrorBattle·counterPractice·PatchNotesModal·RotateNotice·gearKnightCurve 모두 RC-03 대비 **±0 B**(변경 0).
+- 청크: BossBattle·GearKnightBattle·VoidBattle·MirrorBattle·counterPractice·PatchNotesModal·RotateNotice·gearKnightCurve 모두 RC-03 대비 **±0 B**(번들 크기 동일 · 전투 청크 "크기 동일"은 파일 SHA 동일을 뜻하지 않음 — 실제 소스는 전투·연습 코드 0줄).
+- CSS **+53 B 는 RC-01 단독 증가량**(41,400→41,453 B)이며 라이브 기준 누적 증가량은 **+15 B**(41,438→41,453 B)다.
 
 ### 5-3 저사양 성능 12회 교대 (`perf/lowend-focus.json` · 320×568 dpr2 CPU 6× · base=RC-03 후보 vs cand=RC-01 후보)
 
@@ -222,10 +223,20 @@ CMD-056 설계·CMD-057 검수 기준을 그대로 유지한다.
 ## 10. 검토 요청 (GPT)
 
 1. `CMD-20261225-058` P0~P5 기술 검수 판정(게이트 20/20 · 39스위트 16,163 = 기존 38 16,108 보존 + 신규 55 · storage regression 54/54 · records-summary 42/42 · navigation 24/24 · revert 0파일).
-2. **A1 채택·A2 미채택** 판정 및 실측 근거(동작 수·줄바꿈 +52/+54px·320 PageDown 악화·Tab +1·초기 JS +764 B) 수용.
+2. **A1 채택·A2 미채택** 판정 및 실측 근거(동작 수·줄바꿈 +52/+54px·320 PageDown 악화·Tab +1·초기 JS +763 B) 수용.
 3. 통합 카드 정보 구조·보스 순서 통일·획득 업적 보스별 표시·**히든 업적 칩 목록 제거(중복 0)와 총계 N/4 보존**·비노출 계약 수용.
 4. 기록·업적 영역 rem 글꼴 전환(11→0.6875rem·10→0.625rem, 20px root 확대 확인) 수용.
 5. `SERVER_RECORDS_UNAVAILABLE_LOCAL_BLOCKED_MESSAGE` 추가(로컬 기록 불가+서버 미설정 동시 모순 제거) 및 기존 문구 불변 수용.
 6. RC-01 초기 JS **+14 B**(RC-03 대비) · 누적 **+819 B(+0.27%)** · 저사양 12회 교대(paired −0.6ms / −3.2ms) 수용.
 7. 상위 스키마 빈 기록 문구(D23 유지 vs 별도 문구 도입) 방침 확정 및 RC-02·LC-04 후속 구현 범위·다음 CMD 제시.
 8. 승찬님 지시(`#8171/#8238`): "피클이 다음 작업을 뭐할지 질문할 때마다 계획서를 확인하고 분석해서 다음에 할 작업을 제시해. 계획서에 있는 모든 작업(내 승인이 없어도 진행가능한 선에서)이 끝났다면 기존 계획서들과 진행된 작업들을 바탕으로 향후 업데이트 계획서를 만들고 다음에 할 작업을 제시해." — 계획서 확인·분석 후 다음 CMD 제시 요청. **새 CMD 는 착수하지 않고 기록·보고만 한다.** (버전·배포는 이번 CMD 에서 미확정·0)
+
+
+## 11. GPT 검수 결과 (2026-12-29 KST · 원문 전문 `docs/data/records-summary-ux-cmd058/gpt_review_cmd058.txt` 11,512자)
+
+- **판정**: `CMD-20261225-058: COMPLETED` · `TECHNICAL_REVIEW: PASS` · `CANDIDATE_A1_0227dba: ACCEPTED_LOCAL` · `CANDIDATE_A2: REJECTED` · `GATE: 20/20` · `REGRESSION: 39 SUITES / 16,163 PASS` · `STORAGE_REGRESSION: 54/54` · `RECORDS_SUMMARY_QA: 42/42` · `NAVIGATION_QA: 24/24` · `LIVE_VERSION: Beta 6.5.0` · `DEPLOYMENT_AUTHORIZED: NO` · `NEXT_CMD: CMD-20261225-059` · `NEXT_SCOPE: RC-02 + LC-04` · `NEXT_STATUS: QUEUED — NOT_STARTED` · `RELEASE_CANDIDATE: Beta 6.5.1 PATCH`.
+- **승인**: P0~P4·롤백 전 항목 PASS · A1 최종 채택·A2 미채택(A2 실험 코드·원자료만 보존 · PageDown 기준·스크린리더 미검증 한계 명시 — 모든 상황에서 링크 불필요하다고 일반화 금지) · 통합 카드 정보 구조·보스 순서·획득 업적 카드 통합·히든 업적 목록 중복 제거·총계 N/4 보존·기존 구독 재사용 · rem 글꼴 전환(확대 대응 개선이며 기본 글자 가독성 해결로 기록 금지) · 저장 상태 보완 경계 6/6 PASS · `SERVER_RECORDS_UNAVAILABLE_LOCAL_BLOCKED_MESSAGE` 추가 · 초기 JS +14 B·누적 +819 B·저사양 12회 교대 수용.
+- **상위 스키마 빈 기록 문구 최종 확정**: 읽기 전용+확인 가능한 값 없음 = **`이 버전에서 확인 가능한 기록이 없습니다.`** (통합 릴리스 전 수정 · D23 테스트는 삭제하지 말고 승인 계약 변경으로 갱신 · **CMD-059 P4 의 독립 소규모 보완 커밋**으로 처리 · RC-01 채택은 유지).
+- **문서 수치 정정 반영(본 문서)**: ① A2 초기 JS `304,424 − 303,661 = 763 B` → **`+763 B`**(초안 +764 B 표기 정정, §3-1·§4·§10) ② CSS **+53 B 는 RC-01 단독**·라이브 기준 누적 **+15 B** 명시(§5-2) ③ 전투 청크 **크기 동일**과 **파일 SHA 동일** 구분(§5-2).
+- **추적 상태**: `CMD-058 COMPLETED` · `RC-01 IMPLEMENTED_LOCAL — ACCEPTED` · `A1 ACCEPTED_LOCAL` · `A2 REJECTED — INSUFFICIENT_UX_BENEFIT` · `RC-03 IMPLEMENTED_LOCAL — ACCEPTED 유지` · `서버·로컬 동시 오류 안내 FIXED_LOCAL — ACCEPTED` · `상위 스키마 빈 기록 문구 FIX_QUEUED — CMD059` · `RC-02·LC-04 IMPLEMENTATION_APPROVED — QUEUED` · `저사양 타이틀 지연 MONITOR_NEXT_RELEASE` · `Web Locks 미지원 다중 탭 위험 RISK_DISCLOSED — TECHNICAL_FIX_PENDING` · `미러 완성 판정 FROZEN_PENDING_USER_FEEDBACK`.
+- **다음 CMD**: `CMD-20261225-059` — RC-02·LC-04 전투 결과 기록 비교 및 성장 확인 기능 구현(`LOCAL_PRODUCT_CANDIDATE` · 기준 라이브 Beta 6.5.0 `1d2855d` · 선행 후보 RC-03+RC-01 · worktree `/workspace/BBS_records_growth_ux_cmd059` · 브랜치 `tmp/records-growth-ux-cmd059` · `QUEUED — NOT_STARTED`). 원문 전문은 `docs/GPT_TO_PICKLE.md` 해당 섹션·`gpt_review_cmd058.txt` 참조. **이번 사이클에서는 기록만 하고 착수하지 않는다.**
