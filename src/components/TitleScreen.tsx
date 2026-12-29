@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FocusEvent } from 'react';
 import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight, Settings as SettingsIcon } from 'lucide-react';
 import type { AttackKind, BossId } from '../game/types';
 import { fetchRecords, type TowerRecord } from '../lib/records';
@@ -8,7 +8,8 @@ import SettingsModal from './SettingsModal';
 import PatchNotesModalLoader from './PatchNotesModalLoader';
 import type { GearAttackKind } from '../game/gearKnight';
 import type { VoidPattern } from '../game/voidBoss';
-import { MIRROR_ATTACK_LABEL, MIRROR_PRACTICE_PATTERNS, type MirrorAttackId } from '../game/mirrorTitleMeta';
+import type { MirrorAttackId } from '../game/mirrorTitleMeta';
+import { PRACTICE_PATTERNS, mirrorPracticeModeLabelFrom, practicePrimaryLabel, type PracticeUiConfig } from '../game/practiceUi';
 import {
   formatDuration,
   formatReach,
@@ -19,33 +20,6 @@ import {
 import { bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, loadAchievements, subscribeAchievements, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
 import StorageLimitNotice from './StorageLimitNotice';
-
-const GEAR_PRACTICE_PATTERNS: { value: GearAttackKind; label: string; desc: string }[] = [
-  { value: 'throw', label: '기어 던지기', desc: '던지고 되돌아오는 기어' },
-  { value: 'slash', label: '검격', desc: '순서대로 이어지는 검격' },
-  { value: 'rotor', label: '회전기어', desc: '회전하며 이동하는 거대 기어' },
-  { value: 'chain', label: '기어 톱니', desc: '연쇄적으로 발동하는 기어' },
-];
-
-const CHRONO_PRACTICE_PATTERNS: { value: AttackKind; label: string; desc: string }[] = [
-  { value: 'hands', label: '시곗바늘', desc: '양쪽에서 날아오는 시계 탄환' },
-  { value: 'radial', label: '방사형 탄막', desc: '크로노를 중심으로 퍼지는 탄환' },
-  { value: 'hourglass', label: '모래시계', desc: '방향이 바뀌는 모래 탄환' },
-  { value: 'blades', label: '검격 레이저', desc: '경고선 이후 이어지는 레이저' },
-];
-
-const VOID_PRACTICE_PATTERNS: { value: VoidPattern; label: string; desc: string }[] = [
-  { value: 'collapse', label: '특이점 붕괴', desc: '수축하는 링과 4방향 충격파' },
-  { value: 'flip', label: '중력 반전', desc: '방향이 뒤집히는 중력장' },
-  { value: 'orbit', label: '궤도 탄막', desc: '특이점을 돌다 풀려나는 탄환' },
-  { value: 'compress', label: '공간 압축', desc: '좁아지는 안전 영역' },
-];
-
-const MIRROR_PRACTICE: { value: MirrorAttackId; label: string; desc: string }[] = MIRROR_PRACTICE_PATTERNS.map((id) => ({
-  value: id,
-  label: MIRROR_ATTACK_LABEL[id].name,
-  desc: MIRROR_ATTACK_LABEL[id].desc,
-}));
 
 const DIFFICULTIES: { value: DifficultyOption; label: string; desc: string; icon: typeof Leaf }[] = [
   { value: 'easy', label: '쉬움', desc: '4단계 · 느린 탄막', icon: Leaf },
@@ -168,11 +142,7 @@ export default function TitleScreen({
   const [mirrorCounterOnly, setMirrorCounterOnly] = useState(false);
   const [mirrorRampagePractice, setMirrorRampagePractice] = useState(false);
   const [selectedPracticeBoss, setSelectedPracticeBoss] = useState<BossId>('gearknight');
-  const practicePatterns = selectedPracticeBoss === 'chrono'
-    ? CHRONO_PRACTICE_PATTERNS
-    : selectedPracticeBoss === 'void'
-      ? VOID_PRACTICE_PATTERNS
-      : selectedPracticeBoss === 'mirror' ? MIRROR_PRACTICE : GEAR_PRACTICE_PATTERNS;
+  const practicePatterns = PRACTICE_PATTERNS[selectedPracticeBoss];
   const defaultPracticePattern = (id: BossId): GearAttackKind | AttackKind | VoidPattern | MirrorAttackId =>
     id === 'chrono' ? 'hands' : id === 'void' ? 'collapse' : id === 'mirror' ? 'C1' : 'throw';
   const [selectedBoss, setSelectedBoss] = useState<BossId>(initialBoss);
@@ -182,6 +152,11 @@ export default function TitleScreen({
   useEffect(() => {
     onBossSelect?.(selectedBoss);
   }, [onBossSelect, selectedBoss]);
+
+  // PC-05: 연습/보스 선택 화면을 열 때 이전 타이틀의 긴 스크롤 위치가 남지 않게 맨 위에서 시작한다.
+  useEffect(() => {
+    if (showPracticeSelect || showBossSelect) window.scrollTo(0, 0);
+  }, [showPracticeSelect, showBossSelect]);
 
   useEffect(() => {
     fetchRecords()
@@ -233,6 +208,31 @@ export default function TitleScreen({
   const bestFor = (id: BossId) =>
     id === 'chrono' ? bestChrono : id === 'void' ? bestVoid : id === 'mirror' ? bestMirror : bestGear;
 
+  const practiceUiConfig: PracticeUiConfig = {
+    bossId: selectedPracticeBoss,
+    pattern: selectedPracticePattern,
+    tier: 'basic',
+    mirrorStage: selectedPracticeBoss === 'mirror' && mirrorStage !== 0 ? mirrorStage : undefined,
+    mirrorCycle: selectedPracticeBoss === 'mirror' && mirrorCycle !== 0 ? mirrorCycle : undefined,
+    mirrorCounterOnly: selectedPracticeBoss === 'mirror' && mirrorCounterOnly ? true : undefined,
+    mirrorRampage: selectedPracticeBoss === 'mirror' && mirrorRampagePractice ? true : undefined,
+  };
+  const selectedPracticeLabel = practicePrimaryLabel(practiceUiConfig);
+  const mirrorEffectiveLabel = selectedPracticeBoss === 'mirror' ? mirrorPracticeModeLabelFrom(practiceUiConfig) : '';
+
+  // PC-05: 하단 고정 시작 바가 키보드 포커스된 요소를 가리지 않도록 포커스 시 바 위로 스크롤한다.
+  const keepFocusAboveStartBar = (event: FocusEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    const bar = event.currentTarget.querySelector<HTMLElement>('[data-practice-start-bar]');
+    if (!target || !bar || bar.contains(target)) return;
+    window.requestAnimationFrame(() => {
+      const targetRect = target.getBoundingClientRect();
+      const barRect = bar.getBoundingClientRect();
+      const overlap = targetRect.bottom - (barRect.top - 8);
+      if (overlap > 0) window.scrollBy(0, overlap);
+    });
+  };
+
   const startPractice = (tier: 'basic' | 'enhanced') => {
     sound.init();
     onStart({
@@ -254,15 +254,17 @@ export default function TitleScreen({
 
   return (
     <div
-      className="min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center p-6 relative overflow-hidden"
+      className={`min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center relative ${showPracticeSelect ? 'p-4 sm:p-6' : 'p-6'}`}
       onPointerDownCapture={(event) => {
         if ((event.target as HTMLElement).closest('button')) sfx.uiClick();
       }}
     >
-      <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full border-[24px] border-amber-500/10 pointer-events-none" />
-      <div className="absolute -bottom-52 -left-52 w-[560px] h-[560px] rounded-full border-[20px] border-teal-500/10 pointer-events-none" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full border-[24px] border-amber-500/10" />
+        <div className="absolute -bottom-52 -left-52 w-[560px] h-[560px] rounded-full border-[20px] border-teal-500/10" />
+      </div>
 
-      <div className="relative z-10 flex flex-col items-center gap-6 max-w-2xl w-full text-center">
+      <div className={`relative z-10 flex flex-col items-center max-w-2xl w-full text-center ${showPracticeSelect ? 'gap-2.5 sm:gap-4' : 'gap-6'}`}>
         {/* MH-06: 화면에 고정해 초상 일부를 가리던 버튼을 본문 첫 줄로 옮겨 겹침을 없앴다(터치 영역 44px). */}
         <div className="flex w-full items-center justify-end gap-2">
           <button
@@ -288,97 +290,143 @@ export default function TitleScreen({
           </button>
         </div>
         {showPracticeSelect ? (
-          <>
-            <div className="w-full flex items-center justify-between">
-              <button onClick={() => setShowPracticeSelect(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-sm text-slate-300 hover:border-amber-500/50 hover:text-amber-200 transition-colors">
-                <ArrowLeft className="w-4 h-4" /> 타이틀로 돌아가기
+          <div
+            className="flex w-full flex-col items-center gap-2.5 sm:gap-4 [&_button]:scroll-mb-[13rem] [&_summary]:scroll-mb-[13rem]"
+            onFocus={keepFocusAboveStartBar}
+          >
+            <div className="w-full flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPracticeSelect(false)}
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-sm text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" /> 타이틀로 돌아가기
               </button>
-              <span className="text-xs tracking-[0.2em] text-amber-200/50">PRACTICE MODE</span>
+              <span className="shrink-0 text-[10px] tracking-[0.18em] text-amber-200/50 sm:text-xs sm:tracking-[0.2em]">PRACTICE MODE</span>
             </div>
-            <div className="flex flex-col items-center gap-2">
-              <div className="w-14 h-14 rounded-full bg-slate-800 border border-amber-500/40 flex items-center justify-center"><Cog className="w-7 h-7 text-amber-300" /></div>
-              <h1 className="text-3xl font-black">패턴 연습</h1>
-              <p className="text-sm text-amber-100/60">보스와 패턴을 선택하세요. 선택한 패턴만 반복됩니다.</p>
+            <div className="flex flex-col items-center gap-1">
+              <h1 className="text-2xl font-black sm:text-3xl">패턴 연습</h1>
+              <p className="text-xs leading-relaxed text-amber-100/60 break-keep sm:text-sm">
+                보스와 패턴을 고르면 선택한 패턴만 반복되며, 기록과 업적은 저장되지 않습니다.
+              </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 w-full">
+            <div className="grid w-full grid-cols-4 gap-1.5" role="group" aria-label="연습할 보스 선택">
               {(['chrono', 'gearknight', 'void', 'mirror'] as BossId[]).map((id) => (
-                <button key={id} onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(defaultPracticePattern(id)); }} className={`rounded-xl border p-3 font-bold transition-colors ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}>
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={selectedPracticeBoss === id}
+                  onClick={() => { setSelectedPracticeBoss(id); setSelectedPracticePattern(defaultPracticePattern(id)); }}
+                  className={`min-h-[44px] min-w-0 rounded-lg border px-1 py-2 text-[11px] font-bold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:text-sm ${selectedPracticeBoss === id ? 'border-amber-400 bg-amber-500/10 text-amber-200' : 'border-slate-700 bg-slate-900/80 text-slate-400'}`}
+                >
                   {BOSSES[id].name}
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+            <div className="grid w-full grid-cols-2 gap-1.5 text-left sm:gap-2" role="group" aria-label="연습할 패턴 선택">
               {practicePatterns.map(({ value, label, desc }) => (
-                <button key={value} onClick={() => setSelectedPracticePattern(value)} className={`rounded-xl border p-4 text-left transition-colors ${selectedPracticePattern === value ? 'border-amber-400 bg-amber-500/10' : 'border-slate-700 bg-slate-900/80 hover:border-amber-400'}`}>
-                  <span className="font-bold text-amber-200">{label}</span>
-                  <p className="mt-1 text-xs text-slate-400">{desc}</p>
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={selectedPracticePattern === value}
+                  onClick={() => setSelectedPracticePattern(value)}
+                  className={`min-h-[56px] min-w-0 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${selectedPracticePattern === value ? 'border-amber-400 bg-amber-500/10' : 'border-slate-700 bg-slate-900/80 hover:border-amber-400'}`}
+                >
+                  <span className="text-sm font-bold text-amber-200">{label}</span>
+                  <p className="mt-0.5 text-[11px] leading-snug text-slate-400 break-keep">{desc}</p>
                 </button>
               ))}
             </div>
             {selectedPracticeBoss === 'mirror' && (
-              <div className="w-full rounded-xl border border-teal-500/30 bg-teal-950/30 p-4 text-left">
-                <p className="mb-2 text-sm font-bold text-teal-100">진입 방식 · 미러</p>
-                <p className="mb-3 text-[11px] leading-relaxed text-teal-100/60">
-                  패턴 하나만 반복하거나, 난이도별 단계·무한 사이클을 그대로 불러 연습합니다. 판정은 실제 전투와 같은 엔진을 씁니다. 기록은 저장되지 않습니다.
-                </p>
-                <div className="mb-3">
-                  <span className="mr-2 text-[11px] font-bold text-teal-200/80">단계</span>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    {([0, 1, 2, 3, 4] as const).map((stage) => (
-                      <button
-                        key={stage}
-                        onClick={() => { setMirrorStage(stage); if (stage !== 0) setMirrorCycle(0); }}
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${mirrorStage === stage ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
-                      >
-                        {stage === 0 ? '패턴만' : `${stage}단계`}
-                      </button>
-                    ))}
+              <details className="w-full rounded-xl border border-teal-500/30 bg-teal-950/30 text-left">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-bold text-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 [&::-webkit-details-marker]:hidden">
+                  <span className="shrink-0">추가 연습 옵션 · 미러</span>
+                  <span className="min-w-0 truncate text-[11px] font-normal text-teal-100/70">현재: {mirrorEffectiveLabel}</span>
+                </summary>
+                <div className="space-y-3 px-3 pb-3">
+                  <p className="text-[11px] leading-relaxed text-teal-100/60">
+                    패턴 하나만 반복하거나, 난이도별 단계·무한 사이클을 그대로 불러 연습합니다. 판정은 실제 전투와 같은 엔진을 씁니다. 기록은 저장되지 않습니다.
+                  </p>
+                  <div>
+                    <span className="mr-2 text-[11px] font-bold text-teal-200/80">단계</span>
+                    <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="미러 단계 선택">
+                      {([0, 1, 2, 3, 4] as const).map((stage) => (
+                        <button
+                          key={stage}
+                          type="button"
+                          aria-pressed={mirrorStage === stage}
+                          onClick={() => { setMirrorStage(stage); if (stage !== 0) setMirrorCycle(0); }}
+                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorStage === stage ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+                        >
+                          {stage === 0 ? '패턴만' : `${stage}단계`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="mr-2 text-[11px] font-bold text-teal-200/80">무한 사이클</span>
+                    <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="미러 무한 사이클 선택">
+                      {[0, 1, 4, 6, 8, 10].map((cycle) => (
+                        <button
+                          key={cycle}
+                          type="button"
+                          aria-pressed={mirrorCycle === cycle}
+                          onClick={() => { setMirrorCycle(cycle); if (cycle !== 0) { setMirrorStage(0); setMirrorCounterOnly(false); } }}
+                          className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorCycle === cycle ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
+                        >
+                          {cycle === 0 ? '없음' : `${cycle}사이클`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={mirrorCounterOnly}
+                      onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); setMirrorRampagePractice(false); } }}
+                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
+                    >
+                      반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={mirrorRampagePractice}
+                      onClick={() => { setMirrorRampagePractice((prev) => !prev); if (!mirrorRampagePractice) { setMirrorStage(0); setMirrorCycle(0); setMirrorCounterOnly(false); } }}
+                      className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${mirrorRampagePractice ? 'border-rose-300 bg-rose-400/20 text-rose-100' : 'border-slate-600 text-slate-400'}`}
+                    >
+                      최종 폭주 연습 {mirrorRampagePractice ? '· 켜짐' : ''}
+                    </button>
                   </div>
                 </div>
-                <div className="mb-3">
-                  <span className="mr-2 text-[11px] font-bold text-teal-200/80">무한 사이클</span>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    {[0, 1, 4, 6, 8, 10].map((cycle) => (
-                      <button
-                        key={cycle}
-                        onClick={() => { setMirrorCycle(cycle); if (cycle !== 0) { setMirrorStage(0); setMirrorCounterOnly(false); } }}
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${mirrorCycle === cycle ? 'border-teal-300 bg-teal-400/20 text-teal-100' : 'border-slate-600 text-slate-400'}`}
-                      >
-                        {cycle === 0 ? '없음' : `${cycle}사이클`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    onClick={() => { setMirrorCounterOnly((prev) => !prev); if (!mirrorCounterOnly) { setMirrorStage(0); setMirrorCycle(0); setMirrorRampagePractice(false); } }}
-                    className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorCounterOnly ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-slate-600 text-slate-400'}`}
-                  >
-                    반격 타이밍만 연습 {mirrorCounterOnly ? '· 켜짐' : ''}
-                  </button>
-                  <button
-                    onClick={() => { setMirrorRampagePractice((prev) => !prev); if (!mirrorRampagePractice) { setMirrorStage(0); setMirrorCycle(0); setMirrorCounterOnly(false); } }}
-                    className={`rounded-lg border px-3 py-1 text-xs font-bold ${mirrorRampagePractice ? 'border-rose-300 bg-rose-400/20 text-rose-100' : 'border-slate-600 text-slate-400'}`}
-                  >
-                    최종 폭주 연습 {mirrorRampagePractice ? '· 켜짐' : ''}
-                  </button>
-                </div>
-              </div>
+              </details>
             )}
-            <div className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-left">
-              <p className="text-sm font-bold text-amber-100 mb-3">연습 단계 · {practicePatterns.find((p) => p.value === selectedPracticePattern)?.label}</p>
-              <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => startPractice('basic')} className="rounded-lg border border-slate-600 bg-slate-950/70 p-3 text-left hover:border-cyan-400 transition-colors">
-                  <span className="font-bold text-slate-200">기본형</span>
-                  <p className="mt-1 text-xs text-slate-400">기본 패턴 연습</p>
-                </button>
-                <button onClick={() => startPractice('enhanced')} className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-left hover:border-amber-300 transition-colors">
-                  <span className="font-bold text-amber-200">강화형</span>
-                  <p className="mt-1 text-xs text-slate-400">패턴 속도와 구성이 강화된 연습</p>
-                </button>
+            <div
+              data-practice-start-bar
+              className="sticky bottom-0 z-20 -mx-4 w-[calc(100%+2rem)] border-t border-amber-500/25 bg-slate-950/95 px-4 pb-3 pt-2 backdrop-blur sm:-mx-6 sm:w-[calc(100%+3rem)]"
+            >
+              <div className="mx-auto flex max-w-2xl flex-col gap-1.5">
+                <p className="text-xs font-bold leading-snug text-amber-100 break-keep">연습 시작 · {BOSSES[selectedPracticeBoss].name} · {selectedPracticeLabel}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startPractice('basic')}
+                    className="min-h-[48px] rounded-lg border border-slate-600 bg-slate-950/70 px-2.5 py-2 text-left transition-colors hover:border-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    <span className="text-sm font-bold text-slate-200">기본형</span>
+                    <p className="mt-0.5 text-[11px] text-slate-400">기본형으로 바로 시작</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startPractice('enhanced')}
+                    className="min-h-[48px] rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 py-2 text-left transition-colors hover:border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    <span className="text-sm font-bold text-amber-200">강화형</span>
+                    <p className="mt-0.5 text-[11px] text-slate-400">강화형으로 바로 시작</p>
+                  </button>
+                </div>
               </div>
             </div>
-          </>
+          </div>
         ) : showBossSelect ? (
           <>
             <div className="w-full flex items-center justify-between">
