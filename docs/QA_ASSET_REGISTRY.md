@@ -1,21 +1,21 @@
 # QA 자산 등록부 (QA_ASSET_REGISTRY) — 2026-12-29
 
-- 관리·갱신: 피클(CLOCK TOWER 개발·QA 담당) · 최초 작성 **CMD-20261225-050**(QA_ONLY) · 기준 라이브 **Beta 6.4.6 `b845b5e`** · 기준 `origin/main` **`a9a9c93`**
+- 관리·갱신: 피클(CLOCK TOWER 개발·QA 담당) · 최초 작성 **CMD-20261225-050**(QA_ONLY) · 기준 라이브 **Beta 6.4.6 `b845b5e`** · 기준 `origin/main` **`477e5e3`**(CMD-050 QA 자산 CMD-051 P0 반영 후)
 - 근거: `docs/NEXT_UPDATE_PLAN_20261229.md` §3-1 · `docs/data/next-update-planning-cmd047/qa-asset-inventory.json` · `docs/QA_ASSET_INTEGRATION_CMD050_20261229.md` · `docs/data/qa-assets-integration-cmd050/gate.json`
 - 이 등록부는 QA_ONLY 자산(하네스·테스트·보고서·원자료)의 위치·커밋·해시·검증 결과·재사용법을 기록한다. 제품 코드·버전·패치노트는 포함하지 않는다.
-- **상태 표기**: `INTEGRATED_LOCAL_CANDIDATE` = 로컬 브랜치 `tmp/qa-assets-integration-cmd050`(worktree `/workspace/BBS_qa_assets_integration_cmd050`)에 통합됨 · 원격 main 미반영(GPT 검수 대기) / `IN_MAIN` = `origin/main`에 이미 반영 / `ARCHIVED_LOCAL` = 로컬 브랜치에 역사 보존(통합 제외) / `BLOCKED_EXCLUDED` = 미채택 후보·승인 경계로 통합 금지.
+- **상태 표기**: `INTEGRATED_LOCAL_CANDIDATE` = 로컬 브랜치 `tmp/qa-assets-integration-cmd050`(worktree `/workspace/BBS_qa_assets_integration_cmd050`)에 통합됨 · 원격 main 미반영(GPT 검수 대기) / `IN_MAIN` = `origin/main`에 이미 반영(CMD-051 P0에서 7자산 `477e5e3`로 반영 완료) / `ARCHIVED_LOCAL` = 로컬 브랜치에 역사 보존(통합 제외) / `BLOCKED_EXCLUDED` = 미채택 후보·승인 경계로 통합 금지.
 
 ## 1. 통합 자산 요약 (CMD-050)
 
 | 자산 ID | 최초 CMD | 원본 커밋 | 통합 커밋 | 기준 버전 | 통합 여부 | 상태 |
 |---|---|---|---|---|---|---|
-| QA-CMD045-HARNESS | CMD-20261225-045 | `0031b58` | `3bad91b` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(5파일, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
-| QA-CMD045-STATS-TEST | CMD-20261225-045 | `39f804c` | `f766fe0` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(2파일, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
-| QA-CMD045-UNUSED-CONST | CMD-20261225-045 | `ccd012e` | `fc3ec2b` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(1파일 −1줄, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
-| QA-CMD037-BASELINE-GUARD | CMD-20261225-037 | `d32a60e`(파일 1개 선별) | `f6ff2f8` | Beta 6.4.3 릴리스 `c8e4cc4` / CMD-037 당시 main `2950c36` | 통합(`counterUiBoundaryQa013.mjs` +106/−1) | `INTEGRATED_LOCAL_CANDIDATE` |
-| QA-CMD046-ENV-GAMEPLAY | CMD-20261225-046 | `9cd6fb9` | `e7350be` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(21파일, diff 0) | `INTEGRATED_LOCAL_CANDIDATE` |
-| QA-CMD046-REPORT | CMD-20261225-046 | `739fee1` | `ca51fa2` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(보고서 + 계획서 append) | `INTEGRATED_LOCAL_CANDIDATE` |
-| QA-CMD046-REVIEW | CMD-20261225-046 | `2d7253f` | `eb8271e` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(`gpt_review_cmd046.txt`·보고서 §4-1 정정·gate) | `INTEGRATED_LOCAL_CANDIDATE` |
+| QA-CMD045-HARNESS | CMD-20261225-045 | `0031b58` | `3bad91b` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(5파일, diff 0) | `IN_MAIN` (origin/main `477e5e3`) |
+| QA-CMD045-STATS-TEST | CMD-20261225-045 | `39f804c` | `f766fe0` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(2파일, diff 0) | `IN_MAIN` (origin/main `477e5e3`) |
+| QA-CMD045-UNUSED-CONST | CMD-20261225-045 | `ccd012e` | `fc3ec2b` | Beta 6.4.5 `44132bb` / main `21c7c73` | 통합(1파일 −1줄, diff 0) | `IN_MAIN` (origin/main `477e5e3`) |
+| QA-CMD037-BASELINE-GUARD | CMD-20261225-037 | `d32a60e`(파일 1개 선별) | `f6ff2f8` | Beta 6.4.3 릴리스 `c8e4cc4` / CMD-037 당시 main `2950c36` | 통합(`counterUiBoundaryQa013.mjs` +106/−1) | `IN_MAIN` (origin/main `477e5e3`) |
+| QA-CMD046-ENV-GAMEPLAY | CMD-20261225-046 | `9cd6fb9` | `e7350be` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(21파일, diff 0) | `IN_MAIN` (origin/main `477e5e3`) |
+| QA-CMD046-REPORT | CMD-20261225-046 | `739fee1` | `ca51fa2` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(보고서 + 계획서 append) | `IN_MAIN` (origin/main `477e5e3`) |
+| QA-CMD046-REVIEW | CMD-20261225-046 | `2d7253f` | `eb8271e` | Beta 6.4.5 `44132bb` / main `21c7c73` | 선별 통합(`gpt_review_cmd046.txt`·보고서 §4-1 정정·gate) | `IN_MAIN` (origin/main `477e5e3`) |
 | QA-CMD047-PLAN-ASSETS | CMD-20261225-047 | `b51aaf9`·`43bd48e` | — | main `a9a9c93` | 이미 main 반영(39/39 파일) · 중복 추가 0 | `IN_MAIN` |
 
 통합 커밋 체인(`a9a9c93` 위 7커밋): `3bad91b` → `f766fe0` → `fc3ec2b` → `f6ff2f8` → `e7350be` → `ca51fa2` → `eb8271e`. 각 원본과 대상 파일 diff 0(공유 계획 문서는 append-only 충돌 해소).
@@ -180,4 +180,5 @@
 ## 7. 변경 이력
 
 - **2026-12-29 · CMD-20261225-050**: 최초 작성. CMD-045 3커밋 + CMD-037 가드 1파일 + CMD-046 3커밋을 `tmp/qa-assets-integration-cmd050`에 통합(`INTEGRATED_LOCAL_CANDIDATE`). CMD-047은 `IN_MAIN` 확인·중복 0. 보고서·등록부·gate.json은 별도 문서 커밋 `13b07c8`으로 기록.
+- **2026-12-29 · CMD-051 P0 원격 반영 완료**: CMD-050 승인 QA 자산 7커밋 + 문서 커밋 2건(`13b07c8`·`477e5e3`)을 `origin/main`에 일반 fast-forward push(`a9a9c93..477e5e3`, force 0) · Actions run `52474317220` success · 라이브 Pages `index-nsATOgKH.js` 425,008 B(0d51c32b…)/Vercel `index-CRBaFjHa.js` 300,484 B(c0e990a2…) **Beta 6.4.6 유지** · 등록부 7자산 상태 `INTEGRATED_LOCAL_CANDIDATE` → **`IN_MAIN`** 전환. 제품 코드/public/package.json diff 0 · 비밀값 스캔 0 · 과거 문서 삭제 줄 0.
 - **2026-12-29 · CMD-050 GPT 검수 결과 반영**(원문 `docs/data/qa-assets-integration-cmd050/gpt_review_cmd050.txt`): **기술 검수 합격 `COMPLETED`** · 18/18 · 통합 커밋 7개 채택 · 원격 main 통합 `APPROVED_FOR_NEXT_CYCLE`(실제 push는 CMD-051 P0 — 이번 사이클 push 0). 검수 지적 3건 반영: ① 시험군 세부 수치 정정(T0~T11 113 + R0~R4 11 = 124) ② CMD-037 기준 버전 표기 구분(Beta 6.4.3 릴리스 `c8e4cc4` / CMD-037 당시 main `2950c36`) ③ 문서·증거 커밋 `13b07c8` 확인(검수 기록은 별도 커밋). `IN_MAIN` 전환은 CMD-051 P0의 원격 반영 후에만 한다. 124건은 공식 체인과 분리 유지(34스위트 15,446건 그대로) — 변경 시·새 환경 장시간 QA 전에 필수 실행. 장시간 계약의 0.25ms 폭은 [0,100)ms 히스토그램 구간 한정(다른 구간·초과 버킷에 동일 오차 주장 금지).
