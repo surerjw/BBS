@@ -45,6 +45,12 @@ export type BestMetric = 'survival' | 'clearTime';
 export type BestRecordMode = 'normal' | 'impossible' | 'endless';
 /** 저장 대기 사유: 'lock' = 락 대기·타임아웃·거부·상태 불명확, 'storage' = 용량 초과·저장소 접근 실패 */
 export type BestRecordsPendingReason = 'lock' | 'storage';
+/**
+ * 읽기 결과 상태(화면 표시용 · 저장 스키마 아님).
+ * - 'ok' = 정상 조회(기록 없음 포함) · 'corrupt' = 손상 원문·해석 실패 · 'unavailable' = 저장소를 읽을 수 없음
+ * 화면은 이 값으로 정상 빈 기록과 읽기 실패를 구분한다(백업 안내 한글 문구로 판별하지 않는다 — CMD-20261225-057 P2).
+ */
+export type BestRecordsReadStatus = 'ok' | 'corrupt' | 'unavailable';
 
 export interface BestEntry {
   key: string;
@@ -82,6 +88,8 @@ export interface BestRecordsFile {
   pendingReason: BestRecordsPendingReason | null;
   /** 화면에 한 줄로 보여 줄 안내(손상 복구 등). 없으면 null */
   notice: string | null;
+  /** 읽기 결과 상태(표시용) — 정상 빈 기록과 읽기 실패를 구분한다. 저장 데이터에는 포함되지 않는다. */
+  readStatus: BestRecordsReadStatus;
 }
 
 /** 전투 결과 화면에서 낙관적 제출 결과와 확정/타 탭 기록을 구분하기 위한 값. */
@@ -93,6 +101,8 @@ export interface BestRecordOutcome {
   isNewBest: boolean;
   pendingSave: boolean;
   storage: 'local' | 'memory';
+  /** 상위 스키마 등으로 읽기 전용 — 결과 화면에 '새 기록을 저장하지 않는다' 안내를 표시한다. */
+  readOnly: boolean;
 }
 
 export interface RunResult {
@@ -170,13 +180,26 @@ export function bestSaveStateLabel(file: { storage: 'local' | 'memory'; pendingS
   return null;
 }
 
+/** 정상적으로 조회했지만 무한모드 기록이 없을 때의 표시. */
+export const BEST_EMPTY_RECORD_MESSAGE = '아직 무한모드 기록이 없습니다.';
+/** 기록을 읽지 못했을 때의 표시 — 손상·저장소 접근 불가를 '기록 없음'으로 오인하지 않게 한다. */
+export const BEST_UNREADABLE_RECORD_MESSAGE = '기록을 확인할 수 없습니다.';
+/** 결과 화면 읽기 전용 안내 — 새 기록을 저장하지 않는다는 사실만 알린다('저장 완료' 문구 아님). */
+export const BEST_RECORD_READ_ONLY_MESSAGE = '기록 읽기 전용 — 새 기록을 저장하지 않습니다';
+
+/** 무한모드 기록이 없을 때 카드에 보여 줄 문구를 읽기 상태로 결정한다(손상 원문·저장소 접근 불가 ≠ 기록 없음). */
+export function bestEmptyRecordMessage(file: { readStatus?: BestRecordsReadStatus; readOnly?: boolean }): string {
+  if (file.readOnly) return BEST_EMPTY_RECORD_MESSAGE;
+  return file.readStatus === 'corrupt' || file.readStatus === 'unavailable' ? BEST_UNREADABLE_RECORD_MESSAGE : BEST_EMPTY_RECORD_MESSAGE;
+}
+
 function unrefTimer(timer: ReturnType<typeof setTimeout> | null): void {
   if (timer === null) return;
   const maybe = timer as unknown as { unref?: () => void };
   if (typeof maybe.unref === 'function') maybe.unref();
 }
 
-function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null = null): BestRecordsFile {
+function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null = null, readStatus: BestRecordsReadStatus = 'ok'): BestRecordsFile {
   return {
     schemaVersion: BEST_SCHEMA_VERSION,
     updatedAt: new Date().toISOString(),
@@ -186,6 +209,7 @@ function emptyFile(storage: 'local' | 'memory' = 'local', notice: string | null 
     pendingSave: false,
     pendingReason: null,
     notice,
+    readStatus,
   };
 }
 
@@ -599,6 +623,7 @@ function parseFile(raw: string): ParsedRecordsFile | null {
       pendingReason: null,
       // 미지 항목 안내는 호출자가 원본 백업 결과를 확인한 뒤 정확한 문구로 채운다.
       notice: readOnly ? '더 새로운 버전에서 저장된 기록입니다. 이 버전에서는 읽기만 합니다.' : null,
+      readStatus: 'ok',
     },
     dropped: readOnly ? 0 : dropped,
   };
@@ -607,7 +632,7 @@ function parseFile(raw: string): ParsedRecordsFile | null {
 function loadBestRecordsBase(): BestRecordsFile {
   const storage = getStorage();
   if (!storage) {
-    if (!memoryFile) memoryFile = emptyFile('memory');
+    if (!memoryFile) memoryFile = emptyFile('memory', null, 'unavailable');
     return memoryFile;
   }
   let raw: string | null = null;
@@ -615,7 +640,7 @@ function loadBestRecordsBase(): BestRecordsFile {
     raw = storage.getItem(BEST_RECORDS_KEY);
   } catch {
     warnOnce('localStorage를 읽지 못해 이번 세션 동안만 기록을 유지합니다.');
-    if (!memoryFile) memoryFile = emptyFile('memory');
+    if (!memoryFile) memoryFile = emptyFile('memory', null, 'unavailable');
     return memoryFile;
   }
   if (raw === null || raw === '') {
@@ -631,7 +656,7 @@ function loadBestRecordsBase(): BestRecordsFile {
     // (Web Locks 지원 환경에서는 락 안 비동기 작업이 최신 원문을 재확인한 뒤 백업한다.)
     const status = handleReadBackup(storage, raw);
     if (status === 'failed') warnOnce('손상된 기록의 백업을 쓰지 못했습니다.');
-    memoryFile = emptyFile('local', recordsCorruptNotice(status));
+    memoryFile = emptyFile('local', recordsCorruptNotice(status), 'corrupt');
     return memoryFile;
   }
   const parsed = parsedResult.file;
@@ -1336,6 +1361,7 @@ export function outcomeFromSubmit(result: SubmitResult, key: string): BestRecord
     isNewBest: result.isNewBest,
     pendingSave: result.file.pendingSave,
     storage: result.file.storage,
+    readOnly: result.file.readOnly,
   };
 }
 
@@ -1353,5 +1379,6 @@ export function reconcileBestOutcome(outcome: BestRecordOutcome, file: BestRecor
     isNewBest,
     pendingSave: file.pendingSave,
     storage: file.storage,
+    readOnly: file.readOnly,
   };
 }

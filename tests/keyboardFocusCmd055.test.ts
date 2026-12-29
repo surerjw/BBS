@@ -114,10 +114,12 @@ function sha256(text: string): string {
 }
 
 // ── C. 비연습·미러·전역 입력 비변경 ─────────────────────────────────────────
+// CMD-20261225-057 승인 계약 갱신: MirrorBattle.tsx 는 결과 오버레이 저장 상태 표시(readOnly 안내·bestSaveStateLabel 게이트)와
+// reconcile readOnly 비교·상수 import 만 변경했다 — 키보드 포커스·입력·전투 계약 변경 0.
 {
   const unchanged: [string, string][] = [
     ['src/App.tsx', '6e3f29248be102251195c44e25b2232558b556c541e529de3991730ea95d228b'],
-    ['src/components/MirrorBattle.tsx', '14109b296e0991a79c915a47a75d339604c2d6224cd8a0a63bb993c0631dd2ec'],
+    ['src/components/MirrorBattle.tsx', '4bb4785d1631b9b12d870ec1812126b75e9bd71bfb9aa1afb8fa061e3c8e64f5'],
     ['src/game/mirrorBattleFlow.ts', '2e0e992728a71edc6d6131cb3a1dbf93550663729d1d669b8e476696caf0525f'],
     ['src/game/mirrorBoss.ts', '72e75fb414b89da1dca0b22e20d796439f41e2ce0c5a1af27206647c32b196a3'],
     ['src/game/mirrorRender.ts', 'f487e61c700a458d40714c988561700626eeb2065268f9786f73e255444b6d4a'],

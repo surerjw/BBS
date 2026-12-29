@@ -60,7 +60,7 @@ import { formatDuration, formatReach, type BattleLaunch, type RunMode } from '..
 import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { ACHIEVEMENT_THRESHOLDS, createRotorTracker, evaluateGearRotorAchievement } from '../game/achievementTrackers';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
-import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, BEST_RECORD_READ_ONLY_MESSAGE, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
@@ -274,7 +274,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
       setRunOutcome((prev) => {
         if (!prev || prev.key !== runOutcomeKey) return prev;
         const next = reconcileBestOutcome(prev, file);
-        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage
+        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage && next.readOnly === prev.readOnly
           && next.best?.syncId === prev.best?.syncId && next.best?.survivalMs === prev.best?.survivalMs
           && next.best?.cycle === prev.best?.cycle && next.best?.stage === prev.best?.stage && next.best?.synced === prev.best?.synced) return prev;
         return { ...prev, ...next };
@@ -890,7 +890,7 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
         const stage = Math.min(4, Math.max(1, s.stageNo)) as 1 | 2 | 3 | 4;
         if (isPlaytest) {
           // 테스트 진입은 저장·비교·돌파 표시를 모두 건너뛴다(recordTarget 'none').
-          setRunOutcome({ key: '', submittedSyncId: null, best: null, isNewBest: false, pendingSave: false, storage: 'local', survivalMs, cycle, stage });
+          setRunOutcome({ key: '', submittedSyncId: null, best: null, isNewBest: false, pendingSave: false, storage: 'local', readOnly: false, survivalMs, cycle, stage });
           setMessage(`[TEST] 생존 ${formatDuration(survivalMs)} · ${formatReach('gearknight', cycle, stage)}`);
         } else {
           const submitted = submitRun({ bossId: 'gearknight', mode, difficulty, outcome: 'defeat', survivalMs, hpLeft: 0, cycle, stage });
@@ -1799,7 +1799,10 @@ export default function GearKnightBattle({ onExit, launch, onPracticeSelect }: {
                         {runOutcome.isNewBest ? ' · 이번 판이 최고!' : ''}
                       </p>
                     )}
-                    {runOutcome.pendingSave && (
+                    {runOutcome.readOnly && (
+                      <p className="text-xs font-normal text-amber-200/70">{BEST_RECORD_READ_ONLY_MESSAGE}</p>
+                    )}
+                    {bestSaveStateLabel(runOutcome) && (
                       <p className="text-xs font-normal text-amber-200/70">{bestSaveStateLabel(runOutcome)}</p>
                     )}
                   </>

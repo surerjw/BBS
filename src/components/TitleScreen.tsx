@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from 'react';
 import { ArrowLeft, Clock, Swords, History, Leaf, Flame, Cog, ChevronRight, Settings as SettingsIcon } from 'lucide-react';
 import type { AttackKind, BossId } from '../game/types';
-import { fetchRecords, type TowerRecord } from '../lib/records';
+import { fetchRecords, isServerRecordsUnavailable, SERVER_RECORDS_TRANSIENT_MESSAGE, SERVER_RECORDS_UNAVAILABLE_MESSAGE, type TowerRecord } from '../lib/records';
 import { sfx, sound } from '../game/sound';
 import BossPortrait from './BossPortrait';
 import SettingsModal from './SettingsModal';
@@ -18,7 +18,7 @@ import {
   type DifficultyOption,
   type PracticeConfig,
 } from '../game/modes';
-import { bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecords, type BestEntry } from '../lib/bestRecords';
+import { bestEmptyRecordMessage, bestSaveStateLabel, getBestRecord, loadBestRecords, subscribeBestRecords, BEST_EMPTY_RECORD_MESSAGE, type BestEntry } from '../lib/bestRecords';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, loadAchievements, subscribeAchievements, unlockedAchievements, type AchievementUnlock } from '../lib/achievements';
 import StorageLimitNotice from './StorageLimitNotice';
 
@@ -106,7 +106,8 @@ export default function TitleScreen({
 }) {
   const [records, setRecords] = useState<TowerRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [loadError, setLoadError] = useState('');
+  // 사용자용 안내 문구만 보관한다(기술 오류 문자열은 콘솔에만 남긴다 — CMD-20261225-057 F-07).
+  const [loadMessage, setLoadMessage] = useState(SERVER_RECORDS_TRANSIENT_MESSAGE);
   const [difficulty, setDifficulty] = useState<DifficultyOption>(initialOption);
   const [bestChrono, setBestChrono] = useState<BestEntry | null>(null);
   const [bestGear, setBestGear] = useState<BestEntry | null>(null);
@@ -116,11 +117,15 @@ export default function TitleScreen({
   const [bestNotice, setBestNotice] = useState<string | null>(null);
   // 영구 커밋 전에는 '저장 대기/이 탭에만 보관'을 보여 주고, 커밋이 끝나면 사라진다.
   const [bestSaveHint, setBestSaveHint] = useState<string | null>(null);
+  // 최고 생존 기록이 없을 때의 표시(정상 빈 기록과 손상·읽기 실패를 구분 — CMD-20261225-057 F-03)
+  const [bestEmptyMessage, setBestEmptyMessage] = useState(BEST_EMPTY_RECORD_MESSAGE);
   // 해금된 히든 업적(획득 전에는 아무것도 노출하지 않는다)
   const [hiddenUnlocks, setHiddenUnlocks] = useState<AchievementUnlock[]>([]);
   const [achSaveHint, setAchSaveHint] = useState<string | null>(null);
   // 영구 저장 전 한계 안내(업적을 획득한 탭을 닫기 전에 저장이 완료되어야 함 — CMD-20261225-026 조건 2①)
   const [achSaveLimitHint, setAchSaveLimitHint] = useState<string | null>(null);
+  // 업적 원문 손상·제외 안내(획득 0종이어도 표시 — CMD-20261225-057 F-02)
+  const [achNotice, setAchNotice] = useState<string | null>(null);
   const [showBossSelect, setShowBossSelect] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPatchNotes, setShowPatchNotes] = useState(false);
@@ -194,13 +199,14 @@ export default function TitleScreen({
     fetchRecords()
       .then(setRecords)
       .catch((error: unknown) => {
+        // 기술 오류 문자열은 사용자에게 노출하지 않고 개발자 콘솔에 필요한 범위(코드·메시지)만 남긴다.
         const errorObject = error && typeof error === 'object' ? error as Record<string, unknown> : null;
-        const details = errorObject
-          ? [errorObject.message, errorObject.code, errorObject.details, errorObject.hint]
-              .filter((value): value is string => typeof value === 'string' && value.length > 0)
-              .join(' | ')
-          : '';
-        setLoadError(error instanceof Error ? error.message : details || String(error));
+        const code = errorObject && typeof errorObject.code === 'string' ? errorObject.code : null;
+        const technical = error instanceof Error
+          ? error.message
+          : (errorObject && typeof errorObject.message === 'string' ? errorObject.message : String(error));
+        console.warn(`[clocktower] 서버 전투 기록 조회 실패${code ? ` (${code})` : ''}: ${technical}`);
+        setLoadMessage(isServerRecordsUnavailable(error) ? SERVER_RECORDS_UNAVAILABLE_MESSAGE : SERVER_RECORDS_TRANSIENT_MESSAGE);
         setLoadFailed(true);
       });
   }, []);
@@ -211,6 +217,7 @@ export default function TitleScreen({
     const achFile = loadAchievements();
     setAchSaveHint(achievementSaveStateLabel(achFile));
     setAchSaveLimitHint(achievementSaveLimitHint(achFile));
+    setAchNotice(achFile.notice);
     setBestChrono(getBestRecord('chrono', 'endless', 'impossible'));
     setBestGear(getBestRecord('gearknight', 'endless', 'impossible'));
     setBestVoid(getBestRecord('void', 'endless', 'impossible'));
@@ -225,6 +232,7 @@ export default function TitleScreen({
     );
     setBestNotice(file.notice);
     setBestSaveHint(bestSaveStateLabel(file));
+    setBestEmptyMessage(bestEmptyRecordMessage(file));
   }, []);
 
   useEffect(() => {
@@ -555,7 +563,7 @@ export default function TitleScreen({
                   <p className="mt-2 text-xs text-cyan-300/80">
                     {bestFor(id)
                       ? `최고 생존 ${formatDuration(bestFor(id)!.survivalMs)} · ${formatReach(id, bestFor(id)!.cycle, bestFor(id)!.stage, bestFor(id)!.reachVersion)}`
-                      : '무한모드 기록 없음'}
+                      : bestEmptyMessage}
                   </p>
                   <div className="mt-4 flex items-center justify-between text-xs text-amber-300">
                     <span>{selectedBoss === id ? '선택된 보스' : '플레이 가능'}</span>
@@ -644,7 +652,7 @@ export default function TitleScreen({
                 <History className="w-4 h-4" /> 최근 전투 기록
               </h2>
               {loadFailed ? (
-                <div className="text-xs text-rose-300 space-y-1"><p>기록을 불러올 수 없습니다.</p><p className="break-words text-[11px] text-slate-400">오류 상세: {loadError}</p></div>
+                <div className="text-xs text-rose-300 space-y-1"><p>{loadMessage}</p></div>
               ) : records.length === 0 ? (
                 <p className="text-xs text-slate-500">아직 기록이 없습니다. 첫 도전의 주인공이 되어보세요!</p>
               ) : (
@@ -706,7 +714,7 @@ export default function TitleScreen({
                           {formatDuration(best.survivalMs)} · {formatReach(id, best.cycle, best.stage, best.reachVersion)}
                         </p>
                       ) : (
-                        <p className="text-xs text-slate-500">무한모드 기록 없음</p>
+                        <p className="text-xs text-slate-500">{bestEmptyMessage}</p>
                       )}
                     </div>
                   );
@@ -718,22 +726,28 @@ export default function TitleScreen({
               <StorageLimitNotice className="mt-2" />
             </div>
 
-            {hiddenUnlocks.length > 0 && (
+            {(hiddenUnlocks.length > 0 || achNotice || achSaveHint || achSaveLimitHint) && (
               <div className="w-full text-left">
-                <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
-                  <Cog className="w-4 h-4" /> 히든 업적 {hiddenUnlocks.length}/4
-                </h2>
-                <ul className="flex flex-wrap gap-2">
-                  {hiddenUnlocks.map((unlock) => (
-                    <li
-                      key={unlock.id}
-                      className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-200"
-                    >
-                      {achievementName(unlock.id)}
-                      <span className="ml-1 font-normal text-amber-200/50">· {BOSSES[unlock.bossId].name}</span>
-                    </li>
-                  ))}
-                </ul>
+                {hiddenUnlocks.length > 0 && (
+                  <>
+                    <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
+                      <Cog className="w-4 h-4" /> 히든 업적 {hiddenUnlocks.length}/4
+                    </h2>
+                    <ul className="flex flex-wrap gap-2">
+                      {hiddenUnlocks.map((unlock) => (
+                        <li
+                          key={unlock.id}
+                          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-200"
+                        >
+                          {achievementName(unlock.id)}
+                          <span className="ml-1 font-normal text-amber-200/50">· {BOSSES[unlock.bossId].name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {/* CMD-20261225-057 F-02: 업적 상태·손상 안내는 획득 업적 수와 무관하게 표시하고, 획득하지 않은 업적 이름·조건은 노출하지 않는다. */}
+                {achNotice && <p className="mt-1 text-[11px] text-amber-300/70">{achNotice}</p>}
                 {achSaveHint && <p className="mt-1 text-[11px] text-amber-200/80">{achSaveHint}</p>}
                 {achSaveLimitHint && <p className="text-[11px] text-amber-200/60">{achSaveLimitHint}</p>}
               </div>

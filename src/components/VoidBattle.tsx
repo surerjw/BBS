@@ -75,7 +75,7 @@ import { formatDuration, formatReach, type BattleLaunch } from '../game/modes';
 import { practiceHeaderLabel, practiceIntroText, practicePrimaryLabel, practiceTierStatusLabel, type PracticeUiConfig } from '../game/practiceUi';
 import { ACHIEVEMENT_THRESHOLDS, createVoidBandTracker, evaluateVoidAchievement, isVoidBandDistance } from '../game/achievementTrackers';
 import { achievementName, achievementSaveLimitHint, achievementSaveStateLabel, grantAchievement, subscribeAchievements } from '../lib/achievements';
-import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
+import { bestKey, bestSaveStateLabel, getBestRecord, outcomeFromSubmit, reconcileBestOutcome, submitRun, subscribeBestRecords, BEST_RECORD_READ_ONLY_MESSAGE, type BestEntry, type BestRecordOutcome } from '../lib/bestRecords';
 import StorageLimitNotice from './StorageLimitNotice';
 import { useTouchControls } from '../lib/useTouchControls';
 import { sfx, sound } from '../game/sound';
@@ -213,7 +213,7 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
       setRunOutcome((prev) => {
         if (!prev || prev.key !== runOutcomeKey) return prev;
         const next = reconcileBestOutcome(prev, file);
-        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage
+        if (next.isNewBest === prev.isNewBest && next.pendingSave === prev.pendingSave && next.storage === prev.storage && next.readOnly === prev.readOnly
           && next.best?.syncId === prev.best?.syncId && next.best?.survivalMs === prev.best?.survivalMs
           && next.best?.cycle === prev.best?.cycle && next.best?.stage === prev.best?.stage && next.best?.synced === prev.best?.synced) return prev;
         return { ...prev, ...next };
@@ -1684,7 +1684,10 @@ export default function VoidBattle({ onExit, launch, onPracticeSelect }: { onExi
                 <p className={runOutcome.isNewBest ? 'font-bold text-amber-300' : 'text-violet-100/70'}>
                   {runOutcome.isNewBest ? '최고 기록 갱신!' : `최고 기록 ${runOutcome.best ? formatDuration(runOutcome.best.survivalMs) : '—'}`}
                 </p>
-                {runOutcome.pendingSave && (
+                {runOutcome.readOnly && (
+                  <p className="text-xs font-normal text-amber-200/70">{BEST_RECORD_READ_ONLY_MESSAGE}</p>
+                )}
+                {bestSaveStateLabel(runOutcome) && (
                   <p className="text-xs font-normal text-amber-200/70">{bestSaveStateLabel(runOutcome)}</p>
                 )}
                 {runOutcome.best && (

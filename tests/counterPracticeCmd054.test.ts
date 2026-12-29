@@ -504,9 +504,11 @@ function sha256(text: string): string {
   check('D modes mirrorCounterOnly 유지', modes.includes('mirrorCounterOnly?: boolean;'));
 
   // 불변 파일 해시(기준 32a66ac)
+  // CMD-20261225-057 승인 계약 갱신: MirrorBattle.tsx 는 결과 오버레이 저장 상태 표시(readOnly 안내·bestSaveStateLabel 게이트)와
+  // reconcile readOnly 비교·상수 import 만 변경했다 — 반경 전용 연습(270틱·54활성 틱·입력) 계약 변경 0.
   const unchanged: [string, string][] = [
     ['src/game/counter.ts', '0a150528d97006894dc7f3e3653c5030209d9d7658fc4205786a1491d582d571'],
-    ['src/components/MirrorBattle.tsx', '14109b296e0991a79c915a47a75d339604c2d6224cd8a0a63bb993c0631dd2ec'],
+    ['src/components/MirrorBattle.tsx', '4bb4785d1631b9b12d870ec1812126b75e9bd71bfb9aa1afb8fa061e3c8e64f5'],
     ['src/game/mirrorBoss.ts', '72e75fb414b89da1dca0b22e20d796439f41e2ce0c5a1af27206647c32b196a3'],
     ['src/game/mirrorBattleFlow.ts', '2e0e992728a71edc6d6131cb3a1dbf93550663729d1d669b8e476696caf0525f'],
     ['src/game/mirrorRender.ts', 'f487e61c700a458d40714c988561700626eeb2065268f9786f73e255444b6d4a'],

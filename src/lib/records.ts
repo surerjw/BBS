@@ -25,6 +25,28 @@ export const VOID_DB_ENABLED = true;
  */
 export const MIRROR_DB_ENABLED = true;
 
+/**
+ * 서버 전투 기록 사용자 안내 문구(CMD-20261225-057 F-07).
+ * - UNAVAILABLE: 이 배포 환경에 Supabase 설정이 없어 서버 기록 자체를 쓸 수 없는 상태(예: Vercel env-less 빌드).
+ *   일시적 네트워크 장애와 구분하며, 이 기기의 로컬 기록은 계속 확인할 수 있음을 알린다.
+ * - TRANSIENT: 설정은 있으나 조회가 실패한 일시 오류.
+ * 기술 오류 문자열은 화면에 표시하지 않고 개발자 콘솔에만 남긴다.
+ */
+export const SERVER_RECORDS_UNAVAILABLE_MESSAGE = '이 배포 환경에서는 서버 전투 기록을 이용할 수 없습니다. 이 기기의 기록은 계속 확인할 수 있습니다.';
+export const SERVER_RECORDS_TRANSIENT_MESSAGE = '서버 전투 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+
+/** 서버 기록 설정이 없는 배포(env-less) — 일시 오류와 구분하기 위한 표식 오류. */
+export class ServerRecordsUnavailableError extends Error {
+  constructor() {
+    super('Supabase environment variables are not configured.');
+    this.name = 'ServerRecordsUnavailableError';
+  }
+}
+
+export function isServerRecordsUnavailable(error: unknown): boolean {
+  return error instanceof ServerRecordsUnavailableError;
+}
+
 export interface TowerRecord {
   result: 'victory' | 'defeat';
   boss_id: BossId;
@@ -43,13 +65,13 @@ export async function saveRecord(record: {
   if (record.boss_id === 'void' && !VOID_DB_ENABLED) return;
   // Mirror는 DB CHECK 확장(S5) 전까지 어떤 경우에도 저장하지 않는다.
   if (record.boss_id === 'mirror' && !MIRROR_DB_ENABLED) return;
-  if (!supabase) throw new Error('Supabase environment variables are not configured.');
+  if (!supabase) throw new ServerRecordsUnavailableError();
   const { error } = await supabase.from('clock_tower_records').insert(record);
   if (error) throw error;
 }
 
 export async function fetchRecords(limit = 8): Promise<TowerRecord[]> {
-  if (!supabase) throw new Error('Supabase environment variables are not configured.');
+  if (!supabase) throw new ServerRecordsUnavailableError();
   const { data, error } = await supabase
     .from('clock_tower_records')
     .select('result, boss_id, maze_seconds, hp_left, created_at')
