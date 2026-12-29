@@ -127,7 +127,8 @@ function runSim(mod, steps) {
   const evictOldest = () => { const k = model.keys().next().value; if (k !== undefined) model.delete(k); };
 
   const counters = {
-    ops: 0, drawOps: 0, copyFailureInjections: 0, oversizedCopyFailureInjections: 0, storedCopyFailureInjections: 0,
+    ops: 0, drawOps: 0, copyFailureInjections: 0, attemptedCopyFailureInjections: 0, skippedOnFailedKeyInjections: 0,
+    oversizedCopyFailureInjections: 0, storedCopyFailureInjections: 0,
     limitChanges: 0, resets: 0, transientOps: 0, evictionsObserved: 0,
     negativeBytes: 0, mismatches: 0, limitViolations: 0, entryViolations: 0, peakViolations: 0, maxAbsDiff: 0,
     firstFailure: null,
@@ -161,16 +162,18 @@ function runSim(mod, steps) {
       cache.draw(ctx, opts);
       world.failMainDrawImage = false;
       counters.evictionsObserved += Math.max(0, cache.stats().evictions - evBefore);
+      if (failCopy && wasFailed) counters.skippedOnFailedKeyInjections += 1; // 실패 키는 drawImage를 시도하지 않아 주입이 적용되지 않음
       if (wasStored) {
         const prev = model.get(key); model.delete(key); model.set(key, prev);
-        if (failCopy) { counters.storedCopyFailureInjections += 1; model.delete(key); if (modelFailed.size < 32) modelFailed.add(key); }
+        if (failCopy) { counters.attemptedCopyFailureInjections += 1; counters.storedCopyFailureInjections += 1; model.delete(key); if (modelFailed.size < 32) modelFailed.add(key); }
       } else if (!wasFailed) {
         if (bytes <= modelMaxBytes) {
           while (model.size >= modelMaxEntries || sum() + bytes > modelMaxBytes) { if (model.size === 0) break; evictOldest(); }
           model.set(key, bytes);
           if (sum() > peak) peak = sum();
-          if (failCopy) { counters.storedCopyFailureInjections += 1; model.delete(key); if (modelFailed.size < 32) modelFailed.add(key); }
+          if (failCopy) { counters.attemptedCopyFailureInjections += 1; counters.storedCopyFailureInjections += 1; model.delete(key); if (modelFailed.size < 32) modelFailed.add(key); }
         } else if (failCopy) {
+          counters.attemptedCopyFailureInjections += 1;
           counters.oversizedCopyFailureInjections += 1;
           if (modelFailed.size < 32) modelFailed.add(key);
         }
@@ -242,6 +245,10 @@ const report = {
     oversizeFailureInjections: post.counters.oversizedCopyFailureInjections,
     storedCopyFailureInjections: post.counters.storedCopyFailureInjections,
     totalCopyFailureInjections: post.counters.copyFailureInjections,
+    attemptedCopyFailureInjections: post.counters.attemptedCopyFailureInjections,
+    skippedOnFailedKeyInjections: post.counters.skippedOnFailedKeyInjections,
+    injectionClassificationExplained: post.counters.copyFailureInjections === post.counters.attemptedCopyFailureInjections + post.counters.skippedOnFailedKeyInjections && post.counters.attemptedCopyFailureInjections === post.counters.oversizedCopyFailureInjections + post.counters.storedCopyFailureInjections,
+    injectionClassificationNote: '복사 실패 플래그를 설정한 총 3,145회 중 실패 키(failedKeys)로 이미 등록되어 drawImage를 시도하지 않은 56회는 주입이 적용되지 않았다. 실제 drawImage 호출에 적용된 주입은 3,089회 = 과대 미저장 733 + 저장 항목 2,356.',
   },
 };
 fs.writeFileSync(OUT, `${JSON.stringify(report, null, 1)}\n`);

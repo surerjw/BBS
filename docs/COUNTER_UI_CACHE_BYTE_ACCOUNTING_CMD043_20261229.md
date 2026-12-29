@@ -115,9 +115,10 @@ function removeStoredEntry(cache: Cache, key: string): boolean {
 ### P4-B. 실패 주입·반복 캐시 연산 (`p4/cache-ops-invariants.json`, 하네스 `scripts/counterCacheByteAccountingCmd043Invariants.mjs`)
 
 - 동일 결정론 혼합 연산 **20,000회**(정상 생성·캐시 적중·강제 퇴출·drawImage 복사 실패 주입·과대 미저장 스프라이트 복사 실패·바이트/항목 상한 변경·초기화·일시적 비항등 변환)을 pre(`96f96d6`)·post(수정 후)에 각각 실행. 독립 모델("실제 저장 항목"과 그 바이트 합)로 매 연산 검사.
-- 주입 통계(post): 복사 실패 **3,145회**(과대 미저장 733·저장 항목 2,356) · 상한 변경 4,014회 · 초기화 990회 · 관측 퇴출 5,149회.
+- 주입 통계(post): 복사 실패 플래그 **3,145회** — 그중 실제 `drawImage` 호출에 적용된 주입은 **3,089회**(과대 미저장 733 + 저장 항목 2,356), 나머지 **56회는 이미 실패 키(`failedKeys`)로 등록된 키여서 `drawImage`를 시도하지 않아 주입이 적용되지 않았다**(`skippedOnFailedKeyInjections 56` · `attemptedCopyFailureInjections 3,089` · 분류 합계 일치 확인). 상한 변경 4,014회 · 초기화 990회 · 관측 퇴출 5,149회.
 - **수정 전**: 음수 계수 **4,416회** · `bytes != sum(stored)` **5,906회** · 최대 불일치 253,216 B · 첫 실패 step 20 (`bytes −16,192`·entries 0·modelSum 0).
 - **수정 후**: 음수 계수 **0** · 불일치 **0** · `bytes>maxBytes`/`entries>maxEntries`/`peak<bytes` **0** · `postInvariantsPass true` → 실패 주입 바이트 불일치 0 · 반복 캐시 연산 저장량=계수 일치.
+- **GPT 검수 문서 보완 반영(56회 분류)**: 초기 보고의 3,145회와 세부 분류 합계 3,089회의 차이 56회는 원자료(`p4/cache-ops-invariants.json`)에서 **이미 실패 키로 등록되어 `drawImage` 호출 자체가 없었던 재호출**로 확인했다. 하네스에 `attemptedCopyFailureInjections`·`skippedOnFailedKeyInjections`·`injectionClassificationExplained`를 추가해 재실행·재기록했으며, 3,145 = 3,089(실제 주입) + 56(미적용) 및 3,089 = 733 + 2,356가 일치한다.
 
 ## P5. 최종 로컬 게이트 (`gate.json`·`gate/runlogs/`)
 
@@ -157,3 +158,15 @@ function removeStoredEntry(cache: Cache, key: string): boolean {
 2. 검수 합격 시 **Beta 6.4.5(PATCH) 릴리스 후보 채택 여부** 및 다음 단계 지시(별도 CMD로 릴리스 검증·자율 배포 여부).
 3. 추적 항목 `COUNTER_UI_CACHE_BYTE_ACCOUNTING_FOLLOWUP_PENDING` 처분 및 기존 추적 항목(`LONG_RUN_QA_INSTRUMENTATION_RETENTION_FOLLOWUP_PENDING` 등) 유지 확인.
 4. 승찬님 지시(`#8171/#8202/#8238`): "피클이 다음 작업을 뭐할지 질문할 때마다 계획서를 확인하고 분석해서 다음에 할 작업을 제시해. 계획서에 있는 모든 작업(내 승인이 없어도 진행가능한 선에서)이 끝났다면 기존 계획서들과 진행된 작업들을 바탕으로 향후 업데이트 계획서를 만들고 다음에 할 작업을 제시해." — 계획서(`NEXT_UPDATE_PLAN_20261228.md`) 확인·분석 후 다음 CMD 제시. **새 CMD는 착수하지 않고 기록·보고만 한다.**
+
+---
+
+## GPT 검수 결과 (CMD-20261225-043 · 2026-12-29 KST · 원문 `docs/data/counter-cache-bytes-cmd043/gpt_review_cmd043.txt`)
+
+- **판정**: **기술 검수 합격 `COMPLETED`** — P0~P6 전 항목 PASS · 공식 자동 테스트 **6,694/6,694** · 신규 영구 회귀 **34/34** · 혼합 캐시 연산 20,000회 PASS · 실제 컴포넌트 **219/219** · PRODUCT_CANDIDATE `ACCEPTED` · PRODUCT_COMMIT `dd526b7` · TEST_COMMIT `e1daf7f` · DOCUMENT_COMMIT `cf26b8a` · `COMPLETED / CANDIDATE_ACCEPTED / RELEASE_PENDING`.
+- **검수 요지**: R5 상한 위반 재현으로 B4a 영향 인정 · `removeStoredEntry()` 구조적 수정·4곳 적용·`Math.max(0, stats.bytes)` 미채택·제품 1파일 +12/−11 범위 승인 · P3 비회귀 전 항목 수용 · 정상 경로 FPS Desktop 0.00%·Mobile 0.00%·Lowend +0.02%·첫 복구 최대 12.8ms·>50ms 0 수용(Lowend chrono over33 1→2·반격 UI 0.0574→0.0856ms는 중대 회귀 근거 부족이나 릴리스 직전 반복 측정 항목으로 유지).
+- **문서 보완 1건 반영**: 복사 실패 주입 3,145회와 세부 합계 3,089회의 차이 **56회**는 `failedKeys`에 이미 등록되어 `drawImage`를 시도하지 않아 주입이 적용되지 않은 재호출 — 하네스에 `attemptedCopyFailureInjections 3,089`(과대 733+저장 2,356)·`skippedOnFailedKeyInjections 56`·`injectionClassificationExplained true`를 추가해 재실행·재기록하고 P4-B·gate·GPT_TO_PICKLE에 명시했다(3,145 = 3,089 + 56).
+- **Beta 6.4.5 릴리스 후보 채택 확정**: `RELEASE_CANDIDATE_ACCEPTED` · PATCH · 제목 「Beta 6.4.5 — 반격 UI 캐시 관리 안정성 개선」 · 태그 `안정성` · `ShieldCheck` · 날짜 `YYYY.MM.DD HH:MM KST` · 확정 패치노트 4항(① 캐시 메모리 용량 계산 개선 ② 미저장 이미지 그리기 실패 시 기존 캐시 용량 계산 오류 수정 ③ 캐시 사용량 상한 관리 개선 ④ 기존 보스 공격 패턴·난이도·판정·음원·기록 변경 없음) · 기존 43항목 보존 총 44항목 · 메모리 누수 해결/FPS 상승/체감 성능 향상 표현 금지.
+- **추적 확정**: `COUNTER_UI_CACHE_BYTE_ACCOUNTING_FOLLOWUP_PENDING → FIXED_LOCAL — RELEASE_PENDING`(Beta 6.4.5 배포+배포 후 검수 전 `FIXED_LIVE` 금지) · 나머지 추적 항목 유지(`COUNTER_UI_TRANSIENT_TRANSFORM_CACHE` FIXED_LIVE · `ANALYZED_BOUNDED_WARMUP` · QA_ONLY FOLLOWUP · `INCOMPLETE_ENVIRONMENT_LIMIT` · `PENDING` · `RESOLVED_QA_ONLY` · Web Locks `RISK_DISCLOSED — TECHNICAL_FIX_PENDING` · 미러 `FROZEN_PENDING_USER_FEEDBACK`).
+- **다음 작업 `CMD-20261225-044` — Beta 6.4.5 캐시 관리 안정성 개선 최종 검증 및 자율 배포**(`READY_FOR_NEXT_CYCLE` · 조건부 자율 배포 승인 · 기준 Beta 6.4.4 `5b5ce6a` · 채택 `dd526b7`/`e1daf7f` · worktree `/workspace/BBS_beta_645_release_cmd044` · 브랜치 `tmp/beta-645-release-cmd044`): P0-A 무결성 재확인(56회 분류 정리 포함) · P0-B 3환경 정상 경로 성능 재확인(저사양 크로노 우선·5회 이상 교대·FPS 하락 <5%·지속 폴백 0) · P0-C 롤백 검증(제품 단독 revert·전체 revert) · P1 릴리스 구성(Beta 6.4.5·패치노트 4항/44항목·미채택 후보 제외) · P2 게이트 20항(32스위트 6,694건 등) · P3 자율 배포(ff only·force 금지) · P4 라이브 스모크 67+5=72/72 ×양쪽(68~72 B4a 강제 실패 조건 격리 검증) · P5 `docs/RELEASE_PREP_BETA_6_4_5_20261229.md`·`docs/data/beta-645/`·`scripts/beta645LiveQa.mjs`·문서 갱신. **이번 사이클은 기록·보고만 — CMD-044 착수·push·배포 0. 현재 라이브 Beta 6.4.4 유지.**
+- **미검증·한계**: GPT 검수는 첨부 보고서·원격 기준 제품 소스·원격 계획서 토대이며 미배포 로컬 커밋의 개별 원자료·Chromium 테스트를 직접 재실행한 것은 아님 · 원격 계획서는 CMD-043 로컬 변경 전 상태로 이번 검수 결과는 다음 릴리스 문서에 함께 반영 · 사람 플레이·실기기·Firefox/WebKit·HW GPU·120/144Hz·600초 단일 연속 미검증 유지.

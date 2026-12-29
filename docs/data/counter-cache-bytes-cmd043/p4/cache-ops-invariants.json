@@ -1,6 +1,6 @@
 {
  "cmd": "CMD-20261225-043 P4",
- "generatedAt": "2026-12-29T02:38:24.542Z",
+ "generatedAt": "2026-12-29T02:49:13.239Z",
  "steps": 20000,
  "preSrc": "/workspace/BBS_counter_cache_bytes_cmd043/.tmp-cmd043/counterTextSpriteCache.pre.ts",
  "postSrc": "/workspace/BBS_counter_cache_bytes_cmd043/src/game/counterTextSpriteCache.ts",
@@ -9,6 +9,8 @@
    "ops": 20000,
    "drawOps": 13607,
    "copyFailureInjections": 3145,
+   "attemptedCopyFailureInjections": 3089,
+   "skippedOnFailedKeyInjections": 56,
    "oversizedCopyFailureInjections": 733,
    "storedCopyFailureInjections": 2356,
    "limitChanges": 4014,
@@ -69,6 +71,8 @@
    "ops": 20000,
    "drawOps": 13607,
    "copyFailureInjections": 3145,
+   "attemptedCopyFailureInjections": 3089,
+   "skippedOnFailedKeyInjections": 56,
    "oversizedCopyFailureInjections": 733,
    "storedCopyFailureInjections": 2356,
    "limitChanges": 4014,
@@ -114,6 +118,10 @@
   "postInvariantsPass": true,
   "oversizeFailureInjections": 733,
   "storedCopyFailureInjections": 2356,
-  "totalCopyFailureInjections": 3145
+  "totalCopyFailureInjections": 3145,
+  "attemptedCopyFailureInjections": 3089,
+  "skippedOnFailedKeyInjections": 56,
+  "injectionClassificationExplained": true,
+  "injectionClassificationNote": "복사 실패 플래그를 설정한 총 3,145회 중 실패 키(failedKeys)로 이미 등록되어 drawImage를 시도하지 않은 56회는 주입이 적용되지 않았다. 실제 drawImage 호출에 적용된 주입은 3,089회 = 과대 미저장 733 + 저장 항목 2,356."
  }
 }
