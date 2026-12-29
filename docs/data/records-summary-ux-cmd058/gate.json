@@ -1,0 +1,208 @@
+{
+  "cmd": "CMD-20261225-058 P4",
+  "at": "2026-12-29T14:05:25.983Z",
+  "base": {
+    "live": "Beta 6.5.0 1d2855d",
+    "originMain": "db61d1f",
+    "rc03": "36edbc9 (cherry-pick 24393d9)",
+    "rc01": "0227dba"
+  },
+  "items": [
+    {
+      "id": "G01",
+      "item": "기존 공식 테스트 38스위트 16,108건 보존",
+      "criteria": "38 suites / 16,108 preserved (suite-by-suite)",
+      "actual": "38 기존 스위트 전부 건수 동일(16,108) + 신규 records-summary-cmd058 55 = 39스위트 16,163건 rc=0",
+      "pass": true
+    },
+    {
+      "id": "G02",
+      "item": "신규 영구 회귀(RC-01 UI·상태 경계)",
+      "criteria": "신규 테스트 PASS",
+      "actual": "tests/recordsSummaryUxCmd058.test.ts 55건 PASS (npm run test:records-summary-cmd058)",
+      "pass": true
+    },
+    {
+      "id": "G03",
+      "item": "Frame-pacer",
+      "criteria": "64/64",
+      "actual": "64/64 PASS",
+      "pass": true
+    },
+    {
+      "id": "G04",
+      "item": "Typecheck",
+      "criteria": "오류 0",
+      "actual": "tsc --noEmit 0 errors",
+      "pass": true
+    },
+    {
+      "id": "G05",
+      "item": "ESLint src",
+      "criteria": "오류 0 · 신규 경고 0",
+      "actual": "src 0 errors 1 warning(기존 BossBattle.tsx:1485 exhaustive-deps)",
+      "pass": true
+    },
+    {
+      "id": "G06",
+      "item": "전체 ESLint",
+      "criteria": "기준선 120 대비 증가 0",
+      "actual": "120 problems(110 errors, 10 warnings) = CMD-057 기준선 120",
+      "pass": true
+    },
+    {
+      "id": "G07",
+      "item": "Vite build",
+      "criteria": "성공",
+      "actual": "성공 · index-BGl-BWG6.js 303,661 B · CSS 41,453 B",
+      "pass": true
+    },
+    {
+      "id": "G08",
+      "item": "RC-01 초기 JS 증가(RC-03 대비)",
+      "criteria": "+1.5KB(1,536 B) 이내",
+      "actual": "+14 B (+0.005%) · gzip +43 B · 303,647→303,661 B",
+      "pass": true
+    },
+    {
+      "id": "G09",
+      "item": "초기 JS 누적 증가(라이브 대비 별도 보고)",
+      "criteria": "별도 보고",
+      "actual": "라이브 302,842→303,661 B = +819 B(+0.27%) · gzip +470 B · 청크 BossBattle/GearKnight/Void/Mirror/counterPractice 등 RC-03 대비 변화 0 · CSS +53 B",
+      "pass": true
+    },
+    {
+      "id": "G10",
+      "item": "모바일 레이아웃",
+      "criteria": "가로 넘침·텍스트 잘림·버튼 가림 0",
+      "actual": "6 화면 조건(320×568·390×844·768×1024·1280×800·20px 390·20px 1280) × full/fresh(+corrupt) — 가로 넘침 0·카드 텍스트 가로 잘림 0·44px 미만 버튼 0 · nav QA 포커스 가림/화면 밖 0",
+      "pass": true
+    },
+    {
+      "id": "G11",
+      "item": "정상 조회 무결성",
+      "criteria": "불필요한 추가 락·기록 저장 키 쓰기 0",
+      "actual": "타이틀(전체 기록+전체 업적) 락 0·기록/업적 저장 키 쓰기 0(probe 7 별도) · 다른 탭 갱신 경로 락 0·쓰기 0",
+      "pass": true
+    },
+    {
+      "id": "G12",
+      "item": "손상 조회",
+      "criteria": "기존 백업 보호 경로 유지",
+      "actual": "손상 원문: 락 1회·.backup 원문 저장·재조회 재쓰기 0·복구 후 원문 백업 보존 (storage regression S07~S09 + boundary B1)",
+      "pass": true
+    },
+    {
+      "id": "G13",
+      "item": "구독자 증가",
+      "criteria": "0",
+      "actual": "TitleScreen subscribeBestRecords 1·subscribeAchievements 1(소스 계약 A7/S28) · getBestRecord 4회 유지 · 신규 조회 0",
+      "pass": true
+    },
+    {
+      "id": "G14",
+      "item": "신규 저장·업적 지급 경로",
+      "criteria": "0",
+      "actual": "TitleScreen submitRun/grantAchievement/saveRecord 0 · localStorage 직접 접근 0 · 신규 저장 키 0 (A8·A9)",
+      "pass": true
+    },
+    {
+      "id": "G15",
+      "item": "미획득 히든 업적 노출",
+      "criteria": "0",
+      "actual": "0종 DOM·접근성 속성 이름/ID 0(M1) · 1종은 획득 1종만(M6) · 4종 누락 0(M7) · 보스별 분모/잠긴 수 0",
+      "pass": true
+    },
+    {
+      "id": "G16",
+      "item": "전투·연습모드 비회귀",
+      "criteria": "기존 계약 유지",
+      "actual": "CMD-057 storage-regression 54/54(4보스 무한 패배 8/8·승리 업적 3/3·연습/반격전용/플레이테스트 3/3 포함) · 공식 39스위트 16,163건 PASS",
+      "pass": true
+    },
+    {
+      "id": "G17",
+      "item": "음원",
+      "criteria": "5트랙 SHA 불변",
+      "actual": "chrono/gearknight/mirror/title/void SHA-256 db61d1f 동일",
+      "pass": true
+    },
+    {
+      "id": "G18",
+      "item": "운영 DB",
+      "criteria": "요청·쓰기 0",
+      "actual": "/rest/v1/** 차단 dbRequests 0 · 일시 서버 실패 모의는 mock.supabase.test 1건만(운영 DB 0)",
+      "pass": true
+    },
+    {
+      "id": "G19",
+      "item": "Glitch·Root",
+      "criteria": "신규 노출 0",
+      "actual": "RC-01 diff 추가 줄 0 · 누적 diff 추가 줄 0 · 의존성 4/14 유지",
+      "pass": true
+    },
+    {
+      "id": "G20",
+      "item": "롤백",
+      "criteria": "RC-01 독립 revert 및 전체 후보 역순 revert 확인",
+      "actual": "RC-01 0227dba revert → b2e7c16 대비 0파일/0줄 · 전체 역순 revert(0227dba·b2e7c16·2f0ef97·24393d9) → db61d1f 대비 0파일/0줄",
+      "pass": true
+    }
+  ],
+  "qa": {
+    "storageRegression": {
+      "checks": "54/54",
+      "file": "storage-regression.json"
+    },
+    "recordsSummary": {
+      "checks": "42/42",
+      "file": "records-summary-qa.json"
+    },
+    "navigation": {
+      "checks": "24/24 (A1)",
+      "file": "navigation-qa.json"
+    },
+    "a2Experiment": {
+      "checks": "30/30 (미채택)",
+      "file": "baseline/a2-experiment/navigation-qa-a2.json"
+    }
+  },
+  "perf": {
+    "file": "perf/lowend-focus.json",
+    "note": "12회 교대 · 320×568 dpr2 CPU 6× · base=RC-03 후보 vs cand=RC-01 후보",
+    "titleMedianMs": [
+      128.1,
+      124.5
+    ],
+    "practiceEntryMedianMs": [
+      506.4,
+      510.1
+    ],
+    "pairedMediansMs": {
+      "title": -0.6,
+      "practice": -3.2,
+      "clickToFirstRaf": 0.1
+    },
+    "entryFramesOver33": [
+      28,
+      30
+    ],
+    "over50": [
+      12,
+      13
+    ],
+    "longtasksTotal": [
+      9,
+      6
+    ],
+    "domNodesPractice": [
+      204,
+      200
+    ]
+  },
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0
+  }
+}

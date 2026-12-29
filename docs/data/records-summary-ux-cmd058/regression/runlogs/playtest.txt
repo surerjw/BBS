@@ -1,0 +1,12 @@
+$ npm run test:playtest
+# rc=0 elapsed=0.1s
+
+
+> vite-react-typescript-starter@0.0.0 test:playtest
+> esbuild tests/playtest.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test/playtest.test.mjs && node .tmp-test/playtest.test.mjs
+
+✅ 테스트 진입(?playtest) 회귀 통과 91건
+
+  .tmp-test/playtest.test.mjs  18.6kb
+
+⚡ Done in 3ms

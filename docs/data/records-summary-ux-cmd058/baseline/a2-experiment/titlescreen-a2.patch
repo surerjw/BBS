@@ -1,0 +1,44 @@
+--- src/components/TitleScreen.tsx	2026-12-29 22:57:04.475150809 +0900
++++ .tmp-test/a2-TitleScreen.tsx	2026-12-29 22:57:01.175150689 +0900
+@@ -304,6 +304,13 @@
+     });
+   };
+ 
++  const jumpToRecords = () => {
++    const target = document.getElementById('my-records');
++    if (!target) return;
++    target.scrollIntoView({ block: 'start' });
++    target.focus({ preventScroll: true });
++  };
++
+   return (
+     <div
+       className={`min-h-screen bg-slate-950 text-amber-50 flex flex-col items-center justify-center relative ${showPracticeSelect ? 'p-4 sm:p-6' : 'p-6'}`}
+@@ -318,7 +325,17 @@
+ 
+       <div className={`relative z-10 flex flex-col items-center max-w-2xl w-full text-center ${showPracticeSelect ? 'gap-2.5 sm:gap-4' : 'gap-6'}`}>
+         {/* MH-06: 화면에 고정해 초상 일부를 가리던 버튼을 본문 첫 줄로 옮겨 겹침을 없앴다(터치 영역 44px). */}
+-        <div className="flex w-full items-center justify-end gap-2">
++        <div className="flex w-full flex-wrap items-center justify-end gap-2">
++          {!showPracticeSelect && !showBossSelect && (
++            <button
++              type="button"
++              data-records-link
++              onClick={jumpToRecords}
++              className="inline-flex min-h-[44px] items-center rounded-lg border border-cyan-500/30 bg-slate-900/85 px-3 text-xs font-bold text-cyan-200 transition-colors hover:border-cyan-300 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
++            >
++              전투 기록 보기
++            </button>
++          )}
+           <button
+             ref={patchNotesTriggerRef}
+             type="button"
+@@ -703,7 +720,7 @@
+               )}
+             </div>
+ 
+-            <div className="w-full text-left">
++            <div id="my-records" tabIndex={-1} className="w-full text-left rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+               {/* CMD-20261225-058 RC-01: 보스별 무한모드 최고 기록과 획득 업적을 통합 카드로 표시(보스 순서 통일 · 획득분만 · 기존 구독 데이터 재사용). */}
+               <h2 className="flex items-center gap-2 text-sm text-amber-200/70 mb-2">
+                 <Clock className="w-4 h-4" /> 나의 전투 기록 · 무한모드

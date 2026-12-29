@@ -1,0 +1,156 @@
+{
+  "cmd": "CMD-20261225-058",
+  "at": "2026-12-29T14:04:24.967Z",
+  "sources": {
+    "live": {
+      "label": "Beta 6.5.0 1d2855d / db61d1f env-less",
+      "dist": ".tmp-test/baseline-dist",
+      "index": {
+        "file": "index-DEuNESwI.js",
+        "bytes": 302842,
+        "gzip": 90371,
+        "sha256": "22aedd242b47a1e7cbdff4eb66147fe73987314b8e18ab3fb2868e742c0afbce"
+      }
+    },
+    "rc03": {
+      "label": "RC-03 36edbc9 (로컬 후보, 채택)",
+      "dist": ".tmp-test/rc03-dist",
+      "index": {
+        "file": "index-CziPlJmy.js",
+        "bytes": 303647,
+        "gzip": 90798,
+        "sha256": "c901bc61dec1b27e5a13372d87a795d2c67f058256e3a879f1d425c0dcdbe981"
+      }
+    },
+    "candidate": {
+      "label": "RC-01 0227dba (로컬 후보)",
+      "dist": "dist",
+      "index": {
+        "file": "index-BGl-BWG6.js",
+        "bytes": 303661,
+        "gzip": 90841,
+        "sha256": "c3d782ac4826761a398b89505cea3b9e692bcfe46e356b24d63a18e6653e7b79"
+      }
+    }
+  },
+  "initialJs": {
+    "liveBytes": 302842,
+    "rc03Bytes": 303647,
+    "candBytes": 303661,
+    "rc01DeltaBytes": 14,
+    "rc01DeltaPct": 0.005,
+    "rc01DeltaGzip": 43,
+    "cumulativeDeltaBytes": 819,
+    "cumulativeDeltaPct": 0.27,
+    "cumulativeDeltaGzip": 470,
+    "rc01BudgetBytes": 1536,
+    "rc01WithinBudget": true
+  },
+  "chunks": {
+    "BossBattle.js": {
+      "live": 41773,
+      "rc03": 41885,
+      "cand": 41885,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 112
+    },
+    "GearKnightBattle.js": {
+      "live": 39740,
+      "rc03": 39864,
+      "cand": 39864,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 124
+    },
+    "MirrorBattle.js": {
+      "live": 55487,
+      "rc03": 55599,
+      "cand": 55599,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 112
+    },
+    "PatchNotesModal.js": {
+      "live": 53723,
+      "rc03": 53723,
+      "cand": 53723,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 0
+    },
+    "RotateNotice.js": {
+      "live": 26275,
+      "rc03": 26275,
+      "cand": 26275,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 0
+    },
+    "VoidBattle.js": {
+      "live": 55548,
+      "rc03": 55660,
+      "cand": 55660,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 112
+    },
+    "counterPractice.js": {
+      "live": 26558,
+      "rc03": 26558,
+      "cand": 26558,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 0
+    },
+    "gearKnightCurve.js": {
+      "live": 4480,
+      "rc03": 4480,
+      "cand": 4480,
+      "rc01DeltaBytes": 0,
+      "cumulativeDeltaBytes": 0
+    },
+    "index.css": {
+      "live": 41438,
+      "rc03": 41400,
+      "cand": 41453,
+      "rc01DeltaBytes": 53,
+      "cumulativeDeltaBytes": 15
+    },
+    "index.js": {
+      "live": 302842,
+      "rc03": 303647,
+      "cand": 303661,
+      "rc01DeltaBytes": 14,
+      "cumulativeDeltaBytes": 819
+    }
+  },
+  "audio5": {
+    "unchanged": true,
+    "files": {
+      "chrono": {
+        "sha256": "244c7506dcecbdba246987e489c21ddba729146ab21e52fd2fa3a809e5cb3f0f",
+        "bytes": 1393101
+      },
+      "gearknight": {
+        "sha256": "26bad07eebf03fa167e090926fd44a2a2007cecbb3f8c619eab58ca0d1f99bc7",
+        "bytes": 1393101
+      },
+      "mirror": {
+        "sha256": "dac87311560b03761a254b404de26f9a693b3b8f00b171d2614226ecb52d08dd",
+        "bytes": 950482
+      },
+      "title": {
+        "sha256": "280d1dba31dd433e830372094cb8b717633e318423fcb2c26df9b53e5d31fc06",
+        "bytes": 1393101
+      },
+      "void": {
+        "sha256": "649d59566076ba9baa84ae062b76b8fcef57004b01a2d36b6d47d47c2969334a",
+        "bytes": 2148765
+      }
+    }
+  },
+  "glitchRootScan": {
+    "rc01AddedLines": 0,
+    "rc01Added": [],
+    "cumulativeAddedLines": 0
+  },
+  "dependencies": {
+    "dependencies": 4,
+    "devDependencies": 14
+  },
+  "note": "gzip 은 node zlib gzipSync level 9 로 세 빌드 동일 방법 측정. 모든 빌드는 env-less(VITE_SUPABASE_* 미설정) dist."
+}

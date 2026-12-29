@@ -1,0 +1,30 @@
+{
+  "cmd": "CMD-20261225-058 P0 baseline",
+  "note": "bundle/perf 비교 기준선. live=db61d1f env-less(Beta 6.5.0 Vercel 번들 동일), rc03=RC-03 승인 후보(36edbc9) 빌드.",
+  "live": {
+    "commit": "db61d1f",
+    "index": {
+      "file": "index-DEuNESwI.js",
+      "bytes": 302842,
+      "gzip": 90371,
+      "sha256": "22aedd242b47a1e7cbdff4eb66147fe73987314b8e18ab3fb2868e742c0afbce"
+    }
+  },
+  "rc03": {
+    "commit": "36edbc9",
+    "index": {
+      "file": "index-CziPlJmy.js",
+      "bytes": 303647,
+      "gzip": 90798,
+      "sha256": "c901bc61dec1b27e5a13372d87a795d2c67f058256e3a879f1d425c0dcdbe981"
+    }
+  },
+  "candidateBranchState": {
+    "rc03CherryPick": [
+      "24393d9",
+      "b2e7c16",
+      "2f0ef97"
+    ],
+    "rc01Commit": "0227dba"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "cmd": "CMD-20261225-058 P4 rollback",
+  "at": "2026-12-29T14:05:25.983Z",
+  "branch": "tmp/records-summary-ux-cmd058",
+  "commitChain": [
+    "db61d1f (origin/main · Beta 6.5.0 docs)",
+    "24393d9 (RC-03 36edbc9 cherry-pick)",
+    "2f0ef97 (CMD-057 보고·QA 원자료 docs)",
+    "b2e7c16 (CMD-057 GPT 검수 docs)",
+    "0227dba (RC-01)"
+  ],
+  "rc01IndependentRevert": {
+    "reverted": [
+      "0227dba"
+    ],
+    "compareTo": "b2e7c16 (RC-03 + CMD-057 docs 기준)",
+    "changedFiles": "src public package.json tests index.html",
+    "changedFileCount": 0,
+    "diffLines": 0,
+    "totalChangedFilesVsBaseline": 0,
+    "result": "PASS"
+  },
+  "fullReverseRevert": {
+    "revertedInOrder": [
+      "0227dba",
+      "b2e7c16",
+      "2f0ef97",
+      "24393d9"
+    ],
+    "compareTo": "db61d1f (origin/main)",
+    "changedFileCount": 0,
+    "diffLines": 0,
+    "result": "PASS"
+  },
+  "note": "임시 detached worktree(/workspace/_cmd058_revert_tmp, 측정 후 제거)에서 git revert --no-commit 로 실측. RC-03(24393d9)는 승인 후보 36edbc9 의 cherry-pick 이며 문서 커밋 2건은 docs 전용. 제품 코드 revert 후 RC-03 기준 상태와 완전 일치."
+}

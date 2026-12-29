@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "cmd": "CMD-20261225-058 P2",
+    "kind": "records-summary-ux-candidate-comparison (A1 vs A2)",
+    "at": "2026-12-29T14:05:02.381Z",
+    "measuredBy": "scripts/recordsSummaryUxCmd058Nav.mjs (headless Chromium · env-less dist · 4보드 기록+4업적 시드 · /rest/v1/** 차단)",
+    "viewports": [
+      "mobile-320x568",
+      "mobile-390x844",
+      "tablet-768x1024",
+      "desktop-1280x800",
+      "largefont-390x844",
+      "largefont-1280x800"
+    ],
+    "definition": {
+      "기록 영역 접근 완료": "통합 카드 4개(첫 카드 top ≥ 0 · 마지막 카드 bottom ≤ innerHeight)가 모두 화면 안에 들어온 상태",
+      "pageDown": "PageDown 키 반복(동작 1회=1)",
+      "wheel300": "마우스 휠 300px 반복(동작 1회=1)",
+      "Tab": "문서 시작(body)부터 Tab 반복",
+      "A2 링크 동작 수": "링크까지 Tab 수 + Enter 1회"
+    }
+  },
+  "candidates": {
+    "A1": {
+      "id": "A1",
+      "name": "기존 기록 영역 내부 재구성(채택)",
+      "indexBytes": 303661,
+      "cssFile": "index-CDRk6TLA.css",
+      "checks": {
+        "checks": 24,
+        "passed": 24,
+        "failed": [],
+        "dbRequests": 0,
+        "pageErrors": 0
+      },
+      "diffFromRc03Bytes": 14,
+      "cssBytes": 41453
+    },
+    "A2": {
+      "id": "A2",
+      "name": "A1 + 타이틀 상단 기록 이동 링크(미채택)",
+      "indexBytes": 304424,
+      "cssFile": "index-IrCsb-u-.css",
+      "diffFromA1Bytes": 763,
+      "checks": {
+        "checks": 30,
+        "passed": 30,
+        "failed": [],
+        "dbRequests": 0,
+        "pageErrors": 0
+      },
+      "implementationNote": "상단 바(flex-wrap) 선두에 data-records-link 버튼 · 클릭 시 scrollIntoView({block:start}) + 대상 div(id=my-records tabIndex=-1) focus({preventScroll:true}) · CSS scroll-behavior auto(애니메이션 없음)",
+      "cssBytes": 41797,
+      "cssDeltaVsA1": 344
+    },
+    "B": {
+      "id": "B",
+      "name": "별도 상세 모달(보류 유지)",
+      "note": "CMD-058 P2 지침대로 계속 보류 · 구현/측정 0"
+    }
+  },
+  "perViewport": {
+    "mobile-320x568": {
+      "vh": 568,
+      "A1": {
+        "cardsRange": [
+          1121,
+          1405
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 2,
+        "wheel300": 3,
+        "tabToRecordsFocus": null,
+        "tabToStart": 10,
+        "tabToPractice": 9
+      },
+      "A2": {
+        "cardsRange": [
+          1173,
+          1457
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 3,
+        "wheel300": 3,
+        "linkTabStops": 1,
+        "linkActionsToRecords": 2,
+        "linkScrollDelta": 1025,
+        "linkFocusTarget": {
+          "tag": "DIV",
+          "id": "my-records",
+          "tabIndex": -1,
+          "inRecords": true
+        },
+        "scrollBehavior": "auto",
+        "tabToStart": 11,
+        "tabToPractice": 10,
+        "deltaCardsTopVsA1": 52,
+        "nextTabAfterLink": {
+          "tag": "BUTTON",
+          "text": "전투 기록 보기",
+          "inRecords": false
+        }
+      }
+    },
+    "mobile-390x844": {
+      "vh": 844,
+      "A1": {
+        "cardsRange": [
+          1032,
+          1316
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 2,
+        "tabToRecordsFocus": null,
+        "tabToStart": 10,
+        "tabToPractice": 9
+      },
+      "A2": {
+        "cardsRange": [
+          1032,
+          1316
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 2,
+        "linkTabStops": 1,
+        "linkActionsToRecords": 2,
+        "linkScrollDelta": 608,
+        "linkFocusTarget": {
+          "tag": "DIV",
+          "id": "my-records",
+          "tabIndex": -1,
+          "inRecords": true
+        },
+        "scrollBehavior": "auto",
+        "tabToStart": 11,
+        "tabToPractice": 10,
+        "deltaCardsTopVsA1": 0,
+        "nextTabAfterLink": {
+          "tag": "BUTTON",
+          "text": "전투 기록 보기",
+          "inRecords": false
+        }
+      }
+    },
+    "tablet-768x1024": {
+      "vh": 1024,
+      "A1": {
+        "cardsRange": [
+          997,
+          1145
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 1,
+        "tabToRecordsFocus": null,
+        "tabToStart": 10,
+        "tabToPractice": 9
+      },
+      "A2": {
+        "cardsRange": [
+          997,
+          1145
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 1,
+        "linkTabStops": 1,
+        "linkActionsToRecords": 2,
+        "linkScrollDelta": 239,
+        "linkFocusTarget": {
+          "tag": "DIV",
+          "id": "my-records",
+          "tabIndex": -1,
+          "inRecords": true
+        },
+        "scrollBehavior": "auto",
+        "tabToStart": 11,
+        "tabToPractice": 10,
+        "deltaCardsTopVsA1": 0,
+        "nextTabAfterLink": {
+          "tag": "BUTTON",
+          "text": "전투 기록 보기",
+          "inRecords": false
+        }
+      }
+    },
+    "desktop-1280x800": {
+      "vh": 800,
+      "A1": {
+        "cardsRange": [
+          997,
+          1145
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 2,
+        "tabToRecordsFocus": null,
+        "tabToStart": 10,
+        "tabToPractice": 9
+      },
+      "A2": {
+        "cardsRange": [
+          997,
+          1145
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 2,
+        "linkTabStops": 1,
+        "linkActionsToRecords": 2,
+        "linkScrollDelta": 463,
+        "linkFocusTarget": {
+          "tag": "DIV",
+          "id": "my-records",
+          "tabIndex": -1,
+          "inRecords": true
+        },
+        "scrollBehavior": "auto",
+        "tabToStart": 11,
+        "tabToPractice": 10,
+        "deltaCardsTopVsA1": 0,
+        "nextTabAfterLink": {
+          "tag": "BUTTON",
+          "text": "전투 기록 보기",
+          "inRecords": false
+        }
+      }
+    },
+    "largefont-390x844": {
+      "vh": 844,
+      "A1": {
+        "cardsRange": [
+          1353,
+          1706
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 2,
+        "wheel300": 3,
+        "tabToRecordsFocus": null,
+        "tabToStart": 10,
+        "tabToPractice": 9
+      },
+      "A2": {
+        "cardsRange": [
+          1407,
+          1760
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 2,
+        "wheel300": 3,
+        "linkTabStops": 1,
+        "linkActionsToRecords": 2,
+        "linkScrollDelta": 1076,
+        "linkFocusTarget": {
+          "tag": "DIV",
+          "id": "my-records",
+          "tabIndex": -1,
+          "inRecords": true
+        },
+        "scrollBehavior": "auto",
+        "tabToStart": 11,
+        "tabToPractice": 10,
+        "deltaCardsTopVsA1": 54,
+        "nextTabAfterLink": {
+          "tag": "BUTTON",
+          "text": "전투 기록 보기",
+          "inRecords": false
+        }
+      }
+    },
+    "largefont-1280x800": {
+      "vh": 800,
+      "A1": {
+        "cardsRange": [
+          1180,
+          1364
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 2,
+        "tabToRecordsFocus": null,
+        "tabToStart": 10,
+        "tabToPractice": 9
+      },
+      "A2": {
+        "cardsRange": [
+          1180,
+          1364
+        ],
+        "cardsVisibleInitially": false,
+        "pageDown": 1,
+        "wheel300": 2,
+        "linkTabStops": 1,
+        "linkActionsToRecords": 2,
+        "linkScrollDelta": 707,
+        "linkFocusTarget": {
+          "tag": "DIV",
+          "id": "my-records",
+          "tabIndex": -1,
+          "inRecords": true
+        },
+        "scrollBehavior": "auto",
+        "tabToStart": 11,
+        "tabToPractice": 10,
+        "deltaCardsTopVsA1": 0,
+        "nextTabAfterLink": {
+          "tag": "BUTTON",
+          "text": "전투 기록 보기",
+          "inRecords": false
+        }
+      }
+    }
+  },
+  "accessibilityCommon": {
+    "note": "A1·A2 모두 6 화면 조건에서 Tab 순서 포커스 가림/화면 밖 0 · 보스전 도전 Enter 활성화 · 패턴 연습 Enter 진입 + 연습 화면 첫 Tab=타이틀로 돌아가기 통과(A1 24/24 · A2 30/30 checks PASS)"
+  },
+  "decision": {
+    "adopt": "A1",
+    "reasons": [
+      "A2 링크는 첫 Tab 대상(1탭)+Enter=2동작으로 A1의 PageDown 1~2회·wheel 1~3회와 비교해 동작 수가 줄지 않거나 오히려 많다(390·768·1280·20px 1280 에서 A1 PageDown 1회 vs A2 2동작·wheel 1~2회).",
+      "320×568 와 큰 글꼴 20px 390×844 에서 상단 바 3버튼이 줄바꿈되어 기록 영역이 각각 +52px·+54px 아래로 밀렸고 320 에서 기록 도달 PageDown 이 2→3회로 악화됐다.",
+      "도전 버튼까지 Tab 10→11회, 패턴 연습 9→10회로 기본 동선 비용 +1탭이 증가한다.",
+      "초기 JS +764 B(A1 303,661→A2 304,424) · CSS +344 B(41453→41797) 추가로 실제 동선 개선 대비 비용이 크다."
+    ],
+    "a2Decision": "미채택(기본 후보 A1 유지) — 실측 원자료 docs/data/records-summary-ux-cmd058/baseline/a2-experiment/{navigation-qa-a2.json, titlescreen-a2.patch} 보존. B 보류 유지."
+  },
+  "baselineNote": "A1 실측 원자료는 docs/data/records-summary-ux-cmd058/navigation-qa.json (동일 스크립트로 A2 실험 빌드 측정)."
+}
