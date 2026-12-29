@@ -2214,3 +2214,14 @@ Gear Knight 무한모드의 숙련도 목표를 검증 가능하게 구체화했
 - **추적**: `PRACTICE_MIRROR_SELECTION_CONFLICT_FOLLOWUP_PENDING` → **`FIXED_LIVE`** · **`DEF-01: CLOSED`**(수정 `d61ba4b` · 릴리스 `b845b5e`) · 신규 **`PRACTICE_VOID_COMPRESS_TIER_LABEL_FOLLOWUP_PENDING`**(`P3 표시 일관성 · CONFIRMED_FOLLOWUP` — PC-03·04에서 함께 검증, 필요 시 `practiceTierApplies`와 실제 적용 티어 표시 일치).
 - **P1**: 합격 — 5% 표시 2건(Desktop DCL/load +0.9ms·Tablet 타이틀 +2.7ms)은 현재 측정 범위에서 중대 회귀 아님 · 연습 진입 개선율 `−9.7~−19.0%`는 Desktop·Mobile·Lowend 3환경 한정 · 초기 JS +11,489 B(+3.98%) 수용.
 - **다음 작업 `CMD-20261225-050` — 승인된 QA 자산 선별 통합 및 회귀 검사 체계 정비**(`QA_ONLY` · `QUEUED` · 기준 Beta 6.4.6 `b845b5e` · main `61823e2` · worktree `/workspace/BBS_qa_assets_integration_cmd050` · 브랜치 `tmp/qa-assets-integration-cmd050` · 제품 코드·버전·push 금지 · CMD-045 `0031b58`·`39f804c`·`ccd012e` 통합 · CMD-046·047·037 선별 · `OVERSIZED_BYTES` 제거(ESLint 121→120) · 124/124·34/34·15,446건 유지 · `docs/QA_ASSET_INTEGRATION_CMD050_20261229.md`·`docs/QA_ASSET_REGISTRY.md` · 로컬 검수 후보로만 보고). **이번 사이클은 기록·보고만 — 착수 금지.**
+
+### CMD-20261225-045·046 통합 기록 (CMD-050 선별 반영 · 원본 커밋 739fee1 · 과거 시점 기록)
+## 2026-12-29 — CMD-20261225-045 완료(장시간 QA 하네스 계측 개선 · 로컬) · CMD-20261225-046 잔여 환경·게임성 개선 검토 완료
+
+- **CMD-20261225-045**: `tmp/long-run-qa-instrumentation-cmd045` 로컬 브랜치(head `f5752b3`) · GPT 기술 검수 합격 `COMPLETED`(18/18 · 124/124 · 6,694/6,694 · 89/89 · 후보 A `ACCEPTED`) · 채택 커밋 `0031b58`·`39f804c`·`ccd012e`(main 미반영·QA_ONLY) · 고정 계측 구조(링 3,600=28,800 B + 히스토그램 1,101=4,404 B = 33,204 B · WeakRef 20틱 자동 해제) · Beta 6.4.5 유지.
+- **CMD-20261225-046**(`QA / DESIGN_ONLY` · worktree `/workspace/BBS_remaining_qa_gameplay_cmd046` · branch `tmp/remaining-qa-gameplay-cmd046` · `origin/main` `21c7c73` · 제품 코드 0줄 · 로컬 커밋만):
+  - **P0**: 환경 변화 없음(`changedSinceCmd033: false`) — Chromium 131(headless·SwiftShader)만 가용 · Firefox/WebKit/실기기/HW GPU/120·144Hz `ENVIRONMENT_UNAVAILABLE` · 600초 `INCOMPLETE_ENVIRONMENT_LIMIT` → **P1 보류 · 235초 재반복 0** · CMD-045 하네스 미적용(추적만).
+  - **P2**: BAL-01~09 재평가 · BAL-04 학습 난이도 재평가(쉬움 유지·보통/어려움 체감 후보) · **BAL-05 크로노 폭주 91f 공백** = `patternTick % interval === 1` 그리드 정렬 부산물(의도 상수 없음) · C/A1/A2/A3/B 비교(유지 C · A1 오프닝 1개 추가 → 13스폰·후반 불변 · A2 elapsed 그리드 → 13스폰 · A3 12스폰 유지 대신 250f 간격 · B 후반 3→2) · **결함 확정 아님 · 변경 0 · 체감 후 독립 후보 CMD**.
+  - **P3**: 4보스+공통 19항목 직접 플레이 체크리스트(`p3/play-checklist.json`).
+  - **P4**: 16/16 PASS — 32스위트 6,694건 · frame-pacer 64/64 · typecheck 0 · eslint src 0 errors(기존 warning 1) · build `index-CdMpLPqR.js` 288,995 B · 음원 5트랙 SHA 불변 · 제품 diff 0줄 · DB 0 · push/배포 0.
+  - 산출물: `docs/REMAINING_QA_GAMEPLAY_REVIEW_CMD046_20261229.md` · `docs/data/remaining-qa-gameplay-cmd046/`. **GPT 검수·다음 CMD 대기.**
